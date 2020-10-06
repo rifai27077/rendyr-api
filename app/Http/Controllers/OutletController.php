@@ -1,0 +1,253 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Outlet;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use App\Models\Product;
+use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
+
+class OutletController extends Controller
+{
+
+    // Construktor
+    public function __construct()
+    {
+        try {
+
+            // Query Data
+            $data = Product::has('productCategory')->where('selling_type_id', 1)->get();
+            return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function($data) {
+                $url = 'product';
+                return view('component.action_column', compact('data', 'url'))->render();
+            })
+            ->addColumn('category_name', function($data) {
+                return $data->productCategory->name;
+            })
+            ->addColumn('product_image', function($data) {
+                return view('component.image', compact('data'));
+            })
+            ->editColumn('created_at', function($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->editColumn('sales_price', function($data) {
+                return 'Rp ' . number_format($data->sales_price);
+            })
+            ->removeColumn('id')
+            ->rawColumns(['action'])
+            ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    //Data Om table 
+
+    // Get All Data
+    public function index($id)
+    {
+        try {
+            // Query data
+
+            $data = Outlet::with('company')->whereId($id)->get();
+
+            // Response
+            return response()->json($data);
+        } catch (\Exception $e) {
+            
+            // return error
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Get Data
+    public function fetch()
+    {
+        try {
+
+            // Query Data
+            $data = Outlet::all();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+
+    // Get 1 Data
+    public function get($id)
+    {
+        try {
+
+            // Query Data
+            $data = Outlet::findOrFail($id);
+            
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Store Data
+    public function store(Request $req)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'address' => 'required|min:3',
+            'longitude' => 'required',
+            'latitude' => 'required',
+            'image' => 'required',
+            'description' => 'required|min:3',
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Insert Data
+            if($req->hasFile('image'))
+            {
+                $image = $req->file('image');
+                $image_name = time()."-".Str::slug($req->name). '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('image/outlet'),$image_name);
+                
+                $outlet = new Outlet;
+                $outlet->company_id = $req->company_id;
+                $outlet->name = $req->name;
+                $outlet->address = $req->address;
+                $outlet->longitude = $req->longitude;
+                $outlet->latitude = $req->latitude;
+                $outlet->image = $image_name;
+                $outlet->splash_screen = $image_name;
+                $outlet->description = $req->description;
+                $outlet->save();
+            }
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!'
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Update Data
+    public function update(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'address' => 'required|min:3',
+            'longitude' => 'required',
+            'latitude' => 'required',
+            'image' => 'required',
+            'description' => 'required|min:3',
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+            // Query update data 
+            if($req->hasFile('image'))
+            {
+                // Delete old image
+                $old_image = Outlet::findOrFail($id);
+                $image_name = $old_image->image;
+
+                if(!$old_image == 'dummy-img.png'){
+                    unlink(public_path('image/outlet/'.$image_name));
+                }
+
+                //Upload image
+                $image = $req->file('image');
+                $image_name = time()."-".Str::slug($req->name). '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('image/outlet'),$image_name);
+                
+                //Update outlet
+                $outlet = Outlet::findOrFail($id);
+                $outlet->company_id = $req->company_id;
+                $outlet->name = $req->name;
+                $outlet->address = $req->address;
+                $outlet->longitude = $req->longitude;
+                $outlet->latitude = $req->latitude;
+                $outlet->image = $image_name;
+                $outlet->splash_screen = $image_name;
+                $outlet->description = $req->description;
+                $outlet->save();
+            }
+             // Return Success Message
+             return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!'
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Delete Data
+    public function delete($id)
+    {
+        try {
+
+            // Delete old image
+            $old_image = Outlet::findOrFail($id);
+            $image_name = $old_image->image;
+
+            if(!$old_image == 'dummy-img.png'){
+                unlink(public_path('image/outlet/'.$image_name));
+            }
+
+            // Delete Data
+            Outlet::whereId($id)->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+}

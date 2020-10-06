@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Outlet extends Model
+{
+
+    // Menggunakan Factory
+    use HasFactory;
+
+    // Menggunakan Soft Deletes
+    use SoftDeletes;
+
+    // Definisikan Table
+    protected $table = 'outlets';
+
+    // Mass Assignment 
+    protected $guarded = [];
+
+
+    /**
+     * Eloquent Relation
+     */
+
+     
+    // Belongs
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    // Has
+    public function coupons()
+    {
+        return $this->hasMany(Coupon::class);
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function orderDeliveries()
+    {
+        return $this->hasMany(OrderDeliveries::class);
+    }
+
+    public function customers()
+    {
+        return $this->hasMany(Customer::class);
+    }
+
+    public function customerTypes()
+    {
+        return $this->hasMany(CustomerType::class);
+    }
+
+    public function inventories()
+    {
+        return $this->hasMany(Inventory::class);
+    }
+
+    public function orderDetails()
+    {
+        return $this->hasMany(OrderDetail::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function paymentMethods()
+    {
+        return $this->hasMany(PaymentMethod::class);
+    }
+
+    public function paymentTypes()
+    {
+        return $this->hasMany(PaymentType::class);
+    }
+
+    public function permissions()
+    {
+        return $this->hasMany(Permission::class);
+    }
+
+    public function po()
+    {
+        return $this->hasMany(Po::class);
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    public function productCategories()
+    {
+        return $this->hasMany(ProductCategory::class);
+    }
+
+    public function promo()
+    {
+        return $this->hasMany(Promo::class);
+    }
+
+    public function promoTypes()
+    {
+        return $this->hasMany(PromoType::class);
+    }
+
+    public function roles()
+    {
+        return $this->hasMany(Role::class);
+    }
+
+    public function users()
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function vehicles()
+    {
+        return $this->hasMany(Vehicle::class);
+    }
+
+    public function vehicleTypes()
+    {
+        return $this->hasMany(VehicleType::class);
+    }
+
+    public function workstates()
+    {
+        return $this->hasMany(Workstate::class);
+    }
+
+}

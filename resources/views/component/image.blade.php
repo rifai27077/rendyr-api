@@ -1,0 +1,1 @@
+<img src="http://localhost:8000/image/product/{{ $data->productImage->name }}" alt="" srcset="" style="width: 90px">

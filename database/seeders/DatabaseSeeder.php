@@ -1,0 +1,54 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
+    public function run()
+    {
+        $this->call(CompanySeeder::class);
+        $this->call(OutletSeeder::class);
+
+        $this->call(VehicleTypeSeeder::class);
+        $this->call(VehicleSeeder::class);
+
+        $this->call(WorkstateSeeder::class);
+
+        $this->call(CustomerTypeSeeder::class);
+        $this->call(CustomerSeeder::class);
+
+        $this->call(ProductCategorySeeder::class);
+        $this->call(ProductSeeder::class);
+
+        $this->call(CouponSeeder::class);
+
+        $this->call(PaymentMethodSeeder::class);
+        $this->call(PaymentSeeder::class);
+
+        $this->call(SellingTypeSeeder::class);
+
+        $this->call(InventorySeeder::class);
+
+        $this->call(PromoTypeSeeder::class);
+        $this->call(PromoSeeder::class);
+
+        $this->call(PoSeeder::class);
+
+        $this->call(OrderSeeder::class);
+        $this->call(OrderDetailSeeder::class);
+        $this->call(OrderDeliverySeeder::class);
+
+        $this->call(ProductImageSeeder::class);
+
+        $this->call(MenuSeeder::class);
+
+        $this->call(CashFlowSeeder::class);
+    }
+}

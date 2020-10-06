@@ -1,0 +1,239 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Customer;
+use App\Models\OrderDetail;
+use App\Models\Payment;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
+
+class CustomerController extends Controller
+{
+
+    // Construktor
+    public function __construct()
+    {
+
+    }
+
+
+    // Index Page - for Main DataTable Listing
+    public function index()
+    {
+        try {
+
+            // Query Data
+            $data = Customer::has('customerType')->get();
+            return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function($data) {
+                $url = 'customer';
+                return view('component.action_column', compact('data', 'url'))->render();
+            })
+            ->editColumn('created_at', function($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->removeColumn('id')
+            ->rawColumns(['action'])
+            ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Detail Page - for Detail Data
+    public function get($id)
+    {
+        try {
+
+            // Query Data
+            $data = Customer::findOrFail($id)->load('customerType');
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Detail Page - for Order History DataTable
+    public function orderHistory($customer_id)
+    {
+        try {
+            
+            // Query Data
+            $data = Payment::where('customer_id', $customer_id)->get();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->removeColumn('id')
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('amount', function($data) {
+                    return 'Rp ' . number_format($data->amount);
+                })
+                ->addColumn('order_coupon_name', function($data) {
+                    return $data->order->coupon_name;
+                })
+                ->addColumn('action', function($data) {
+                    return view('component.detail_action_column', compact('data'))->render();
+                })
+                ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Detail Page - for Order Detail History Modal
+    public function orderDetailHistory($order_id)
+    {
+        try {
+            
+            // Query Data
+            $data = OrderDetail::where('order_id', $order_id)->get();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->removeColumn('id')
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('amount', function($data) {
+                    return 'Rp ' . number_format($data->amount);
+                })
+                ->addColumn('total_amount', function($data) {
+                    return 'Rp ' . number_format($data->total_amount);
+                })
+                ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Create Page - for Store Data
+    public function store(Request $req)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
+            'code' => 'required|min:8',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'address' => 'required',
+            'phone' => 'required|numeric|digits_between:1,12'
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Insert Data
+            $customer = Customer::create($req->all());
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $customer->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Update Page - for Update Data
+    public function update(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
+            'code' => 'required|min:8',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'address' => 'required',
+            'phone' => 'required|numeric|min:11'
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Update Data
+            $customer = Customer::whereId($id)->first();
+            $customer->update($req->except('_method'));            
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!',
+                'id' => $customer->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Delete Data
+    public function delete($id)
+    {
+        try {
+
+            // Delete Data
+            Customer::whereId($id)->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+}

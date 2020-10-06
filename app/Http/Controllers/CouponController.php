@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Coupon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
+
+class CouponController extends Controller
+{
+
+    // Construktor
+    public function __construct()
+    {
+
+    }
+
+
+    // Get All Data
+    public function index()
+    {
+        try {
+
+            // Query Data
+            $data = Coupon::all();
+            return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function($data) {
+                $url = 'coupon';
+                return view('component.action_column', compact('data', 'url'))->render();
+            })
+            ->editColumn('created_at', function($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->editColumn('start_date', function($data) {
+                return date('d-m-Y', strtotime($data->start_date));
+            })
+            ->editColumn('end_date', function($data) {
+                return date('d-m-Y', strtotime($data->end_date));
+            })
+            ->editColumn('amount', function($data) {
+                return ($data->amount * 100) . '%';
+            })
+            ->removeColumn('id')
+            ->rawColumns(['action'])
+            ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get 1 Data
+    public function get($id)
+    {
+        try {
+
+            // Query Data
+            $data = Coupon::findOrFail($id);
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Store Data
+    public function store(Request $req)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'start_date' => 'required|date|after:yesterday',
+            'end_date' => 'required|date|after:start_date',
+            'amount' => 'required'
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Insert Data
+            $coupon = new Coupon;
+            $coupon->outlet_id = $req->outlet_id;
+            $coupon->start_date = $req->start_date;
+            $coupon->end_date = $req->end_date;
+            $coupon->name = $req->name;
+            $coupon->amount = ($req->amount / 100);
+            $coupon->description = $req->description;
+            $coupon->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $coupon->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Update Data
+    public function update(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date',
+            'amount' => 'required'
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Update Data
+            $coupon = Coupon::findOrFail($id);
+            $coupon->outlet_id = $req->outlet_id;
+            $coupon->start_date = $req->start_date;
+            $coupon->end_date = $req->end_date;
+            $coupon->name = $req->name;
+            $coupon->amount = ($req->amount / 100);
+            $coupon->description = $req->description;
+            $coupon->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!',
+                'id' => $coupon->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Delete Data
+    public function delete($id)
+    {
+        try {
+
+            // Delete Data
+            Coupon::whereId($id)->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+}

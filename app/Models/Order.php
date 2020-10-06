@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Order extends Model
+{
+
+    // Menggunakan Factory
+    use HasFactory;
+
+    // Menggunakan Soft Deletes
+    use SoftDeletes;
+
+    // Definisikan Table
+    protected $table = 'orders';
+
+    // Mass Assignment 
+    protected $guarded = [];
+
+    
+    /**
+     * Eloquent Relation
+     */
+
+
+    // Belongs
+    public function outlet()
+    {
+        return $this->belongsTo(Outlet::class);
+    }
+
+    public function customerType()
+    {
+        return $this->belongsTo(CustomerType::class);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function coupon()
+    {
+        return $this->belongsTo(Coupon::class);
+    }
+
+    public function workstate()
+    {
+        return $this->belongsTo(Workstate::class);
+    }
+
+
+    // Has
+    public function orderDeliveries()
+    {
+        return $this->hasOne(OrderDelivery::class);
+    }
+
+    public function orderDetails()
+    {
+        return $this->hasMany(OrderDetail::class);
+    }
+
+    public function payment()
+    {
+        return $this->hasOne(Payment::class);
+    }
+
+}

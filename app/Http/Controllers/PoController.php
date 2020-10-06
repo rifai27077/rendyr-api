@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Po;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
+
+class PoController extends Controller
+{
+
+    // Construktor
+    public function __construct()
+    {
+
+    }
+
+
+    // Get All Data
+    public function index()
+    {
+        try {
+
+            // Query Data
+            $data = Po::all()->load('product');
+            return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function($data) {
+                $url = 'po';
+                return view('component.action_column', compact('data', 'url'))->render();
+            })
+            ->addColumn('product_name', function($data) {
+                return $data->product->name;
+            })
+            ->addColumn('unit_price', function($data) {
+                return 'Rp ' . number_format($data->unit_price);
+            })
+            ->editColumn('po_date', function($data) {
+                return date('d-m-Y', strtotime($data->po_date));
+            })
+            ->editColumn('total_amount', function($data) {
+                return 'Rp ' .number_format($data->total_amount);
+            })
+            ->removeColumn('id')
+            ->rawColumns(['action'])
+            ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get 1 Data
+    public function get($id)
+    {
+        try {
+
+            // Query Data
+            $data = Po::findOrFail($id)->load('product');
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Store Data
+    public function store(Request $req)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'product_id' => 'required|numeric|exists:App\Models\Product,id',
+            'po_date' => 'required|date',
+            'po_number' => 'required|numeric',
+            'quantity' => 'required|numeric',
+            'unit_price' => 'required'
+
+
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Insert Data
+            $po = new Po;
+            $po->outlet_id = $req->outlet_id;
+            $po->product_id = $req->product_id;
+            $po->po_date = $req->po_date;
+            $po->po_number = $req->po_number;
+            $po->quantity = $req->quantity;
+            $po->unit_price = $req->unit_price;
+            $po->total_amount = ($req->unit_price * $req->quantity);
+            $po->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $po->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Update Data
+    public function update(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'product_id' => 'required|numeric|exists:App\Models\Product,id',
+            'po_date' => 'required|date',
+            'po_number' => 'required|numeric',
+            'quantity' => 'required|numeric',
+            'unit_price' => 'required'
+
+
+        ]);
+
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+
+            // Query Insert Data
+            $po = Po::findOrFail($id);
+            $po->outlet_id = $req->outlet_id;
+            $po->product_id = $req->product_id;
+            $po->po_date = $req->po_date;
+            $po->po_number = $req->po_number;
+            $po->quantity = $req->quantity;
+            $po->unit_price = $req->unit_price;
+            $po->total_amount = ($req->unit_price * $req->quantity);
+            $po->save();
+           
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!',
+                'id' => $po->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Delete Data
+    public function delete($id)
+    {
+        try {
+
+            // Delete Data
+            Po::whereId($id)->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+}

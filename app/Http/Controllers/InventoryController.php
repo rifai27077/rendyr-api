@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Inventory;
+use App\Models\OrderDetail;
+use App\Models\Po;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
+
+class InventoryController extends Controller
+{
+
+    // Construktor
+    public function __construct()
+    {
+
+    }
+
+
+    // Get All Data
+    public function index()
+    {
+        try {
+
+            // Query Data
+            $data = Inventory::whereHas('product', function (Builder $query) {
+                $query->where('selling_type_id', 1);
+            })->get();
+            return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function($data) {
+                $url = 'inventory';
+                return view('component.action_column', compact('data', 'url'))->render();
+            })
+            ->addColumn('product_image_name', function($data) {
+                $data = $data->product;
+                return view('component.image', compact('data'));
+            })
+            ->addColumn('product_name', function($data) {
+                return $data->product->name;
+            })
+            ->editColumn('unit_price', function($data) {
+                return 'Rp ' . number_format($data->unit_price);
+            })
+            ->editColumn('created_at', function($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->removeColumn('id')
+            ->rawColumns(['action'])
+            ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get 1 Data
+    public function get($id)
+    {
+        try {
+
+            // Query Data
+            $data = Inventory::findOrFail($id)->load('product');
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Detail Page - Product History DataTable
+    public function productHistory($product_id)
+    {
+        try {
+
+            // Query Data
+            $purchase = collect(Po::where('product_id', $product_id)->get())->map(function($item) {
+                $item['status'] = 'Barang Masuk';
+                return $item;
+            });
+            $order = collect(OrderDetail::where('product_id', $product_id)->get())->map(function($item) {
+                $item['status'] = 'Barang Keluar';
+                return $item;
+            });
+            $data = $purchase->merge($order);
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->removeColumn('id')
+                ->make(true);
+            
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    } 
+
+
+    // Store Data
+    public function store(Request $req)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'product_id' => 'required|numeric|exists:App\Models\Product,id',
+            'quantity' => 'required|numeric',
+            'unit_price' => 'required|numeric'
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        // Berhasil
+        try {
+
+            // Query Insert Data
+            $inventory = Inventory::create($req->all());
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data',
+                'id' => $inventory->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Update Data
+    public function update(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'product_id' => 'required|numeric|exists:App\Models\Product,id',
+            'quantity' => 'required|numeric',
+            'unit_price' => 'required|numeric'
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Update Data
+            $inventory = Inventory::whereId($id)->first();
+            $inventory->update($req->except('_method'));
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data',
+                'id' => $inventory->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Delete Data
+    public function delete($id)
+    {
+        try {
+
+            // Delete Data
+            Inventory::whereId($id)->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data'
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+}

@@ -1,0 +1,49 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateOrdersTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('orders', function (Blueprint $table) {
+            $table->id();
+
+            // Foreign
+            $table->integer('outlet_id');
+            $table->integer('customer_type_id');
+            $table->integer('customer_id');
+            $table->integer('coupon_id');
+            $table->integer('workstate_id');
+
+            // 
+            $table->string('code');
+            $table->string('company_name');
+            $table->string('customer_type_name');
+            $table->string('customer_name');
+            $table->string('coupon_name');
+            $table->string('workstate_name');
+            $table->integer('is_delivery');
+            $table->text('description');
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('orders');
+    }
+}

@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreatePoTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('po', function (Blueprint $table) {
+            $table->id();
+
+            // Foreign
+            $table->integer('outlet_id');
+            $table->integer('product_id');
+
+            // 
+            $table->dateTime('po_date');
+            $table->string('po_number');
+            $table->integer('quantity');
+            $table->decimal('unit_price');
+            $table->decimal('total_amount');
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('po');
+    }
+}
