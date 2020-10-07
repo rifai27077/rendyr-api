@@ -18,12 +18,17 @@ class CouponController extends Controller
 
 
     // Get All Data
-    public function index()
+    public function index(Request $req)
     {
         try {
 
-            // Query Data
             $data = Coupon::all();
+
+            if ($req->startDate && $req->endDate) {
+                $data = Coupon::where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate)->get();
+            }
+
+            // Query Data
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {

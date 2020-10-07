@@ -26,7 +26,7 @@ class PromoController extends Controller
             $data = Promo::all()->except(1);
 
             if ($req->startDate && $req->endDate) {
-                $data = Promo::where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate)->get();
+                $data = Promo::where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate)->where('id', '!=', 1)->get();
             }
 
             // Query Data
@@ -145,8 +145,6 @@ class PromoController extends Controller
             'description' => 'nullable',
             'start_date' => 'required|date|after:yesterday',
             'end_date' => 'required|date|after:start_date'
-            
-
         ]);
 
         // Gagal

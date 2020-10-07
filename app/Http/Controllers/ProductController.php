@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Inventory;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -17,6 +18,23 @@ class ProductController extends Controller
     public function __construct()
     {
         
+    }
+
+
+    // Validation
+    public function validation(Request $req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
+            'promo_id' => 'required|exists:App\Models\Promo,id',
+            'selling_type_id' => 'required|exists:App\Models\SellingType,id',
+            'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
+            'name' => 'required|min:3',
+            'is_sales' => 'nullable',
+            'sales_price' => 'nullable',
+            'description' => 'nullable',
+        ]);
     }
 
 
@@ -136,19 +154,9 @@ class ProductController extends Controller
     // Create Page - for Store Data
     public function store(Request $req)
     {
+
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
-            'product_image_id' => 'required|exists:App\Models\ProductImage,id',
-            'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
-            'promo_id' => 'required',
-            'code' => 'required|min:8',
-            'name' => 'required|min:3',
-            'is_sales' => 'nullable',
-            'sales_price' => 'nullable',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -166,7 +174,7 @@ class ProductController extends Controller
                 $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/product'), $imageName);
 
-                // Insert Image Name to Database
+                // Query Insert ProductImage
                 $productImage = new ProductImage;
                 $productImage->outlet_id = $req->outlet_id;
                 $productImage->name = $imageName; 
@@ -179,19 +187,29 @@ class ProductController extends Controller
             // Query Insert Product
             $req->is_sales == null ? $req->is_sales = 0 : false;
             $req->sales_price == null ? $req->sales_price = 0 : false;
-            
+
             $product = new Product;
             $product->outlet_id = $req->outlet_id;
             $product->product_category_id = $req->product_category_id;
             $product->product_image_id = $req->product_image_id;
             $product->promo_id = $req->promo_id;
-            $product->code = $req->code;
+            $product->selling_type_id = $req->selling_type_id;
+            $product->code = Str::random(6);
             $product->name = $req->name;
             $product->is_sales = $req->is_sales;
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
-            $product->selling_type_id = 1;
             $product->save();
+
+            // Query Insert Inventory
+            $inventory = new Inventory;
+            $inventory->outlet_id = $req->outlet_id;
+            $inventory->product_id = $product->id;
+            $inventory->name = $req->name;
+            $inventory->description = $req->description;
+            $inventory->quantity = 0;
+            $inventory->unit_price = 0;
+            $inventory->save();
 
             // Return Success Message
             return response()->json([
@@ -213,18 +231,7 @@ class ProductController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
-            'product_image_id' => 'required|exists:App\Models\ProductImage,id',
-            'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
-            'promo_id' => 'nullable',
-            'code' => 'required|min:8',
-            'name' => 'required|min:3',
-            'is_sales' => 'nullable',
-            'sales_price' => 'required',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -269,7 +276,7 @@ class ProductController extends Controller
             $product->is_sales = $req->is_sales;
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
-            $product->selling_type_id = 1;
+            $product->selling_type_id = $req->selling_type_id;
             $product->save();
 
             // Return Success Message
@@ -300,8 +307,7 @@ class ProductController extends Controller
             }
 
             // Delete Data
-            $product = Product::findOrFail($id);
-            $product->delete();
+            Product::whereId($id)->delete();
 
             // Return Success Message
             return response()->json([

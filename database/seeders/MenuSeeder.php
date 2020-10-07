@@ -58,7 +58,7 @@ class MenuSeeder extends Seeder
             'name' => 'Penjualan Lain',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => 'http://localhost/kasair-app/other-transaction/',
             'icon_url' => 'fa-shopping-cart',
             'order' => 5
         ]);

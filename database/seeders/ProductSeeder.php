@@ -25,7 +25,7 @@ class ProductSeeder extends Seeder
         $db->code = Str::random(8);
         $db->name = 'Gayung';
         $db->is_sales = 1;
-        $db->sales_price = 7000;
+        $db->sales_price = 10000;
         $db->description = 'Gayung Mandi';
         $db->save();
 

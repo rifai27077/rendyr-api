@@ -147,6 +147,7 @@ $router->delete('/payment/{id}','PaymentController@delete');
 
 // Payment Type Route
 $router->get('/selling-types','SellingTypeController@index');
+$router->get('/selling-types/fetch','SellingTypeController@fetch');
 $router->get('/selling-type/{id}','SellingTypeController@get');
 $router->post('/selling-type','SellingTypeController@store');
 $router->put('/selling-type/{id}','SellingTypeController@update');

@@ -66,6 +66,26 @@ class SellingTypeController extends Controller
     }
 
 
+    // Get All Data
+    public function fetch()
+    {
+        try {
+
+            // Query Data
+            $data = SellingType::all();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
     // Store Data
     public function store(Request $req)
     {
