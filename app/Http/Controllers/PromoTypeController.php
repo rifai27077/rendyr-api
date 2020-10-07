@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\PromoType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -15,6 +14,17 @@ class PromoTypeController extends Controller
     public function __construct()
     {
 
+    }
+
+
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable'
+        ]);
     }
 
 
@@ -89,12 +99,9 @@ class PromoTypeController extends Controller
 
     // Store Data
     public function store(Request $req)
-    {        
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable'
-        ]);
+    {   
+        // Validasi Data
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -127,11 +134,7 @@ class PromoTypeController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {

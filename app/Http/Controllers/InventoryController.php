@@ -20,6 +20,20 @@ class InventoryController extends Controller
     }
 
 
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'product_id' => 'required|numeric|exists:App\Models\Product,id',
+            'quantity' => 'required|numeric',
+            'unit_price' => 'required|numeric'
+        ]);
+    }
+
+
     // Get All Data
     public function index()
     {
@@ -67,7 +81,7 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = Inventory::findOrFail($id)->load('product');
+            $data = Inventory::has('product')->findOrFail($id)->load('product');
 
             // Return JSON
             return response()->json($data);
@@ -117,14 +131,7 @@ class InventoryController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'product_id' => 'required|numeric|exists:App\Models\Product,id',
-            'quantity' => 'required|numeric',
-            'unit_price' => 'required|numeric'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -156,14 +163,7 @@ class InventoryController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'product_id' => 'required|numeric|exists:App\Models\Product,id',
-            'quantity' => 'required|numeric',
-            'unit_price' => 'required|numeric'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {

@@ -22,7 +22,7 @@ class ProductController extends Controller
 
 
     // Validation
-    public function validation(Request $req)
+    public function validation($req)
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',

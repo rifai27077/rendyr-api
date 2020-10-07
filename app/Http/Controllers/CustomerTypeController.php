@@ -17,6 +17,17 @@ class CustomerTypeController extends Controller
     }
 
 
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+        ]);
+    }
+
+
     // Get All Data
     public function index()
     {
@@ -88,11 +99,7 @@ class CustomerTypeController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -125,11 +132,7 @@ class CustomerTypeController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {

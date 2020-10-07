@@ -19,6 +19,21 @@ class CustomerController extends Controller
     }
 
 
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
+            'code' => 'required|min:8',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'address' => 'required',
+            'phone' => 'required|numeric|digits_between:1,12'
+        ]);
+    }
+
+
     // Index Page - for Main DataTable Listing
     public function index()
     {
@@ -54,7 +69,7 @@ class CustomerController extends Controller
         try {
 
             // Query Data
-            $data = Customer::findOrFail($id)->load('customerType');
+            $data = Customer::has('customerType')->findOrFail($id)->with('customerType')->first();
 
             // Return JSON
             return response()->json($data);
@@ -74,7 +89,7 @@ class CustomerController extends Controller
         try {
             
             // Query Data
-            $data = Payment::where('customer_id', $customer_id)->get();
+            $data = Payment::has('paymentMethod')->where('customer_id', $customer_id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
@@ -135,15 +150,7 @@ class CustomerController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
-            'code' => 'required|min:8',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'address' => 'required',
-            'phone' => 'required|numeric|digits_between:1,12'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -176,15 +183,7 @@ class CustomerController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
-            'code' => 'required|min:8',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'address' => 'required',
-            'phone' => 'required|numeric|min:11'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {

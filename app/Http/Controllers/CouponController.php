@@ -17,6 +17,20 @@ class CouponController extends Controller
     }
 
 
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'start_date' => 'required|date|after:yesterday',
+            'end_date' => 'required|date|after:start_date',
+            'amount' => 'required'
+        ]);
+    }
+
+
     // Get All Data
     public function index(Request $req)
     {
@@ -24,6 +38,7 @@ class CouponController extends Controller
 
             $data = Coupon::all();
 
+            // Filter start_date & end_date
             if ($req->startDate && $req->endDate) {
                 $data = Coupon::where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate)->get();
             }
@@ -84,14 +99,7 @@ class CouponController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'start_date' => 'required|date|after:yesterday',
-            'end_date' => 'required|date|after:start_date',
-            'amount' => 'required'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -131,14 +139,7 @@ class CouponController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date',
-            'amount' => 'required'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {

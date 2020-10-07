@@ -17,6 +17,17 @@ class ProductCategoryController extends Controller
     }
 
 
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+        ]);
+    }
+
+
     // Get All Data
     public function index()
     {
@@ -90,11 +101,7 @@ class ProductCategoryController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -105,12 +112,13 @@ class ProductCategoryController extends Controller
         try {
 
             // Query Insert Data
-            ProductCategory::create($req->all());
+            $category = ProductCategory::create($req->all());
 
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Data!'
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $category->id
             ]);
 
         } catch (\Exception $e) {
@@ -126,11 +134,7 @@ class ProductCategoryController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -141,16 +145,14 @@ class ProductCategoryController extends Controller
         try {
 
             // Query Update Data
-            $category = ProductCategory::findOrFail($id);
-            $category->outlet_id = $req->outlet_id;
-            $category->name = $req->name;
-            $category->description = $req->description;
-            $category->save();
+            $category = ProductCategory::whereId($id)->first();
+            $category->update($req->except('_method'));
 
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!'
+                'message' => 'Berhasil Mengubah Data!',
+                'id' => $category->id
             ]);
 
         } catch (\Exception $e) {

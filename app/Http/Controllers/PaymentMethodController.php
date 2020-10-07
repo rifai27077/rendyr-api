@@ -17,6 +17,17 @@ class PaymentMethodController extends Controller
     }
 
 
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+        ]);
+    }
+
+
     // Get All Data
     public function index()
     {
@@ -70,11 +81,7 @@ class PaymentMethodController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -85,11 +92,7 @@ class PaymentMethodController extends Controller
         try {
 
             // Query Insert Data
-            $payment_method = new PaymentMethod;
-            $payment_method->outlet_id = $req->outlet_id;
-            $payment_method->name = $req->name;
-            $payment_method->description = $req->description;
-            $payment_method->save();
+            $payment_method = PaymentMethod::create($req->all());
 
             // Return Success Message
             return response()->json([
@@ -111,11 +114,7 @@ class PaymentMethodController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -126,11 +125,8 @@ class PaymentMethodController extends Controller
         try {
 
             // Query Update Data
-            $payment_method = PaymentMethod::findOrFail($id);
-            $payment_method->outlet_id = $req->outlet_id;
-            $payment_method->name = $req->name;
-            $payment_method->description = $req->description;
-            $payment_method->save();
+            $payment_method = PaymentMethod::whereId($id)->first();
+            $payment_method->update($req->except('_method'));
 
             // Return Success Message
             return response()->json([

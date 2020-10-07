@@ -18,19 +18,34 @@ class PromoController extends Controller
     }
 
 
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'promo_type_id' => 'required|numeric|exists:App\Models\PromoType,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'start_date' => 'required|date|after:yesterday',
+            'end_date' => 'required|date|after:start_date'
+        ]);
+    }
+
+
     // Get All Data
     public function index(Request $req)
     {
         try {
 
-            $data = Promo::all()->except(1);
+            $data = Promo::has('promoType')->where('id', '!=', 1);
 
+            // Filter start_date & end_date
             if ($req->startDate && $req->endDate) {
-                $data = Promo::where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate)->where('id', '!=', 1)->get();
+                $data->where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate)->get();
             }
 
             // Query Data
-            return DataTables::of($data)
+            return DataTables::of($data->get())
             ->addIndexColumn()
             ->addColumn('action', function($data) {
                 $url = 'promo';
@@ -67,7 +82,7 @@ class PromoController extends Controller
         try {
 
             // Query Data
-            $data = Promo::all();
+            $data = Promo::has('promoType')->get();
 
             // Return JSON
             return response()->json($data);
@@ -87,7 +102,7 @@ class PromoController extends Controller
         try {
 
             // Query Data
-            $data = Promo::findOrFail($id)->load('promoType');
+            $data = Promo::has('promoType')->whereId($id)->with('promoType')->first();
 
             // Return JSON
             return response()->json($data);
@@ -107,7 +122,7 @@ class PromoController extends Controller
         try {
 
             // Query Data
-            $data = Product::where('promo_id', $id)->get();
+            $data = Product::has('productCategory')->where('promo_id', $id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('sales_price', function($data) {
@@ -138,14 +153,7 @@ class PromoController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'promo_type_id' => 'required|numeric|exists:App\Models\PromoType,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'start_date' => 'required|date|after:yesterday',
-            'end_date' => 'required|date|after:start_date'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -156,14 +164,7 @@ class PromoController extends Controller
         try {
 
             // Query Insert Data
-            $promo = new Promo;
-            $promo->outlet_id = $req->outlet_id;
-            $promo->promo_type_id = $req->promo_type_id;
-            $promo->name = $req->name;
-            $promo->description = $req->description;
-            $promo->start_date = $req->start_date;
-            $promo->end_date = $req->end_date;
-            $promo->save();
+            $promo = Promo::create($req->all());
 
             // Return Success Message
             return response()->json([
@@ -185,15 +186,7 @@ class PromoController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'promo_type_id' => 'required|numeric|exists:App\Models\PromoType,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'start_date' => 'required|date|after:yesterday',
-            'end_date' => 'required|date|after:start_date'
-
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
