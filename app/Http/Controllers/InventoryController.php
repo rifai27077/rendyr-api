@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Inventory;
 use App\Models\OrderDetail;
 use App\Models\Po;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -20,15 +19,27 @@ class InventoryController extends Controller
     }
 
 
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'product_id' => 'required|numeric|exists:App\Models\Product,id',
+            'quantity' => 'required|numeric',
+            'unit_price' => 'required|numeric'
+        ]);
+    }
+
+
     // Get All Data
     public function index()
     {
         try {
 
             // Query Data
-            $data = Inventory::whereHas('product', function (Builder $query) {
-                $query->where('selling_type_id', 1);
-            })->get();
+            $data = Inventory::has('product')->get();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {
@@ -67,7 +78,7 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = Inventory::findOrFail($id)->load('product');
+            $data = Inventory::has('product')->findOrFail($id)->load('product');
 
             // Return JSON
             return response()->json($data);
@@ -98,6 +109,9 @@ class InventoryController extends Controller
             $data = $purchase->merge($order);
             return DataTables::of($data)
                 ->addIndexColumn()
+                // ->addColumn('sales_price', function($data) {
+                //     return 'Rp ' . number_format($data->product->sales_price);
+                // })
                 ->editColumn('created_at', function($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
@@ -117,14 +131,7 @@ class InventoryController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'product_id' => 'required|numeric|exists:App\Models\Product,id',
-            'quantity' => 'required|numeric',
-            'unit_price' => 'required|numeric'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -156,14 +163,7 @@ class InventoryController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'product_id' => 'required|numeric|exists:App\Models\Product,id',
-            'quantity' => 'required|numeric',
-            'unit_price' => 'required|numeric'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {

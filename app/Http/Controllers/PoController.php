@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Inventory;
 use App\Models\Po;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -17,13 +18,31 @@ class PoController extends Controller
     }
 
 
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'product_id' => 'required|numeric|exists:App\Models\Product,id',
+            'po_date' => 'required|date',
+            'po_number' => 'required|numeric',
+            'quantity' => 'required|numeric',
+            'unit_price' => 'required'
+        ]);
+    }
+
+
     // Get All Data
-    public function index()
+    public function index(Request $req)
     {
         try {
 
+            $data = Po::all();
+
+            if ($req->startDate && $req->endDate) {
+                $data = Po::whereBetween('po_date', [$req->startDate, $req->endDate])->get();
+            }
+
             // Query Data
-            $data = Po::all()->load('product');
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {
@@ -79,16 +98,7 @@ class PoController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'product_id' => 'required|numeric|exists:App\Models\Product,id',
-            'po_date' => 'required|date',
-            'po_number' => 'required|numeric',
-            'quantity' => 'required|numeric',
-            'unit_price' => 'required'
-
-
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -108,6 +118,9 @@ class PoController extends Controller
             $po->unit_price = $req->unit_price;
             $po->total_amount = ($req->unit_price * $req->quantity);
             $po->save();
+
+            // Query Update Inventory unit_price field
+            Inventory::where('product_id', $req->product_id)->update(['unit_price' => $req->unit_price]);
 
             // Return Success Message
             return response()->json([
@@ -129,17 +142,7 @@ class PoController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'product_id' => 'required|numeric|exists:App\Models\Product,id',
-            'po_date' => 'required|date',
-            'po_number' => 'required|numeric',
-            'quantity' => 'required|numeric',
-            'unit_price' => 'required'
-
-
-        ]);
-
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {

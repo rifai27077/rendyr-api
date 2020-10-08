@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CashFlow;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Symfony\Contracts\Service\Attribute\Required;
+use Yajra\DataTables\Facades\DataTables;
 
 class CashFlowController extends Controller
 {
@@ -23,7 +23,29 @@ class CashFlowController extends Controller
         try {
 
             // Query Data
-            $data = CashFlow::all();
+            $kredit = collect(Cashflow::where('is_debit', 0)->get())->map(function($item) {
+                $item['kredit'] = $item->amount;
+                $item['debit'] = '-';
+                return $item;
+            });
+            $debit = collect(Cashflow::where('is_debit', 1)->get())->map(function($item) {
+                $item['debit'] = $item->amount;
+                $item['kredit'] = '-';
+                return $item;
+            });
+            $data = $kredit->merge($debit);
+            return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function($data) {
+                $url = 'cashflow';
+                return view('component.action_column', compact('data', 'url'))->render();
+            })
+            ->editColumn('created_at', function($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->removeColumn('id')
+            ->rawColumns(['action'])
+            ->make(true);
 
             // Return JSON
             return response()->json($data);

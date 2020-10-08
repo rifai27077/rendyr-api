@@ -25,11 +25,10 @@ class CashFlowFactory extends Factory
         return [
             'name' => Str::random(5),
             'description' => $this->faker->text,
-            'is_debit' => $this->faker->randomNumber(),
-            'amount' => $this->faker->randomDigit,
-            'account_balance' => $this->faker->randomDigit,
-            'transaction_date' => $this->faker->dateTime()
-            
+            'is_debit' => $this->faker->numberBetween(0, 1),
+            'amount' => 10000,
+            'account_balance' => $this->faker->numberBetween(20000, 50000),
+            'transaction_date' => $this->faker->dateTime()   
         ];
     }
 }

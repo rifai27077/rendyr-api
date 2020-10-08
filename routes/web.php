@@ -51,18 +51,30 @@ $router->post('/customer', 'CustomerController@store');
 $router->put('/customer/{id}', 'CustomerController@update');
 // Delete
 $router->delete('/customer/{id}', 'CustomerController@delete');
+// Other
+$router->get('/customers/fetch', 'CustomerController@fetch');
 // Detail Page
 $router->get('/customer/{id}', 'CustomerController@get');
 $router->get('/customer/order-history/{customer_id}', 'CustomerController@orderHistory');
 $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@orderDetailHistory');
 
 
-// Coupon Route
+/**
+ * Coupon Route
+ */
+
+// Index Page
 $router->get('/coupons', 'CouponController@index');
-$router->get('/coupon/{id}', 'CouponController@get');
+// Create Page
 $router->post('/coupon', 'CouponController@store');
+// Update Page
 $router->put('/coupon/{id}', 'CouponController@update');
+// Other
+$router->get('/coupons/fetch', 'CouponController@fetch');
+// Delete
 $router->delete('/coupon/{id}', 'CouponController@delete');
+// Detail Page
+$router->get('/coupon/{id}', 'CouponController@get');
 
 
 // PaymentMethod Route
@@ -96,6 +108,7 @@ $router->put('/product/{id}', 'ProductController@update');
 $router->delete('/product/{id}', 'ProductController@delete');
 // Other
 $router->get('/products/fetch', 'ProductController@fetch');
+$router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
 // Detail Page
 $router->get('/product/{id}', 'ProductController@get');
 $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
@@ -147,13 +160,14 @@ $router->delete('/payment/{id}','PaymentController@delete');
 
 // Payment Type Route
 $router->get('/selling-types','SellingTypeController@index');
+$router->get('/selling-types/fetch','SellingTypeController@fetch');
 $router->get('/selling-type/{id}','SellingTypeController@get');
 $router->post('/selling-type','SellingTypeController@store');
 $router->put('/selling-type/{id}','SellingTypeController@update');
 $router->delete('/selling-type/{id}','SellingTypeController@delete');
 
 
-//PO Route
+// PO Route
 $router->get('/po','PoController@index');
 $router->get('/po/{id}','PoController@get');
 $router->post('/po','PoController@store');
@@ -161,7 +175,23 @@ $router->put('/po/{id}','PoController@update');
 $router->delete('/po/{id}','PoController@delete');
 
 
-//Menu Route
+// Cashflow route
+$router->get('/cashflows','CashFlowController@index');
+$router->get('/cashflow/{id}','CashFlowController@get');
+$router->post('/cashflow','CashFlowController@store');
+$router->put('/cashflow/{id}','CashFlowController@update');
+$router->delete('/cashflow/{id}','CashFlowController@delete');
+
+
+/**
+ * Other Transaction Route
+ */
+
+// Store Data
+$router->post('/other-transaction', 'OtherTransactionController@store');
+
+
+// Menu Route
 $router->get('/menu-master','MenuController@get_master');
 $router->get('/menu-burger','MenuController@get_sidebar');
 
@@ -172,6 +202,7 @@ $router->get('/outlet/{id}','OutletController@get');
 $router->post('/outlet','OutletController@store');
 $router->put('/outlet/{id}','OutletController@update');
 $router->delete('/outlet/{id}','OutletController@delete');
+
 
 // Test Route
 $router->get('/test', 'TestController@index');

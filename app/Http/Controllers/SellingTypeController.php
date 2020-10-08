@@ -16,6 +16,17 @@ class SellingTypeController extends Controller
 
     }
 
+    
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+        ]);
+    }
+
 
     // Get All Data
     public function index()
@@ -66,15 +77,31 @@ class SellingTypeController extends Controller
     }
 
 
+    // Get All Data
+    public function fetch()
+    {
+        try {
+
+            // Query Data
+            $data = SellingType::all();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
     // Store Data
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
@@ -107,11 +134,7 @@ class SellingTypeController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
