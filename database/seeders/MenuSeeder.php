@@ -91,6 +91,15 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
+            'name' => 'Laporan',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 0,
+            'navigation_to' => 'http://localhost/kasair-app/#',
+            'icon_url' => 'fa-user-check',
+            'order' => 8
+        ]);
+
+        DB::table('menus')->insert([
             'name' => 'Pengaturan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
