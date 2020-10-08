@@ -91,7 +91,7 @@ class ProductController extends Controller
         try {
 
             // Query Data
-            $data = Product::where('selling_type_id', 1)->with('productImage', 'productCategory', 'promo')->get();
+            $data = Product::with('productImage', 'productCategory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);
@@ -130,7 +130,7 @@ class ProductController extends Controller
     {
         try {
             // Query Data
-            $data = Product::findOrFail($id)->load('productImage', 'productCategory', 'promo');
+            $data = Product::findOrFail($id)->load('productImage', 'productCategory', 'promo', 'inventory');
 
             // Return JSON
             return response()->json($data);

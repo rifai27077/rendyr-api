@@ -67,7 +67,7 @@ class MenuSeeder extends Seeder
             'name' => 'Kas Kasir',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => '/#',
+            'navigation_to' => '/cashflow',
             'icon_url' => 'fa-money-bill-wave',
             'order' => 6
         ]);

@@ -18,10 +18,10 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 1;
         $db->customer_type_id = 1;
-        $db->code = '--';
-        $db->name = '--';
-        $db->description = '--';
-        $db->address = '--';
+        $db->code = 'Walk in Customer';
+        $db->name = 'Walk in Customer';
+        $db->description = 'Walk in Customer';
+        $db->address = 'Walk in Customer';
         $db->phone = '000';
         $db->save();
         

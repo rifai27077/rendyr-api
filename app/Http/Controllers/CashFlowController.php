@@ -25,12 +25,12 @@ class CashFlowController extends Controller
             // Query Data
             $kredit = collect(Cashflow::where('is_debit', 0)->get())->map(function($item) {
                 $item['kredit'] = $item->amount;
-                $item['debit'] = '-';
+                $item['debit'] = 0;
                 return $item;
             });
             $debit = collect(Cashflow::where('is_debit', 1)->get())->map(function($item) {
                 $item['debit'] = $item->amount;
-                $item['kredit'] = '-';
+                $item['kredit'] = 0;
                 return $item;
             });
             $data = $kredit->merge($debit);
@@ -39,6 +39,12 @@ class CashFlowController extends Controller
             ->addColumn('action', function($data) {
                 $url = 'cashflow';
                 return view('component.action_column', compact('data', 'url'))->render();
+            })
+            ->editColumn('debit', function($data) {
+                return 'Rp ' . number_format($data->debit);
+            })
+            ->editColumn('kredit', function($data) {
+                return 'Rp ' . number_format($data->kredit);
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
