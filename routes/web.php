@@ -51,18 +51,30 @@ $router->post('/customer', 'CustomerController@store');
 $router->put('/customer/{id}', 'CustomerController@update');
 // Delete
 $router->delete('/customer/{id}', 'CustomerController@delete');
+// Other
+$router->get('/customers/fetch', 'CustomerController@fetch');
 // Detail Page
 $router->get('/customer/{id}', 'CustomerController@get');
 $router->get('/customer/order-history/{customer_id}', 'CustomerController@orderHistory');
 $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@orderDetailHistory');
 
 
-// Coupon Route
+/**
+ * Coupon Route
+ */
+
+// Index Page
 $router->get('/coupons', 'CouponController@index');
-$router->get('/coupon/{id}', 'CouponController@get');
+// Create Page
 $router->post('/coupon', 'CouponController@store');
+// Update Page
 $router->put('/coupon/{id}', 'CouponController@update');
+// Other
+$router->get('/coupons/fetch', 'CouponController@fetch');
+// Delete
 $router->delete('/coupon/{id}', 'CouponController@delete');
+// Detail Page
+$router->get('/coupon/{id}', 'CouponController@get');
 
 
 // PaymentMethod Route

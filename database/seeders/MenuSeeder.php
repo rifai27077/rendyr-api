@@ -22,7 +22,7 @@ class MenuSeeder extends Seeder
             'name' => 'Kasir',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/cashier/',
+            'navigation_to' => '/cashier/',
             'icon_url' => 'fa-cash-register',
             'order' => 1
         ]);
@@ -31,7 +31,7 @@ class MenuSeeder extends Seeder
             'name' => 'Pelanggan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/customer/',
+            'navigation_to' => '/customer/',
             'icon_url' => 'fa-users',
             'order' => 2
         ]);
@@ -40,7 +40,7 @@ class MenuSeeder extends Seeder
             'name' => 'Produk',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/product/',
+            'navigation_to' => '/product/',
             'icon_url' => 'fa-shopping-basket',
             'order' => 3
         ]);
@@ -49,16 +49,16 @@ class MenuSeeder extends Seeder
             'name' => 'Pembelian',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/po/',
+            'navigation_to' => '/po/',
             'icon_url' => 'fa-box',
             'order' => 4
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Penjualan Lain',
+            'name' => 'Penjualan Non Utama',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/other-transaction/',
+            'navigation_to' => '/other-transaction/',
             'icon_url' => 'fa-shopping-cart',
             'order' => 5
         ]);
@@ -67,7 +67,7 @@ class MenuSeeder extends Seeder
             'name' => 'Kas Kasir',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/#',
             'icon_url' => 'fa-money-bill-wave',
             'order' => 6
         ]);
@@ -76,7 +76,7 @@ class MenuSeeder extends Seeder
             'name' => 'Stok Inventori',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/inventory/',
+            'navigation_to' => '/inventory/',
             'icon_url' => 'fa-boxes',
             'order' => 7
         ]);
@@ -85,7 +85,7 @@ class MenuSeeder extends Seeder
             'name' => 'Absensi',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/#',
             'icon_url' => 'fa-user-check',
             'order' => 8
         ]);
@@ -94,7 +94,7 @@ class MenuSeeder extends Seeder
             'name' => 'Pengaturan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/payment-method',
+            'navigation_to' => '/payment-method/',
             'icon_url' => 'fa-cog',
             'order' => 9
         ]);
@@ -105,7 +105,7 @@ class MenuSeeder extends Seeder
             'name' => 'Info Outlet',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/outlet/',
             'icon_url' => 'fa-store',
             'order' => 1
         ]);
@@ -114,7 +114,7 @@ class MenuSeeder extends Seeder
             'name' => 'Daftar Pengguna',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/#',
             'icon_url' => 'fa-users',
             'order' => 2
         ]);
@@ -123,7 +123,7 @@ class MenuSeeder extends Seeder
             'name' => 'Struk dan Biaya',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/#',
             'icon_url' => 'fa-file-invoice',
             'order' => 3
         ]);
@@ -132,7 +132,7 @@ class MenuSeeder extends Seeder
             'name' => 'Printer',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/#',
             'icon_url' => 'fa-print',
             'order' => 4
         ]);
@@ -141,7 +141,7 @@ class MenuSeeder extends Seeder
             'name' => 'Metode Pembayaran',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/payment-method/',
+            'navigation_to' => '/payment-method/',
             'icon_url' => 'fa-credit-card',
             'order' => 5
         ]);
@@ -150,7 +150,7 @@ class MenuSeeder extends Seeder
             'name' => 'Promo',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/promo/',
+            'navigation_to' => '/promo/',
             'icon_url' => 'fa-tags',
             'order' => 6
         ]);
@@ -159,7 +159,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Tipe Promo',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/promo-type/',
+        //     'navigation_to' => '/promo-type/',
         //     'icon_url' => 'fa-tag',
         //     'order' => 7
         // ]);
@@ -168,7 +168,7 @@ class MenuSeeder extends Seeder
             'name' => 'Kupon',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/coupon/',
+            'navigation_to' => '/coupon/',
             'icon_url' => 'fa-percent',
             'order' => 8
         ]);
@@ -177,7 +177,7 @@ class MenuSeeder extends Seeder
             'name' => 'Kendaraan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/vehicle/',
+            'navigation_to' => '/vehicle/',
             'icon_url' => 'fa-truck',
             'order' => 9
         ]);
@@ -186,7 +186,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Tipe Kendaraan',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/vehicle-type/',
+        //     'navigation_to' => '/vehicle-type/',
         //     'icon_url' => 'fa-truck',
         //     'order' => 10
         // ]);
@@ -195,7 +195,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Tipe Pelanggan',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/customer-type/',
+        //     'navigation_to' => '/customer-type/',
         //     'icon_url' => 'fa-users',
         //     'order' => 11 
         // ]);
@@ -204,7 +204,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Kategori Produk',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/product-category/',
+        //     'navigation_to' => '/product-category/',
         //     'icon_url' => 'fa-clipboard-list',
         //     'order' => 12
         // ]);
@@ -213,7 +213,7 @@ class MenuSeeder extends Seeder
             'name' => 'Jenis Penjualan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/selling-type/',
+            'navigation_to' => '/selling-type/',
             'icon_url' => 'fa-ticket-alt',
             'order' => 13
         ]);
@@ -222,7 +222,7 @@ class MenuSeeder extends Seeder
             'name' => 'Lainnya',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/#',
             'icon_url' => 'fa-th-list',
             'order' => 13
         ]);
@@ -235,7 +235,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Tipe Pelanggan',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/customer-type/',
+        //     'navigation_to' => '/customer-type/',
         //     'icon_url' => 'fa-users',
         //     'order' => 
         // ]);
@@ -243,7 +243,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Produk',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/product/',
+        //     'navigation_to' => '/product/',
         //     'icon_url' => 'fa-shopping-basket',
         //     'order' => 
         // ]);
@@ -251,7 +251,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Kategori',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/product-category/',
+        //     'navigation_to' => '/product-category/',
         //     'icon_url' => 'fa-clipboard-list',
         //     'order' =>
         // ]);
@@ -259,7 +259,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Promo',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/promo/',
+        //     'navigation_to' => '/promo/',
         //     'icon_url' => 'fa-tags',
         //     'order' =>
         // ]);
@@ -267,7 +267,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Tipe Promo',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/promo-type/',
+        //     'navigation_to' => '/promo-type/',
         //     'icon_url' => 'fa-tag',
         //     'order' =>
         // ]);
@@ -275,7 +275,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Kupon',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/coupon/',
+        //     'navigation_to' => '/coupon/',
         //     'icon_url' => 'fa-percent',
         //     'order' =>
         // ]);
@@ -283,7 +283,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Kendaraan',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/vehicle/',
+        //     'navigation_to' => '/vehicle/',
         //     'icon_url' => 'fa-truck',
         //     'order' =>
         // ]);
@@ -291,7 +291,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Tipe Kendaraan',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/vehicle-type/',
+        //     'navigation_to' => '/vehicle-type/',
         //     'icon_url' => 'fa-truck',
         //     'order' =>
         // ]);
@@ -299,7 +299,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Tipe Pembayaran',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/Payment-type/',
+        //     'navigation_to' => '/Payment-type/',
         //     'icon_url' => 'fa-credit-card',
         //     'order' =>
         // ]);
@@ -307,7 +307,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Metode Pembayaran',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/payment-method/',
+        //     'navigation_to' => '/payment-method/',
         //     'icon_url' => 'fa-credit-card',
         //     'order' =>
         // ]);
@@ -315,7 +315,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Master Pre Order',
         //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
         //     'is_master' => 1,
-        //     'navigation_to' => 'http://localhost/kasair-app/po/',
+        //     'navigation_to' => '/po/',
         //     'icon_url' => 'fa-box',
         //     'order' =>
 

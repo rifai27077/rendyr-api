@@ -23,8 +23,8 @@ class OrderSeeder extends Seeder
         $data = new Order;
         $data->outlet_id = 1;
         $data->customer_type_id = 1;
-        $data->customer_id = 1;
-        $data->coupon_id = 1;
+        $data->customer_id = 2;
+        $data->coupon_id = 2;
         $data->workstate_id = 1;
         $data->code = 'ABCD';
         $data->company_name = Company::whereId(1)->first()->name;
@@ -39,8 +39,8 @@ class OrderSeeder extends Seeder
         $data = new Order;
         $data->outlet_id = 1;
         $data->customer_type_id = 2;
-        $data->customer_id = 2;
-        $data->coupon_id = 1;
+        $data->customer_id = 3;
+        $data->coupon_id = 3;
         $data->workstate_id = 1;
         $data->code = 'ABCD';
         $data->company_name = Company::whereId(1)->first()->name;

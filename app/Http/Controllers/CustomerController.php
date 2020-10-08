@@ -35,12 +35,17 @@ class CustomerController extends Controller
 
 
     // Index Page - for Main DataTable Listing
-    public function index()
+    public function index(Request $req)
     {
         try {
 
-            // Query Data
             $data = Customer::has('customerType')->get();
+
+            if ($req->startDate && $req->endDate) {
+                $data = Customer::whereBetween('created_at', [$req->startDate, $req->endDate])->get();
+            }
+
+            // Query Data
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {
@@ -59,6 +64,26 @@ class CustomerController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
+        }
+    }
+
+
+    // Get Data
+    public function fetch()
+    {
+        try {
+
+            // Query Data
+            $data = Customer::has('customerType')->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
         }
     }
 
