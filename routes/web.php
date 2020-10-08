@@ -108,6 +108,7 @@ $router->put('/product/{id}', 'ProductController@update');
 $router->delete('/product/{id}', 'ProductController@delete');
 // Other
 $router->get('/products/fetch', 'ProductController@fetch');
+$router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
 // Detail Page
 $router->get('/product/{id}', 'ProductController@get');
 $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
@@ -166,7 +167,7 @@ $router->put('/selling-type/{id}','SellingTypeController@update');
 $router->delete('/selling-type/{id}','SellingTypeController@delete');
 
 
-//PO Route
+// PO Route
 $router->get('/po','PoController@index');
 $router->get('/po/{id}','PoController@get');
 $router->post('/po','PoController@store');
@@ -174,7 +175,23 @@ $router->put('/po/{id}','PoController@update');
 $router->delete('/po/{id}','PoController@delete');
 
 
-//Menu Route
+// Cashflow route
+$router->get('/cashflows','CashFlowController@index');
+$router->get('/cashflow/{id}','CashFlowController@get');
+$router->post('/cashflow','CashFlowController@store');
+$router->put('/cashflow/{id}','CashFlowController@update');
+$router->delete('/cashflow/{id}','CashFlowController@delete');
+
+
+/**
+ * Other Transaction Route
+ */
+
+// Store Data
+$router->post('/other-transaction', 'OtherTransactionController@store');
+
+
+// Menu Route
 $router->get('/menu-master','MenuController@get_master');
 $router->get('/menu-burger','MenuController@get_sidebar');
 
@@ -185,6 +202,7 @@ $router->get('/outlet/{id}','OutletController@get');
 $router->post('/outlet','OutletController@store');
 $router->put('/outlet/{id}','OutletController@update');
 $router->delete('/outlet/{id}','OutletController@delete');
+
 
 // Test Route
 $router->get('/test', 'TestController@index');

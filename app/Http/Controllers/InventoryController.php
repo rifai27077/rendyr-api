@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Inventory;
 use App\Models\OrderDetail;
 use App\Models\Po;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -40,9 +39,7 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = Inventory::whereHas('product', function (Builder $query) {
-                $query->where('selling_type_id', 1);
-            })->get();
+            $data = Inventory::has('product')->get();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {
@@ -112,6 +109,9 @@ class InventoryController extends Controller
             $data = $purchase->merge($order);
             return DataTables::of($data)
                 ->addIndexColumn()
+                // ->addColumn('sales_price', function($data) {
+                //     return 'Rp ' . number_format($data->product->sales_price);
+                // })
                 ->editColumn('created_at', function($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })

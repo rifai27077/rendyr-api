@@ -39,7 +39,7 @@ class CustomerController extends Controller
     {
         try {
 
-            $data = Customer::has('customerType')->get();
+            $data = Customer::has('customerType')->where('id', '!=', 1)->get();
 
             if ($req->startDate && $req->endDate) {
                 $data = Customer::whereBetween('created_at', [$req->startDate, $req->endDate])->get();
@@ -94,7 +94,7 @@ class CustomerController extends Controller
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->findOrFail($id)->with('customerType')->first();
+            $data = Customer::has('customerType')->whereId($id)->with('customerType')->first();
 
             // Return JSON
             return response()->json($data);

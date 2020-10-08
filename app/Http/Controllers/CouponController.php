@@ -36,7 +36,7 @@ class CouponController extends Controller
     {
         try {
 
-            $data = Coupon::all();
+            $data = Coupon::where('id', '!=', 1);
 
             // Filter start_date & end_date
             if ($req->startDate && $req->endDate) {
@@ -44,7 +44,7 @@ class CouponController extends Controller
             }
 
             // Query Data
-            return DataTables::of($data)
+            return DataTables::of($data->get())
             ->addIndexColumn()
             ->addColumn('action', function($data) {
                 $url = 'coupon';

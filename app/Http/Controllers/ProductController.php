@@ -39,12 +39,18 @@ class ProductController extends Controller
 
 
     // Index Page - for Main DataTable Listing
-    public function index()
+    public function index(Request $req)
     {
         try {
 
+            $data = Product::all();
+
+            // Filter Selling Type
+            if ($req->sellingTypeId) {
+                $data = Product::where('selling_type_id', $req->sellingTypeId)->get();
+            }
+
             // Query Data
-            $data = Product::where('selling_type_id', 1)->get();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {
@@ -53,6 +59,9 @@ class ProductController extends Controller
             })
             ->addColumn('category_name', function($data) {
                 return $data->productCategory->name;
+            })
+            ->addColumn('selling_type_name', function($data) {
+                return $data->sellingType->name;
             })
             ->addColumn('product_image', function($data) {
                 return view('component.image', compact('data'));
@@ -82,7 +91,27 @@ class ProductController extends Controller
         try {
 
             // Query Data
-            $data = Product::all()->load('productImage', 'productCategory', 'promo');
+            $data = Product::where('selling_type_id', 1)->with('productImage', 'productCategory', 'promo')->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get All Other Transaction Product
+    public function fetchOtherProduct()
+    {
+        try {
+
+            // Query Data
+            $data = Product::where('selling_type_id', 2)->with('productImage', 'productCategory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);

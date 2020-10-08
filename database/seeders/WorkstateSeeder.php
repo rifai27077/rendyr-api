@@ -29,8 +29,8 @@ class WorkstateSeeder extends Seeder
 
         $db = new Workstate;
         $db->outlet_id = 1;
-        $db->name = 'Sampai';
-        $db->description = 'Sampai';
+        $db->name = 'Diterima';
+        $db->description = 'Diterima';
         $db->save();
         
     }
