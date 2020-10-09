@@ -30,23 +30,46 @@ class CashFlowController extends Controller
     }
 
 
+    // Check Filter
+    private function checkData()
+    {
+        // Query Data
+        $kredit = collect(Cashflow::where('is_debit', 0)->get())->map(function($item) {
+            $item['kredit'] = $item->amount;
+            $item['debit'] = 0;
+            return $item;
+        });
+        $debit = collect(Cashflow::where('is_debit', 1)->get())->map(function($item) {
+            $item['debit'] = $item->amount;
+            $item['kredit'] = 0;
+            return $item;
+        });
+        return $kredit->merge($debit)->sortDesc();
+    }
+
+
     // Get All Data
-    public function index()
+    public function index(Request $req)
     {
         try {
 
-            // Query Data
-            $kredit = collect(Cashflow::where('is_debit', 0)->get())->map(function($item) {
-                $item['kredit'] = $item->amount;
-                $item['debit'] = 0;
-                return $item;
-            });
-            $debit = collect(Cashflow::where('is_debit', 1)->get())->map(function($item) {
-                $item['debit'] = $item->amount;
-                $item['kredit'] = 0;
-                return $item;
-            });
-            $data = $kredit->merge($debit)->sortDesc();
+            $data = $this->checkData();
+
+            // Filter start_date & end_date
+            if ($req->startDate && $req->endDate) {
+                $kredit = collect(Cashflow::where('is_debit', 0)->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
+                    $item['kredit'] = $item->amount;
+                    $item['debit'] = 0;
+                    return $item;
+                });
+                $debit = collect(Cashflow::where('is_debit', 1)->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
+                    $item['debit'] = $item->amount;
+                    $item['kredit'] = 0;
+                    return $item;
+                });
+                $data = $kredit->merge($debit)->sortDesc();
+            }
+            
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {
