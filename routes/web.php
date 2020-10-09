@@ -207,3 +207,5 @@ $router->delete('/outlet/{id}','OutletController@delete');
 // Test Route
 // Test
 $router->get('/test', 'TestController@index');
+
+$router->get('/', 'Controller@welcome');
