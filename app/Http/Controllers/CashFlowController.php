@@ -115,7 +115,7 @@ class CashFlowController extends Controller
         // Berhasil
         try {
        
-            $oldAccountBalance = Cashflow::latest()->first()->account_balance;
+            $oldAccountBalance = Cashflow::orderBy('id', 'desc')->first()->account_balance;
             $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - $req->amount;
 
             // Query Insert Data
@@ -148,14 +148,7 @@ class CashFlowController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'is_debit' => 'required|numeric',
-            'amount' => 'required|decimal',
-            'account_balance' => 'required|decimal',
-            'transaction_date' => 'required|date'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
