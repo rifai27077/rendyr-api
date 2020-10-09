@@ -17,6 +17,19 @@ class CashFlowController extends Controller
     }
 
 
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'name' => 'required|min:3',
+            'description' => 'nullable',
+            'is_debit' => 'required|numeric',
+            'amount' => 'required|numeric',
+            'transaction_date' => 'required|date'
+        ]);
+    }
+
+
     // Get All Data
     public function index()
     {
@@ -33,12 +46,15 @@ class CashFlowController extends Controller
                 $item['kredit'] = 0;
                 return $item;
             });
-            $data = $kredit->merge($debit);
+            $data = $kredit->merge($debit)->sortDesc();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {
                 $url = 'cashflow';
                 return view('component.action_column', compact('data', 'url'))->render();
+            })
+            ->editColumn('account_balance', function($data) {
+                return 'Rp ' . number_format($data->account_balance);
             })
             ->editColumn('debit', function($data) {
                 return 'Rp ' . number_format($data->debit);
@@ -49,7 +65,7 @@ class CashFlowController extends Controller
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
-            ->removeColumn('id')
+            ->removeColumn('id')->removeColumn('amount')
             ->rawColumns(['action'])
             ->make(true);
 
@@ -89,29 +105,27 @@ class CashFlowController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'is_debit' => 'required|numeric',
-            'amount' => 'required|decimal',
-            'account_balance' => 'required|decimal',
-            'transaction_date' => 'required|date'
-        ]);
+        $validator = $this->validation($req);
 
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
+
         // Berhasil
         try {
        
+            $oldAccountBalance = Cashflow::latest()->first()->account_balance;
+            $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - $req->amount;
+
             // Query Insert Data
             $cashflow = new CashFlow;
             $cashflow->name = $req->name;
+            $cashflow->outlet_id = $req->outlet_id;
             $cashflow->description = $req->description;
             $cashflow->is_debit = $req->is_debit;
             $cashflow->amount = $req->amount;
-            $cashflow->account_balance = $req->account_balance;
+            $cashflow->account_balance = $newAccountBalance;
             $cashflow->transaction_date = $req->transaction_date;
             $cashflow->save();
 
