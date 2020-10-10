@@ -111,6 +111,7 @@ class OutletController extends Controller
     // Store Data
     public function store(Request $req)
     {
+
         // Validasi Data
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -132,7 +133,6 @@ class OutletController extends Controller
         // Berhasil
         try {
 
-            dd($req->all());
             // Query Insert Data
             if($req->hasFile('image'))
             {
@@ -168,6 +168,7 @@ class OutletController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!'
             ]);
+
         } catch (\Exception $e) {
 
             // Return Exception Message
