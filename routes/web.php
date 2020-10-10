@@ -213,4 +213,5 @@ $router->get('/', 'Controller@welcome');
 
 // Order
 $router->get('/orders', 'OrderController@index');
+$router->get('/order/get-order-listing-page/{id}', 'OrderController@getOrderListingPage');
 $router->post('/order', 'OrderController@store');

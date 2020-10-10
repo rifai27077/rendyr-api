@@ -6,7 +6,6 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Coupon;
-use App\Models\Inventory;
 use App\Models\OrderDetail;
 use App\Models\Outlet;
 use App\Models\Workstate;
@@ -68,6 +67,8 @@ class OrderController extends Controller
         }
     }
 
+
+    // Store Data
     public function store(Request $req)
     {
         date_default_timezone_set('Asia/Jakarta');
@@ -142,12 +143,9 @@ class OrderController extends Controller
                 $orderDetail->quantity = $item['quantity'];
                 $orderDetail->amount = $product->sales_price;
                 $orderDetail->total_amount = ($product->sales_price * $item['quantity']);
-                $orderDetail->description = 'X';//$item->description;
+                $orderDetail->description = 'X'; // $item->description;
                 $orderDetail->save();
             }
-
-
-
 
             // Return Success Message
             return response()->json([
@@ -162,6 +160,14 @@ class OrderController extends Controller
             return response()->json($e->getMessage(), 500);
 
         }
+    }
+
+
+    // Get Order Listing Page
+    public function getOrderListingPage(Request $req, $id)
+    {
+        $data = Product::whereId($id)->first();
+        return view('component.cashier_order_listing', compact('data'));
     }
 
 }
