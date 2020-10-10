@@ -9,6 +9,6 @@ class Controller extends BaseController
     // Validation
     public function welcome()
     {
-        return '<div style="font-weight:bold; text-align: center;">Kasair</div>';
+        return '<div style="font-weight:bold; text-align: center;">Kasair API</div>';
     }
 }
