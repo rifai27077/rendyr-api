@@ -17,20 +17,20 @@ class WorkstateSeeder extends Seeder
         // Seed Table
         $db = new Workstate;
         $db->outlet_id = 1;
-        $db->name = 'Diproses';
-        $db->description = 'Diproses';
+        $db->name = 'Simpan';
+        $db->description = 'Simpan';
         $db->save();
 
         $db = new Workstate;
         $db->outlet_id = 1;
-        $db->name = 'Dikirim';
-        $db->description = 'Dikirim';
+        $db->name = 'Bayar';
+        $db->description = 'Bayar';
         $db->save();
 
         $db = new Workstate;
         $db->outlet_id = 1;
-        $db->name = 'Diterima';
-        $db->description = 'Diterima';
+        $db->name = 'Selesai';
+        $db->description = 'Selesai';
         $db->save();
         
     }

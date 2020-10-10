@@ -17,20 +17,14 @@ class CustomerTypeSeeder extends Seeder
         // Seed Table
         $db = new CustomerType;
         $db->outlet_id = 1;
-        $db->name = 'Berbayar';
-        $db->description = 'Pengguna Berbayar Bulanan';
+        $db->name = 'Pelanggan';
+        $db->description = 'Customer yang sudah terdaftar dalam system';
         $db->save();
 
         $db = new CustomerType;
         $db->outlet_id = 1;
-        $db->name = 'Gratis';
-        $db->description = 'Pengguna Gratis';
-        $db->save();
-
-        $db = new CustomerType;
-        $db->outlet_id = 1;
-        $db->name = 'Premium';
-        $db->description = 'Pengguna Layanan Lebih';
+        $db->name = 'Non Pelanggan';
+        $db->description = 'Customer yang belum terdaftar dalam system';
         $db->save();
         
     }

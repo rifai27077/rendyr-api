@@ -21,7 +21,7 @@ class CreateCouponsTable extends Migration
 
             // 
             $table->string('name');
-            $table->text('description');
+            $table->text('description')->default('');
             $table->dateTime('start_date');
             $table->dateTime('end_date');
             $table->decimal('amount');
