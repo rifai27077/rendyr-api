@@ -335,8 +335,11 @@ class ProductController extends Controller
                 unlink(public_path('image/product/' . $oldImageName));
             }
 
-            // Delete Data
+            // Delete Data on Product Table
             Product::whereId($id)->delete();
+
+            // Delete Data on Inventory Table
+            // Inventory::where('product_id', $id)->delete();
 
             // Return Success Message
             return response()->json([
