@@ -21,7 +21,7 @@ class CreateVehicleTypesTable extends Migration
 
             // 
             $table->string('name');
-            $table->text('description');
+            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });

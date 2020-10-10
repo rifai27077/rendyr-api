@@ -26,7 +26,6 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('quantity');
             $table->decimal('amount');
             $table->decimal('total_amount');
-            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });

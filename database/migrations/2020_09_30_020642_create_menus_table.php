@@ -16,7 +16,7 @@ class CreateMenusTable extends Migration
         Schema::create('menus', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->text('description');
+            $table->text('description')->default('');
             $table->integer('is_master');
             $table->string('navigation_to');
             $table->string('icon_url');

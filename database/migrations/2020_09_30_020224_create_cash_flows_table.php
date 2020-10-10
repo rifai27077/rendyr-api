@@ -21,7 +21,7 @@ class CreateCashFlowsTable extends Migration
 
             // 
             $table->string('name');
-            $table->text('description');
+            $table->text('description')->default('');
             $table->integer('is_debit');
             $table->decimal('amount');
             $table->decimal('account_balance');

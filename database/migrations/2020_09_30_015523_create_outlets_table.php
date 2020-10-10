@@ -30,7 +30,7 @@ class CreateOutletsTable extends Migration
             $table->string('latitude');
             $table->string('image');
             $table->string('splash_screen');
-            $table->text('description');
+            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });

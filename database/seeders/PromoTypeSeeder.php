@@ -17,14 +17,14 @@ class PromoTypeSeeder extends Seeder
         // Seed Table
         $db = new PromoType;
         $db->outlet_id = 1;
-        $db->name = 'Tipe Promo 1';
-        $db->description = 'Ini Tipe Promo 1';
+        $db->name = 'Pengguna Baru';
+        $db->description = 'Pengguna Baru';
         $db->save();
 
         $db = new PromoType;
         $db->outlet_id = 1;
-        $db->name = 'Tipe Promo 2';
-        $db->description = 'Ini Tipe Promo 2';
+        $db->name = 'Pelanggan Tetap';
+        $db->description = 'Pelanggan Tetap';
         $db->save();
         
     }
