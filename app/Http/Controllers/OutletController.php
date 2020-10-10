@@ -115,9 +115,11 @@ class OutletController extends Controller
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
+            'code' => 'required|min:3',
             'address' => 'required|min:3',
-            'longitude' => 'required',
-            'latitude' => 'required',
+            'tax_name' => 'string',
+            'tax_amount' => 'numeric',
+            'enable_tax' => 'boolean', 
             'image' => 'required',
             'description' => 'required|min:3',
         ]);
@@ -130,6 +132,7 @@ class OutletController extends Controller
         // Berhasil
         try {
 
+            dd($req->all());
             // Query Insert Data
             if($req->hasFile('image'))
             {
@@ -137,10 +140,22 @@ class OutletController extends Controller
                 $image_name = time()."-".Str::slug($req->name). '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/outlet'),$image_name);
                 
+                // Set Default tax if null
+                if($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null)
+                {
+                    $req->enable_tax = '0';
+                    $req->tax_name = 'Tidak Ada Pajak';
+                    $req->tax_amount = 0;
+                }
+
                 $outlet = new Outlet;
                 $outlet->company_id = $req->company_id;
                 $outlet->name = $req->name;
+                $outlet->code = $req->code;
                 $outlet->address = $req->address;
+                $outlet->tax_name = $req->tax_name;
+                $outlet->tax_amount = $req->tax_amount;
+                $outlet->enable_tax = $req->enable_tax;
                 $outlet->longitude = $req->longitude;
                 $outlet->latitude = $req->latitude;
                 $outlet->image = $image_name;
@@ -168,9 +183,11 @@ class OutletController extends Controller
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
+            'code' => 'required|min:3',
             'address' => 'required|min:3',
-            'longitude' => 'required',
-            'latitude' => 'required',
+            'tax_name' => 'string',
+            'tax_amount' => 'numeric',
+            'enable_tax' => 'boolean', 
             'image' => 'required',
             'description' => 'required|min:3',
         ]);
@@ -198,11 +215,23 @@ class OutletController extends Controller
                 $image_name = time()."-".Str::slug($req->name). '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/outlet'),$image_name);
                 
+                // Set Default tax if null
+                if($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null)
+                {
+                    $req->enable_tax = '0';
+                    $req->tax_name = 'Tidak Ada Pajak';
+                    $req->tax_amount = 0;
+                }
+
                 //Update outlet
                 $outlet = Outlet::findOrFail($id);
                 $outlet->company_id = $req->company_id;
                 $outlet->name = $req->name;
+                $outlet->code = $req->code;
                 $outlet->address = $req->address;
+                $outlet->tax_name = $req->tax_name;
+                $outlet->tax_amount = $req->tax_amount;
+                $outlet->enable_tax = $req->enable_tax;
                 $outlet->longitude = $req->longitude;
                 $outlet->latitude = $req->latitude;
                 $outlet->image = $image_name;

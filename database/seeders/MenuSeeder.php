@@ -250,7 +250,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Penjualan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-            'is_master' => 0,
+            'is_master' => 2,
             'navigation_to' => 'http://localhost/kasair-app/#',
             'icon_url' => 'fa-file-pdf',
             'order' => 1
@@ -259,7 +259,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Pengeluaran',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-            'is_master' => 0,
+            'is_master' => 2,
             'navigation_to' => 'http://localhost/kasair-app/#',
             'icon_url' => 'fa-file-pdf',
             'order' => 2
@@ -268,7 +268,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Laba & Rugi',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-            'is_master' => 0,
+            'is_master' => 2,
             'navigation_to' => 'http://localhost/kasair-app/#',
             'icon_url' => 'fa-file-pdf',
             'order' => 3
@@ -277,7 +277,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Pemakaian Kas Kasir',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-            'is_master' => 0,
+            'is_master' => 2,
             'navigation_to' => 'http://localhost/kasair-app/#',
             'icon_url' => 'fa-file-pdf',
             'order' => 4
@@ -286,7 +286,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Rekapitulasi Absen',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-            'is_master' => 0,
+            'is_master' => 2,
             'navigation_to' => 'http://localhost/kasair-app/#',
             'icon_url' => 'fa-file-pdf',
             'order' => 5

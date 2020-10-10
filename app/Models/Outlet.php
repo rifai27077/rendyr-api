@@ -21,7 +21,6 @@ class Outlet extends Model
     // Mass Assignment 
     protected $guarded = [];
 
-
     /**
      * Eloquent Relation
      */
