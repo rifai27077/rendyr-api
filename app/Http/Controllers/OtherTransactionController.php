@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Coupon;
+use App\Models\Inventory;
 use App\Models\OrderDetail;
 use App\Models\Outlet;
 use App\Models\Workstate;
@@ -50,8 +51,17 @@ class OtherTransactionController extends Controller
         // Berhasil
         try {
             
-            $customer = Customer::whereId($req->customer_id)->first();
+            // Check Stock
             $product = Product::whereId($req->product_id)->first();
+            if ($req->quantity > $product->inventory->quantity) {
+                return response()->json([
+                    'title' => 'error',
+                    'message' => 'Jumlah Barang Melebihi Jumlah Stock!',
+                ], 406);
+            }
+
+            $customer = Customer::whereId($req->customer_id)->first();
+            
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $workstate = Workstate::whereId(3)->first();
             $companyName = Outlet::whereId($req->outlet_id)->first()->company->name;

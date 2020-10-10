@@ -15,6 +15,11 @@ class CreateCashFlowsTable extends Migration
     {
         Schema::create('cash_flows', function (Blueprint $table) {
             $table->id();
+
+            // Foreign
+            $table->integer('outlet_id');
+
+            // 
             $table->string('name');
             $table->text('description');
             $table->integer('is_debit');

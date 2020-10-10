@@ -91,7 +91,7 @@ class ProductController extends Controller
         try {
 
             // Query Data
-            $data = Product::where('selling_type_id', 1)->with('productImage', 'productCategory', 'promo')->get();
+            $data = Product::with('productImage', 'productCategory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);
@@ -130,7 +130,7 @@ class ProductController extends Controller
     {
         try {
             // Query Data
-            $data = Product::findOrFail($id)->load('productImage', 'productCategory', 'promo');
+            $data = Product::findOrFail($id)->load('productImage', 'productCategory', 'promo', 'inventory');
 
             // Return JSON
             return response()->json($data);
@@ -335,8 +335,11 @@ class ProductController extends Controller
                 unlink(public_path('image/product/' . $oldImageName));
             }
 
-            // Delete Data
+            // Delete Data on Product Table
             Product::whereId($id)->delete();
+
+            // Delete Data on Inventory Table
+            // Inventory::where('product_id', $id)->delete();
 
             // Return Success Message
             return response()->json([
