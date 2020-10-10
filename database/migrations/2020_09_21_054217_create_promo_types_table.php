@@ -21,7 +21,7 @@ class CreatePromoTypesTable extends Migration
 
             // 
             $table->string('name');
-            $table->text('description')->nullable();
+            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });
