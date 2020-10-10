@@ -91,6 +91,24 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
+            'name' => 'Laporan',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 0,
+            'navigation_to' => 'http://localhost/kasair-app/#',
+            'icon_url' => 'fa-file-pdf',
+            'order' => 9
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Pesan',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 0,
+            'navigation_to' => 'http://localhost/kasair-app/#',
+            'icon_url' => 'fa-envelope',
+            'order' => 9
+        ]);
+
+        DB::table('menus')->insert([
             'name' => 'Pengaturan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
@@ -228,98 +246,51 @@ class MenuSeeder extends Seeder
         ]);
 
 
+        // =============== Menu Laporan =====================
+        DB::table('menus')->insert([
+            'name' => 'Laporan Penjualan',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 2,
+            'navigation_to' => 'http://localhost/kasair-app/#',
+            'icon_url' => 'fa-file-pdf',
+            'order' => 1
+        ]);
         
+        DB::table('menus')->insert([
+            'name' => 'Laporan Pengeluaran',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 2,
+            'navigation_to' => 'http://localhost/kasair-app/#',
+            'icon_url' => 'fa-file-pdf',
+            'order' => 2
+        ]);
 
-        //================= Data Master For Backup =========================
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Tipe Pelanggan',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/customer-type/',
-        //     'icon_url' => 'fa-users',
-        //     'order' => 
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Produk',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/product/',
-        //     'icon_url' => 'fa-shopping-basket',
-        //     'order' => 
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Kategori',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/product-category/',
-        //     'icon_url' => 'fa-clipboard-list',
-        //     'order' =>
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Promo',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/promo/',
-        //     'icon_url' => 'fa-tags',
-        //     'order' =>
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Tipe Promo',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/promo-type/',
-        //     'icon_url' => 'fa-tag',
-        //     'order' =>
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Kupon',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/coupon/',
-        //     'icon_url' => 'fa-percent',
-        //     'order' =>
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Kendaraan',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/vehicle/',
-        //     'icon_url' => 'fa-truck',
-        //     'order' =>
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Tipe Kendaraan',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/vehicle-type/',
-        //     'icon_url' => 'fa-truck',
-        //     'order' =>
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Tipe Pembayaran',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/Payment-type/',
-        //     'icon_url' => 'fa-credit-card',
-        //     'order' =>
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Metode Pembayaran',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/payment-method/',
-        //     'icon_url' => 'fa-credit-card',
-        //     'order' =>
-        // ]);
-        // DB::table('menus')->insert([
-        //     'name' => 'Master Pre Order',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'is_master' => 1,
-        //     'navigation_to' => '/po/',
-        //     'icon_url' => 'fa-box',
-        //     'order' =>
+        DB::table('menus')->insert([
+            'name' => 'Laporan Laba & Rugi',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 2,
+            'navigation_to' => 'http://localhost/kasair-app/#',
+            'icon_url' => 'fa-file-pdf',
+            'order' => 3
+        ]);
 
-        // ]);
-            
+        DB::table('menus')->insert([
+            'name' => 'Laporan Pemakaian Kas Kasir',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 2,
+            'navigation_to' => 'http://localhost/kasair-app/#',
+            'icon_url' => 'fa-file-pdf',
+            'order' => 4
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Laporan Rekapitulasi Absen',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 2,
+            'navigation_to' => 'http://localhost/kasair-app/#',
+            'icon_url' => 'fa-file-pdf',
+            'order' => 5
+        ]);
+
     }
 }

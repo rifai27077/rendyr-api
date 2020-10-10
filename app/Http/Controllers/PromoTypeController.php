@@ -22,8 +22,7 @@ class PromoTypeController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable'
+            'name' => 'required|unique:promo_types'
         ]);
     }
 
