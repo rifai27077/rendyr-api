@@ -29,10 +29,9 @@ class OrderController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
-            'customer_id' => 'required|numeric|exists:App\Models\Customer,id',
-            'coupon_id' => 'required|numeric|exists:App\Models\Coupon,id',
-
+            // 'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
+            // 'customer_id' => 'required|numeric|exists:App\Models\Customer,id',
+            // 'coupon_id' => 'required|numeric|exists:App\Models\Coupon,id',
             'product_id.*' => 'required|numeric|exists:App\Models\Product,id',
             'quantity.*' => 'required|numeric'
         ]);
@@ -71,15 +70,17 @@ class OrderController extends Controller
     // Store Data
     public function store(Request $req)
     {
-        date_default_timezone_set('Asia/Jakarta');
+        // date_default_timezone_set('Asia/Jakarta');
+
+        // dd($req['request']);
 
         // Validasi Data
-        $validator = $this->validation($req);
+        // $validator = $this->validation($req);
 
         // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
+        // if ($validator->fails()) {
+        //     return response()->json($validator->errors(), 422);
+        // }
 
         // Berhasil
         try {
@@ -94,25 +95,19 @@ class OrderController extends Controller
             //      $req->order_detail[1]
             // );
 
-            $customer = Customer::whereId($req->customer_id)->first();
-                 
-            $coupon = Coupon::whereId($req->coupon_id)->first();
+            $customer = Customer::whereId(1)->first();
+            $coupon = Coupon::whereId(1)->first();
             $workstate = Workstate::whereId(3)->first();
             $companyName = Outlet::whereId($req->outlet_id)->first()->company->name;
 
-            // Check Null Value
-            if($req->description == null)
-            {
-                $req->description = '';
-            }
 
             // Query Insert Data To `orders` Table
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $customer->customerType->id;
-            $order->customer_id = $req->customer_id;
-            $order->coupon_id = $req->coupon_id;
-            $order->workstate_id = 3;
+            $order->customer_id = $customer->id;
+            $order->coupon_id = $coupon->id;
+            $order->workstate_id = $workstate->id;
             $order->code = Str::random(6);
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->company_name = $companyName;
@@ -121,11 +116,11 @@ class OrderController extends Controller
             $order->coupon_name = $coupon->name;
             $order->workstate_name = $workstate->name;
             $order->is_delivery = 0;
-            $order->description = $req->description;
+            $order->description = '';
             $order->save();
 
             // Query Insert Data To `order_details` Table
-            foreach($req->order_detail as $item) { //foreach element in $arr
+            foreach($req['request'] as $item) { //foreach element in $arr
 
                 // Check Null Value
                 // if($item['description'] == null)
@@ -142,8 +137,7 @@ class OrderController extends Controller
                 $orderDetail->product_name = $product->name;
                 $orderDetail->quantity = $item['quantity'];
                 $orderDetail->amount = $product->sales_price;
-                $orderDetail->total_amount = ($product->sales_price * $item['quantity']);
-                $orderDetail->description = 'X'; // $item->description;
+                $orderDetail->total_amount = ($product->sales_price * $item['product_id']);
                 $orderDetail->save();
             }
 
@@ -160,14 +154,6 @@ class OrderController extends Controller
             return response()->json($e->getMessage(), 500);
 
         }
-    }
-
-
-    // Get Order Listing Page
-    public function getOrderListingPage(Request $req, $id)
-    {
-        $data = Product::whereId($id)->first();
-        return view('component.cashier_order_listing', compact('data'));
     }
 
 }
