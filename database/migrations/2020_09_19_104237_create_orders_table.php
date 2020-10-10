@@ -25,13 +25,14 @@ class CreateOrdersTable extends Migration
 
             // 
             $table->string('code');
-            $table->string('company_name');
+            $table->dateTime('transaction_date')->timestamp();
+            $table->string('company_name'); // Hapus
             $table->string('customer_type_name');
             $table->string('customer_name');
             $table->string('coupon_name');
             $table->string('workstate_name');
             $table->integer('is_delivery');
-            $table->text('description');
+            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });

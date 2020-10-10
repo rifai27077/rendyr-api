@@ -209,3 +209,8 @@ $router->delete('/outlet/{id}','OutletController@delete');
 $router->get('/test', 'TestController@index');
 
 $router->get('/', 'Controller@welcome');
+
+
+// Order
+$router->get('/orders', 'OrderController@index');
+$router->post('/order', 'OrderController@store');
