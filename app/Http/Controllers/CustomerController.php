@@ -50,7 +50,7 @@ class CustomerController extends Controller
             ->addIndexColumn()
             ->addColumn('action', function($data) {
                 $url = 'customer';
-                if ($_GET['purpose'] == 'cashier') {
+                if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {
                     return view('component.cashier_modal_customer_column', compact('data'))->render();
                 } else {
                     return view('component.action_column', compact('data', 'url'))->render();
