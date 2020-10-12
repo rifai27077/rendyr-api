@@ -245,11 +245,11 @@ $router->delete('/outlet/{id}','OutletController@delete');
 
 
 /**
- * Order Route
+ * Cashier Route
  */
 
-$router->get('/orders', 'OrderController@index');
-$router->post('/order', 'OrderController@store');
+$router->get('/cashier/search', 'CashierController@search');
+$router->post('/cashier', 'CashierController@store');
 
 
 // Test Route

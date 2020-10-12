@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 
-class OrderController extends Controller
+class CashierController extends Controller
 {
 
     // Construktor
@@ -38,32 +38,40 @@ class OrderController extends Controller
 
 
     // Get All Data
-    public function index()
+    // public function index()
+    // {
+    //     try {
+
+    //         // Query Data
+    //         $data = Order::all();
+    //         return DataTables::of($data)
+    //         ->addIndexColumn()
+    //         ->addColumn('action', function($data) {
+    //             $url = 'order';
+    //             return view('component.action_column', compact('data', 'url'))->render();
+    //         })
+    //         ->editColumn('created_at', function($data) {
+    //             return date('d-m-Y', strtotime($data->created_at));
+    //         })
+    //         ->removeColumn('id')
+    //         ->rawColumns(['action'])
+    //         ->make(true);
+
+    //     } catch (\Exception $e) {
+
+    //         // Return Exception Message
+    //         return response()->json($e->getMessage(), 500);
+
+    //     }
+    // }
+
+
+    // Search Product
+    public function search(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = Order::all();
-            return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) {
-                $url = 'order';
-                return view('component.action_column', compact('data', 'url'))->render();
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
+        return Product::where('name', 'like', "%$req->search%")->with('productImage', 'productCategory', 'inventory', 'promo')->get();
     }
+
 
 
     // Store Data
