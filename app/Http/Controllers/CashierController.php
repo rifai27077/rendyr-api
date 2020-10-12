@@ -69,9 +69,8 @@ class CashierController extends Controller
     // Search Product
     public function search(Request $req)
     {
-        return Product::where('name', 'like', "%$req->search%")->with('productImage', 'productCategory', 'inventory', 'promo')->get();
+        return Product::where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)->with('productImage', 'productCategory', 'inventory', 'promo')->get();
     }
-
 
 
     // Store Data
