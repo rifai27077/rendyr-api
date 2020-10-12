@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Coupon;
@@ -30,7 +29,7 @@ class OrderController extends Controller
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             // 'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
-            // 'customer_id' => 'required|numeric|exists:App\Models\Customer,id',
+            'customer_id' => 'required|numeric|exists:App\Models\Customer,id',
             // 'coupon_id' => 'required|numeric|exists:App\Models\Coupon,id',
             'product_id.*' => 'required|numeric|exists:App\Models\Product,id',
             'quantity.*' => 'required|numeric'
@@ -70,49 +69,33 @@ class OrderController extends Controller
     // Store Data
     public function store(Request $req)
     {
-        // date_default_timezone_set('Asia/Jakarta');
-
-        // dd($req['request']);
-
         // Validasi Data
-        // $validator = $this->validation($req);
+        $validator = $this->validation($req);
 
         // Gagal
-        // if ($validator->fails()) {
-        //     return response()->json($validator->errors(), 422);
-        // }
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
 
         // Berhasil
         try {
 
-            // foreach($req->order_detail as $item) { //foreach element in $arr
-
-            //     $uses = $item;
-            // };
-
-            // // Return Success Message
-            // return response()->json(
-            //      $req->order_detail[1]
-            // );
-
-            $customer = Customer::whereId(1)->first();
             $coupon = Coupon::whereId(1)->first();
             $workstate = Workstate::whereId(3)->first();
             $companyName = Outlet::whereId($req->outlet_id)->first()->company->name;
 
-
             // Query Insert Data To `orders` Table
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
-            $order->customer_type_id = $customer->customerType->id;
-            $order->customer_id = $customer->id;
+            $order->customer_type_id = $req->customer_type_id;
+            $order->customer_id = $req->customer_id;
             $order->coupon_id = $coupon->id;
             $order->workstate_id = $workstate->id;
             $order->code = Str::random(6);
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->company_name = $companyName;
-            $order->customer_type_name = $customer->customerType->name;
-            $order->customer_name = $customer->name;
+            $order->customer_type_name = $req->customer_type_name;
+            $order->customer_name = $req->customer_name;
             $order->coupon_name = $coupon->name;
             $order->workstate_name = $workstate->name;
             $order->is_delivery = 0;
@@ -120,24 +103,15 @@ class OrderController extends Controller
             $order->save();
 
             // Query Insert Data To `order_details` Table
-            foreach($req['request'] as $item) { //foreach element in $arr
-
-                // Check Null Value
-                // if($item['description'] == null)
-                // {
-                //     $item['description'].value = 'X';
-                // }
-
-                $product = Product::whereId($item['product_id'])->first();
-
+            foreach($req['request'] as $item) {
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
                 $orderDetail->product_id = $item['product_id'];
-                $orderDetail->product_name = $product->name;
+                $orderDetail->product_name = $item['product_name'];
                 $orderDetail->quantity = $item['quantity'];
-                $orderDetail->amount = $product->sales_price;
-                $orderDetail->total_amount = ($product->sales_price * $item['product_id']);
+                $orderDetail->amount = $item['product_price'];
+                $orderDetail->total_amount = $item['subtotal'];
                 $orderDetail->save();
             }
 

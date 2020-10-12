@@ -91,7 +91,7 @@ class ProductController extends Controller
         try {
 
             // Query Data
-            $data = Product::with('productImage', 'productCategory', 'promo')->get();
+            $data = Product::with('productImage', 'productCategory', 'inventory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);
