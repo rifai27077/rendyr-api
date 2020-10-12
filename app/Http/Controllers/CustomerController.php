@@ -12,11 +12,7 @@ use Yajra\DataTables\Facades\DataTables;
 class CustomerController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
 
-    }
 
 
     // Validation

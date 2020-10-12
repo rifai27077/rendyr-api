@@ -10,11 +10,7 @@ use Yajra\DataTables\Facades\DataTables;
 class VehicleTypeController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
 
-    }
 
     
     // Validation

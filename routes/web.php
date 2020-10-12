@@ -103,21 +103,40 @@ $router->delete('/coupon/{id}', 'CouponController@delete');
 $router->get('/coupon/{id}', 'CouponController@get');
 
 
-// PaymentMethod Route
+/**
+ * Payment Method Route
+ */
+
+// Index Page
 $router->get('/payment-methods', 'PaymentMethodController@index');
+// Detail Page
 $router->get('/payment-method/{id}', 'PaymentMethodController@get');
+// Create Page
 $router->post('/payment-method', 'PaymentMethodController@store');
+// Update Page
 $router->put('/payment-method/{id}', 'PaymentMethodController@update');
+// Delete Data
 $router->delete('/payment-method/{id}', 'PaymentMethodController@delete');
 
 
-// ProductCategory Route
+
+/**
+ * Product Category Route
+ */
+
+// Index Page
 $router->get('/product-categories', 'ProductCategoryController@index');
-$router->get('/product-categories/fetch', 'ProductCategoryController@fetch');
+// Detail Page
 $router->get('/product-category/{id}', 'ProductCategoryController@get');
+// Create Page
 $router->post('/product-category', 'ProductCategoryController@store');
+// Update Page
 $router->put('/product-category/{id}', 'ProductCategoryController@update');
+// Delete Data
 $router->delete('/product-category/{id}', 'ProductCategoryController@delete');
+// Other
+$router->get('/product-categories/fetch', 'ProductCategoryController@fetch');
+
 
 
 /**
@@ -133,6 +152,7 @@ $router->put('/product/{id}', 'ProductController@update');
 // Delete Data
 $router->delete('/product/{id}', 'ProductController@delete');
 // Other
+$router->get('/products/all', 'ProductController@all');
 $router->get('/products/fetch', 'ProductController@fetch');
 $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
 // Detail Page
@@ -159,13 +179,22 @@ $router->get('/promo/detail/{id}', 'PromoController@detail');
 $router->get('/promo/{id}','PromoController@get');
 
 
-// Promo Type Route
+/**
+ * Promo Type Route
+ */
+
+// Index Page
 $router->get('/promo-types','PromoTypeController@index');
-$router->get('/promo-types/fetch', 'PromoTypeController@fetch');
+// Detail Page
 $router->get('/promo-type/{id}','PromoTypeController@get');
+// Create Page
 $router->post('/promo-type','PromoTypeController@store');
+// Update Page
 $router->put('/promo-type/{id}','PromoTypeController@update');
+// Delete Data
 $router->delete('/promo-type/{id}','PromoTypeController@delete');
+// Other
+$router->get('/promo-types/fetch', 'PromoTypeController@fetch');
 
 
 /**
@@ -176,10 +205,11 @@ $router->delete('/promo-type/{id}','PromoTypeController@delete');
 $router->get('/inventories','InventoryController@index');
 // Create Page
 $router->post('/inventory','InventoryController@store');
+// Delete Data
+$router->delete('/inventory/{id}','InventoryController@delete');
 // Update Page
 $router->put('/inventory/{id}','InventoryController@update');
-// Delete
-$router->delete('/inventory/{id}','InventoryController@delete');
+$router->get('/inventory/products/all', 'InventoryController@fetchProduct');
 // Detail Page
 $router->get('/inventory/{id}','InventoryController@get');
 $router->get('/inventory/product-history/{product_id}','InventoryController@productHistory');
@@ -205,6 +235,7 @@ $router->delete('/selling-type/{id}','SellingTypeController@delete');
 // PO Route
 $router->get('/po','PoController@index');
 $router->get('/po/{id}','PoController@get');
+$router->get('/po/products/all', 'PoController@fetchProduct');
 $router->post('/po','PoController@store');
 $router->put('/po/{id}','PoController@update');
 $router->delete('/po/{id}','PoController@delete');
@@ -222,6 +253,7 @@ $router->delete('/cashflow/{id}','CashFlowController@delete');
  * Other Transaction Route
  */
 
+// Store Data
 $router->post('/other-transaction', 'OtherTransactionController@store');
 
 
@@ -229,7 +261,9 @@ $router->post('/other-transaction', 'OtherTransactionController@store');
  * Menu Route
  */
 
+// Get Aside Menu
 $router->get('/menu-master','MenuController@get_master');
+// Get Sidebar Menu
 $router->get('/menu-burger','MenuController@get_sidebar');
 
 
@@ -249,6 +283,7 @@ $router->delete('/outlet/{id}','OutletController@delete');
  */
 
 $router->get('/cashier/search', 'CashierController@search');
+$router->get('/cashier/filter', 'CashierController@filterCategory');
 $router->post('/cashier', 'CashierController@store');
 
 

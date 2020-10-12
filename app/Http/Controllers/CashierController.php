@@ -16,13 +16,6 @@ use Yajra\DataTables\Facades\DataTables;
 class CashierController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
-
-    }
-
-
     // Validation
     public function validation($req)
     {
@@ -37,39 +30,21 @@ class CashierController extends Controller
     }
 
 
-    // Get All Data
-    // public function index()
-    // {
-    //     try {
-
-    //         // Query Data
-    //         $data = Order::all();
-    //         return DataTables::of($data)
-    //         ->addIndexColumn()
-    //         ->addColumn('action', function($data) {
-    //             $url = 'order';
-    //             return view('component.action_column', compact('data', 'url'))->render();
-    //         })
-    //         ->editColumn('created_at', function($data) {
-    //             return date('d-m-Y', strtotime($data->created_at));
-    //         })
-    //         ->removeColumn('id')
-    //         ->rawColumns(['action'])
-    //         ->make(true);
-
-    //     } catch (\Exception $e) {
-
-    //         // Return Exception Message
-    //         return response()->json($e->getMessage(), 500);
-
-    //     }
-    // }
-
-
-    // Search Product
+    // Search Product By Name - Cashier Page
     public function search(Request $req)
     {
         return Product::where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)->with('productImage', 'productCategory', 'inventory', 'promo')->get();
+    }
+
+
+    // Filter Product By Category - Cashier Page
+    public function filterCategory(Request $req)
+    {
+        if ($req->categoryId !== 'all') {
+            return Product::with('productImage', 'productCategory', 'inventory', 'promo')->where('product_category_id', $req->categoryId)->where('is_sales', 1)->where('selling_type_id', 1)->get();
+        } else {
+            return Product::with('productImage', 'productCategory', 'inventory', 'promo')->where('is_sales', 1)->where('selling_type_id', 1)->get();
+        }
     }
 
 

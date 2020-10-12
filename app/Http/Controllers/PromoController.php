@@ -11,11 +11,7 @@ use Yajra\DataTables\Facades\DataTables;
 class PromoController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
 
-    }
 
 
     // Validation

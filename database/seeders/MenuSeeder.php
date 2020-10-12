@@ -94,7 +94,7 @@ class MenuSeeder extends Seeder
             'name' => 'Laporan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/reporting/',
             'icon_url' => 'fa-file-pdf',
             'order' => 9
         ]);
@@ -103,7 +103,7 @@ class MenuSeeder extends Seeder
             'name' => 'Pesan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/message/',
             'icon_url' => 'fa-envelope',
             'order' => 9
         ]);

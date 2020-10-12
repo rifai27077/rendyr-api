@@ -16,11 +16,7 @@ use Illuminate\Support\Str;
 class OtherTransactionController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
 
-    }
 
 
     // Validation

@@ -10,11 +10,7 @@ use Illuminate\Support\Facades\Validator;
 class PaymentController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
 
-    }
 
 
     // Validation

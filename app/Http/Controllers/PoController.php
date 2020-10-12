@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory;
 use App\Models\Po;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -11,13 +12,7 @@ use Yajra\DataTables\Facades\DataTables;
 class PoController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
-
-    }
-
-
+    // Validation
     public function validation($req)
     {
         return Validator::make($req->all(), [
@@ -81,6 +76,26 @@ class PoController extends Controller
 
             // Query Data
             $data = Po::findOrFail($id)->load('product');
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get All Product for Select Option - Update Page
+    public function fetchProduct()
+    {
+        try {
+
+            // Query Data
+            $data = Product::has('inventory')->get();
 
             // Return JSON
             return response()->json($data);
