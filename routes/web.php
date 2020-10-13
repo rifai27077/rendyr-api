@@ -277,6 +277,16 @@ $router->post('/outlet','OutletController@store');
 $router->put('/outlet/{id}','OutletController@update');
 $router->delete('/outlet/{id}','OutletController@delete');
 
+// Absence Route
+$router->get('/absence/{id}','OutletController@index');
+$router->get('/absence/{id}','OutletController@get');
+$router->post('/absence/{id}','AbsenceController@store'); //outlet id send by url
+$router->put('/outlet/{id}','OutletController@update');
+$router->delete('/outlet/{id}','OutletController@delete');
+
+// User Route
+$router->get('/users/{id}','UserController@fetch');
+$router->get('/user-data/{id}','UserController@get');
 
 /**
  * Cashier Route
@@ -298,4 +308,7 @@ $router->put('/cashier/{orderId}', 'CashierController@update');
 
 // Test Route
 $router->get('/test', 'TestController@index');
+
+$router->get('/test-absence/{id}', 'AbsenceController@check_value');
+
 $router->get('/', 'Controller@welcome');

@@ -21,6 +21,8 @@ class CreateUsersTable extends Migration
 
             // 
             $table->string('name');
+        
+            $table->string('absence_pin');    
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
