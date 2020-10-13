@@ -8,6 +8,7 @@ use App\Models\Coupon;
 use App\Models\OrderDetail;
 use App\Models\Outlet;
 use App\Models\Workstate;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -45,6 +46,43 @@ class CashierController extends Controller
         } else {
             return Product::with('productImage', 'productCategory', 'inventory', 'promo')->where('is_sales', 1)->where('selling_type_id', 1)->get();
         }
+    }
+
+
+    // Get Previously Saved Orders List - Cashier Page
+    public function getSavedOrder()
+    {
+        $data = Order::whereHas('workstate', function(Builder $query) {
+            $query->whereId(1);
+        })->whereHas('orderDetails.product', function(Builder $query) {
+            $query->where('selling_type_id', 1);
+        })->get();
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->removeColumn('id')
+            ->editColumn('customer_name', function($data) {
+                return $data->customer_name . ' - ' . $data->customer->phone;
+            })
+            ->addColumn('address', function($data) {
+                return $data->customer->address;
+            })
+            ->addColumn('action', function($data) {
+                $modal = 'order';
+                return view('component.cashier_modal_table_column', compact('data', 'modal'))->render();
+            })
+            ->editColumn('transaction_date', function($data) {
+                return date('d-m-Y H:i:s', strtotime($data->transaction_date));
+            })
+            ->make(true);
+    }
+
+
+    // Get Previously Saved Order Details
+    public function getSavedOrderDetail($order_id)
+    {
+        return OrderDetail::whereHas('order', function(Builder $query) use($order_id) {
+            $query->where('id', $order_id);
+        })->with('product.inventory')->get();
     }
 
 

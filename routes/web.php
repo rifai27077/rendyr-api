@@ -282,12 +282,18 @@ $router->delete('/outlet/{id}','OutletController@delete');
  * Cashier Route
  */
 
+// Get Previously Saved Orders
+$router->get('/cashier/get-saved-orders', 'CashierController@getSavedOrder');
+// Get Previously Saved Orders Details
+$router->get('/cashier/get-saved-order-details/{order_id}', 'CashierController@getSavedOrderDetail');
+// Search Products By Name
 $router->get('/cashier/search', 'CashierController@search');
+// Filter Products By Category
 $router->get('/cashier/filter', 'CashierController@filterCategory');
+// Store Order Data
 $router->post('/cashier', 'CashierController@store');
 
 
 // Test Route
 $router->get('/test', 'TestController@index');
-
 $router->get('/', 'Controller@welcome');
