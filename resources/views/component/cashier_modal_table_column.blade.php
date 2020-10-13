@@ -6,7 +6,7 @@
 
 @if ($modal == 'customer')
 
-  <button class="btn text-success my-1 btn-sm btn-light shadow-sm btn-action btn-check-customer" data-id={{ $data->id }} data-phone={{ $data->phone }} data-address={{ $data->address }} data-customer-name={{ $data->name }} data-customer-type-id={{ $data->customerType->id }} data-customer-type-name={{ $data->customerType->name }}><i class="far fa-fw fa-check-square"></i></button>
+  <button class="btn text-success my-1 btn-sm btn-light shadow-sm btn-action btn-check-customer" data-id={{ $data->id }} data-customer-phone={{ $data->phone }} data-customer-address={{ $data->address }} data-customer-name={{ $data->name }} data-customer-type-id={{ $data->customerType->id }} data-customer-type-name={{ $data->customerType->name }}><i class="far fa-fw fa-check-square"></i></button>
     
 @elseif ($modal == 'order')
     

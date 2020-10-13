@@ -101,7 +101,7 @@ class CashierController extends Controller
         try {
 
             $coupon = Coupon::whereId(1)->first();
-            $workstate = Workstate::whereId(3)->first();
+            $workstate = Workstate::whereId(1)->first();
             $companyName = Outlet::whereId($req->outlet_id)->first()->company->name;
 
             // Query Insert Data To `orders` Table
