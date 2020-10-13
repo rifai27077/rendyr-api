@@ -138,4 +138,9 @@ class Outlet extends Model
         return $this->hasMany(Workstate::class);
     }
 
+    public function absence()
+    {
+        return $this->hasMany(Absence::class);
+    }
+
 }

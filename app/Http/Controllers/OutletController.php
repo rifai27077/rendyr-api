@@ -132,7 +132,6 @@ class OutletController extends Controller
         // Berhasil
         try {
 
-            dd($req->all());
             // Query Insert Data
             if($req->hasFile('image'))
             {
