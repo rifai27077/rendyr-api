@@ -4,10 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Absence;
 use App\Models\User;
-use Error;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Yajra\DataTables\Facades\DataTables;
 
 class AbsenceController extends Controller
 {
@@ -25,8 +23,8 @@ class AbsenceController extends Controller
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'user_id' => 'required|numeric|exists:App\Models\User,id',
-            'come_time' => 'time',
-            'return_time' => 'time',
+            // 'come_time' => 'time',
+            // 'return_time' => 'time',
         ]);
     }
 
@@ -86,7 +84,7 @@ class AbsenceController extends Controller
         try {
 
             // Move image
-            $image = $req->file('iamge');
+            $image = $req->file('image');
             $image_name = "absence-".time()."-".User::findOrFail($req->user_id)->name;
             $image->move(public_path('image/absence'),$image_name);
             
