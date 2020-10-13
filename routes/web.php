@@ -292,6 +292,8 @@ $router->get('/cashier/search', 'CashierController@search');
 $router->get('/cashier/filter', 'CashierController@filterCategory');
 // Store Order Data
 $router->post('/cashier', 'CashierController@store');
+// Update Previously Saved Order Data
+$router->put('/cashier/{orderId}', 'CashierController@update');
 
 
 // Test Route
