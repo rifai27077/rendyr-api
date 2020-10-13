@@ -9,11 +9,7 @@ use Illuminate\Support\Facades\Validator;
 class MenuController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
 
-    }
 
 
     // Get All Data

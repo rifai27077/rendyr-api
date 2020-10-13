@@ -6,6 +6,7 @@ use App\Models\Inventory;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductImage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -13,13 +14,6 @@ use Yajra\DataTables\Facades\DataTables;
 
 class ProductController extends Controller
 {
-
-    // Construktor
-    public function __construct()
-    {
-        
-    }
-
 
     // Validation
     public function validation($req)
@@ -38,7 +32,7 @@ class ProductController extends Controller
     }
 
 
-    // Index Page - for Main DataTable Listing
+    // Index Page Ta
     public function index(Request $req)
     {
         try {
@@ -85,13 +79,37 @@ class ProductController extends Controller
     }
 
 
-    // Get All Data
+    // Get All For Sale Products Which Has Stock
+    public function all()
+    {
+        try {
+
+            // Query Data
+            $data = Product::whereHas('inventory', function(Builder $query) {
+                $query->where('quantity', '!=', 0);
+            })->where('is_sales', 1)->with('productImage', 'productCategory', 'inventory', 'promo')->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get All For Sale Official Products Which Has Stock
     public function fetch()
     {
         try {
 
             // Query Data
-            $data = Product::with('productImage', 'productCategory', 'promo')->get();
+            $data = Product::whereHas('inventory', function(Builder $query) {
+                $query->where('quantity', '!=', 0);
+            })->where('is_sales', 1)->where('selling_type_id', 1)->with('productImage', 'productCategory', 'inventory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);
@@ -105,13 +123,15 @@ class ProductController extends Controller
     }
 
 
-    // Get All Other Transaction Product
+    // Get All For Sale Other Products Which Has Stock
     public function fetchOtherProduct()
     {
         try {
 
             // Query Data
-            $data = Product::where('selling_type_id', 2)->with('productImage', 'productCategory', 'promo')->get();
+            $data = Product::whereHas('inventory', function(Builder $query) {
+                $query->where('quantity', '!=', 0);
+            })->where('is_sales', 1)->where('selling_type_id', 2)->with('productImage', 'productCategory', 'inventory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);
@@ -125,7 +145,7 @@ class ProductController extends Controller
     }
 
 
-    // Detail Page - for Detail Data
+    // Get 1 Row Data - Detail Page
     public function get($id)
     {
         try {
@@ -144,7 +164,7 @@ class ProductController extends Controller
     }
 
 
-    // Detail Page - for Order History DataTable
+    // Get All Order Histories - Detail Page
     public function orderHistory($id)
     {
         try {
@@ -180,7 +200,7 @@ class ProductController extends Controller
     }
 
 
-    // Create Page - for Store Data
+    // Store Data
     public function store(Request $req)
     {
 
@@ -234,8 +254,6 @@ class ProductController extends Controller
             $inventory = new Inventory;
             $inventory->outlet_id = $req->outlet_id;
             $inventory->product_id = $product->id;
-            $inventory->name = $req->name;
-            $inventory->description = $req->description;
             $inventory->quantity = 0;
             $inventory->unit_price = 0;
             $inventory->save();
@@ -256,7 +274,7 @@ class ProductController extends Controller
     }
 
 
-    // Update Page - for Update Data
+    // Update Data
     public function update(Request $req, $id)
     {
         // Validasi Data

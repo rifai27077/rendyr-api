@@ -28,7 +28,7 @@ class CreateOrderDeliveriesTable extends Migration
             $table->string('vehicle_name');
             $table->string('workstate_name');
             $table->datetime('delivery_date');
-            $table->text('description');
+            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });

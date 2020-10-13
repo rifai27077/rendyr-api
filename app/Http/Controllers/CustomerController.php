@@ -12,11 +12,7 @@ use Yajra\DataTables\Facades\DataTables;
 class CustomerController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
 
-    }
 
 
     // Validation
@@ -50,7 +46,12 @@ class CustomerController extends Controller
             ->addIndexColumn()
             ->addColumn('action', function($data) {
                 $url = 'customer';
-                return view('component.action_column', compact('data', 'url'))->render();
+                if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {
+                    $modal = 'customer';
+                    return view('component.cashier_modal_table_column', compact('data', 'modal'))->render();
+                } else {
+                    return view('component.action_column', compact('data', 'url'))->render();
+                }
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));

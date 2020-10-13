@@ -30,8 +30,8 @@ class PromoSeeder extends Seeder
         $db = new Promo;
         $db->outlet_id = 1;
         $db->promo_type_id = 2;
-        $db->name = 'Promo 1';
-        $db->description = 'Ini Promo 1';
+        $db->name = 'Opening';
+        $db->description = 'Promo awal buka';
         $db->start_date = $faker->dateTime;
         $db->end_date = $faker->dateTime;
         $db->save();
@@ -39,8 +39,8 @@ class PromoSeeder extends Seeder
         $db = new Promo;
         $db->outlet_id = 1;
         $db->promo_type_id = 1;
-        $db->name = 'Promo 2';
-        $db->description = 'Ini Promo 2';
+        $db->name = 'End Year';
+        $db->description = 'Promo akhir tahun';
         $db->start_date = $faker->dateTime;
         $db->end_date = $faker->dateTime;
         $db->save();

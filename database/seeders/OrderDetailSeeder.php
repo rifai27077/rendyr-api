@@ -24,7 +24,6 @@ class OrderDetailSeeder extends Seeder
         $db->quantity = 4;
         $db->amount = 5000;
         $db->total_amount = 20000;
-        $db->description = 'Order Detail 1';
         $db->save();
 
         $db = new OrderDetail;
@@ -35,7 +34,6 @@ class OrderDetailSeeder extends Seeder
         $db->quantity = 2;
         $db->amount = 10000;
         $db->total_amount = 20000;
-        $db->description = 'Order Detail 2';
         $db->save();
             
     }

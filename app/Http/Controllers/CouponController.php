@@ -10,11 +10,7 @@ use Yajra\DataTables\Facades\DataTables;
 class CouponController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
 
-    }
 
 
     // Validation

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inventory;
+use App\Models\Product;
 use App\Models\OrderDetail;
 use App\Models\Po;
 use Illuminate\Http\Request;
@@ -12,20 +13,11 @@ use Yajra\DataTables\Facades\DataTables;
 class InventoryController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
-
-    }
-
-
     // Validation
     public function validation($req)
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
             'product_id' => 'required|numeric|exists:App\Models\Product,id',
             'quantity' => 'required|numeric',
             'unit_price' => 'required|numeric'
@@ -33,7 +25,7 @@ class InventoryController extends Controller
     }
 
 
-    // Get All Data
+    // Index Page Table
     public function index()
     {
         try {
@@ -72,7 +64,7 @@ class InventoryController extends Controller
     }
 
 
-    // Get 1 Data
+    // Get 1 Row Data - Detail Page
     public function get($id)
     {
         try {
@@ -92,7 +84,27 @@ class InventoryController extends Controller
     }
 
 
-    // Detail Page - Product History DataTable
+    // Get All Product for Select Option - Update Page
+    public function fetchProduct()
+    {
+        try {
+
+            // Query Data
+            $data = Product::has('inventory')->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Product Transaction Histories Table - Detail Page
     public function productHistory($product_id)
     {
         try {

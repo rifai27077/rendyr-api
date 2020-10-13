@@ -6,7 +6,6 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Coupon;
-use App\Models\Inventory;
 use App\Models\OrderDetail;
 use App\Models\Outlet;
 use App\Models\Workstate;
@@ -17,11 +16,7 @@ use Illuminate\Support\Str;
 class OtherTransactionController extends Controller
 {
 
-    // Construktor
-    public function __construct()
-    {
 
-    }
 
 
     // Validation

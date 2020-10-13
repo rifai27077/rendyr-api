@@ -23,7 +23,7 @@ class CreateCompaniesTable extends Migration
             $table->string('latitude');
             $table->binary('image');
             $table->binary('splash_screen');
-            $table->text('description');
+            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });

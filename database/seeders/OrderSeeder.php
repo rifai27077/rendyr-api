@@ -15,6 +15,7 @@ class OrderSeeder extends Seeder
 
     public function run()
     {
+        date_default_timezone_set('Asia/Jakarta');
 
         // Truncate Table
         Order::truncate();
@@ -27,6 +28,7 @@ class OrderSeeder extends Seeder
         $data->coupon_id = 2;
         $data->workstate_id = 1;
         $data->code = 'ABCD';
+        $data->transaction_date = date("Y-m-d H:i:s");
         $data->company_name = Company::whereId(1)->first()->name;
         $data->customer_type_name = CustomerType::whereId(1)->first()->name;
         $data->customer_name = Customer::whereId(1)->first()->name;
@@ -43,6 +45,7 @@ class OrderSeeder extends Seeder
         $data->coupon_id = 3;
         $data->workstate_id = 1;
         $data->code = 'ABCD';
+        $data->transaction_date = date("Y-m-d H:i:s");
         $data->company_name = Company::whereId(1)->first()->name;
         $data->customer_type_name = CustomerType::whereId(2)->first()->name;
         $data->customer_name = Customer::whereId(2)->first()->name;

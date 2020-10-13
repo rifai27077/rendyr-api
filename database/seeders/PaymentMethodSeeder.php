@@ -26,6 +26,18 @@ class PaymentMethodSeeder extends Seeder
         $data->name = 'Gopay';
         $data->description = 'Bayar dengan gopay';
         $data->save();
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
+        $data->name = 'Ovo';
+        $data->description = 'Bayar dengan Ovo';
+        $data->save();
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
+        $data->name = 'Dana';
+        $data->description = 'Bayar dengan Dana';
+        $data->save();
             
     }
 }

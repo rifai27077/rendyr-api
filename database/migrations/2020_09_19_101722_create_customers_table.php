@@ -23,7 +23,7 @@ class CreateCustomersTable extends Migration
             // 
             $table->string('code');
             $table->string('name');
-            $table->text('description');
+            $table->text('description')->default('');
             $table->text('address');
             $table->string('phone', 15);
             $table->softDeletes();

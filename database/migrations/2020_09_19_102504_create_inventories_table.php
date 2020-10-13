@@ -21,8 +21,6 @@ class CreateInventoriesTable extends Migration
             $table->integer('product_id');
 
             // 
-            $table->string('name');
-            $table->text('description');
             $table->integer('quantity');
             $table->decimal('unit_price');
             $table->softDeletes();
