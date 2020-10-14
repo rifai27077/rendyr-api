@@ -10,9 +10,6 @@ use Yajra\DataTables\Facades\DataTables;
 class PaymentMethodController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {
@@ -53,6 +50,26 @@ class PaymentMethodController extends Controller
     }
 
 
+    // Get Data
+    public function fetch()
+    {
+        try {
+
+            // Query Data
+            $data = PaymentMethod::all();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+
     // Get 1 Data
     public function get($id)
     {
@@ -76,6 +93,8 @@ class PaymentMethodController extends Controller
     // Store Data
     public function store(Request $req)
     {
+
+        dd($req->all());
         // Validasi Data
         $validator = $this->validation($req);
 

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\OrderDelivery;
+use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\Workstate;
 use Faker\Factory as Faker;
@@ -26,7 +27,7 @@ class OrderDeliverySeeder extends Seeder
         $db->agent_id = 1;
         $db->vehicle_id = 1;
         $db->workstate_id = 1;
-        $db->agent_name = 'Asep';
+        $db->agent_name = User::whereId(1)->first()->name;
         $db->vehicle_name = Vehicle::whereId(1)->first()->name;
         $db->workstate_name = Workstate::whereId(1)->first()->name;
         $db->delivery_date = $faker->dateTime;
@@ -39,7 +40,7 @@ class OrderDeliverySeeder extends Seeder
         $db->agent_id = 2;
         $db->vehicle_id = 2;
         $db->workstate_id = 1;
-        $db->agent_name = 'Wawan';
+        $db->agent_name = User::whereId(2)->first()->name;
         $db->vehicle_name = Vehicle::whereId(2)->first()->name;
         $db->workstate_name = Workstate::whereId(1)->first()->name;
         $db->delivery_date = $faker->dateTime;
