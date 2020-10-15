@@ -173,7 +173,6 @@ class CashierController extends Controller
     // Checkout Order
     public function checkout(Request $req)
     {
-
         // Validasi Data
         $validator = $this->validation($req);
 
@@ -185,7 +184,7 @@ class CashierController extends Controller
         // Berhasil
         try {
 
-            $coupon = Coupon::whereId(1)->first();
+            $coupon = Coupon::whereId($req->coupon_id)->first();
             $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
             $workstate = '';
             if ($req->is_delivery == '1') {
@@ -217,12 +216,16 @@ class CashierController extends Controller
             $payment = new Payment;
             $payment->outlet_id = $req->outlet_id;
             $payment->order_id = $order->id;
+            $payment->coupon_id = $coupon->id;
             $payment->payment_method_id = $paymentMethod->id;
             $payment->customer_id = $req->customer_id;
             $payment->code = Str::random(6);
             $payment->payment_method_name = $paymentMethod->name;
             $payment->customer_name = $req->customer_name;
-            $payment->amount = $req->total;
+            $payment->total_amount = $req->total;
+            $payment->coupon_amount = $req->coupon_amount;
+            $payment->payment_amount = $req->payment_amount;
+            $payment->change_amount = $req->change_amount;
             $payment->save();
 
             // Query Insert Data To `order_deliveries` Table
@@ -258,6 +261,100 @@ class CashierController extends Controller
         }
     }
 
+    // Checkout Previously Saved Order 
+    public function checkoutSavedOrder(Request $req)
+    {
+
+        // Validasi Data
+        $validator = $this->validation($req);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+            
+            $coupon = Coupon::whereId($req->coupon_id)->first();
+            $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
+            $workstate = '';
+            if ($req->is_delivery == '1') {
+                $workstate = Workstate::whereId(2)->first();
+            } else if ($req->is_delivery == '0') {
+                $workstate = Workstate::whereId(3)->first();
+            }
+            $companyName = Outlet::whereId($req->outlet_id)->first()->company->name;
+
+            // Query Update Data To `orders` Table
+            $order = Order::findOrFail($req->orderId);
+            $order->outlet_id = $req->outlet_id;
+            $order->customer_type_id = $req->customer_type_id;
+            $order->customer_id = $req->customer_id;
+            $order->coupon_id = $coupon->id;
+            $order->workstate_id = $workstate->id;
+            $order->transaction_date = date("Y-m-d H:i:s");
+            $order->company_name = $companyName;
+            $order->customer_type_name = $req->customer_type_name;
+            $order->customer_name = $req->customer_name;
+            $order->coupon_name = $coupon->name;
+            $order->workstate_name = $workstate->name;
+            $order->is_delivery = $req->is_delivery;
+            $order->description = '';
+            $order->save();
+
+            // Query Insert Data To `payments` Table
+            $payment = new Payment;
+            $payment->outlet_id = $req->outlet_id;
+            $payment->order_id = $req->orderId;
+            $payment->coupon_id = $coupon->id;
+            $payment->payment_method_id = $paymentMethod->id;
+            $payment->customer_id = $req->customer_id;
+            $payment->code = Str::random(6);
+            $payment->payment_method_name = $paymentMethod->name;
+            $payment->customer_name = $req->customer_name;
+            $payment->total_amount = $req->total;
+            $payment->coupon_amount = $req->coupon_amount;
+            $payment->payment_amount = $req->payment_amount;
+            $payment->change_amount = $req->change_amount;
+            $payment->save();
+
+            // Query Insert Data To `order_deliveries` Table
+            if ($req->is_delivery == '1') {
+                $this->storeOrderDelivery($req, $req->orderId);
+            }
+
+            // Delete Old `order_details` Data
+            OrderDetail::where('order_id', $req->order_id)->delete();
+
+            // Query Insert Data To `order_details` Table
+            foreach($req['request'] as $item) {
+                $orderDetail = new OrderDetail;
+                $orderDetail->outlet_id = $req->outlet_id;
+                $orderDetail->order_id = $order->id;
+                $orderDetail->product_id = $item['product_id'];
+                $orderDetail->product_name = $item['product_name'];
+                $orderDetail->quantity = $item['quantity'];
+                $orderDetail->amount = $item['product_price'];
+                $orderDetail->total_amount = $item['subtotal'];
+                $orderDetail->save();
+            }
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $req->orderId
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
 
     // Store Data
     public function store(Request $req)
@@ -274,9 +371,14 @@ class CashierController extends Controller
         // Berhasil
         try {
 
-            $coupon = Coupon::whereId(1)->first();
-            $workstate = Workstate::whereId(1)->first();
+            $coupon = Coupon::whereId($req->coupon_id)->first();
             $companyName = Outlet::whereId($req->outlet_id)->first()->company->name;
+            $workstate = '';
+            if ($req->is_delivery == '1') {
+                $workstate = Workstate::whereId(2)->first();
+            } else if ($req->is_delivery == '0') {
+                $workstate = Workstate::whereId(3)->first();
+            }
 
             // Query Insert Data To `orders` Table
             $order = new Order;
@@ -291,10 +393,16 @@ class CashierController extends Controller
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $coupon->name;
+            $order->coupon_amount = $req->coupon_amount;
             $order->workstate_name = $workstate->name;
             $order->is_delivery = $req->is_delivery;
             $order->description = '';
             $order->save();
+
+            // Query Insert Data To `order_deliveries` Table
+            if ($req->is_delivery == '1') {
+                $this->storeOrderDelivery($req, $order->id);
+            }
 
             // Query Insert Data To `order_details` Table
             foreach($req['request'] as $item) {
@@ -328,7 +436,6 @@ class CashierController extends Controller
     // Update Previously Saved Order
     public function update(Request $req)
     {
-
         // Validasi Data
         $validator = $this->validation($req);
 
@@ -345,7 +452,7 @@ class CashierController extends Controller
             $companyName = Outlet::whereId($req->outlet_id)->first()->company->name;
 
             // Query Update Data To `orders` Table
-            $order = Order::findOrFail($req->orderId);
+            $order = Order::findOrFail($req->order_id);
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_id = $req->customer_id;

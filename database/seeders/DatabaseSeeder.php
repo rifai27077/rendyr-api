@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
         $this->call(CouponSeeder::class);
 
         $this->call(PaymentMethodSeeder::class);
-        $this->call(PaymentSeeder::class);
+        // $this->call(PaymentSeeder::class);
 
         $this->call(SellingTypeSeeder::class);
 
@@ -47,9 +47,9 @@ class DatabaseSeeder extends Seeder
 
         $this->call(PoSeeder::class);
 
-        $this->call(OrderSeeder::class);
-        $this->call(OrderDetailSeeder::class);
-        $this->call(OrderDeliverySeeder::class);
+        // $this->call(OrderSeeder::class);
+        // $this->call(OrderDetailSeeder::class);
+        // $this->call(OrderDeliverySeeder::class);
 
         $this->call(ProductImageSeeder::class);
 
