@@ -30,6 +30,7 @@ class CreateOrdersTable extends Migration
             $table->string('customer_type_name');
             $table->string('customer_name');
             $table->string('coupon_name');
+            $table->decimal('coupon_amount');
             $table->string('workstate_name');
             $table->integer('is_delivery');
             $table->text('description')->default('');

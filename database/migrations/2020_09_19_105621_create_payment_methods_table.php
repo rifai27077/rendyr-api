@@ -21,6 +21,11 @@ class CreatePaymentMethodsTable extends Migration
 
             // 
             $table->string('name');
+            $table->string('is_e_wallet');
+            $table->integer('bank_id');
+            $table->string('card_type');
+            $table->string('card_number');
+            $table->string('struct_edc');
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

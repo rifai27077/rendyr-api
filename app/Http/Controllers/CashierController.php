@@ -63,14 +63,63 @@ class CashierController extends Controller
     }
 
 
+    // Use Coupon
+    public function useCoupon(Request $req)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'code' => 'required'
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+            
+            // Check Coupon Name
+            $coupon = Coupon::where('name', $req->code);
+
+            if (empty($coupon->first())) {
+                return response()->json([
+                    'code' => 'Kupon Tidak Terdaftar',
+                ], 422);
+            }
+
+            // Check Coupon Expired
+            $coupon->whereDate('start_date', '<=', date('Y-m-d H:i:s'))->whereDate('end_date', '>=', date('Y-m-d H:i:s'));
+            if (empty($coupon->first())) {
+                return response()->json([
+                    'code' => 'Kupon Kadaluarsa',
+                ], 422);
+            }
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Kupon Digunakan',
+                'id' => $coupon->first()->id,
+                'coupon_name' => $coupon->first()->name,
+                'coupon_amount' => $coupon->first()->amount
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
     // Get Previously Saved Orders List - Cashier Page
     public function getSavedOrder()
     {
-        $data = Order::whereHas('workstate', function(Builder $query) {
-            $query->whereId(1);
-        })->whereHas('orderDetails.product', function(Builder $query) {
+        $data = Order::has('workstate')->whereHas('orderDetails.product', function(Builder $query) {
             $query->where('selling_type_id', 1);
-        })->get();
+        })->orderByDesc('workstate_id')->get();
         return DataTables::of($data)
             ->addIndexColumn()
             ->removeColumn('id')
@@ -85,7 +134,7 @@ class CashierController extends Controller
                 return view('component.cashier_modal_table_column', compact('data', 'modal'))->render();
             })
             ->editColumn('transaction_date', function($data) {
-                return date('d-m-Y H:i:s', strtotime($data->transaction_date));
+                return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
             ->make(true);
     }

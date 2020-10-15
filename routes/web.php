@@ -301,6 +301,8 @@ $router->get('/cashier/get-saved-order-details/{order_id}', 'CashierController@g
 $router->get('/cashier/get-courir/', 'CashierController@getCourir');
 // Search Products By Name
 $router->get('/cashier/search', 'CashierController@search');
+// Use Coupon
+$router->post('/cashier/use-coupon', 'CashierController@useCoupon');
 // Filter Products By Category
 $router->get('/cashier/filter', 'CashierController@filterCategory');
 // Store Order Data

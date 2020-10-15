@@ -21,12 +21,16 @@ class CreatePaymentsTable extends Migration
             $table->integer('order_id');
             $table->integer('payment_method_id');
             $table->integer('customer_id');
+            $table->integer('coupon_id');
 
             // 
             $table->string('code');
             $table->string('payment_method_name');
             $table->string('customer_name');
-            $table->decimal('amount');
+            $table->decimal('total_amount');
+            $table->decimal('coupon_amount');
+            $table->decimal('payment_amount');
+            $table->decimal('change_amount');
             $table->softDeletes();
             $table->timestamps();
         });
