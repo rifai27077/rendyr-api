@@ -49,6 +49,25 @@ class PaymentMethodController extends Controller
         }
     }
 
+    // Get E-Wallet Payment Method
+    public function fetchEWallet()
+    {
+        try {
+
+            // Query Data
+            $data = PaymentMethod::where('is_e_wallet', 1)->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
 
     // Get Data
     public function fetch()
@@ -56,7 +75,7 @@ class PaymentMethodController extends Controller
         try {
 
             // Query Data
-            $data = PaymentMethod::all();
+            $data = PaymentMethod::where('is_e_wallet', 0)->get();
 
             // Return JSON
             return response()->json($data);

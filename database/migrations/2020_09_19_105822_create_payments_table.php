@@ -22,6 +22,12 @@ class CreatePaymentsTable extends Migration
             $table->integer('payment_method_id');
             $table->integer('customer_id');
             $table->integer('coupon_id');
+    
+            // EDC
+            $table->integer('bank_id')->nullable();
+            $table->string('card_type')->nullable();
+            $table->string('card_number')->nullable();
+            $table->string('struct_edc')->nullable();
 
             // 
             $table->string('code');

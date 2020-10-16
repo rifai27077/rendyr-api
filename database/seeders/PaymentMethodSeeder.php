@@ -40,6 +40,7 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 1;
         $data->name = 'Gopay';
         $data->is_e_wallet = '1';
+        $data->image = 'gopay.png';
         $data->description = 'Bayar dengan gopay';
         $data->save();
 
@@ -47,6 +48,7 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 1;
         $data->name = 'Ovo';
         $data->is_e_wallet = '1';
+        $data->image = 'ovo.png';
         $data->description = 'Bayar dengan Ovo';
         $data->save();
 
@@ -54,6 +56,7 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 1;
         $data->name = 'Dana';
         $data->is_e_wallet = '1';
+        $data->image = 'dana.png';
         $data->description = 'Bayar dengan Dana';
         $data->save();
             

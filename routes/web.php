@@ -119,6 +119,7 @@ $router->put('/payment-method/{id}', 'PaymentMethodController@update');
 $router->delete('/payment-method/{id}', 'PaymentMethodController@delete');
 // Other
 $router->get('/payment-methods/fetch', 'PaymentMethodController@fetch');
+$router->get('/payment-methods/fetch-e-wallet', 'PaymentMethodController@fetchEWallet');
 
 
 /**
@@ -298,7 +299,9 @@ $router->get('/cashier/get-saved-orders', 'CashierController@getSavedOrder');
 // Get Previously Saved Orders Details
 $router->get('/cashier/get-saved-order-details/{order_id}', 'CashierController@getSavedOrderDetail');
 // Get User With `Petugas Antar` Role
-$router->get('/cashier/get-courir/', 'CashierController@getCourir');
+$router->get('/cashier/get-courir', 'CashierController@getCourir');
+// Get Bank
+$router->get('/cashier/get-bank', 'CashierController@getBank');
 // Search Products By Name
 $router->get('/cashier/search', 'CashierController@search');
 // Use Coupon
