@@ -39,7 +39,9 @@ class CashierController extends Controller
             $rules['edc_struct'] = 'required';
             $rules['card_type'] = 'required';
             $rules['card_number'] = 'required|numeric';
-        } 
+        } else if ($req->payment_method_id == '3') {
+            $rules['e_wallet_id'] = 'required';
+        }
         return Validator::make($req->all(), $rules);
     }
 
@@ -226,14 +228,17 @@ class CashierController extends Controller
             $payment->outlet_id = $req->outlet_id;
             $payment->order_id = $order->id;
             $payment->coupon_id = $coupon->id;
-            $payment->payment_method_id = $paymentMethod->id;
             $payment->customer_id = $req->customer_id;
             $payment->code = Str::random(6);
-            if ($req->payment_method_id == '2') {
+            if ($req->payment_method_id == '1') {
+                $payment->payment_method_id = $paymentMethod->id;
+            } else if ($req->payment_method_id == '2') {
                 $payment->bank_id = $req->bank_id;
                 $payment->card_type = $req->card_type;
                 $payment->card_number = $req->card_number;
                 $payment->struct_edc = $req->struct_edc;
+            } else if ($req->payment_method_id == '3') {
+                $payment->payment_method_id = $req->e_wallet_id;
             }
             $payment->payment_method_name = $paymentMethod->name;
             $payment->customer_name = $req->customer_name;
