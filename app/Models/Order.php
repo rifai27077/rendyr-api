@@ -55,7 +55,7 @@ class Order extends Model
 
 
     // Has
-    public function orderDeliveries()
+    public function orderDelivery()
     {
         return $this->hasOne(OrderDelivery::class);
     }

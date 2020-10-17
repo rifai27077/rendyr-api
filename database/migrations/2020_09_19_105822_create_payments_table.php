@@ -21,12 +21,22 @@ class CreatePaymentsTable extends Migration
             $table->integer('order_id');
             $table->integer('payment_method_id');
             $table->integer('customer_id');
+            $table->integer('coupon_id');
+    
+            // EDC
+            $table->integer('bank_id')->nullable();
+            $table->string('card_type')->nullable();
+            $table->string('card_number')->nullable();
+            $table->string('struct_edc')->nullable();
 
             // 
             $table->string('code');
             $table->string('payment_method_name');
             $table->string('customer_name');
-            $table->decimal('amount');
+            $table->decimal('total_amount');
+            $table->decimal('coupon_amount');
+            $table->decimal('payment_amount');
+            $table->decimal('change_amount');
             $table->softDeletes();
             $table->timestamps();
         });

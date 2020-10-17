@@ -21,6 +21,8 @@ class CreatePaymentMethodsTable extends Migration
 
             // 
             $table->string('name');
+            $table->string('is_e_wallet');
+            $table->string('image')->nullable();
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

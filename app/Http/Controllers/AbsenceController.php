@@ -87,6 +87,7 @@ class AbsenceController extends Controller
     // Store Data
     public function store(Request $req)
     {
+        
         // Validasi Data
         $validator = $this->validation($req);
 

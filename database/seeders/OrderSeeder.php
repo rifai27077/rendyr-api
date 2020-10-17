@@ -31,8 +31,8 @@ class OrderSeeder extends Seeder
         $data->transaction_date = date("Y-m-d H:i:s");
         $data->company_name = Company::whereId(1)->first()->name;
         $data->customer_type_name = CustomerType::whereId(1)->first()->name;
-        $data->customer_name = Customer::whereId(1)->first()->name;
-        $data->coupon_name = Coupon::whereId(1)->first()->name;
+        $data->customer_name = Customer::whereId(2)->first()->name;
+        $data->coupon_name = Coupon::whereId(2)->first()->name;
         $data->workstate_name = Workstate::whereId(1)->first()->name;
         $data->is_delivery = 1;
         $data->description = 'Pesanan 1';
@@ -48,8 +48,8 @@ class OrderSeeder extends Seeder
         $data->transaction_date = date("Y-m-d H:i:s");
         $data->company_name = Company::whereId(1)->first()->name;
         $data->customer_type_name = CustomerType::whereId(2)->first()->name;
-        $data->customer_name = Customer::whereId(2)->first()->name;
-        $data->coupon_name = Coupon::whereId(1)->first()->name;
+        $data->customer_name = Customer::whereId(3)->first()->name;
+        $data->coupon_name = Coupon::whereId(3)->first()->name;
         $data->workstate_name = Workstate::whereId(1)->first()->name;
         $data->is_delivery = 1;
         $data->description = 'Pesanan 1';

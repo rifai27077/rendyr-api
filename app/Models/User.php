@@ -48,7 +48,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 
 
     // Has
-    public function userXRoles()
+    public function userXRole()
     {
         return $this->hasOne(UserXRole::class);
     }

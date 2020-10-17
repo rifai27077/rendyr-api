@@ -117,7 +117,9 @@ $router->post('/payment-method', 'PaymentMethodController@store');
 $router->put('/payment-method/{id}', 'PaymentMethodController@update');
 // Delete Data
 $router->delete('/payment-method/{id}', 'PaymentMethodController@delete');
-
+// Other
+$router->get('/payment-methods/fetch', 'PaymentMethodController@fetch');
+$router->get('/payment-methods/fetch-e-wallet', 'PaymentMethodController@fetchEWallet');
 
 
 /**
@@ -296,14 +298,24 @@ $router->get('/user-data/{id}','UserController@get');
 $router->get('/cashier/get-saved-orders', 'CashierController@getSavedOrder');
 // Get Previously Saved Orders Details
 $router->get('/cashier/get-saved-order-details/{order_id}', 'CashierController@getSavedOrderDetail');
+// Get User With `Petugas Antar` Role
+$router->get('/cashier/get-courir', 'CashierController@getCourir');
+// Get Bank
+$router->get('/cashier/get-bank', 'CashierController@getBank');
 // Search Products By Name
 $router->get('/cashier/search', 'CashierController@search');
+// Use Coupon
+$router->post('/cashier/use-coupon', 'CashierController@useCoupon');
 // Filter Products By Category
 $router->get('/cashier/filter', 'CashierController@filterCategory');
 // Store Order Data
 $router->post('/cashier', 'CashierController@store');
+// Checkout Order
+$router->post('/cashier/checkout', 'CashierController@checkout');
 // Update Previously Saved Order Data
 $router->put('/cashier/{orderId}', 'CashierController@update');
+// Checkout Previously Saved Order Data
+$router->put('/cashier/checkout/{orderId}', 'CashierController@checkoutSavedOrder');
 
 
 // Test Route

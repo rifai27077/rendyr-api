@@ -18,24 +18,45 @@ class PaymentMethodSeeder extends Seeder
         $data = new PaymentMethod;
         $data->outlet_id = 1;
         $data->name = 'Cash';
+        $data->is_e_wallet = '0';
         $data->description = 'Bayar Tunai';
         $data->save();
 
         $data = new PaymentMethod;
         $data->outlet_id = 1;
+        $data->name = 'EDC';
+        $data->is_e_wallet = '0';
+        $data->description = 'Bayar EDC';
+        $data->save();
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
+        $data->name = 'E-Wallet';
+        $data->is_e_wallet = '0';
+        $data->description = 'Bayar E-Wallet';
+        $data->save();
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
         $data->name = 'Gopay';
+        $data->is_e_wallet = '1';
+        $data->image = 'gopay.png';
         $data->description = 'Bayar dengan gopay';
         $data->save();
 
         $data = new PaymentMethod;
         $data->outlet_id = 1;
         $data->name = 'Ovo';
+        $data->is_e_wallet = '1';
+        $data->image = 'ovo.png';
         $data->description = 'Bayar dengan Ovo';
         $data->save();
 
         $data = new PaymentMethod;
         $data->outlet_id = 1;
         $data->name = 'Dana';
+        $data->is_e_wallet = '1';
+        $data->image = 'dana.png';
         $data->description = 'Bayar dengan Dana';
         $data->save();
             

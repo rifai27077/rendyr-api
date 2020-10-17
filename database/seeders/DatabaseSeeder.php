@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\RoleXPermission;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -20,6 +21,11 @@ class DatabaseSeeder extends Seeder
         $this->call(VehicleSeeder::class);
 
         $this->call(WorkstateSeeder::class);
+        $this->call(PermissionSeeder::class);
+        $this->call(RoleSeeder::class);
+        $this->call(RoleXPermissionSeeder::class);
+        $this->call(UserSeeder::class);
+        $this->call(UserXRoleSeeder::class);
 
         $this->call(CustomerTypeSeeder::class);
         $this->call(CustomerSeeder::class);
@@ -29,8 +35,9 @@ class DatabaseSeeder extends Seeder
 
         $this->call(CouponSeeder::class);
 
+        $this->call(BankSeeder::class);
         $this->call(PaymentMethodSeeder::class);
-        $this->call(PaymentSeeder::class);
+        // $this->call(PaymentSeeder::class);
 
         $this->call(SellingTypeSeeder::class);
 
@@ -41,9 +48,9 @@ class DatabaseSeeder extends Seeder
 
         $this->call(PoSeeder::class);
 
-        $this->call(OrderSeeder::class);
-        $this->call(OrderDetailSeeder::class);
-        $this->call(OrderDeliverySeeder::class);
+        // $this->call(OrderSeeder::class);
+        // $this->call(OrderDetailSeeder::class);
+        // $this->call(OrderDeliverySeeder::class);
 
         $this->call(ProductImageSeeder::class);
 

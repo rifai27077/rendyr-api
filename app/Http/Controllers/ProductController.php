@@ -349,7 +349,8 @@ class ProductController extends Controller
 
             // Delete Old Image
             $oldImageName = Product::findOrFail($id)->productImage->name;
-            if (!$oldImageName == 'dummy-img.png') {
+            // dd($oldImageName);
+            if ($oldImageName != 'dummy-img.png') {
                 unlink(public_path('image/product/' . $oldImageName));
             }
 
