@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Absence;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 
 class AbsenceController extends Controller
@@ -55,7 +56,7 @@ class AbsenceController extends Controller
         try {
 
             // Query Data
-            $data = Absence::findOrFail($id);
+            $data = Absence::findOrFail(1);
 
             // Return JSON
             return response()->json($data);
@@ -68,7 +69,21 @@ class AbsenceController extends Controller
         }
     }
 
+    public function get_absence($id)
+    {
+        try {
 
+            // Query Data
+            $data= Absence::where('user_id','=',$id)->whereDate('created_at',date("Y-m-d"))->get();
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
     // Store Data
     public function store(Request $req)
     {
@@ -82,20 +97,23 @@ class AbsenceController extends Controller
 
         // Berhasil
         try {
+            //Set Default time 
+            date_default_timezone_set("Asia/Jakarta");
 
             // Move image
             $image = $req->file('image');
-            $image_name = "absence-".time()."-".User::findOrFail($req->user_id)->name;
+            $image_name = "absence-".time()."-".User::findOrFail($req->user_id)->name.".png";
             $image->move(public_path('image/absence'),$image_name);
             
             // Query Insert Data
             $absence = new Absence;
-            $absence->company_id = $req->company_id;
+            $absence->outlet_id = $req->outlet_id;
             $absence->user_id = $req->user_id;
-            $absence->come_time = $req->come_time;
+            $absence->come_time = date("H:i:s");
             $absence->return_time = null;
             $absence->come_image = $image_name;
             $absence->return_image = null;
+            $absence->save();
              
             // Return Success Message
             return response()->json([
@@ -126,11 +144,24 @@ class AbsenceController extends Controller
 
         // Berhasil
         try {
+            //Set Default time 
+            date_default_timezone_set("Asia/Jakarta");
 
-            // Query Update Data
-            $absence = Absence::whereId($id)->first();
-            $absence->update($req->except('_method'));
-
+            // Move image
+            $image = $req->file('image');
+            $image_name = "absence-".time()."-".User::findOrFail($req->user_id)->name.".png";
+            $image->move(public_path('image/absence'),$image_name);
+            
+            // Query Insert Data
+            $absence = Absence::findOrFail($id);
+            $absence->outlet_id = $req->outlet_id;
+            $absence->user_id = $req->user_id;
+            $absence->come_time = $req->come_time;
+            $absence->return_time = date("H:i:s");
+            $absence->come_image = $req->old_image;
+            $absence->return_image = $image_name;
+            $absence->save();
+             
             // Return Success Message
             return response()->json([
                 'title' => 'success',
