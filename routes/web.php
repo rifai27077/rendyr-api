@@ -281,9 +281,9 @@ $router->delete('/outlet/{id}','OutletController@delete');
 
 // Absence Route
 $router->get('/absence/{id}','OutletController@index');
-$router->get('/absence/{id}','OutletController@get');
+$router->get('/get-staff/{id}','AbsenceController@get_absence');
 $router->post('/absence/{id}','AbsenceController@store'); //outlet id send by url
-$router->put('/outlet/{id}','OutletController@update');
+$router->put('/absence/{id}','AbsenceController@update');
 $router->delete('/outlet/{id}','OutletController@delete');
 
 // User Route
