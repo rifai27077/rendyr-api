@@ -78,7 +78,8 @@ class CashierController extends Controller
     {
         // Validasi Data
         $validator = Validator::make($req->all(), [
-            'code' => 'required'
+            'code' => 'required',
+            'total' => 'required'
         ]);
 
         // Gagal
@@ -94,7 +95,13 @@ class CashierController extends Controller
 
             if (empty($coupon->first())) {
                 return response()->json([
-                    'code' => 'Kupon Tidak Terdaftar',
+                    'error' => 'Kupon Tidak Terdaftar',
+                ], 422);
+            }
+
+            if ($coupon->first()->is_percent == '0' && $coupon->first()->amount >= $req->total) {
+                return response()->json([
+                    'error' => 'Untuk Menggunakan Kupon Ini, Total Belanja Minimal Rp ' . number_format($coupon->first()->amount, 0, '.', '.'),
                 ], 422);
             }
 
@@ -102,7 +109,7 @@ class CashierController extends Controller
             $coupon->whereDate('start_date', '<=', date('Y-m-d H:i:s'))->whereDate('end_date', '>=', date('Y-m-d H:i:s'));
             if (empty($coupon->first())) {
                 return response()->json([
-                    'code' => 'Kupon Kadaluarsa',
+                    'error' => 'Kupon Kadaluarsa',
                 ], 422);
             }
 
