@@ -22,8 +22,8 @@ class CreatePromoTable extends Migration
 
             // 
             $table->string('name');
-            $table->decimal('max_amount');
-            $table->decimal('promo_amount');
+            $table->decimal('max_amount')->default(0);
+            $table->decimal('amount');
             $table->integer('is_percent');
             $table->text('description')->default('');
             $table->dateTime('start_date');
