@@ -189,6 +189,7 @@ class CashierController extends Controller
     public function checkout(Request $req)
     {
         // Validasi Data
+        dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -283,6 +284,7 @@ class CashierController extends Controller
     public function checkoutSavedOrder(Request $req)
     {
         // Validasi Data
+        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -376,6 +378,7 @@ class CashierController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
+        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal

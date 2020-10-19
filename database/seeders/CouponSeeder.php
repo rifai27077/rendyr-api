@@ -21,6 +21,7 @@ class CouponSeeder extends Seeder
         $db = new Coupon;
         $db->outlet_id = 1;
         $db->name = 'Tanpa Kupon';
+        $db->is_percent = 1;
         $db->description = 'Tanpa Kupon';
         $db->start_date = $faker->dateTime;
         $db->end_date = $faker->dateTime;
@@ -30,6 +31,7 @@ class CouponSeeder extends Seeder
         $db = new Coupon;
         $db->outlet_id = 1;
         $db->name = 'Belanja Terus';
+        $db->is_percent = 1;
         $db->description = 'Belanja Tak Habis Habis';
         $db->start_date = $faker->dateTime;
         $db->end_date = $faker->dateTime;
@@ -39,6 +41,7 @@ class CouponSeeder extends Seeder
         $db = new Coupon;
         $db->outlet_id = 1;
         $db->name = 'Belanja Begadang';
+        $db->is_percent = 1;
         $db->description = 'Belanja Malam';
         $db->start_date = $faker->dateTime;
         $db->end_date = $faker->dateTime;
