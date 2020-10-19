@@ -78,7 +78,8 @@ class CashierController extends Controller
     {
         // Validasi Data
         $validator = Validator::make($req->all(), [
-            'code' => 'required'
+            'code' => 'required',
+            'total' => 'required'
         ]);
 
         // Gagal
@@ -98,6 +99,12 @@ class CashierController extends Controller
                 ], 422);
             }
 
+            if ($coupon->first()->is_percent == '0' && $coupon->first()->amount >= $req->total) {
+                return response()->json([
+                    'code' => 'Total Belanja Minimal Rp ' . number_format($coupon->first()->amount, 0, '.', '.'),
+                ], 422);
+            }
+
             // Check Coupon Expired
             $coupon->whereDate('start_date', '<=', date('Y-m-d H:i:s'))->whereDate('end_date', '>=', date('Y-m-d H:i:s'));
             if (empty($coupon->first())) {
@@ -111,13 +118,17 @@ class CashierController extends Controller
                 'title' => 'success',
                 'message' => 'Kupon Digunakan',
                 'id' => $coupon->first()->id,
-                'coupon_name' => $coupon->first()->name,
-                'coupon_amount' => $coupon->first()->amount
+                'is_percent' => $coupon->first()->is_percent,
+                'name' => $coupon->first()->name,
+                'amount' => $coupon->first()->amount,
+                'max_amount' => $coupon->first()->max_amount
             ]);
+
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
+
         }
     }
 
@@ -189,6 +200,7 @@ class CashierController extends Controller
     public function checkout(Request $req)
     {
         // Validasi Data
+        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -283,6 +295,7 @@ class CashierController extends Controller
     public function checkoutSavedOrder(Request $req)
     {
         // Validasi Data
+        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -376,6 +389,7 @@ class CashierController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
+        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
