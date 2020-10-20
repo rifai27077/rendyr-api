@@ -79,10 +79,11 @@ class CashierController extends Controller
     // Filter Product By Category - Cashier Page
     public function filterCategory(Request $req)
     {
+        $product = Product::with('productImage', 'productCategory', 'inventory', 'promo');
         if ($req->categoryId !== 'all') {
-            return Product::with('productImage', 'productCategory', 'inventory', 'promo')->where('product_category_id', $req->categoryId)->where('is_sales', 1)->where('selling_type_id', 1)->get();
+            return $product->where('product_category_id', $req->categoryId)->where('is_sales', 1)->where('selling_type_id', 1)->get();
         } else {
-            return Product::with('productImage', 'productCategory', 'inventory', 'promo')->where('is_sales', 1)->where('selling_type_id', 1)->get();
+            return $product->where('is_sales', 1)->where('selling_type_id', 1)->get();
         }
     }
 
