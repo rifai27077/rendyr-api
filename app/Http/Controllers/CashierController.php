@@ -46,6 +46,29 @@ class CashierController extends Controller
     }
 
 
+    // Generate Payment Transaction Code
+    public function generateCode()
+    {
+        $resultCode = '';
+        $dateCode = date('ymd');
+        $paymentCode = Payment::orderByDesc('id')->first();
+        if (empty($paymentCode)) {
+            $resultCode = '000001';
+        } else {
+            if (date('Y-m-d', strtotime($paymentCode->created_at)) != date('Y-m-d')) {
+                $resultCode = '00001';
+            } else {
+                $latestPaymentcode = intVal(substr($paymentCode->payment_code, -6));
+                $latestPaymentcode += 1;
+                $resultCode = str_pad($latestPaymentcode, 6, 0, STR_PAD_LEFT);
+                if (strlen($resultCode) > 6) {
+                    $resultCode = substr($resultCode, (strlen($resultCode) - 6));
+                }
+            }
+        }
+        return $dateCode . $resultCode;
+    }
+
     // Search Product By Name - Cashier Page
     public function search(Request $req)
     {
@@ -123,12 +146,10 @@ class CashierController extends Controller
                 'amount' => $coupon->first()->amount,
                 'max_amount' => $coupon->first()->max_amount
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -236,22 +257,22 @@ class CashierController extends Controller
             $order->save();
 
             // Query Insert Data To `payments` Table
+            $methodId = '1';            
             $payment = new Payment;
             $payment->outlet_id = $req->outlet_id;
             $payment->order_id = $order->id;
             $payment->coupon_id = $coupon->id;
             $payment->customer_id = $req->customer_id;
-            $payment->code = Str::random(6);
-            if ($req->payment_method_id == '1') {
-                $payment->payment_method_id = $paymentMethod->id;
-            } else if ($req->payment_method_id == '2') {
+            $payment->payment_code = $this->generateCode();
+            if ($req->payment_method_id == '2') {
                 $payment->bank_id = $req->bank_id;
                 $payment->card_type = $req->card_type;
                 $payment->card_number = $req->card_number;
                 $payment->struct_edc = $req->struct_edc;
             } else if ($req->payment_method_id == '3') {
-                $payment->payment_method_id = $req->e_wallet_id;
+                $methodId = $req->e_wallet_id;
             }
+            $payment->payment_method_id = $methodId;
             $payment->payment_method_name = $paymentMethod->name;
             $payment->customer_name = $req->customer_name;
             $payment->total_amount = $req->total;

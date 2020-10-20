@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Company;
+use App\Models\Payment;
 use App\Models\Order;
+use App\Models\Customer;
 
 class TestController extends Controller
 {
 
     public function index()
     {
-        return Order::all()->load('orderDelivery');
+        $orderCode = Payment::orderByDesc('id')->first();
+
+        return response()->json(Payment::orderByDesc('id')->first());
     }
 
 }

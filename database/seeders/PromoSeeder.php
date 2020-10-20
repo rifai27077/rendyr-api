@@ -3,18 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Promo;
-// use Illuminate\Support\Carbon;
 use DateTime;
 use Illuminate\Database\Seeder;
-use Faker\Factory as Faker;
 
 class PromoSeeder extends Seeder
 {
 
     public function run()
     {
-
-        $faker = Faker::create('id_ID');
 
         // Truncate Table
         Promo::truncate();
@@ -47,7 +43,7 @@ class PromoSeeder extends Seeder
         $db->outlet_id = 1;
         $db->promo_type_id = 1;
         $db->name = 'End Year';
-        $db->amount = 10000;
+        $db->amount = 5000;
         $db->is_percent = 0;
         $db->description = 'Promo akhir tahun';
         $db->start_date = date('Y-m-d H:i:s');

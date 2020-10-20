@@ -33,7 +33,7 @@ class ProductSeeder extends Seeder
         $db->outlet_id = 1;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
-        $db->promo_id = 1;
+        $db->promo_id = 2;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);
         $db->name = 'Top Coffee - Gula Aren';
@@ -46,7 +46,7 @@ class ProductSeeder extends Seeder
         $db->outlet_id = 1;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
-        $db->promo_id = 1;
+        $db->promo_id = 2;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);
         $db->name = 'Beng Beng';
@@ -59,7 +59,7 @@ class ProductSeeder extends Seeder
         $db->outlet_id = 1;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
-        $db->promo_id = 1;
+        $db->promo_id = 3;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);
         $db->name = 'Chitato Besar';
