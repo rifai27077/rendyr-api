@@ -22,6 +22,7 @@ class CreateProductXProductMaterialTable extends Migration
             $table->integer('product_material_id');
 
             // 
+            $table->softDeletes();
             $table->timestamps();
         });
     }
