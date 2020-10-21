@@ -70,7 +70,7 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = Inventory::has('product')->findOrFail($id)->load('product');
+            $data = Inventory::whereId($id)->has('product')->with('product', 'productMaterial')->first();
 
             // Return JSON
             return response()->json($data);
