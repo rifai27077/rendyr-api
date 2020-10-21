@@ -30,7 +30,7 @@ class CreatePaymentsTable extends Migration
             $table->string('struct_edc')->nullable();
 
             // 
-            $table->string('code');
+            $table->string('payment_code');
             $table->string('payment_method_name');
             $table->string('customer_name');
             $table->decimal('total_amount');

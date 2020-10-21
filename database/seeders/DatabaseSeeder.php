@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\RoleXPermission;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -31,6 +30,8 @@ class DatabaseSeeder extends Seeder
         $this->call(CustomerSeeder::class);
 
         $this->call(ProductCategorySeeder::class);
+        $this->call(ProductMaterialSeeder::class);
+        $this->call(ProductXProductMaterialSeeder::class);
         $this->call(ProductSeeder::class);
 
         $this->call(CouponSeeder::class);

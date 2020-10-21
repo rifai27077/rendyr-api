@@ -1,0 +1,71 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\ProductXProductMaterial;
+use Illuminate\Database\Seeder;
+
+class ProductXProductMaterialSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
+    public function run()
+    {
+
+        // Truncate Table
+        ProductXProductMaterial::truncate();
+
+        // Seed Table
+        $db = new ProductXProductMaterial;
+        $db->outlet_id = 1;
+        $db->product_id = 1;
+        $db->product_material_id = 1;
+        $db->save();
+
+        $db = new ProductXProductMaterial;
+        $db->outlet_id = 1;
+        $db->product_id = 2;
+        $db->product_material_id = 2;
+        $db->save();
+
+        $db = new ProductXProductMaterial;
+        $db->outlet_id = 1;
+        $db->product_id = 3;
+        $db->product_material_id = 3;
+        $db->save();
+
+        $db = new ProductXProductMaterial;
+        $db->outlet_id = 1;
+        $db->product_id = 3;
+        $db->product_material_id = 4;
+        $db->save();
+
+        $db = new ProductXProductMaterial;
+        $db->outlet_id = 1;
+        $db->product_id = 4;
+        $db->product_material_id = 5;
+        $db->save();
+
+        $db = new ProductXProductMaterial;
+        $db->outlet_id = 1;
+        $db->product_id = 5;
+        $db->product_material_id = 6;
+        $db->save();
+
+        $db = new ProductXProductMaterial;
+        $db->outlet_id = 1;
+        $db->product_id = 6;
+        $db->product_material_id = 7;
+        $db->save();
+
+        $db = new ProductXProductMaterial;
+        $db->outlet_id = 1;
+        $db->product_id = 7;
+        $db->product_material_id = 8;
+        $db->save();
+
+    }
+}
