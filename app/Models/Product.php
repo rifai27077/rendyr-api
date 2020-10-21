@@ -74,6 +74,11 @@ class Product extends Model
         return $this->hasOne(Po::class);
     }
 
+    public function productXProductMaterial()
+    {
+        return $this->hasOne(ProductXProductMaterial::class);
+    }
+
 
     /**
      * GetAttribute
