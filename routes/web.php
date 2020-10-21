@@ -160,11 +160,20 @@ $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProd
 // Detail Page
 $router->get('/product/{id}', 'ProductController@get');
 $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
-// Product Material
-$router->get('/product-material/select-product-material', 'ProductController@selectProductMaterial');
-$router->get('/product-material/get-product-material/{id}', 'ProductController@getProductMaterial');
-$router->post('/product-material', 'ProductController@storeProductMaterial');
-$router->delete('/product-material', 'ProductController@deleteProductMaterial');
+
+
+/**
+ * Product Material Route
+ */
+
+// Material To Select
+$router->get('/product-material/select-product-material', 'ProductMaterialController@selectProductMaterial');
+// Material To Display in Product Detail Page
+$router->get('/product-material/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
+// Save Product Material for Product
+$router->post('/product-material', 'ProductMaterialController@storeProductMaterial');
+// Delete Product Material
+$router->delete('/product-material', 'ProductMaterialController@deleteProductMaterial');
 
 
 /**
