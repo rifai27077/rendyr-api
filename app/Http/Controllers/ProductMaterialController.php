@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Inventory;
 use App\Models\ProductMaterial;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
@@ -53,7 +54,7 @@ class ProductMaterialController extends Controller
                 ->addIndexColumn()
                 ->removeColumn('id')
                 ->addColumn('sales_price', function($data) {
-                    return 'Rp ' . number_format($data->productMaterial->sales_price, 0, '.', '.');
+                    return 'Rp ' . number_format($data->productMaterial->sales_price * $data->quantity, null, null, '.');
                 })
                 ->addColumn('name', function($data) {
                     return $data->productMaterial->name;
@@ -82,10 +83,17 @@ class ProductMaterialController extends Controller
     {    
         try {
 
+            // Check Inventory ProductMaterialId
+            $checkInventory = Inventory::where('product_id', $req->product_id);
+            if ($checkInventory->first()->product_material_id == null) {
+                $checkInventory->update(['product_material_id' => $req->product_material_id]);
+            }
+
             // Store Data
             $data = new ProductXProductMaterial;
             $data->outlet_id = 1;
             $data->product_id = $req->product_id;
+            $data->quantity = $req->quantity;
             $data->product_material_id = $req->product_material_id;
             $data->save();
 

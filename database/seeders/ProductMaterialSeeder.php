@@ -21,16 +21,16 @@ class ProductMaterialSeeder extends Seeder
         // Seed Table
         $db = new ProductMaterial;
         $db->outlet_id = 1;
-        $db->name = 'Material 1';
+        $db->name = 'Telur';
         $db->sales_price = 2000;
-        $db->stock = 20;
+        $db->stock = 100;
         $db->save();
 
         $db = new ProductMaterial;
         $db->outlet_id = 1;
-        $db->name = 'Material 2';
+        $db->name = 'Terigu';
         $db->sales_price = 2000;
-        $db->stock = 20;
+        $db->stock = 90;
         $db->save();
 
         $db = new ProductMaterial;

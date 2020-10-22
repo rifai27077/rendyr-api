@@ -18,7 +18,7 @@ class OutletSeeder extends Seeder
         $data = new Outlet;
         $data->company_id = 1;
         $data->name = 'Cabang Kisamaun';
-        $data->code = '001';
+        $data->code = '00001';
         $data->tax_name = 'Pajak Belanja';
         $data->tax_amount = 10;
         $data->enable_tax = 1;
@@ -33,7 +33,7 @@ class OutletSeeder extends Seeder
         $data = new Outlet;
         $data->company_id = 1;
         $data->name = 'Cabang Merdeka';
-        $data->code = '002';
+        $data->code = '00002';
         $data->tax_name = 'Pajak Belanja';
         $data->tax_amount = 10;
         $data->enable_tax = 1;
