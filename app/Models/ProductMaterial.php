@@ -32,6 +32,11 @@ class ProductMaterial extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    public function uom()
+    {
+        return $this->belongsTo(Uom::class);
+    }
+
 
     // Has
     public function inventory()

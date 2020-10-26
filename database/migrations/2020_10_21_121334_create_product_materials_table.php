@@ -18,6 +18,7 @@ class CreateProductMaterialsTable extends Migration
 
             // Foreign
             $table->integer('outlet_id');
+            $table->integer('uom_id');
 
             // 
             $table->string('name');
