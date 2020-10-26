@@ -8,9 +8,107 @@ use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\ProductXProductMaterial;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Facades\Validator;
 
 class ProductMaterialController extends Controller
 {
+
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'sales_price' => 'required|numeric',
+            'description' => 'nullable'
+        ]);
+    }
+
+
+    // Index Page Table
+    public function index()
+    {
+        try {
+
+            // Query Data
+            $data = ProductMaterial::has('inventory')->get();
+            return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function($data) {
+                $url = 'product-material';
+                return view('component.action_column', compact('data', 'url'))->render();
+            })
+            ->editColumn('sales_price', function($data) {
+                return 'Rp ' . number_format($data->sales_price, null, null, '.');
+            })
+            ->editColumn('created_at', function($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->removeColumn('id')
+            ->rawColumns(['action'])
+            ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Store Data
+    public function store(Request $req)
+    {
+        // Validasi Data
+        $validator = $this->validation($req);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Insert Data
+            $material = ProductMaterial::create($req->all());
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $material->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+    
+
+    // Get All For Sale Official Products Which Has Stock
+    public function fetch()
+    {
+        try {
+
+            // Query Data
+            $data = ProductMaterial::has('inventory')->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
 
     // Select Product Material Pop Up
     public function selectProductMaterial(Request $req)
@@ -26,6 +124,9 @@ class ProductMaterialController extends Controller
                 ->removeColumn('id')
                 ->editColumn('sales_price', function($data) {
                     return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
+                })
+                ->editColumn('stock', function($data) {
+                    return $data->stock . ' ' . $data->uom->name;
                 })
                 ->addColumn('action', function($data) use($req) {
                     $purpose = 'select';
@@ -53,11 +154,14 @@ class ProductMaterialController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
-                ->addColumn('sales_price', function($data) {
-                    return 'Rp ' . number_format($data->productMaterial->sales_price * $data->quantity, null, null, '.');
+                ->editColumn('sales_price', function($data) {
+                    return 'Rp ' . number_format($data->productMaterial->sales_price, null, null, '.');
                 })
                 ->addColumn('name', function($data) {
                     return $data->productMaterial->name;
+                })
+                ->editColumn('quantity', function($data) {
+                    return $data->quantity . ' ' . $data->productMaterial->uom->name;
                 })
                 ->addColumn('description', function($data) {
                     return $data->productMaterial->description;
@@ -96,6 +200,32 @@ class ProductMaterialController extends Controller
             $data->quantity = $req->quantity;
             $data->product_material_id = $req->product_material_id;
             $data->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!'
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+
+    // Change Product Material Quantity for Product
+    public function changeProductMaterialQuantity(Request $req)
+    {
+        try {
+
+            // Change Stock Data
+            ProductXProductMaterial::where([
+                ['product_id', $req->product_id],
+                ['product_material_id', $req->product_material_id]
+            ])->update(['quantity' => $req->quantity]);
 
             // Return Success Message
             return response()->json([
