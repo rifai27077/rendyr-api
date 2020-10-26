@@ -7,6 +7,7 @@ use App\Models\ProductMaterial;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\ProductXProductMaterial;
+use App\Models\Uom;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Validator;
 
@@ -18,6 +19,7 @@ class ProductMaterialController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'uom_id' => 'required|numeric|exists:App\Models\Uom,id',
             'name' => 'required|min:3',
             'sales_price' => 'required|numeric',
             'description' => 'nullable'
@@ -57,6 +59,46 @@ class ProductMaterialController extends Controller
     }
 
 
+    // Get 1 Data
+    public function get($id)
+    {
+        try {
+
+            // Query Data
+            $data = ProductMaterial::findOrFail($id);
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get All Unit of Measures List
+    public function getUom()
+    {
+        try {
+
+            // Query Data
+            $data = Uom::all();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
     // Store Data
     public function store(Request $req)
     {
@@ -86,6 +128,63 @@ class ProductMaterialController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
+        }
+    }
+
+
+    // Update Data
+    public function update(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = $this->validation($req);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Update Data
+            $material = ProductMaterial::whereId($id)->first();
+            $material->update($req->except('_method'));
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!',
+                'id' => $material->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Delete Data
+    public function delete($id)
+    {
+        try {
+
+            // Delete Data
+            ProductMaterial::whereId($id)->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
         }
     }
     

@@ -21,7 +21,7 @@ class PoSeeder extends Seeder
         // Seed Table
         $data = new Po;
         $data->outlet_id = 1;
-        $data->product_id = 1;
+        $data->product_material_id = 1;
         $data->po_date = $faker->dateTime;
         $data->po_number = Str::random(8);
         $data->quantity = 2;

@@ -17,15 +17,7 @@ class StockTrigger extends Migration
         DB::unprepared(
             "CREATE TRIGGER add_stock_trigger AFTER INSERT ON `po` FOR EACH ROW
                 BEGIN
-                    UPDATE `inventories` SET quantity = quantity + NEW.quantity WHERE id = NEW.product_id;
-                END
-            "
-        );
-
-        DB::unprepared(
-            "CREATE TRIGGER min_stock_trigger AFTER INSERT ON `order_details` FOR EACH ROW
-                BEGIN
-                    UPDATE `inventories` SET quantity = quantity - NEW.quantity WHERE id = NEW.product_id;
+                    UPDATE `inventories` SET quantity = quantity + NEW.quantity WHERE product_material_id = NEW.product_material_id;
                 END
             "
         );

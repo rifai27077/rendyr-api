@@ -170,10 +170,16 @@ $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
 $router->get('/product-materials', 'ProductMaterialController@index');
 // Create Page
 $router->post('/product-material', 'ProductMaterialController@store');
+// Update Page
+$router->put('/product-material/{id}', 'ProductMaterialController@update');
+// Detail Page
+$router->get('/product-material/{id}', 'ProductMaterialController@get');
+// Delete Page
+$router->delete('/product-material/{id}', 'ProductMaterialController@delete');
 // Material To Select in Product Detail Page
-$router->get('/product-material/select-product-material', 'ProductMaterialController@selectProductMaterial');
+$router->get('/select-product-material', 'ProductMaterialController@selectProductMaterial');
 // Material To Display in Product Detail Page
-$router->get('/product-material/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
+$router->get('/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
 // Save Product Material Relation
 $router->post('/store-product-material-relation', 'ProductMaterialController@storeProductMaterial');
 // Delete Product Material Relation
@@ -265,12 +271,16 @@ $router->put('/po/{id}', 'PoController@update');
 $router->delete('/po/{id}', 'PoController@delete');
 
 
-// Cashflow route
+// Cashflow Route
 $router->get('/cashflows', 'CashFlowController@index');
 $router->get('/cashflow/{id}', 'CashFlowController@get');
 $router->post('/cashflow', 'CashFlowController@store');
 $router->put('/cashflow/{id}', 'CashFlowController@update');
 $router->delete('/cashflow/{id}', 'CashFlowController@delete');
+
+
+// Uom Route 
+$router->get('/uoms/fetch', 'ProductMaterialController@getUom');
 
 
 /**

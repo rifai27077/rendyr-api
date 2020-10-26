@@ -23,7 +23,7 @@ class CreateProductMaterialsTable extends Migration
             // 
             $table->string('name');
             $table->decimal('sales_price');
-            $table->integer('stock');
+            $table->integer('stock')->default(0);
             $table->string('description')->default("");
             $table->softDeletes();
             $table->timestamps();

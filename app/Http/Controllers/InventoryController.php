@@ -31,22 +31,24 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = Inventory::has('product')->get();
+            $data = Inventory::has('productMaterial')->get();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {
                 $url = 'inventory';
                 return view('component.action_column', compact('data', 'url'))->render();
             })
-            ->addColumn('product_image_name', function($data) {
-                $data = $data->product;
-                return view('component.image', compact('data'));
+            ->addColumn('stock_with_uom', function($data) {
+                return $data->productMaterial->stock . ' ' . $data->uom->name;
             })
-            ->addColumn('product_name', function($data) {
-                return $data->product->name;
+            ->addColumn('material_name', function($data) {
+                return $data->productMaterial->name;
             })
-            ->editColumn('unit_price', function($data) {
-                return 'Rp ' . number_format($data->unit_price);
+            ->addColumn('sales_price', function($data) {
+                return 'Rp ' . number_format($data->productMaterial->sales_price, null, null, '.');
+            })
+            ->addColumn('stock', function($data) {
+                return $data->productMaterial->stock;
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -70,7 +72,7 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = Inventory::whereId($id)->has('product')->with('product', 'productMaterial')->first();
+            $data = Inventory::whereId($id)->has('productMaterial')->with('product', 'productMaterial')->first();
 
             // Return JSON
             return response()->json($data);
@@ -121,9 +123,6 @@ class InventoryController extends Controller
             $data = $purchase->merge($order);
             return DataTables::of($data)
                 ->addIndexColumn()
-                // ->addColumn('sales_price', function($data) {
-                //     return 'Rp ' . number_format($data->product->sales_price);
-                // })
                 ->editColumn('created_at', function($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
