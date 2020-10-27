@@ -67,7 +67,7 @@ class MenuSeeder extends Seeder
             'name' => 'Kas Kasir',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => '/cashflow',
+            'navigation_to' => '/cashflow/',
             'icon_url' => 'fa-money-bill-wave',
             'order' => 6
         ]);
@@ -82,12 +82,21 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
+            'name' => 'Material Produk',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 0,
+            'navigation_to' => '/product-material/',
+            'icon_url' => 'fa-archive',
+            'order' => 8
+        ]);
+
+        DB::table('menus')->insert([
             'name' => 'Absensi',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => '/#',
+            'navigation_to' => '/absence/',
             'icon_url' => 'fa-user-check',
-            'order' => 8
+            'order' => 9
         ]);
 
         DB::table('menus')->insert([
@@ -96,7 +105,7 @@ class MenuSeeder extends Seeder
             'is_master' => 0,
             'navigation_to' => '/reporting/',
             'icon_url' => 'fa-file-pdf',
-            'order' => 9
+            'order' => 10
         ]);
 
         DB::table('menus')->insert([
@@ -105,7 +114,7 @@ class MenuSeeder extends Seeder
             'is_master' => 0,
             'navigation_to' => '/message/',
             'icon_url' => 'fa-envelope',
-            'order' => 9
+            'order' => 11
         ]);
 
         DB::table('menus')->insert([
@@ -114,7 +123,7 @@ class MenuSeeder extends Seeder
             'is_master' => 0,
             'navigation_to' => '/payment-method/',
             'icon_url' => 'fa-cog',
-            'order' => 9
+            'order' => 12
         ]);
 
 

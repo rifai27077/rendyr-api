@@ -51,14 +51,15 @@ class CashierController extends Controller
     {
         $resultCode = '';
         $dateCode = date('ymd');
-        $paymentCode = Payment::orderByDesc('id')->first();
-        if (empty($paymentCode)) {
+        $payment = Payment::orderByDesc('id')->first();
+        $outlet = Outlet::whereId($payment->outlet_id)->first();
+        if (empty($payment)) {
             $resultCode = '000001';
         } else {
-            if (date('Y-m-d', strtotime($paymentCode->created_at)) != date('Y-m-d')) {
+            if (date('Y-m-d', strtotime($payment->created_at)) != date('Y-m-d')) {
                 $resultCode = '00001';
             } else {
-                $latestPaymentcode = intVal(substr($paymentCode->payment_code, -6));
+                $latestPaymentcode = intVal(substr($payment->payment_code, -6));
                 $latestPaymentcode += 1;
                 $resultCode = str_pad($latestPaymentcode, 6, 0, STR_PAD_LEFT);
                 if (strlen($resultCode) > 6) {
@@ -66,7 +67,7 @@ class CashierController extends Controller
                 }
             }
         }
-        return $dateCode . $resultCode;
+        return '#' . $outlet->code .  $dateCode . $resultCode;
     }
 
     // Search Product By Name - Cashier Page

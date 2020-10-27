@@ -30,11 +30,11 @@ class Po extends Model
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
-    }
+    }    
 
-    public function product()
+    public function productMaterial()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(ProductMaterial::class);
     }
 
 

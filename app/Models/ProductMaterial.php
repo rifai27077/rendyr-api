@@ -32,11 +32,21 @@ class ProductMaterial extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    public function uom()
+    {
+        return $this->belongsTo(Uom::class);
+    }
+
 
     // Has
     public function inventory()
     {
         return $this->hasOne(Inventory::class);
+    }
+
+    public function po()
+    {
+        return $this->hasMany(Po::class);
     }
 
     public function productXProductMaterial()

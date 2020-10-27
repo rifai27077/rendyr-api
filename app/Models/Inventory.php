@@ -42,4 +42,9 @@ class Inventory extends Model
         return $this->belongsTo(ProductMaterial::class);
     }
 
+    public function uom()
+    {
+        return $this->belongsTo(Uom::class);
+    }
+
 }

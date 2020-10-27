@@ -10,9 +10,6 @@ use Yajra\DataTables\Facades\DataTables;
 class VehicleController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {

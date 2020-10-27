@@ -32,7 +32,7 @@ class ProductController extends Controller
     }
 
 
-    // Index Page Ta
+    // Index Page Table
     public function index(Request $req)
     {
         try {

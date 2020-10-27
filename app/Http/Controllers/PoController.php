@@ -17,7 +17,7 @@ class PoController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'product_id' => 'required|numeric|exists:App\Models\Product,id',
+            'product_material_id' => 'required|numeric|exists:App\Models\ProductMaterial,id',
             'po_date' => 'required|date',
             'po_number' => 'required|numeric',
             'quantity' => 'required|numeric',
@@ -44,14 +44,17 @@ class PoController extends Controller
                 $url = 'po';
                 return view('component.action_column', compact('data', 'url'))->render();
             })
-            ->addColumn('product_name', function($data) {
-                return $data->product->name;
+            ->addColumn('material_name', function($data) {
+                return $data->productMaterial->name;
             })
             ->addColumn('unit_price', function($data) {
                 return 'Rp ' . number_format($data->unit_price);
             })
             ->editColumn('po_date', function($data) {
                 return date('d-m-Y', strtotime($data->po_date));
+            })
+            ->editColumn('quantity', function($data) {
+                return $data->quantity . ' ' . $data->productMaterial->uom->name;
             })
             ->editColumn('total_amount', function($data) {
                 return 'Rp ' .number_format($data->total_amount);
@@ -75,7 +78,7 @@ class PoController extends Controller
         try {
 
             // Query Data
-            $data = Po::findOrFail($id)->load('product');
+            $data = Po::findOrFail($id)->load('productMaterial', 'productMaterial.uom');
 
             // Return JSON
             return response()->json($data);
@@ -126,7 +129,7 @@ class PoController extends Controller
             // Query Insert Data
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
-            $po->product_id = $req->product_id;
+            $po->product_material_id = $req->product_material_id;
             $po->po_date = $req->po_date;
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;
@@ -135,7 +138,7 @@ class PoController extends Controller
             $po->save();
 
             // Query Update Inventory unit_price field
-            Inventory::where('product_id', $req->product_id)->update(['unit_price' => $req->unit_price]);
+            Inventory::where('product_material_id', $req->product_material_id)->update(['unit_price' => $req->unit_price]);
 
             // Return Success Message
             return response()->json([
@@ -169,7 +172,7 @@ class PoController extends Controller
             // Query Insert Data
             $po = Po::findOrFail($id);
             $po->outlet_id = $req->outlet_id;
-            $po->product_id = $req->product_id;
+            $po->product_material_id = $req->product_material_id;
             $po->po_date = $req->po_date;
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;

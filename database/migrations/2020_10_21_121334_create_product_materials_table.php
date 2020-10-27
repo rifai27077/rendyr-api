@@ -18,10 +18,12 @@ class CreateProductMaterialsTable extends Migration
 
             // Foreign
             $table->integer('outlet_id');
+            $table->integer('uom_id');
 
             // 
             $table->string('name');
             $table->decimal('sales_price');
+            $table->integer('stock')->default(0);
             $table->string('description')->default("");
             $table->softDeletes();
             $table->timestamps();

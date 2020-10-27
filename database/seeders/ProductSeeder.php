@@ -106,6 +106,19 @@ class ProductSeeder extends Seeder
         $db->sales_price = 2000;
         $db->description = 'Kopi Sachet';
         $db->save();
+
+        $db = new Product;
+        $db->outlet_id = 1;
+        $db->product_category_id = 1;
+        $db->product_image_id = 1;
+        $db->promo_id = 1;
+        $db->selling_type_id = 1;
+        $db->code = Str::random(8);
+        $db->name = 'Martabak Biasa';
+        $db->is_sales = 1;
+        $db->sales_price = 13000;
+        $db->description = 'Martabak Manis Biasa';
+        $db->save();
             
     }
 }
