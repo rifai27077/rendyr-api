@@ -23,7 +23,7 @@ class CreateInventoriesTable extends Migration
             $table->integer('product_material_id')->nullable()->unsigned();
 
             // 
-            $table->integer('quantity');
+            $table->integer('quantity')->default(0);
             $table->decimal('unit_price');
             $table->softDeletes();
             $table->timestamps();

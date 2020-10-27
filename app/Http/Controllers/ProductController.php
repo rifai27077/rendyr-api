@@ -251,12 +251,12 @@ class ProductController extends Controller
             $product->save();
 
             // Query Insert Inventory
-            $inventory = new Inventory;
-            $inventory->outlet_id = $req->outlet_id;
-            $inventory->product_id = $product->id;
-            $inventory->quantity = 0;
-            $inventory->unit_price = 0;
-            $inventory->save();
+            // $inventory = new Inventory;
+            // $inventory->outlet_id = $req->outlet_id;
+            // $inventory->product_id = $product->id;
+            // $inventory->quantity = 0;
+            // $inventory->unit_price = 0;
+            // $inventory->save();
 
             // Return Success Message
             return response()->json([

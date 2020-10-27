@@ -103,6 +103,7 @@ class ProductMaterialController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
+        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -115,6 +116,15 @@ class ProductMaterialController extends Controller
 
             // Query Insert Data
             $material = ProductMaterial::create($req->all());
+
+            // Query Insert Inventory
+            $inventory = new Inventory;
+            $inventory->outlet_id = $req->outlet_id;
+            $inventory->uom_id = $req->uom_id;
+            $inventory->product_id = 1;
+            $inventory->product_material_id = $req->product_material_id;
+            $inventory->unit_price = $req->sales_price;
+            $inventory->save();
 
             // Return Success Message
             return response()->json([
