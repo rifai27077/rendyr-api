@@ -292,5 +292,23 @@ class MenuSeeder extends Seeder
             'order' => 5
         ]);
 
+        // Menu Pesan
+        DB::table('menus')->insert([
+            'name' => 'Outlet',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 3,
+            'navigation_to' => '',
+            'icon_url' => 'fa-users',
+            'order' => 1
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Kasair Support',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 3,
+            'navigation_to' => '',
+            'icon_url' => 'fa-phone',
+            'order' => 2
+        ]);
     }
 }

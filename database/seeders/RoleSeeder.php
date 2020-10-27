@@ -17,15 +17,34 @@ class RoleSeeder extends Seeder
         // Seed Table
         $db = new Role;
         $db->outlet_id = 1;
-        $db->name = 'Petugas Antar';
-        $db->description = 'CRUD';
+        $db->name = 'Owner';
+        $db->description = 'Owner Outlet';
         $db->save();
 
         $db = new Role;
         $db->outlet_id = 1;
         $db->name = 'Kasir';
-        $db->description = 'CRUD';
+        $db->description = 'Cashier Outlet';
         $db->save();
+
+        $db = new Role;
+        $db->outlet_id = 1;
+        $db->name = 'Pengantar';
+        $db->description = 'Courier Outlet';
+        $db->save();
+
+        $db = new Role;
+        $db->outlet_id = 1;
+        $db->name = 'Support';
+        $db->description = 'Support Vendor';
+        $db->save();
+
+        $db = new Role;
+        $db->outlet_id = 1;
+        $db->name = 'Admin Bisnis';
+        $db->description = 'Admin Vendor';
+        $db->save();
+
 
     }
 }
