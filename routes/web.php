@@ -300,8 +300,21 @@ $router->post('/other-transaction', 'OtherTransactionController@store');
 // Get Aside Menu
 $router->get('/menu-master', 'MenuController@get_master');
 // Get Sidebar Menu
-$router->get('/menu-burger', 'MenuController@get_sidebar');
+$router->get('/menu-burger','MenuController@get_sidebar');
+// Get sidebar laporan/report
+$router->get('/menu-report','MenuController@get_report');
 
+
+/**
+ * Message Route
+ */
+
+// Get sidebar message
+$router->get('/menu-message/{id}','MessageController@getUserVendor');
+//get Message
+$router->get('/message','MessageController@index');
+// Insert message
+$router->post('/message-insert','MessageController@store');
 
 /**
  * Outlet Route
