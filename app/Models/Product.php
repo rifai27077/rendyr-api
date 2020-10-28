@@ -59,11 +59,6 @@ class Product extends Model
 
 
     // Has
-    public function inventory()
-    {
-        return $this->hasOne(Inventory::class);
-    }
-
     public function orderDetail()
     {
         return $this->hasOne(OrderDetail::class);

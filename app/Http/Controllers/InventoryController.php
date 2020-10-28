@@ -39,7 +39,7 @@ class InventoryController extends Controller
                 return view('component.action_column', compact('data', 'url'))->render();
             })
             ->addColumn('stock_with_uom', function($data) {
-                return $data->productMaterial->stock . ' ' . $data->uom->name;
+                return $data->quantity . ' ' . $data->uom->name;
             })
             ->addColumn('material_name', function($data) {
                 return $data->productMaterial->name;
@@ -48,7 +48,7 @@ class InventoryController extends Controller
                 return 'Rp ' . number_format($data->productMaterial->sales_price, null, null, '.');
             })
             ->addColumn('stock', function($data) {
-                return $data->productMaterial->stock;
+                return $data->quantity;
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -72,7 +72,7 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = Inventory::whereId($id)->has('productMaterial')->with('product', 'productMaterial')->first();
+            $data = Inventory::whereId($id)->has('productMaterial')->with('productMaterial')->first();
 
             // Return JSON
             return response()->json($data);

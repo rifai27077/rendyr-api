@@ -1,8 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 class StockTrigger extends Migration
 {
@@ -31,6 +29,6 @@ class StockTrigger extends Migration
      */
     public function down()
     {
-        DB:unprepared("DROP TRIGGER `add_stock_trigger`,`min_stock_trigger`");
+        DB:unprepared("DROP TRIGGER `add_stock_trigger`");
     }
 }
