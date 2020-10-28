@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Message;
+use App\Models\Outlet;
 use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
@@ -28,7 +29,8 @@ class MessageController extends Controller
     public function getUserVendor($id)
     {
         try{
-            $data = UserXRole::where("outlet_id",$id)->with(["user","role"])->get();
+            $data = UserXRole::where("outlet_id",$id)->with(["user","role"])
+                                ->orWhere("outlet_id",0)->with(["user","role"])->get();
 
             return response()->json([$data],200);
         }catch(\Exception $e){
@@ -60,6 +62,18 @@ class MessageController extends Controller
         
     }
 
+    // get outlets
+    public function getOutlet()
+    {
+        try{
+            $data = Outlet::all();
+
+            return response()->json($data,200);
+        }catch(\Exception $e){
+            return response()->json($e->getMessage(),500);
+        }
+    }
+
     // get all data message
     public function index(Request $req){
         try{
@@ -81,27 +95,7 @@ class MessageController extends Controller
             return response()->json($e->getMessage(),500);
         }
     }
-
-
-    // Get 1 Data
-    public function get($id)
-    {
-        try {
-
-            // Query Data
-            $data = Message::findOrFail($id)->load('vehicleType');
-
-            // Return JSON
-            return response()->json($data);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
+    
     // Store Data
     public function store(Request $req)
     {

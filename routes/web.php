@@ -313,6 +313,8 @@ $router->get('/menu-report','MenuController@get_report');
 $router->get('/menu-message/{id}','MessageController@getUserVendor');
 //get Message
 $router->get('/message','MessageController@index');
+// get all outlet
+$router->get('/outlets','MessageController@getOutlet');
 // Insert message
 $router->post('/message-insert','MessageController@store');
 
