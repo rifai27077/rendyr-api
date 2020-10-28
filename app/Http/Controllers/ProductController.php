@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Inventory;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -107,9 +106,9 @@ class ProductController extends Controller
         try {
 
             // Query Data
-            $data = Product::whereHas('inventory', function(Builder $query) {
-                $query->where('quantity', '!=', 0);
-            })->where('is_sales', 1)->where('selling_type_id', 1)->with('productImage', 'productCategory', 'inventory', 'promo')->get();
+            $data = Product::whereHas('productXProductMaterials', function(Builder $query) {
+                $query->where('is_default', 1);
+            })->where('is_sales', 1)->where('selling_type_id', 1)->with('productImage', 'productCategory', 'promo', 'productXProductMaterials.productMaterial')->get();
 
             // Return JSON
             return response()->json($data);
@@ -129,9 +128,7 @@ class ProductController extends Controller
         try {
 
             // Query Data
-            $data = Product::whereHas('inventory', function(Builder $query) {
-                $query->where('quantity', '!=', 0);
-            })->where('is_sales', 1)->where('selling_type_id', 2)->with('productImage', 'productCategory', 'inventory', 'promo')->get();
+            $data = Product::where('is_sales', 1)->where('selling_type_id', 2)->with('productImage', 'productCategory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);
@@ -150,7 +147,7 @@ class ProductController extends Controller
     {
         try {
             // Query Data
-            $data = Product::findOrFail($id)->load('productImage', 'productCategory', 'promo', 'inventory');
+            $data = Product::findOrFail($id)->load('productImage', 'productCategory', 'promo');
 
             // Return JSON
             return response()->json($data);
@@ -249,14 +246,6 @@ class ProductController extends Controller
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
             $product->save();
-
-            // Query Insert Inventory
-            // $inventory = new Inventory;
-            // $inventory->outlet_id = $req->outlet_id;
-            // $inventory->product_id = $product->id;
-            // $inventory->quantity = 0;
-            // $inventory->unit_price = 0;
-            // $inventory->save();
 
             // Return Success Message
             return response()->json([

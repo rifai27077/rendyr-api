@@ -116,6 +116,7 @@ class PoController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
+        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -138,7 +139,7 @@ class PoController extends Controller
             $po->save();
 
             // Query Update Inventory unit_price field
-            Inventory::where('product_material_id', $req->product_material_id)->update(['unit_price' => $req->unit_price]);
+            Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $req->unit_price]);
 
             // Return Success Message
             return response()->json([
@@ -169,7 +170,7 @@ class PoController extends Controller
 
         try {
 
-            // Query Insert Data
+            // Query Update Data
             $po = Po::findOrFail($id);
             $po->outlet_id = $req->outlet_id;
             $po->product_material_id = $req->product_material_id;

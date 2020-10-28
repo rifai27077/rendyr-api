@@ -103,7 +103,6 @@ class ProductMaterialController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -121,8 +120,7 @@ class ProductMaterialController extends Controller
             $inventory = new Inventory;
             $inventory->outlet_id = $req->outlet_id;
             $inventory->uom_id = $req->uom_id;
-            $inventory->product_id = 1;
-            $inventory->product_material_id = $req->product_material_id;
+            $inventory->product_material_id = $material->id;
             $inventory->unit_price = $req->sales_price;
             $inventory->save();
 
@@ -159,6 +157,12 @@ class ProductMaterialController extends Controller
             // Query Update Data
             $material = ProductMaterial::whereId($id)->first();
             $material->update($req->except('_method'));
+            
+            // Update Inventory Table
+            $inventory = Inventory::where('product_material_id', $id)->first();
+            $inventory->uom_id = $req->uom_id;
+            $inventory->unit_price = $req->sales_price;
+            $inventory->save();
 
             // Return Success Message
             return response()->json([
@@ -205,7 +209,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::has('inventory')->get();
+            $data = ProductMaterial::has('inventory')->with('uom')->get();
 
             // Return JSON
             return response()->json($data);
@@ -226,7 +230,7 @@ class ProductMaterialController extends Controller
 
             // Query Data
             $data = ProductMaterial::whereDoesntHave('productXProductMaterial', function(Builder $query) use($req) {
-                $query->where('product_id', '=', $req->id);
+                $query->where('product_id', $req->id);
             })->get();
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -234,8 +238,8 @@ class ProductMaterialController extends Controller
                 ->editColumn('sales_price', function($data) {
                     return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
                 })
-                ->editColumn('stock', function($data) {
-                    return $data->stock . ' ' . $data->uom->name;
+                ->addColumn('available_stock', function($data) {
+                    return $data->inventory->quantity . ' ' . $data->uom->name;
                 })
                 ->addColumn('action', function($data) use($req) {
                     $purpose = 'select';
@@ -272,6 +276,9 @@ class ProductMaterialController extends Controller
                 ->editColumn('quantity', function($data) {
                     return $data->quantity . ' ' . $data->productMaterial->uom->name;
                 })
+                ->addColumn('available_stock', function($data) {
+                    return $data->productMaterial->inventory->quantity . ' ' . $data->productMaterial->uom->name;
+                })
                 ->addColumn('description', function($data) {
                     return $data->productMaterial->description;
                 })
@@ -297,7 +304,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Check Inventory ProductMaterialId
-            $checkInventory = Inventory::where('product_id', $req->product_id);
+            $checkInventory = Inventory::where('product_material_id', $req->product_material_id);
             if ($checkInventory->first()->product_material_id == null) {
                 $checkInventory->update(['product_material_id' => $req->product_material_id]);
             }
@@ -314,6 +321,33 @@ class ProductMaterialController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!'
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+
+    // Set Default Product Material
+    public function setDefaultProductMaterial(Request $req)
+    {
+        try {
+
+            // Update Default Material Data
+            $data = ProductXProductMaterial::where('product_id', $req->product_id);
+            // Set Default to 0
+            $data->update(['is_default' => 0]);
+            // Set 1 Material to be default
+            $data->where('product_material_id', $req->product_material_id)->update(['is_default' => 1]);
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Bahan Utama!'
             ]);
 
         } catch (\Exception $e) {
