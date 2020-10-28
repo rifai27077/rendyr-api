@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\ProductXProductMaterial;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -108,7 +109,13 @@ class ProductController extends Controller
             // Query Data
             $data = Product::whereHas('productXProductMaterials', function(Builder $query) {
                 $query->where('is_default', 1);
-            })->where('is_sales', 1)->where('selling_type_id', 1)->with('productImage', 'productCategory', 'promo', 'productXProductMaterials.productMaterial')->get();
+            })->where([
+                ['selling_type_id', 1], ['is_sales', 1]
+            ])->with('productImage', 'productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->get()->map(function($item) {
+                $item['available_stock'] = $item->productXProductMaterials[0]->productMaterial->inventory->quantity;
+                $item['quantity_need'] = $item->productXProductMaterials[0]->quantity;
+                return $item;
+            });
 
             // Return JSON
             return response()->json($data);

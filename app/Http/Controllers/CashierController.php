@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Coupon;
+use App\Models\Inventory;
 use App\Models\OrderDelivery;
 use App\Models\OrderDetail;
 use App\Models\Outlet;
@@ -70,22 +71,47 @@ class CashierController extends Controller
         return '#' . $outlet->code .  $dateCode . $resultCode;
     }
 
+
+    // Mengurangi Stock di Inventori
+    public function countStock($item)
+    {
+        $inventories = Inventory::where('product_id', $item['product_id'])->get();
+        foreach ($inventories as $inventory) {
+            $inventory->quantity = $inventory->quantity - ($inventory->productMaterial->productXProductMaterial->quantity * $item['quantity']);
+            $inventory->save();
+        }
+    }
+
+
     // Search Product By Name - Cashier Page
     public function search(Request $req)
     {
-        return Product::where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)->with('productImage', 'productCategory', 'inventory', 'promo')->get();
+        return Product::whereHas('productXProductMaterials', function(Builder $query) {
+            $query->where('is_default', 1);
+        })->where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)->with('productImage', 'productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->get()->map(function($item) {
+            $item['available_stock'] = $item->productXProductMaterials[0]->productMaterial->inventory->quantity;
+            $item['quantity_need'] = $item->productXProductMaterials[0]->quantity;
+            return $item;
+        });
     }
 
 
     // Filter Product By Category - Cashier Page
     public function filterCategory(Request $req)
     {
-        $product = Product::with('productImage', 'productCategory', 'inventory', 'promo');
+        $product = Product::whereHas('productXProductMaterials', function(Builder $query) {
+            $query->where('is_default', 1);
+        })->with('productImage', 'productCategory', 'productXProductMaterials.productMaterial.inventory', 'promo');
         if ($req->categoryId !== 'all') {
-            return $product->where('product_category_id', $req->categoryId)->where('is_sales', 1)->where('selling_type_id', 1)->get();
+            $product->where('product_category_id', $req->categoryId)->where('is_sales', 1)->where('selling_type_id', 1);
         } else {
-            return $product->where('is_sales', 1)->where('selling_type_id', 1)->get();
+            $product->where('is_sales', 1)->where('selling_type_id', 1);
         }
+        return $product->get()->map(function($item) {
+            $item['available_stock'] = $item->productXProductMaterials[0]->productMaterial->inventory->quantity;
+            $item['quantity_need'] = $item->productXProductMaterials[0]->quantity;
+            return $item;
+        });
     }
 
 
@@ -194,7 +220,12 @@ class CashierController extends Controller
     {
         return OrderDetail::whereHas('order', function (Builder $query) use ($order_id) {
             $query->where('id', $order_id);
-        })->with('product.inventory')->get();
+        })->whereHas('product.productXProductMaterials', function(Builder $query) {
+            $query->where('is_default', 1);
+        })->with('product.productXProductMaterials.productMaterial.inventory')->get()->map(function($item) {
+            $item['available_stock'] = $item->product->productXProductMaterials[0]->productMaterial->inventory->quantity;
+            return $item;
+        });
     }
 
 
@@ -299,6 +330,9 @@ class CashierController extends Controller
                 $orderDetail->amount = $item['product_price'];
                 $orderDetail->total_amount = $item['subtotal'];
                 $orderDetail->save();
+
+                // Count Available product material stock
+                $this->countStock($item);
             }
 
             // Return Success Message
@@ -392,6 +426,9 @@ class CashierController extends Controller
                 $orderDetail->amount = $item['product_price'];
                 $orderDetail->total_amount = $item['subtotal'];
                 $orderDetail->save();
+
+                // Count Available product material stock
+                $this->countStock($item);
             }
 
             // Return Success Message
@@ -462,6 +499,9 @@ class CashierController extends Controller
                 $orderDetail->amount = $item['product_price'];
                 $orderDetail->total_amount = $item['subtotal'];
                 $orderDetail->save();
+
+                // Count Available product material stock
+                $this->countStock($item);
             }
 
             // Return Success Message

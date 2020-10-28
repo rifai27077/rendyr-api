@@ -18,7 +18,7 @@ class CreateInventoriesTable extends Migration
 
             // Foreign
             $table->integer('outlet_id');
-            // $table->integer('product_id');
+            $table->integer('product_id');
             $table->integer('uom_id');
             $table->integer('product_material_id')->nullable()->unsigned();
 
