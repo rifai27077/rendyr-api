@@ -17,7 +17,8 @@ class MessageController extends Controller
     public function validation($req)
     {
         return Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'outlet_id_from' => 'required|numeric',
+            'outlet_id_to' => 'required|numeric',
             'from' => 'required|numeric|exists:App\Models\User,id',
             'to' => 'required|numeric|exists:App\Models\User,id',
             'message' => 'required',
@@ -40,12 +41,28 @@ class MessageController extends Controller
         
     }
 
+    
+    // get all user where 
+    public function getUserOutlet($id)
+    {
+        try{
+            $data = UserXRole::where("outlet_id",$id)->with(["user","role"])->get();
+
+            return response()->json([$data],200);
+        }catch(\Exception $e){
+
+            return response()->json($e->getMessage(),500);
+        }
+        
+    }
+
     // get outlet message
-    public function getOutletMessage($id_outlet,$id_from,$id_to)
+    public function getOutletMessage($outlet_from,$outlet_to,$id_from,$id_to)
     {
         try{
             $data = Message::where([
-                ["outlet_id" => $id_outlet],
+                ["outlet_from" => $outlet_from],
+                ["outlet_to" => $outlet_to],
                 ["from" => $id_from],
                 ["to"=> $id_to]
             ])->get();
@@ -57,9 +74,6 @@ class MessageController extends Controller
             return response()->json($e->getMessage(),500);
 
         }
-        
-
-        
     }
 
     // get outlets
@@ -77,17 +91,21 @@ class MessageController extends Controller
     // get all data message
     public function index(Request $req){
         try{
-
-            $data = Message::where("outlet_id",$req->outlet)
-                            ->where(function($query) use ($req) {
+        
+            $data = Message::where(function($query) use ($req) {
+                                $query->where("outlet_id_from" , $req->outlet_from)
+                                      ->orWhere("outlet_id_from" , $req->outlet_to);
+                            })->where(function($query) use ($req) {
+                                $query->where("outlet_id_to" , $req->outlet_to)
+                                      ->orWhere("outlet_id_to" , $req->outlet_from);
+                            })->where(function($query) use ($req) {
                                 $query->where("from" , $req->from)
                                       ->orWhere("from" , $req->to);
                             })->where(function($query) use ($req) {
                                 $query->where("to" , $req->from)
                                       ->orWhere("to" , $req->to);
                             })->get();
-                        
-
+            
             return response()->json($data);
         }
         catch(\Exception $e)
@@ -115,10 +133,8 @@ class MessageController extends Controller
 
             // Return Success Message
             return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
                 'id' => $message->id
-            ]);
+            ],200);
 
         } catch (\Exception $e) {
             
@@ -129,25 +145,25 @@ class MessageController extends Controller
     }
     
     // Delete Data
-    public function delete($id)
-    {
-        try {
+    // public function delete($id)
+    // {
+    //     try {
 
-            // Delete Data
-            Message::whereId($id)->delete();
+    //         // Delete Data
+    //         Message::whereId($id)->delete();
 
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
-            ]);
+    //         // Return Success Message
+    //         return response()->json([
+    //             'title' => 'success',
+    //             'message' => 'Berhasil Menghapus Data!'
+    //         ]);
 
-        } catch (\Exception $e) {
+    //     } catch (\Exception $e) {
 
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+    //         // Return Exception Message
+    //         return response()->json($e->getMessage(), 500);
             
-        }
-    }
+    //     }
+    // }
 
 }
