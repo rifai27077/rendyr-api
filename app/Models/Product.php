@@ -64,9 +64,9 @@ class Product extends Model
         return $this->hasOne(OrderDetail::class);
     }
 
-    public function po()
+    public function inventories()
     {
-        return $this->hasOne(Po::class);
+        return $this->hasMany(Inventory::class);
     }
 
     public function productXProductMaterials()
