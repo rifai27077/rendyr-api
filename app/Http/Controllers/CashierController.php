@@ -48,12 +48,12 @@ class CashierController extends Controller
 
 
     // Generate Payment Transaction Code
-    public function generateCode()
+    public function generateCode($req)
     {
         $resultCode = '';
         $dateCode = date('ymd');
         $payment = Payment::orderByDesc('id')->first();
-        $outlet = Outlet::whereId($payment->outlet_id)->first();
+        $outlet = Outlet::whereId($req->outlet_id)->first();
         if (empty($payment)) {
             $resultCode = '000001';
         } else {
@@ -290,13 +290,13 @@ class CashierController extends Controller
             $order->save();
 
             // Query Insert Data To `payments` Table
-            $methodId = '1';            
+            $methodId = '1';
             $payment = new Payment;
             $payment->outlet_id = $req->outlet_id;
             $payment->order_id = $order->id;
             $payment->coupon_id = $coupon->id;
             $payment->customer_id = $req->customer_id;
-            $payment->payment_code = $this->generateCode();
+            $payment->payment_code = $this->generateCode($req);
             if ($req->payment_method_id == '2') {
                 $payment->bank_id = $req->bank_id;
                 $payment->card_type = $req->card_type;
@@ -427,8 +427,7 @@ class CashierController extends Controller
                 $orderDetail->total_amount = $item['subtotal'];
                 $orderDetail->save();
 
-                // Count Available product material stock
-                $this->countStock($item);
+                // $this->countStock($item);
             }
 
             // Return Success Message
