@@ -56,5 +56,19 @@ class UserSeeder extends Seeder
         $db->absence_pin = '111111';
         $db->description = 'Akun Fatha';
         $db->save();
+
+        $db = new User;
+        $db->outlet_id = 2;
+        $db->name = 'Rangga';
+        $db->absence_pin = '111111';
+        $db->description = 'Akun Rangga';
+        $db->save();
+
+        $db = new User;
+        $db->outlet_id = 2;
+        $db->name = 'Siti';
+        $db->absence_pin = '111111';
+        $db->description = 'Akun siti';
+        $db->save();
     }
 }

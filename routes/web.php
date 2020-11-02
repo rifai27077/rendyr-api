@@ -318,6 +318,10 @@ $router->get('/outlets','MessageController@getOutlet');
 // Insert message
 $router->post('/message-insert','MessageController@store');
 
+// vendor
+// get user outlet
+$router->get('/user-outlet/{id}','MessageController@getUserOutlet');
+
 /**
  * Outlet Route
  */

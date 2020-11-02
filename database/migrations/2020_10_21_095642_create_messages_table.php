@@ -15,7 +15,8 @@ class CreateMessagesTable extends Migration
     {
         Schema::create('messages', function (Blueprint $table) {
             $table->id();
-            $table->integer("outlet_id");
+            $table->integer("outlet_id_from");
+            $table->integer("outlet_id_to");
             $table->integer("from")->nullable();
             $table->integer("to")->nullable();
             $table->text("message");
