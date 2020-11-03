@@ -13,6 +13,7 @@ use App\Models\OrderDelivery;
 use App\Models\OrderDetail;
 use App\Models\Outlet;
 use App\Models\PaymentMethod;
+use App\Models\ProductXProductMaterial;
 use App\Models\Vehicle;
 use App\Models\Workstate;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,9 +30,7 @@ class CashierController extends Controller
     {
         $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            // 'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
             'customer_id' => 'required|numeric|exists:App\Models\Customer,id',
-            // 'coupon_id' => 'required|numeric|exists:App\Models\Coupon,id',
             'product_id.*' => 'required|numeric|exists:App\Models\Product,id',
             'quantity.*' => 'required|numeric'
         ];
@@ -75,10 +74,11 @@ class CashierController extends Controller
     // Mengurangi Stock di Inventori
     public function countStock($item)
     {
-        $inventories = Inventory::where('product_id', $item['product_id'])->get();
-        foreach ($inventories as $inventory) {
-            $inventory->quantity = $inventory->quantity - ($inventory->productMaterial->productXProductMaterial->quantity * $item['quantity']);
-            $inventory->save();
+        $datas = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
+        foreach ($datas as $data) {
+            $availableStock = $data->productMaterial->inventory->quantity;
+            $availableStock = $availableStock - ($data->quantity * $item['quantity']);
+            Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
         }
     }
 
@@ -86,11 +86,14 @@ class CashierController extends Controller
     // Search Product By Name - Cashier Page
     public function search(Request $req)
     {
-        return Product::whereHas('productXProductMaterials', function(Builder $query) {
-            $query->where('is_default', 1);
-        })->where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)->with('productImage', 'productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->get()->map(function($item) {
-            $item['available_stock'] = $item->productXProductMaterials[0]->productMaterial->inventory->quantity;
-            $item['quantity_need'] = $item->productXProductMaterials[0]->quantity;
+        return Product::has('productXProductMaterials')->where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)
+        ->with('productImage:id,name', 'promo:id,amount,is_percent')->get()->map(function($item) {
+            $arr = [];
+            foreach ($item->productXProductMaterials as $productXProductMaterial) {
+                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                array_push($arr, $stock);
+            }
+            $item['stock'] = $arr;
             return $item;
         });
     }
@@ -99,17 +102,21 @@ class CashierController extends Controller
     // Filter Product By Category - Cashier Page
     public function filterCategory(Request $req)
     {
-        $product = Product::whereHas('productXProductMaterials', function(Builder $query) {
-            $query->where('is_default', 1);
-        })->with('productImage', 'productCategory', 'productXProductMaterials.productMaterial.inventory', 'promo');
+        $product = Product::has('productXProductMaterials')->with('productImage:id,name', 'promo:id,amount,is_percent');
+
         if ($req->categoryId !== 'all') {
             $product->where('product_category_id', $req->categoryId)->where('is_sales', 1)->where('selling_type_id', 1);
         } else {
             $product->where('is_sales', 1)->where('selling_type_id', 1);
         }
+
         return $product->get()->map(function($item) {
-            $item['available_stock'] = $item->productXProductMaterials[0]->productMaterial->inventory->quantity;
-            $item['quantity_need'] = $item->productXProductMaterials[0]->quantity;
+            $arr = [];
+            foreach ($item->productXProductMaterials as $productXProductMaterial) {
+                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                array_push($arr, $stock);
+            }
+            $item['stock'] = $arr;
             return $item;
         });
     }
@@ -121,6 +128,13 @@ class CashierController extends Controller
         return User::whereHas('userXRole', function (Builder $query) {
             $query->where('role_id', 1);
         })->get();
+    }
+
+
+    // Get Bank
+    public function getBank()
+    {
+        return Bank::all();
     }
 
 
@@ -182,13 +196,6 @@ class CashierController extends Controller
     }
 
 
-    // Get Bank
-    public function getBank()
-    {
-        return Bank::all();
-    }
-
-
     // Get Previously Saved Orders List - Cashier Page
     public function getSavedOrder()
     {
@@ -222,7 +229,7 @@ class CashierController extends Controller
             $query->where('id', $order_id);
         })->whereHas('product.productXProductMaterials', function(Builder $query) {
             $query->where('is_default', 1);
-        })->with('product.productXProductMaterials.productMaterial.inventory')->get()->map(function($item) {
+        })->get()->map(function($item) {
             $item['available_stock'] = $item->product->productXProductMaterials[0]->productMaterial->inventory->quantity;
             return $item;
         });
@@ -250,11 +257,62 @@ class CashierController extends Controller
     }
 
 
+    // Store Data to `order_details` Table
+    public function storeOrderDetails($req, $order, $countStock)
+    {
+        foreach ($req['request'] as $item) {
+            $orderDetail = new OrderDetail;
+            $orderDetail->outlet_id = $req->outlet_id;
+            $orderDetail->order_id = $order->id;
+            $orderDetail->product_id = $item['product_id'];
+            $orderDetail->product_name = $item['product_name'];
+            $orderDetail->quantity = $item['quantity'];
+            $orderDetail->amount = $item['product_price'];
+            $orderDetail->total_amount = $item['subtotal'];
+            $orderDetail->save();
+            if ($countStock) {
+                $this->countStock($item);
+            }
+        }
+    }
+
+
+    // Store Data to `payments` Table
+    public function storePayment($req, $order, $coupon, $paymentMethod)
+    {
+        $methodId = '1';
+        $payment = new Payment;
+        $payment->outlet_id = $req->outlet_id;
+        $payment->order_id = $order->id;
+        $payment->coupon_id = $coupon->id;
+        $payment->customer_id = $req->customer_id;
+        $payment->payment_code = $this->generateCode($req);
+        $payment->payment_amount = $req->cash_payment_amount;
+        if ($req->payment_method_id == '2') {
+            $methodId = '2';
+            $payment->bank_id = $req->bank_id;
+            $payment->card_type = $req->card_type;
+            $payment->card_number = $req->card_number;
+            $payment->struct_edc = $req->struct_edc;
+            $payment->payment_amount = $req->payment_amount;
+        } else if ($req->payment_method_id == '3') {
+            $methodId = $req->e_wallet_id;
+            $payment->payment_amount = $req->payment_amount;
+        }
+        $payment->payment_method_id = $methodId;
+        $payment->payment_method_name = $paymentMethod->name;
+        $payment->customer_name = $req->customer_name;
+        $payment->total_amount = $req->total;
+        $payment->coupon_amount = $req->coupon_amount;
+        $payment->change_amount = $req->change_amount;
+        $payment->save();
+    }
+
+
     // Checkout Order
     public function checkout(Request $req)
     {
         // Validasi Data
-        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -290,32 +348,7 @@ class CashierController extends Controller
             $order->save();
 
             // Query Insert Data To `payments` Table
-            $methodId = '1';
-            $payment = new Payment;
-            $payment->outlet_id = $req->outlet_id;
-            $payment->order_id = $order->id;
-            $payment->coupon_id = $coupon->id;
-            $payment->customer_id = $req->customer_id;
-            $payment->payment_code = $this->generateCode($req);
-            $payment->payment_amount = $req->cash_payment_amount;
-            if ($req->payment_method_id == '2') {
-                $methodId = '2';
-                $payment->bank_id = $req->bank_id;
-                $payment->card_type = $req->card_type;
-                $payment->card_number = $req->card_number;
-                $payment->struct_edc = $req->struct_edc;
-                $payment->payment_amount = $req->payment_amount;
-            } else if ($req->payment_method_id == '3') {
-                $methodId = $req->e_wallet_id;
-                $payment->payment_amount = $req->payment_amount;
-            }
-            $payment->payment_method_id = $methodId;
-            $payment->payment_method_name = $paymentMethod->name;
-            $payment->customer_name = $req->customer_name;
-            $payment->total_amount = $req->total;
-            $payment->coupon_amount = $req->coupon_amount;
-            $payment->change_amount = $req->change_amount;
-            $payment->save();
+            $this->storePayment($req, $order, $coupon, $paymentMethod);
 
             // Query Insert Data To `order_deliveries` Table
             if ($req->is_delivery == '1') {
@@ -323,20 +356,7 @@ class CashierController extends Controller
             }
 
             // Query Insert Data To `order_details` Table
-            foreach ($req['request'] as $item) {
-                $orderDetail = new OrderDetail;
-                $orderDetail->outlet_id = $req->outlet_id;
-                $orderDetail->order_id = $order->id;
-                $orderDetail->product_id = $item['product_id'];
-                $orderDetail->product_name = $item['product_name'];
-                $orderDetail->quantity = $item['quantity'];
-                $orderDetail->amount = $item['product_price'];
-                $orderDetail->total_amount = $item['subtotal'];
-                $orderDetail->save();
-
-                // Count Available product material stock
-                $this->countStock($item);
-            }
+            $this->storeOrderDetails($req, $order, true);
 
             // Return Success Message
             return response()->json([
@@ -351,11 +371,11 @@ class CashierController extends Controller
         }
     }
 
+
     // Checkout Previously Saved Order 
     public function checkoutSavedOrder(Request $req)
     {
         // Validasi Data
-        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -389,26 +409,7 @@ class CashierController extends Controller
             $order->save();
 
             // Query Insert Data To `payments` Table
-            $payment = new Payment;
-            $payment->outlet_id = $req->outlet_id;
-            $payment->order_id = $req->orderId;
-            $payment->coupon_id = $coupon->id;
-            $payment->payment_method_id = $paymentMethod->id;
-            $payment->customer_id = $req->customer_id;
-            $payment->code = Str::random(6);
-            if ($req->payment_method_id == '2') {
-                $payment->bank_id = $req->bank_id;
-                $payment->card_type = $req->card_type;
-                $payment->card_number = $req->card_number;
-                $payment->struct_edc = $req->struct_edc;
-            }
-            $payment->payment_method_name = $paymentMethod->name;
-            $payment->customer_name = $req->customer_name;
-            $payment->total_amount = $req->total;
-            $payment->coupon_amount = $req->coupon_amount;
-            $payment->payment_amount = $req->payment_amount;
-            $payment->change_amount = $req->change_amount;
-            $payment->save();
+            $this->storePayment($req, $order, $coupon, $paymentMethod);
 
             // Query Insert Data To `order_deliveries` Table
             if ($req->is_delivery == '1') {
@@ -419,19 +420,7 @@ class CashierController extends Controller
             OrderDetail::where('order_id', $req->order_id)->delete();
 
             // Query Insert Data To `order_details` Table
-            foreach ($req['request'] as $item) {
-                $orderDetail = new OrderDetail;
-                $orderDetail->outlet_id = $req->outlet_id;
-                $orderDetail->order_id = $order->id;
-                $orderDetail->product_id = $item['product_id'];
-                $orderDetail->product_name = $item['product_name'];
-                $orderDetail->quantity = $item['quantity'];
-                $orderDetail->amount = $item['product_price'];
-                $orderDetail->total_amount = $item['subtotal'];
-                $orderDetail->save();
-
-                // $this->countStock($item);
-            }
+            $this->storeOrderDetails($req, $order, false);
 
             // Return Success Message
             return response()->json([
@@ -451,7 +440,6 @@ class CashierController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -491,20 +479,7 @@ class CashierController extends Controller
             }
 
             // Query Insert Data To `order_details` Table
-            foreach ($req['request'] as $item) {
-                $orderDetail = new OrderDetail;
-                $orderDetail->outlet_id = $req->outlet_id;
-                $orderDetail->order_id = $order->id;
-                $orderDetail->product_id = $item['product_id'];
-                $orderDetail->product_name = $item['product_name'];
-                $orderDetail->quantity = $item['quantity'];
-                $orderDetail->amount = $item['product_price'];
-                $orderDetail->total_amount = $item['subtotal'];
-                $orderDetail->save();
-
-                // Count Available product material stock
-                $this->countStock($item);
-            }
+            $this->storeOrderDetails($req, $order, true);
 
             // Return Success Message
             return response()->json([
