@@ -297,20 +297,23 @@ class CashierController extends Controller
             $payment->coupon_id = $coupon->id;
             $payment->customer_id = $req->customer_id;
             $payment->payment_code = $this->generateCode($req);
+            $payment->payment_amount = $req->cash_payment_amount;
             if ($req->payment_method_id == '2') {
+                $methodId = '2';
                 $payment->bank_id = $req->bank_id;
                 $payment->card_type = $req->card_type;
                 $payment->card_number = $req->card_number;
                 $payment->struct_edc = $req->struct_edc;
+                $payment->payment_amount = $req->payment_amount;
             } else if ($req->payment_method_id == '3') {
                 $methodId = $req->e_wallet_id;
+                $payment->payment_amount = $req->payment_amount;
             }
             $payment->payment_method_id = $methodId;
             $payment->payment_method_name = $paymentMethod->name;
             $payment->customer_name = $req->customer_name;
             $payment->total_amount = $req->total;
             $payment->coupon_amount = $req->coupon_amount;
-            $payment->payment_amount = $req->payment_amount;
             $payment->change_amount = $req->change_amount;
             $payment->save();
 
@@ -580,4 +583,5 @@ class CashierController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

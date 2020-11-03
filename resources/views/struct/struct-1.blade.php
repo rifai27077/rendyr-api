@@ -1,28 +1,33 @@
-<div>
+<div class="container py-5">
 
-  <div class="text-center">
-    <img src="" alt="" srcset="">
-    <h4 class="font-weight-light">Kasair Struk</h4>
-  </div>
+  <div class="row justify-content-center">
 
-  <hr>
-
-  <div class="d-flex justify-content-center align-items-center">
-    <div class="text-teal">Tanggal</div>
-    <div class="text-teal struct-date"></div>
-  </div>
-
-  <hr>
-
-  <div class="transaction-item">
-    <div class="d-flex justify-content-center align-items-center">
-      <div class="text-teal">
-        <div class="d-block struct-item"></div>
-        <div class="d-block struct-item-price"></div>
+    <div class="col-lg-5 shadow">
+      <div class="struct-header text-center mt-3">
+        <h1><i class="fas fa-fw fa-store fa-lg text-primary"></i></h1>
+        <h4 class="d-block font-weight-light outlet-name"></h4>
+        <h5 class="d-block font-weight-light outlet-address"></h5>
+        <div class="struct-number"></div>
       </div>
-      <div class="text-teal struct-subtotal"></div>
-    </div>
-  </div>
 
+      <div class="my-3" style="border-top: 2px dashed #00f"></div>
+
+      <div class="struct-info"></div>
+
+      <div class="my-3" style="border-top: 2px dashed #00f"></div>
+
+      <div class="struct-other-info"></div>
+
+      <div class="my-3" style="border-top: 2px dashed #00f"></div>
+
+      <div class="struct-item"></div>
+
+      <div class="my-3" style="border-top: 2px dashed #00f"></div>
+
+      <div class="struct-summary mb-5"></div>
+    
+    </div>
+
+  </div>
 
 </div>
