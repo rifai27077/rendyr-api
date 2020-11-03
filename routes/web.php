@@ -338,6 +338,8 @@ $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
 $router->post('/absence/{id}', 'AbsenceController@store'); //outlet id send by url
 $router->put('/absence/{id}', 'AbsenceController@update');
 $router->delete('/outlet/{id}', 'OutletController@delete');
+$router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile'); //outlet id send by url
+$router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
 // User Route
 $router->get('/users/{id}', 'UserController@fetch');
@@ -369,6 +371,21 @@ $router->post('/cashier/checkout', 'CashierController@checkout');
 $router->put('/cashier/{orderId}', 'CashierController@update');
 // Checkout Previously Saved Order Data
 $router->put('/cashier/checkout/{orderId}', 'CashierController@checkoutSavedOrder');
+
+/**
+ * Report Route 
+ */
+
+ //Selling Route
+ //get all selling data
+ $router->get('/selling/{id}','ReportController@sellingIndex');
+ // short selling data by product
+ $router->get('/selling-product/{id}','ReportController@sellingByProduct');
+ // short selling data by period date
+ $router->get('/selling-period','ReportController@sellingByDate');
+// product selling dropdown
+$router->get('/product-get','ReportController@product');
+$router->get('/product-category-get/{id}','ReportController@productType');
 
 
 // Test Route

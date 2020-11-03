@@ -21,7 +21,7 @@ class CreateAbsencesTable extends Migration
             
             $table->time('come_time');
             $table->time('return_time')->nullable();
-            $table->string('come_image');
+            $table->string('come_image')->nullable();
             $table->string('return_image')->nullable();
             $table->softDeletes();
             $table->timestamps();
