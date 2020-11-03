@@ -82,7 +82,7 @@ class InventorySeeder extends Seeder
         $data->outlet_id = 1;
         $data->uom_id = 4;
         $data->product_id = 8;
-        $data->product_material_id = 5;
+        $data->product_material_id = 4;
         $data->quantity = 36;
         $data->unit_price = 2500;
         $data->save();

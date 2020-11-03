@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductImage;
-use App\Models\ProductXProductMaterial;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -107,13 +106,15 @@ class ProductController extends Controller
         try {
 
             // Query Data
-            $data = Product::whereHas('productXProductMaterials', function(Builder $query) {
-                $query->where('is_default', 1);
-            })->where([
+            $data = Product::has('productXProductMaterials')->where([
                 ['selling_type_id', 1], ['is_sales', 1]
-            ])->with('productImage', 'productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->get()->map(function($item) {
-                $item['available_stock'] = $item->productXProductMaterials[0]->productMaterial->inventory->quantity;
-                $item['quantity_need'] = $item->productXProductMaterials[0]->quantity;
+            ])->with('productImage:id,name', 'promo:id,amount,is_percent')->get()->map(function($item) {
+                $arr = [];
+                foreach ($item->productXProductMaterials as $productXProductMaterial) {
+                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    array_push($arr, $stock);
+                }
+                $item['stock'] = $arr;
                 return $item;
             });
 
