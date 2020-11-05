@@ -1,4 +1,9 @@
-# Lumen PHP Framework
+1. Jalankan `composer update`
+2. Jalankan php artisan migrate:fresh && php artisan db:seed
+3. Jalankan php artisan passport:client --client
+
+
+<!-- # Lumen PHP Framework
 
 [![Build Status](https://travis-ci.org/laravel/lumen-framework.svg)](https://travis-ci.org/laravel/lumen-framework)
 [![Total Downloads](https://poser.pugx.org/laravel/lumen-framework/d/total.svg)](https://packagist.org/packages/laravel/lumen-framework)
@@ -21,4 +26,4 @@ If you discover a security vulnerability within Lumen, please send an e-mail to 
 
 ## License
 
-The Lumen framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The Lumen framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT). -->
