@@ -27,10 +27,6 @@ $app->withFacades();
 
 $app->withEloquent();
 
-// Load Yajra DataTables
-class_alias('Yajra\DataTables\DataTables', 'DataTables');
-$app->configure('datatables');
-$app->register('Yajra\DataTables\DataTablesServiceProvider');
 
 /*
 |--------------------------------------------------------------------------
@@ -65,6 +61,7 @@ $app->singleton(
 */
 
 $app->configure('app');
+$app->configure('auth');
 
 /*
 |--------------------------------------------------------------------------
@@ -81,9 +78,10 @@ $app->middleware([
     App\Http\Middleware\CorsMiddleware::class
 ]);
 
-// $app->routeMiddleware([
-//     'auth' => App\Http\Middleware\Authenticate::class,
-// ]);
+$app->routeMiddleware([
+    'auth' => App\Http\Middleware\Authenticate::class,
+    'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class
+]);
 
 /*
 |--------------------------------------------------------------------------
@@ -100,6 +98,17 @@ $app->middleware([
 // $app->register(App\Providers\AuthServiceProvider::class);
 // $app->register(App\Providers\EventServiceProvider::class);
 $app->register(Geocoder\Laravel\Providers\GeocoderService::class);
+
+// Load Passport
+$app->register(Laravel\Passport\PassportServiceProvider::class);
+$app->register(Dusterio\LumenPassport\PassportServiceProvider::class);
+Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'lumen-passport']);
+
+
+// Load Yajra DataTables
+class_alias('Yajra\DataTables\DataTables', 'DataTables');
+$app->configure('datatables');
+$app->register('Yajra\DataTables\DataTablesServiceProvider');
 
 /*
 |--------------------------------------------------------------------------

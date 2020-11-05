@@ -21,7 +21,8 @@ class CreateUsersTable extends Migration
 
             // 
             $table->string('name');
-            // $table->string('password');
+            $table->string('email')->default('test@email.com');
+            $table->string('password')->default('password');
             $table->string('absence_pin');    
             $table->text('description')->default('');
             $table->softDeletes();
