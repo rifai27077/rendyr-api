@@ -1,6 +1,6 @@
 1. Jalankan `composer update`
 2. Jalankan php artisan migrate:fresh && php artisan db:seed
-3. Jalankan php artisan passport:client --client
+3. Jalankan php artisan passport:install
 
 
 <!-- # Lumen PHP Framework
