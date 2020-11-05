@@ -44,8 +44,9 @@ class AuthController extends Controller
                     'message' => 'Sign In Berhasil',
                     'token' => $user->createToken('KasairToken')->accessToken,
                     'user_id' => $user->id,
+                    'user_name' => $user->name,
                     'user_role_id' => $user->userXRole->role_id,
-                    'user_name' => $user->name
+                    'user_role_name' => $user->userXRole->role->name
                 ]);
             } else {
                 return response()->json([
