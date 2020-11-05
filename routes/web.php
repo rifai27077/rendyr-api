@@ -327,7 +327,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   // Insert message
   $router->post('/message-insert', 'MessageController@store');
 
-
   // vendor
   // get user outlet
   $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
@@ -350,6 +349,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->post('/absence/{id}', 'AbsenceController@store'); //outlet id send by url
   $router->put('/absence/{id}', 'AbsenceController@update');
   $router->delete('/outlet/{id}', 'OutletController@delete');
+  $router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile'); //outlet id send by url
+  $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
 
   // User Route
@@ -385,11 +386,23 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->put('/cashier/checkout/{orderId}', 'CashierController@checkoutSavedOrder');
 
 
+  /**
+   * Report Route 
+   */
+
+  //Selling Route
+  //get all selling data
+  $router->get('/selling/{id}', 'ReportController@sellingIndex');
+  // short selling data by product
+  $router->get('/selling-product/{id}', 'ReportController@sellingByProduct');
+  // short selling data by period date
+  $router->get('/selling-period', 'ReportController@sellingByDate');
+  // product selling dropdown
+  $router->get('/product-get', 'ReportController@product');
+  $router->get('/product-category-get/{id}', 'ReportController@productType');
+
+
   // Test Route
   $router->get('/test', 'TestController@index');
-
-  $router->get('/test-absence/{id}', 'AbsenceController@check_value');
-
-  $router->get('/', 'Controller@welcome');
   
 });

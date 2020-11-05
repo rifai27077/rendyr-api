@@ -201,4 +201,102 @@ class AbsenceController extends Controller
         }
     }
 
+    // Mobile insert and update
+    
+    public function storeMobile(Request $req)
+    {
+        
+        // Validasi Data
+        $validator = $this->validation($req);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+            //Set Default time 
+            date_default_timezone_set("Asia/Jakarta");
+
+            if($req->hasFile("image")){
+                // Move image
+                $image = $req->file('image');
+                $image_name = "absence-".time()."-".User::findOrFail($req->user_id)->name.".png";
+                $image->move(public_path('image/absence'),$image_name);
+            }
+            
+            
+            // Query Insert Data
+            $absence = new Absence;
+            $absence->outlet_id = $req->outlet_id;
+            $absence->user_id = $req->user_id;
+            $absence->come_time = date("H:i:s");
+            $absence->return_time = null;
+            $absence->come_image = $image_name;
+            $absence->return_image = null;
+            $absence->save();
+             
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $absence->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Update Data
+    public function updateMobile(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = $this->validation($req);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+            //Set Default time 
+            date_default_timezone_set("Asia/Jakarta");
+
+            // Move image
+            $image = $req->file('mobile_image');
+            $image_name = "absence-".time()."-".User::findOrFail($req->user_id)->name.".png";
+            $image->move(public_path('image/absence'),$image_name);
+            
+            // Query Insert Data
+            $absence = Absence::findOrFail($id);
+            $absence->outlet_id = $req->outlet_id;
+            $absence->user_id = $req->user_id;
+            $absence->come_time = $req->come_time;
+            $absence->return_time = date("H:i:s");
+            $absence->come_image = $req->old_image;
+            $absence->return_image = $image_name;
+            $absence->save();
+             
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!',
+                'id' => $absence->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
 }
