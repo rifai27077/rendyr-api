@@ -20,7 +20,7 @@
 $router->post('/auth/sign-in', 'AuthController@signIn');
 
 // Auth Middleware
-$router->group(['middleware' => 'client'], function () use ($router) {
+// $router->group(['middleware' => 'client'], function () use ($router) {
 
   /**
    * Vehicle Type Route
@@ -406,4 +406,4 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   // Test Route
   $router->get('/test', 'TestController@index');
   
-});
+// });
