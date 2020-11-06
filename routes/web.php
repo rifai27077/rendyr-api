@@ -354,10 +354,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
   // User Route
+  $router->get('/users', 'UserController@index');
   $router->get('/users/{id}', 'UserController@fetch');
   $router->get('/user-data/{id}', 'UserController@get');
 
-
+  
   /**
    * Cashier Route
    */

@@ -141,7 +141,7 @@ class MenuSeeder extends Seeder
             'name' => 'Daftar Pengguna',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => '/#',
+            'navigation_to' => '/user-management/',
             'icon_url' => 'fa-users',
             'order' => 2
         ]);
@@ -150,7 +150,7 @@ class MenuSeeder extends Seeder
             'name' => 'Struk dan Biaya',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => '/struct`',
+            'navigation_to' => '/struct/',
             'icon_url' => 'fa-file-invoice',
             'order' => 3
         ]);

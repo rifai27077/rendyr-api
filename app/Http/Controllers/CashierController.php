@@ -361,8 +361,7 @@ class CashierController extends Controller
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
-                'id' => $order->id
+                'message' => 'Transaksi Berhasil',
             ]);
         } catch (\Exception $e) {
 
