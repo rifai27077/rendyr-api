@@ -1,0 +1,38 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\WorkstateType;
+use Illuminate\Database\Seeder;
+
+class WorkstateTypeSeeder extends Seeder
+{
+
+    public function run()
+    {
+
+        // Truncate Table
+        WorkstateType::truncate();
+
+        // Seed Table
+        $db = new WorkstateType;
+        $db->outlet_id = 1;
+        $db->name = 'Order';
+        $db->description = 'Transaksi';
+        $db->save();
+
+        $db = new WorkstateType;
+        $db->outlet_id = 1;
+        $db->name = 'Delivery';
+        $db->description = 'Pengiriman';
+        $db->save();
+
+        $db = new WorkstateType;
+        $db->outlet_id = 1;
+        $db->name = 'Services';
+        $db->description = 'Jasa';
+        $db->save();
+        
+    }
+
+}

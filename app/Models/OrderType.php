@@ -26,11 +26,4 @@ class OrderType extends Model
      * Eloquent Relation
      */
 
-
-    // Has
-    public function orders()
-    {
-        return $this->hasMany(Orders::class);
-    }
-
 }

@@ -18,6 +18,7 @@ class CreateOrderTypesTable extends Migration
 
             //
             $table->string('name');
+            $table->integer('is_kasair');
             $table->string('description');
             $table->softDeletes();
             $table->timestamps();

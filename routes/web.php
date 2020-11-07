@@ -407,5 +407,8 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   $router->get('/test', 'TestController@index');
 
   $router->get('/', 'Controller@welcome');
-  
+
+  // Order Type
+  $router->get('/order-types-general', 'OrderTypeController@indexGeneral');
+  $router->get('/order-types-kasair', 'OrderTypeController@indexKasair');
 // });
