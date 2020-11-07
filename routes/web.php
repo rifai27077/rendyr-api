@@ -419,5 +419,7 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
 
   // Test Route
   $router->get('/test', 'TestController@index');
+
+  $router->get('/', 'Controller@welcome');
   
 // });
