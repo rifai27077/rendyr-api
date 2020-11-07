@@ -99,7 +99,7 @@ class ProductController extends Controller
 
         }
     }
-
+    
 
     // Get All For Sale Official Products Which Has Stock
     public function fetch()

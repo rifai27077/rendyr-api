@@ -353,10 +353,24 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
 
-  // User Route
+  /**
+   * User Route
+   */
+
+  // Index Page
   $router->get('/users', 'UserController@index');
-  $router->get('/users/{id}', 'UserController@fetch');
+  // Create Page
+  $router->post('/user', 'UserController@store');
+  // Update Page
+  $router->put('/user/{id}', 'UserController@update');
+  // Delete Page
+  $router->delete('/user/{id}', 'UserController@delete');
+  // Get User By Outlet ID
+  $router->get('/users/{outlet_id}', 'UserController@fetch');
+  // Get User By ID
   $router->get('/user-data/{id}', 'UserController@get');
+  // Get Role
+  $router->get('/user/get-roles', 'UserController@getRole');
 
   
   /**

@@ -2,21 +2,57 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
+use App\Models\UserXRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
 
+    private $rules;
+
+    public function __construct()
+    {
+        $this->rules = [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'role_id' => 'required|exists:App\Models\Role,id',
+            'profile_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
+            'name' => 'required|min:3',
+            'email' => 'required|email:rfc,dns|unique:users,email',
+            'password' => 'required|min:3',
+            'absence_pin' => 'required|min:6',
+            'description' => 'nullable'
+        ];
+    }
+
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), $this->rules);
+    }
+
+
     // Index Page
-    public function index()
+    public function index(Request $req)
     {
         try {
 
-            // Query Data
             $data = User::all();
+
+            if ($req->user_id) {
+                $data = User::all()->except($req->user_id);
+            }
+
+            // Filter start_date & end_date
+            if ($req->startDate && $req->endDate) {
+                $data = User::whereBetween('created_at', [$req->startDate, $req->endDate])->get();
+            }
+
+            // Query Data
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {
@@ -46,13 +82,138 @@ class UserController extends Controller
     }
 
 
+    // Create Page
+    public function store(Request $req)
+    {
+
+        // Validasi Data
+        $validator = $this->validation($req);
+
+        // Fail
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            $user = new User;
+            
+            // Check Image
+            if ($req->hasFile('profile_image')) {
+
+                $image = $req->file('profile_image');
+                $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('image/profile'), $imageName);
+                $user->profile_image = $imageName;
+
+            }
+
+            // Insert User Data
+            $user->outlet_id = $req->outlet_id;
+            $user->name = $req->name;
+            $user->email = $req->email;
+            $user->password = $req->password;
+            $user->absence_pin = $req->absence_pin;
+            $user->save();
+
+            // Insert Role Data
+            $userXRole = new UserXRole;
+            $userXRole->outlet_id = $req->outlet_id;
+            $userXRole->user_id = $user->id;
+            $userXRole->role_id = $req->role_id;
+            $userXRole->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $user->id
+            ]);
+
+        } catch (\Exception $e) {
+        
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+
+    }
+
+
+    // Update Page
+    public function update(Request $req, $id)
+    {
+        // Validasi Data
+        $this->rules['email'] = 'email:rfc,dns|unique:users,email,' . $id;
+        $validator = $this->validation($req);
+
+        // Fail
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            $user = User::findOrFail($id);
+            
+            // Check Image
+            if ($req->hasFile('profile_image')) {
+
+                // Delete Old Image
+                $oldImageName = User::findOrFail($id)->profile_image;
+                if (!$oldImageName == 'dummy-img.png') {
+                    unlink(public_path('image/profile/' . $oldImageName));
+                }
+
+                // Upload Image
+                $image = $req->file('profile_image');
+                $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('image/profile'), $imageName);
+                $user->profile_image = $imageName;
+
+            }
+
+            // Update User Data
+            $user->outlet_id = $req->outlet_id;
+            $user->name = $req->name;
+            $user->email = $req->email;
+            $user->password = $req->password;
+            $user->absence_pin = $req->absence_pin;
+            $user->save();
+
+            // Update Role Data
+            $userXRole = UserXRole::where('user_id', $id)->first();
+            $userXRole->outlet_id = $req->outlet_id;
+            $userXRole->user_id = $user->id;
+            $userXRole->role_id = $req->role_id;
+            $userXRole->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!',
+                'id' => $user->id
+            ]);
+
+        } catch (\Exception $e) {
+        
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+
+    }
+
+
     // Get Data
-    public function fetch($id)
+    public function fetch($outlet_id)
     {
         try {
 
             // Query Data
-            $data = User::where('outlet_id',$id)->get();
+            $data = User::where('outlet_id', $outlet_id)->get();
 
             // Return JSON
             return response()->json($data);
@@ -70,7 +231,26 @@ class UserController extends Controller
         try {
 
             // Query Data
-            $data = User::findOrFail($id);
+            $data = User::with('userXRole:user_id,role_id')->whereId($id)->first();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+
+    public function getRole()
+    {
+        try {
+
+            // Query Data
+            $data = Role::all()->except(1);
 
             // Return JSON
             return response()->json($data);
