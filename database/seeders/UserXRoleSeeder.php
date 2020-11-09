@@ -48,13 +48,13 @@ class UserXRoleSeeder extends Seeder
         $db = new UserXRole;
         $db->outlet_id = 2;
         $db->user_id = 6;
-        $db->role_id = 2;
+        $db->role_id = 3;
         $db->save();
 
         $db = new UserXRole;
         $db->outlet_id = 2;
         $db->user_id = 7;
-        $db->role_id = 2;
+        $db->role_id = 3;
         $db->save();
 
         $db = new UserXRole;
