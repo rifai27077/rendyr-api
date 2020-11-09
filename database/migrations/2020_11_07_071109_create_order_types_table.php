@@ -16,6 +16,9 @@ class CreateOrderTypesTable extends Migration
         Schema::create('order_types', function (Blueprint $table) {
             $table->id();
 
+            // Foreign
+            $table->integer('outlet_id');
+
             //
             $table->string('name');
             $table->integer('is_kasair');

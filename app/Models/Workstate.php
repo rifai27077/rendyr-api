@@ -21,7 +21,7 @@ class Workstate extends Model
     // Guarded Column
     protected $guarded = [];
 
-    
+
     /**
      * Eloquent Relation
      */
@@ -33,15 +33,26 @@ class Workstate extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    public function workstateType()
+    {
+        return $this->belongsTo(WorkstateType::class);
+    }
+
 
     // Has
     public function orders()
     {
         return $this->hasMany(Order::class);
     }
+
     public function orderDeliveries()
     {
         return $this->hasMany(OrderDelivery::class);
+    }
+
+    public function orderServices()
+    {
+        return $this->hasMany(OrderService::class);
     }
 
 }

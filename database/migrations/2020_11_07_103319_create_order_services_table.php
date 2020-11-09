@@ -26,7 +26,7 @@ class CreateOrderServicesTable extends Migration
             $table->datetime('take_time'); //waktu ambil
             $table->datetime('finish_time'); //waktu selesai
 
-            $table->datetime('description')->default('');
+            $table->string('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });
