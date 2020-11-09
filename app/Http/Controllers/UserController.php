@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Builder;
 
 class UserController extends Controller
 {
@@ -254,7 +255,6 @@ class UserController extends Controller
     public function getUserPengantar()
     {
         try {
-
             // Query Data
             $data = User::whereHas('userXRole', function (Builder $query) {
                 $query->where('role_id', $this->pengantarRoleId);

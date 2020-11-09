@@ -17,11 +17,12 @@ class CreateOrderTypesTable extends Migration
             $table->id();
 
             // Foreign
-            $table->integer('outlet_id');
+            $table->integer('outlet_id')->default(1);
 
             //
             $table->string('name');
             $table->integer('is_kasair');
+            $table->string('icon');
             $table->string('description');
             $table->softDeletes();
             $table->timestamps();

@@ -17,12 +17,13 @@ class CreateOrderServicesTable extends Migration
             $table->id();
             
             // Foreign
-            $table->integer('outlet_id');#
+            $table->integer('outlet_id');
             $table->integer('workstate_id');
 
             // 
             $table->string('taker_name'); //nama pengambil
             $table->datetime('receive_time'); //waktu terima
+            $table->string('receiver_name'); //nama penerima
             $table->datetime('take_time'); //waktu ambil
             $table->datetime('finish_time'); //waktu selesai
 

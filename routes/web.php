@@ -187,9 +187,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->post('/other-transaction', 'OtherTransactionController@store');
 
 
-  // Order Type
-  $router->get('/order-types-general', 'OrderTypeController@indexGeneral');
-  $router->get('/order-types-kasair', 'OrderTypeController@indexKasair');
+  /**
+   * Order Type Route
+   */
+
+  // Get Order Types for General POS APP
+  $router->get('/order-types/fetch-general', 'OrderTypeController@fetchGeneral');
+  // Get Order Types for Kasair APP
+  $router->get('/order-types/fetch-kasair', 'OrderTypeController@fetchKasair');
 
 
   // Outlet Route
@@ -448,8 +453,22 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->delete('/vehicle/{id}', 'VehicleController@delete');
 
 
+
+
+
   // Test Route
   $router->get('/test', 'TestController@index');
 
   $router->get('/', 'Controller@welcome');
 });
+
+  /**
+   * Workstate Route
+   */
+
+  // Get Service Workstate Data
+  $router->get('/workstates/fetch-service-workstate', 'WorkstateController@fetchServiceWorkstate');
+  // Get Order Workstate Data
+  $router->get('/workstates/fetch-order-workstate', 'WorkstateController@fetchOrderWorkstate');
+  // Get Delivery Workstate Data
+  $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');

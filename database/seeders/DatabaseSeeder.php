@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $this->call(VehicleTypeSeeder::class);
         $this->call(VehicleSeeder::class);
 
+        $this->call(WorkstateTypeSeeder::class);
         $this->call(WorkstateSeeder::class);
         $this->call(PermissionSeeder::class);
         $this->call(RoleSeeder::class);
@@ -53,6 +54,7 @@ class DatabaseSeeder extends Seeder
         // $this->call(OrderSeeder::class);
         // $this->call(OrderDetailSeeder::class);
         // $this->call(OrderDeliverySeeder::class);
+        $this->call(OrderTypeSeeder::class);
 
         $this->call(ProductImageSeeder::class);
 

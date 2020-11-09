@@ -7,8 +7,8 @@ use App\Models\OrderType;
 class OrderTypeController extends Controller
 {
 
-    // Get All Data
-    public function indexGeneral()
+    // Get All Data (General)
+    public function fetchGeneral()
     {
         try {
 
@@ -17,28 +17,32 @@ class OrderTypeController extends Controller
 
             // Return JSON
             return response()->json($data);
+
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
+
         }
     }
 
 
-    // Get All Data Kasair
-    public function indexKasair()
+    // Get All Data (Kasair)
+    public function fetchKasair()
     {
         try {
 
             // Query Data
-            $data = OrderType::where('is_kasair', '=', 1)->get();
+            $data = OrderType::where('is_kasair', 1)->get();
 
             // Return JSON
             return response()->json($data);
+
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
+
         }
     }
     

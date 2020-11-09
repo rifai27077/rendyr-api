@@ -18,7 +18,7 @@ class ProfileController extends Controller
 			return Validator::make($req->all(), [
 				'old_password' => ['required', new Password($id)],
 				'new_password' => 'required|min:4|different:old|confirmed',
-				'absence_pin' => 'required|min:6',
+				'absence_pin' => 'min:6',
 			]);
 		} else {
 			return Validator::make($req->all(), [
