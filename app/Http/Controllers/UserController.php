@@ -13,8 +13,9 @@ use Illuminate\Support\Str;
 class UserController extends Controller
 {
 
-    private $rules;
+    private $rules, $pengantarRoleId;
 
+    // Construktor
     public function __construct()
     {
         $this->rules = [
@@ -27,7 +28,9 @@ class UserController extends Controller
             'absence_pin' => 'required|min:6',
             'description' => 'nullable'
         ];
+        $this->pengantarRoleId = Role::where('name', 'Pengantar')->first()->id;
     }
+
 
     // Validation
     public function validation($req)
@@ -94,7 +97,7 @@ class UserController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
-        // Berhasil
+        // Succeed
         try {
 
             $user = new User;
@@ -207,7 +210,7 @@ class UserController extends Controller
     }
 
 
-    // Get Data
+    // Get All User Based on `outlet_id`
     public function fetch($outlet_id)
     {
         try {
@@ -226,6 +229,8 @@ class UserController extends Controller
         }
     }
 
+
+    // Get One Row User Data
     public function get($id)
     {
         try {
@@ -245,12 +250,15 @@ class UserController extends Controller
     }
 
 
-    public function getRole()
+    // Get All User With `Pengantar` Role
+    public function getUserPengantar()
     {
         try {
 
             // Query Data
-            $data = Role::all()->except(1);
+            $data = User::whereHas('userXRole', function (Builder $query) {
+                $query->where('role_id', $this->pengantarRoleId);
+            })->get();
 
             // Return JSON
             return response()->json($data);
