@@ -431,5 +431,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/test', 'TestController@index');
 
   $router->get('/', 'Controller@welcome');
+
+  // Order Type
+  $router->get('/order-types-general', 'OrderTypeController@indexGeneral');
+  $router->get('/order-types-kasair', 'OrderTypeController@indexKasair');
   
 });
