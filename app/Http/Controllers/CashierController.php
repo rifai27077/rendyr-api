@@ -131,13 +131,6 @@ class CashierController extends Controller
     }
 
 
-    // Get Bank
-    public function getBank()
-    {
-        return Bank::all();
-    }
-
-
     // Use Coupon
     public function useCoupon(Request $req)
     {
@@ -223,10 +216,10 @@ class CashierController extends Controller
 
 
     // Get Previously Saved Order Details
-    public function getSavedOrderDetail($order_id)
+    public function getSavedOrderDetail($orderId)
     {
-        return OrderDetail::whereHas('order', function (Builder $query) use ($order_id) {
-            $query->where('id', $order_id);
+        return OrderDetail::whereHas('order', function (Builder $query) use ($orderId) {
+            $query->where('id', $orderId);
         })->whereHas('product.productXProductMaterials', function(Builder $query) {
             $query->where('is_default', 1);
         })->get()->map(function($item) {
