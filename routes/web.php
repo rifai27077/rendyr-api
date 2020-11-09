@@ -20,7 +20,7 @@
 $router->post('/auth/sign-in', 'AuthController@signIn');
 
 // Auth Middleware
-// $router->group(['middleware' => 'client'], function () use ($router) {
+$router->group(['middleware' => 'client'], function () use ($router) {
 
   /**
    * Vehicle Type Route
@@ -372,6 +372,16 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   // Get Role
   $router->get('/user/get-roles', 'UserController@getRole');
 
+
+  /**
+   * Profile Route
+   */
+
+  // Update Profile
+  $router->put('/profile/update/{id}', 'ProfileController@update');
+  // Change Password
+  $router->put('/profile/change-password/{id}', 'ProfileController@changePassword');
+
   
   /**
    * Cashier Route
@@ -422,4 +432,4 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
 
   $router->get('/', 'Controller@welcome');
   
-// });
+});

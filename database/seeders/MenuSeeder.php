@@ -147,6 +147,15 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
+            'name' => 'Profile Akun',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 1,
+            'navigation_to' => '/profile-management/',
+            'icon_url' => 'fa-user-tie',
+            'order' => 3
+        ]);
+
+        DB::table('menus')->insert([
             'name' => 'Struk dan Biaya',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
