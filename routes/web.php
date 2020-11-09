@@ -36,6 +36,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
 
+  /**
+   * Bank Route
+   */
+
+  // Get All Bank Data
+  $router->get('/banks/fetch', 'BankController@fetch');
+
+
   // Cashflow Route
   $router->get('/cashflows', 'CashFlowController@index');
   $router->get('/cashflow/{id}', 'CashFlowController@get');
@@ -51,17 +59,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   // Get Previously Saved Orders
   $router->get('/cashier/get-saved-orders', 'CashierController@getSavedOrder');
   // Get Previously Saved Orders Details
-  $router->get('/cashier/get-saved-order-details/{order_id}', 'CashierController@getSavedOrderDetail');
-  // Get User With `Petugas Antar` Role
-  $router->get('/cashier/get-courir', 'CashierController@getCourir');
-  // Get Bank
-  $router->get('/cashier/get-bank', 'CashierController@getBank');
+  $router->get('/cashier/get-saved-order-details/{orderId}', 'CashierController@getSavedOrderDetail');
   // Search Products By Name
   $router->get('/cashier/search', 'CashierController@search');
   // Use Coupon
   $router->post('/cashier/use-coupon', 'CashierController@useCoupon');
   // Filter Products By Category
-  $router->get('/cashier/filter', 'CashierController@filterCategory');
+  $router->get('/cashier/filter-category', 'CashierController@filterCategory');
   // Store Order Data
   $router->post('/cashier', 'CashierController@store');
   // Checkout Order
@@ -374,7 +378,19 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/product-category-get/{id}', 'ReportController@productType');
 
 
-  // Unit of Measurement Route
+  /**
+   * Role Route
+   */
+
+  // Get All Role Data
+  $router->get('/roles/fetch', 'RoleController@fetch');
+
+
+  /**
+   * Unit of Measurement Route
+   */
+
+  // Get All Uom Data
   $router->get('/uoms/fetch', 'ProductMaterialController@getUom');
 
 
@@ -394,8 +410,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/users/{outlet_id}', 'UserController@fetch');
   // Get User By ID
   $router->get('/user-data/{id}', 'UserController@get');
-  // Get Role
-  $router->get('/user/get-roles', 'UserController@getRole');
+  // Get User With `Pengantar` Role
+  $router->get('/user/get-user-pengantar', 'UserController@getUserPengantar');
 
 
   /**
