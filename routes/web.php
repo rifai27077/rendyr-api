@@ -62,16 +62,16 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/cashier/get-saved-order-details/{orderId}', 'CashierController@getSavedOrderDetail');
   // Search Products By Name
   $router->get('/cashier/search', 'CashierController@search');
-  // Use Coupon
-  $router->post('/cashier/use-coupon', 'CashierController@useCoupon');
   // Filter Products By Category
   $router->get('/cashier/filter-category', 'CashierController@filterCategory');
-  // Store Order Data
+  // Use Coupon
+  $router->post('/cashier/use-coupon', 'CashierController@useCoupon');
+  // Store / Save Order Data
   $router->post('/cashier', 'CashierController@store');
-  // Checkout Order
-  $router->post('/cashier/checkout', 'CashierController@checkout');
   // Update Previously Saved Order Data
   $router->put('/cashier/{orderId}', 'CashierController@update');
+  // Checkout Order
+  $router->post('/cashier/checkout', 'CashierController@checkout');
   // Checkout Previously Saved Order Data
   $router->put('/cashier/checkout/{orderId}', 'CashierController@checkoutSavedOrder');
 
@@ -191,6 +191,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
    * Order Type Route
    */
 
+  // Order Type Delivery Validation
+  $router->post('/order-type/delivery-validation', 'OrderTypeController@deliveryValidation');
+  // Order Type Service Validation
+  $router->post('/order-type/service-validation', 'OrderTypeController@serviceValidation');
   // Get Order Types for General POS APP
   $router->get('/order-types/fetch-general', 'OrderTypeController@fetchGeneral');
   // Get Order Types for Kasair APP

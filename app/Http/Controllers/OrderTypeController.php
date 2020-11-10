@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\OrderType;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class OrderTypeController extends Controller
 {
@@ -43,6 +45,51 @@ class OrderTypeController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
+        }
+    }
+
+
+    // Delivery Validation
+    public function deliveryValidation(Request $req)
+    {
+        // Validate
+        $validator = Validator::make($req->all(), [
+            'customer_id' => 'nullable|exists:App\Models\Customer,id',
+            'recipient_name' => 'required',
+            'postal_fee' => 'nullable|numeric',
+            'phone' => 'required|numeric|digits_between:1,12',
+            'agent_id' => 'required|exists:App\Models\User,id',
+            'city' => 'required',
+            'email' => 'required|email:rfc,dns',
+            'no_shipping' => 'numeric',
+            'address' => 'required|min:5'
+        ]);
+
+        if ($validator->fails()) {  // Fails
+            return response()->json($validator->errors(), 422);
+        } else {    // Succeed
+            return response()->json('validated');
+        }
+    }
+
+    // Delivery Validation
+    public function serviceValidation(Request $req)
+    {
+        // Validate
+        $validator = Validator::make($req->all(), [
+            'customer_id' => 'nullable|exists:App\Models\Customer,id',
+            'workstate_id' => 'required|exists:App\Models\Workstate,id',
+            'receiver_name' => 'required',
+            'receive_time' => 'required',
+            'finish_time' => 'required',
+            'taker_name' => 'required',
+            'take_time' => 'required',
+        ]);
+
+        if ($validator->fails()) {  // Fails
+            return response()->json($validator->errors(), 422);
+        } else {    // Succeed
+            return response()->json('validated');
         }
     }
     

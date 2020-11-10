@@ -16,6 +16,8 @@
 @elseif ($modal == 'order')
     
   <button class="btn text-success my-1 btn-sm btn-light shadow-sm btn-action btn-check-order" 
+
+  {{-- General Order Data --}}
   data-is-percent={{ $data->coupon->is_percent }} 
   data-id={{ $data->id }} 
   data-workstate-id={{ $data->workstate_id }} 
@@ -28,11 +30,15 @@
   data-customer-type-name="{{ $data->customer_type_name }}" 
   data-customer-phone="{{ $data->customer->phone }}" 
   data-customer-address="{{ $data->customer->address }}" 
-  data-is-delivery={{ $data->is_delivery }} 
   data-agent-id="{{ isset($data->orderDelivery->agent_id) ? $data->orderDelivery->agent_id : '' }}"
-  data-outlet-name="{{ $data->outlet->name }}"
-  data-outlet-address="{{ $data->outlet->address }}"
-  @if ($data->workstate_id == '3')
+  data-order-type-id="{{ $data->order_type_id }}"
+  data-order-type-name="{{ $data->order_type_name }}"
+  data-order-type-description="{{ $data->order_type_description }}"
+
+  {{-- Paid Order Data --}}
+  @if ($data->workstate_id == '2')
+    data-outlet-name="{{ $data->outlet->name }}"
+    data-outlet-address="{{ $data->outlet->address }}"
     data-struct-date="{{ date('d-m-Y H:i', strtotime($data->payment->created_at)) }}"
     data-struct-number="{{ $data->payment->payment_code }}"
     data-change-amount="{{ $data->payment->change_amount }}"
@@ -41,6 +47,22 @@
     data-payment-method-name="{{ $data->payment->payment_method_name }}"
     data-total-after-discount="{{ ($data->payment->total_amount - $data->payment->coupon_amount) }}"
   @endif
-  data-cashier-name="Andra Yuda">Pilih</button>
+
+  {{-- Order Data Delivery --}}
+  @if ($data->order_type_id == 3)
+    data-agent-id="{{ $data->orderDelivery->agent_id }}"
+    data-vehicle-name="{{ $data->orderDelivery->vehicle_name }}"
+    data-workstate-name="{{ $data->orderDelivery->workstate_name }}"
+    data-delivery-date="{{ $data->orderDelivery->delivery_date }}"
+    data-recipient-name="{{ $data->orderDelivery->recipient_name }}"
+    data-postal-fee="{{ $data->orderDelivery->postal_fee }}"
+    data-address="{{ $data->orderDelivery->address }}"
+    data-phone="{{ $data->orderDelivery->phone }}"
+    data-city="{{ $data->orderDelivery->city }}"
+    data-email="{{ $data->orderDelivery->email }}"
+    data-no-shipping="{{ $data->orderDelivery->no_shipping }}"
+  @endif
+
+  >Pilih</button>
 
 @endif
