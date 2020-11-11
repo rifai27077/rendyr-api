@@ -201,6 +201,16 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/order-types/fetch-kasair', 'OrderTypeController@fetchKasair');
 
 
+  /**
+   * Order Reservation Route
+   */
+
+  // Get All Data for DataTable
+  $router->get('/order-reservations', 'OrderReservationController@index');
+  // Store Reservation Data
+  $router->post('/order-reservation', 'OrderReservationController@store');
+
+
   // Outlet Route
   $router->get('/info-outlet/{id}', 'OutletController@index');
   $router->get('/outlet/{id}', 'OutletController@get');

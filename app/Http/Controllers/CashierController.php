@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Coupon;
 use App\Models\Inventory;
 use App\Models\OrderDelivery;
+use App\Models\OrderService;
 use App\Models\OrderDetail;
 use App\Models\Outlet;
 use App\Models\PaymentMethod;
@@ -249,6 +250,29 @@ class CashierController extends Controller
     }
 
 
+    // Store Order Service
+    public function storeOrderService($req, $data, $orderId)
+    {
+        $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
+        $finalReceiveTime = date('Y-m-d H:i:s', strtotime("$concatedReceiveTime"));
+        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
+        $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
+        $concatedTakeTime = $data['take_date'] . $data['take_time'];
+        $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
+
+        $service = new OrderService;
+        $service->outlet_id = $req->outlet_id;
+        $service->order_id = $orderId;
+        $service->workstate_id = $data['workstate_id'];
+        $service->taker_name = $data['taker_name'];
+        $service->receive_time = $finalReceiveTime;
+        $service->receiver_name = $data['receiver_name'];
+        $service->take_time = $finalTakeTime;
+        $service->finish_time = $finalFinishTime;
+        $service->save();
+    }
+
+
     // Store Data to `order_details` Table
     public function storeOrderDetails($req, $order, $countStock)
     {
@@ -305,7 +329,6 @@ class CashierController extends Controller
     public function checkout(Request $req)
     {
         // Validasi Data
-        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -348,6 +371,8 @@ class CashierController extends Controller
             // Query Insert Data To `order_deliveries` Table
             if ($req->order_type_id == '3') {
                 $this->storeOrderDelivery($req, $req->order_delivery, $order->id);
+            } else if ($req->order_type_id == '5') {
+                $this->storeOrderService($req, $req->order_service, $order->id);
             }
 
             // Query Insert Data To `order_details` Table

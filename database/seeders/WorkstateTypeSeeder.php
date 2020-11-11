@@ -32,6 +32,12 @@ class WorkstateTypeSeeder extends Seeder
         $db->name = 'Services';
         $db->description = 'Jasa';
         $db->save();
+
+        $db = new WorkstateType;
+        $db->outlet_id = 1;
+        $db->name = 'Reservasi';
+        $db->description = 'Reservasi';
+        $db->save();
         
     }
 

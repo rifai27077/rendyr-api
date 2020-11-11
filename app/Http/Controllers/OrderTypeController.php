@@ -80,9 +80,12 @@ class OrderTypeController extends Controller
             'customer_id' => 'nullable|exists:App\Models\Customer,id',
             'workstate_id' => 'required|exists:App\Models\Workstate,id',
             'receiver_name' => 'required',
+            'receive_date' => 'required|date|after:yesterday',
             'receive_time' => 'required',
+            'finish_date' => 'required|date|after:yesterday',
             'finish_time' => 'required',
             'taker_name' => 'required',
+            'take_date' => 'required|date|after:yesterday',
             'take_time' => 'required',
         ]);
 

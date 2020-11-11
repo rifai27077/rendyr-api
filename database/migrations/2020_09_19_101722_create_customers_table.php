@@ -23,6 +23,7 @@ class CreateCustomersTable extends Migration
             // 
             $table->string('code');
             $table->string('name');
+            // $table->string('email')->default('test@email.com');
             $table->text('description')->default('');
             $table->text('address');
             $table->string('phone', 15);

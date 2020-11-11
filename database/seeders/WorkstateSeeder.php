@@ -52,6 +52,13 @@ class WorkstateSeeder extends Seeder
         $db = new Workstate;
         $db->outlet_id = 1;
         $db->workstate_type_id = 3;
+        $db->name = 'Proses';
+        $db->description = 'Proses';
+        $db->save();
+
+        $db = new Workstate;
+        $db->outlet_id = 1;
+        $db->workstate_type_id = 3;
         $db->name = 'Diterima';
         $db->description = 'Diterima';
         $db->save();
@@ -59,8 +66,8 @@ class WorkstateSeeder extends Seeder
         $db = new Workstate;
         $db->outlet_id = 1;
         $db->workstate_type_id = 3;
-        $db->name = 'Proses';
-        $db->description = 'Proses';
+        $db->name = 'Diambil';
+        $db->description = 'Diambil';
         $db->save();
 
         $db = new Workstate;
@@ -70,11 +77,19 @@ class WorkstateSeeder extends Seeder
         $db->description = 'Selesai';
         $db->save();
 
+        // Reservasi
         $db = new Workstate;
         $db->outlet_id = 1;
-        $db->workstate_type_id = 3;
-        $db->name = 'Diambil';
-        $db->description = 'Diambil';
+        $db->workstate_type_id = 4;
+        $db->name = 'Simpan';
+        $db->description = 'Simpan';
+        $db->save();
+
+        $db = new Workstate;
+        $db->outlet_id = 1;
+        $db->workstate_type_id = 4;
+        $db->name = 'Selesai';
+        $db->description = 'Selesai';
         $db->save();
     }
 

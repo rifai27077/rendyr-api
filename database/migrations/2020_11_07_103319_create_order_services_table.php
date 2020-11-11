@@ -18,6 +18,7 @@ class CreateOrderServicesTable extends Migration
             
             // Foreign
             $table->integer('outlet_id');
+            $table->integer('order_id');
             $table->integer('workstate_id');
 
             // 

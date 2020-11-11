@@ -12,9 +12,6 @@ use Yajra\DataTables\Facades\DataTables;
 class CustomerController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {
@@ -75,7 +72,7 @@ class CustomerController extends Controller
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->get();
+            $data = Customer::has('customerType')->with('customerType:id,name')->get();
 
             // Return JSON
             return response()->json($data);

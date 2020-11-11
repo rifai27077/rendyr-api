@@ -46,7 +46,14 @@ class OrderTypeSeeder extends Seeder
         $db = new OrderType;
         $db->name = 'Jasa';
         $db->is_kasair = 1;
-        $db->icon = 'fas fa-address-book';
+        $db->icon = 'fas fa-people-carry';
+        $db->description = '';
+        $db->save();
+
+        $db = new OrderType;
+        $db->name = 'Reservasi';
+        $db->is_kasair = 0;
+        $db->icon = 'fas fa-book';
         $db->description = '';
         $db->save();
 
