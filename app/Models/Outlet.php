@@ -153,4 +153,9 @@ class Outlet extends Model
         return $this->hasMany(ProductXProductMaterial::class);
     }
 
+    public function tables()
+    {
+        return $this->hasMany(Tables::class);
+    }
+
 }

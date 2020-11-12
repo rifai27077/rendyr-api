@@ -312,7 +312,9 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   $router->get('/menu-burger', 'MenuController@get_sidebar');
   // Get sidebar laporan/report
   $router->get('/menu-report', 'MenuController@get_report');
-
+  // Get sidebar Table management
+  $router->get('/menu-table', 'MenuController@get_table');
+  
 
   /**
    * Message Route
@@ -320,6 +322,8 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
 
   // Get sidebar message
   $router->get('/menu-message/{id}', 'MessageController@getUserVendor');
+  // get user name for nav message
+  $router->get('/menu-user/{id}', 'MessageController@getUsername');
   //get Message
   $router->get('/message', 'MessageController@index');
   // get all outlet
@@ -346,7 +350,7 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   // Absence Route
   $router->get('/absence/{id}', 'OutletController@index');
   $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
-  $router->post('/absence/{id}', 'AbsenceController@store'); //outlet id send by url
+  $router->post('/absence', 'AbsenceController@store'); //outlet id send by url
   $router->put('/absence/{id}', 'AbsenceController@update');
   $router->delete('/outlet/{id}', 'OutletController@delete');
   $router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile'); //outlet id send by url
@@ -402,7 +406,42 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   $router->get('/product-category-get/{id}', 'ReportController@productType');
 
 
+  /**
+   * Tables Management Route
+   */
+
+  //Index
+  $router->get('/table','TablesController@index');
+  // table list
+  $router->get('/table-data/{id}','TablesController@list');
+  // get
+  $router->get('/table/{id}','TablesController@get');
+  // store
+  $router->post('/table','TablesController@store');
+  // update
+  $router->put('/table/{id}','TablesController@update');
+  // delete
+  $router->delete('/table/{id}','TablesController@delete');
+
+   /**
+   * Tables List Route
+   */
+
+  //Index
+  $router->get('/table-list','TableListController@index');
+  // get
+  $router->get('/table-list/{id}','TableListController@get');
+  // store
+  $router->post('/table-list','TableListController@store');
+  // update
+  $router->put('/table-list/{id}','TableListController@update');
+  // delete
+  $router->delete('/table-list/{id}','TableListController@delete');
+
+
   // Test Route
   $router->get('/test', 'TestController@index');
   
+
+
 // });

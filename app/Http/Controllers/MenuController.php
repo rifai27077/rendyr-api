@@ -103,6 +103,27 @@ class MenuController extends Controller
         }
     }
 
+    public function get_table()
+    {
+        try {
+
+            // Query Data
+            $data = Menu::where('is_master','=',4)->orderBy('order','asc')->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+
+
     // Get 1 Data
     public function get($id)
     {
