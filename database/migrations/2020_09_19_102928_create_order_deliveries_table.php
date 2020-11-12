@@ -19,7 +19,7 @@ class CreateOrderDeliveriesTable extends Migration
             // Foreign
             $table->integer('outlet_id');
             $table->integer('order_id');
-            $table->integer('agent_id');
+            $table->integer('agent_id'); // kurir
             $table->integer('vehicle_id');
             $table->integer('workstate_id');
 
@@ -28,6 +28,16 @@ class CreateOrderDeliveriesTable extends Migration
             $table->string('vehicle_name');
             $table->string('workstate_name');
             $table->datetime('delivery_date');
+
+            // Penamahan 2020-11-07
+            $table->string('recipient_name'); // nama penerima
+            $table->string('postal_fee'); //ongkos kirim
+            $table->string('address'); //alamat
+            $table->string('phone'); //telepon
+            $table->string('city'); //kota
+            $table->string('email'); //email
+            $table->string('no_shipping'); //no pengiriman
+
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

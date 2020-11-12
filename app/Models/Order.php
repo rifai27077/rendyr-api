@@ -53,6 +53,11 @@ class Order extends Model
         return $this->belongsTo(Workstate::class);
     }
 
+    public function orderType()
+    {
+        return $this->belongsTo(OrderType::class);
+    }
+
 
     // Has
     public function orderDelivery()

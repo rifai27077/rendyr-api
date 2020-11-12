@@ -29,7 +29,7 @@ class OutletController extends Controller
                 return $data->productCategory->name;
             })
             ->addColumn('product_image', function($data) {
-                return view('component.image', compact('data'));
+                return view('component.image_column', compact('data'));
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));

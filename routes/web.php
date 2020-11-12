@@ -24,7 +24,7 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
 /**
  * Middleware
  */
-$router->group(['middleware' => 'client'], function () use ($router) {
+// $router->group(['middleware' => 'client'], function () use ($router) {
 
   // Absence Route
   $router->get('/absence/{id}', 'OutletController@index');
@@ -160,6 +160,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/menu-burger', 'MenuController@get_sidebar');
   // Get sidebar laporan/report
   $router->get('/menu-report', 'MenuController@get_report');
+  
 
 
   /**
@@ -174,6 +175,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/outlets', 'MessageController@getOutlet');
   // Insert message
   $router->post('/message-insert', 'MessageController@store');
+  // get username
+  $router->get('/menu-user/{id}', 'MessageController@getusername');
   // vendor
   // get user outlet
   $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
@@ -209,6 +212,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/order-reservations', 'OrderReservationController@index');
   // Store Reservation Data
   $router->post('/order-reservation', 'OrderReservationController@store');
+  // Change Reservation Status
+  $router->put('/order-reservation/change-status', 'OrderReservationController@changeStatus');
 
 
   // Outlet Route
@@ -401,15 +406,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
    * Role Route
    */
 
-  // Get Aside Menu
-  $router->get('/menu-master', 'MenuController@get_master');
-  // Get Sidebar Menu
-  $router->get('/menu-burger', 'MenuController@get_sidebar');
-  // Get sidebar laporan/report
-  $router->get('/menu-report', 'MenuController@get_report');
-  // Get sidebar Table management
-  $router->get('/menu-table', 'MenuController@get_table');
-  
   // Get All Role Data
   $router->get('/roles/fetch', 'RoleController@fetch');
 
@@ -425,25 +421,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
    * User Route
    */
 
-  $router->get('/info-outlet/{id}', 'OutletController@index');
-  $router->get('/outlet/{id}', 'OutletController@get');
-  $router->post('/outlet', 'OutletController@store');
-  $router->put('/outlet/{id}', 'OutletController@update');
-  $router->delete('/outlet/{id}', 'OutletController@delete');
-
-
-  // Absence Route
-  $router->get('/absence/{id}', 'OutletController@index');
-  $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
-  $router->post('/absence', 'AbsenceController@store'); //outlet id send by url
-  $router->put('/absence/{id}', 'AbsenceController@update');
-  $router->delete('/outlet/{id}', 'OutletController@delete');
-  $router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile'); //outlet id send by url
-  $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
-
-
-  // User Route
-  $router->get('/users/{id}', 'UserController@fetch');
   // Index Page
   $router->get('/users', 'UserController@index');
   // Create Page
@@ -494,48 +471,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->delete('/vehicle/{id}', 'VehicleController@delete');
 
 
-
-
-
-  /**
-   * Tables Management Route
-   */
-
-  //Index
-  $router->get('/table','TablesController@index');
-  // table list
-  $router->get('/table-data/{id}','TablesController@list');
-  // get
-  $router->get('/table/{id}','TablesController@get');
-  // store
-  $router->post('/table','TablesController@store');
-  // update
-  $router->put('/table/{id}','TablesController@update');
-  // delete
-  $router->delete('/table/{id}','TablesController@delete');
-
-   /**
-   * Tables List Route
-   */
-
-  //Index
-  $router->get('/table-list','TableListController@index');
-  // get
-  $router->get('/table-list/{id}','TableListController@get');
-  // store
-  $router->post('/table-list','TableListController@store');
-  // update
-  $router->put('/table-list/{id}','TableListController@update');
-  // delete
-  $router->delete('/table-list/{id}','TableListController@delete');
-
-
-  // Test Route
-  $router->get('/test', 'TestController@index');
-
-  $router->get('/', 'Controller@welcome');
-});
-
   /**
    * Workstate Route
    */
@@ -546,3 +481,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/workstates/fetch-order-workstate', 'WorkstateController@fetchOrderWorkstate');
   // Get Delivery Workstate Data
   $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
+  // Get Reservation Workstate Data
+  $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
+
+
+  // Test Route
+  $router->get('/test', 'TestController@index');
+
+  $router->get('/', 'Controller@welcome');
+
+// });

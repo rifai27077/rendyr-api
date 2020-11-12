@@ -12,9 +12,6 @@ use Yajra\DataTables\Facades\DataTables;
 class CustomerController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {
@@ -46,10 +43,10 @@ class CustomerController extends Controller
             ->addIndexColumn()
             ->addColumn('action', function($data) {
                 $url = 'customer';
-                if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {
+                if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {     // For Cashier Page
                     $modal = 'customer';
-                    return view('component.cashier_modal_table_column', compact('data', 'modal'))->render();
-                } else {
+                    return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
+                } else {    // For Customer Page
                     return view('component.action_column', compact('data', 'url'))->render();
                 }
             })
@@ -75,7 +72,7 @@ class CustomerController extends Controller
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->get();
+            $data = Customer::has('customerType')->with('customerType:id,name')->get();
 
             // Return JSON
             return response()->json($data);
@@ -129,7 +126,7 @@ class CustomerController extends Controller
                     return $data->order->coupon_name;
                 })
                 ->addColumn('action', function($data) {
-                    return view('component.detail_action_column', compact('data'))->render();
+                    return view('component.customer_order_history_action_column', compact('data'))->render();
                 })
                 ->make(true);
 

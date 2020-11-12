@@ -113,7 +113,6 @@ class PaymentMethodController extends Controller
     public function store(Request $req)
     {
 
-        dd($req->all());
         // Validasi Data
         $validator = $this->validation($req);
 

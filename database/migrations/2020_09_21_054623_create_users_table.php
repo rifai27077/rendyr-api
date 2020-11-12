@@ -21,6 +21,7 @@ class CreateUsersTable extends Migration
 
             // 
             $table->string('name');
+            $table->string('profile_image')->default('dummy-img.png');
             $table->string('email')->default('test@email.com');
             $table->string('password')->default('password');
             $table->string('absence_pin');    

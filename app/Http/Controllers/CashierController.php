@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\Bank;
 use App\Models\User;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Coupon;
 use App\Models\Inventory;
 use App\Models\OrderDelivery;
+use App\Models\OrderService;
 use App\Models\OrderDetail;
 use App\Models\Outlet;
 use App\Models\PaymentMethod;
@@ -122,22 +122,6 @@ class CashierController extends Controller
     }
 
 
-    // Get User With `Petugas Antar` Role
-    public function getCourir()
-    {
-        return User::whereHas('userXRole', function (Builder $query) {
-            $query->where('role_id', 1);
-        })->get();
-    }
-
-
-    // Get Bank
-    public function getBank()
-    {
-        return Bank::all();
-    }
-
-
     // Use Coupon
     public function useCoupon(Request $req)
     {
@@ -209,11 +193,16 @@ class CashierController extends Controller
                 return $data->customer_name . ' - ' . $data->customer->phone;
             })
             ->addColumn('address', function ($data) {
-                return $data->customer->address;
+                $data->customer_id == 1 ? $address = '-' : $address = $data->customer->address;
+                return $address;
+            })
+            ->addColumn('order_type_name', function($data) {
+                $data->orderType->id == 1 ? $orderTypeName = 'Dine-in' : $orderTypeName = $data->orderType->name;
+                return $orderTypeName;
             })
             ->addColumn('action', function ($data) {
                 $modal = 'order';
-                return view('component.cashier_modal_table_column', compact('data', 'modal'))->render();
+                return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
             })
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
@@ -223,10 +212,10 @@ class CashierController extends Controller
 
 
     // Get Previously Saved Order Details
-    public function getSavedOrderDetail($order_id)
+    public function getSavedOrderDetail($orderId)
     {
-        return OrderDetail::whereHas('order', function (Builder $query) use ($order_id) {
-            $query->where('id', $order_id);
+        return OrderDetail::whereHas('order', function (Builder $query) use ($orderId) {
+            $query->where('id', $orderId);
         })->whereHas('product.productXProductMaterials', function(Builder $query) {
             $query->where('is_default', 1);
         })->get()->map(function($item) {
@@ -237,9 +226,9 @@ class CashierController extends Controller
 
 
     // Store Order Delivery
-    public function storeOrderDelivery($req, $orderId)
+    public function storeOrderDelivery($req, $data, $orderId)
     {
-        $agent = User::whereId($req->agent_id)->first();
+        $agent = User::whereId($data['agent_id'])->first();
         $workstate = Workstate::whereId(3)->first();
         $vehicle = Vehicle::whereId(1)->first();
 
@@ -253,7 +242,39 @@ class CashierController extends Controller
         $delivery->vehicle_name = $vehicle->name;
         $delivery->workstate_name = $workstate->name;
         $delivery->delivery_date = date('Y-m-d H:i:s');
+
+        $delivery->recipient_name = $data['recipient_name'];
+        $delivery->postal_fee = $data['postal_fee'];
+        $delivery->address = $data['address'];
+        $delivery->phone = $data['phone'];
+        $delivery->city = $data['city'];
+        $delivery->email = $data['email'];
+        $delivery->no_shipping = $data['no_shipping'];
+        // $delivery->description = $data['description'];
         $delivery->save();
+    }
+
+
+    // Store Order Service
+    public function storeOrderService($req, $data, $orderId)
+    {
+        $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
+        $finalReceiveTime = date('Y-m-d H:i:s', strtotime("$concatedReceiveTime"));
+        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
+        $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
+        $concatedTakeTime = $data['take_date'] . $data['take_time'];
+        $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
+
+        $service = new OrderService;
+        $service->outlet_id = $req->outlet_id;
+        $service->order_id = $orderId;
+        $service->workstate_id = $data['workstate_id'];
+        $service->taker_name = $data['taker_name'];
+        $service->receive_time = $finalReceiveTime;
+        $service->receiver_name = $data['receiver_name'];
+        $service->take_time = $finalTakeTime;
+        $service->finish_time = $finalFinishTime;
+        $service->save();
     }
 
 
@@ -325,8 +346,7 @@ class CashierController extends Controller
 
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
-            $workstate = Workstate::whereId(3)->first();
-            $companyName = Outlet::whereId($req->outlet_id)->first()->company->name;
+            $workstate = Workstate::whereId(2)->first();
 
             // Query Insert Data To `orders` Table
             $order = new Order;
@@ -335,15 +355,18 @@ class CashierController extends Controller
             $order->customer_id = $req->customer_id;
             $order->coupon_id = $coupon->id;
             $order->workstate_id = $workstate->id;
+            $order->order_type_id = $req->order_type_id;
+
             $order->code = Str::random(6);
             $order->transaction_date = date("Y-m-d H:i:s");
-            $order->company_name = $companyName;
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $coupon->name;
             $order->coupon_amount = $req->coupon_amount;
             $order->workstate_name = $workstate->name;
-            $order->is_delivery = $req->is_delivery;
+            $order->order_type_name = $req->order_type_name;
+            $order->order_type_description = $req->order_type_description;
+
             $order->description = '';
             $order->save();
 
@@ -351,8 +374,10 @@ class CashierController extends Controller
             $this->storePayment($req, $order, $coupon, $paymentMethod);
 
             // Query Insert Data To `order_deliveries` Table
-            if ($req->is_delivery == '1') {
-                $this->storeOrderDelivery($req, $order->id);
+            if ($req->order_type_id == '3') {
+                $this->storeOrderDelivery($req, $req->order_delivery, $order->id);
+            } else if ($req->order_type_id == '5') {
+                $this->storeOrderService($req, $req->order_service, $order->id);
             }
 
             // Query Insert Data To `order_details` Table
@@ -361,9 +386,9 @@ class CashierController extends Controller
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
-                'id' => $order->id
+                'message' => 'Transaksi Berhasil',
             ]);
+
         } catch (\Exception $e) {
 
             // Return Exception Message
@@ -413,7 +438,7 @@ class CashierController extends Controller
 
             // Query Insert Data To `order_deliveries` Table
             if ($req->is_delivery == '1') {
-                $this->storeOrderDelivery($req, $req->orderId);
+                $this->storeOrderDelivery($req, $req->order_delivery, $req->orderId);
             }
 
             // Delete Old `order_details` Data
@@ -468,14 +493,14 @@ class CashierController extends Controller
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $coupon->name;
             $order->coupon_amount = $req->coupon_amount;
-            $order->workstate_name = $workstate->name;
+            $order->workstate_name = $workstate-> name;
             $order->is_delivery = $req->is_delivery;
             $order->description = '';
             $order->save();
 
             // Query Insert Data To `order_deliveries` Table
             if ($req->is_delivery == '1') {
-                $this->storeOrderDelivery($req, $order->id);
+                $this->storeOrderDelivery($req, $req->order_delivery, $order->id);
             }
 
             // Query Insert Data To `order_details` Table

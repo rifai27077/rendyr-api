@@ -74,7 +74,7 @@ class AbsenceController extends Controller
         try {
 
             // Query Data
-            $data= Absence::where('user_id',$id)->whereDate('created_at',date("Y-m-d"))->get();
+            $data = Absence::where('user_id',$id)->whereDate('created_at',date("Y-m-d"))->get();
 
             return response()->json($data);
         } catch (\Exception $e) {
@@ -84,6 +84,7 @@ class AbsenceController extends Controller
 
         }
     }
+
     // Store Data
     public function store(Request $req)
     {

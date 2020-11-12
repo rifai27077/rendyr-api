@@ -18,6 +18,7 @@ class CreateWorkstatesTable extends Migration
             
             // Foreign
             $table->integer('outlet_id');
+            $table->integer('workstate_type_id');
 
             // 
             $table->string('name');

@@ -22,17 +22,20 @@ class CreateOrdersTable extends Migration
             $table->integer('customer_id');
             $table->integer('coupon_id');
             $table->integer('workstate_id');
+            $table->integer('order_type_id');
 
             // 
             $table->string('code');
             $table->dateTime('transaction_date')->timestamp();
-            $table->string('company_name'); // Hapus
             $table->string('customer_type_name');
             $table->string('customer_name');
             $table->string('coupon_name');
             $table->decimal('coupon_amount');
             $table->string('workstate_name');
-            $table->integer('is_delivery');
+
+            $table->string('order_type_name')->default('');
+            $table->string('order_type_description')->default(''); // ordet type => ojek online dan bungkus
+
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

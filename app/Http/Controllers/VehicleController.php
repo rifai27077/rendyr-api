@@ -22,13 +22,13 @@ class VehicleController extends Controller
     }
 
 
-    // Get All Data
+    // Index Page
     public function index()
     {
         try {
 
             // Query Data
-            $data = Vehicle::all()->load('vehicleType');
+            $data = Vehicle::all();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) {

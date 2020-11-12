@@ -157,5 +157,14 @@ class Outlet extends Model
     {
         return $this->hasMany(Tables::class);
     }
+    public function orderTypes()
+    {
+        return $this->hasMany(OrderType::class);
+    }
+
+    public function orderServices()
+    {
+        return $this->hasMany(OrderService::class);
+    }
 
 }

@@ -10,9 +10,6 @@ use Yajra\DataTables\Facades\DataTables;
 class CouponController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {
@@ -56,7 +53,9 @@ class CouponController extends Controller
                 return date('d-m-Y', strtotime($data->end_date));
             })
             ->editColumn('amount', function($data) {
-                return ($data->amount * 100) . '%';
+                $coupon = ($data->amount * 100) . '%';
+                $data->is_percent != 1 ? $coupon = 'Rp ' . number_format($data->amount, null, null, '.') : false;
+                return $coupon;
             })
             ->removeColumn('id')
             ->rawColumns(['action'])
