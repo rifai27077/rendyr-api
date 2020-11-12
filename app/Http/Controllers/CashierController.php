@@ -193,11 +193,16 @@ class CashierController extends Controller
                 return $data->customer_name . ' - ' . $data->customer->phone;
             })
             ->addColumn('address', function ($data) {
-                return $data->customer->address;
+                $data->customer_id == 1 ? $address = '-' : $address = $data->customer->address;
+                return $address;
+            })
+            ->addColumn('order_type_name', function($data) {
+                $data->orderType->id == 1 ? $orderTypeName = 'Dine-in' : $orderTypeName = $data->orderType->name;
+                return $orderTypeName;
             })
             ->addColumn('action', function ($data) {
                 $modal = 'order';
-                return view('component.cashier_modal_table_column', compact('data', 'modal'))->render();
+                return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
             })
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));

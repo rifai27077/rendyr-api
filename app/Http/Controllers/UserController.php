@@ -65,7 +65,7 @@ class UserController extends Controller
             })
             ->addColumn('profile_image', function($data) {
                 $image = '/profile/' . $data->profile_image;
-                return view('component.image', compact('image'));
+                return view('component.image_column', compact('image'));
             })
             ->addColumn('user_role_name', function($data) {
                 return $data->userXRole->role->name;

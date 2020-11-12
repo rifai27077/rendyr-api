@@ -24,7 +24,7 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
 /**
  * Middleware
  */
-$router->group(['middleware' => 'client'], function () use ($router) {
+// $router->group(['middleware' => 'client'], function () use ($router) {
 
   // Absence Route
   $router->get('/absence/{id}', 'OutletController@index');
@@ -209,6 +209,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/order-reservations', 'OrderReservationController@index');
   // Store Reservation Data
   $router->post('/order-reservation', 'OrderReservationController@store');
+  // Change Reservation Status
+  $router->put('/order-reservation/change-status', 'OrderReservationController@changeStatus');
 
 
   // Outlet Route
@@ -467,15 +469,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->delete('/vehicle/{id}', 'VehicleController@delete');
 
 
-
-
-
-  // Test Route
-  $router->get('/test', 'TestController@index');
-
-  $router->get('/', 'Controller@welcome');
-});
-
   /**
    * Workstate Route
    */
@@ -486,3 +479,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/workstates/fetch-order-workstate', 'WorkstateController@fetchOrderWorkstate');
   // Get Delivery Workstate Data
   $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
+  // Get Reservation Workstate Data
+  $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
+
+
+  // Test Route
+  $router->get('/test', 'TestController@index');
+
+  $router->get('/', 'Controller@welcome');
+
+// });

@@ -128,7 +128,7 @@ class PromoController extends Controller
                     return $data->productCategory->name;
                 })
                 ->addColumn('product_image', function($data) {
-                    return view('component.image', compact('data'));
+                    return view('component.image_column', compact('data'));
                 })
                 ->addColumn('category_name', function($data) {
                     return $data->productCategory->name;

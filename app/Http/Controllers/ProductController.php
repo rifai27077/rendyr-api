@@ -58,7 +58,7 @@ class ProductController extends Controller
             })
             ->addColumn('product_image', function($data) {
                 $image = '/product/' . $data->productImage->name;
-                return view('component.image', compact('image'));
+                return view('component.image_column', compact('image'));
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
