@@ -26,7 +26,7 @@ class CreateOrdersTable extends Migration
 
             // 
             $table->string('code');
-            $table->dateTime('transaction_date')->timestamp();
+            $table->dateTime('transaction_date');
             $table->string('customer_type_name');
             $table->string('customer_name');
             $table->string('coupon_name');

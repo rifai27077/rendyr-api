@@ -65,6 +65,11 @@ class Order extends Model
         return $this->hasOne(OrderDelivery::class);
     }
 
+    public function orderService()
+    {
+        return $this->hasOne(OrderService::class);
+    }
+
     public function orderDetails()
     {
         return $this->hasMany(OrderDetail::class);

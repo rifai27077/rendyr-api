@@ -181,12 +181,17 @@ class CashierController extends Controller
 
 
     // Get Previously Saved Orders List - Cashier Page
-    public function getSavedOrder()
+    public function getSavedOrder(Request $req)
     {
         $data = Order::has('workstate')->whereHas('orderDetails.product', function (Builder $query) {
             $query->where('selling_type_id', 1);
-        })->orderBy('workstate_id')->get();
-        return DataTables::of($data)
+        });
+
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        }
+
+        return DataTables::of($data->orderBy('workstate_id')->get())
             ->addIndexColumn()
             ->removeColumn('id')
             ->editColumn('customer_name', function ($data) {
