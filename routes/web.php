@@ -177,6 +177,8 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   $router->post('/message-insert', 'MessageController@store');
   // get username
   $router->get('/menu-user/{id}', 'MessageController@getusername');
+  // get username
+  $router->get('/is-read/{id}', 'MessageController@getIsRead');
   // vendor
   // get user outlet
   $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
@@ -409,11 +411,43 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   // Get All Role Data
   $router->get('/roles/fetch', 'RoleController@fetch');
 
+  /**
+   * Tables
+   */
+
+  //index-table
+  $router->get('/table-data','TablesController@list');
+  // index all data
+  $router->get('/table','TablesController@index');
+  // get 
+  $router->get('/table/{id}','TablesController@get');
+  //store
+  $router->post('/table','TablesController@store');
+  // update
+  $router->put('/table/{id}','TablesController@update');
+  //delete
+  $router->delete('/table/{id}','TablesController@delete');
+
+  /**
+   * Table-list
+   */
+
+  // index all data
+  $router->get('/table-list','TableListController@index');
+  // get 
+  $router->get('/table-list/{id}','TableListController@get');
+  //store
+  $router->post('/table-list','TableListController@store');
+  // update
+  $router->put('/table-list/{id}','TableListController@update');
+  //delete
+  $router->delete('/table-list/{id}','TableListController@delete');
+
 
   /**
    * Unit of Measurement Route
    */
-  
+
   // Get All Uom Data
   $router->get('/uoms/fetch', 'ProductMaterialController@getUom');
 
