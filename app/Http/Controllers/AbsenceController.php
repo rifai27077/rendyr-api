@@ -223,6 +223,7 @@ class AbsenceController extends Controller
             if($req->hasFile("image")){
                 // Move image
                 $image = $req->file('image');
+                dd($image);
                 $image_name = "absence-".time()."-".User::findOrFail($req->user_id)->name.".png";
                 $image->move(public_path('image/absence'),$image_name);
             }
