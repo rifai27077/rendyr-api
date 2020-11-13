@@ -381,7 +381,7 @@ class CashierController extends Controller
             // Query Insert Data To `order_deliveries` Table
             if ($req->order_type_id == '3') {
                 $this->storeOrderDelivery($req, $req->order_delivery, $order->id);
-            } else if ($req->order_type_id == '5') {
+            } else if ($req->order_type_id == '5') {  // Query Insert Data To `order_services` Table
                 $this->storeOrderService($req, $req->order_service, $order->id);
             }
 
@@ -392,6 +392,15 @@ class CashierController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Transaksi Berhasil',
+                'outletName' => $order->outlet->name,
+                'outletAddress' => $order->outlet->address,
+                'structDate' => $order->payment->created_at,
+                'structNumber' => $order->payment->payment_code,
+                'changeAmount' => $order->payment->change_amount,
+                'paymentAmount' => $order->payment->payment_amount,
+                'voucherName' => $order->coupon_name,
+                'paymentMethodName' => $order->payment->payment_method_name,
+                'totalAfterDiscount' => ($order->payment->total_amount - $order->payment->coupon_amount)
             ]);
 
         } catch (\Exception $e) {
