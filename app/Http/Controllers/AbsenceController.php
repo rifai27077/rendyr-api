@@ -85,6 +85,22 @@ class AbsenceController extends Controller
         }
     }
 
+    public function get_absen($id)
+    {
+        try {
+
+            // Query Data
+            $data = Absence::where('user_id',$id)->whereDate('created_at',date("Y-m-d"))->get();
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
     // Store Data
     public function store(Request $req)
     {
