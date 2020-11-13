@@ -38,7 +38,7 @@
   data-order-type-name="{{ $data->order_type_name }}"
   data-order-type-description="{{ $data->order_type_description }}"
 
-  {{-- Paid Order Data --}}
+  {{-- Paid Order Data (Struct) --}}
   @if ($data->workstate_id == '2')
     data-outlet-name="{{ $data->outlet->name }}"
     data-outlet-address="{{ $data->outlet->address }}"
@@ -46,7 +46,7 @@
     data-struct-number="{{ $data->payment->payment_code }}"
     data-change-amount="{{ $data->payment->change_amount }}"
     data-payment-amount="{{ $data->payment->payment_amount }}"
-    data-voucher-name="{{ $data->coupon->name }}"
+    data-voucher-name="{{ $data->coupon_name }}"
     data-payment-method-name="{{ $data->payment->payment_method_name }}"
     data-total-after-discount="{{ ($data->payment->total_amount - $data->payment->coupon_amount) }}"
   @endif
