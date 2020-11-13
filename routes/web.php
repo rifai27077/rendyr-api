@@ -413,6 +413,7 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   /**
    * Unit of Measurement Route
    */
+  
   // Get All Uom Data
   $router->get('/uoms/fetch', 'ProductMaterialController@getUom');
 
