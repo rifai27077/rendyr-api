@@ -101,6 +101,17 @@ class MessageController extends Controller
         }
     }
 
+    public function getIsRead($id)
+    {
+        try{
+            $data = Message::where('is_read',0)->where('to',$id)->get();
+
+            return response()->json($data);
+        }catch(\Exception $e){
+            return response()->json($e->getMessage(),500);
+        }
+    }
+
     // get all data message
     public function index(Request $req){
         try{
