@@ -23,7 +23,7 @@
   {{-- General Order Data --}}
   data-is-percent={{ $data->coupon->is_percent }} 
   data-id={{ $data->id }} 
-  data-workstate-id={{ $data->workstate_id }} 
+  data-workstate-id="{{ $data->workstate_id }}" 
   data-coupon-id={{ $data->coupon_id }} 
   data-coupon-name="{{ $data->coupon_name }}" 
   data-coupon-amount="{{ $data->coupon->amount }}" 
@@ -54,7 +54,7 @@
   {{-- Order Type Delivery --}}
   @if ($data->order_type_id == 3)
     data-agent-id="{{ $data->orderDelivery->agent_id }}"
-    {{-- data-vehicle-name="{{ $data->orderDelivery->vehicle_name }}" --}}
+    data-vehicle-name="{{ $data->orderDelivery->vehicle_name }}"
     data-workstate-name="{{ $data->orderDelivery->workstate_name }}"
     data-delivery-date="{{ $data->orderDelivery->delivery_date }}"
     data-recipient-name="{{ $data->orderDelivery->recipient_name }}"
@@ -66,15 +66,12 @@
     data-no-shipping="{{ $data->orderDelivery->no_shipping }}"
 
     {{-- Order Type Bungkus & Ojek Online --}}
-    @elif ($data->order_type_id == 2 || $data->order_type_id == 4)
+    @elseif ($data->order_type_id == 2 || $data->order_type_id == 4)
       data-order-name="{{ $data->order_type_description }}"
-    @endif
-
-    b:
 
     {{-- Order Type Jasa / Service --}}
-    @elif ($data->order_type_id == 5)
-      data-workstate-id="{{ $data->orderService->workstate_id }}"
+    @elseif ($data->order_type_id == 5)
+      data-service-workstate-id="{{ $data->orderService->workstate_id }}"
       data-taker-name="{{ $data->orderService->taker_name }}"
       data-take-date="{{ date('Y-m-d', strtotime($data->orderService->take_time)) }}"
       data-take-time="{{ date('H:i', strtotime($data->orderService->take_time)) }}"
@@ -83,8 +80,7 @@
       data-receive-time="{{ date('H:i', strtotime($data->orderService->receive_date)) }}"
       data-finish-date="{{ date('Y-m-d', strtotime($data->orderService->finish_time)) }}"
       data-finish-time="{{ date('H:i', strtotime($data->orderService->finish_time)) }}"
-      data-description="{{ $data->orderService->description }}"
-    @endif
+      data-service-description="{{ $data->orderService->description }}"
 
   @endif
 
