@@ -21,7 +21,7 @@ class OrderReservationController extends Controller
             'time_begin' => 'required',
             'time_end' => 'required',
             'customer_name' => 'required',
-            'phone' => 'required|digits_between:1,12',
+            'phone' => 'required|digits:12',
             'email' => 'required|email:dns,rfc'
         ]);
     }

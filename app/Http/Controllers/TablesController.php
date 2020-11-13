@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Tables;
 use Illuminate\Http\Request;
-use GuzzleHttp\Psr7\Response;
-use Illuminate\View\Component;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\DataTables;
 

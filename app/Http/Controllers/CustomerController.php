@@ -22,7 +22,7 @@ class CustomerController extends Controller
             'name' => 'required|min:3',
             'description' => 'nullable',
             'address' => 'required',
-            'phone' => 'required|numeric|digits_between:1,12'
+            'phone' => 'required|numeric|digits:12'
         ]);
     }
 
