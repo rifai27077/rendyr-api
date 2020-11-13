@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CashFlow;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 
 class CashFlowController extends Controller
@@ -21,7 +22,8 @@ class CashFlowController extends Controller
             'description' => 'nullable',
             'is_debit' => 'required|numeric',
             'amount' => 'required|numeric',
-            'transaction_date' => 'required|date'
+            'transaction_date' => 'required|date',
+            'image' => 'required'
         ]);
     }
 
@@ -133,7 +135,11 @@ class CashFlowController extends Controller
 
         // Berhasil
         try {
-       
+
+            $image = $req->file('image');
+            $image_name = time().'-'.Str::slug($req->name).'.'.$image->getClientOriginalExtension();
+            $image->move(public_path('image/cashflow'),$image_name);
+
             $oldAccountBalance = Cashflow::orderBy('id', 'desc')->first()->account_balance;
             $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - $req->amount;
 
@@ -146,6 +152,7 @@ class CashFlowController extends Controller
             $cashflow->amount = $req->amount;
             $cashflow->account_balance = $newAccountBalance;
             $cashflow->transaction_date = $req->transaction_date;
+            $cashflow->image = $image_name;
             $cashflow->save();
 
             // Return Success Message

@@ -328,5 +328,43 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-phone',
             'order' => 2
         ]);
+
+        //================== Menu Table ====================
+        DB::table('menus')->insert([
+            'name' => 'Gabung Meja',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 4,
+            'navigation_to' => '',
+            'icon_url' => 'fa-couch',
+            'order' => 1
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Pisah Meja',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 4,
+            'navigation_to' => '',
+            'icon_url' => 'fa-object-ungroup',
+            'order' => 2
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Pindah Meja',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 4,
+            'navigation_to' => '',
+            'icon_url' => 'fa-expand-arrows-alt',
+            'order' => 3
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Reset',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'is_master' => 4,
+            'navigation_to' => '',
+            'icon_url' => 'fa-redo',
+            'order' => 4
+        ]);
+        
     }
 }

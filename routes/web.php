@@ -160,6 +160,7 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   $router->get('/menu-burger', 'MenuController@get_sidebar');
   // Get sidebar laporan/report
   $router->get('/menu-report', 'MenuController@get_report');
+  
 
 
   /**
@@ -174,6 +175,8 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   $router->get('/outlets', 'MessageController@getOutlet');
   // Insert message
   $router->post('/message-insert', 'MessageController@store');
+  // get username
+  $router->get('/menu-user/{id}', 'MessageController@getusername');
   // vendor
   // get user outlet
   $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
@@ -410,7 +413,7 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   /**
    * Unit of Measurement Route
    */
-
+  
   // Get All Uom Data
   $router->get('/uoms/fetch', 'ProductMaterialController@getUom');
 

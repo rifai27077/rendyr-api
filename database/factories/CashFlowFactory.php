@@ -29,7 +29,8 @@ class CashFlowFactory extends Factory
             'is_debit' => $this->faker->numberBetween(0, 1),
             'amount' => 10000,
             'account_balance' => $this->faker->numberBetween(20000, 50000),
-            'transaction_date' => $this->faker->dateTime()   
+            'transaction_date' => $this->faker->dateTime(),   
+            'image' => Str::random(5).'.jpg'
         ];
     }
 }
