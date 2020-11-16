@@ -104,6 +104,17 @@ class MessageController extends Controller
     public function getIsRead($id)
     {
         try{
+            $data = Message::where('is_read',0)->where('to',$id)->get()->count();
+
+            return response()->json($data);
+        }catch(\Exception $e){
+            return response()->json($e->getMessage(),500);
+        }
+    }
+
+    public function updateIsRead($id)
+    {
+        try{
             $data = Message::where('is_read',0)->where('to',$id)->get();
 
             return response()->json($data);
@@ -153,12 +164,47 @@ class MessageController extends Controller
         try {
 
             // Query Insert Data
-            $message = Message::create($req->all());
+            $message = new Message;
+            $message->outlet_id_from = $req->outlet_id_from;
+            $message->outlet_id_to = $req->outlet_id_to;
+            $message->from = $req->from;
+            $message->to = $req->to;
+            $message->message = $req->message;
+            $message->is_read = $req->is_read;
+            $message->save();
+            
 
             // Return Success Message
-            return response()->json([
-                'id' => $message->id
-            ],200);
+            return response()->json([],200);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+    // Store Data
+    public function update(Request $req)
+    {
+
+        // Berhasil
+        try {
+
+            // Query Insert Data
+           
+            $leng = count($req->data_id);
+            for($i=0;$i<$leng;$i++){
+                $arr = array_values($req->data_id);
+                $message = Message::whereId($arr[$i]);
+                $message->update(array('is_read' => $req->val));
+            }
+            
+           
+            
+            // Return Success Message
+            return response()->json(200);
 
         } catch (\Exception $e) {
             

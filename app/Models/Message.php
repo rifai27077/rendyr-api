@@ -20,6 +20,8 @@ class Message extends Model
     // Mass Assignment 
     protected $guarded = [];
 
+    protected $fillable =['is_read'];
+
     
     /**
      * Eloquent Relation
