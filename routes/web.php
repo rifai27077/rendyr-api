@@ -179,6 +179,10 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
   $router->get('/menu-user/{id}', 'MessageController@getusername');
   // get username
   $router->get('/is-read/{id}', 'MessageController@getIsRead');
+  // update is read message
+  $router->get('/is-update/{id}', 'MessageController@updateIsRead');
+  //update is read
+  $router->put('/message', 'MessageController@update');
   // vendor
   // get user outlet
   $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');

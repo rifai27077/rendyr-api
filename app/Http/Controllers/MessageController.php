@@ -104,6 +104,17 @@ class MessageController extends Controller
     public function getIsRead($id)
     {
         try{
+            $data = Message::where('is_read',0)->where('to',$id)->get()->count();
+
+            return response()->json($data);
+        }catch(\Exception $e){
+            return response()->json($e->getMessage(),500);
+        }
+    }
+
+    public function updateIsRead($id)
+    {
+        try{
             $data = Message::where('is_read',0)->where('to',$id)->get();
 
             return response()->json($data);
@@ -154,6 +165,31 @@ class MessageController extends Controller
 
             // Query Insert Data
             $message = Message::create($req->all());
+
+            // Return Success Message
+            return response()->json([
+                'id' => $message->id
+            ],200);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+    // Store Data
+    public function update(Request $req)
+    {
+
+        // Berhasil
+        try {
+
+            // Query Insert Data
+            $message = Message::where('to',$req->id);
+            $message->update(["is_read"=>1]);
+
 
             // Return Success Message
             return response()->json([
