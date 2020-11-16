@@ -55,14 +55,14 @@ class OrderTypeController extends Controller
         // Validate
         $validator = Validator::make($req->all(), [
             'customer_id' => 'nullable|exists:App\Models\Customer,id',
-            'recipient_name' => 'required',
-            'postal_fee' => 'nullable|numeric',
-            'phone' => 'required|numeric|digits:12',
+            'customer_name' => 'required',
+            'customer_phone' => 'required|numeric|digits:12',
+            'customer_email' => 'required|email:rfc,dns',
+            'customer_address' => 'required|min:5',
             'agent_id' => 'required|exists:App\Models\User,id',
+            'postal_fee' => 'nullable|numeric',
             'city' => 'required',
-            'email' => 'required|email:rfc,dns',
-            'no_shipping' => 'numeric',
-            'address' => 'required|min:5'
+            'no_shipping' => 'numeric'
         ]);
 
         if ($validator->fails()) {  // Fails
@@ -82,11 +82,11 @@ class OrderTypeController extends Controller
             'receiver_name' => 'required',
             'receive_date' => 'required|date|after:yesterday',
             'receive_time' => 'required',
-            'finish_date' => 'required|date|after:yesterday',
-            'finish_time' => 'required',
-            'taker_name' => 'required',
+            'customer_name' => 'required',
             'take_date' => 'required|date|after:yesterday',
             'take_time' => 'required',
+            'finish_date' => 'required|date|after:yesterday',
+            'finish_time' => 'required',
         ]);
 
         if ($validator->fails()) {  // Fails

@@ -18,7 +18,7 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 1;
         $db->customer_type_id = 1;
-        $db->code = 'Walk in Customer';
+        // $db->code = 'Walk in Customer';
         $db->name = 'Walk in Customer';
         $db->description = 'Walk in Customer';
         $db->address = 'Walk in Customer';
@@ -28,7 +28,7 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 1;
         $db->customer_type_id = 1;
-        $db->code = '90XBA';
+        // $db->code = '90XBA';
         $db->name = 'Andra';
         $db->description = 'Pengguna';
         $db->address = 'Tangerang';
@@ -38,7 +38,7 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 1;
         $db->customer_type_id = 2;
-        $db->code = '90XBC';
+        // $db->code = '90XBC';
         $db->name = 'Rizal';
         $db->description = 'Pengguna';
         $db->address = 'Bekasi';
@@ -48,7 +48,7 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 1;
         $db->customer_type_id = 3;
-        $db->code = '90XBD';
+        // $db->code = '90XBD';
         $db->name = 'Hana';
         $db->description = 'Pengguna';
         $db->address = 'Bogor';
@@ -58,7 +58,7 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 1;
         $db->customer_type_id = 2;
-        $db->code = '90XJC';
+        // $db->code = '90XJC';
         $db->name = 'Anton';
         $db->description = 'Pengguna';
         $db->address = 'Jakarta';

@@ -2,6 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\Order;
+use App\Models\OrderDelivery;
+use App\Models\OrderDetail;
+use App\Models\OrderReservation;
+use App\Models\OrderService;
+use App\Models\Payment;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,12 +19,21 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
+
+        Order::truncate();
+        OrderDetail::truncate();
+        OrderDelivery::truncate();
+        OrderService::truncate();
+        OrderReservation::truncate();
+        Payment::truncate();
+
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
 
         $this->call(VehicleTypeSeeder::class);
         $this->call(VehicleSeeder::class);
 
+        $this->call(TableSeeder::class);
         $this->call(WorkstateTypeSeeder::class);
         $this->call(WorkstateSeeder::class);
         $this->call(PermissionSeeder::class);

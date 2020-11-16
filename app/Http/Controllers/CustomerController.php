@@ -12,18 +12,26 @@ use Yajra\DataTables\Facades\DataTables;
 class CustomerController extends Controller
 {
 
-    // Validation
-    public function validation($req)
+    private $rules;
+
+    // Construktor
+    public function __construct() 
     {
-        return Validator::make($req->all(), [
+        $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
-            'code' => 'required|min:8',
             'name' => 'required|min:3',
+            'email' => 'required|email:rfc,dns|unique:customers,email',
             'description' => 'nullable',
             'address' => 'required',
             'phone' => 'required|numeric|digits:12'
-        ]);
+        ];
+    }
+
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), $this->rules);
     }
 
 
@@ -72,7 +80,7 @@ class CustomerController extends Controller
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->with('customerType:id,name')->get();
+            $data = Customer::has('customerType')->where('id', '!=', 1)->with('customerType:id,name')->get();
 
             // Return JSON
             return response()->json($data);
@@ -92,7 +100,7 @@ class CustomerController extends Controller
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->whereId($id)->with('customerType')->first();
+            $data = Customer::has('customerType')->whereId($id)->with('customerType:id,name')->first();
 
             // Return JSON
             return response()->json($data);
@@ -206,6 +214,7 @@ class CustomerController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
+        $this->rules['email'] = 'email:rfc,dns|unique:customers,email,' . $id;
         $validator = $this->validation($req);
 
         // Gagal
