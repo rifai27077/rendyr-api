@@ -206,7 +206,7 @@ class CashierController extends Controller
         $delivery->no_shipping = $data['no_shipping'];
         $delivery->save();
 
-        if ($data['save_customer'] == 1) {
+        if (isset($data['save_customer'])) {
             $customer = new Customer;
             $customer->outlet_id = $req->outlet_id;
             $customer->customer_type_id = 1;
