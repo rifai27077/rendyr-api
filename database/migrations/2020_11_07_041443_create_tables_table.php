@@ -15,7 +15,11 @@ class CreateTablesTable extends Migration
     {
         Schema::create('tables', function (Blueprint $table) {
             $table->id();
+
+            // Foreign
             $table->integer('outlet_id');
+            
+            // 
             $table->string('floor')->nullable();
             $table->string('name');
             $table->softDeletes();

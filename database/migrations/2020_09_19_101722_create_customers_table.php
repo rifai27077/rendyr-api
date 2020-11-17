@@ -21,12 +21,12 @@ class CreateCustomersTable extends Migration
             $table->integer('customer_type_id');
 
             // 
-            $table->string('code');
+            // $table->string('code');
             $table->string('name');
-            // $table->string('email')->default('test@email.com');
-            $table->text('description')->default('');
-            $table->text('address');
+            $table->string('email')->default('test@email.com');
             $table->string('phone', 15);
+            $table->text('address')->default('');
+            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });

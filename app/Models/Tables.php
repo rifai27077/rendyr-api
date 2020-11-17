@@ -27,7 +27,7 @@ class Tables extends Model
      */
 
 
-    // Has
+    // Belongs
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);

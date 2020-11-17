@@ -7,7 +7,7 @@
 {{-- For Customer Modal --}}
 @if ($modal == 'customer')
 
-  <button class="btn text-success my-1 btn-sm btn-light shadow-sm btn-action btn-check-customer" data-id={{ $data->id }} 
+  <button class="btn text-success my-1 btn-sm btn-light shadow-sm btn-action btn-check-customer" data-customer-id={{ $data->id }} 
     data-customer-phone="{{ $data->phone }}" 
     data-customer-address="{{ $data->address }}" 
     data-customer-name="{{ $data->name }}" 

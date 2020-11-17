@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\OrderReservation;
 use App\Models\Workstate;
+use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -21,7 +22,7 @@ class OrderReservationController extends Controller
             'time_begin' => 'required',
             'time_end' => 'required',
             'customer_name' => 'required',
-            'phone' => 'required|digits_between:1,12',
+            'phone' => 'required|digits:12',
             'email' => 'required|email:dns,rfc'
         ]);
     }
@@ -93,6 +94,17 @@ class OrderReservationController extends Controller
             $reservation->email = $req->email;
             $reservation->description = $req->description;
             $reservation->save();
+
+            if ($req->save_customer == 1) {
+                $customer = new Customer;
+                $customer->outlet_id = $req->outlet_id;
+                $customer->customer_type_id = 1;
+                $customer->name = $req->customer_name;
+                $customer->email = $req->email;
+                $customer->phone = $req->phone;
+                // $customer->description = '';
+                $customer->save();
+            }
 
             // Return Success Message
             return response()->json([
