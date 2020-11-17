@@ -204,8 +204,24 @@ class CashierController extends Controller
         $delivery->city = $data['city'];
         $delivery->postal_fee = $data['postal_fee'];
         $delivery->no_shipping = $data['no_shipping'];
-        // $delivery->description = $data['description'];
         $delivery->save();
+
+        if ($data['save_customer'] == 1) {
+            $customer = new Customer;
+            $customer->outlet_id = $req->outlet_id;
+            $customer->customer_type_id = 1;
+            $customer->name = $data['customer_name'];
+            $customer->email = $data['customer_email'];
+            $customer->phone = $data['customer_phone'];
+            $customer->address = $data['customer_address'];
+            $customer->save();
+
+            $order = Order::whereId($orderId)->first();
+            $order->customer_id = $customer->id;
+            $order->customer_name = $customer->name;
+            $order->save();
+        }
+
     }
 
 
@@ -301,23 +317,6 @@ class CashierController extends Controller
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
             $workstate = Workstate::whereId(2)->first();
-
-            if ($req->order_type_id == 3) {
-                if ($req->order_delivery['save_customer'] == 1) {
-                    $customer = new Customer;
-                    $customer->outlet_id = $req->outlet_id;
-                    $customer->customer_type_id = 1;
-                    $customer->name = $req->order_delivery['customer_name'];
-                    $customer->email = $req->order_delivery['customer_email'];
-                    $customer->phone = $req->order_delivery['customer_phone'];
-                    $customer->address = $req->order_delivery['customer_address'];
-                    $customer->save();
-                    
-                    $req->customer_id = $customer->id;
-                    $req->customer_name = $customer->name;
-                    $req->customer_address = $customer->address;
-                }
-            }
 
             // Query Insert Data To `orders` Table
             $order = new Order;
@@ -451,7 +450,6 @@ class CashierController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -490,6 +488,8 @@ class CashierController extends Controller
             // Query Insert Data To `order_deliveries` Table
             if ($req->order_type_id == '3') {
                 $this->storeOrderDelivery($req, $req->order_delivery, $order->id);
+            } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
+                $this->storeOrderService($req, $req->order_service, $order->id);
             }
 
             // Query Insert Data To `order_details` Table
