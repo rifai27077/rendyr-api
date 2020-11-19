@@ -21,7 +21,9 @@ class CreateTablesTable extends Migration
             
             // 
             $table->string('floor')->nullable();
+            $table->integer('capacity')->default(4);
             $table->string('name');
+            $table->integer('is_available')->default(1);
             $table->softDeletes();
             $table->timestamps();
         });

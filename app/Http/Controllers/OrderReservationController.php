@@ -18,6 +18,7 @@ class OrderReservationController extends Controller
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             // 'workstate_id' => 'required|numeric|exists:App\Models\Workstate,id',
+            'customer_id' => 'required|numeric',
             'reservation_date' => 'required|date|after:yesterday',
             'time_begin' => 'required',
             'time_end' => 'required',

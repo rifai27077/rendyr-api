@@ -7,6 +7,7 @@ use App\Models\OrderDelivery;
 use App\Models\OrderDetail;
 use App\Models\OrderReservation;
 use App\Models\OrderService;
+use App\Models\OrderTable;
 use App\Models\Payment;
 use Illuminate\Database\Seeder;
 
@@ -21,6 +22,7 @@ class DatabaseSeeder extends Seeder
     {
 
         Order::truncate();
+        OrderTable::truncate();
         OrderDetail::truncate();
         OrderDelivery::truncate();
         OrderService::truncate();

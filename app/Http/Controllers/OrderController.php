@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
+use App\Models\OrderTable;
 use Illuminate\Database\Eloquent\Builder;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -67,6 +68,13 @@ class OrderController extends Controller
             $item['stock'] = $arr;
             return $item;
         });
+    }
+
+
+    // Get Order Table Data
+    public function getOrderTableData($id)
+    {
+        return OrderTable::where('order_id', $id)->with('table')->get();
     }
 
 }

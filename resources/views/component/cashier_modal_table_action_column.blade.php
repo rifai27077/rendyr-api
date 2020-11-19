@@ -18,7 +18,7 @@
 {{-- For Order Modal --}}
 @elseif ($modal == 'order')
     
-  <button class="btn text-success my-1 btn-sm btn-light shadow-sm btn-action btn-check-order" 
+  <button class="btn text-success my-1 btn-sm btn-light shadow-sm btn-action btn-check-order"
 
   {{-- General Order Data --}}
   data-is-percent={{ $data->coupon->is_percent }} 

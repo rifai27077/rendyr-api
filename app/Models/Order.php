@@ -75,6 +75,11 @@ class Order extends Model
         return $this->hasMany(OrderDetail::class);
     }
 
+    public function orderTables()
+    {
+        return $this->hasMany(OrderTable::class);
+    }
+
     public function payment()
     {
         return $this->hasOne(Payment::class);
