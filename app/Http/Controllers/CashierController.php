@@ -391,8 +391,10 @@ class CashierController extends Controller
             $order->description = '';
             $order->save();
 
-            // Query Insert Data To `order_deliveries` Table
-            if ($req->order_type_id == '3') {
+            // Query Insert Data To `order_tables` Table
+            if ($req->order_type_id == '1') {
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'update');
+            } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
                 CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
             }
 
