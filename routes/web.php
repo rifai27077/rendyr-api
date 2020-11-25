@@ -175,6 +175,10 @@ $router->post('/message-insert', 'MessageController@store');
 $router->get('/menu-user/{id}', 'MessageController@getusername');
 // get username
 $router->get('/is-read/{id}', 'MessageController@getIsRead');
+// get notif specific
+$router->get('/notif', 'MessageController@notifUser');
+// upadet Message
+$router->put('/message', 'MessageController@update');
 // vendor
 // get user outlet
 $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
@@ -423,7 +427,7 @@ $router->get('/roles/fetch', 'RoleController@fetch');
  */
 
 // index-table
-$router->get('/table-data', 'TablesController@list');
+$router->get('/table-data/{id}', 'TablesController@list');
 // index all data
 $router->get('/table', 'TablesController@index');
 // get 
@@ -529,7 +533,7 @@ $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fet
 
 
 // Test Route
-$router->get('/test', 'TestController@index');
+$router->get('/test/{id}', 'TestController@index');
 
 $router->get('/', 'Controller@welcome');
 

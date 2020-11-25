@@ -86,7 +86,7 @@ class TablesController extends Controller
         
         try{
 
-            if(isset($req->floor_name)){
+            if($req->floor_name != null){
                 for($i = 1;$i<=$req->table_amount;$i++){
                     $table = new Tables;
                     $table->outlet_id = $req->outlet_id;
@@ -99,6 +99,7 @@ class TablesController extends Controller
                 $table = new Tables;
                     $table->outlet_id = $req->outlet_id;
                     $table->name = $req->table_name.' '.$i;
+                    $table->floor= "Lantai Utama";
                     $table->save();
                 }
             }
@@ -118,7 +119,7 @@ class TablesController extends Controller
     public function update(Request $req,$id)
     {
         try{
-            $tables = Tables::where('id',$id)->get();
+            $tables = Tables::find($id);
             $tables->update($req->except('_method'));
 
             return response()->json([
