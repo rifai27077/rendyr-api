@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderTable;
 use App\Models\User;
 use App\Models\Message;
 use Illuminate\Http\Request;
@@ -13,11 +14,7 @@ class TestController extends Controller
 
     public function index(Request $req,$id)
     {
-        $data = Message::where(['is_read'=>0,
-        'to'=>$id,
-        'from'=>$req->from])->get();
-        return response()->json($data);
-
+        return OrderTable::with('table')->first()->table;
     }
 
 }

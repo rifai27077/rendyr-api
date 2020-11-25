@@ -192,6 +192,8 @@ $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
 $router->get('/order/get-saved-orders', 'OrderController@getSavedOrder');
 // Get Previously Saved Orders Details
 $router->get('/order/get-saved-order-details/{orderId}', 'OrderController@getSavedOrderDetail');
+// Get Order Table Data
+$router->get('/order/get-table-data/{id}', 'OrderController@getOrderTableData');
 
 
 /**

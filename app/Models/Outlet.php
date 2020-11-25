@@ -157,6 +157,17 @@ class Outlet extends Model
     {
         return $this->hasMany(Tables::class);
     }
+
+    public function mergedTables()
+    {
+        return $this->hasMany(MergedTable::class);
+    }
+
+    public function orderTables()
+    {
+        return $this->hasMany(OrderTable::class);
+    }
+
     public function orderTypes()
     {
         return $this->hasMany(OrderType::class);

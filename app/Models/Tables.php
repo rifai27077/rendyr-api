@@ -33,4 +33,10 @@ class Tables extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    // Has
+    public function orderTables()
+    {
+        return $this->hasMany(OrderTable::class);
+    }
+
 }

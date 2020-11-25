@@ -54,7 +54,7 @@ class OrderTypeController extends Controller
     {
         // Validate
         $validator = Validator::make($req->all(), [
-            'customer_id' => 'nullable|exists:App\Models\Customer,id',
+            'customer_id' => 'required|numeric',
             'customer_name' => 'required',
             'customer_phone' => 'required|numeric|digits:12',
             'customer_email' => 'required|email:rfc,dns',

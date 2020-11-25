@@ -21,8 +21,8 @@ class CustomerSeeder extends Seeder
         // $db->code = 'Walk in Customer';
         $db->name = 'Walk in Customer';
         $db->description = 'Walk in Customer';
-        $db->address = 'Walk in Customer';
-        $db->phone = '000';
+        $db->address = '';
+        $db->phone = '';
         $db->save();
         
         $db = new Customer;

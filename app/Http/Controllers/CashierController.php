@@ -3,23 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\User;
-use App\Models\Payment;
 use App\Models\Product;
-use App\Models\Customer;
 use App\Models\Coupon;
-use App\Models\Inventory;
-use App\Models\OrderDelivery;
-use App\Models\OrderService;
 use App\Models\OrderDetail;
-use App\Models\Outlet;
 use App\Models\PaymentMethod;
-use App\Models\ProductXProductMaterial;
-use App\Models\Vehicle;
 use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use App\Helpers\CashierHelper;
 
 class CashierController extends Controller
 {
@@ -42,43 +34,6 @@ class CashierController extends Controller
             $rules['e_wallet_id'] = 'required';
         }
         return Validator::make($req->all(), $rules);
-    }
-
-
-    // Generate Payment Transaction Code
-    public function generateCode($req)
-    {
-        $resultCode = '';
-        $dateCode = date('ymd');
-        $payment = Payment::orderByDesc('id')->first();
-        $outlet = Outlet::whereId($req->outlet_id)->first();
-        if (empty($payment)) {
-            $resultCode = '000001';
-        } else {
-            if (date('Y-m-d', strtotime($payment->created_at)) != date('Y-m-d')) {
-                $resultCode = '00001';
-            } else {
-                $latestPaymentcode = intVal(substr($payment->payment_code, -6));
-                $latestPaymentcode += 1;
-                $resultCode = str_pad($latestPaymentcode, 6, 0, STR_PAD_LEFT);
-                if (strlen($resultCode) > 6) {
-                    $resultCode = substr($resultCode, (strlen($resultCode) - 6));
-                }
-            }
-        }
-        return '#' . $outlet->code .  $dateCode . $resultCode;
-    }
-
-
-    // Mengurangi Stock di Inventori
-    public function countStock($item)
-    {
-        $datas = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
-        foreach ($datas as $data) {
-            $availableStock = $data->productMaterial->inventory->quantity;
-            $availableStock = $availableStock - ($data->quantity * $item['quantity']);
-            Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
-        }
     }
 
 
@@ -179,127 +134,6 @@ class CashierController extends Controller
     }
 
 
-    // Store Order Delivery
-    public function storeOrderDelivery($req, $data, $orderId)
-    {
-        $agent = User::whereId($data['agent_id'])->first();
-        $workstate = Workstate::whereId(3)->first();
-        $vehicle = Vehicle::whereId(1)->first();
-
-        $delivery = new OrderDelivery;
-        $delivery->outlet_id = $req->outlet_id;
-        $delivery->order_id = $orderId;
-        $delivery->agent_id = $agent->id;
-        $delivery->vehicle_id = $vehicle->id;
-        $delivery->workstate_id = $workstate->id;
-        $delivery->agent_name = $agent->name;
-        $delivery->vehicle_name = $vehicle->name;
-        $delivery->workstate_name = $workstate->name;
-        $delivery->delivery_date = date('Y-m-d H:i:s');
-
-        $delivery->recipient_name = $data['customer_name'];
-        $delivery->email = $data['customer_email'];
-        $delivery->phone = $data['customer_phone'];
-        $delivery->address = $data['customer_address'];
-        $delivery->city = $data['city'];
-        $delivery->postal_fee = $data['postal_fee'];
-        $delivery->no_shipping = $data['no_shipping'];
-        $delivery->save();
-
-        if ($data['save_customer'] == 1) {
-            $customer = new Customer;
-            $customer->outlet_id = $req->outlet_id;
-            $customer->customer_type_id = 1;
-            $customer->name = $data['customer_name'];
-            $customer->email = $data['customer_email'];
-            $customer->phone = $data['customer_phone'];
-            $customer->address = $data['customer_address'];
-            $customer->save();
-
-            $order = Order::whereId($orderId)->first();
-            $order->customer_id = $customer->id;
-            $order->customer_name = $customer->name;
-            $order->save();
-        }
-
-    }
-
-
-    // Store Order Service
-    public function storeOrderService($req, $data, $orderId)
-    {
-        $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
-        $finalReceiveTime = date('Y-m-d H:i:s', strtotime("$concatedReceiveTime"));
-        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
-        $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
-        $concatedTakeTime = $data['take_date'] . $data['take_time'];
-        $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
-
-        $service = new OrderService;
-        $service->outlet_id = $req->outlet_id;
-        $service->order_id = $orderId;
-        $service->workstate_id = $data['workstate_id'];
-        $service->taker_name = $data['taker_name'];
-        $service->receive_time = $finalReceiveTime;
-        $service->receiver_name = $data['receiver_name'];
-        $service->take_time = $finalTakeTime;
-        $service->finish_time = $finalFinishTime;
-        $service->save();
-    }
-
-
-    // Store Data to `order_details` Table
-    public function storeOrderDetails($req, $order, $countStock)
-    {
-        foreach ($req['request'] as $item) {
-            $orderDetail = new OrderDetail;
-            $orderDetail->outlet_id = $req->outlet_id;
-            $orderDetail->order_id = $order->id;
-            $orderDetail->product_id = $item['product_id'];
-            $orderDetail->product_name = $item['product_name'];
-            $orderDetail->quantity = $item['quantity'];
-            $orderDetail->amount = $item['product_price'];
-            $orderDetail->total_amount = $item['subtotal'];
-            $orderDetail->save();
-            if ($countStock) {
-                $this->countStock($item);
-            }
-        }
-    }
-
-
-    // Store Data to `payments` Table
-    public function storePayment($req, $order, $coupon, $paymentMethod)
-    {
-        $methodId = '1';
-        $payment = new Payment;
-        $payment->outlet_id = $req->outlet_id;
-        $payment->order_id = $order->id;
-        $payment->coupon_id = $coupon->id;
-        $payment->customer_id = $req->customer_id;
-        $payment->payment_code = $this->generateCode($req);
-        $payment->payment_amount = $req->cash_payment_amount;
-        if ($req->payment_method_id == '2') {
-            $methodId = '2';
-            $payment->bank_id = $req->bank_id;
-            $payment->card_type = $req->card_type;
-            $payment->card_number = $req->card_number;
-            $payment->struct_edc = $req->struct_edc;
-            $payment->payment_amount = $req->payment_amount;
-        } else if ($req->payment_method_id == '3') {
-            $methodId = $req->e_wallet_id;
-            $payment->payment_amount = $req->payment_amount;
-        }
-        $payment->payment_method_id = $methodId;
-        $payment->payment_method_name = $paymentMethod->name;
-        $payment->customer_name = $req->customer_name;
-        $payment->total_amount = $req->total;
-        $payment->coupon_amount = $req->coupon_amount;
-        $payment->change_amount = $req->change_amount;
-        $payment->save();
-    }
-
-
     // Checkout Order
     public function checkout(Request $req)
     {
@@ -341,17 +175,19 @@ class CashierController extends Controller
             $order->save();
 
             // Query Insert Data To `payments` Table
-            $this->storePayment($req, $order, $coupon, $paymentMethod);
+            CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
 
-            // Query Insert Data To `order_deliveries` Table
-            if ($req->order_type_id == '3') {
-                $this->storeOrderDelivery($req, $req->order_delivery, $order->id);
-            } else if ($req->order_type_id == '5') {  // Query Insert Data To `order_services` Table
-                $this->storeOrderService($req, $req->order_service, $order->id);
+            // Query Insert Data To `order_tables` Table
+            if ($req->order_type_id == '1') {
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkout');
+            } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+            } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
+                CashierHelper::storeOrderService($req, $req->order_service, $order->id);
             }
 
             // Query Insert Data To `order_details` Table
-            $this->storeOrderDetails($req, $order, true);
+            CashierHelper::storeOrderDetails($req, $order, true);
 
             // Return Success Message
             return response()->json([
@@ -415,14 +251,19 @@ class CashierController extends Controller
             $order->description = '';
             $order->save();
 
+            // If OrderType Table
+            if ($req->order_type_id == 1) {
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkoutSavedOrder');
+            }
+
             // Query Insert Data To `payments` Table
-            $this->storePayment($req, $order, $coupon, $paymentMethod);
+            CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
 
             // Delete Old `order_details` Data
             OrderDetail::where('order_id', $req->order_id)->delete();
 
             // Query Insert Data To `order_details` Table
-            $this->storeOrderDetails($req, $order, true);
+            CashierHelper::storeOrderDetails($req, $order, true);
 
             // Return Success Message
             return response()->json([
@@ -485,15 +326,17 @@ class CashierController extends Controller
             $order->description = '';
             $order->save();
 
-            // Query Insert Data To `order_deliveries` Table
-            if ($req->order_type_id == '3') {
-                $this->storeOrderDelivery($req, $req->order_delivery, $order->id);
+            // Query Insert Data To `order_tables` Table
+            if ($req->order_type_id == '1') {
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'save');
+            } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
             } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
-                $this->storeOrderService($req, $req->order_service, $order->id);
+                CashierHelper::storeOrderService($req, $req->order_service, $order->id);
             }
 
             // Query Insert Data To `order_details` Table
-            $this->storeOrderDetails($req, $order, false);
+            CashierHelper::storeOrderDetails($req, $order, false);
 
             // Return Success Message
             return response()->json([
@@ -548,16 +391,18 @@ class CashierController extends Controller
             $order->description = '';
             $order->save();
 
-            // Query Insert Data To `order_deliveries` Table
-            if ($req->order_type_id == '3') {
-                $this->storeOrderDelivery($req, $req->order_delivery, $order->id);
+            // Query Insert Data To `order_tables` Table
+            if ($req->order_type_id == '1') {
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'update');
+            } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
             }
 
             // Delete Old `order_details` Data
             OrderDetail::where('order_id', $req->order_id)->delete();
 
             // Query Insert Data To `order_details` Table
-            $this->storeOrderDetails($req, $order, false);
+            CashierHelper::storeOrderDetails($req, $order, false);
 
             // Return Success Message
             return response()->json([

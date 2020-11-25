@@ -1,0 +1,213 @@
+<?php
+
+namespace App\Helpers;
+
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Models\Workstate;
+use App\Models\OrderDetail;
+use App\Models\OrderService;
+use App\Models\OrderTable;
+use App\Models\OrderDelivery;
+use App\Models\Outlet;
+use App\Models\Payment;
+use App\Models\Inventory;
+use App\Models\Order;
+use App\Models\ProductXProductMaterial;
+use App\Models\Tables;
+use Illuminate\Support\Facades\DB;
+
+class CashierHelper
+{
+
+    // Store Order Table
+    public static function storeOrderTable($data, $orderId, $purpose)
+    {
+        if (empty($data)) {
+            $db = new OrderTable;
+            $db->order_id = $orderId;
+            $db->save();
+        } else {
+            if ($purpose == 'update') {
+                OrderTable::where('order_id', $orderId)->delete();
+                DB::table('tables')->update(['is_available' => 1]);
+            } else if  ($purpose == 'checkoutSavedOrder') {
+                OrderTable::where('order_id', $orderId)->delete();
+            }
+            foreach ($data as $table) {
+                if ($purpose == 'checkoutSavedOrder') {
+                    $db = new OrderTable;
+                    Tables::whereId($table['table_id'])->update(['is_available' => 1]);
+                } else if ($purpose == 'update') {
+                    $db = new OrderTable;
+                    Tables::whereId($table['table_id'])->update(['is_available' => 0]);
+                } else if ($purpose == 'save') {
+                    $db = new OrderTable;
+                    Tables::whereId($table['table_id'])->update(['is_available' => 0]);
+                } else {
+                    $db = new OrderTable;
+                }
+                $db->order_id = $orderId;
+                $db->table_id = $table['table_id'];
+                $db->people_number = $table['capacity'];
+                $db->save();
+            }
+        }
+    }
+
+    // Store Order Service
+    public static function storeOrderService($req, $data, $orderId)
+    {
+        $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
+        $finalReceiveTime = date('Y-m-d H:i:s', strtotime("$concatedReceiveTime"));
+        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
+        $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
+        $concatedTakeTime = $data['take_date'] . $data['take_time'];
+        $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
+
+        $service = new OrderService;
+        $service->outlet_id = $req->outlet_id;
+        $service->order_id = $orderId;
+        $service->workstate_id = $data['workstate_id'];
+        $service->taker_name = $data['taker_name'];
+        $service->receive_time = $finalReceiveTime;
+        $service->receiver_name = $data['receiver_name'];
+        $service->take_time = $finalTakeTime;
+        $service->finish_time = $finalFinishTime;
+        $service->save();
+    }
+
+
+    // Store Order Delivery
+    public static function storeOrderDelivery($req, $data, $orderId)
+    {
+        $agent = User::whereId($data['agent_id'])->first();
+        $workstate = Workstate::whereId(3)->first();
+        $vehicle = Vehicle::whereId(1)->first();
+
+        $delivery = new OrderDelivery;
+        $delivery->outlet_id = $req->outlet_id;
+        $delivery->order_id = $orderId;
+        $delivery->agent_id = $agent->id;
+        $delivery->vehicle_id = $vehicle->id;
+        $delivery->workstate_id = $workstate->id;
+        $delivery->agent_name = $agent->name;
+        $delivery->vehicle_name = $vehicle->name;
+        $delivery->workstate_name = $workstate->name;
+        $delivery->delivery_date = date('Y-m-d H:i:s');
+
+        $delivery->recipient_name = $data['customer_name'];
+        $delivery->email = $data['customer_email'];
+        $delivery->phone = $data['customer_phone'];
+        $delivery->address = $data['customer_address'];
+        $delivery->city = $data['city'];
+        $delivery->postal_fee = $data['postal_fee'];
+        $delivery->no_shipping = $data['no_shipping'];
+        $delivery->save();
+
+        if (isset($data['save_customer'])) {
+            $customer = new Customer;
+            $customer->outlet_id = $req->outlet_id;
+            $customer->customer_type_id = 1;
+            $customer->name = $data['customer_name'];
+            $customer->email = $data['customer_email'];
+            $customer->phone = $data['customer_phone'];
+            $customer->address = $data['customer_address'];
+            $customer->save();
+
+            $order = Order::whereId($orderId)->first();
+            $order->customer_id = $customer->id;
+            $order->customer_name = $customer->name;
+            $order->save();
+        }
+    }
+
+
+    // Generate Payment Transaction Code
+    public static function generateCode($req)
+    {
+        $resultCode = '';
+        $dateCode = date('ymd');
+        $payment = Payment::orderByDesc('id')->first();
+        $outlet = Outlet::whereId($req->outlet_id)->first();
+        if (empty($payment)) {
+            $resultCode = '000001';
+        } else {
+            if (date('Y-m-d', strtotime($payment->created_at)) != date('Y-m-d')) {
+                $resultCode = '00001';
+            } else {
+                $latestPaymentcode = intVal(substr($payment->payment_code, -6));
+                $latestPaymentcode += 1;
+                $resultCode = str_pad($latestPaymentcode, 6, 0, STR_PAD_LEFT);
+                if (strlen($resultCode) > 6) {
+                    $resultCode = substr($resultCode, (strlen($resultCode) - 6));
+                }
+            }
+        }
+        return '#' . $outlet->code .  $dateCode . $resultCode;
+    }
+
+
+    // Mengurangi Stock di Inventori
+    public static function countStock($item)
+    {
+        $datas = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
+        foreach ($datas as $data) {
+            $availableStock = $data->productMaterial->inventory->quantity;
+            $availableStock = $availableStock - ($data->quantity * $item['quantity']);
+            Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+        }
+    }
+
+
+    // Store Data to `order_details` Table
+    public static function storeOrderDetails($req, $order, $countStock)
+    {
+        foreach ($req['request'] as $item) {
+            $orderDetail = new OrderDetail;
+            $orderDetail->outlet_id = $req->outlet_id;
+            $orderDetail->order_id = $order->id;
+            $orderDetail->product_id = $item['product_id'];
+            $orderDetail->product_name = $item['product_name'];
+            $orderDetail->quantity = $item['quantity'];
+            $orderDetail->amount = $item['product_price'];
+            $orderDetail->total_amount = $item['subtotal'];
+            $orderDetail->save();
+            if ($countStock) {
+                CashierHelper::countStock($item);
+            }
+        }
+    }
+
+
+    // Store Data to `payments` Table
+    public static function storePayment($req, $order, $coupon, $paymentMethod)
+    {
+        $methodId = '1';
+        $payment = new Payment;
+        $payment->outlet_id = $req->outlet_id;
+        $payment->order_id = $order->id;
+        $payment->coupon_id = $coupon->id;
+        $payment->customer_id = $req->customer_id;
+        $payment->payment_code = CashierHelper::generateCode($req);
+        $payment->payment_amount = $req->cash_payment_amount;
+        if ($req->payment_method_id == '2') {
+            $methodId = '2';
+            $payment->bank_id = $req->bank_id;
+            $payment->card_type = $req->card_type;
+            $payment->card_number = $req->card_number;
+            $payment->struct_edc = $req->struct_edc;
+            $payment->payment_amount = $req->payment_amount;
+        } else if ($req->payment_method_id == '3') {
+            $methodId = $req->e_wallet_id;
+            $payment->payment_amount = $req->payment_amount;
+        }
+        $payment->payment_method_id = $methodId;
+        $payment->payment_method_name = $paymentMethod->name;
+        $payment->customer_name = $req->customer_name;
+        $payment->total_amount = $req->total;
+        $payment->coupon_amount = $req->coupon_amount;
+        $payment->change_amount = $req->change_amount;
+        $payment->save();
+    }
+}
