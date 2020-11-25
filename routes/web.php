@@ -11,7 +11,7 @@
 | It is a breeze. Simply tell Lumen the URIs it should respond to
 | and give it the Closure to call when that URI is requested.
 |
-*/
+ */
 
 /**
  * Authentication Route
@@ -175,6 +175,10 @@ $router->post('/message-insert', 'MessageController@store');
 $router->get('/menu-user/{id}', 'MessageController@getusername');
 // get username
 $router->get('/is-read/{id}', 'MessageController@getIsRead');
+// get notif specific
+$router->get('/notif', 'MessageController@notifUser');
+// upadet Message
+$router->put('/message', 'MessageController@update');
 // vendor
 // get user outlet
 $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
@@ -334,8 +338,6 @@ $router->post('/store-product-material-relation', 'ProductMaterialController@sto
 $router->delete('/delete-product-material-relation', 'ProductMaterialController@deleteProductMaterial');
 // Change Product Material Quantity for Product
 $router->put('/change-product-material-quantity', 'ProductMaterialController@changeProductMaterialQuantity');
-// Set Default Product Material
-$router->put('/set-default-product-material', 'ProductMaterialController@setDefaultProductMaterial');
 // Other
 $router->get('/product-materials/fetch', 'ProductMaterialController@fetch');
 
@@ -425,7 +427,7 @@ $router->get('/roles/fetch', 'RoleController@fetch');
  */
 
 // index-table
-$router->get('/table-data', 'TablesController@list');
+$router->get('/table-data/{id}', 'TablesController@list');
 // index all data
 $router->get('/table', 'TablesController@index');
 // get 
@@ -531,7 +533,7 @@ $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fet
 
 
 // Test Route
-$router->get('/test', 'TestController@index');
+$router->get('/test/{id}', 'TestController@index');
 
 $router->get('/', 'Controller@welcome');
 

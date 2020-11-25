@@ -89,6 +89,20 @@ class MessageController extends Controller
         }
     }
 
+    // get unique user for notification specific
+    public function notifUser(Request $req)
+    {
+        try
+        {
+            $data = Message::where("is_read",0)->where("to",$req->user)->distinct()->get(["from","to"]);
+            return response()->json($data,200);
+        }
+        catch(\Exception $e)
+        {
+            return response()->json($e->getMessage(),500);
+        }
+    }
+
     // get outlets
     public function getOutlet()
     {
@@ -112,17 +126,7 @@ class MessageController extends Controller
         }
     }
 
-    public function updateIsRead($id)
-    {
-        try{
-            $data = Message::where('is_read',0)->where('to',$id)->get();
-
-            return response()->json($data);
-        }catch(\Exception $e){
-            return response()->json($e->getMessage(),500);
-        }
-    }
-
+    
     // get all data message
     public function index(Request $req){
         try{
@@ -185,7 +189,7 @@ class MessageController extends Controller
         }
     }
 
-    // Store Data
+    // Update Data
     public function update(Request $req)
     {
 
@@ -194,17 +198,12 @@ class MessageController extends Controller
 
             // Query Insert Data
            
-            $leng = count($req->data_id);
-            for($i=0;$i<$leng;$i++){
-                $arr = array_values($req->data_id);
-                $message = Message::whereId($arr[$i]);
-                $message->update(array('is_read' => $req->val));
-            }
-            
-           
+                $res = Message::where("from",$req->user_id)
+                                ->where("is_read",0)
+                                ->update(array('is_read' => 1));
             
             // Return Success Message
-            return response()->json(200);
+            return response()->json($res,200);
 
         } catch (\Exception $e) {
             
