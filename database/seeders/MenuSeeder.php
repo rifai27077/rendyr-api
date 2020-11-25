@@ -121,7 +121,7 @@ class MenuSeeder extends Seeder
             'name' => 'Pengaturan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 0,
-            'navigation_to' => '/payment-method/',
+            'navigation_to' => '/outlet/',
             'icon_url' => 'fa-cog',
             'order' => 12
         ]);
@@ -244,7 +244,7 @@ class MenuSeeder extends Seeder
         //     'icon_url' => 'fa-clipboard-list',
         //     'order' => 12
         // ]);
-        
+
         DB::table('menus')->insert([
             'name' => 'Jenis Penjualan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
@@ -273,7 +273,7 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-file-pdf',
             'order' => 1
         ]);
-        
+
         DB::table('menus')->insert([
             'name' => 'Laporan Pengeluaran',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
@@ -365,6 +365,6 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-redo',
             'order' => 4
         ]);
-        
+
     }
 }

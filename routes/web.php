@@ -11,7 +11,7 @@
 | It is a breeze. Simply tell Lumen the URIs it should respond to
 | and give it the Closure to call when that URI is requested.
 |
-*/
+ */
 
 /**
  * Authentication Route
@@ -334,8 +334,6 @@ $router->post('/store-product-material-relation', 'ProductMaterialController@sto
 $router->delete('/delete-product-material-relation', 'ProductMaterialController@deleteProductMaterial');
 // Change Product Material Quantity for Product
 $router->put('/change-product-material-quantity', 'ProductMaterialController@changeProductMaterialQuantity');
-// Set Default Product Material
-$router->put('/set-default-product-material', 'ProductMaterialController@setDefaultProductMaterial');
 // Other
 $router->get('/product-materials/fetch', 'ProductMaterialController@fetch');
 

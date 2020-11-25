@@ -1,13 +1,7 @@
-<style>
-  .btn-action {
-    border: 0.3px solid rgb(220, 220, 220) !important; 
-  }
-</style>
-
 {{-- For Customer Modal --}}
 @if ($modal == 'customer')
 
-  <button class="btn text-success my-1 btn-sm btn-light shadow-sm btn-action btn-check-customer" data-customer-id={{ $data->id }} 
+  <button class="btn  my-1 btn-sm btn-teal shadow-sm btn-check-customer" data-customer-id={{ $data->id }} 
     data-customer-phone="{{ $data->phone }}" 
     data-customer-address="{{ $data->address }}" 
     data-customer-name="{{ $data->name }}" 
@@ -18,7 +12,7 @@
 {{-- For Order Modal --}}
 @elseif ($modal == 'order')
     
-  <button class="btn text-success my-1 btn-sm btn-light shadow-sm btn-action btn-check-order"
+  <button class="btn  my-1 btn-sm btn-teal shadow-sm btn-check-order"
 
   {{-- General Order Data --}}
   data-is-percent={{ $data->coupon->is_percent }} 

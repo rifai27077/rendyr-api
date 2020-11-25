@@ -57,9 +57,7 @@ class OrderController extends Controller
     {
         return OrderDetail::whereHas('order', function (Builder $query) use ($orderId) {
             $query->where('id', $orderId);
-        })->whereHas('product.productXProductMaterials', function (Builder $query) {
-            $query->where('is_default', 1);
-        })->get()->map(function ($item) {
+        })->has('product.productXProductMaterials')->get()->map(function ($item) {
             $arr = [];
             foreach ($item->product->productXProductMaterials as $productXProductMaterial) {
                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);

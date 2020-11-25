@@ -332,33 +332,6 @@ class ProductMaterialController extends Controller
     }
 
 
-    // Set Default Product Material
-    public function setDefaultProductMaterial(Request $req)
-    {
-        try {
-
-            // Update Default Material Data
-            $data = ProductXProductMaterial::where('product_id', $req->product_id);
-            // Set Default to 0
-            $data->update(['is_default' => 0]);
-            // Set 1 Material to be default
-            $data->where('product_material_id', $req->product_material_id)->update(['is_default' => 1]);
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Bahan Utama!'
-            ]);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-            
-        }
-    }
-
-
     // Change Product Material Quantity for Product
     public function changeProductMaterialQuantity(Request $req)
     {
