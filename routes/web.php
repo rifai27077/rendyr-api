@@ -156,6 +156,8 @@ $router->get('/menu-master', 'MenuController@get_master');
 $router->get('/menu-burger', 'MenuController@get_sidebar');
 // Get sidebar laporan/report
 $router->get('/menu-report', 'MenuController@get_report');
+// Get Vendor Menu
+$router->get('/menu-vendor', 'MenuController@get_vendor');
 
 
 

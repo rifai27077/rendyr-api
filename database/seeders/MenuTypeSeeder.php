@@ -32,5 +32,6 @@ class MenuTypeSeeder extends Seeder
         $db->name = 'Report';
         $db->description = '';
         $db->save();
+
     }
 }
