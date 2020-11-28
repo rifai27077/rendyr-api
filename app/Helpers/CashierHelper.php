@@ -27,6 +27,7 @@ class CashierHelper
             $db = new OrderTable;
             $db->order_id = $orderId;
             $db->save();
+            Order::findOrFail($orderId)->update(['order_type_name' => 'Dine In']);
         } else {
             if ($purpose == 'update') {
                 OrderTable::where('order_id', $orderId)->delete();

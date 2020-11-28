@@ -41,15 +41,15 @@ class CashierController extends Controller
     public function search(Request $req)
     {
         return Product::has('productXProductMaterials')->where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)
-        ->with('productImage:id,name', 'promo:id,amount,is_percent')->get()->map(function($item) {
-            $arr = [];
-            foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                array_push($arr, $stock);
-            }
-            $item['stock'] = $arr;
-            return $item;
-        });
+            ->with('productImage:id,name', 'promo:id,amount,is_percent')->get()->map(function ($item) {
+                $arr = [];
+                foreach ($item->productXProductMaterials as $productXProductMaterial) {
+                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    array_push($arr, $stock);
+                }
+                $item['stock'] = $arr;
+                return $item;
+            });
     }
 
 
@@ -64,7 +64,7 @@ class CashierController extends Controller
             $product->where('is_sales', 1)->where('selling_type_id', 1);
         }
 
-        return $product->get()->map(function($item) {
+        return $product->get()->map(function ($item) {
             $arr = [];
             foreach ($item->productXProductMaterials as $productXProductMaterial) {
                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
@@ -195,7 +195,7 @@ class CashierController extends Controller
                 'message' => 'Transaksi Berhasil',
                 'outletName' => $order->outlet->name,
                 'outletAddress' => $order->outlet->address,
-                'structDate' => date ('d-m-Y H:i', strtotime($order->payment->created_at)),
+                'structDate' => date('d-m-Y H:i', strtotime($order->payment->created_at)),
                 'structNumber' => $order->payment->payment_code,
                 'changeAmount' => $order->payment->change_amount,
                 'paymentAmount' => $order->payment->payment_amount,
@@ -247,7 +247,7 @@ class CashierController extends Controller
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;
-            
+
             $order->description = '';
             $order->save();
 
@@ -271,7 +271,7 @@ class CashierController extends Controller
                 'message' => 'Transaksi Berhasil!',
                 'outletName' => $order->outlet->name,
                 'outletAddress' => $order->outlet->address,
-                'structDate' => date ('d-m-Y H:i', strtotime($order->payment->created_at)),
+                'structDate' => date('d-m-Y H:i', strtotime($order->payment->created_at)),
                 'structNumber' => $order->payment->payment_code,
                 'changeAmount' => $order->payment->change_amount,
                 'paymentAmount' => $order->payment->payment_amount,
@@ -344,7 +344,7 @@ class CashierController extends Controller
                 'message' => 'Berhasil Menyimpan Data Order!',
                 'id' => $order->id
             ]);
-            
+
         } catch (\Exception $e) {
 
             // Return Exception Message
