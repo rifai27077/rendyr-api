@@ -12,10 +12,14 @@ class AuthController extends Controller
     // Validation
     public function validation($req)
     {
+        $messages = [
+            'name.required' => 'Kolom username tidak boleh kosong',
+            'password.required' => 'Kolom :attribute tidak boleh kosong'
+        ];
         return Validator::make($req->all(), [
             'name' => 'required',
             'password' => 'required',
-        ]);
+        ], $messages);
     }
 
 

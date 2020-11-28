@@ -40,16 +40,19 @@ class CashierController extends Controller
     // Search Product By Name - Cashier Page
     public function search(Request $req)
     {
-        return Product::has('productXProductMaterials')->where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)
-            ->with('productImage:id,name', 'promo:id,amount,is_percent')->get()->map(function ($item) {
-                $arr = [];
-                foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                    array_push($arr, $stock);
-                }
-                $item['stock'] = $arr;
-                return $item;
-            });
+        $product = Product::has('productXProductMaterials')->where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)
+            ->with('productImage:id,name', 'promo:id,amount,is_percent');
+        $data = $product->paginate(8);
+        $data->getCollection()->transform(function ($item) {
+            $arr = [];
+            foreach ($item->productXProductMaterials as $productXProductMaterial) {
+                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                array_push($arr, $stock);
+            }
+            $item['stock'] = $arr;
+            return $item;
+        });
+        return response()->json($data);
     }
 
 
@@ -60,11 +63,11 @@ class CashierController extends Controller
 
         if ($req->categoryId !== 'all') {
             $product->where('product_category_id', $req->categoryId)->where('is_sales', 1)->where('selling_type_id', 1);
-        } else {
+        } else if ($req->categoryId == 'all') {
             $product->where('is_sales', 1)->where('selling_type_id', 1);
         }
-
-        return $product->get()->map(function ($item) {
+        $data = $product->paginate(8);
+        $data->getCollection()->transform(function ($item) {
             $arr = [];
             foreach ($item->productXProductMaterials as $productXProductMaterial) {
                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
@@ -73,6 +76,8 @@ class CashierController extends Controller
             $item['stock'] = $arr;
             return $item;
         });
+        
+        return response()->json($data);
     }
 
 

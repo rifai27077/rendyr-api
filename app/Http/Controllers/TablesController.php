@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\Tables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -46,7 +45,7 @@ class TablesController extends Controller
     // Get all tables
     public function index(){
         try{
-            $data = Tables::all();
+            $data = Tables::paginate(12);
 
             return response()->json($data);
         }catch(\Exception $e){

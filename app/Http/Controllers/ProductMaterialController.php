@@ -65,7 +65,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::findOrFail($id);
+            $data = ProductMaterial::with('uom:id,name')->whereId($id)->first();
 
             // Return JSON
             return response()->json($data);

@@ -109,7 +109,8 @@ class ProductController extends Controller
             // Query Data
             $data = Product::has('productXProductMaterials')->where([
                 ['selling_type_id', 1], ['is_sales', 1]
-            ])->with('productImage:id,name', 'promo:id,amount,is_percent')->get()->map(function($item) {
+            ])->with('productImage:id,name', 'promo:id,amount,is_percent')->paginate(8);
+            $data->getCollection()->transform(function($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
