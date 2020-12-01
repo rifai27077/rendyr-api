@@ -21,4 +21,17 @@ class Menu extends Model
     // Mass Assignment 
     protected $guarded = [];
 
+    // relation
+    public function menuXRole()
+    {
+        return $this->hasMany(MenuXRole::class);
+    }
+
+    public function menuType()
+    {
+        return $this->hasMany(MenuType::class);
+    }
+
+    
+
 }

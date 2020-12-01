@@ -17,7 +17,7 @@ class CreateMenusTable extends Migration
             $table->id();
             $table->string('name');
             $table->text('description')->default('');
-            $table->integer('is_master');
+            $table->integer('menu_type_id');
             $table->string('navigation_to');
             $table->string('icon_url');
             $table->integer('order');
