@@ -21,6 +21,7 @@ class MenuType extends Model
     // Mass Assignment 
     protected $guarded = [];
 
+<<<<<<< HEAD
     // relation
     public function menu()
     {
@@ -30,3 +31,16 @@ class MenuType extends Model
     
 
 }
+=======
+
+    /**
+     * Eloquent Relation
+     */
+
+
+    // Belongs
+
+    // Has
+
+}
+>>>>>>> 301ef7ab69b85574499432c46da44d81afe7d656
