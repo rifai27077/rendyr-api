@@ -35,14 +35,8 @@ class RoleSeeder extends Seeder
 
         $db = new Role;
         $db->outlet_id = 1;
-        $db->name = 'Support';
-        $db->description = 'Support Vendor';
-        $db->save();
-
-        $db = new Role;
-        $db->outlet_id = 1;
-        $db->name = 'Admin Bisnis';
-        $db->description = 'Admin Vendor';
+        $db->name = 'Vendor';
+        $db->description = 'Vendor';
         $db->save();
 
 

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Database\Eloquent\Builder;
+
 
 class MenuController extends Controller
 {
@@ -15,7 +15,9 @@ class MenuController extends Controller
         try {
 
             // Query Data
-            $data = Menu::where('menu_type_id','=',1)->orderBy('order','asc')->get();
+            $data = Menu::whereHas('menuXRole',function(Builder $role){
+                 $role->where('role_id',4);
+             })->where('menu_type_id',1)->orderBy('order','asc')->get();
 
             // Return JSON
             return response()->json($data);
@@ -27,14 +29,17 @@ class MenuController extends Controller
 
         }
     }
+
+    
 
     //Master
-    public function get_master()
+    public function get_master($id)
     {
         try {
 
-            // Query Data
-            $data = Menu::where('menu_type_id','=',3)->orderBy('order','asc')->get();
+            $data = Menu::whereHas('menuXRole',function(Builder $role) use($id){
+                $role->where('role_id',$id);
+            })->where('menu_type_id',3)->orderBy('order','asc')->get();
 
             // Return JSON
             return response()->json($data);
@@ -47,13 +52,14 @@ class MenuController extends Controller
         }
     }
 
-    public function get_sidebar()
+    public function get_sidebar($id)
     {
         try {
 
             // Query Data
-            $data = Menu::where('menu_type_id','=',2)->orderBy('order','asc')->get();
-
+            $data = Menu::whereHas('menuXRole',function(Builder $role) use($id){
+                $role->where('role_id',$id);
+            })->where('menu_type_id',2)->orderBy('order','asc')->get();
             // Return JSON
             return response()->json($data);
 
@@ -65,12 +71,14 @@ class MenuController extends Controller
         }
     }
 
-    public function get_report()
+    public function get_report($id)
     {
         try {
 
             // Query Data
-            $data = Menu::where('menu_type_id','=',4)->orderBy('order','asc')->get();
+            $data = Menu::whereHas('menuXRole',function(Builder $role) use($id){
+                $role->where('role_id',$id);
+            })->where('menu_type_id',4)->orderBy('order','asc')->get();
 
             // Return JSON
             return response()->json($data);

@@ -151,13 +151,16 @@ $router->get('/inventory/product-history/{product_id}', 'InventoryController@pro
  */
 
 // Get Aside Menu
-$router->get('/menu-master', 'MenuController@get_master');
+$router->get('/menu-master/{id}', 'MenuController@get_master');
 // Get Sidebar Menu
-$router->get('/menu-burger', 'MenuController@get_sidebar');
+$router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
 // Get sidebar laporan/report
-$router->get('/menu-report', 'MenuController@get_report');
+$router->get('/menu-report/{id}', 'MenuController@get_report');
 // Get Vendor Menu
 $router->get('/menu-vendor', 'MenuController@get_vendor');
+
+
+
 
 
 
@@ -535,7 +538,7 @@ $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fet
 
 
 // Test Route
-$router->get('/test/{id}', 'TestController@index');
+$router->get('/test', 'TestController@index');
 
 $router->get('/', 'Controller@welcome');
 

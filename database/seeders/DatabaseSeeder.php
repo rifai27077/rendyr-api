@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\MenuType;
+use App\Models\MenuXRole;
 use App\Models\Order;
 use App\Models\OrderDelivery;
 use App\Models\OrderDetail;
@@ -28,6 +30,9 @@ class DatabaseSeeder extends Seeder
         OrderService::truncate();
         OrderReservation::truncate();
         Payment::truncate();
+        MenuXRole::truncate();
+        MenuType::truncate();
+        
 
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
@@ -76,7 +81,9 @@ class DatabaseSeeder extends Seeder
         $this->call(ProductImageSeeder::class);
 
         $this->call(MenuSeeder::class);
-
+        
         $this->call(CashFlowSeeder::class);
+        $this->call(MenuTypeSeeder::class);
+        $this->call(menuXRoleSeeder::class);
     }
 }

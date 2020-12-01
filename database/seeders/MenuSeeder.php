@@ -228,14 +228,16 @@ class MenuSeeder extends Seeder
             'order' => 6
         ]);
 
-        // DB::table('menus')->insert([
-        //     'name' => 'Tipe Promo',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'menu_type_id' => 3,
-        //     'navigation_to' => '/promo-type/',
-        //     'icon_url' => 'fa-tag',
-        //     'order' => 7
-        // ]);
+        // hide
+        DB::table('menus')->insert([
+            'name' => 'Tipe Promo',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'menu_type_id' => 3,
+            'navigation_to' => '/promo-type/',
+            'icon_url' => 'fa-tag',
+            'order' => 7
+        ]);
+        // end hide
 
         DB::table('menus')->insert([
             'name' => 'Kupon',
@@ -255,33 +257,35 @@ class MenuSeeder extends Seeder
             'order' => 9
         ]);
 
-        // DB::table('menus')->insert([
-        //     'name' => 'Tipe Kendaraan',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'menu_type_id' => 3,
-        //     'navigation_to' => '/vehicle-type/',
-        //     'icon_url' => 'fa-truck',
-        //     'order' => 10
-        // ]);
+        // hide
+        DB::table('menus')->insert([
+            'name' => 'Tipe Kendaraan',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'menu_type_id' => 3,
+            'navigation_to' => '/vehicle-type/',
+            'icon_url' => 'fa-truck',
+            'order' => 10
+        ]);
 
-        // DB::table('menus')->insert([
-        //     'name' => 'Tipe Pelanggan',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'menu_type_id' => 3,
-        //     'navigation_to' => '/customer-type/',
-        //     'icon_url' => 'fa-users',
-        //     'order' => 11 
-        // ]);
-
-        // DB::table('menus')->insert([
-        //     'name' => 'Kategori Produk',
-        //     'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
-        //     'menu_type_id' => 3,
-        //     'navigation_to' => '/product-category/',
-        //     'icon_url' => 'fa-clipboard-list',
-        //     'order' => 12
-        // ]);
-
+        DB::table('menus')->insert([
+            'name' => 'Tipe Pelanggan',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'menu_type_id' => 3,
+            'navigation_to' => '/customer-type/',
+            'icon_url' => 'fa-users',
+            'order' => 11 
+        ]);
+        
+        DB::table('menus')->insert([
+            'name' => 'Kategori Produk',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'menu_type_id' => 3,
+            'navigation_to' => '/product-category/',
+            'icon_url' => 'fa-clipboard-list',
+            'order' => 12
+        ]);
+        // End hide
+        
         DB::table('menus')->insert([
             'name' => 'Jenis Penjualan',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
