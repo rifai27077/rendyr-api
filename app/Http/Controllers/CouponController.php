@@ -29,7 +29,7 @@ class CouponController extends Controller
     {
         try {
 
-            $data = Coupon::where('id', '!=', 1);
+            $data = Coupon::where('id', '!=', 1)->where('outlet_id', $req->outlet_id);
 
             // Filter start_date & end_date
             if ($req->startDate && $req->endDate) {
@@ -39,9 +39,10 @@ class CouponController extends Controller
             // Query Data
             return DataTables::of($data->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'coupon';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -91,12 +92,16 @@ class CouponController extends Controller
 
 
     // Get 1 Data
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
             $data = Coupon::findOrFail($id);
+            $data = Coupon::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->first();
 
             // Return JSON
             return response()->json($data);

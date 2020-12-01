@@ -16,13 +16,13 @@ class SellingTypeSeeder extends Seeder
 
         // Seed Table
         $db = new SellingType;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Produk Resmi Toko';
         $db->description = 'Produk Resmi Toko';
         $db->save();
 
         $db = new SellingType;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Produk Luar Toko';
         $db->description = 'Produk Luar Toko';
         $db->save();

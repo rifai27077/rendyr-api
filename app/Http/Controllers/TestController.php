@@ -8,13 +8,15 @@ use App\Models\User;
 use App\Models\Message;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Hash;
 
 class TestController extends Controller
 {
 
-    public function index(Request $req,$id)
+    public function index()
     {
-        return OrderTable::with('table')->first()->table;
+        return Hash::make('password');
+        return Hash::check('password', '$2y$10$UdRDEQsekRG8vAjSykvI1uBK9N3/Rzdu0oJZ0dv0HR9e0/GfeYQ7S');
     }
 
 }

@@ -44,27 +44,23 @@ class UserController extends Controller
     public function index(Request $req)
     {
         try {
-
-            $data = User::all();
-
-            if ($req->user_id) {
-                $data = User::all()->except($req->user_id);
-            }
+            $data = User::where('outlet_id', $req->outlet_id);
 
             // Filter start_date & end_date
             if ($req->startDate && $req->endDate) {
-                $data = User::whereBetween('created_at', [$req->startDate, $req->endDate])->get();
+                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
             // Query Data
-            return DataTables::of($data)
+            return DataTables::of($data->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use ($req) {
                 $url = 'user';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
-            ->addColumn('profile_image', function($data) {
-                $image = '/profile/' . $data->profile_image;
+            ->addColumn('profile_image', function($data) use($req) {
+                $image = $req->getSchemeAndHttpHost() . '/image/profile/' . $data->profile_image;
                 return view('component.image_column', compact('image'));
             })
             ->addColumn('user_role_name', function($data) {
@@ -212,12 +208,12 @@ class UserController extends Controller
 
 
     // Get All User Based on `outlet_id`
-    public function fetch($outlet_id)
+    public function fetch(Request $req)
     {
         try {
 
             // Query Data
-            $data = User::where('outlet_id', $outlet_id)->get();
+            $data = User::where('outlet_id', $req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);

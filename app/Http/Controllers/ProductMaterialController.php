@@ -28,17 +28,23 @@ class ProductMaterialController extends Controller
 
 
     // Index Page Table
-    public function index()
+    public function index(Request $req)
     {
         try {
 
+            $data = ProductMaterial::has('inventory')->where('outlet_id', $req->outlet_id);
+
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+            }
+
             // Query Data
-            $data = ProductMaterial::has('inventory')->get();
-            return DataTables::of($data)
+            return DataTables::of($data->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'product-material';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->editColumn('sales_price', function($data) {
                 return 'Rp ' . number_format($data->sales_price, null, null, '.');
@@ -60,12 +66,15 @@ class ProductMaterialController extends Controller
 
 
     // Get 1 Data
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = ProductMaterial::with('uom:id,name')->whereId($id)->first();
+            $data = ProductMaterial::with('uom:id,name')->where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->first();
 
             // Return JSON
             return response()->json($data);
@@ -80,7 +89,7 @@ class ProductMaterialController extends Controller
 
 
     // Get All Unit of Measures List
-    public function getUom()
+    public function getUom(Request $req)
     {
         try {
 

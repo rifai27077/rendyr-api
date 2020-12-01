@@ -16,23 +16,14 @@ class CompanySeeder extends Seeder
 
         // Seed Table
         $db = new Company;
-        $db->name = 'CV WellMagic';
-        $db->address = 'Jakarta';
-        $db->longitude = '20';
-        $db->latitude = '50';
-        $db->image = '';
-        $db->splash_screen = '';
-        $db->description = 'Bergerak di IT Software Solution';
+        $db->name = 'Vendor Kasair';
+        $db->description = 'Vendor Kasair';
         $db->save();
             
         $db = new Company;
-        $db->name = 'PT Air Sejahtera';
-        $db->address = 'Jakarta';
-        $db->longitude = '20';
-        $db->latitude = '50';
-        $db->image = '';
-        $db->splash_screen = '';
-        $db->description = 'Bergerak di Pengairan Sawah';
+        $db->name = 'CV Bangun Ahong Sejahtera';
+        $db->address = 'Tanah Abang, Jakarta';
+        $db->description = 'Company Pak Ahong';
         $db->save();
 
     }

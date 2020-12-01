@@ -10,9 +10,6 @@ use Yajra\DataTables\Facades\DataTables;
 class ProductCategoryController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {
@@ -54,12 +51,11 @@ class ProductCategoryController extends Controller
 
     
     // Get Data
-    public function fetch()
+    public function fetch(Request $req)
     {
         try {
-
             // Query Data
-            $data = ProductCategory::all();
+            $data = ProductCategory::where('outlet_id', $req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);

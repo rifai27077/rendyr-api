@@ -16,13 +16,13 @@ class ProductCategorySeeder extends Seeder
 
         // Seed Table
         $db = new ProductCategory;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Makanan';
         $db->description = 'Makanan';
         $db->save();
 
         $db = new ProductCategory;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Parabot';
         $db->description = 'Parabot';
         $db->save();

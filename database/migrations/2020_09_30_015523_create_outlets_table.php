@@ -1,4 +1,4 @@
-<?php
+`<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -14,6 +14,9 @@ class CreateOutletsTable extends Migration
     public function up()
     {
         Schema::create('outlets', function (Blueprint $table) {
+            $dateStart = date('Y-m-d');
+            $dateEnd = date('Y-m-d', strtotime($dateStart . ' + 14 days'));
+
             $table->id();
 
             // Foreign
@@ -22,14 +25,17 @@ class CreateOutletsTable extends Migration
             //Field 
             $table->string('name');
             $table->string('code', 5);
-            $table->string('tax_name');
-            $table->decimal('tax_amount');
-            $table->integer('enable_tax');      // 1 or 0
-            $table->text('address');
-            $table->string('longitude');
-            $table->string('latitude');
-            $table->string('image');
-            $table->string('splash_screen');
+            $table->string('tax_name')->default('');
+            $table->decimal('tax_amount')->default(0);
+            $table->integer('enable_tax')->default(0);      // 1 or 0
+            $table->text('address')->default('');
+            $table->string('longitude')->default('');
+            $table->string('latitude')->default('');
+            $table->string('image')->default('dummy-img.png');
+            $table->string('splash_screen')->default('');
+            $table->integer('is_suspended')->default(0);
+            $table->date('start_date')->default($dateStart);
+            $table->date('end_date')->default($dateEnd);
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

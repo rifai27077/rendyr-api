@@ -23,17 +23,18 @@ class VehicleController extends Controller
 
 
     // Index Page
-    public function index()
+    public function index(Request $req)
     {
         try {
 
             // Query Data
-            $data = Vehicle::all();
+            $data = Vehicle::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'vehicle';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->addColumn('vehicle_type_name', function($data) {
                 return $data->vehicleType->name;
@@ -55,12 +56,15 @@ class VehicleController extends Controller
 
 
     // Get 1 Data
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = Vehicle::findOrFail($id)->load('vehicleType');
+            $data = Vehicle::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->first();
 
             // Return JSON
             return response()->json($data);

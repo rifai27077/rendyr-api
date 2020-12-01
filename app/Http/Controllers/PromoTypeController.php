@@ -10,9 +10,6 @@ use Yajra\DataTables\Facades\DataTables;
 class PromoTypeController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {

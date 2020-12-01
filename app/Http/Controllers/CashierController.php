@@ -40,8 +40,11 @@ class CashierController extends Controller
     // Search Product By Name - Cashier Page
     public function search(Request $req)
     {
-        $product = Product::has('productXProductMaterials')->where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)
-            ->with('productImage:id,name', 'promo:id,amount,is_percent');
+        $product = Product::has('productXProductMaterials')->where('name', 'like', "%$req->search%")->where([
+            ['outlet_id', $req->outlet_id],
+            ['is_sales', 1],
+            ['selling_type_id', 1]
+        ])->with('productImage:id,name', 'promo:id,amount,is_percent');
         $data = $product->paginate(8);
         $data->getCollection()->transform(function ($item) {
             $arr = [];
@@ -59,13 +62,16 @@ class CashierController extends Controller
     // Filter Product By Category - Cashier Page
     public function filterCategory(Request $req)
     {
-        $product = Product::has('productXProductMaterials')->with('productImage:id,name', 'promo:id,amount,is_percent');
+        $product = Product::has('productXProductMaterials')->with('productImage:id,name', 'promo:id,amount,is_percent')->where([
+            ['outlet_id', $req->outlet_id],
+            ['is_sales', 1],
+            ['selling_type_id', 1]
+        ]);
 
         if ($req->categoryId !== 'all') {
-            $product->where('product_category_id', $req->categoryId)->where('is_sales', 1)->where('selling_type_id', 1);
-        } else if ($req->categoryId == 'all') {
-            $product->where('is_sales', 1)->where('selling_type_id', 1);
+            $product->where('product_category_id', $req->categoryId);
         }
+        
         $data = $product->paginate(8);
         $data->getCollection()->transform(function ($item) {
             $arr = [];

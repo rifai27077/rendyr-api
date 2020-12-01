@@ -3,14 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Company;
+use App\Models\Outlet;
+use App\Models\UserXRole;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
-class AuthController extends Controller 
+class AuthController extends Controller
 {
 
     // Validation
-    public function validation($req)
+    public function signInvalidation($req)
     {
         $messages = [
             'name.required' => 'Kolom username tidak boleh kosong',
@@ -22,12 +26,26 @@ class AuthController extends Controller
         ], $messages);
     }
 
+    public function registerValidation($req)
+    {
+        $messages = [
+            'required' => 'Kolom ini tidak boleh kosong',
+            'password.required' => 'Kolom :attribute tidak boleh kosong'
+        ];
+        return Validator::make($req->all(), [
+            'name' => 'required',
+            'password' => 'required',
+            'phone' => 'required|digits:12',
+            'email' => 'required|email:rfc,dns',
+        ], $messages);
+    }
 
-    // Sign In Function
-    public function signIn(Request $req)
+
+    // Register Function
+    public function register(Request $req)
     {
         // Validate
-        $validator = $this->validation($req);
+        $validator = $this->registerValidation($req);
 
         // Fails
         if ($validator->fails()) {
@@ -36,29 +54,48 @@ class AuthController extends Controller
 
         // Success
         try {
-            
-            // Check User
-            $user = User::where([
-                ['name', $req->name],
-                ['password', $req->password]
-            ])->first();
-            if (!empty($user)) {
-                return response()->json([
-                    'title' => 'success',
-                    'message' => 'Sign In Berhasil',
-                    'token' => $user->createToken('KasairToken')->accessToken,
-                    'user_id' => $user->id,
-                    'user_name' => $user->name,
-                    'user_role_id' => $user->userXRole->role_id,
-                    'user_role_name' => $user->userXRole->role->name,
-                    'outlet_id' => $user->outlet_id,
-                ]);
-            } else {
-                return response()->json([
-                    'title' => 'error',
-                    'message' => 'Username atau Password Tidak Valid',
-                ], 422);
-            }
+
+            // Create Company
+            $company = new Company;
+            $company->name = $req->name;
+            $company->description = 'Perusahaan ' . $req->name;
+            $company->save();
+
+            // Create Outlet
+            $outlet = new Outlet;
+            $outlet->company_id = $company->id;
+            $outlet->name = $req->name;
+            $outlet->code = '00001';
+            $outlet->description = 'Outlet Toko ' . $req->name;
+            $outlet->save();
+
+            // Create Owner Account
+            $user = new User;
+            $user->outlet_id = $outlet->id;
+            $user->name = $req->name;
+            $user->email = $req->email;
+            $user->phone = $req->phone;
+            $user->password = Hash::make($req->password);
+            $user->description = 'Akun ' . $req->name;
+            $user->save();
+
+            // Create Account Role
+            $userXRole = new UserXRole;
+            $userXRole->outlet_id = $outlet->id;
+            $userXRole->user_id = $user->id;
+            $userXRole->role_id = 1;
+            $userXRole->save();
+
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Pembuatan Akun Berhasil',
+                'token' => $user->createToken('KasairToken')->accessToken,
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+                'user_role_id' => $user->userXRole->role_id,
+                'user_role_name' => $user->userXRole->role->name,
+                'outlet_id' => $user->outlet_id,
+            ]);
 
         } catch (\Exception $e) {
 
@@ -68,4 +105,51 @@ class AuthController extends Controller
         }
     }
 
+
+    // Sign In Function
+    public function signIn(Request $req)
+    {
+        // Validate
+        $validator = $this->signInvalidation($req);
+
+        // Fails
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Success
+        try {
+
+            // Check User
+            $user = User::where('name', $req->name)->first();
+            
+            if (!empty($user)) {
+                if (Hash::check($req->password, $user->password)) {
+                    return response()->json([
+                        'title' => 'success',
+                        'message' => 'Sign In Berhasil',
+                        'token' => $user->createToken('KasairToken')->accessToken,
+                        'user_id' => $user->id,
+                        'user_name' => $user->name,
+                        'user_role_id' => $user->userXRole->role_id,
+                        'user_role_name' => $user->userXRole->role->name,
+                        'outlet_id' => $user->outlet_id,
+                    ]);
+                }
+                return response()->json([
+                    'title' => 'error',
+                    'message' => 'Username atau Password Tidak Valid',
+                ], 422);
+            } else {
+                return response()->json([
+                    'title' => 'error',
+                    'message' => 'Username atau Password Tidak Valid',
+                ], 422);
+            }
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 }

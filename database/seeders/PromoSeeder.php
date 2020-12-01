@@ -18,7 +18,7 @@ class PromoSeeder extends Seeder
 
         // Seed Table
         $db = new Promo;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->promo_type_id = 1;
         $db->name = 'Tidak Ada Promo';
         $db->amount = 0;
@@ -29,7 +29,7 @@ class PromoSeeder extends Seeder
         $db->save();
 
         $db = new Promo;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->promo_type_id = 2;
         $db->name = 'Opening';
         $db->amount = 0.10;
@@ -40,7 +40,7 @@ class PromoSeeder extends Seeder
         $db->save();
 
         $db = new Promo;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->promo_type_id = 1;
         $db->name = 'End Year';
         $db->amount = 5000;

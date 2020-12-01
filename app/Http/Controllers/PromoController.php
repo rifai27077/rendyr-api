@@ -11,9 +11,6 @@ use Yajra\DataTables\Facades\DataTables;
 class PromoController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {
@@ -33,19 +30,23 @@ class PromoController extends Controller
     {
         try {
 
-            $data = Promo::has('promoType')->where('id', '!=', 1);
+            $data = Promo::has('promoType')->where([
+                ['id', '!=', 1],
+                ['outlet_id', $req->outlet_id]
+            ]);
 
             // Filter start_date & end_date
             if ($req->startDate && $req->endDate) {
-                $data->where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate)->get();
+                $data->where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate);
             }
 
             // Query Data
             return DataTables::of($data->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'promo';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->addColumn('promo_type_name', function($data) {
                 return $data->promoType->name;
@@ -73,12 +74,12 @@ class PromoController extends Controller
 
 
     // Get Data
-    public function fetch()
+    public function fetch(Request $req)
     {
         try {
 
             // Query Data
-            $data = Promo::has('promoType')->get();
+            $data = Promo::has('promoType')->where('outlet_id', $req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);
@@ -93,12 +94,15 @@ class PromoController extends Controller
 
 
     // Get 1 Data
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = Promo::has('promoType')->whereId($id)->with('promoType')->first();
+            $data = Promo::has('promoType')->where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->with('promoType')->first();
 
             // Return JSON
             return response()->json($data);
@@ -113,7 +117,7 @@ class PromoController extends Controller
 
 
     // Detail
-    public function detail($id)
+    public function detail(Request $req, $id)
     {
         try {
 
@@ -127,8 +131,9 @@ class PromoController extends Controller
                 ->addColumn('category_name', function($data) {
                     return $data->productCategory->name;
                 })
-                ->addColumn('product_image', function($data) {
-                    return view('component.image_column', compact('data'));
+                ->addColumn('product_image', function($data) use ($req) {
+                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->productImage->name;
+                    return view('component.image_column', compact('data', 'image'));
                 })
                 ->addColumn('category_name', function($data) {
                     return $data->productCategory->name;

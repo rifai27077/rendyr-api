@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 | Application Routes
 |--------------------------------------------------------------------------
-|
+|f
 | Here is where you can register all of the routes for an application.
 | It is a breeze. Simply tell Lumen the URIs it should respond to
 | and give it the Closure to call when that URI is requested.
@@ -19,6 +19,7 @@
 
 // Sign In Route
 $router->post('/auth/sign-in', 'AuthController@signIn');
+$router->post('/auth/register', 'AuthController@register');
 
 
 /**
@@ -231,7 +232,7 @@ $router->put('/order-reservation/change-status', 'OrderReservationController@cha
 
 
 // Outlet Route
-$router->get('/info-outlet/{id}', 'OutletController@index');
+$router->get('/info-outlet', 'OutletController@index');
 $router->get('/outlet/{id}', 'OutletController@get');
 $router->post('/outlet', 'OutletController@store');
 $router->put('/outlet/{id}', 'OutletController@update');
@@ -427,7 +428,7 @@ $router->get('/roles/fetch', 'RoleController@fetch');
  */
 
 // index-table
-$router->get('/table-data/{id}', 'TablesController@list');
+$router->get('/table-data', 'TablesController@list');
 // index all data
 $router->get('/table', 'TablesController@index');
 // get 
@@ -477,7 +478,7 @@ $router->put('/user/{id}', 'UserController@update');
 // Delete Page
 $router->delete('/user/{id}', 'UserController@delete');
 // Get User By Outlet ID
-$router->get('/users/{outlet_id}', 'UserController@fetch');
+$router->get('/users/fetch', 'UserController@fetch');
 // Get User By ID
 $router->get('/user-data/{id}', 'UserController@get');
 // Get User With `Pengantar` Role
@@ -533,7 +534,7 @@ $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fet
 
 
 // Test Route
-$router->get('/test/{id}', 'TestController@index');
+$router->get('/test/', 'TestController@index');
 
 $router->get('/', 'Controller@welcome');
 

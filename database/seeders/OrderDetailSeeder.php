@@ -17,7 +17,7 @@ class OrderDetailSeeder extends Seeder
 
         // Seed Table
         $db = new OrderDetail;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->order_id = 1;
         $db->product_id = 1;
         $db->product_name = Product::whereId(1)->first()->name;
@@ -27,7 +27,7 @@ class OrderDetailSeeder extends Seeder
         $db->save();
 
         $db = new OrderDetail;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->order_id = 2;
         $db->product_id = 2;
         $db->product_name = Product::whereId(2)->first()->name;

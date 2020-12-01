@@ -20,50 +20,47 @@ class OutletController extends Controller
             // Query Data
             $data = Product::has('productCategory')->where('selling_type_id', 1)->get();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) {
-                $url = 'product';
-                return view('component.action_column', compact('data', 'url'))->render();
-            })
-            ->addColumn('category_name', function($data) {
-                return $data->productCategory->name;
-            })
-            ->addColumn('product_image', function($data) {
-                return view('component.image_column', compact('data'));
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->editColumn('sales_price', function($data) {
-                return 'Rp ' . number_format($data->sales_price);
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) {
+                    $url = 'product';
+                    return view('component.action_column', compact('data', 'url'))->render();
+                })
+                ->addColumn('category_name', function ($data) {
+                    return $data->productCategory->name;
+                })
+                ->addColumn('product_image', function ($data) {
+                    return view('component.image_column', compact('data'));
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('sales_price', function ($data) {
+                    return 'Rp ' . number_format($data->sales_price);
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
 
-    //Data Om table 
+    // Data Om table 
 
     // Get All Data
-    public function index($id)
+    public function index(Request $req)
     {
         try {
             // Query data
-
-            $data = Outlet::with('company')->whereId($id)->get();
+            $data = Outlet::with('company')->whereId($req->outlet_id)->first();
 
             // Response
             return response()->json($data);
         } catch (\Exception $e) {
-            
+
             // return error
             return response()->json($e->getMessage(), 500);
         }
@@ -80,12 +77,10 @@ class OutletController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
         }
     }
 
@@ -97,7 +92,7 @@ class OutletController extends Controller
 
             // Query Data
             $data = Outlet::findOrFail($id);
-            
+
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -120,7 +115,7 @@ class OutletController extends Controller
             'address' => 'required|min:3',
             'tax_name' => 'string',
             'tax_amount' => 'numeric',
-            'enable_tax' => 'boolean', 
+            'enable_tax' => 'boolean',
             'image' => 'required',
             'description' => 'required|min:3',
         ]);
@@ -134,15 +129,13 @@ class OutletController extends Controller
         try {
 
             // Query Insert Data
-            if($req->hasFile('image'))
-            {
+            if ($req->hasFile('image')) {
                 $image = $req->file('image');
-                $image_name = time()."-".Str::slug($req->name). '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/outlet'),$image_name);
-                
+                $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('image/outlet'), $image_name);
+
                 // Set Default tax if null
-                if($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null)
-                {
+                if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
                     $req->enable_tax = '0';
                     $req->tax_name = 'Tidak Ada Pajak';
                     $req->tax_amount = 0;
@@ -168,7 +161,6 @@ class OutletController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
@@ -188,7 +180,7 @@ class OutletController extends Controller
             'address' => 'required|min:3',
             'tax_name' => 'string',
             'tax_amount' => 'numeric',
-            'enable_tax' => 'boolean', 
+            'enable_tax' => 'boolean',
             'image' => 'required',
             'description' => 'required|min:3',
         ]);
@@ -201,24 +193,22 @@ class OutletController extends Controller
         // Berhasil
         try {
             // Query update data 
-            if($req->hasFile('image'))
-            {
+            if ($req->hasFile('image')) {
                 // Delete old image
                 $old_image = Outlet::findOrFail($id);
                 $image_name = $old_image->image;
 
-                if(!$old_image == 'dummy-img.png'){
-                    unlink(public_path('image/outlet/'.$image_name));
+                if (!$old_image == 'dummy-img.png') {
+                    unlink(public_path('image/outlet/' . $image_name));
                 }
 
                 //Upload image
                 $image = $req->file('image');
-                $image_name = time()."-".Str::slug($req->name). '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/outlet'),$image_name);
-                
+                $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('image/outlet'), $image_name);
+
                 // Set Default tax if null
-                if($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null)
-                {
+                if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
                     $req->enable_tax = '0';
                     $req->tax_name = 'Tidak Ada Pajak';
                     $req->tax_amount = 0;
@@ -240,8 +230,8 @@ class OutletController extends Controller
                 $outlet->description = $req->description;
                 $outlet->save();
             }
-             // Return Success Message
-             return response()->json([
+            // Return Success Message
+            return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!'
             ]);
@@ -262,8 +252,8 @@ class OutletController extends Controller
             $old_image = Outlet::findOrFail($id);
             $image_name = $old_image->image;
 
-            if(!$old_image == 'dummy-img.png'){
-                unlink(public_path('image/outlet/'.$image_name));
+            if (!$old_image == 'dummy-img.png') {
+                unlink(public_path('image/outlet/' . $image_name));
             }
 
             // Delete Data

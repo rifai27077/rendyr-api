@@ -16,13 +16,13 @@ class PermissionSeeder extends Seeder
 
         // Seed Table
         $db = new Permission;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'All Operation';
         $db->description = 'All Operation';
         $db->save();
 
         $db = new Permission;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Read';
         $db->description = 'Read';
         $db->save();
