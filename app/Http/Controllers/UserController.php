@@ -44,7 +44,10 @@ class UserController extends Controller
     public function index(Request $req)
     {
         try {
-            $data = User::where('outlet_id', $req->outlet_id);
+            $data = User::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', '!=', $req->user_id]
+            ]);
 
             // Filter start_date & end_date
             if ($req->startDate && $req->endDate) {

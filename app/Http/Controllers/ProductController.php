@@ -81,14 +81,17 @@ class ProductController extends Controller
 
 
     // Get All For Sale Products Which Has Stock
-    public function all()
+    public function all(Request $req)
     {
         try {
 
             // Query Data
             $data = Product::whereHas('inventory', function(Builder $query) {
                 $query->where('quantity', '!=', 0);
-            })->where('is_sales', 1)->with('productImage', 'productCategory', 'inventory', 'promo')->get();
+            })->where([
+                ['outlet_id', $req->outlet_id],
+                ['is_sales', 1]
+            ])->with('productImage', 'productCategory', 'inventory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);
@@ -108,7 +111,9 @@ class ProductController extends Controller
         try {
             // Query Data
             $data = Product::has('productXProductMaterials')->where([
-                ['outlet_id', $req->outlet_id], ['selling_type_id', 1], ['is_sales', 1]
+                ['outlet_id', $req->outlet_id], 
+                ['selling_type_id', 1], 
+                ['is_sales', 1]
             ])->with('productImage:id,name', 'promo:id,amount,is_percent')->paginate(8);
             $data->getCollection()->transform(function($item) {
                 $arr = [];
@@ -133,12 +138,16 @@ class ProductController extends Controller
 
 
     // Get All For Sale Other Products Which Has Stock
-    public function fetchOtherProduct()
+    public function fetchOtherProduct(Request $req)
     {
         try {
 
             // Query Data
-            $data = Product::where('is_sales', 1)->where('selling_type_id', 2)->with('productImage', 'productCategory', 'promo')->get();
+            $data = Product::where([
+                ['outlet_id', $req->outlet_id],
+                ['is_sales', 1],
+                ['selling_type_id', 2]
+            ])->with('productImage', 'productCategory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);
@@ -160,7 +169,7 @@ class ProductController extends Controller
             $data = Product::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
-            ])->with('productImage:id,name', 'productCategory', 'promo');
+            ])->with('productImage:id,name', 'productCategory', 'promo')->first();
 
             // Return JSON
             return response()->json($data);
@@ -175,12 +184,15 @@ class ProductController extends Controller
 
 
     // Get All Order Histories - Detail Page
-    public function orderHistory($id)
+    public function orderHistory(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = OrderDetail::with('order')->where('product_id', $id)->get();
+            $data = OrderDetail::with('order')->where([
+                ['outlet_id', $req->outlet_id],
+                ['product_id', $id]
+            ])->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')

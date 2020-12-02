@@ -39,11 +39,12 @@ class CustomerController extends Controller
     public function index(Request $req)
     {
         try {
-
-            $data = Customer::has('customerType')->where('id', '!=', 1)->where('outlet_id', $req->outlet_id);
+            $data = Customer::has('customerType')->where([
+                ['outlet_id', $req->outlet_id],
+                ['id', '!=', 1]
+            ]);
 
             if ($req->startDate && $req->endDate) {
-                $data = Customer::whereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
@@ -82,7 +83,10 @@ class CustomerController extends Controller
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->where('id', '!=', 1)->where('outlet_id', $req->outlet_id)->with('customerType:id,name')->get();
+            $data = Customer::has('customerType')->where([
+                ['id', '!=', 1],
+                ['outlet_id', $req->outlet_id]
+            ])->with('customerType:id,name')->get();
 
             // Return JSON
             return response()->json($data);

@@ -22,17 +22,18 @@ class VehicleTypeController extends Controller
 
 
     // Get All Data
-    public function index()
+    public function index(Request $req)
     {
         try {
 
             // Query Data
-            $data = VehicleType::all();
+            $data = VehicleType::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'vehicle-type';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -51,12 +52,12 @@ class VehicleTypeController extends Controller
 
 
     // Get Data
-    public function fetch()
+    public function fetch(Request $req)
     {
         try {
 
             // Query Data
-            $data = VehicleType::all();
+            $data = VehicleType::where('outlet_id', $req->outlet_id);
 
             // Return JSON
             return response()->json($data);
@@ -71,12 +72,15 @@ class VehicleTypeController extends Controller
 
 
     // Get 1 Data
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = VehicleType::findOrFail($id);
+            $data = VehicleType::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->first();
 
             // Return JSON
             return response()->json($data);
