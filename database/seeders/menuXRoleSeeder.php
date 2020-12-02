@@ -16,7 +16,7 @@ class menuXRoleSeeder extends Seeder
     public function run()
     {
         MenuXRole::truncate();
-        // ===================== OWNER ==================
+        // ===================== Vendor ==================
         DB::table('menu_x_role')->insert([
             'menu_id' => 1,
             'role_id'=> 4
@@ -35,8 +35,10 @@ class menuXRoleSeeder extends Seeder
         ]);
         DB::table('menu_x_role')->insert([
             'menu_id' => 5,
-            'role_id'=> 1
+            'role_id'=> 4
         ]);
+
+        // ================= Owner ==============
         DB::table('menu_x_role')->insert([
             'menu_id' => 6,
             'role_id'=> 1
@@ -114,10 +116,6 @@ class menuXRoleSeeder extends Seeder
             'role_id'=> 1
         ]);
         DB::table('menu_x_role')->insert([
-            'menu_id' => 24,
-            'role_id'=> 1
-        ]);
-        DB::table('menu_x_role')->insert([
             'menu_id' => 25,
             'role_id'=> 1
         ]);
@@ -150,6 +148,10 @@ class menuXRoleSeeder extends Seeder
             'role_id'=> 1
         ]);
         DB::table('menu_x_role')->insert([
+            'menu_id' => 33,
+            'role_id'=> 1
+        ]);
+        DB::table('menu_x_role')->insert([
             'menu_id' => 34,
             'role_id'=> 1
         ]);
@@ -163,15 +165,15 @@ class menuXRoleSeeder extends Seeder
         ]);
         DB::table('menu_x_role')->insert([
             'menu_id' => 37,
+            'role_id'=> 1
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 38,
             'role_id'=> 1
         ]);
 
         // ================== Kasir ===========
 
-         DB::table('menu_x_role')->insert([
-            'menu_id' => 5,
-            'role_id'=> 2
-        ]);
         DB::table('menu_x_role')->insert([
             'menu_id' => 6,
             'role_id'=> 2
@@ -249,10 +251,6 @@ class menuXRoleSeeder extends Seeder
             'role_id'=> 2
         ]);
         DB::table('menu_x_role')->insert([
-            'menu_id' => 24,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
             'menu_id' => 25,
             'role_id'=> 2
         ]);
@@ -285,6 +283,10 @@ class menuXRoleSeeder extends Seeder
             'role_id'=> 2
         ]);
         DB::table('menu_x_role')->insert([
+            'menu_id' => 33,
+            'role_id'=> 2
+        ]);
+        DB::table('menu_x_role')->insert([
             'menu_id' => 34,
             'role_id'=> 2
         ]);
@@ -300,25 +302,50 @@ class menuXRoleSeeder extends Seeder
             'menu_id' => 37,
             'role_id'=> 2
         ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 38,
+            'role_id'=> 2
+        ]);
         
         // =============== PENGANTAR =============
         DB::table('menu_x_role')->insert([
-            'menu_id' => 13,
+            'menu_id' => 14,
             'role_id'=> 3
         ]);
         DB::table('menu_x_role')->insert([
-            'menu_id' => 15,
-            'role_id'=> 3
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 26,
+            'menu_id' => 16,
             'role_id'=> 3
         ]);
         DB::table('menu_x_role')->insert([
             'menu_id' => 27,
             'role_id'=> 3
         ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 28,
+            'role_id'=> 3
+        ]);
 
+        // ============ Setting Vendor ============
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 39,
+            'role_id'=> 4
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 40,
+            'role_id'=> 4
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 41,
+            'role_id'=> 4
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 42,
+            'role_id'=> 4
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 43,
+            'role_id'=> 4
+        ]);
         
     }
 }
