@@ -158,7 +158,8 @@ $router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
 $router->get('/menu-report/{id}', 'MenuController@get_report');
 // Get Vendor Menu
 $router->get('/menu-vendor', 'MenuController@get_vendor');
-
+// get Vendor Setting aside
+$router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
 
 
 

@@ -34,5 +34,10 @@ class MenuTypeSeeder extends Seeder
         $db->description = '';
         $db->save();
 
+        $db = new MenuType;
+        $db->name = 'Vendor Settings';
+        $db->description = '';
+        $db->save();
+
     }
 }

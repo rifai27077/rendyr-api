@@ -91,4 +91,24 @@ class MenuController extends Controller
         }
     }
 
+    public function get_vendorSetting()
+    {
+        try {
+
+            // Query Data
+            $data = Menu::whereHas('menuXRole',function(Builder $role){
+                $role->where('role_id',4);
+            })->where('menu_type_id',5)->orderBy('order','asc')->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
 }

@@ -32,7 +32,7 @@ class MenuSeeder extends Seeder
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'menu_type_id' => 1,
             'navigation_to' => '/cashier/',
-            'icon_url' => 'fa-cash-register',
+            'icon_url' => 'fa-envelope',
             'order' => 2
         ]);
 
@@ -41,7 +41,7 @@ class MenuSeeder extends Seeder
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'menu_type_id' => 1,
             'navigation_to' => '/cashier/',
-            'icon_url' => 'fa-cash-register',
+            'icon_url' => 'fa-exclamation-triangle',
             'order' => 3
         ]);
 
@@ -50,8 +50,17 @@ class MenuSeeder extends Seeder
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'menu_type_id' => 1,
             'navigation_to' => '/cashier/',
-            'icon_url' => 'fa-cash-register',
+            'icon_url' => 'fa-file-image',
             'order' => 4
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Pengaturan',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'menu_type_id' => 1,
+            'navigation_to' => '/outlet/',
+            'icon_url' => 'fa-cog',
+            'order' => 5
         ]);
 
         //================ Inside Menu ======================
@@ -358,6 +367,43 @@ class MenuSeeder extends Seeder
             'navigation_to' => 'http://localhost/kasair-app/#',
             'icon_url' => 'fa-file-pdf',
             'order' => 5
+        ]);
+
+         // =============== Vendor Setting ===================
+         DB::table('menus')->insert([
+            'name' => 'Info Outlet',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'menu_type_id' => 5,
+            'navigation_to' => '/outlet/',
+            'icon_url' => 'fa-store',
+            'order' => 1
+        ]);
+        
+        DB::table('menus')->insert([
+            'name' => 'Profile Akun',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'menu_type_id' => 5,
+            'navigation_to' => '/profile-management/',
+            'icon_url' => 'fa-user-tie',
+            'order' => 2
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Metode Pembayaran',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'menu_type_id' => 5,
+            'navigation_to' => '/profile-management/',
+            'icon_url' => 'fa-money-bill-wave',
+            'order' => 3
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Bank (EDC)',
+            'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
+            'menu_type_id' => 5,
+            'navigation_to' => '/profile-management/',
+            'icon_url' => 'fa-credit-card',
+            'order' => 4
         ]);
     }
 }
