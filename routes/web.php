@@ -22,6 +22,11 @@ $router->post('/auth/sign-in', 'AuthController@signIn');
 $router->post('/auth/register', 'AuthController@register');
 
 
+// SplashScreen Route
+$router->get('/splash-screens', 'LoginSplashScreenController@fetch');  
+$router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
+
+
 /**
  * Middleware
  */
@@ -41,8 +46,18 @@ $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
  * Bank Route
  */
 
+// Index Page
+$router->get('/banks', 'BankController@index');
 // Get All Bank Data
 $router->get('/banks/fetch', 'BankController@fetch');
+// Get One Row Data
+$router->get('/bank/{id}', 'BankController@get');
+// Store Data
+$router->post('/bank', 'BankController@store');
+// Update Data
+$router->put('/bank/{id}', 'BankController@update');
+// Delete Data
+$router->delete('/bank/{id}', 'BankController@delete');
 
 
 // Cashflow Route
@@ -467,8 +482,18 @@ $router->delete('/table-list/{id}', 'TableListController@delete');
  * Unit of Measurement Route
  */
 
+// Index Page
+$router->get('/uoms', 'UomController@index');
 // Get All Uom Data
-$router->get('/uoms/fetch', 'ProductMaterialController@getUom');
+$router->get('/uoms/fetch', 'UomController@fetch');
+// Get One Row Data
+$router->get('/uom/{id}', 'UomController@get');
+// Store Data
+$router->post('/uom', 'UomController@store');
+// Update Data
+$router->put('/uom/{id}', 'UomController@update');
+// Delete Data
+$router->delete('/uom/{id}', 'UomController@delete');
 
 
 /**
