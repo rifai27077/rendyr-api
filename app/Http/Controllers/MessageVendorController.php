@@ -41,7 +41,7 @@ class MessageVendorController extends Controller
     public function getLatestMessage()
     {
         try{
-            $data = Message::where('outlet_id_to',0)->where('is_read',0)->with(["user"])->get();
+            $data = Message::where('outlet_id_to',1)->where('is_read',0)->with(["user"])->get();
 
             return response()->json($data); 
         }catch(\Exception $e){
@@ -55,7 +55,7 @@ class MessageVendorController extends Controller
     {
         try{
             $data = UserXRole::where("outlet_id",$id)->with(["user","role"])
-                                ->orWhere("outlet_id",0)->with(["user","role"])->get();
+                                ->orWhere("outlet_id",1)->with(["user","role"])->get();
 
             return response()->json([$data],200);
         }catch(\Exception $e){
@@ -131,7 +131,7 @@ class MessageVendorController extends Controller
     public function getOutlet()
     {
         try{
-            $data = Outlet::where('id','!=',0)->get();
+            $data = Outlet::where('id','!=',1)->get();
 
             return response()->json($data,200);
         }catch(\Exception $e){
