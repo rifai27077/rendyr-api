@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-
+        
         Order::truncate();
         OrderTable::truncate();
         OrderDetail::truncate();
@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
         MenuType::truncate();
         
 
+        $this->call(LoginSplashScreenSeeder::class);
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
 

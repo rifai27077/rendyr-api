@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Role;
+use Illuminate\Http\Request;
 
 class RoleController extends Controller
 {
@@ -18,12 +19,16 @@ class RoleController extends Controller
 
 
     // Get All Role Data
-    public function fetch()
+    public function fetch(Request $req)
     {
         try {
 
             // Query Data
-            $data = Role::all()->except($this->ownerRoleId);
+            
+            $data = Role::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', '!=', $this->ownerRoleId]
+            ])->get();
 
             // Return JSON
             return response()->json($data);

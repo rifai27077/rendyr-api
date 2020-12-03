@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateMergedTablesTable extends Migration
+class CreateLoginSplashScreensTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,14 +13,13 @@ class CreateMergedTablesTable extends Migration
      */
     public function up()
     {
-        Schema::create('merged_tables', function (Blueprint $table) {
+        Schema::create('login_splash_screens', function (Blueprint $table) {
             $table->id();
 
-            // Foreign
-            $table->integer('outlet_id');
-
             //
-            $table->json('table_list');
+            $table->string('name');
+            $table->integer('is_selected')->default(0);
+            $table->string('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });
@@ -33,6 +32,6 @@ class CreateMergedTablesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('merged_tables');
+        Schema::dropIfExists('login_splash_screens');
     }
 }

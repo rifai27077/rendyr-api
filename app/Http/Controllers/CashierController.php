@@ -40,31 +40,13 @@ class CashierController extends Controller
     // Search Product By Name - Cashier Page
     public function search(Request $req)
     {
-        return Product::has('productXProductMaterials')->where('name', 'like', "%$req->search%")->where('is_sales', 1)->where('selling_type_id', 1)
-            ->with('productImage:id,name', 'promo:id,amount,is_percent')->get()->map(function ($item) {
-                $arr = [];
-                foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                    array_push($arr, $stock);
-                }
-                $item['stock'] = $arr;
-                return $item;
-            });
-    }
-
-
-    // Filter Product By Category - Cashier Page
-    public function filterCategory(Request $req)
-    {
-        $product = Product::has('productXProductMaterials')->with('productImage:id,name', 'promo:id,amount,is_percent');
-
-        if ($req->categoryId !== 'all') {
-            $product->where('product_category_id', $req->categoryId)->where('is_sales', 1)->where('selling_type_id', 1);
-        } else {
-            $product->where('is_sales', 1)->where('selling_type_id', 1);
-        }
-
-        return $product->get()->map(function ($item) {
+        $product = Product::has('productXProductMaterials')->where('name', 'like', "%$req->search%")->where([
+            ['outlet_id', $req->outlet_id],
+            ['is_sales', 1],
+            ['selling_type_id', 1]
+        ])->with('productImage:id,name', 'promo:id,amount,is_percent');
+        $data = $product->paginate(8);
+        $data->getCollection()->transform(function ($item) {
             $arr = [];
             foreach ($item->productXProductMaterials as $productXProductMaterial) {
                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
@@ -73,6 +55,35 @@ class CashierController extends Controller
             $item['stock'] = $arr;
             return $item;
         });
+        return response()->json($data);
+    }
+
+
+    // Filter Product By Category - Cashier Page
+    public function filterCategory(Request $req)
+    {
+        $product = Product::has('productXProductMaterials')->with('productImage:id,name', 'promo:id,amount,is_percent')->where([
+            ['outlet_id', $req->outlet_id],
+            ['is_sales', 1],
+            ['selling_type_id', 1]
+        ]);
+
+        if ($req->categoryId !== 'all') {
+            $product->where('product_category_id', $req->categoryId);
+        }
+        
+        $data = $product->paginate(8);
+        $data->getCollection()->transform(function ($item) {
+            $arr = [];
+            foreach ($item->productXProductMaterials as $productXProductMaterial) {
+                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                array_push($arr, $stock);
+            }
+            $item['stock'] = $arr;
+            return $item;
+        });
+        
+        return response()->json($data);
     }
 
 

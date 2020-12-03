@@ -16,19 +16,19 @@ class RoleSeeder extends Seeder
 
         // Seed Table
         $db = new Role;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Owner';
         $db->description = 'Owner Outlet';
         $db->save();
 
         $db = new Role;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Kasir';
         $db->description = 'Cashier Outlet';
         $db->save();
 
         $db = new Role;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Pengantar';
         $db->description = 'Courier Outlet';
         $db->save();

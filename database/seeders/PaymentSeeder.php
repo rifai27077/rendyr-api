@@ -20,7 +20,7 @@ class PaymentSeeder extends Seeder
 
         // Seed Table
         $db = new Payment;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->order_id = 1;
         $db->payment_method_id = 1;
         $db->customer_id = 1;
@@ -31,7 +31,7 @@ class PaymentSeeder extends Seeder
         $db->save();
 
         $db = new Payment;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->order_id = 2;
         $db->payment_method_id = 1;
         $db->customer_id = 2;

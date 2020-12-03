@@ -11,9 +11,6 @@ use Yajra\DataTables\Facades\DataTables;
 class CashFlowController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {
@@ -29,15 +26,16 @@ class CashFlowController extends Controller
 
 
     // Check Filter
-    private function checkData()
+    private function checkData($outlet_id)
     {
         // Query Data
-        $kredit = collect(Cashflow::where('is_debit', 0)->get())->map(function($item) {
+        $cashflow = CashFlow::where('outlet_id', $outlet_id);
+        $kredit = collect($cashflow->where('is_debit', 0)->get())->map(function($item) {
             $item['kredit'] = $item->amount;
             $item['debit'] = 0;
             return $item;
         });
-        $debit = collect(Cashflow::where('is_debit', 1)->get())->map(function($item) {
+        $debit = collect($cashflow->where('is_debit', 1)->get())->map(function($item) {
             $item['debit'] = $item->amount;
             $item['kredit'] = 0;
             return $item;
@@ -51,16 +49,17 @@ class CashFlowController extends Controller
     {
         try {
 
-            $data = $this->checkData();
+            $data = $this->checkData($req->outlet_id);
 
             // Filter start_date & end_date
+            $cashflow = Cashflow::where('outlet_id', $req->outlet_id);
             if ($req->startDate && $req->endDate) {
-                $kredit = collect(Cashflow::where('is_debit', 0)->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
+                $kredit = collect($cashflow->where('is_debit', 0)->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
                     $item['kredit'] = $item->amount;
                     $item['debit'] = 0;
                     return $item;
                 });
-                $debit = collect(Cashflow::where('is_debit', 1)->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
+                $debit = collect($cashflow->where('is_debit', 1)->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
                     $item['debit'] = $item->amount;
                     $item['kredit'] = 0;
                     return $item;
@@ -70,9 +69,10 @@ class CashFlowController extends Controller
             
             return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'cashflow';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->editColumn('account_balance', function($data) {
                 return 'Rp ' . number_format($data->account_balance);

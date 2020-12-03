@@ -27,6 +27,4 @@ class MenuType extends Model
         return $this->belongsTo(Menu::class);
     }
 
-    
-
 }

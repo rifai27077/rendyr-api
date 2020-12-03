@@ -6,13 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class MergedTable extends Model
+class LoginSplashScreen extends Model
 {
-
-    // Cast `table_list` column as array
-    protected $casts = [
-        'table_list' => 'array'
-    ];
 
     // Menggunakan Factory
     use HasFactory;
@@ -21,21 +16,9 @@ class MergedTable extends Model
     use SoftDeletes;
 
     // Definisikan Table
-    protected $table = 'merged_tables';
+    protected $table = 'login_splash_screens';
 
     // Mass Assignment 
     protected $guarded = [];
-
-
-    /**
-     * Eloquent Relation
-     */
-
-
-    // Belongs
-    public function outlet()
-    {
-        return $this->belongsTo(Outlet::class);
-    }
 
 }

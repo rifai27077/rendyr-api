@@ -10,9 +10,6 @@ use Yajra\DataTables\Facades\DataTables;
 class CustomerTypeController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {
@@ -25,17 +22,18 @@ class CustomerTypeController extends Controller
 
 
     // Get All Data
-    public function index()
+    public function index(Request $req)
     {
         try {
 
             // Query
-            $data = CustomerType::all();
+            $data = CustomerType::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function($data) {
+                ->addColumn('action', function($data) use($req) {
                     $url = 'customer-type';
-                    return view('component.action_column', compact('data', 'url'))->render();
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
                 ->editColumn('created_at', function($data) {
                     return date('d-m-Y', strtotime($data->created_at));
@@ -54,12 +52,12 @@ class CustomerTypeController extends Controller
 
 
     // Get Data
-    public function fetch()
+    public function fetch(Request $req)
     {
         try {
 
             // Query Data
-            $data = CustomerType::all();
+            $data = CustomerType::where('outlet_id', $req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);
@@ -74,12 +72,15 @@ class CustomerTypeController extends Controller
 
 
     // Get 1 Data
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = CustomerType::findOrFail($id);
+            $data = CustomerType::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->first();
 
             // Return JSON
             return response()->json($data);

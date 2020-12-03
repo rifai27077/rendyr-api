@@ -16,13 +16,13 @@ class RoleXPermissionSeeder extends Seeder
 
         // Seed Table
         $db = new RoleXPermission;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->role_id = 1;
         $db->permission_id = 1;
         $db->save();
 
         $db = new RoleXPermission;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->role_id = 2;
         $db->permission_id = 1;
         $db->save();

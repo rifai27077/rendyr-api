@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Database\Seeders\menuXRoleSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Hash;
 
 class TestController extends Controller
 {

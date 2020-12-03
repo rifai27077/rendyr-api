@@ -21,7 +21,7 @@ class CouponSeeder extends Seeder
 
         // Seed Table
         $db = new Coupon;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Tanpa Kupon';
         $db->is_percent = 1;
         $db->description = 'Tanpa Kupon';
@@ -31,7 +31,7 @@ class CouponSeeder extends Seeder
         $db->save();
 
         $db = new Coupon;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Belanja Terus';
         $db->is_percent = 0;    
         $db->description = 'Belanja Tak Habis Habis';
@@ -41,7 +41,7 @@ class CouponSeeder extends Seeder
         $db->save();
 
         $db = new Coupon;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Belanja Begadang';
         $db->is_percent = 1;
         $db->description = 'Belanja Malam';

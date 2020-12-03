@@ -16,7 +16,7 @@ class CustomerSeeder extends Seeder
 
         // Seed Table
         $db = new Customer;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->customer_type_id = 1;
         // $db->code = 'Walk in Customer';
         $db->name = 'Walk in Customer';
@@ -26,7 +26,7 @@ class CustomerSeeder extends Seeder
         $db->save();
         
         $db = new Customer;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->customer_type_id = 1;
         // $db->code = '90XBA';
         $db->name = 'Andra';
@@ -36,7 +36,7 @@ class CustomerSeeder extends Seeder
         $db->save();
 
         $db = new Customer;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->customer_type_id = 2;
         // $db->code = '90XBC';
         $db->name = 'Rizal';
@@ -46,7 +46,7 @@ class CustomerSeeder extends Seeder
         $db->save();
 
         $db = new Customer;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->customer_type_id = 3;
         // $db->code = '90XBD';
         $db->name = 'Hana';
@@ -56,7 +56,7 @@ class CustomerSeeder extends Seeder
         $db->save();
 
         $db = new Customer;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->customer_type_id = 2;
         // $db->code = '90XJC';
         $db->name = 'Anton';
