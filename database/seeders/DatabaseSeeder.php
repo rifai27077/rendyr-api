@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-
+        
         Order::truncate();
         OrderTable::truncate();
         OrderDetail::truncate();

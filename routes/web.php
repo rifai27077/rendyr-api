@@ -23,8 +23,8 @@ $router->post('/auth/register', 'AuthController@register');
 
 
 // SplashScreen Route
-$router->get('/splash-screens', 'LoginSplashScreenController@fetch');  
 $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
+
 
 
 /**
@@ -442,6 +442,18 @@ $router->get('/product-category-get/{id}', 'ReportController@productType');
 
 // Get All Role Data
 $router->get('/roles/fetch', 'RoleController@fetch');
+
+
+/**
+ * SplashScreen Route
+ */
+
+// Get All Data
+$router->get('/splash-screens', 'LoginSplashScreenController@fetch');
+// Store Data
+$router->post('/splash-screen', 'LoginSplashScreenController@store');
+// Get Selected Image to Display
+$router->get('/splash-screen/set-selected-image/{id}', 'LoginSplashScreenController@setSelectedImage');
 
 
 /**

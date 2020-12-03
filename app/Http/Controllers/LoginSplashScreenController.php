@@ -2,11 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\LoginSplashScreen;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use App\Models\LoginSplashScreen;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class LoginSplashScreenController extends Controller
 {
+
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
+        ]);
+    }
+
 
 	// Get All Image Available
 	public function fetch()
@@ -29,7 +41,7 @@ class LoginSplashScreenController extends Controller
 
 
 	// Get Selected Image To Display
-	public function getSelectedImage(Request $req)
+	public function getSelectedImage()
 	{
 		try {
 
@@ -45,6 +57,78 @@ class LoginSplashScreenController extends Controller
             return response()->json($e->getMessage(), 500);
             
         }
-	}
+    }
+
+
+    // Set Selected Image
+    public function setSelectedImage(Request $req, $id)
+    {
+        try {
+            
+            // Set All Unselected
+            DB::table('login_splash_screens')->update(['is_selected' => 0]);
+            
+            // Set New Image Selected
+            $data = LoginSplashScreen::whereId($id)->first();
+            $data->is_selected = 1;
+            $data->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menerapkan Gambar!',
+                'id' => $data->id
+            ]);            
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+    
+
+    // Store Image
+    public function store(Request $req)
+    {
+        // Validasi Data
+        $validator = $this->validation($req);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Insert Image
+            $image = $req->file('image');
+            $imageName = $image->getClientOriginalName();
+            if ($req->image_name != '') {
+                $imageName = Str::slug($req->image_name) . '.' . $image->getClientOriginalExtension();
+            }
+            $image->move(public_path('image/resources'), $imageName);
+
+            // Insert Data
+            $data = new LoginSplashScreen;
+            $data->name = $imageName;
+            $data->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $data->id
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
 
 }
