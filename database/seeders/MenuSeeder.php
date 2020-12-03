@@ -258,7 +258,7 @@ class MenuSeeder extends Seeder
             'name' => 'Meja',
             'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Illum iste earum commodi itaque, nemo ipsa aut optio iusto eum, quasi laboriosam velit porro nihil accusantium deserunt, saepe officiis quo rerum!',
             'is_master' => 1,
-            'navigation_to' => '/meja/',
+            'navigation_to' => '/table/',
             'icon_url' => 'fa-chair',
             'order' => 14
         ]);

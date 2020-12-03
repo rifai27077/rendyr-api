@@ -16,7 +16,7 @@ class TablesController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'table_name' => 'required|min:3',
+            'name' => 'required|min:3',
             'table_amount' => 'required'
         ]);
     }
@@ -90,15 +90,15 @@ class TablesController extends Controller
                 for($i = 1;$i<=$req->table_amount;$i++){
                     $table = new Tables;
                     $table->outlet_id = $req->outlet_id;
-                    $table->name = $req->table_name.' '.$i;
-                    $table->floor = $req->floor_name;
+                    $table->name = $req->name.' '.$i;
+                    $table->floor = $req->floor;
                     $table->save();
                 }
             }else{
                 for($i = 1;$i<=$req->table_amount;$i++){
                 $table = new Tables;
                     $table->outlet_id = $req->outlet_id;
-                    $table->name = $req->table_name.' '.$i;
+                    $table->name = $req->name.' '.$i;
                     $table->floor= "Lantai Utama";
                     $table->save();
                 }
