@@ -9,7 +9,7 @@ use App\Models\UserXRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-class MessageController extends Controller
+class MessageVendorController extends Controller
 {
 
 
@@ -24,6 +24,30 @@ class MessageController extends Controller
             'message' => 'required',
             
         ]);
+    }
+
+    // ================== vendor ==============
+    public function findUser(Request $req)
+    {
+        try{
+            $data = UserXRole::where('outlet_id',$req->id)->with(['user','role'])->get();
+            return response()->json($data);
+        }catch(\Exception $e)
+        {
+            return response()->json($e->getMessage(),500);
+        }
+    }
+
+    public function getLatestMessage()
+    {
+        try{
+            $data = Message::where('outlet_id_to',0)->where('is_read',0)->with(["user"])->get();
+
+            return response()->json($data); 
+        }catch(\Exception $e){
+            return response()->json($e->getMessage(),500);
+        }
+        
     }
 
     // get all user where 
@@ -45,7 +69,7 @@ class MessageController extends Controller
     public function getUsername($id)
     {
         try{
-            $data = UserXRole::where("id",$id)->with(["user","role"])->get();
+            $data = UserXRole::where("id",$id)->with(["user","role","outlet"])->get();
            
             return response()->json([$data],200);
         }catch(\Exception $e){
@@ -107,7 +131,7 @@ class MessageController extends Controller
     public function getOutlet()
     {
         try{
-            $data = Outlet::all();
+            $data = Outlet::where('id','!=',0)->get();
 
             return response()->json($data,200);
         }catch(\Exception $e){

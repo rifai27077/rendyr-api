@@ -43,8 +43,6 @@ class UserXRole extends Model
         return $this->belongsTo(Role::class);
     }
 
-
-
-    // Has
-
+   
+   
 }
