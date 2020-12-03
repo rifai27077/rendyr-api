@@ -16,25 +16,25 @@ class WorkstateTypeSeeder extends Seeder
 
         // Seed Table
         $db = new WorkstateType;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Order';
         $db->description = 'Transaksi';
         $db->save();
 
         $db = new WorkstateType;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Delivery';
         $db->description = 'Pengiriman';
         $db->save();
 
         $db = new WorkstateType;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Services';
         $db->description = 'Jasa';
         $db->save();
 
         $db = new WorkstateType;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Reservasi';
         $db->description = 'Reservasi';
         $db->save();

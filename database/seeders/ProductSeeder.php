@@ -17,7 +17,7 @@ class ProductSeeder extends Seeder
 
         // Seed Table
         $db = new Product;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->product_category_id = 2;
         $db->product_image_id = 1;
         $db->promo_id = 1;
@@ -30,7 +30,7 @@ class ProductSeeder extends Seeder
         $db->save();
 
         $db = new Product;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
         $db->promo_id = 2;
@@ -43,7 +43,7 @@ class ProductSeeder extends Seeder
         $db->save();
 
         $db = new Product;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
         $db->promo_id = 2;
@@ -56,7 +56,7 @@ class ProductSeeder extends Seeder
         $db->save();
 
         $db = new Product;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
         $db->promo_id = 3;
@@ -69,7 +69,7 @@ class ProductSeeder extends Seeder
         $db->save();
 
         $db = new Product;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
         $db->promo_id = 1;
@@ -82,7 +82,7 @@ class ProductSeeder extends Seeder
         $db->save();
 
         $db = new Product;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
         $db->promo_id = 1;
@@ -95,7 +95,7 @@ class ProductSeeder extends Seeder
         $db->save();
 
         $db = new Product;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
         $db->promo_id = 1;
@@ -108,7 +108,7 @@ class ProductSeeder extends Seeder
         $db->save();
 
         $db = new Product;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->product_category_id = 1;
         $db->product_image_id = 1;
         $db->promo_id = 1;

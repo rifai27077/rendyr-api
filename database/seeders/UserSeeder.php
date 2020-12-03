@@ -16,35 +16,35 @@ class UserSeeder extends Seeder
 
         // Seed Table
         $db = new User;
-        $db->outlet_id = '0';
+        $db->outlet_id = 1;
         $db->name = 'Kasair Admin';
         $db->absence_pin = '111111';
         $db->description = 'Akun Vendor Kasair';
         $db->save();
 
         $db = new User;
-        $db->outlet_id = '0';
+        $db->outlet_id = 1;
         $db->name = 'Kasair Support';
         $db->absence_pin = '111111';
         $db->description = 'Akun Vendor Kasair';
         $db->save();
 
         $db = new User;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Doni';
         $db->absence_pin = '111111';
         $db->description = 'Akun Doni';
         $db->save();
 
         $db = new User;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Herman';
         $db->absence_pin = '111111';
         $db->description = 'Akun Herman';
         $db->save();
 
         $db = new User;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Rahmad';
         $db->absence_pin = '111111';
         $db->description = 'Akun Rahmad';

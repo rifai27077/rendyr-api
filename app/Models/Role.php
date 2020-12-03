@@ -40,6 +40,11 @@ class Role extends Model
         return $this->hasMany(RoleXPermission::class);
     }
 
+    public function menuXrole()
+    {
+        return $this->hasMany(MenuXRole::class);
+    }
+
     public function userXRoles()
     {
         return $this->hasOne(Role::class);

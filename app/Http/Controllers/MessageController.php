@@ -31,7 +31,7 @@ class MessageController extends Controller
     {
         try{
             $data = UserXRole::where("outlet_id",$id)->with(["user","role"])
-                                ->orWhere("outlet_id",0)->with(["user","role"])->get();
+                                ->orWhere("outlet_id","=",1)->with(["user","role"])->get();
 
             return response()->json([$data],200);
         }catch(\Exception $e){

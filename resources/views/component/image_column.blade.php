@@ -1,1 +1,1 @@
-<img src="http://localhost:8000/image{{ $image }}" alt="" srcset="" style="width: 90px">
+<img src="{{ $image }}" alt="" srcset="" style="width: 90px">

@@ -36,13 +36,10 @@ class Message extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class,"from");
     }
 
-    public function userXRole()
-    {
-        return $this->belongsTo(UserXRole::class);
-    }
+   
 
     
 

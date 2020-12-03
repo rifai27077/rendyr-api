@@ -17,31 +17,31 @@ class TableSeeder extends Seeder
 
         // Seed Table
         $db = new Tables;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Meja 1';
         $db->floor = 'lantai 1';
         $db->save();
 
         $db = new Tables;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Meja 2';
         $db->floor = 'lantai 1';
         $db->save();
         
         $db = new Tables;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Meja 3';
         $db->floor = 'lantai 1';
         $db->save();
 
         $db = new Tables;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Meja 4';
         $db->floor = 'lantai 1';
         $db->save();
 
         $db = new Tables;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Meja 5';
         $db->floor = 'lantai 1';
         $db->save();

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\Tables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -22,53 +21,55 @@ class TablesController extends Controller
     }
 
     // list table
-    public function list($id)
+    public function list(Request $req)
     {
-        try{
+        try {
             // Query Data
-            $data = Tables::where('outlet_id',$id)->get();
+            $data = Tables::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function($data) {
+                ->addColumn('action', function ($data) use ($req) {
                     $url = 'table';
-                    return view('component.action_column', compact('data', 'url'))->render();
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
+        } catch (\Exception $e) {
 
-        }catch(\Exception $e){
-
-            return response()->json($e->getMessage(),500);
+            return response()->json($e->getMessage(), 500);
         }
     }
 
     // Get all tables
-    public function index(){
-        try{
-            $data = Tables::all();
+    public function index(Request $req)
+    {
+        try {
+            $data = Tables::where('outlet_id', $req->outlet_id)->paginate(12);
 
             return response()->json($data);
-        }catch(\Exception $e){
-            return response()->json($e->getMessage(),500);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
     }
 
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = Tables::findOrFail($id);
+            $data = Tables::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->first();
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
         }
     }
 
@@ -83,42 +84,40 @@ class TablesController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
-        
-        try{
 
-            if($req->floor_name != null){
-                for($i = 1;$i<=$req->table_amount;$i++){
+        try {
+
+            if ($req->floor_name != null) {
+                for ($i = 1; $i <= $req->table_amount; $i++) {
                     $table = new Tables;
                     $table->outlet_id = $req->outlet_id;
                     $table->name = $req->name.' '.$i;
                     $table->floor = $req->floor;
                     $table->save();
                 }
-            }else{
-                for($i = 1;$i<=$req->table_amount;$i++){
-                $table = new Tables;
+            } else {
+                for ($i = 1; $i <= $req->table_amount; $i++) {
+                    $table = new Tables;
                     $table->outlet_id = $req->outlet_id;
                     $table->name = $req->name.' '.$i;
                     $table->floor= "Lantai Utama";
                     $table->save();
                 }
             }
-            
+
 
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data'
-            ],200);
-            
-            
-        }catch(\Exception $e){
-            return response()->json($e->getMessage(),500);
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
     }
 
-    public function update(Request $req,$id)
+    public function update(Request $req, $id)
     {
-        try{
+        try {
             $tables = Tables::find($id);
             $tables->update($req->except('_method'));
 
@@ -126,29 +125,24 @@ class TablesController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $tables->id
-            ],200);
-            
-        }catch(\Exception $e){
-            return response()->json($e->getMessage(),500);
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
-        
     }
 
     public function delete($id)
     {
-        try{
-            $tables = Tables::where('id',$id);
+        try {
+            $tables = Tables::where('id', $id);
             $tables->delete();
-    
+
             return response()->json([
-                    'title' => 'success',
-                    'message' => 'Berhasil Menghapus Data!',
-            ],200);
-        }catch(\Exception $e){
-            return response()->json($e->getMessage(),500);
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!',
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
     }
-
-
-
 }

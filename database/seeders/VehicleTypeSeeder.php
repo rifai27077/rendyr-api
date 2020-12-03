@@ -16,13 +16,13 @@ class VehicleTypeSeeder extends Seeder
 
         // Seed Table
         $db = new VehicleType;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Truk';
         $db->description = 'Mobil Truk';
         $db->save();
 
         $db = new VehicleType;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->name = 'Minibus';
         $db->description = 'Mobil Minibus';
         $db->save();

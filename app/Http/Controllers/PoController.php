@@ -31,18 +31,19 @@ class PoController extends Controller
     {
         try {
 
-            $data = Po::all();
+            $data = Po::where('outlet_id', $req->outlet_id);
 
             if ($req->startDate && $req->endDate) {
-                $data = Po::whereBetween('po_date', [$req->startDate, $req->endDate])->get();
+                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
             }
 
             // Query Data
-            return DataTables::of($data)
+            return DataTables::of($data->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'po';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->addColumn('material_name', function($data) {
                 return $data->productMaterial->name;
@@ -73,12 +74,15 @@ class PoController extends Controller
 
 
     // Get 1 Data
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = Po::findOrFail($id)->load('productMaterial', 'productMaterial.uom');
+            $data = Po::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->with('productMaterial', 'productMaterial.uom')->first();
 
             // Return JSON
             return response()->json($data);

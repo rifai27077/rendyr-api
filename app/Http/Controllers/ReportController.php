@@ -4,80 +4,101 @@ namespace App\Http\Controllers;
 
 use App\Models\OrderDetail;
 use App\Models\ProductCategory;
+use GuzzleHttp\Psr7\Request;
 use Illuminate\Database\Eloquent\Builder;
 use Yajra\DataTables\DataTables;
 
 class ReportController extends Controller
 {
-
     // Selling Report
 
-    // index
-    public function sellingIndex($id)
+    // gross sales/Penjualan Kotor
+
+    public function grossSales(Request $req)
     {
-        try{
-            $data = OrderDetail::where('outlet_id',$id)->get();
-            return DataTables::of($data)
-            ->addIndexColumn()
-            ->removeColumn('id')
-            ->make(true);
+        try {
+            // Query Data
 
-        }catch(\Exception $e){
+           //if 7 day
+           if($req->date_type == "days"){
+               $data = OrderDetail::whereRaw('date(created_at)',Carbon::now()->subDays(7))->sum("total_amount");
+           }
+           // if this month
+           else if($req->date_type == "this month"){
+               $data = OrderDetail::whereMonth('created_at',Carbon::now()->format('m'))->sum("total_amount");
+           }
+           // if last month
+           else if ($req->date_type == "last month"){
+               $data = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('m'))->sum("total_amount");
+           }
+           // if this year
+           else if($req->date_type == "this year"){
+               $data = OrderDetail::whereMonth('created_at',Carbon::now()->format('Y'))->sum("total_amount");
+           }
+           //if last year
+           else if ($req->date_type == "last year"){
+               $data = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('Y'))->sum("total_amount");
+           }else{
+               $data = OrderDetail::whereBetween('created_at',[$req->from,$req->to])->sum("total_amount");
+           }
 
-            return response()->json($e->getMessage(),500);
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
         }
     }
 
-    //Short by product
-    public function sellingByProduct($id)
-    {
-        try{
-            $data = OrderDetail::where('product_id',$id)->get();
+    // public function netSales(Request $req)
+    // {
+    //     try {
+    //         // Query Data
 
-            return response()->json($data,200);
-        }catch(\Exception $e){
+    //        //if 7 day
+    //        if($req->date_type == "days"){
+    //            $gross = OrderDetail::whereRaw('date(created_at)',Carbon::now()->subDays(7))->sum("total_amount");
 
-            return response()->json($e->getMessage(),500);
-        }
-    }
+    //        }
+    //        // if this month
+    //        else if($req->date_type == "this month"){
+    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->format('m'))->sum("total_amount");
+    //        }
+    //        // if last month
+    //        else if ($req->date_type == "last month"){
+    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('m'))->sum("total_amount");
+    //        }
+    //        // if this year
+    //        else if($req->date_type == "this year"){
+    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->format('Y'))->sum("total_amount");
+    //        }
+    //        //if last year
+    //        else if ($req->date_type == "last year"){
+    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('Y'))->sum("total_amount");
+    //        }else{
+    //            $gross = OrderDetail::whereBetween('created_at',[$req->from,$req->to])->sum("total_amount");
+    //        }
 
-    //short by period
-    public function sellingByDate($startDate,$endDate)
-    {
-        try{
-            $data = OrderDetail::whereBetween('created_at',[$startDate,$endDate]);
+    //         // Return JSON
+    //         return response()->json($data);
 
-            return response()->json($data,200);
-        }catch(\Exception $e){
+    //     } catch (\Exception $e) {
 
-            return response()->json($e->getMessage(),500);
-        }
-    }
+    //         // Return Exception Message
+    //         return response()->json($e->getMessage(), 500);
 
-    // Product selling
-     public function productType($id)
-     {
-        try{
-            $data = ProductCategory::where('outlet_id',$id)->get();
+    //     }
+    // }
+    // }
 
-            return response()->json($data,200);
-        }catch(\Exception $e){
-            return response()->json($e->getMessage(),500);
-        }
-     }
-    
-    public function product(request $req,$id)
-    {
-       try{
-           $data = Product::where('outlet_id',$req->outlet_id)->where('product_category_id',$id);
-
-           return response()->json($data,200);
-       }catch(\Exception $e){
-           return response()->json($e->getMessage(),500);
-       }
-    }
-     
-
-
+    // public function bestCategory()
+    // {
+    //     try{
+    //         $data = 
+    //     }
+    // }
 
 }

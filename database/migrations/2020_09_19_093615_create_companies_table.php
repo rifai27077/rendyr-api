@@ -18,11 +18,11 @@ class CreateCompaniesTable extends Migration
 
             // 
             $table->string('name');
-            $table->text('address');
-            $table->string('longitude');
-            $table->string('latitude');
-            $table->binary('image');
-            $table->binary('splash_screen');
+            $table->text('address')->default('');
+            $table->string('longitude')->default('');
+            $table->string('latitude')->default('');
+            $table->string('image')->default('dummy-img.png');
+            $table->string('splash_screen')->default('');
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

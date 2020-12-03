@@ -14,7 +14,6 @@ class PaymentMethodController extends Controller
     public function validation($req)
     {
         return Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
             'description' => 'nullable',
         ]);
@@ -22,7 +21,7 @@ class PaymentMethodController extends Controller
 
 
     // Get All Data
-    public function index()
+    public function index(Request $req)
     {
         try {
 
@@ -30,9 +29,11 @@ class PaymentMethodController extends Controller
             $data = PaymentMethod::all();
             return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use ($req) {
                 $url = 'payment-method';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                $role_id = $req->role_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));

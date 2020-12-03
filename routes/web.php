@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 | Application Routes
 |--------------------------------------------------------------------------
-|
+|f
 | Here is where you can register all of the routes for an application.
 | It is a breeze. Simply tell Lumen the URIs it should respond to
 | and give it the Closure to call when that URI is requested.
@@ -19,6 +19,12 @@
 
 // Sign In Route
 $router->post('/auth/sign-in', 'AuthController@signIn');
+$router->post('/auth/register', 'AuthController@register');
+
+
+// SplashScreen Route
+$router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
+
 
 
 /**
@@ -40,8 +46,18 @@ $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
  * Bank Route
  */
 
+// Index Page
+$router->get('/banks', 'BankController@index');
 // Get All Bank Data
 $router->get('/banks/fetch', 'BankController@fetch');
+// Get One Row Data
+$router->get('/bank/{id}', 'BankController@get');
+// Store Data
+$router->post('/bank', 'BankController@store');
+// Update Data
+$router->put('/bank/{id}', 'BankController@update');
+// Delete Data
+$router->delete('/bank/{id}', 'BankController@delete');
 
 
 // Cashflow Route
@@ -151,11 +167,17 @@ $router->get('/inventory/product-history/{product_id}', 'InventoryController@pro
  */
 
 // Get Aside Menu
-$router->get('/menu-master', 'MenuController@get_master');
+$router->get('/menu-master/{id}', 'MenuController@get_master');
 // Get Sidebar Menu
-$router->get('/menu-burger', 'MenuController@get_sidebar');
+$router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
 // Get sidebar laporan/report
-$router->get('/menu-report', 'MenuController@get_report');
+$router->get('/menu-report/{id}', 'MenuController@get_report');
+// Get Vendor Menu
+$router->get('/menu-vendor', 'MenuController@get_vendor');
+// get Vendor Setting aside
+$router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
+
+
 
 
 
@@ -179,9 +201,29 @@ $router->get('/is-read/{id}', 'MessageController@getIsRead');
 $router->get('/notif', 'MessageController@notifUser');
 // upadet Message
 $router->put('/message', 'MessageController@update');
+
+
 // vendor
 // get user outlet
-$router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
+// $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
+// find user where outlet id
+$router->get('/user-outlet', 'MessageVendorController@findUser');
+// get Outlet
+$router->get('/get-outlet', 'MessageVendorController@getOutlet');
+//get Message
+$router->get('/message-vendor', 'MessageVendorController@index');
+// Insert message
+$router->post('/message-insert-vendor', 'MessageVendorController@store');
+// get username
+$router->get('/menu-user-vendor/{id}', 'MessageVendorController@getusername');
+// get username
+$router->get('/is-read-vendor/{id}', 'MessageVendorController@getIsRead');
+// get notif specific
+$router->get('/notif-vendor', 'MessageVendorController@notifUser');
+// upadet Message
+$router->put('/message-vendor', 'MessageVendorController@update');
+// get latest message
+$router->get('/message-latest', 'MessageVendorController@getLatestMessage');
 
 
 /**
@@ -231,7 +273,7 @@ $router->put('/order-reservation/change-status', 'OrderReservationController@cha
 
 
 // Outlet Route
-$router->get('/info-outlet/{id}', 'OutletController@index');
+$router->get('/info-outlet', 'OutletController@index');
 $router->get('/outlet/{id}', 'OutletController@get');
 $router->post('/outlet', 'OutletController@store');
 $router->put('/outlet/{id}', 'OutletController@update');
@@ -423,11 +465,23 @@ $router->get('/roles/fetch', 'RoleController@fetch');
 
 
 /**
+ * SplashScreen Route
+ */
+
+// Get All Data
+$router->get('/splash-screens', 'LoginSplashScreenController@fetch');
+// Store Data
+$router->post('/splash-screen', 'LoginSplashScreenController@store');
+// Get Selected Image to Display
+$router->get('/splash-screen/set-selected-image/{id}', 'LoginSplashScreenController@setSelectedImage');
+
+
+/**
  * Table Route
  */
 
 // index-table
-$router->get('/table-data/{id}', 'TablesController@list');
+$router->get('/table-data', 'TablesController@list');
 // index all data
 $router->get('/table', 'TablesController@index');
 // get 
@@ -460,8 +514,18 @@ $router->delete('/table-list/{id}', 'TableListController@delete');
  * Unit of Measurement Route
  */
 
+// Index Page
+$router->get('/uoms', 'UomController@index');
 // Get All Uom Data
-$router->get('/uoms/fetch', 'ProductMaterialController@getUom');
+$router->get('/uoms/fetch', 'UomController@fetch');
+// Get One Row Data
+$router->get('/uom/{id}', 'UomController@get');
+// Store Data
+$router->post('/uom', 'UomController@store');
+// Update Data
+$router->put('/uom/{id}', 'UomController@update');
+// Delete Data
+$router->delete('/uom/{id}', 'UomController@delete');
 
 
 /**
@@ -477,7 +541,7 @@ $router->put('/user/{id}', 'UserController@update');
 // Delete Page
 $router->delete('/user/{id}', 'UserController@delete');
 // Get User By Outlet ID
-$router->get('/users/{outlet_id}', 'UserController@fetch');
+$router->get('/users/fetch', 'UserController@fetch');
 // Get User By ID
 $router->get('/user-data/{id}', 'UserController@get');
 // Get User With `Pengantar` Role
@@ -533,7 +597,7 @@ $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fet
 
 
 // Test Route
-$router->get('/test/{id}', 'TestController@index');
+$router->get('/test/', 'TestController@index');
 
 $router->get('/', 'Controller@welcome');
 

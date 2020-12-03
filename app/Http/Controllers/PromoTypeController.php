@@ -10,9 +10,6 @@ use Yajra\DataTables\Facades\DataTables;
 class PromoTypeController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {
@@ -24,17 +21,23 @@ class PromoTypeController extends Controller
 
 
     // Get All Data
-    public function index()
+    public function index(Request $req)
     {
         try {
 
+            $data = PromoType::where('outlet_id', $req->outlet_id);
+
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+            }
+
             // Query Data
-            $data = PromoType::all();
-            return DataTables::of($data)
+            return DataTables::of($data->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'promo-type';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -73,12 +76,15 @@ class PromoTypeController extends Controller
 
 
     // Get 1 Data
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = PromoType::findOrFail($id);
+            $data = PromoType::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->first();
 
             // Return JSON
             return response()->json($data);

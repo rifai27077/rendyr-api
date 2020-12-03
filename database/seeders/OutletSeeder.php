@@ -17,33 +17,20 @@ class OutletSeeder extends Seeder
         // Seed Table
         $data = new Outlet;
         $data->company_id = 1;
-        $data->name = 'Cabang Kisamaun';
+        $data->name = 'Vendor Kasair';
+        $data->code = '00000';
+        $data->description = 'Vendor Kasair';
+        $data->save();
+            
+        $data = new Outlet;
+        $data->company_id = 2;
+        $data->name = 'Toko Ahong Cabang Tangerang';
         $data->code = '00001';
         $data->tax_name = 'Pajak Belanja';
         $data->tax_amount = 10;
         $data->enable_tax = 1;
-        $data->address = 'Tangerang';
-        $data->longitude = '20';
-        $data->latitude = '50';
-        $data->image = '';
-        $data->splash_screen = '';
-        $data->description = 'JL Kisamaun';
+        $data->address = 'Pasar Lama, Tangerang';
+        $data->description = 'Outlet Ahong Cabang Pasar Lama, Tangerang';
         $data->save();
-            
-        $data = new Outlet;
-        $data->company_id = 1;
-        $data->name = 'Cabang Merdeka';
-        $data->code = '00002';
-        $data->tax_name = 'Pajak Belanja';
-        $data->tax_amount = 10;
-        $data->enable_tax = 1;
-        $data->address = 'Jakarta';
-        $data->longitude = '20';
-        $data->latitude = '50';
-        $data->image = '';
-        $data->splash_screen = '';
-        $data->description = 'JL Merdeka';
-        $data->save();
-
     }
 }

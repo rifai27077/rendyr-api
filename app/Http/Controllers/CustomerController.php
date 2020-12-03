@@ -39,23 +39,26 @@ class CustomerController extends Controller
     public function index(Request $req)
     {
         try {
-
-            $data = Customer::has('customerType')->where('id', '!=', 1)->get();
+            $data = Customer::has('customerType')->where([
+                ['outlet_id', $req->outlet_id],
+                ['id', '!=', 1]
+            ]);
 
             if ($req->startDate && $req->endDate) {
-                $data = Customer::whereBetween('created_at', [$req->startDate, $req->endDate])->get();
+                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
             // Query Data
-            return DataTables::of($data)
+            return DataTables::of($data->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'customer';
+                $outlet_id = $req->outlet_id;
                 if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {     // For Cashier Page
                     $modal = 'customer';
-                    return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
+                    return view('component.cashier_modal_table_action_column', compact('data', 'modal', 'outlet_id'))->render();
                 } else {    // For Customer Page
-                    return view('component.action_column', compact('data', 'url'))->render();
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 }
             })
             ->editColumn('created_at', function($data) {
@@ -75,12 +78,15 @@ class CustomerController extends Controller
 
 
     // Get Data
-    public function fetch()
+    public function fetch(Request $req)
     {
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->where('id', '!=', 1)->with('customerType:id,name')->get();
+            $data = Customer::has('customerType')->where([
+                ['id', '!=', 1],
+                ['outlet_id', $req->outlet_id]
+            ])->with('customerType:id,name')->get();
 
             // Return JSON
             return response()->json($data);
@@ -95,12 +101,15 @@ class CustomerController extends Controller
 
 
     // Detail Page - for Detail Data
-    public function get($id)
+    public function get(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->whereId($id)->with('customerType:id,name')->first();
+            $data = Customer::has('customerType')->where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->with('customerType:id,name')->first();
 
             // Return JSON
             return response()->json($data);

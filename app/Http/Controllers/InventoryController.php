@@ -26,17 +26,18 @@ class InventoryController extends Controller
 
 
     // Index Page Table
-    public function index()
+    public function index(Request $req)
     {
         try {
 
             // Query Data
-            $data = Inventory::has('productMaterial')->get();
+            $data = Inventory::has('productMaterial')->where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn('action', function($data) {
+            ->addColumn('action', function($data) use($req) {
                 $url = 'inventory';
-                return view('component.action_column', compact('data', 'url'))->render();
+                $outlet_id = $req->outlet_id;
+                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->addColumn('stock_with_uom', function($data) {
                 return $data->quantity . ' ' . $data->uom->name;

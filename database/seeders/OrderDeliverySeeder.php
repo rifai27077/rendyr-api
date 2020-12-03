@@ -22,7 +22,7 @@ class OrderDeliverySeeder extends Seeder
 
         // Seed Table
         $db = new OrderDelivery;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->order_id = 1;
         $db->agent_id = 1;
         $db->vehicle_id = 1;
@@ -35,7 +35,7 @@ class OrderDeliverySeeder extends Seeder
         $db->save();
 
         $db = new OrderDelivery;
-        $db->outlet_id = 1;
+        $db->outlet_id = 2;
         $db->order_id = 2;
         $db->agent_id = 2;
         $db->vehicle_id = 2;

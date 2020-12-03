@@ -19,15 +19,15 @@ class PoSeeder extends Seeder
         Po::truncate();
 
         // Seed Table
-        $data = new Po;
-        $data->outlet_id = 1;
-        $data->product_material_id = 1;
-        $data->po_date = $faker->dateTime;
-        $data->po_number = Str::random(8);
-        $data->quantity = 2;
-        $data->unit_price = 15000;
-        $data->total_amount = 30000;
-        $data->save();
+        $db = new Po;
+        $db->outlet_id = 2;
+        $db->product_material_id = 1;
+        $db->po_date = $faker->dateTime;
+        $db->po_number = Str::random(8);
+        $db->quantity = 2;
+        $db->unit_price = 15000;
+        $db->total_amount = 30000;
+        $db->save();
         
     }
 
