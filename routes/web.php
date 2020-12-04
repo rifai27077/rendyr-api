@@ -33,6 +33,7 @@ $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@g
 // $router->group(['middleware' => 'client'], function () use ($router) {
 
 // Absence Route
+$router->get('/user-absence/{id}', 'AbsenceController@users');
 $router->get('/absence/{id}', 'OutletController@index');
 $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
 $router->post('/absence/{id}', 'AbsenceController@store');

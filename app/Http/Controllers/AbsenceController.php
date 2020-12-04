@@ -28,6 +28,18 @@ class AbsenceController extends Controller
         ]);
     }
 
+    // get Users
+    public function users($id)
+    {
+        try{
+            $data = User::where('outlet_id',$id)->get();
+
+            return response()->json($data);
+        }catch(\Exception $e){
+            return response($e->getMessage,500);
+        }
+    }
+
 
     // Get Data
     public function fetch()
