@@ -104,6 +104,19 @@ $app->register(Laravel\Passport\PassportServiceProvider::class);
 $app->register(Dusterio\LumenPassport\PassportServiceProvider::class);
 Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'lumen-passport']);
 
+// Register MailServiceProvider
+$app->register(Illuminate\Mail\MailServiceProvider::class);
+
+// Configure MailServiceProvider
+$app->configure('mail');
+
+$app->alias('mail.manager', Illuminate\Mail\MailManager::class);
+$app->alias('mail.manager', Illuminate\Contracts\Mail\Factory::class);
+
+$app->alias('mailer', Illuminate\Mail\Mailer::class);
+$app->alias('mailer', Illuminate\Contracts\Mail\Mailer::class);
+$app->alias('mailer', Illuminate\Contracts\Mail\MailQueue::class);
+
 
 // Load Yajra DataTables
 class_alias('Yajra\DataTables\DataTables', 'DataTables');

@@ -9,6 +9,10 @@ use App\Models\UserXRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use App\Mail\ActivationEmail;
+use App\Models\EmailActivationCode;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -86,9 +90,29 @@ class AuthController extends Controller
             $userXRole->role_id = 1;
             $userXRole->save();
 
+            // Insert Activation Code
+            $time = date('Y-m-d H:i');
+            $expiredAt = date('Y-m-d H:i', strtotime($time .  ' + 20 minutes'));
+            $activation = new EmailActivationCode;
+            $activation->email = $req->email;
+            $activation->expired_at = $expiredAt;
+            $activation->token = Str::random(12);
+            $activation->code = Str::random(6);
+            $activation->save();
+
+
+            // Send Activation Code Via Email
+            $data = [
+                'url' => $req->url . '?token=' . $activation->token,
+                'code' => $activation->code,
+                'token' => $activation->token
+            ];
+
+            Mail::to($req->email)->send(new ActivationEmail($data));
+
             return response()->json([
                 'title' => 'success',
-                'message' => 'Pembuatan Akun Berhasil',
+                'message' => 'Pembuatan Akun Berhasil, Check Email Anda Untuk Aktivasi Akun',
                 'token' => $user->createToken('KasairToken')->accessToken,
                 'user_id' => $user->id,
                 'user_name' => $user->name,
@@ -121,7 +145,10 @@ class AuthController extends Controller
         try {
 
             // Check User
-            $user = User::where('name', $req->name)->first();
+            $user = User::where([
+                    ['name', $req->name],
+                    ['is_active', 1]
+                ])->first();
             
             if (!empty($user)) {
                 if (Hash::check($req->password, $user->password)) {
