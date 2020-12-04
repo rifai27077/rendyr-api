@@ -33,6 +33,7 @@ $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@g
 // $router->group(['middleware' => 'client'], function () use ($router) {
 
 // Absence Route
+$router->get('/user-absence/{id}', 'AbsenceController@users');
 $router->get('/absence/{id}', 'OutletController@index');
 $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
 $router->post('/absence/{id}', 'AbsenceController@store');
@@ -209,9 +210,29 @@ $router->get('/is-read/{id}', 'MessageController@getIsRead');
 $router->get('/notif', 'MessageController@notifUser');
 // upadet Message
 $router->put('/message', 'MessageController@update');
+
+
 // vendor
 // get user outlet
-$router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
+// $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
+// find user where outlet id
+$router->get('/user-outlet', 'MessageVendorController@findUser');
+// get Outlet
+$router->get('/get-outlet', 'MessageVendorController@getOutlet');
+//get Message
+$router->get('/message-vendor', 'MessageVendorController@index');
+// Insert message
+$router->post('/message-insert-vendor', 'MessageVendorController@store');
+// get username
+$router->get('/menu-user-vendor/{id}', 'MessageVendorController@getusername');
+// get username
+$router->get('/is-read-vendor/{id}', 'MessageVendorController@getIsRead');
+// get notif specific
+$router->get('/notif-vendor', 'MessageVendorController@notifUser');
+// upadet Message
+$router->put('/message-vendor', 'MessageVendorController@update');
+// get latest message
+$router->get('/message-latest', 'MessageVendorController@getLatestMessage');
 
 
 /**

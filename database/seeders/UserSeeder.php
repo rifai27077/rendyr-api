@@ -48,7 +48,7 @@ class UserSeeder extends Seeder
         $db->save();
 
         $db = new User;
-        $db->outlet_id = 2;
+        $db->outlet_id = 3;
         $db->name = 'Rahmad';
         $db->is_active = 1;
         $db->absence_pin = '111111';
@@ -64,7 +64,7 @@ class UserSeeder extends Seeder
         $db->save();
 
         $db = new User;
-        $db->outlet_id = 2;
+        $db->outlet_id = 3;
         $db->name = 'Rangga';
         $db->is_active = 1;
         $db->absence_pin = '111111';
@@ -72,7 +72,7 @@ class UserSeeder extends Seeder
         $db->save();
 
         $db = new User;
-        $db->outlet_id = 2;
+        $db->outlet_id = 3;
         $db->name = 'Siti';
         $db->is_active = 1;
         $db->absence_pin = '111111';

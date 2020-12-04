@@ -29,7 +29,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Pesan',
             'menu_type_id' => 1,
-            'navigation_to' => '#',
+            'navigation_to' => '/message-vendor/',
             'icon_url' => 'fa-envelope',
             'order' => 2
         ]);
