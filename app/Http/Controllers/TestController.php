@@ -20,10 +20,10 @@ class TestController extends Controller
 {
 
      //Master
-     public function index(Request $req)
+     public function index()
      {
          try {
-             $data = Message::where('outlet_id_to',0)->with('user')->get();
+            $data = OrderDetail::with('product','product.productCategory');
              // Return JSON
              return response()->json($data);
  

@@ -53,52 +53,31 @@ class ReportController extends Controller
         }
     }
 
-    // public function netSales(Request $req)
-    // {
-    //     try {
-    //         // Query Data
+    public function indexGross(Request $req){
+        try {
+            // Query Data
+            // $data = Product::where('outlet_id', $req->outlet_id)->get();
+            $data = OrderDetail::with('product','product.productCategory');
+            
 
-    //        //if 7 day
-    //        if($req->date_type == "days"){
-    //            $gross = OrderDetail::whereRaw('date(created_at)',Carbon::now()->subDays(7))->sum("total_amount");
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'table';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
 
-    //        }
-    //        // if this month
-    //        else if($req->date_type == "this month"){
-    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->format('m'))->sum("total_amount");
-    //        }
-    //        // if last month
-    //        else if ($req->date_type == "last month"){
-    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('m'))->sum("total_amount");
-    //        }
-    //        // if this year
-    //        else if($req->date_type == "this year"){
-    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->format('Y'))->sum("total_amount");
-    //        }
-    //        //if last year
-    //        else if ($req->date_type == "last year"){
-    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('Y'))->sum("total_amount");
-    //        }else{
-    //            $gross = OrderDetail::whereBetween('created_at',[$req->from,$req->to])->sum("total_amount");
-    //        }
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
-    //         // Return JSON
-    //         return response()->json($data);
-
-    //     } catch (\Exception $e) {
-
-    //         // Return Exception Message
-    //         return response()->json($e->getMessage(), 500);
-
-    //     }
-    // }
-    // }
-
-    // public function bestCategory()
-    // {
-    //     try{
-    //         $data = 
-    //     }
-    // }
 
 }
