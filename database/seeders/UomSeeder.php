@@ -44,5 +44,10 @@ class UomSeeder extends Seeder
         $db->description = 'Lusin';
         $db->save();
 
+        $db = new Uom;
+        $db->name = 'Hari';
+        $db->description = 'Hari';
+        $db->save();
+
     }
 }

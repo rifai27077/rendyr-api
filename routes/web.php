@@ -26,10 +26,20 @@ $router->post('/auth/register', 'AuthController@register');
 $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
 
 
+/**
+ * EmailActivationCode Route
+ */
+
+// Check Token
+$router->get('/email-activation/check-token', 'EmailActivationController@checkToken');
+// Activate Account
+$router->post('/email-activation', 'EmailActivationController@activate');
+
 
 /**
  * Middleware
  */
+
 // $router->group(['middleware' => 'client'], function () use ($router) {
 
 // Absence Route
@@ -143,14 +153,6 @@ $router->get('/customers/fetch', 'CustomerController@fetch');
 $router->get('/customer/{id}', 'CustomerController@get');
 $router->get('/customer/order-history/{customer_id}', 'CustomerController@orderHistory');
 $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@orderDetailHistory');
-
-
-/**
- * EmailActivationCode Route
- */
-
-// Check Token
-$router->get('/email-activation/check-token', 'EmailActivationController@checkToken');
 
 
 /**

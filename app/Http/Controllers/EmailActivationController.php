@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\EmailActivationCode;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class EmailActivationController extends Controller
 {
@@ -18,6 +20,52 @@ class EmailActivationController extends Controller
             $return = true;
         }
         return response()->json($return, 200);
+    }
+
+
+    // Activate Account
+    public function activate(Request $req)
+    {
+        $validator = Validator::make($req->all(), [
+            'activation_code' => 'required',
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            $activate = EmailActivationCode::where('code', $req->activation_code)->first();
+            if(date('Y-m-d') > $activate->expired_at) {
+                User::where('email', $activate->email)->delete();
+                $activate->delete();
+                return response()->json([
+                    'expired' => true,
+                    'title' => 'error',
+                    'message' => 'Kode Sudah Kadaluarsa',
+                ], 422);
+            } else {
+                // Query Activate Account
+                User::where('email', $activate->email)->update(['is_active' => 1]);
+                $activate->delete();
+    
+                // Return Success Message
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Berhasil Aktivasi Akun, Anda Bisa Login Sekarang!',
+                ]);
+            }
+
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
     }
 
 }

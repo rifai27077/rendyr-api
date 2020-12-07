@@ -46,7 +46,7 @@ class TablesController extends Controller
     public function index(Request $req)
     {
         try {
-            $data = Tables::where('outlet_id', $req->outlet_id)->paginate(12);
+            $data = Tables::where('outlet_id', $req->outlet_id)->paginate(8);
 
             return response()->json($data);
         } catch (\Exception $e) {
