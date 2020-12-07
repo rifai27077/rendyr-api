@@ -23,7 +23,7 @@ class TestController extends Controller
      public function index()
      {
          try {
-            $data = OrderDetail::with('product','product.productCategory');
+            $data = OrderDetail::with('product','product.productCategory')->get();
              // Return JSON
              return response()->json($data);
  

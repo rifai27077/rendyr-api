@@ -56,9 +56,7 @@ class ReportController extends Controller
     public function indexGross(Request $req){
         try {
             // Query Data
-            // $data = Product::where('outlet_id', $req->outlet_id)->get();
-            $data = OrderDetail::with('product','product.productCategory');
-            
+            $data = OrderDetail::with('product','product.productCategory')->get();
 
             return DataTables::of($data)
                 ->addIndexColumn()

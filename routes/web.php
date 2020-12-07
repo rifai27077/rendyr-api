@@ -146,6 +146,14 @@ $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@or
 
 
 /**
+ * EmailActivationCode Route
+ */
+
+// Check Token
+$router->get('/email-activation/check-token', 'EmailActivationController@checkToken');
+
+
+/**
  * Inventory Route
  */
 
@@ -473,8 +481,18 @@ $router->get('/roles/fetch', 'RoleController@fetch');
 $router->get('/splash-screens', 'LoginSplashScreenController@fetch');
 // Store Data
 $router->post('/splash-screen', 'LoginSplashScreenController@store');
+// Delete Data
+$router->delete('/splash-screen/{id}', 'LoginSplashScreenController@delete');
 // Get Selected Image to Display
 $router->get('/splash-screen/set-selected-image/{id}', 'LoginSplashScreenController@setSelectedImage');
+
+
+/**
+ * SuspendOutlet Route
+ */
+
+// Index Page
+$router->get('/suspend-outlets', 'SuspendOutletController@index');
 
 
 /**

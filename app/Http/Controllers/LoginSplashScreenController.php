@@ -21,12 +21,15 @@ class LoginSplashScreenController extends Controller
 
 
 	// Get All Image Available
-	public function fetch()
+	public function fetch(Request $req)
 	{
 		try {
 
-			// Get Data
-			$data = LoginSplashScreen::all();
+            // Get Data
+            $data = LoginSplashScreen::paginate(8);
+            if ($req->data != null && $req->purpose == 'search') {
+                $data = LoginSplashScreen::where('name', 'like', "%$req->data%")->paginate(8);
+            }
 
 			// Return JSON
 			return response()->json($data);
@@ -87,6 +90,13 @@ class LoginSplashScreenController extends Controller
 
         }
     }
+
+
+    // Search Image
+    public function search(Request $req)
+    {
+        
+    }
     
 
     // Store Image
@@ -128,6 +138,33 @@ class LoginSplashScreenController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
+        }
+    }
+
+
+    // Delete Image
+    public function delete($id)
+    {
+        try {
+            
+            // Delete Image
+            $oldImageName = LoginSplashScreen::whereId($id)->first()->name;
+            unlink(public_path('image/resources/' . $oldImageName));
+
+            // Delete From Database
+            LoginSplashScreen::whereId($id)->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
+            ]);
+
+        } catch (\Exception $e) {
+            
+           // Return Exception Message
+           return response()->json($e->getMessage(), 500);
+            
         }
     }
 
