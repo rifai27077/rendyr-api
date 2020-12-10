@@ -178,4 +178,17 @@ class Outlet extends Model
         return $this->hasMany(OrderService::class);
     }
 
+    public function expense()
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function expenseCategory()
+    {
+        return $this->hasMany(ExpenseCategory::class);
+    }
+    public function payrolll()
+    {
+        return $this->hasMany(Payroll::class);
+    }
 }

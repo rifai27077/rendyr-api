@@ -460,6 +460,11 @@ $router->get('/gross', 'ReportController@grossSales');
 $router->get('/selling', 'ReportController@sellingIndex');
 // get all selling data by order
 $router->get('/selling-order', 'ReportController@sellingOrder');
+// expense Route
+$router->get('/expense', 'ExpenseReportController@expenseIndex');
+
+
+
 // short selling data by product
 $router->get('/selling-product/{id}', 'ReportController@sellingByProduct');
 // short selling data by period date
