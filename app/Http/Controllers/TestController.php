@@ -28,7 +28,10 @@ class TestController extends Controller
         $dateEnd =  Carbon::now()->subDays(7);
 
         // $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')->groupBy('product_name')->get();
-        $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')->groupBy('product_name')->whereDay('created_at',Carbon::now()->format('d'))->get();
+        $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+        ->groupBy('product_id')
+        ->whereYear('created_at',Carbon::now()->format('Y'))
+        ->get();
 
              // Return JSON
             
