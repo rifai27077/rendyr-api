@@ -23,10 +23,12 @@ class CreateBillingsTable extends Migration
             $table->integer('workstate_id');
             
             // 
-            $table->integer('outlet_name');
+            $table->string('outlet_name');
+            $table->string('proof_of_payment')->default('');
             $table->string('subscription_package_name');
             $table->integer('subscription_package_duration');
             $table->integer('subscription_package_price');
+            $table->string('workstate_name');
             
             $table->timestamps();
             $table->softDeletes();

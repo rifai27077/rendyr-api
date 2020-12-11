@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Billing;
 use App\Models\MenuType;
 use App\Models\MenuXRole;
 use App\Models\Order;
@@ -11,6 +12,7 @@ use App\Models\OrderReservation;
 use App\Models\OrderService;
 use App\Models\OrderTable;
 use App\Models\Payment;
+use App\Models\SubscriptionPackage;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -32,11 +34,14 @@ class DatabaseSeeder extends Seeder
         Payment::truncate();
         MenuXRole::truncate();
         MenuType::truncate();
+        Billing::truncate();
+        SubscriptionPackage::truncate();
         
 
         $this->call(LoginSplashScreenSeeder::class);
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
+        $this->call(SubscriptionPackageSeeder::class);
 
         $this->call(VehicleTypeSeeder::class);
         $this->call(VehicleSeeder::class);

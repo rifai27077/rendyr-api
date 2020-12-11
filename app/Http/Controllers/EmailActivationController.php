@@ -19,7 +19,7 @@ class EmailActivationController extends Controller
         } else {
             $return = true;
         }
-        return response()->json($return, 200);
+        return response()->json($return);
     }
 
 
@@ -39,24 +39,33 @@ class EmailActivationController extends Controller
         try {
 
             $activate = EmailActivationCode::where('code', $req->activation_code)->first();
-            if(date('Y-m-d') > $activate->expired_at) {
-                User::where('email', $activate->email)->delete();
-                $activate->delete();
-                return response()->json([
-                    'expired' => true,
-                    'title' => 'error',
-                    'message' => 'Kode Sudah Kadaluarsa',
-                ], 422);
+            if ($activate != null) {
+                if(date('Y-m-d') > $activate->expired_at) {
+                    User::where('email', $activate->email)->delete();
+                    $activate->delete();
+                    return response()->json([
+                        'expired' => true,
+                        'title' => 'error',
+                        'message' => 'Kode Sudah Kadaluarsa',
+                    ], 422);
+                } else {
+                    // Query Activate Account
+                    User::where('email', $activate->email)->update(['is_active' => 1]);
+                    $activate->delete();
+        
+                    // Return Success Message
+                    return response()->json([
+                        'title' => 'success',
+                        'message' => 'Berhasil Aktivasi Akun, Anda Bisa Login Sekarang!',
+                    ]);
+                }
             } else {
-                // Query Activate Account
-                User::where('email', $activate->email)->update(['is_active' => 1]);
-                $activate->delete();
-    
-                // Return Success Message
+                // Return Error Message
                 return response()->json([
-                    'title' => 'success',
-                    'message' => 'Berhasil Aktivasi Akun, Anda Bisa Login Sekarang!',
-                ]);
+                    'invalid' => true,
+                    'title' => 'Gagal',
+                    'message' => 'Kode Tidak Valid',
+                ], 422);
             }
 
 

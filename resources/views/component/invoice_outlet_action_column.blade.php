@@ -1,0 +1,2 @@
+<a href="detail.php?id={{ $data->id }}"><button class="btn btn-sm my-1 btn-secondary"><i class="fas fa-fw fa-eye"></i></button></a>
+<button class="btn btn-sm my-1 btn-teal btn-confirm-billing" data-id="{{ $data->id }}" data-package-id="{{ $data->subscription_package_id }}" data-outlet-id="{{ $data->outlet_id }}"><i class="fas fa-fw fa-check-double"></i></button>

@@ -17,7 +17,7 @@ class CreateSubscriptionPackagesTable extends Migration
             $table->id();
 
             //  Foreign
-            $table->integer('uom_id');
+            $table->integer('uom_id')->default('6');
 
             // 
             $table->string('name');

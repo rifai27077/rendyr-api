@@ -38,4 +38,9 @@ class Uom extends Model
 		return $this->hasMany(Inventory::class);
 	}
 
+	public function subscriptionPackage()
+	{
+		return $this->hasMany(SubscriptionPackage::class);
+	}
+
 }

@@ -103,7 +103,7 @@ class AuthController extends Controller
 
             // Send Activation Code Via Email
             $data = [
-                'url' => $req->url . '?token=' . $activation->token,
+                'url' => $req->url,
                 'code' => $activation->code,
                 'token' => $activation->token
             ];
@@ -145,13 +145,19 @@ class AuthController extends Controller
         try {
 
             // Check User
-            $user = User::where('name', $req->name,)->first();
+            $user = User::where('name', $req->name)->first();
             
             if (!empty($user)) {
                 if($user->is_active == 0) {
                     return response()->json([
                         'title' => 'error',
                         'message' => 'Akun Belum Diaktivasi',
+                    ], 422);
+                }
+                if ($user->outlet->is_suspended == 1) {
+                    return response()->json([
+                        'title' => 'error',
+                        'message' => 'Outlet Telah Disuspend Karena Menunggak Biaya Langganan',
                     ], 422);
                 }
                 if (Hash::check($req->password, $user->password)) {

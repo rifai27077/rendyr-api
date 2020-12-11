@@ -71,6 +71,22 @@ $router->put('/bank/{id}', 'BankController@update');
 $router->delete('/bank/{id}', 'BankController@delete');
 
 
+/**
+ * Billing Route
+ */
+
+// Get Billing Info For Outlet
+$router->get('/billing/get-billing-info/{outlet_id}', 'BillingController@getBillingInfo');
+// Get Unconfirmed Billing
+$router->get('/billing/get-unpaid-billing', 'BillingController@getUnpaidBilling');
+// Check Outlet Subscription
+$router->get('/billing/check-outlet-subscription/{outlet_id}', 'BillingController@checkOutletSubscription');
+// Confirm Billing
+$router->post('/billing/confirm-billing', 'BillingController@confirmBilling');
+// Outlet Do Subscribe
+$router->post('/billing/subscribe/{outlet_id}', 'BillingController@subscribe');
+
+
 // Cashflow Route
 $router->get('/cashflows', 'CashFlowController@index');
 $router->get('/cashflow/{id}', 'CashFlowController@get');
@@ -174,6 +190,30 @@ $router->get('/inventory/product-history/{product_id}', 'InventoryController@pro
 
 
 /**
+ * Invoice Outlet Route
+ */
+
+// Index Page
+$router->get('/invoice-outlets', 'InvoiceOutletController@index');
+// Get One Row Data
+$router->get('/invoice-outlet/{id}', 'InvoiceOutletController@get');
+// Send Invoice
+$router->post('/invoice-outlet/send-invoice/{id}', 'InvoiceOutletController@sendInvoice');
+
+
+/**
+ * ManageOutlet Route
+ */
+
+// Index Page
+$router->get('/manage-outlets', 'ManageOutletController@index');
+// Suspend Outlet
+$router->post('/manage-outlet/suspend/{outlet_id}', 'ManageOutletController@suspend');
+// Remind Outlet
+$router->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
+
+
+/**
  * Menu Route
  */
 
@@ -187,9 +227,6 @@ $router->get('/menu-report/{id}', 'MenuController@get_report');
 $router->get('/menu-vendor', 'MenuController@get_vendor');
 // get Vendor Setting aside
 $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
-
-
-
 
 
 /**
@@ -490,11 +527,21 @@ $router->get('/splash-screen/set-selected-image/{id}', 'LoginSplashScreenControl
 
 
 /**
- * SuspendOutlet Route
+ * SubscriptionPackage Route
  */
 
 // Index Page
-$router->get('/suspend-outlets', 'SuspendOutletController@index');
+$router->get('/subscription-packages', 'SubscriptionPackageController@index');
+// Fetch Data
+$router->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
+// Store Data
+$router->post('/subscription-package', 'SubscriptionPackageController@store');
+// Update Data
+$router->put('/subscription-package/{id}', 'SubscriptionPackageController@update');
+// Get One Row Data
+$router->get('/subscription-package/{id}', 'SubscriptionPackageController@get');
+// Delete Data
+$router->delete('/subscription-package/{id}', 'SubscriptionPackageController@delete');
 
 
 /**

@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Billing extends Model
+{
+
+    // Menggunakan Factory
+    use HasFactory;
+
+    // Menggunakan Soft Deletes
+    use SoftDeletes;
+
+    // Definisikan Table
+    protected $table = 'billings';
+
+    // Mass Assignment 
+    protected $guarded = [];
+
+
+    /**
+     * Eloquent Relation
+     */
+
+
+    // Belongs
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function outlet()
+    {
+        return $this->belongsTo(Outlet::class);
+    }
+
+    public function subscriptionPackage()
+    {
+        return $this->belongsTo(SubscriptionPackage::class);
+    }
+
+    public function workstate()
+    {
+        return $this->belongsTo(Workstate::class);
+    }
+
+}
