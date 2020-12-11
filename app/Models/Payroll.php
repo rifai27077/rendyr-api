@@ -31,4 +31,9 @@ class Payroll extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function expenseCategory()
+    {
+        return $this->belongsTo(ExpenseCategory::class);
+    }
+
 }

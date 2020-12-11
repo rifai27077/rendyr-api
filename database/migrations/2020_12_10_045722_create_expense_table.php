@@ -16,7 +16,7 @@ class CreateExpenseTable extends Migration
         Schema::create('expense', function (Blueprint $table) {
             $table->id();
             $table->integer('outlet_id');
-            $table->integer('expense_category_id');
+            $table->integer('expense_category_id')->default(1);
             $table->string('explanation');
             $table->text('description')->default('');
             $table->integer('amount');

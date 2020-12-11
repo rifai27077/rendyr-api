@@ -21,4 +21,9 @@ class CashFlow extends Model
     // Mass Assignment 
     protected $guarded = [];
 
+    public function expenseCategory()
+    {
+        return $this->belongsTo(ExpenseCategory::class);
+    }
+
 }

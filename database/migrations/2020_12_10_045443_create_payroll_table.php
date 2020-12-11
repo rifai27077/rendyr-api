@@ -16,6 +16,7 @@ class CreatePayrollTable extends Migration
         Schema::create('payroll', function (Blueprint $table) {
             $table->id();
             $table->integer('outlet_id');
+            $table->integer('expense_category_id')->default(3);
             $table->integer('user_id');
             $table->decimal('amount');
             $table->date('payroll_date');

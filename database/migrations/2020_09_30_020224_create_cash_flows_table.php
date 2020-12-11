@@ -18,6 +18,7 @@ class CreateCashFlowsTable extends Migration
 
             // Foreign
             $table->integer('outlet_id');
+            $table->integer('expense_category_id')->default(2);
 
             // 
             $table->string('name');

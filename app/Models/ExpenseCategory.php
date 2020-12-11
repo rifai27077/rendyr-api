@@ -30,4 +30,16 @@ class ExpenseCategory extends Model
     {
         return $this->hasMany(Expense::class);
     }
+    public function payroll()
+    {
+        return $this->hasMany(Payroll::class);
+    }
+    public function po()
+    {
+        return $this->hasMany(Po::class);
+    }
+    public function cashFlow()
+    {
+        return $this->hasMany(CashFlow::class);
+    }
 }

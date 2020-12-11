@@ -7,6 +7,7 @@ use App\Models\CashFlow;
 use App\Models\Po;
 use App\Models\Payroll;
 use App\Models\Expense;
+use App\Models\ExpenseCategory;
 // use GuzzleHttp\Psr7\Request;
 // use Laravel\Lumen\Http\Request;
 use Illuminate\Http\Request;
@@ -16,102 +17,57 @@ use Yajra\DataTables\DataTables;
 
 class ExpenseReportController extends Controller
 {
-    
+    // get expense category
+    public function category()
+    {
+        $data = ExpenseCategory::all();
+        
+        return response()->json($data);
+    }
     // Purcase Report
 
     // ====================== Function library =================
     public function expenseGeneral($id,$dateStart,$dateEnd,$type){
 
         if($type == "thismonth"){
-            $data = CashFlow::where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
         }else if($type == "year"){
-            $data = CashFlow::where('outlet_id',$id)->whereYear('created_at',$dateStart)->get();
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereYear('created_at',$dateStart)->get();
         }else if($type == "lastmonth"){
-            $data = CashFlow::where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
         }else{
-            $data = CashFlow::where('outlet_id',$id)->whereBetween('created_at',[$dateEnd,$dateStart])->get();
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateEnd,$dateStart])->get();
         }
         
-
-        return DataTables::of($data)
-        ->addIndexColumn()
-        ->editColumn('created_at', function($data) {
-            return date('d-m-Y', strtotime($data->created_at));
-        })
-        ->addColumn('description', function($data) {
-            return $data->description;
-        })
-        ->addColumn('category', function($data) {
-            return "Kategori Umum";
-        })
-        ->addColumn('total_amount', function($data) {
-            $dataAmount =  "Rp ".$data->amount;
-            return $dataAmount;
-        })
-        ->removeColumn('id');
+        return $data;
        
     }
 
     public function productMaterialExpense($id,$dateStart,$dateEnd,$type){
 
         if($type == "thisMonth"){
-            $data = Po::with('productMaterial')->where('outlet_id',$id)
+            $data = Po::with('productMaterial,expenseCategory')->where('outlet_id',$id)
             ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
         }else if($type == "lastMonth"){
-            $data = Po::with('productMaterial')->where('outlet_id',$id)
+            $data = Po::with('productMaterial,expenseCategory')->where('outlet_id',$id)
             ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
         }else if($type == "year"){
-            $data = Po::with('productMaterial')->where('outlet_id',$id)->whereYear('created_at',$dateStart)->get();
+            $data = Po::with('productMaterial,expenseCategory')->where('outlet_id',$id)->whereYear('created_at',$dateStart)->get();
         }else{
-            $data = Po::with('productMaterial')->where('outlet_id',$id)
+            $data = Po::with('productMaterial,expenseCategory')->where('outlet_id',$id)
             ->whereBetween('created_at',[$dateEnd,$dateStart])->get();
         }
         
 
-        return DataTables::of($data)
-        ->addIndexColumn()
-        ->editColumn('po_date', function($data) {
-            return date('d-m-Y', strtotime($data->po_date));
-        })
-        ->addColumn('product_material', function($data) {
-            return $data->product_material->name;
-        })
-        ->addColumn('category', function($data) {
-            return "Kategori Produk Material";
-        })
-        ->addColumn('total_amount', function($data) {
-            $dataAmount =  "Rp ".$data->total_amount;
-            return $dataAmount;
-        })
-        ->removeColumn('id');
+        return $data;
+        
     }
 
     public function payrollExpense($id){
-        $data = Payroll::with('user')
+        $data = Payroll::with('user,expenseCategory')
         ->where('outlet_id',$id)->get();
 
-        return DataTables::of($data)
-        ->addIndexColumn()
-        ->editColumn('payroll_date', function($data) {
-            return date('d-m-Y', strtotime($data->payroll_date));
-        })
-        ->addColumn('user', function($data) {
-            return $data->user->name;
-        })
-        ->addColumn('description', function($data) {
-            return $data->description;
-        })
-        ->addColumn('period', function($data) {
-            return $data->period;
-        })
-        ->addColumn('category', function($data) {
-            return "Kategori Penggajian";
-        })
-        ->addColumn('total_amount', function($data) {
-            $dataAmount =  "Rp ".$data->amount;
-            return $dataAmount;
-        })
-        ->removeColumn('id');
+        return $data;
     }
 
     public function otherExpense($id,$dateStart,$dateEnd,$type){
@@ -130,25 +86,7 @@ class ExpenseReportController extends Controller
         }
         
 
-        return DataTables::of($data)
-        ->addIndexColumn()
-        ->editColumn('created_at', function($data) {
-            return date('d-m-Y', strtotime($data->created_at));
-        })
-        ->addColumn('explanation', function($data) {
-            return $data->explanation;
-        })
-        ->addColumn('description', function($data) {
-            return $data->description;
-        })
-        ->addColumn('category', function($data) {
-            return $data->expenseCategory->name;
-        })
-        ->addColumn('total_amount', function($data) {
-            $dataAmount =  "Rp ".$data->amount;
-            return $dataAmount;
-        })
-        ->removeColumn('id');
+        return $data;
     }
 
    
@@ -175,13 +113,13 @@ class ExpenseReportController extends Controller
                 $id = $req->id;
                 $type = $req->date_type;
 
-                if($req->category == "general"){
-                    expenseGeneral($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "productMaterial"){
+                if($req->category == "1"){
+                     expenseGeneral($id,$dateStart,$dateEnd,$type)->make(true);
+                }else if($req->category == "2"){
                     productMaterialExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "payroll"){
+                }else if($req->category == "3"){
                     payrollExpense($id)->make(true); 
-                }else if($req->category == "expense"){
+                }else if($req->category == "4"){
                     otherExpense($id,$dateStart,$dateEnd,$type)->make(true);
                 }
                 
@@ -194,14 +132,90 @@ class ExpenseReportController extends Controller
                 $id = $req->id;
                 $type = $req->date_type;
 
-                if($req->category == "general"){
-                    expenseGeneral($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "productMaterial"){
-                    productMaterialExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "payroll"){
-                    payrollExpense($id)->make(true); 
-                }else if($req->category == "expense"){
-                    otherExpense($id,$dateStart,$dateEnd,$type)->make(true);
+                if($req->category == "1"){
+                   return DataTables::of($this->expenseGeneral($id,$dateStart,$dateEnd,$type))
+                    ->addIndexColumn()
+                    ->editColumn('created_at', function($data) {
+                        return date('d-m-Y', strtotime($data->created_at));
+                    })
+                    ->addColumn('description', function($data) {
+                        return $data->description;
+                    })
+                    ->addColumn('category', function($data) {
+                        return $data->expenseCategory->name;
+                    })
+                    ->addColumn('total_amount', function($data) {
+                        $dataAmount =  "Rp ".$data->amount;
+                        return $dataAmount;
+                    })
+                    ->removeColumn('id')
+                    ->make(true);
+                }else if($req->category == "2"){
+                    
+                    return DataTables::of($this->productMaterialExpense($id,$dateStart,$dateEnd,$type))
+                    ->addIndexColumn()
+                    ->editColumn('po_date', function($data) {
+                        return date('d-m-Y', strtotime($data->po_date));
+                    })
+                    ->addColumn('product_material', function($data) {
+                        return $data->product_material->name;
+                    })
+                    ->addColumn('category', function($data) {
+                        return $data->expenseCategory->name;
+                    })
+                    ->addColumn('total_amount', function($data) {
+                        $dataAmount =  "Rp ".$data->total_amount;
+                        return $dataAmount;
+                    })
+                    ->removeColumn('id')
+                    ->make(true);
+                }else if($req->category == "3"){
+                    
+                    return DataTables::of($this->payrollExpense($id))
+                    ->addIndexColumn()
+                    ->editColumn('payroll_date', function($data) {
+                        return date('d-m-Y', strtotime($data->payroll_date));
+                    })
+                    ->addColumn('user', function($data) {
+                        return $data->user->name;
+                    })
+                    ->addColumn('description', function($data) {
+                        return $data->description;
+                    })
+                    ->addColumn('period', function($data) {
+                        return $data->period;
+                    })
+                    ->addColumn('category', function($data) {
+                        return $data->expenseCategory->name;
+                    })
+                    ->addColumn('total_amount', function($data) {
+                        $dataAmount =  "Rp ".$data->amount;
+                        return $dataAmount;
+                    })
+                    ->removeColumn('id')
+                    ->make(true);
+                }else if($req->category == "4"){
+                   
+                    return DataTables::of($this-> otherExpense($id,$dateStart,$dateEnd,$type))
+                    ->addIndexColumn()
+                    ->editColumn('created_at', function($data) {
+                        return date('d-m-Y', strtotime($data->created_at));
+                    })
+                    ->addColumn('explanation', function($data) {
+                        return $data->explanation;
+                    })
+                    ->addColumn('description', function($data) {
+                        return $data->description;
+                    })
+                    ->addColumn('category', function($data) {
+                        return $data->expenseCategory->name;
+                    })
+                    ->addColumn('total_amount', function($data) {
+                        $dataAmount =  "Rp ".$data->amount;
+                        return $dataAmount;
+                    })
+                    ->removeColumn('id')
+                    ->make(true);
                 }
                 
                 
@@ -214,15 +228,91 @@ class ExpenseReportController extends Controller
                 $id = $req->id;
                 $type = $req->date_type;
 
-                if($req->category == "general"){
-                    expenseGeneral($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "productMaterial"){
-                    productMaterialExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "payroll"){
-                    payrollExpense($id)->make(true); 
-                }else if($req->category == "expense"){
-                    otherExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }
+                if($req->category == "1"){
+                    return DataTables::of($this->expenseGeneral($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('created_at', function($data) {
+                         return date('d-m-Y', strtotime($data->created_at));
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "2"){
+                     
+                     return DataTables::of($this->productMaterialExpense($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('po_date', function($data) {
+                         return date('d-m-Y', strtotime($data->po_date));
+                     })
+                     ->addColumn('product_material', function($data) {
+                         return $data->product_material->name;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->total_amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "3"){
+                     
+                     return DataTables::of($this->payrollExpense($id))
+                     ->addIndexColumn()
+                     ->editColumn('payroll_date', function($data) {
+                         return date('d-m-Y', strtotime($data->payroll_date));
+                     })
+                     ->addColumn('user', function($data) {
+                         return $data->user->name;
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('period', function($data) {
+                         return $data->period;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "4"){
+                    
+                     return DataTables::of($this-> otherExpense($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('created_at', function($data) {
+                         return date('d-m-Y', strtotime($data->created_at));
+                     })
+                     ->addColumn('explanation', function($data) {
+                         return $data->explanation;
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }
             }
             // where last month
             else if($req->date_type == "lastMonth"){
@@ -232,15 +322,91 @@ class ExpenseReportController extends Controller
                 $id = $req->id;
                 $type = $req->date_type;
 
-                if($req->category == "general"){
-                    expenseGeneral($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "productMaterial"){
-                    productMaterialExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "payroll"){
-                    payrollExpense($id)->make(true); 
-                }else if($req->category == "expense"){
-                    otherExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }
+                if($req->category == "1"){
+                    return DataTables::of($this->expenseGeneral($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('created_at', function($data) {
+                         return date('d-m-Y', strtotime($data->created_at));
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "2"){
+                     
+                     return DataTables::of($this->productMaterialExpense($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('po_date', function($data) {
+                         return date('d-m-Y', strtotime($data->po_date));
+                     })
+                     ->addColumn('product_material', function($data) {
+                         return $data->product_material->name;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->total_amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "3"){
+                     
+                     return DataTables::of($this->payrollExpense($id))
+                     ->addIndexColumn()
+                     ->editColumn('payroll_date', function($data) {
+                         return date('d-m-Y', strtotime($data->payroll_date));
+                     })
+                     ->addColumn('user', function($data) {
+                         return $data->user->name;
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('period', function($data) {
+                         return $data->period;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "4"){
+                    
+                     return DataTables::of($this-> otherExpense($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('created_at', function($data) {
+                         return date('d-m-Y', strtotime($data->created_at));
+                     })
+                     ->addColumn('explanation', function($data) {
+                         return $data->explanation;
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }
             }
             // where this year
             else if($req->date_type == "year"){
@@ -250,17 +416,93 @@ class ExpenseReportController extends Controller
                 $id = $req->id;
                 $type = $req->date_type;
 
-                if($req->category == "general"){
-                    expenseGeneral($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "productMaterial"){
-                    productMaterialExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "payroll"){
-                    payrollExpense($id)->make(true); 
-                }else if($req->category == "expense"){
-                    otherExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }
+                if($req->category == "1"){
+                    return DataTables::of($this->expenseGeneral($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('created_at', function($data) {
+                         return date('d-m-Y', strtotime($data->created_at));
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "2"){
+                     
+                     return DataTables::of($this->productMaterialExpense($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('po_date', function($data) {
+                         return date('d-m-Y', strtotime($data->po_date));
+                     })
+                     ->addColumn('product_material', function($data) {
+                         return $data->product_material->name;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->total_amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "3"){
+                     
+                     return DataTables::of($this->payrollExpense($id))
+                     ->addIndexColumn()
+                     ->editColumn('payroll_date', function($data) {
+                         return date('d-m-Y', strtotime($data->payroll_date));
+                     })
+                     ->addColumn('user', function($data) {
+                         return $data->user->name;
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('period', function($data) {
+                         return $data->period;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "4"){
+                    
+                     return DataTables::of($this-> otherExpense($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('created_at', function($data) {
+                         return date('d-m-Y', strtotime($data->created_at));
+                     })
+                     ->addColumn('explanation', function($data) {
+                         return $data->explanation;
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }
             }
-            // where last year
+            // where today 
            else{
                
                 $dateStart =Carbon::now()->subDays()->format('Y-m-d')." "."23:59:59";
@@ -268,15 +510,91 @@ class ExpenseReportController extends Controller
                 $id = $req->id;
                 $type = $req->date_type;
 
-                if($req->category == "general"){
-                    expenseGeneral($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "productMaterial"){
-                    productMaterialExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }else if($req->category == "payroll"){
-                    payrollExpense($id)->make(true); 
-                }else if($req->category == "expense"){
-                    otherExpense($id,$dateStart,$dateEnd,$type)->make(true);
-                }
+                if($req->category == "1"){
+                    return DataTables::of($this->expenseGeneral($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('created_at', function($data) {
+                         return date('d-m-Y', strtotime($data->created_at));
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "2"){
+                     
+                     return DataTables::of($this->productMaterialExpense($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('po_date', function($data) {
+                         return date('d-m-Y', strtotime($data->po_date));
+                     })
+                     ->addColumn('product_material', function($data) {
+                         return $data->product_material->name;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->total_amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "3"){
+                     
+                     return DataTables::of($this->payrollExpense($id))
+                     ->addIndexColumn()
+                     ->editColumn('payroll_date', function($data) {
+                         return date('d-m-Y', strtotime($data->payroll_date));
+                     })
+                     ->addColumn('user', function($data) {
+                         return $data->user->name;
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('period', function($data) {
+                         return $data->period;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }else if($req->category == "4"){
+                    
+                     return DataTables::of($this-> otherExpense($id,$dateStart,$dateEnd,$type))
+                     ->addIndexColumn()
+                     ->editColumn('created_at', function($data) {
+                         return date('d-m-Y', strtotime($data->created_at));
+                     })
+                     ->addColumn('explanation', function($data) {
+                         return $data->explanation;
+                     })
+                     ->addColumn('description', function($data) {
+                         return $data->description;
+                     })
+                     ->addColumn('category', function($data) {
+                         return $data->expenseCategory->name;
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $dataAmount =  "Rp ".$data->amount;
+                         return $dataAmount;
+                     })
+                     ->removeColumn('id')
+                     ->make(true);
+                 }
             }
             
         } catch (\Exception $e) {
