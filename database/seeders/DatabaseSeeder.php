@@ -13,6 +13,7 @@ use App\Models\OrderService;
 use App\Models\OrderTable;
 use App\Models\Payment;
 use App\Models\SubscriptionPackage;
+use App\Models\ExpenseCategory;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -91,5 +92,7 @@ class DatabaseSeeder extends Seeder
         $this->call(CashFlowSeeder::class);
         $this->call(MenuTypeSeeder::class);
         $this->call(menuXRoleSeeder::class);
+        $this->call(ExpensecategorySeeder::class);
+       
     }
 }

@@ -4,15 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\OrderDetail;
 use App\Models\ProductCategory;
-use GuzzleHttp\Psr7\Request;
+// use GuzzleHttp\Psr7\Request;
+// use Laravel\Lumen\Http\Request;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Yajra\DataTables\DataTables;
 
 class ReportController extends Controller
 {
+    
     // Selling Report
 
-    // gross sales/Penjualan Kotor
+    //====================== gross sales/Penjualan Kotor ====================
 
     public function grossSales(Request $req)
     {
@@ -21,29 +25,45 @@ class ReportController extends Controller
 
            //if 7 day
            if($req->date_type == "days"){
-               $data = OrderDetail::whereRaw('date(created_at)',Carbon::now()->subDays(7))->sum("total_amount");
+                $dateStart =Carbon::now();
+                $dateEnd =  Carbon::now()->subDays(7);
+                $data = OrderDetail::whereBetween('created_at',[$dateEnd,$dateStart])->sum("total_amount");
+                return response()->json($data);
            }
            // if this month
-           else if($req->date_type == "this month"){
+           else if($req->date_type == "thisMonth"){
                $data = OrderDetail::whereMonth('created_at',Carbon::now()->format('m'))->sum("total_amount");
+               return response()->json($data);
            }
            // if last month
-           else if ($req->date_type == "last month"){
+           else if ($req->date_type == "lastMonth"){
                $data = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('m'))->sum("total_amount");
+               return response()->json($data);
            }
            // if this year
-           else if($req->date_type == "this year"){
-               $data = OrderDetail::whereMonth('created_at',Carbon::now()->format('Y'))->sum("total_amount");
+           else if($req->date_type == "year"){
+               $data = OrderDetail::whereYear('created_at',Carbon::now()->format('Y'))->sum("total_amount");
+               return response()->json($data);
            }
            //if last year
            else if ($req->date_type == "last year"){
-               $data = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('Y'))->sum("total_amount");
-           }else{
-               $data = OrderDetail::whereBetween('created_at',[$req->from,$req->to])->sum("total_amount");
+               $data = OrderDetail::whereYear('created_at',Carbon::now()->subMonth()->format('Y'))->sum("total_amount");
+           }else if($req->date_type == "custom"){
+               
+                $start = Carbon::parse($req->dateStart)
+                ->startOfDay()        
+                ->toDateTimeString();
+
+                $end = Carbon::parse($req->dateEnd)
+                 ->endOfDay()         
+                 ->toDateTimeString(); 
+                
+               $data = OrderDetail::whereBetween('created_at',[$start,$end])->sum("total_amount");
+               return response()->json($data);
            }
 
             // Return JSON
-            return response()->json($data);
+            
 
         } catch (\Exception $e) {
 
@@ -53,52 +73,465 @@ class ReportController extends Controller
         }
     }
 
-    // public function netSales(Request $req)
-    // {
-    //     try {
-    //         // Query Data
+    // ====================== Selling Index Product and Order ===================
 
-    //        //if 7 day
-    //        if($req->date_type == "days"){
-    //            $gross = OrderDetail::whereRaw('date(created_at)',Carbon::now()->subDays(7))->sum("total_amount");
+    public function sellingIndex(Request $req){
+        try {
+            
+            // Query Data
+            // Where Day Custom
+            if($req->date_type == "custom"){
+                
+                
+                $start = Carbon::parse($req->dateStart)
+                 ->startOfDay()        
+                 ->toDateTimeString();
 
-    //        }
-    //        // if this month
-    //        else if($req->date_type == "this month"){
-    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->format('m'))->sum("total_amount");
-    //        }
-    //        // if last month
-    //        else if ($req->date_type == "last month"){
-    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('m'))->sum("total_amount");
-    //        }
-    //        // if this year
-    //        else if($req->date_type == "this year"){
-    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->format('Y'))->sum("total_amount");
-    //        }
-    //        //if last year
-    //        else if ($req->date_type == "last year"){
-    //            $gross = OrderDetail::whereMonth('created_at',Carbon::now()->subMonth()->format('Y'))->sum("total_amount");
-    //        }else{
-    //            $gross = OrderDetail::whereBetween('created_at',[$req->from,$req->to])->sum("total_amount");
-    //        }
+                $end = Carbon::parse($req->dateEnd)
+                 ->endOfDay()         
+                 ->toDateTimeString(); 
 
-    //         // Return JSON
-    //         return response()->json($data);
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)
+                ->whereBetween('created_at',[$start,$end])->get();
+                
+                
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('product_name', function($data) {
+                    return $data->product->name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            // Where last 7 days
+            else if($req->date_type == "days"){
+                $dateStart =Carbon::now();
+                $dateEnd =  Carbon::now()->subDays(7);
+                
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereBetween('created_at',[$dateEnd,$dateStart])->get();
 
-    //     } catch (\Exception $e) {
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('product_name', function($data) {
+                    return $data->product->name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            // Where This Month
+            else if($req->date_type == "thisMonth"){
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereMonth('created_at',Carbon::now()->format('m'))->whereYear('created_at',Carbon::now()->format('Y'))->get();
 
-    //         // Return Exception Message
-    //         return response()->json($e->getMessage(), 500);
+              
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('product_name', function($data) {
+                    return $data->product->name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            // where last month
+            else if($req->date_type == "lastMonth"){
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereMonth('created_at',Carbon::now()->subMonth()->format('m'))->whereYear('created_at',Carbon::now()->format('Y'))->get();
 
-    //     }
-    // }
-    // }
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('product_name', function($data) {
+                    return $data->product->name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            // where this year
+            else if($req->date_type == "year"){
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereYear('created_at',Carbon::now()->format('Y'))->get();
 
-    // public function bestCategory()
-    // {
-    //     try{
-    //         $data = 
-    //     }
-    // }
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('product_name', function($data) {
+                    return $data->product->name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            // where last year
+            else if($req->date_type == "lastYear"){
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereYear('created_at',Carbon::now()->subYear()->format('Y'))->get();
+
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('product_name', function($data) {
+                    return $data->product->name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }else{
+               
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)
+                ->whereDay('created_at',Carbon::now()->format('d'))
+                ->whereMonth('created_at',Carbon::now()->format('m'))
+                ->whereYear('created_at',Carbon::now()->format('Y'))->get();
+
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('product_name', function($data) {
+                    return $data->product->name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            
+        } catch (\Exception $e) {
+
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // ====================== Selling Index Product and Order ===================
+
+    public function sellingOrder(Request $req){
+        try {
+            
+            // Query Data
+            // Where Day Custom
+            if($req->date_type == "custom"){
+                
+                
+                $start = Carbon::parse($req->dateStart)
+                 ->startOfDay()        
+                 ->toDateTimeString();
+
+                $end = Carbon::parse($req->dateEnd)
+                 ->endOfDay()         
+                 ->toDateTimeString(); 
+
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)
+                ->whereBetween('created_at',[$start,$end])->get();
+                
+                
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('order_id', function($data) {
+                    return $data->order->id;
+                })
+                ->addColumn('name', function($data) {
+                    return $data->order->customer_name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            // Where last 7 days
+            else if($req->date_type == "days"){
+                $dateStart =Carbon::now();
+                $dateEnd =  Carbon::now()->subDays(7);
+                
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereBetween('created_at',[$dateEnd,$dateStart])->get();
+
+                
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('order_id', function($data) {
+                    return $data->order->id;
+                })
+                ->addColumn('name', function($data) {
+                    return $data->order->customer_name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+
+                
+            }
+            // Where This Month
+            else if($req->date_type == "thisMonth"){
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereMonth('created_at',Carbon::now()->format('m'))->whereYear('created_at',Carbon::now()->format('Y'))->get();
+
+              
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('order_id', function($data) {
+                    return $data->order->id;
+                })
+                ->addColumn('name',function($data) {
+                    return $data->order->customer_name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            // where last month
+            else if($req->date_type == "lastMonth"){
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereMonth('created_at',Carbon::now()->subMonth()->format('m'))->whereYear('created_at',Carbon::now()->format('Y'))->get();
+
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('order_id', function($data) {
+                    return $data->order->id;
+                })
+                ->addColumn('name', function($data) {
+                    return $data->order->customer_name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            // where this year
+            else if($req->date_type == "year"){
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereYear('created_at',Carbon::now()->format('Y'))->get();
+
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('order_id', function($data) {
+                    return $data->order->id;
+                })
+                ->addColumn('name', function($data) {
+                    return $data->order->customer_name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            // where last year
+            else if($req->date_type == "lastYear"){
+                $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)->whereYear('created_at',Carbon::now()->subYear()->format('Y'))->get();
+
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('order_id', function($data) {
+                    return $data->order->id;
+                })
+                ->addColumn('name', function($data) {
+                    return $data->order->customer_name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }else{
+                 $data = OrderDetail::with('product','product.productCategory','order')
+                ->where('outlet_id',$req->id)
+                ->whereDay('created_at',Carbon::now()->format('d'))
+                ->whereMonth('created_at',Carbon::now()->format('m'))
+                ->whereYear('created_at',Carbon::now()->format('Y'))->get();
+
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('order_id', function($data) {
+                    return $data->order->id;
+                })
+                ->addColumn('name', function($data) {
+                    return $data->order->customer_name;
+                })
+                ->addColumn('product_category_name', function($data) {
+                    return $data->product->productCategory->name;
+                })
+                ->addColumn('order_type_name', function($data) {
+                    return $data->order->order_type_name;
+                })
+                ->addColumn('total_amount', function($data) {
+                    $dataAmount =  "Rp ".$data->total_amount;
+                    return $dataAmount;
+                })
+                ->removeColumn('id')
+                ->make(true);
+            }
+            
+        } catch (\Exception $e) {
+
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    //================= chart by product ===================
+    public function productChart(Request $req)
+    {
+        $dateStart =Carbon::now();
+        $dateEnd =  Carbon::now()->subDays(7);
+
+        $data = OrderDetail::with('product','product.productCategory','order')
+        ->where('outlet_id',$req->id)->whereBetween('created_at',[$dateEnd,$dateStart])->groupBy('product_name')->get();
+
+    }
 
 }

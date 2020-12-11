@@ -491,10 +491,22 @@ $router->delete('/po/{id}', 'PoController@delete');
 /**
  * Report Route 
  */
+// summary route
+$router->get('/gross', 'ReportController@grossSales');
 
 //Selling Route
 //get all selling data
-$router->get('/selling/{id}', 'ReportController@sellingIndex');
+$router->get('/selling', 'ReportController@sellingIndex');
+// get all selling data by order
+$router->get('/selling-order', 'ReportController@sellingOrder');
+
+// expense Route
+// get all expense data
+$router->get('/expense', 'ExpenseReportController@expenseIndex');
+
+// get expense category
+$router->get('/category', 'ExpenseReportController@category');
+
 // short selling data by product
 $router->get('/selling-product/{id}', 'ReportController@sellingByProduct');
 // short selling data by period date
@@ -665,7 +677,8 @@ $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fet
 
 
 // Test Route
-$router->get('/test/', 'TestController@index');
+$router->get('/test', 'TestController@index');
+
 
 $router->get('/', 'Controller@welcome');
 

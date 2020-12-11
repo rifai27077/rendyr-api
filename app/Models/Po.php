@@ -37,6 +37,11 @@ class Po extends Model
         return $this->belongsTo(ProductMaterial::class);
     }
 
+    public function expenseCategory()
+    {
+        return $this->belongsTo(ExpenseCategory::class);
+    }
+
 
     // Has
 
