@@ -459,7 +459,9 @@ $router->get('/gross', 'ReportController@grossSales');
 //get all selling data
 $router->get('/selling', 'ReportController@sellingIndex');
 // get selling report chart by product
-$router->get('/selling', 'ReportController@productChart');
+$router->get('/selling-chart', 'ReportController@orderChart');
+// get product report chart by product
+$router->get('/product-chart', 'ReportController@productChart');
 // get all selling data by order
 $router->get('/selling-order', 'ReportController@sellingOrder');
 
