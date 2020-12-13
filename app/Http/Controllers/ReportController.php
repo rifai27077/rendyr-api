@@ -8,6 +8,7 @@ use App\Models\ProductCategory;
 // use Laravel\Lumen\Http\Request;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
 use Yajra\DataTables\DataTables;
 
@@ -552,17 +553,17 @@ class ReportController extends Controller
         
 
         $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
-        ->groupBy('product_id')
-        ->whereBetween('created_at',[$dateStart,$dateEnd])->where('outlet_id',$req->id)
-        ->get();
+            ->groupBy('product_id')
+            // ->whereBetween('created_at',[$dateStart,$dateEnd])->where('outlet_id',$req->id)
+            ->get();
 
         return response()->json($data);
     }
 
-     //================= chart by Order ===================
-     public function orderChart(Request $req)
-     {
-          // need date_type
+    //================= chart by Order ===================
+    public function orderChart(Request $req)
+    {
+        // need date_type
         /**
          * days = 7 lasts day
          * thisMonth
@@ -584,13 +585,15 @@ class ReportController extends Controller
             $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s'); 
         }
- 
-         $data = OrderDetail::selectRaw('order_id,SUM(total_amount) as total')
-        ->groupBy('order_id')
-        ->whereBetween('created_at',[$dateStart,$dateEnd])->where('outlet_id',$req->id)
-        ->get();
+
+        $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            // ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            ->groupBy(DB::raw('date(order_details.updated_at)'))
+            ->orderBy('order_details.updated_at', 'ASC')
+            ->get();
 
         return response()->json($data);
-     }
+    }
 
 }
