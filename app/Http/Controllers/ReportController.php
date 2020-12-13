@@ -587,7 +587,7 @@ class ReportController extends Controller
  
          $data = OrderDetail::selectRaw('order_id,SUM(total_amount) as total')
         ->groupBy('order_id')
-        ->whereYear('created_at',Carbon::now()->format('Y'))->where('outlet_id',$req->id)
+        ->whereBetween('created_at',[$dateStart,$dateEnd])->where('outlet_id',$req->id)
         ->get();
 
         return response()->json($data);

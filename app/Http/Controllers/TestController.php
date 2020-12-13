@@ -44,7 +44,7 @@ class TestController extends Controller
      {
          try {
             
-        $req->date_type = "thisMonth";
+        
       
             if($req->date_type == "days"){
                 $dateStart =Carbon::now();
@@ -63,7 +63,7 @@ class TestController extends Controller
     
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
             ->groupBy('product_id')
-            ->whereBetween('created_at',[$dateStart,$dateEnd])
+            ->whereBetween('created_at',[$dateStart,$dateEnd])->where('outlet_id',2)
             ->get();
     
             return response()->json($data);
