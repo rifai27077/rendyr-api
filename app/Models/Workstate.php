@@ -28,11 +28,6 @@ class Workstate extends Model
 
 
     // Belongs
-    public function outlet()
-    {
-        return $this->belongsTo(Outlet::class);
-    }
-
     public function workstateType()
     {
         return $this->belongsTo(WorkstateType::class);

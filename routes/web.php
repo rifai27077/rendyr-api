@@ -75,16 +75,22 @@ $router->delete('/bank/{id}', 'BankController@delete');
  * Billing Route
  */
 
-// Get Billing Info For Outlet
-$router->get('/billing/get-billing-info/{outlet_id}', 'BillingController@getBillingInfo');
-// Get Unconfirmed Billing
-$router->get('/billing/get-unpaid-billing', 'BillingController@getUnpaidBilling');
+// Get Unconfirmed Billing For vendor
+$router->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
+// Vendor Confirm Billing
+$router->post('/billing/confirm-billing', 'BillingController@confirmBilling');
 // Check Outlet Subscription
 $router->get('/billing/check-outlet-subscription/{outlet_id}', 'BillingController@checkOutletSubscription');
-// Confirm Billing
-$router->post('/billing/confirm-billing', 'BillingController@confirmBilling');
-// Outlet Do Subscribe
+// Outlet Subscribe
 $router->post('/billing/subscribe/{outlet_id}', 'BillingController@subscribe');
+// Post Billing Image
+$router->post('/billing/post-billing-image/{id}', 'BillingController@postBillingImage');
+// Get Billing History For Outlet
+$router->get('/billing/get-outlet-billing/{outlet_id}', 'BillingController@getOutletBilling');
+// Get Detail of Billing History For Outlet
+$router->get('/billing/get-outlet-billing-detail/{id}', 'BillingController@getDetailOutletBilling');
+// Get Billing Info For Outlet
+$router->get('/billing/get-billing-info/{id}', 'BillingController@getBillingInfo');
 
 
 // Cashflow Route
@@ -169,6 +175,33 @@ $router->get('/customers/fetch', 'CustomerController@fetch');
 $router->get('/customer/{id}', 'CustomerController@get');
 $router->get('/customer/order-history/{customer_id}', 'CustomerController@orderHistory');
 $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@orderDetailHistory');
+
+
+/**
+ * Expense Route
+ */
+
+// Expense Index Page
+$router->get('/expenses', 'ExpenseController@index');
+// Store Data
+$router->post('/expense', 'ExpenseController@store');
+// Update Data
+$router->put('/expense/{id}', 'ExpenseController@update');
+// Delete Data
+$router->delete('/expense/{id}', 'ExpenseController@delete');
+// Get All Data
+$router->get('/expenses/fetch', 'ExpenseController@fetch');
+// Get One Row Data
+$router->get('/expense/{id}', 'ExpenseController@get');
+
+
+/**
+ * Expense Category Route
+ */
+
+ // Get All Data
+$router->get('/expense-categories/fetch', 'ExpenseCategoryController@fetch');
+ 
 
 
 /**

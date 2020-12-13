@@ -133,11 +133,6 @@ class Outlet extends Model
         return $this->hasMany(VehicleType::class);
     }
 
-    public function workstates()
-    {
-        return $this->hasMany(Workstate::class);
-    }
-
     public function absences()
     {
         return $this->hasMany(Absence::class);

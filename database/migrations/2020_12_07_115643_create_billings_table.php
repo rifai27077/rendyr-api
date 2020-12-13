@@ -14,6 +14,8 @@ class CreateBillingsTable extends Migration
     public function up()
     {
         Schema::create('billings', function (Blueprint $table) {
+            $dateEnd = date('Y-m-d', strtotime(date('Y-m-d') . ' + 24 hours'));
+
             $table->id();
 
             // Foreign
@@ -29,6 +31,13 @@ class CreateBillingsTable extends Migration
             $table->integer('subscription_package_duration');
             $table->integer('subscription_package_price');
             $table->string('workstate_name');
+            $table->string('billing_image');
+            // Batas Waktu Untuk Membayar
+            // $table->date('end_date')->default($dateEnd);
+            // Tanggal Kirim bukti transfer
+            $table->dateTime('confirmed_at');
+            // Tanggal Konfirmasi Oleh Vendor
+            $table->dateTime('approved_at');
             
             $table->timestamps();
             $table->softDeletes();

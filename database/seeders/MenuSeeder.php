@@ -21,7 +21,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Billing Outlet',
             'menu_type_id' => 1,
-            'navigation_to' => '/invoice-outlet/',
+            'navigation_to' => '/manage-billing/',
             'icon_url' => 'fa-file-invoice-dollar',
             'order' => 1
         ]);
@@ -128,7 +128,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/absence/',
             'icon_url' => 'fa-user-check',
-            'order' => 9
+            'order' => 10
         ]);
 
         DB::table('menus')->insert([
@@ -144,7 +144,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/message/',
             'icon_url' => 'fa-envelope',
-            'order' => 11
+            'order' => 9
         ]);
 
         DB::table('menus')->insert([
@@ -152,7 +152,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/outlet/',
             'icon_url' => 'fa-cog',
-            'order' => 12
+            'order' => 13
         ]);
 
 
@@ -398,5 +398,30 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-handshake',
             'order' => 2
         ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Pengeluaran',
+            'menu_type_id' => 2,
+            'navigation_to' => '/expense/',
+            'icon_url' => 'fa-receipt',
+            'order' => 12
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Penggajian',
+            'menu_type_id' => 2,
+            'navigation_to' => '/expense/',
+            'icon_url' => 'fa-money-check-alt',
+            'order' => 11
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Billing',
+            'menu_type_id' => 3,
+            'navigation_to' => '/billing/',
+            'icon_url' => 'fa-receipt',
+            'order' => 3
+        ]);
+
     }
 }

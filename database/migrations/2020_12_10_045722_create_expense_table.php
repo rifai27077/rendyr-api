@@ -15,11 +15,16 @@ class CreateExpenseTable extends Migration
     {
         Schema::create('expense', function (Blueprint $table) {
             $table->id();
+
+            // Foreign
             $table->integer('outlet_id');
             $table->integer('expense_category_id')->default(1);
+            
+            // 
             $table->string('explanation');
             $table->text('description')->default('');
             $table->integer('amount');
+            $table->dateTime('expense_date');
             $table->softDeletes();
             $table->timestamps();
         });

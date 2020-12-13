@@ -20,7 +20,7 @@ class CreatePayrollTable extends Migration
             $table->integer('user_id');
             $table->decimal('amount');
             $table->date('payroll_date');
-            $table->string('period');
+            $table->date('period');
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

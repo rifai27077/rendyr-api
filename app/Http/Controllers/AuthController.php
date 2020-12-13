@@ -154,7 +154,7 @@ class AuthController extends Controller
                         'message' => 'Akun Belum Diaktivasi',
                     ], 422);
                 }
-                if ($user->outlet->is_suspended == 1) {
+                if (date('Y-m-d', strtotime($user->outlet->end_date . ' 14 days')) < date('Y-m-d')) {
                     return response()->json([
                         'title' => 'error',
                         'message' => 'Outlet Telah Disuspend Karena Menunggak Biaya Langganan',

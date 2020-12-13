@@ -1,0 +1,2 @@
+<a href="update.php?id={{ $data->id }}" class="btn my-1 btn-sm btn-cyan btn-edit-expense"><i class="fas fa-fw fa-edit"></i></a>
+<a href="detail.php?id={{ $data->id }}" class="btn my-1 btn-sm btn-cyan"><i class="fas fa-fw fa-eye"></i></a>
