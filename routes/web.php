@@ -470,6 +470,8 @@ $router->get('/expense', 'ExpenseReportController@expenseIndex');
 // get expense category
 $router->get('/category', 'ExpenseReportController@category');
 
+$router->get('/expense-chart', 'ExpenseReportController@expenseChart');
+
 // productMaterial report
 $router->get('/product-report', 'ProductMaterialReportController@index');
 

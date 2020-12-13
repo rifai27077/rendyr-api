@@ -182,8 +182,14 @@ class ProfitDefisitReportController extends Controller
 
             return response()->json($data);
         }else if($req->date_type == "custom"){
-            $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+            $dateStart = Carbon::parse($req->dateStart)
+            ->startOfDay()        
+            ->toDateTimeString();
+
+            $dateEnd = Carbon::parse($req->dateEnd)
+            ->endOfDay()         
+            ->toDateTimeString();
+       
             
             $data = DB::select("SELECT 
             A.transaction_date    AS 'Tanggal',

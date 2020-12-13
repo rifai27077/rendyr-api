@@ -16,6 +16,7 @@ use App\Models\Payroll;
 use App\Models\Expense;
 use App\Models\CashFlow;
 use Carbon\Carbon;
+use App\Models\Inventory;
 use Database\Seeders\menuXRoleSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -43,33 +44,34 @@ class TestController extends Controller
      public function index(Request $req)
      {
          try{
-        $arrAmount = [];
+        // $arrAmount = [];
         
 
             $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
-            $id = 2;
+        //     $id = 2;
 
-            // sum
-            $general = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
+        //     // sum
+        //     $general = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
 
-        $material = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
-        ->whereBetween('po_date',[$dateStart,$dateEnd])->sum('total_amount');
+        // $material = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+        // ->whereBetween('po_date',[$dateStart,$dateEnd])->sum('total_amount');
 
-        $payroll = Payroll::with('user','expenseCategory')
-        ->where('outlet_id',$id)->sum('amount');
+        // $payroll = Payroll::with('user','expenseCategory')
+        // ->where('outlet_id',$id)->sum('amount');
 
-        $expense = Expense::with('expenseCategory')->where('outlet_id',$id) 
-        ->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
+        // $expense = Expense::with('expenseCategory')->where('outlet_id',$id) 
+        // ->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
 
 
 
-            array_push($arrAmount,$general,$material,$payroll,$expense);
+        //     array_push($arrAmount,$general,$material,$payroll,$expense);
            
-            return $arrAmount ;
+        //     return $arrAmount ;
         
 
 
+        $data =Inventory::select('productMaterial.id ,productMaterial.name,quantity ,unit_price,productMaterial.sales_price ,updated_at')->join('productMaterial','inventory.product_material_id','=','productMaterial.id')->where('outlet_id',2)->whereBetween('updated_at',[$dateStart,$dateEnd])->get();
 
        
     
@@ -131,7 +133,7 @@ class TestController extends Controller
         // return response()->json($data);
             // $data = DB::select("SELECT B.id ,B.name ,A.quantity ,A.unit_price ,B.sales_price ,A.updated_at FROM `inventories` A INNER JOIN product_materials B on B.id = A.product_material_id WHERE A.outlet_id = $req->id AND A.updated_at BETWEEN '$dateStart' AND '$dateEnd' ");
 
-            // return response()->json($data);
+            return response()->json($data);
         // return response()->json($expense);
  
          } catch (\Exception $e) {
