@@ -458,6 +458,8 @@ $router->get('/gross', 'ReportController@grossSales');
 //Selling Route
 //get all selling data
 $router->get('/selling', 'ReportController@sellingIndex');
+// get selling report chart by product
+$router->get('/selling', 'ReportController@productChart');
 // get all selling data by order
 $router->get('/selling-order', 'ReportController@sellingOrder');
 
@@ -467,6 +469,12 @@ $router->get('/expense', 'ExpenseReportController@expenseIndex');
 
 // get expense category
 $router->get('/category', 'ExpenseReportController@category');
+
+// productMaterial report
+$router->get('/product-report', 'ProductMaterialReportController@index');
+
+// Profit and Defisit report
+$router->get('/profit-defisit-report', 'ProfitDefisitReportController@index');
 
 // short selling data by product
 $router->get('/selling-product/{id}', 'ReportController@sellingByProduct');

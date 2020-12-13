@@ -526,12 +526,71 @@ class ReportController extends Controller
     //================= chart by product ===================
     public function productChart(Request $req)
     {
-        $dateStart =Carbon::now();
-        $dateEnd =  Carbon::now()->subDays(7);
+        // need date_type
+        /**
+         * days = 7 lasts day
+         * thisMonth
+         * lastMonth
+         * yer
+         */
 
-        $data = OrderDetail::with('product','product.productCategory','order')
-        ->where('outlet_id',$req->id)->whereBetween('created_at',[$dateEnd,$dateStart])->groupBy('product_name')->get();
+        //  need outlet id from variable $outlet_id in view selling-report.php
 
+        if($req->date_type == "days"){
+            $dateStart =Carbon::now();
+            $dateEnd =  Carbon::now()->subDays(7);    
+        }else if($req->date_type == "thisMonth"){
+            $dateStart =Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');   
+        }else if($req->date_type == "lastMonth"){
+            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');   
+        }else if($req->date_type == "year"){
+            $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s'); 
+        }
+        
+
+        $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+        ->groupBy('product_id')
+        ->whereBetween('created_at',[$dateStart,$dateEnd])->where('outlet_id',$req->id)
+        ->get();
+
+        return response()->json($data);
     }
+
+     //================= chart by Order ===================
+     public function orderChart(Request $req)
+     {
+          // need date_type
+        /**
+         * days = 7 lasts day
+         * thisMonth
+         * lastMonth
+         * yer
+         */
+
+        //  need outlet id from variable $outlet_id in view selling-report.php
+        if($req->date_type == "days"){
+            $dateStart =Carbon::now();
+            $dateEnd =  Carbon::now()->subDays(7);    
+        }else if($req->date_type == "thisMonth"){
+            $dateStart =Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');   
+        }else if($req->date_type == "lastMonth"){
+            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');   
+        }else if($req->date_type == "year"){
+            $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s'); 
+        }
+ 
+         $data = OrderDetail::selectRaw('order_id,SUM(total_amount) as total')
+        ->groupBy('order_id')
+        ->whereYear('created_at',Carbon::now()->format('Y'))->where('outlet_id',$req->id)
+        ->get();
+
+        return response()->json($data);
+     }
 
 }

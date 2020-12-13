@@ -36,7 +36,7 @@ class ExpenseReportController extends Controller
         }else if($type == "lastMonth"){
             $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
         }else{
-            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateEnd,$dateStart])->get();
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateStart,$dateEnd])->get();
         }
         
         return $data;
@@ -47,15 +47,15 @@ class ExpenseReportController extends Controller
 
         if($type == "thisMonth"){
             $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
-            ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+            ->whereMonth('created_at',$dateStart)->whereYear('po_date',$dateEnd)->get();
         }else if($type == "lastMonth"){
             $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
-            ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+            ->whereMonth('po_date',$dateStart)->whereYear('po_date',$dateEnd)->get();
         }else if($type == "year"){
-            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)->whereYear('created_at',$dateStart)->get();
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)->whereYear('po_date',$dateStart)->get();
         }else{
             $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
-            ->whereBetween('created_at',[$dateEnd,$dateStart])->get();
+            ->whereBetween('po_date',[$dateStart,$dateEnd])->get();
         }
         
 
@@ -82,7 +82,70 @@ class ExpenseReportController extends Controller
             ->whereYear('created_at',$dateStart)->get();
         }else{
             $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
-            ->whereBetween('created_at',[$dateEnd,$dateStart])->get();
+            ->whereBetween('created_at',[$dateStart,$dateEnd])->get();
+        }
+        
+
+        return $data;
+    }
+
+    // ====================== Function library =================
+    public function expenseGeneralChart($id,$dateStart,$dateEnd,$type,$chart){
+
+        if($type == "thisMonth"){
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd);
+        }else if($type == "year"){
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereYear('created_at',$dateStart)->get();
+        }else if($type == "lastMonth"){
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+        }else{
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateStart,$dateEnd])->get();
+        }
+        
+        return $data;
+       
+    }
+
+    public function productMaterialExpenseChart($id,$dateStart,$dateEnd,$type,$chart){
+
+        if($type == "thisMonth"){
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+            ->whereMonth('created_at',$dateStart)->whereYear('po_date',$dateEnd)->get();
+        }else if($type == "lastMonth"){
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+            ->whereMonth('po_date',$dateStart)->whereYear('po_date',$dateEnd)->get();
+        }else if($type == "year"){
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)->whereYear('po_date',$dateStart)->get();
+        }else{
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+            ->whereBetween('po_date',[$dateStart,$dateEnd])->get();
+        }
+        
+
+        return $data;
+        
+    }
+
+    public function payrollExpenseChart($id,$chart){
+        $data = Payroll::with('user,expenseCategory')
+        ->where('outlet_id',$id)->get();
+
+        return $data;
+    }
+
+    public function otherExpenseChart($id,$dateStart,$dateEnd,$type,$chart){
+        if($type == "thisMonth"){
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+        }else if($type == "lastMonth"){
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+        }else if($type == "year"){
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereYear('created_at',$dateStart)->get();
+        }else{
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereBetween('created_at',[$dateStart,$dateEnd])->get();
         }
         
 
@@ -203,8 +266,8 @@ class ExpenseReportController extends Controller
             }
             // Where last 7 days
             else if($req->date_type == "days"){
-                $dateStart =Carbon::now();
-                $dateEnd =  Carbon::now()->subDays(7);
+                $dateStart =Carbon::now()->subDays(7);
+                $dateEnd =  Carbon::now();
                 $id = $req->id;
                 $type = $req->date_type;
 
