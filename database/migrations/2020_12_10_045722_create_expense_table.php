@@ -19,7 +19,7 @@ class CreateExpenseTable extends Migration
             $table->integer('expense_category_id')->default(4);
             $table->string('explanation');
             $table->text('description')->default('');
-            $table->integer('amount');
+            $table->decimal('amount');
             $table->softDeletes();
             $table->timestamps();
         });

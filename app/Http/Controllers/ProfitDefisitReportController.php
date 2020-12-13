@@ -73,7 +73,7 @@ class ProfitDefisitReportController extends Controller
             A.order_type_name     AS 'JenisOrder',
             B.quantity            AS 'Jumlah',
             C.sales_price        AS 'HargaJual',
-               B.total_amount         AS 'Total Harga Jual',
+            B.total_amount         AS 'TotalHargaJual',
                 (IFNULL((SELECT 
                             @modal := SUM(total_unit_price) 
                             FROM product_x_product_material E 
@@ -153,7 +153,7 @@ class ProfitDefisitReportController extends Controller
             A.order_type_name     AS 'JenisOrder',
             B.quantity            AS 'Jumlah',
             C.sales_price        AS 'HargaJual',
-               B.total_amount         AS 'TotalHargaJual',
+            B.total_amount         AS 'TotalHargaJual',
                 (IFNULL((SELECT 
                             @modal := SUM(total_unit_price) 
                             FROM product_x_product_material E 
@@ -182,7 +182,45 @@ class ProfitDefisitReportController extends Controller
 
             return response()->json($data);
         }else if($req->date_type == "custom"){
-            // custom
+            $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+            
+            $data = DB::select("SELECT 
+            A.transaction_date    AS 'Tanggal',
+            B.product_id           AS 'ProdukID',
+            B.product_name         AS 'Produk',
+            D.name                AS 'Kategori',
+            A.order_type_name     AS 'JenisOrder',
+            B.quantity            AS 'Jumlah',
+            C.sales_price        AS 'HargaJual',
+            B.total_amount         AS 'TotalHargaJual',
+                (IFNULL((SELECT 
+                            @modal := SUM(total_unit_price) 
+                            FROM product_x_product_material E 
+                            WHERE E.product_id = B.product_id ), 0))     AS 'HargaBeli',
+            @total_modal := (@modal * B.quantity)                         AS 'TotalHargaBeli',
+            (B.total_amount - @total_modal)                             AS 'UntungRugi',
+            (SELECT
+                 SUM(amount)
+             FROM cash_flows
+             WHERE
+                 outlet_id = $req->id
+                 AND transaction_date BETWEEN '2020-12-03 00:00:00' AND '2020-12-10 23:59:59'
+                 AND is_debit = 0
+             ) AS 'BebanLainnya'
+        FROM `orders` A
+        INNER JOIN order_details B ON B.order_id = A.id
+        INNER JOIN products C ON C.id = B.product_id
+        INNER JOIN product_categories D on D.id = C.product_category_id
+        WHERE 
+            A.outlet_id = $req->id
+            AND A.workstate_id = 2 #sudah bayar
+            AND C.selling_type_id = 1 #filter by official product
+            AND transaction_date BETWEEN '$dateStart' AND '$dateEnd'
+        
+            ");
+
+            return response()->json($data);
         }
         
     }
