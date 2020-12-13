@@ -25,20 +25,20 @@ class TestController extends Controller
 
      //Master
      
-     public function expenseGeneral($id,$dateStart,$dateEnd,$type){
-        if($type == "thismonth"){
-            $data = CashFlow::where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
-        }else if($type == "year"){
-            $data = CashFlow::where('outlet_id',$id)->whereYear('created_at',$dateStart)->get();
-        }else if($type == "lastmonth"){
-            $data = CashFlow::where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
-        }else{
-            $data = CashFlow::where('outlet_id',$id)->whereBetween('created_at',[$dateEnd,$dateStart])->get();
-        }
+    //  public function expenseGeneral($id,$dateStart,$dateEnd,$type){
+    //     if($type == "thismonth"){
+    //         $data = CashFlow::where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+    //     }else if($type == "year"){
+    //         $data = CashFlow::where('outlet_id',$id)->whereYear('created_at',$dateStart)->get();
+    //     }else if($type == "lastmonth"){
+    //         $data = CashFlow::where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+    //     }else{
+    //         $data = CashFlow::where('outlet_id',$id)->whereBetween('created_at',[$dateEnd,$dateStart])->get();
+    //     }
 
-        return $data;
+    //     return $data;
         
-    }
+    // }
      public function index(Request $req)
      {
          try {
@@ -58,18 +58,27 @@ class TestController extends Controller
 
         // $data = Expense::with('expenseCategory')->where('outlet_id',2)->get();
 
-                $dateStart =Carbon::now()->format('Y');
-                $dateEnd = Carbon::now()->format('Y');
-                $type = "year";
-                $id = 2;
+                // $dateStart =Carbon::now();
+                // $dateEnd = Carbon::now()->subDays(7);
+
+                $dateStart = Carbon::parse($req->dateStart)
+                 ->startOfDay()        
+                 ->toDateTimeString();
+
+                 $dateEnd = Carbon::parse($req->dateEnd)
+                 ->endOfDay()
+                 ->toDateTimeString();
+         
                 
+                $id = 2;
+                $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateEnd,$dateStart])->get();
                
 
                 // $this->expenseGeneral($id,$dateStart,$dateEnd);
                
              // Return JSON
-             
-            return response()->json($this->expenseGeneral($id,$dateStart,$dateEnd,$type));
+            
+            return response()->json($data);
             
             //  return $end;
  
