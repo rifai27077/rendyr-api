@@ -32,7 +32,6 @@ class CreateOrdersTable extends Migration
             $table->string('coupon_name');
             $table->decimal('coupon_amount');
             $table->string('workstate_name');
-
             $table->string('order_type_name')->default('');
             $table->string('order_type_description')->default(''); // ordet type => ojek online dan bungkus
 

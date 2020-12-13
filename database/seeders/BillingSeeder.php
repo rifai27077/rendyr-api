@@ -17,6 +17,9 @@ class BillingSeeder extends Seeder
      */
     public function run()
     {
+
+        // Truncate Table
+        Billing::truncate();
         
         $outlet = Outlet::whereId(2)->first();
         $subscription = SubscriptionPackage::whereId(1)->first();

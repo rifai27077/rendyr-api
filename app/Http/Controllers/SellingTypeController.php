@@ -9,9 +9,6 @@ use Yajra\DataTables\Facades\DataTables;
 
 class SellingTypeController extends Controller
 {
-
-
-
     
     // Validation
     public function validation($req)

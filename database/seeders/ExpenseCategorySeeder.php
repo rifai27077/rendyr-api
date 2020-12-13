@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\ExpenseCategory;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Seeder;
 
 class ExpenseCategorySeeder extends Seeder
@@ -15,16 +14,20 @@ class ExpenseCategorySeeder extends Seeder
      */
     public function run()
     {
-        DB::table('expense_category')->insert([
+
+        // Truncate Table
+        ExpenseCategory::truncate();
+
+        ExpenseCategory::insert([
             'name' => 'Kategori Umum'
         ]);
-        DB::table('expense_category')->insert([
+        ExpenseCategory::insert([
             'name' => 'Kategori Stok Material'
         ]);
-        DB::table('expense_category')->insert([
+        ExpenseCategory::insert([
             'name' => 'kategori Penggajian'
         ]);
-        DB::table('expense_category')->insert([
+        ExpenseCategory::insert([
             'name' => 'Kategori Lainnya'
         ]);
     }

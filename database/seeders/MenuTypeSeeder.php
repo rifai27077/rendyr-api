@@ -14,6 +14,10 @@ class MenuTypeSeeder extends Seeder
      */
     public function run()
     {
+
+        // Truncate Table
+        MenuType::truncate();
+
         $db = new MenuType;
         $db->name = 'Vendor';
         $db->description = '';

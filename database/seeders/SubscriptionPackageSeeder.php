@@ -14,6 +14,9 @@ class SubscriptionPackageSeeder extends Seeder
      */
     public function run()
     {
+
+        // Truncate Table
+        SubscriptionPackage::truncate();
         
         $db = new SubscriptionPackage;
         $db->name = 'Paket 1 Bulan';

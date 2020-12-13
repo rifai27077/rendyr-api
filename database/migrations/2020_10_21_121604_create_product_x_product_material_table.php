@@ -23,6 +23,7 @@ class CreateProductXProductMaterialTable extends Migration
 
             // 
             $table->integer('quantity');
+            $table->decimal('total_unit_price');
             $table->softDeletes();
             $table->timestamps();
         });

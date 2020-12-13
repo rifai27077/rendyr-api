@@ -208,7 +208,7 @@ class BillingController extends Controller
                         $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function(Builder $query) {
                             $query->where('end_date', '>', date('Y-m-d'));
                         });
-                        if ($suspended->count() == 0) {
+                        if ($suspended->count() != 0) {
                             // Suspended
                             $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
                             $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
@@ -218,7 +218,7 @@ class BillingController extends Controller
                                 'day_diff' => $dayDiff += 14,
                                 'message' => 'Masa Berlangganan Anda Sudah Habis, Sisa Masa Toleransi ' . $dayDiff . ' Hari'
                             ];
-                        } else if ($suspended->count() != 0) {
+                        } else if ($suspended->count() == 0) {
                             // Free Trial Mode
                             $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
                             $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));

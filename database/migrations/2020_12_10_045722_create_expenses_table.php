@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreatePayrollTable extends Migration
+class CreateExpensesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,15 +13,16 @@ class CreatePayrollTable extends Migration
      */
     public function up()
     {
-        Schema::create('payroll', function (Blueprint $table) {
+        Schema::create('expenses', function (Blueprint $table) {
             $table->id();
+
+            // Foreign
             $table->integer('outlet_id');
-            $table->integer('expense_category_id')->default(3);
-            $table->integer('user_id');
-            $table->decimal('amount');
-            $table->date('payroll_date');
-            $table->date('period');
+            $table->integer('expense_category_id')->default(4);
+            $table->string('explanation');
             $table->text('description')->default('');
+            $table->integer('amount');
+            $table->dateTime('expense_date');
             $table->softDeletes();
             $table->timestamps();
         });
@@ -34,6 +35,6 @@ class CreatePayrollTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('payroll');
+        Schema::dropIfExists('expenses');
     }
 }

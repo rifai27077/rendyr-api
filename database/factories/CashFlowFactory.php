@@ -23,7 +23,7 @@ class CashFlowFactory extends Factory
     public function definition()
     {
         return [
-            'outlet_id' => 1,
+            'outlet_id' => 2,
             'name' => Str::random(5),
             'description' => $this->faker->text,
             'is_debit' => $this->faker->numberBetween(0, 1),

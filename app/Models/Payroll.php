@@ -16,7 +16,7 @@ class Payroll extends Model
     use SoftDeletes;
 
     // Definisikan Table
-    protected $table = 'payroll';
+    protected $table = 'payrolls';
 
     // Mass Assignment 
     protected $guarded = [];
