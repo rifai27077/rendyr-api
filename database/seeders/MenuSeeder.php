@@ -309,7 +309,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Pengeluaran',
             'menu_type_id' => 4,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => 'http://localhost/kasair-app/expense-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 2
         ]);
@@ -317,15 +317,15 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Laba & Rugi',
             'menu_type_id' => 4,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => 'http://localhost/kasair-app/profit-defisit-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 3
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Laporan Pemakaian Kas Kasir',
+            'name' => 'Laporan Bahan Baku',
             'menu_type_id' => 4,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => 'http://localhost/kasair-app/product-material-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 4
         ]);
