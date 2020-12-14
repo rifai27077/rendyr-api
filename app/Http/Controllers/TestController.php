@@ -48,24 +48,16 @@ class TestController extends Controller
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
             $id = 2;
 
-            // sum
-            $general = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
-
-        $material = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
-        ->whereBetween('po_date',[$dateStart,$dateEnd])->sum('total_amount');
-
-        $payroll = Payroll::with('user','expenseCategory')
-        ->where('outlet_id',$id)->sum('amount');
-
-        $expense = Expense::with('expenseCategory')->where('outlet_id',$id) 
-        ->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
-
-            $arrAmount['general'] = floatval($general);
-            $arrAmount['material'] = floatval($material);
-            $arrAmount['payroll'] = floatval($payroll);
-            $arrAmount['expense'] = floatval($expense);
-
-            return response()->json($arrAmount);
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            ->where('order_details.outlet_id',$id)
+            ->groupBy(DB::raw('date(order_details.updated_at)'))
+            ->orderBy('order_details.updated_at', 'ASC')
+            ->get();
+            
+            return response($data);
+            // return $arr;
          } catch (\Exception $e) {
  
              // Return Exception Message

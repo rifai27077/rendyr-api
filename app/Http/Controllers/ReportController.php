@@ -578,6 +578,14 @@ class ReportController extends Controller
             ->groupBy('product_id')
             ->whereBetween('created_at',[$dateStart,$dateEnd])->where('outlet_id',$req->id)
             ->get();
+        }else{
+            $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');  
+            
+            $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+            ->groupBy('product_id')
+            ->whereBetween('created_at',[$dateStart,$dateEnd])->where('outlet_id',$req->id)
+            ->get();
         }
          
         return response()->json($data);
@@ -603,9 +611,12 @@ class ReportController extends Controller
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
             ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
             ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            ->where('order_details.outlet_id',$req->id)
             ->groupBy(DB::raw('date(order_details.updated_at)'))
             ->orderBy('order_details.updated_at', 'ASC')
             ->get();
+
+            return response()->json($data);
         }else if($req->date_type == "thisMonth"){
             $dateStart =Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');  
@@ -613,9 +624,12 @@ class ReportController extends Controller
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
             ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
             ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            ->where('order_details.outlet_id',$req->id)
             ->groupBy(DB::raw('date(order_details.updated_at)'))
             ->orderBy('order_details.updated_at', 'ASC')
             ->get();
+
+            return response()->json($data);
         }else if($req->date_type == "lastMonth"){
             $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');   
@@ -623,9 +637,12 @@ class ReportController extends Controller
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
             ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
             ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            ->where('order_details.outlet_id',$req->id)
             ->groupBy(DB::raw('date(order_details.updated_at)'))
             ->orderBy('order_details.updated_at', 'ASC')
             ->get();
+
+            return response()->json($data);
         }else if($req->date_type == "year"){
             $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
@@ -633,9 +650,12 @@ class ReportController extends Controller
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
             ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
             ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            ->where('order_details.outlet_id',$req->id)
             ->groupBy(DB::raw('date(order_details.updated_at)'))
             ->orderBy('order_details.updated_at', 'ASC')
             ->get();
+
+            return response()->json($data);
         }else if($req->date_type == "custom"){
             $dateStart = $req->start;
             $dateEnd =  $req->end;
@@ -643,12 +663,28 @@ class ReportController extends Controller
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
             ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
             ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            ->where('order_details.outlet_id',$req->id)
             ->groupBy(DB::raw('date(order_details.updated_at)'))
             ->orderBy('order_details.updated_at', 'ASC')
             ->get();
+
+            return response()->json($data);
+        }else{
+            $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+            
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            ->where('order_details.outlet_id',$req->id)
+            ->groupBy(DB::raw('date(order_details.updated_at)'))
+            ->orderBy('order_details.updated_at', 'ASC')
+            ->get();
+
+            return response()->json($data);
         }
 
-        return response()->json($data);
+        
     }
 
 }
