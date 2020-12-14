@@ -38,6 +38,10 @@ class menuXRoleSeeder extends Seeder
             'menu_id' => 5,
             'role_id'=> 4
         ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 45,
+            'role_id'=> 4
+        ]);
 
         // ================= Owner ==============
         DB::table('menu_x_role')->insert([
@@ -170,6 +174,11 @@ class menuXRoleSeeder extends Seeder
         ]);
         DB::table('menu_x_role')->insert([
             'menu_id' => 38,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 46,
             'role_id'=> 1
         ]);
 
@@ -350,6 +359,22 @@ class menuXRoleSeeder extends Seeder
         DB::table('menu_x_role')->insert([
             'menu_id' => 44,
             'role_id'=> 4
+        ]);
+
+        // Menu Pengeluaran
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 47,
+            'role_id'=> 1
+        ]);
+        // Menu Penggajian
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 48,
+            'role_id'=> 1
+        ]);
+        // Menu Biling (Sisi Outlet)
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 49,
+            'role_id'=> 1
         ]);
         
     }

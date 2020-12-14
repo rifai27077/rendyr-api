@@ -137,7 +137,7 @@ class CashierHelper
             if (date('Y-m-d', strtotime($payment->created_at)) != date('Y-m-d')) {
                 $resultCode = '00001';
             } else {
-                $latestPaymentcode = intVal(substr($payment->payment_code, -6));
+                $latestPaymentcode = intVal(substr($payment->payment_code, - 6));
                 $latestPaymentcode += 1;
                 $resultCode = str_pad($latestPaymentcode, 6, 0, STR_PAD_LEFT);
                 if (strlen($resultCode) > 6) {
@@ -208,6 +208,7 @@ class CashierHelper
         $payment->customer_name = $req->customer_name;
         $payment->total_amount = $req->total;
         $payment->coupon_amount = $req->coupon_amount;
+        $payment->final_amount = ($req->total - $req->coupon_amount);
         $payment->change_amount = $req->change_amount;
         $payment->save();
     }

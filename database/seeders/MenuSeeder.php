@@ -19,10 +19,10 @@ class MenuSeeder extends Seeder
 
         //================ Vendor Menu ======================
         DB::table('menus')->insert([
-            'name' => 'Billing / Tagihan',
+            'name' => 'Billing Outlet',
             'menu_type_id' => 1,
-            'navigation_to' => '/invoice-outlet/',
-            'icon_url' => 'fa-cash-register',
+            'navigation_to' => '/manage-billing/',
+            'icon_url' => 'fa-file-invoice-dollar',
             'order' => 1
         ]);
 
@@ -31,15 +31,15 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 1,
             'navigation_to' => '/message-vendor/',
             'icon_url' => 'fa-envelope',
-            'order' => 2
+            'order' => 3
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Suspend Outlet',
+            'name' => 'Manage Outlet',
             'menu_type_id' => 1,
-            'navigation_to' => '/suspend-outlet/',
-            'icon_url' => 'fa-exclamation-triangle',
-            'order' => 3
+            'navigation_to' => '/manage-outlet/',
+            'icon_url' => 'fa-store-alt',
+            'order' => 2
         ]);
 
         DB::table('menus')->insert([
@@ -55,7 +55,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 1,
             'navigation_to' => '/outlet/',
             'icon_url' => 'fa-cog',
-            'order' => 5
+            'order' => 6
         ]);
 
         //================ Inside Menu ======================
@@ -128,7 +128,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/absence/',
             'icon_url' => 'fa-user-check',
-            'order' => 9
+            'order' => 10
         ]);
 
         DB::table('menus')->insert([
@@ -144,7 +144,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/message/',
             'icon_url' => 'fa-envelope',
-            'order' => 11
+            'order' => 9
         ]);
 
         DB::table('menus')->insert([
@@ -152,7 +152,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/outlet/',
             'icon_url' => 'fa-cog',
-            'order' => 12
+            'order' => 13
         ]);
 
 
@@ -297,7 +297,6 @@ class MenuSeeder extends Seeder
             'order' => 16
         ]);
 
-
         // =============== Menu Laporan =====================
         DB::table('menus')->insert([
             'name' => 'Laporan Penjualan',
@@ -377,7 +376,52 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 5,
             'navigation_to' => '/unit-of-measurement/',
             'icon_url' => 'fa-balance-scale',
-            'order' => 4
+            'order' => 5
         ]);
+
+
+        // Menu Tambahan Vendor
+        DB::table('menus')->insert([
+            'name' => 'Paket Langganan',
+            'menu_type_id' => 1,
+            'navigation_to' => '/subscription-package/',
+            'icon_url' => 'fa-tags',
+            'order' => 5
+        ]);
+
+
+        // Menu Tambahan Pengaturan
+        DB::table('menus')->insert([
+            'name' => 'Berlangganan',
+            'menu_type_id' => 3,
+            'navigation_to' => '/subscription-bill/',
+            'icon_url' => 'fa-handshake',
+            'order' => 2
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Pengeluaran',
+            'menu_type_id' => 2,
+            'navigation_to' => '/expense/',
+            'icon_url' => 'fa-receipt',
+            'order' => 12
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Penggajian',
+            'menu_type_id' => 2,
+            'navigation_to' => '/expense/',
+            'icon_url' => 'fa-money-check-alt',
+            'order' => 11
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Billing',
+            'menu_type_id' => 3,
+            'navigation_to' => '/billing/',
+            'icon_url' => 'fa-receipt',
+            'order' => 3
+        ]);
+
     }
 }

@@ -71,7 +71,7 @@ class BankController extends Controller
     }
 
 
-    // Get All Uom Data
+    // Get 1 Row Data
     public function get($id)
     {
         try {

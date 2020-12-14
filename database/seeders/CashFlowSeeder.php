@@ -18,6 +18,5 @@ class CashFlowSeeder extends Seeder
         CashFlow::factory()
             ->count(3)
             ->create();
-            
     }
 }

@@ -26,10 +26,20 @@ $router->post('/auth/register', 'AuthController@register');
 $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
 
 
+/**
+ * EmailActivationCode Route
+ */
+
+// Check Token
+$router->get('/email-activation/check-token', 'EmailActivationController@checkToken');
+// Activate Account
+$router->post('/email-activation', 'EmailActivationController@activate');
+
 
 /**
  * Middleware
  */
+
 // $router->group(['middleware' => 'client'], function () use ($router) {
 
 // Absence Route
@@ -59,6 +69,28 @@ $router->post('/bank', 'BankController@store');
 $router->put('/bank/{id}', 'BankController@update');
 // Delete Data
 $router->delete('/bank/{id}', 'BankController@delete');
+
+
+/**
+ * Billing Route
+ */
+
+// Get Unconfirmed Billing For vendor
+$router->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
+// Vendor Confirm Billing
+$router->post('/billing/confirm-billing', 'BillingController@confirmBilling');
+// Check Outlet Subscription
+$router->get('/billing/check-outlet-subscription/{outlet_id}', 'BillingController@checkOutletSubscription');
+// Outlet Subscribe
+$router->post('/billing/subscribe/{outlet_id}', 'BillingController@subscribe');
+// Post Billing Image
+$router->post('/billing/post-billing-image/{id}', 'BillingController@postBillingImage');
+// Get Billing History For Outlet
+$router->get('/billing/get-outlet-billing/{outlet_id}', 'BillingController@getOutletBilling');
+// Get Detail of Billing History For Outlet
+$router->get('/billing/get-outlet-billing-detail/{id}', 'BillingController@getDetailOutletBilling');
+// Get Billing Info For Outlet
+$router->get('/billing/get-billing-info/{id}', 'BillingController@getBillingInfo');
 
 
 // Cashflow Route
@@ -146,11 +178,30 @@ $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@or
 
 
 /**
- * EmailActivationCode Route
+ * Expense Route
  */
 
-// Check Token
-$router->get('/email-activation/check-token', 'EmailActivationController@checkToken');
+// Expense Index Page
+$router->get('/expenses', 'ExpenseController@index');
+// Store Data
+$router->post('/expense', 'ExpenseController@store');
+// Update Data
+$router->put('/expense/{id}', 'ExpenseController@update');
+// Delete Data
+$router->delete('/expense/{id}', 'ExpenseController@delete');
+// Get All Data
+$router->get('/expenses/fetch', 'ExpenseController@fetch');
+// Get One Row Data
+$router->get('/expense/{id}', 'ExpenseController@get');
+
+
+/**
+ * Expense Category Route
+ */
+
+ // Get All Data
+$router->get('/expense-categories/fetch', 'ExpenseCategoryController@fetch');
+ 
 
 
 /**
@@ -172,6 +223,30 @@ $router->get('/inventory/product-history/{product_id}', 'InventoryController@pro
 
 
 /**
+ * Invoice Outlet Route
+ */
+
+// Index Page
+$router->get('/invoice-outlets', 'InvoiceOutletController@index');
+// Get One Row Data
+$router->get('/invoice-outlet/{id}', 'InvoiceOutletController@get');
+// Send Invoice
+$router->post('/invoice-outlet/send-invoice/{id}', 'InvoiceOutletController@sendInvoice');
+
+
+/**
+ * ManageOutlet Route
+ */
+
+// Index Page
+$router->get('/manage-outlets', 'ManageOutletController@index');
+// Suspend Outlet
+$router->post('/manage-outlet/suspend/{outlet_id}', 'ManageOutletController@suspend');
+// Remind Outlet
+$router->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
+
+
+/**
  * Menu Route
  */
 
@@ -185,9 +260,6 @@ $router->get('/menu-report/{id}', 'MenuController@get_report');
 $router->get('/menu-vendor', 'MenuController@get_vendor');
 // get Vendor Setting aside
 $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
-
-
-
 
 
 /**
@@ -512,11 +584,21 @@ $router->get('/splash-screen/set-selected-image/{id}', 'LoginSplashScreenControl
 
 
 /**
- * SuspendOutlet Route
+ * SubscriptionPackage Route
  */
 
 // Index Page
-$router->get('/suspend-outlets', 'SuspendOutletController@index');
+$router->get('/subscription-packages', 'SubscriptionPackageController@index');
+// Fetch Data
+$router->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
+// Store Data
+$router->post('/subscription-package', 'SubscriptionPackageController@store');
+// Update Data
+$router->put('/subscription-package/{id}', 'SubscriptionPackageController@update');
+// Get One Row Data
+$router->get('/subscription-package/{id}', 'SubscriptionPackageController@get');
+// Delete Data
+$router->delete('/subscription-package/{id}', 'SubscriptionPackageController@delete');
 
 
 /**

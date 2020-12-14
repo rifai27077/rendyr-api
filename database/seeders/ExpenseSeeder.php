@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Expense;
 use Illuminate\Database\Seeder;
 
 class ExpenseSeeder extends Seeder
@@ -13,6 +14,13 @@ class ExpenseSeeder extends Seeder
      */
     public function run()
     {
-        //
+        $db = new Expense;
+        $db->outlet_id = 2;
+        $db->expense_category_id = 1;
+        $db->explanation = 'Belanja Harian';
+        $db->description = 'description';
+        $db->amount = 20000;
+        $db->expense_date = date('Y-m-d H:i:s');
+        $db->save();
     }
 }

@@ -16,7 +16,7 @@ class Promo extends Model
     use SoftDeletes;
 
     // Definisikan Table
-    protected $table = 'promo';
+    protected $table = 'promos';
 
     // Mass Assignment 
     protected $guarded = [];

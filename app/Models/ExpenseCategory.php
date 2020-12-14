@@ -16,7 +16,7 @@ class ExpenseCategory extends Model
     use SoftDeletes;
 
     // Definisikan Table
-    protected $table = 'expense_category';
+    protected $table = 'expense_categories';
 
     // Mass Assignment 
     protected $guarded = [];

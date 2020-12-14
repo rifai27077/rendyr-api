@@ -35,6 +35,7 @@ class CreatePaymentsTable extends Migration
             $table->string('customer_name');
             $table->decimal('total_amount');
             $table->decimal('coupon_amount');
+            $table->decimal('final_amount');
             $table->decimal('payment_amount');
             $table->decimal('change_amount');
             $table->softDeletes();

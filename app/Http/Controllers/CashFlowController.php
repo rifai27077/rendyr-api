@@ -29,13 +29,18 @@ class CashFlowController extends Controller
     private function checkData($outlet_id)
     {
         // Query Data
-        $cashflow = CashFlow::where('outlet_id', $outlet_id);
-        $kredit = collect($cashflow->where('is_debit', 0)->get())->map(function($item) {
+        $kredit = collect(CashFlow::where([
+                ['is_debit', 0],
+                ['outlet_id', $outlet_id]
+            ])->get())->map(function($item) {
             $item['kredit'] = $item->amount;
             $item['debit'] = 0;
             return $item;
         });
-        $debit = collect($cashflow->where('is_debit', 1)->get())->map(function($item) {
+        $debit = collect(CashFlow::where([
+                ['is_debit', 1],
+                ['outlet_id', $outlet_id]
+            ])->get())->map(function($item) {
             $item['debit'] = $item->amount;
             $item['kredit'] = 0;
             return $item;
@@ -54,19 +59,24 @@ class CashFlowController extends Controller
             // Filter start_date & end_date
             $cashflow = Cashflow::where('outlet_id', $req->outlet_id);
             if ($req->startDate && $req->endDate) {
-                $kredit = collect($cashflow->where('is_debit', 0)->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
+                $kredit = collect(CashFlow::where([
+                    ['is_debit', 1],
+                    ['outlet_id', $req->outlet_id]
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
                     $item['kredit'] = $item->amount;
                     $item['debit'] = 0;
                     return $item;
                 });
-                $debit = collect($cashflow->where('is_debit', 1)->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
+                $debit = collect(CashFlow::where([
+                    ['is_debit', 1],
+                    ['outlet_id', $req->outlet_id]
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
                     $item['debit'] = $item->amount;
                     $item['kredit'] = 0;
                     return $item;
                 });
                 $data = $kredit->merge($debit)->sortDesc();
             }
-            
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) use($req) {

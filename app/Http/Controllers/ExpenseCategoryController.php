@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Expense;
+use App\Models\ExpenseCategory;
+use Illuminate\Http\Request;
+
+class ExpenseCategoryController extends Controller
+{
+
+    public function fetch()
+    {
+        try {
+
+            // Query Data
+            $data = ExpenseCategory::all();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+}

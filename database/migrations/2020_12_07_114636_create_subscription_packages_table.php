@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateExpenseCategoryTable extends Migration
+class CreateSubscriptionPackagesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,12 +13,19 @@ class CreateExpenseCategoryTable extends Migration
      */
     public function up()
     {
-        Schema::create('expense_category', function (Blueprint $table) {
+        Schema::create('subscription_packages', function (Blueprint $table) {
             $table->id();
+
+            //  Foreign
+            $table->integer('uom_id')->default('6');
+
+            // 
             $table->string('name');
-            $table->text('description')->default('');
-            $table->softDeletes();
+            $table->integer('price');
+            $table->integer('duration');
+            $table->string('description');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
@@ -29,6 +36,6 @@ class CreateExpenseCategoryTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('expense_category');
+        Schema::dropIfExists('subscription_packages');
     }
 }
