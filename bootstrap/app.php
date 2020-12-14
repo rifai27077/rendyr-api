@@ -74,6 +74,7 @@ $app->configure('auth');
 |
 */
 
+// Register Cors Middleware
 $app->middleware([
     App\Http\Middleware\CorsMiddleware::class
 ]);

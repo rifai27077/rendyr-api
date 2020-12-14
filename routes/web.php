@@ -524,16 +524,17 @@ $router->delete('/po/{id}', 'PoController@delete');
 /**
  * Report Route 
  */
+
 // summary route
 $router->get('/gross', 'ReportController@grossSales');
 
-//Selling Route
-//get all selling data
+// Selling Report
+// get all selling data
 $router->get('/selling', 'ReportController@sellingIndex');
 // get all selling data by order
 $router->get('/selling-order', 'ReportController@sellingOrder');
 
-// expense Route
+// Expense Report
 // get all expense data
 $router->get('/expense', 'ExpenseReportController@expenseIndex');
 // get expense category

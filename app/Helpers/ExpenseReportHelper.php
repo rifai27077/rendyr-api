@@ -11,6 +11,54 @@ use Illuminate\Support\Carbon;
 class ExpenseReportHelper
 {
 
+    public static function getExpenseReport($table, $dateType, $dateStart, $dateEnd)
+    {
+        $data = $table;
+        if ($dateType == 'days') { // Sum last 7 days
+            $dateStart = Carbon::now();
+            $dateEnd = $dateStart->subDays(7);
+            $data->whereBetween('created_at', [$dateStart, $dateEnd]);
+        } else if ($dateType == 'thisMonth') { // Sum this month
+            $month = Carbon::now()->format('m');
+            $data->whereMonth('created_at', $month);
+        } else if ($dateType == 'lastMonth') { // Sum last month
+            $lastMonth = Carbon::now()->subMonth()->format('m');
+            $data->whereMonth('created_at', $lastMonth);
+        } else if ($dateType == 'year') { // Sum this year
+            $year = Carbon::now()->format('Y');
+            $data->whereYear('created_at', $year);
+        } else if ($dateType == 'lastYears') { // Sum last year
+            $lastYear = Carbon::now()->subYear()->format('Y');
+            $data->whereYear('created_at', $lastYear);
+        } else if ($dateType == 'custom') { // Sum custom date
+            $data->whereBetween('created_at', [$dateStart, $dateEnd]);
+        }
+
+        $data = ExpenseReportHelper::getExpenseDataTable($data);
+        return $data;
+    }
+
+    public static function getExpenseDataTable($data)
+    {
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->addColumn('description', function ($data) {
+                return $data->description;
+            })
+            ->addColumn('category', function ($data) {
+                return $data->expenseCategory->name;
+            })
+            ->addColumn('total_amount', function ($data) {
+                $dataAmount =  "Rp " . $data->amount;
+                return $dataAmount;
+            })
+            ->removeColumn('id')
+            ->make(true);
+    }
+
     public static function getMaxOrMinCategory($dateType, $dateStart, $dateEnd, $outlet_id)
     {
         $arr = [];
@@ -87,7 +135,7 @@ class ExpenseReportHelper
         return $response;
     }
 
-    public static function getSummary($table, $dateType, $category, $dateStart, $dateEnd)
+    public static function getSummary($table, $dateType, $dateStart, $dateEnd)
     {
         $data = $table;
         if ($dateType == 'days') { // Sum last 7 days

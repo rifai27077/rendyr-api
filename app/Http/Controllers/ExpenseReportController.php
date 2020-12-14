@@ -8,14 +8,13 @@ use App\Models\Po;
 use App\Models\Payroll;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
-// use GuzzleHttp\Psr7\Request;
-// use Laravel\Lumen\Http\Request;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Yajra\DataTables\DataTables;
 
 class ExpenseReportController extends Controller
 {
+
     // get expense category
     public function category()
     {
@@ -36,7 +35,7 @@ class ExpenseReportController extends Controller
         } else if ($type == "lastMonth") {
             $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->get();
         } else {
-            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereBetween('created_at', [$dateEnd, $dateStart])->get();
         }
 
         // Return Response JSON
@@ -694,7 +693,7 @@ class ExpenseReportController extends Controller
                 $table = new Expense;
             }
             $table->where('outlet_id', $req->outlet_id);
-            $data = ExpenseReportHelper::getSummary($table, $req->date_type, $req->category, $req->dateStart, $req->dateEnd);
+            $data = ExpenseReportHelper::getSummary($table, $req->date_type, $req->dateStart, $req->dateEnd);
 
             // Return Response JSON
             return response()->json($data->sum('amount'));
@@ -724,6 +723,36 @@ class ExpenseReportController extends Controller
             // Return Response JSON
             return response()->json($aggregate);
 
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get Expense Report Data
+    public function getExpenseReport(Request $req)
+    {
+        try {
+        
+            $table = null;
+            if ($req->category == 1) {
+                $table = new CashFlow;
+            } else if ($req->category == 2) {
+                $table = new Po;
+            } else if ($req->category == 3) {
+                $table = new Payroll;
+            } else if ($req->category == 4) {
+                $table = new Expense;
+            }
+            $table->where('outlet_id', $req->outlet_id);
+            $data = ExpenseReportHelper::getExpenseReport($table, $req->date_type, $req->dateStart, $req->dateEnd);
+
+            // Return Response JSON
+            return response()->json($data->sum('amount'));
+            
         } catch (\Exception $e) {
             
             // Return Exception Message
