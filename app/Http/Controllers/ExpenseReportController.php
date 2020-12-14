@@ -176,11 +176,12 @@ class ExpenseReportController extends Controller
         $expense = Expense::with('expenseCategory')->where('outlet_id',$id) 
         ->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
 
+        $arrAmount['general'] = floatval($general);
+        $arrAmount['material'] = floatval($material);
+        $arrAmount['payroll'] = floatval($payroll);
+        $arrAmount['expense'] = floatval($expense);
 
-
-            array_push($arrAmount,$general,$material,$payroll,$expense);
-
-            return $arrAmount;
+        return response()->json($arrAmount);
         }else if($req->date_type == "thisMonth")
         {
             $dateStart =Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
@@ -199,11 +200,12 @@ class ExpenseReportController extends Controller
         $expense = Expense::with('expenseCategory')->where('outlet_id',$id) 
         ->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
 
+        $arrAmount['general'] = floatval($general);
+        $arrAmount['material'] = floatval($material);
+        $arrAmount['payroll'] = floatval($payroll);
+        $arrAmount['expense'] = floatval($expense);
 
-
-            array_push($arrAmount,$general,$material,$payroll,$expense);
-
-            return $arrAmount;
+        return response()->json($arrAmount);
         }else if($req->date_type == "lastMonth")
         {
             $$dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
@@ -222,11 +224,12 @@ class ExpenseReportController extends Controller
         $expense = Expense::with('expenseCategory')->where('outlet_id',$id) 
         ->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
 
+            $arrAmount['general'] = floatval($general);
+            $arrAmount['material'] = floatval($material);
+            $arrAmount['payroll'] = floatval($payroll);
+            $arrAmount['expense'] = floatval($expense);
 
-
-            array_push($arrAmount,$general,$material,$payroll,$expense);
-
-            return $arrAmount;
+            return response()->json($arrAmount);
         }else if($req->date_type == "year")
         {
             $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
@@ -245,20 +248,17 @@ class ExpenseReportController extends Controller
         $expense = Expense::with('expenseCategory')->where('outlet_id',$id) 
         ->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
 
+        $arrAmount['general'] = floatval($general);
+        $arrAmount['material'] = floatval($material);
+        $arrAmount['payroll'] = floatval($payroll);
+        $arrAmount['expense'] = floatval($expense);
 
-
-            array_push($arrAmount,$general,$material,$payroll,$expense);
-
-            return $arrAmount;
+        return response()->json($arrAmount);
         }else if($req->date_type == "custom")
         {
-            $dateStart = Carbon::parse($req->dateStart)
-                 ->startOfDay()        
-                 ->toDateTimeString();
+            $dateStart = $req->dateStart;
 
-            $dateEnd = Carbon::parse($req->dateEnd)
-                 ->endOfDay()         
-                 ->toDateTimeString();
+            $dateEnd = $req->dateEnd;
             $id = $req->id;
 
             // sum
@@ -273,9 +273,12 @@ class ExpenseReportController extends Controller
         $expense = Expense::with('expenseCategory')->where('outlet_id',$id) 
         ->whereBetween('created_at',[$dateStart,$dateEnd])->sum('amount');
 
-            array_push($arrAmount,$general,$material,$payroll,$expense);
+        $arrAmount['general'] = floatval($general);
+        $arrAmount['material'] = floatval($material);
+        $arrAmount['payroll'] = floatval($payroll);
+        $arrAmount['expense'] = floatval($expense);
 
-            return $arrAmount;
+        return response()->json($arrAmount);
         }
 
     }
