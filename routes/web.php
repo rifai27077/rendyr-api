@@ -536,9 +536,13 @@ $router->get('/selling-order', 'ReportController@sellingOrder');
 // expense Route
 // get all expense data
 $router->get('/expense', 'ExpenseReportController@expenseIndex');
-
 // get expense category
 $router->get('/category', 'ExpenseReportController@category');
+// Get Expense Report Summary
+$router->get('/report/expense-get-summary', 'ExpenseReportController@getSummary');
+// Get Aggreagates Value From Expense Category
+$router->get('/report/expense-get-aggregate-value', 'ExpenseReportController@getAggregateValue');
+
 
 // short selling data by product
 $router->get('/selling-product/{id}', 'ReportController@sellingByProduct');
