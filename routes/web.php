@@ -531,6 +531,10 @@ $router->get('/gross', 'ReportController@grossSales');
 // Selling Report
 // get all selling data
 $router->get('/selling', 'ReportController@sellingIndex');
+// get selling report chart by product
+$router->get('/selling-chart', 'ReportController@orderChart');
+// get product report chart by product
+$router->get('/product-chart', 'ReportController@productChart');
 // get all selling data by order
 $router->get('/selling-order', 'ReportController@sellingOrder');
 
@@ -544,6 +548,14 @@ $router->get('/report/expense-get-summary', 'ExpenseReportController@getSummary'
 // Get Aggreagates Value From Expense Category
 $router->get('/report/expense-get-aggregate-value', 'ExpenseReportController@getAggregateValue');
 
+
+$router->get('/expense-chart', 'ExpenseReportController@expenseChart');
+
+// productMaterial report
+$router->get('/product-report', 'ProductMaterialReportController@index');
+
+// Profit and Defisit report
+$router->get('/profit-defisit-report', 'ProfitDefisitReportController@index');
 
 // short selling data by product
 $router->get('/selling-product/{id}', 'ReportController@sellingByProduct');

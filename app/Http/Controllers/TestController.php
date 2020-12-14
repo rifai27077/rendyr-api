@@ -16,8 +16,10 @@ use App\Models\Payroll;
 use App\Models\Expense;
 use App\Models\CashFlow;
 use Carbon\Carbon;
+use App\Models\Inventory;
 use Database\Seeders\menuXRoleSeeder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
 
 class TestController extends Controller
@@ -41,47 +43,21 @@ class TestController extends Controller
     // }
      public function index(Request $req)
      {
-         try {
+         try{
+            $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+            $id = 2;
+
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            ->where('order_details.outlet_id',$id)
+            ->groupBy(DB::raw('date(order_details.updated_at)'))
+            ->orderBy('order_details.updated_at', 'ASC')
+            ->get();
             
-      
-      
-
-        // its for chart , do not delete it
-        // $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
-        // ->groupBy('product_id')
-        // ->whereYear('created_at',Carbon::now()->format('Y'))
-        // ->get();
-
-        // its for expense report
-        // $data = CashFlow::all()
-        // ->where('outlet_id',1)->whereBetween('created_at',[$dateEnd,$dateStart]);
-
-        // $data = Expense::with('expenseCategory')->where('outlet_id',2)->get();
-
-                // $dateStart =Carbon::now();
-                // $dateEnd = Carbon::now()->subDays(7);
-
-                $dateStart = Carbon::parse($req->dateStart)
-                 ->startOfDay()        
-                 ->toDateTimeString();
-
-                 $dateEnd = Carbon::parse($req->dateEnd)
-                 ->endOfDay()
-                 ->toDateTimeString();
-         
-                
-                $id = 2;
-                $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateEnd,$dateStart])->get();
-               
-
-                // $this->expenseGeneral($id,$dateStart,$dateEnd);
-               
-             // Return JSON
-            
-            return response()->json($data);
-            
-            //  return $end;
- 
+            return response($data);
+            // return $arr;
          } catch (\Exception $e) {
  
              // Return Exception Message

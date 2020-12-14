@@ -25,37 +25,35 @@ class ExpenseReportController extends Controller
     // Purcase Report
 
     // ====================== Function library =================
-    public function expenseGeneral($id, $dateStart, $dateEnd, $type)
-    {
+    public function expenseGeneral($id,$dateStart,$dateEnd,$type){
 
-        if ($type == "thisMonth") {
-            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->get();
-        } else if ($type == "year") {
-            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereYear('created_at', $dateStart)->get();
-        } else if ($type == "lastMonth") {
-            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->get();
-        } else {
-            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereBetween('created_at', [$dateEnd, $dateStart])->get();
+        if($type == "thisMonth"){
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+        }else if($type == "year"){
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereYear('created_at',$dateStart)->get();
+        }else if($type == "lastMonth"){
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+        }else{
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateStart,$dateEnd])->get();
         }
 
         // Return Response JSON
         return $data;
     }
 
-    public function productMaterialExpense($id, $dateStart, $dateEnd, $type)
-    {
+    public function productMaterialExpense($id,$dateStart,$dateEnd,$type){
 
-        if ($type == "thisMonth") {
-            $data = Po::with('productMaterial', 'expenseCategory')->where('outlet_id', $id)
-                ->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->get();
-        } else if ($type == "lastMonth") {
-            $data = Po::with('productMaterial', 'expenseCategory')->where('outlet_id', $id)
-                ->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->get();
-        } else if ($type == "year") {
-            $data = Po::with('productMaterial', 'expenseCategory')->where('outlet_id', $id)->whereYear('created_at', $dateStart)->get();
-        } else {
-            $data = Po::with('productMaterial', 'expenseCategory')->where('outlet_id', $id)
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+        if($type == "thisMonth"){
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+            ->whereMonth('created_at',$dateStart)->whereYear('po_date',$dateEnd)->get();
+        }else if($type == "lastMonth"){
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+            ->whereMonth('po_date',$dateStart)->whereYear('po_date',$dateEnd)->get();
+        }else if($type == "year"){
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)->whereYear('po_date',$dateStart)->get();
+        }else{
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+            ->whereBetween('po_date',[$dateStart,$dateEnd])->get();
         }
 
         return $data;
@@ -69,27 +67,283 @@ class ExpenseReportController extends Controller
         return $data;
     }
 
-    public function otherExpense($id, $dateStart, $dateEnd, $type)
-    {
-        if ($type == "thisMonth") {
-            $data = Expense::with('expenseCategory')->where('outlet_id', $id)
-                ->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->get();
-        } else if ($type == "lastMonth") {
-            $data = Expense::with('expenseCategory')->where('outlet_id', $id)
-                ->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->get();
-        } else if ($type == "year") {
-            $data = Expense::with('expenseCategory')->where('outlet_id', $id)
-                ->whereYear('created_at', $dateStart)->get();
-        } else {
-            $data = Expense::with('expenseCategory')->where('outlet_id', $id)
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+    public function otherExpense($id,$dateStart,$dateEnd,$type){
+        if($type == "thisMonth"){
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+        }else if($type == "lastMonth"){
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->get();
+        }else if($type == "year"){
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereYear('created_at',$dateStart)->get();
+        }else{
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereBetween('created_at',[$dateStart,$dateEnd])->get();
+        }
+        
+
+        return $data;
+    }
+
+    // ====================== Function library =================
+    public function expenseGeneralChart($id,$dateStart,$dateEnd,$type,$chart){
+
+        if($type == "thisMonth"){
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->sum('total_amount');
+        }else if($type == "year"){
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereYear('created_at',$dateStart)->sum('total_amount');
+        }else if($type == "lastMonth"){
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->sum('total_amount');
+        }else{
+            $data = CashFlow::with('expenseCategory')->where('outlet_id',$id)->whereBetween('created_at',[$dateStart,$dateEnd])->sum('total_amount');
+        }
+        
+        return $data;
+       
+    }
+
+    public function productMaterialExpenseChart($id,$dateStart,$dateEnd,$type,$chart){
+
+        if($type == "thisMonth"){
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+            ->whereMonth('created_at',$dateStart)->whereYear('po_date',$dateEnd)->sum('total_amount');
+        }else if($type == "lastMonth"){
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+            ->whereMonth('po_date',$dateStart)->whereYear('po_date',$dateEnd)->sum('total_amount');
+        }else if($type == "year"){
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)->whereYear('po_date',$dateStart)->sum('total_amount');
+        }else{
+            $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
+            ->whereBetween('po_date',[$dateStart,$dateEnd])->sum('total_amount');
+        }
+        
+
+        return $data;
+        
+    }
+
+    public function payrollExpenseChart($id,$chart){
+        $data = Payroll::with('user,expenseCategory')
+        ->where('outlet_id',$id)->sum('total_amount');
+
+        return $data;
+    }
+
+    public function otherExpenseChart($id,$dateStart,$dateEnd,$type,$chart){
+        if($type == "thisMonth"){
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->sum('total_amount');
+        }else if($type == "lastMonth"){
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereMonth('created_at',$dateStart)->whereYear('created_at',$dateEnd)->sum('total_amount');
+        }else if($type == "year"){
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereYear('created_at',$dateStart)->sum('total_amount');
+        }else{
+            $data = Expense::with('expenseCategory')->where('outlet_id',$id) 
+            ->whereBetween('created_at',[$dateStart,$dateEnd])->sum('total_amount');
         }
 
 
         return $data;
     }
 
+    // ====================== chart ========================
+    public function expenseChart(Request $req)
+    {
+        $arr = [];
+        
 
+        if($req->date_type == "days")
+        {
+            $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+            $id = $req->id;
+
+            // sum
+            $general = CashFlow::selectRaw('expense_categories.name as name,sum(cash_flows.amount) as total')->join('expense_categories','expense_categories.id','=','cash_flows.expense_category_id')
+            ->where('outlet_id',$id)->whereBetween('cash_flows.created_at',[$dateStart,$dateEnd])->get();
+    
+            $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories','expense_categories.id','=','po.expense_category_id')->where('outlet_id',$id)
+            ->whereBetween('po_date',[$dateStart,$dateEnd])->get();
+    
+            $payroll = Payroll::selectRaw('expense_categories.name as name,sum(payrolls.amount) as total')->join('expense_categories','expense_categories.id','=','payrolls.expense_category_id')
+            ->where('outlet_id',$id)->get();
+    
+            $expense = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories','expense_categories.id','=','expenses.expense_category_id')
+            ->where('outlet_id',$id)
+            ->whereBetween('expenses.created_at',[$dateStart,$dateEnd])->get();
+    
+
+                $arr = json_encode(
+                        array_merge(
+                            json_decode($general,true),
+                            json_decode($material,true),
+                            json_decode($payroll,true),
+                            json_decode($expense,true),
+                            )
+                        );
+                
+                
+                return response($arr);
+        }else if($req->date_type == "thisMonth")
+        {
+            $dateStart =Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+            $id = $req->id;
+
+            // sum
+            $general = CashFlow::selectRaw('expense_categories.name as name,sum(cash_flows.amount) as total')->join('expense_categories','expense_categories.id','=','cash_flows.expense_category_id')
+            ->where('outlet_id',$id)->whereBetween('cash_flows.created_at',[$dateStart,$dateEnd])->get();
+    
+            $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories','expense_categories.id','=','po.expense_category_id')->where('outlet_id',$id)
+            ->whereBetween('po_date',[$dateStart,$dateEnd])->get();
+    
+            $payroll = Payroll::selectRaw('expense_categories.name as name,sum(payrolls.amount) as total')->join('expense_categories','expense_categories.id','=','payrolls.expense_category_id')
+            ->where('outlet_id',$id)->get();
+    
+            $expense = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories','expense_categories.id','=','expenses.expense_category_id')
+            ->where('outlet_id',$id)
+            ->whereBetween('expenses.created_at',[$dateStart,$dateEnd])->get();
+    
+                $arr = json_encode(
+                        array_merge(
+                            json_decode($general,true),
+                            json_decode($material,true),
+                            json_decode($payroll,true),
+                            json_decode($expense,true),
+                            )
+                        );
+                
+                return response($arr);
+        }else if($req->date_type == "lastMonth")
+        {
+            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
+            $id = $req->id;
+
+            // sum
+        $general = CashFlow::selectRaw('expense_categories.name as name,sum(cash_flows.amount) as total')->join('expense_categories','expense_categories.id','=','cash_flows.expense_category_id')
+        ->where('outlet_id',$id)->whereBetween('cash_flows.created_at',[$dateStart,$dateEnd])->get();
+
+        $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories','expense_categories.id','=','po.expense_category_id')->where('outlet_id',$id)
+        ->whereBetween('po_date',[$dateStart,$dateEnd])->get();
+
+        $payroll = Payroll::selectRaw('expense_categories.name as name,sum(payrolls.amount) as total')->join('expense_categories','expense_categories.id','=','payrolls.expense_category_id')
+        ->where('outlet_id',$id)->get();
+
+        $expense = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories','expense_categories.id','=','expenses.expense_category_id')
+        ->where('outlet_id',$id)
+        ->whereBetween('expenses.created_at',[$dateStart,$dateEnd])->get();
+
+            $arr = json_encode(
+                    array_merge(
+                        json_decode($general,true),
+                        json_decode($material,true),
+                        json_decode($payroll,true),
+                        json_decode($expense,true),
+                        )
+                    );
+            
+            return response($arr);
+        }else if($req->date_type == "year")
+        {
+            $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+            $id = $req->id;
+
+            // sum
+            $general = CashFlow::selectRaw('expense_categories.name as name,sum(cash_flows.amount) as total')->join('expense_categories','expense_categories.id','=','cash_flows.expense_category_id')
+        ->where('outlet_id',$id)->whereBetween('cash_flows.created_at',[$dateStart,$dateEnd])->get();
+
+        $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories','expense_categories.id','=','po.expense_category_id')->where('outlet_id',$id)
+        ->whereBetween('po_date',[$dateStart,$dateEnd])->get();
+
+        $payroll = Payroll::selectRaw('expense_categories.name as name,sum(payrolls.amount) as total')->join('expense_categories','expense_categories.id','=','payrolls.expense_category_id')
+        ->where('outlet_id',$id)->get();
+
+        $expense = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories','expense_categories.id','=','expenses.expense_category_id')
+        ->where('outlet_id',$id)
+        ->whereBetween('expenses.created_at',[$dateStart,$dateEnd])->get();
+
+            $arr = json_encode(
+                    array_merge(
+                        json_decode($general,true),
+                        json_decode($material,true),
+                        json_decode($payroll,true),
+                        json_decode($expense,true),
+                        )
+                    );
+            
+            return response($arr);
+        }else if($req->date_type == "custom")
+        {
+            $dateStart = $req->dateStart;
+
+            $dateEnd = $req->dateEnd;
+            $id = $req->id;
+
+            // sum
+            $general = CashFlow::selectRaw('expense_categories.name as name,sum(cash_flows.amount) as total')->join('expense_categories','expense_categories.id','=','cash_flows.expense_category_id')
+            ->where('outlet_id',$id)->whereBetween('cash_flows.created_at',[$dateStart,$dateEnd])->get();
+    
+            $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories','expense_categories.id','=','po.expense_category_id')->where('outlet_id',$id)
+            ->whereBetween('po_date',[$dateStart,$dateEnd])->get();
+    
+            $payroll = Payroll::selectRaw('expense_categories.name as name,sum(payrolls.amount) as total')->join('expense_categories','expense_categories.id','=','payrolls.expense_category_id')
+            ->where('outlet_id',$id)->get();
+    
+            $expense = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories','expense_categories.id','=','expenses.expense_category_id')
+            ->where('outlet_id',$id)
+            ->whereBetween('expenses.created_at',[$dateStart,$dateEnd])->get();
+    
+                $arr = json_encode(
+                        array_merge(
+                            json_decode($general,true),
+                            json_decode($material,true),
+                            json_decode($payroll,true),
+                            json_decode($expense,true),
+                            )
+                        );
+                
+                return response($arr);
+        }else {
+            $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+            $id = $req->id;
+
+            // sum
+            $general = CashFlow::selectRaw('expense_categories.name as name,sum(cash_flows.amount) as total')->join('expense_categories','expense_categories.id','=','cash_flows.expense_category_id')
+            ->where('outlet_id',$id)->whereBetween('cash_flows.created_at',[$dateStart,$dateEnd])->get();
+    
+            $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories','expense_categories.id','=','po.expense_category_id')->where('outlet_id',$id)
+            ->whereBetween('po_date',[$dateStart,$dateEnd])->get();
+    
+            $payroll = Payroll::selectRaw('expense_categories.name as name,sum(payrolls.amount) as total')->join('expense_categories','expense_categories.id','=','payrolls.expense_category_id')
+            ->where('outlet_id',$id)->get();
+    
+            $expense = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories','expense_categories.id','=','expenses.expense_category_id')
+            ->where('outlet_id',$id)
+            ->whereBetween('expenses.created_at',[$dateStart,$dateEnd])->get();
+    
+
+                $arr = json_encode(
+                        array_merge(
+                            json_decode($general,true),
+                            json_decode($material,true),
+                            json_decode($payroll,true),
+                            json_decode($expense,true),
+                            )
+                        );
+                
+                
+                return response($arr);
+        }
+
+    }
+
+   
 
     // ====================== expense Function check Condition  ===================
 
@@ -201,9 +455,9 @@ class ExpenseReportController extends Controller
                 }
             }
             // Where last 7 days
-            else if ($req->date_type == "days") {
-                $dateStart = Carbon::now();
-                $dateEnd =  Carbon::now()->subDays(7);
+            else if($req->date_type == "days"){
+                $dateStart =Carbon::now()->subDays(7);
+                $dateEnd =  Carbon::now();
                 $id = $req->id;
                 $type = $req->date_type;
 
