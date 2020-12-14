@@ -139,25 +139,25 @@ class ExpenseReportHelper
     {
         $data = $table;
         if ($dateType == 'days') { // Sum last 7 days
-            $dateStart = Carbon::now();
-            $dateEnd = $dateStart->subDays(7);
-            $data->whereBetween('created_at', [$dateStart, $dateEnd]);
+            $dateEnd = Carbon::now();
+            $dateStart = Carbon::now()->subDays(7);
+            $data = $data->whereBetween('created_at', [$dateStart, $dateEnd]);
         } else if ($dateType == 'thisMonth') { // Sum this month
             $month = Carbon::now()->format('m');
-            $data->whereMonth('created_at', $month);
+            $data = $data->whereMonth('created_at', $month);
         } else if ($dateType == 'lastMonth') { // Sum last month
             $lastMonth = Carbon::now()->subMonth()->format('m');
-            $data->whereMonth('created_at', $lastMonth);
+            $data = $data->whereMonth('created_at', $lastMonth);
         } else if ($dateType == 'year') { // Sum this year
             $year = Carbon::now()->format('Y');
-            $data->whereYear('created_at', $year);
+            $data = $data->whereYear('created_at', $year);
         } else if ($dateType == 'lastYears') { // Sum last year
             $lastYear = Carbon::now()->subYear()->format('Y');
-            $data->whereYear('created_at', $lastYear);
+            $data = $data->whereYear('created_at', $lastYear);
         } else if ($dateType == 'custom') { // Sum custom date
-            $data->whereBetween('created_at', [$dateStart, $dateEnd]);
+            $data = $data->whereBetween('created_at', [$dateStart, $dateEnd]);
         }
-
+        
         return $data;
     }
 

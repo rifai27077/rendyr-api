@@ -728,8 +728,6 @@ $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fet
 
 // Test Route
 $router->get('/test', 'TestController@index');
-
-
 $router->get('/', 'Controller@welcome');
 
 // });

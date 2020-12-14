@@ -41,7 +41,7 @@ class ExpenseReportController extends Controller
         return $data;
     }
 
-    public function productMaterialExpense($id,$dateStart,$dateEnd,$type){
+    public function productMaterialExpense($id, $dateStart, $dateEnd, $type){
 
         if($type == "thisMonth"){
             $data = Po::with('productMaterial','expenseCategory')->where('outlet_id',$id)
@@ -947,10 +947,15 @@ class ExpenseReportController extends Controller
                 $table = new Expense;
             }
             $table->where('outlet_id', $req->outlet_id);
-            $data = ExpenseReportHelper::getSummary($table, $req->date_type, $req->dateStart, $req->dateEnd);
+            $data = ExpenseReportHelper::getSummary($table, $req->date_type, $req->dateStart, $req->dateEnd);            
+            if ($req->category == 2) {
+                $data = $data->sum('total_amount');
+            } else {
+                $data = $data->sum('amount');
+            }
 
             // Return Response JSON
-            return response()->json($data->sum('amount'));
+            return response()->json($data);
             
         } catch (\Exception $e) {
             
