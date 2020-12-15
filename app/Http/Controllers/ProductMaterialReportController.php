@@ -21,91 +21,37 @@ class ProductMaterialReportController extends Controller
 {
     
     public function index(Request $req){
+      
 
         if($req->date_type == "days"){
             $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
-
-            $data = DB::select("SELECT B.id ,B.name ,A.quantity ,A.unit_price ,B.sales_price ,A.updated_at FROM `inventories` A INNER JOIN product_materials B on B.id = A.product_material_id WHERE A.outlet_id = $req->id AND A.updated_at BETWEEN '$dateStart' AND '$dateEnd' ");
-            return DataTables::of($data)
-                     ->addIndexColumn()
-                     ->editColumn('date', function($data) {
-                         return date('d-m-Y', strtotime($data->updated_at));
-                     })
-                     ->addColumn('id', function($data) {
-                         return $data->id;
-                     })
-                     ->addColumn('name', function($data) {
-                         return $data->name;
-                     })
-                     ->addColumn('quantity', function($data) {
-                         return $data->quantity;
-                     })
-                     ->addColumn('unit_price', function($data) {
-                         return $data->unit_price;
-                     })
-                     ->addColumn('sales_price', function($data) {
-                         return $data->sales_price;
-                     })
-                     ->make(true);
+            
         }else if($req->date_type == "thisMonth"){
             $dateStart =Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
             
-            $data = DB::select("SELECT B.id ,B.name ,A.quantity ,A.unit_price ,B.sales_price ,A.updated_at FROM `inventories` A INNER JOIN product_materials B on B.id = A.product_material_id WHERE A.outlet_id = $req->id AND A.updated_at BETWEEN '$dateStart' AND '$dateEnd' ");
-            return DataTables::of($data)
-                     ->addIndexColumn()
-                     ->editColumn('date', function($data) {
-                         return date('d-m-Y', strtotime($data->updated_at));
-                     })
-                     ->addColumn('id', function($data) {
-                         return $data->id;
-                     })
-                     ->addColumn('name', function($data) {
-                         return $data->name;
-                     })
-                     ->addColumn('quantity', function($data) {
-                         return $data->quantity;
-                     })
-                     ->addColumn('unit_price', function($data) {
-                         return $data->unit_price;
-                     })
-                     ->addColumn('sales_price', function($data) {
-                         return $data->sales_price;
-                     })
-                     ->make(true);
         }else if($req->date_type == "lastMonth"){
             $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-            $data = DB::select("SELECT B.id ,B.name ,A.quantity ,A.unit_price ,B.sales_price ,A.updated_at FROM `inventories` A INNER JOIN product_materials B on B.id = A.product_material_id WHERE A.outlet_id = $req->id AND A.updated_at BETWEEN '$dateStart' AND '$dateEnd' ");
-            return DataTables::of($data)
-                     ->addIndexColumn()
-                     ->editColumn('date', function($data) {
-                         return date('d-m-Y', strtotime($data->updated_at));
-                     })
-                     ->addColumn('id', function($data) {
-                         return $data->id;
-                     })
-                     ->addColumn('name', function($data) {
-                         return $data->name;
-                     })
-                     ->addColumn('quantity', function($data) {
-                         return $data->quantity;
-                     })
-                     ->addColumn('unit_price', function($data) {
-                         return $data->unit_price;
-                     })
-                     ->addColumn('sales_price', function($data) {
-                         return $data->sales_price;
-                     })
-                     ->make(true);
         }else if($req->date_type == "year"){
             $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            $data = DB::select("SELECT B.id ,B.name ,A.quantity ,A.unit_price ,B.sales_price ,A.updated_at FROM `inventories` A INNER JOIN product_materials B on B.id = A.product_material_id WHERE A.outlet_id = $req->id AND A.updated_at BETWEEN '$dateStart' AND '$dateEnd' ");
-           return DataTables::of($data)
+        }else if($req->date_type == "custom"){
+            $dateStart =  $req->dateStart;
+            $dateEnd = $req->dateEnd;
+               
+        }
+
+        $data = Inventory::selectRaw('product_materials.id, product_materials.name ,inventories.unit_price, inventories.quantity, inventories.updated_at')
+            ->leftJoin('product_materials','product_materials.id','=','inventories.product_material_id')
+            ->where('inventories.outlet_id',$req->id)
+            ->whereBetween('inventories.updated_at',[$dateStart,$dateEnd])
+            ->get();
+
+            return DataTables::of($data)
                      ->addIndexColumn()
                      ->editColumn('date', function($data) {
                          return date('d-m-Y', strtotime($data->updated_at));
@@ -117,55 +63,13 @@ class ProductMaterialReportController extends Controller
                          return $data->name;
                      })
                      ->addColumn('quantity', function($data) {
-                         return $data->quantity;
+                         return intval($data->quantity);
                      })
                      ->addColumn('unit_price', function($data) {
-                         return $data->unit_price;
-                     })
-                     ->addColumn('sales_price', function($data) {
-                         return $data->sales_price;
+                         return intval($data->unit_price)  ;
                      })
                      ->make(true);
-        }else if($req->date_type == "custom"){
-            $dateStart =  $req->start;
-            $dateEnd = $req->end;
-               
-
-            $data = DB::select("SELECT B.id ,B.name ,A.quantity ,A.unit_price ,B.sales_price ,A.updated_at FROM `inventories` A INNER JOIN product_materials B on B.id = A.product_material_id WHERE A.outlet_id = $req->id AND A.updated_at BETWEEN '$dateStart' AND '$dateEnd' ");
-           
-            
-            
-            return DataTables::of($data)
-                     ->addIndexColumn()
-                     ->editColumn('date', function($data) {
-                         return date('d-m-Y',strtotime($data->updated_at));
-                     })
-                     ->addColumn('id', function($data) {
-                         return $data->id;
-                     })
-                     ->addColumn('name', function($data) {
-                         return $data->name;
-                     })
-                     ->addColumn('quantity', function($data) {
-                         return $data->quantity;
-                     })
-                     ->addColumn('unit_price', function($data) {
-                         return $data->unit_price;
-                     })
-                     ->addColumn('sales_price', function($data) {
-                         return $data->sales_price;
-                     })
-                     ->make(true);
-
-            
-
-            
-        }
-        
         
     }
 
-   
-
-   
 }
