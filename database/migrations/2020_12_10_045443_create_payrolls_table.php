@@ -18,7 +18,7 @@ class CreatePayrollsTable extends Migration
             $table->integer('outlet_id');
             $table->integer('expense_category_id')->default(3);
             $table->integer('user_id');
-            $table->decimal('amount');
+            $table->float('amount');
             $table->date('payroll_date');
             $table->date('period');
             $table->text('description')->default('');

@@ -48,6 +48,7 @@ class DatabaseSeeder extends Seeder
         $this->call(VehicleTypeSeeder::class);
         $this->call(VehicleSeeder::class);
         $this->call(UserSeeder::class);
+        $this->call(PayrollSeeder::class);
         $this->call(UserXRoleSeeder::class);
         $this->call(TableSeeder::class);
         $this->call(PromoTypeSeeder::class);

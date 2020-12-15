@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\OrderDetail;
-use App\Models\ProductCategory;
+// use App\Models\ProductCategory;
 // use GuzzleHttp\Psr7\Request;
 // use Laravel\Lumen\Http\Request;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Builder;
+// use Illuminate\Database\Eloquent\Builder;
+use App\Helpers\SellingReportHelper;
 use Yajra\DataTables\DataTables;
 
 class ReportController extends Controller
@@ -679,7 +680,32 @@ class ReportController extends Controller
 
             return response()->json($data);
         }
-
         
     }
+
+    
+    // Get Aggregates Value From Expense Category
+    public function getAggregateValue(Request $req)
+    {
+        try {
+
+            // Get Top And Bottom Product From Helper
+            $aggregate = SellingReportHelper::getMaxOrMinProduct(
+                $req->date_type,
+                $req->dateStart,
+                $req->dateEnd,
+                $req->outlet_id
+            );
+
+            // Return Response JSON
+            return response()->json($aggregate);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
 }

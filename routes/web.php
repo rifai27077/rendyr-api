@@ -398,6 +398,24 @@ $router->delete('/selling-type/{id}', 'SellingTypeController@delete');
 
 
 /**
+ * Payroll Route
+ */
+
+// Index Page
+$router->get('/payrolls', 'PayrollController@index');
+// Detail Page
+$router->get('/payroll/{id}', 'PayrollController@get');
+// Create Page
+$router->post('/payroll', 'PayrollController@store');
+// Update Page
+$router->put('/payroll/{id}', 'PayrollController@update');
+// Delete Data
+$router->delete('/payroll/{id}', 'PayrollController@delete');
+// Other
+$router->get('/payrolls/fetch', 'PayrollController@fetch');
+
+
+/**
  * Product Category Route
  */
 
@@ -537,6 +555,8 @@ $router->get('/selling-chart', 'ReportController@orderChart');
 $router->get('/product-chart', 'ReportController@productChart');
 // get all selling data by order
 $router->get('/selling-order', 'ReportController@sellingOrder');
+// Get Aggregates Value From Selling Category
+$router->get('/report/selling-get-aggregate-value', 'ReportController@getAggregateValue');
 
 // Expense Report
 // get all expense data
@@ -545,7 +565,7 @@ $router->get('/expense', 'ExpenseReportController@expenseIndex');
 $router->get('/category', 'ExpenseReportController@category');
 // Get Expense Report Summary
 $router->get('/report/expense-get-summary', 'ExpenseReportController@getSummary');
-// Get Aggreagates Value From Expense Category
+// Get Aggregates Value From Expense Category
 $router->get('/report/expense-get-aggregate-value', 'ExpenseReportController@getAggregateValue');
 
 
