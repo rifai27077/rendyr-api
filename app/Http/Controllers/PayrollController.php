@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Payroll;
+use App\Models\Employee;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Validator;
@@ -15,12 +16,9 @@ class PayrollController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
-            'user_id' => 'required|exists:App\Models\User,id',
-            'expense_category_id' => 'required|exists:App\Models\ExpenseCategory,id',
-            'amount' => 'required|numeric',
-            'period' => 'required|date',
-            'payroll_date' => 'required|date',
-            'description' => 'nullable',
+            'user_id' => 'required|array',
+            'user_id.*' => 'required|exists:App\Models\User,id',
+            'period' => 'required',
         ]);
     }
 
@@ -31,8 +29,13 @@ class PayrollController extends Controller
         try {
 
             // Query Data
-            $data = Payroll::where('outlet_id', $req->outlet_id)->get();
-            return DataTables::of($data)
+            $data = Payroll::where('outlet_id', $req->outlet_id);
+
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('payroll_date', [$req->startDate, $req->endDate]);
+            }
+
+            return DataTables::of($data->get())
             ->addIndexColumn()
             ->addColumn('action', function($data) use ($req) {
                 $url = 'payroll';
@@ -47,7 +50,7 @@ class PayrollController extends Controller
                 return date('d-m-Y', strtotime($data->created_at));
             })
             ->editColumn('period', function($data) {
-                return date('M', strtotime($data->created_at));
+                return date('F', strtotime($data->created_at));
             })
             ->editColumn('amount', function($data) {
                 return 'Rp ' . number_format($data->amount, null, null, '.');
@@ -81,7 +84,15 @@ class PayrollController extends Controller
         try {
 
             // Query Insert Data
-            $payroll = Payroll::create($req->all());
+            foreach ($req->user_id as $userId) {
+                $payroll = new Payroll;
+                $payroll->outlet_id = $req->outlet_id;
+                $payroll->user_id = $userId;
+                $payroll->amount = Employee::where('user_id', $userId)->first()->salary;
+                $payroll->payroll_date = date('Y-m-d');
+                $payroll->period = date('Y-m-d', strtotime($req->period));
+                $payroll->save();
+            }
 
             // Return Success Message
             return response()->json([

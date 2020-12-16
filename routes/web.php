@@ -77,6 +77,8 @@ $router->delete('/bank/{id}', 'BankController@delete');
 
 // Get Unconfirmed Billing For vendor
 $router->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
+// Get Detail of Billing Vendor
+$router->get('/billing/get-vendor-billing-detail/{id}', 'BillingController@getDetailVendorBilling');
 // Vendor Confirm Billing
 $router->post('/billing/confirm-billing', 'BillingController@confirmBilling');
 // Check Outlet Subscription
@@ -411,8 +413,10 @@ $router->post('/payroll', 'PayrollController@store');
 $router->put('/payroll/{id}', 'PayrollController@update');
 // Delete Data
 $router->delete('/payroll/{id}', 'PayrollController@delete');
-// Other
+// Get All Payroll Based On Outlet Id
 $router->get('/payrolls/fetch', 'PayrollController@fetch');
+// Get User Who is not Paid Yet This Month
+$router->get('/payroll/get-user-to-paid/{outlet_id}', 'PayrollController@getUserToPaid');
 
 
 /**
@@ -696,6 +700,8 @@ $router->get('/users/fetch', 'UserController@fetch');
 $router->get('/user-data/{id}', 'UserController@get');
 // Get User With `Pengantar` Role
 $router->get('/user/get-user-pengantar', 'UserController@getUserPengantar');
+// Get User Who is not Paid Yet This Month
+$router->get('/user/get-user-to-paid', 'UserController@getUserToPaid');
 
 
 /**

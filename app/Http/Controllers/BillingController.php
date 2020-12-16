@@ -148,6 +148,26 @@ class BillingController extends Controller
     }
 
 
+    // Get Detail of Billing Vendor
+    public function getDetailVendorBilling(Request $req, $id)
+    {
+        try {
+
+            // Query Data
+            $data = Billing::whereId($id)->with('outlet')->first();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+
     // Get Outlet Expired
     public function checkOutletSubscription(Request $req, $outlet_id)
     {

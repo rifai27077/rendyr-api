@@ -69,4 +69,9 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         return $this->hasMany(Message::class);
     }
 
+    public function employee()
+    {
+        return $this->hasMany(Employee::class);
+    }
+
 }

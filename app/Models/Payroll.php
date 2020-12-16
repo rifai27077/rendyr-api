@@ -21,6 +21,11 @@ class Payroll extends Model
     // Mass Assignment 
     protected $guarded = [];
 
+    /**
+     * Eloquent Relation
+     */
+
+    // Belongs
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);

@@ -63,7 +63,7 @@ class ExpenseReportController extends Controller
 
     public function payrollExpense($id)
     {
-        $data = Payroll::with('user,expenseCategory')
+        $data = Payroll::with('user', 'expenseCategory')
             ->where('outlet_id', $id)->get();
 
         return $data;

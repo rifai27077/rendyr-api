@@ -23,7 +23,7 @@ class PayrollSeeder extends Seeder
         $db->user_id = 4;
         $db->amount = 2000000;
         $db->payroll_date = date('Y-m-d');
-        $db->period = date('M');
+        $db->period = date('Y-m-d');
         $db->save();
 
         $db = new Payroll;
@@ -31,7 +31,7 @@ class PayrollSeeder extends Seeder
         $db->user_id = 4;
         $db->amount = 2000000;
         $db->payroll_date = date('Y-m-d');
-        $db->period = date('M');
+        $db->period = date('Y-m-d');
         $db->save();
 
         $db = new Payroll;
@@ -39,7 +39,7 @@ class PayrollSeeder extends Seeder
         $db->user_id = 5;
         $db->amount = 2000000;
         $db->payroll_date = date('Y-m-d');
-        $db->period = date('M');
+        $db->period = date('Y-m-d');
         $db->save();
 
         $db = new Payroll;
@@ -47,7 +47,7 @@ class PayrollSeeder extends Seeder
         $db->user_id = 6;
         $db->amount = 2000000;
         $db->payroll_date = date('Y-m-d');
-        $db->period = date('M');
+        $db->period = date('Y-m-d');
         $db->save();
 
     }

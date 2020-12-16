@@ -230,6 +230,31 @@ class UserController extends Controller
     }
 
 
+    // Get User Who is not Paid Yet This Month
+    public function getUserToPaid(Request $req)
+    {
+        try {
+            
+            // Get User
+            $data = User::where('outlet_id', $req->outlet_id)->whereHas('userXRole', function(Builder $query) {
+                // Where Role Is Not Owner
+                $query->where('role_id', '!=', 1);
+            })->whereDoesntHave('payroll', function(Builder $query) use($req) {
+                $query->whereMonth('period', date('m', strtotime($req->period)));
+            })->select('name', 'id')->with('userXRole.role:id,name')->get();
+            
+            // Return Response JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
     // Get One Row User Data
     public function get($id)
     {
