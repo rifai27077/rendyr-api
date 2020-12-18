@@ -45,8 +45,8 @@ class InventoryController extends Controller
             ->addColumn('material_name', function($data) {
                 return $data->productMaterial->name;
             })
-            ->addColumn('sales_price', function($data) {
-                return 'Rp ' . number_format($data->productMaterial->sales_price, null, null, '.');
+            ->addColumn('unit_price', function($data) {
+                return 'Rp ' . number_format($data->unit_price, null, null, '.');
             })
             ->addColumn('stock', function($data) {
                 return $data->quantity;

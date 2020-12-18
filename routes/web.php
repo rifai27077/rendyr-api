@@ -77,6 +77,8 @@ $router->delete('/bank/{id}', 'BankController@delete');
 
 // Get Unconfirmed Billing For vendor
 $router->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
+// Get Detail of Billing Vendor
+$router->get('/billing/get-vendor-billing-detail/{id}', 'BillingController@getDetailVendorBilling');
 // Vendor Confirm Billing
 $router->post('/billing/confirm-billing', 'BillingController@confirmBilling');
 // Check Outlet Subscription
@@ -398,6 +400,26 @@ $router->delete('/selling-type/{id}', 'SellingTypeController@delete');
 
 
 /**
+ * Payroll Route
+ */
+
+// Index Page
+$router->get('/payrolls', 'PayrollController@index');
+// Detail Page
+$router->get('/payroll/{id}', 'PayrollController@get');
+// Create Page
+$router->post('/payroll', 'PayrollController@store');
+// Update Page
+$router->put('/payroll/{id}', 'PayrollController@update');
+// Delete Data
+$router->delete('/payroll/{id}', 'PayrollController@delete');
+// Get All Payroll Based On Outlet Id
+$router->get('/payrolls/fetch', 'PayrollController@fetch');
+// Get User Who is not Paid Yet This Month
+$router->get('/payroll/get-user-to-paid/{outlet_id}', 'PayrollController@getUserToPaid');
+
+
+/**
  * Product Category Route
  */
 
@@ -454,7 +476,9 @@ $router->delete('/product-material/{id}', 'ProductMaterialController@delete');
 // Material To Select in Product Detail Page
 $router->get('/select-product-material', 'ProductMaterialController@selectProductMaterial');
 // Material To Display in Product Detail Page
-$router->get('/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
+$router->get('/product-material/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
+// Sum Start Price Product
+$router->get('/get-product-start-price/{product_id}', 'ProductMaterialController@getProductStartPrice');
 // Save Product Material Relation
 $router->post('/store-product-material-relation', 'ProductMaterialController@storeProductMaterial');
 // Delete Product Material Relation
@@ -537,6 +561,8 @@ $router->get('/selling-chart', 'ReportController@orderChart');
 $router->get('/product-chart', 'ReportController@productChart');
 // get all selling data by order
 $router->get('/selling-order', 'ReportController@sellingOrder');
+// Get Aggregates Value From Selling Category
+$router->get('/report/selling-get-aggregate-value', 'ReportController@getAggregateValue');
 
 // Expense Report
 // get all expense data
@@ -545,7 +571,7 @@ $router->get('/expense', 'ExpenseReportController@expenseIndex');
 $router->get('/category', 'ExpenseReportController@category');
 // Get Expense Report Summary
 $router->get('/report/expense-get-summary', 'ExpenseReportController@getSummary');
-// Get Aggreagates Value From Expense Category
+// Get Aggregates Value From Expense Category
 $router->get('/report/expense-get-aggregate-value', 'ExpenseReportController@getAggregateValue');
 // get expense Chart data
 $router->get('/expense-chart', 'ExpenseReportController@expenseChart');
@@ -683,6 +709,8 @@ $router->get('/users/fetch', 'UserController@fetch');
 $router->get('/user-data/{id}', 'UserController@get');
 // Get User With `Pengantar` Role
 $router->get('/user/get-user-pengantar', 'UserController@getUserPengantar');
+// Get User Who is not Paid Yet This Month
+$router->get('/user/get-user-to-paid', 'UserController@getUserToPaid');
 
 
 /**

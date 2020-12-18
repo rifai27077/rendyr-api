@@ -46,8 +46,8 @@ class ProductMaterialController extends Controller
                 $outlet_id = $req->outlet_id;
                 return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
-            ->editColumn('sales_price', function($data) {
-                return 'Rp ' . number_format($data->sales_price, null, null, '.');
+            ->editColumn('unit_price', function($data) {
+                return 'Rp ' . number_format($data->inventory->unit_price, null, null, '.');
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -71,7 +71,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::with('uom:id,name')->where([
+            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price')->where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->first();
@@ -130,7 +130,7 @@ class ProductMaterialController extends Controller
             $inventory->outlet_id = $req->outlet_id;
             $inventory->uom_id = $req->uom_id;
             $inventory->product_material_id = $material->id;
-            $inventory->unit_price = $req->sales_price;
+            $inventory->unit_price = $req->unit_price;
             $inventory->save();
 
             // Return Success Message
@@ -239,13 +239,16 @@ class ProductMaterialController extends Controller
 
             // Query Data
             $data = ProductMaterial::whereDoesntHave('productXProductMaterial', function(Builder $query) use($req) {
-                $query->where('product_id', $req->id);
+                $query->where([
+                    ['product_id', $req->id],
+                    ['outlet_id', $req->outlet_id]
+                ]);
             })->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
-                ->editColumn('sales_price', function($data) {
-                    return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
+                ->editColumn('unit_price', function($data) {
+                    return 'Rp ' . number_format($data->inventory->unit_price, 0, '.', '.');
                 })
                 ->addColumn('available_stock', function($data) {
                     return $data->inventory->quantity . ' ' . $data->uom->name;
@@ -267,17 +270,23 @@ class ProductMaterialController extends Controller
 	
 
     // Get Product Material of Product
-    public function getProductMaterial($id)
+    public function getProductMaterial(Request $req, $id)
     {
         try {
 
             // Query Data
-            $data = ProductXProductMaterial::where('product_id', $id)->get();
+            $data = ProductXProductMaterial::where([
+                ['product_id', $id],
+                ['outlet_id', $req->outlet_id]
+            ])->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
-                ->editColumn('sales_price', function($data) {
-                    return 'Rp ' . number_format($data->productMaterial->sales_price, null, null, '.');
+                ->editColumn('unit_price', function($data) {
+                    return 'Rp ' . number_format($data->productMaterial->inventory->unit_price, null, null, '.');
+                })
+                ->editColumn('total_unit_price', function($data) {
+                    return 'Rp ' . number_format($data->total_unit_price, null, null, '.');
                 })
                 ->addColumn('name', function($data) {
                     return $data->productMaterial->name;
@@ -304,7 +313,30 @@ class ProductMaterialController extends Controller
             return response()->json($e->getMessage(), 500);
 
         }
-	}
+    }
+    
+
+    // Get Start Price Of Product
+    public function getProductStartPrice(Request $req, $product_id)
+    {
+        try {
+            
+            // Sum Data
+            $data = ProductXProductMaterial::where([
+                ['product_id', $product_id],
+                ['outlet_id', $req->outlet_id]
+            ])->sum('total_unit_price');
+
+            // Return Response JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
 	
 
     // Store Product Material to `product_x_product_material` Table
@@ -312,17 +344,15 @@ class ProductMaterialController extends Controller
     {    
         try {
 
-            // Check Inventory ProductMaterialId
-            $checkInventory = Inventory::where('product_material_id', $req->product_material_id);
-            if ($checkInventory->first()->product_material_id == null) {
-                $checkInventory->update(['product_material_id' => $req->product_material_id]);
-            }
+            // Get Product Material UnitPrice
+            $unitPrice = Inventory::where('product_material_id', $req->product_material_id)->unit_price;
 
             // Store Data
             $data = new ProductXProductMaterial;
-            $data->outlet_id = 1;
+            $data->outlet_id = $req->outlet_id;
             $data->product_id = $req->product_id;
             $data->quantity = $req->quantity;
+            $data->total_unit_price = ($unitPrice * $req->quantity);
             $data->product_material_id = $req->product_material_id;
             $data->save();
 
@@ -347,10 +377,14 @@ class ProductMaterialController extends Controller
         try {
 
             // Change Stock Data
-            ProductXProductMaterial::where([
+            $data = ProductXProductMaterial::where([
                 ['product_id', $req->product_id],
                 ['product_material_id', $req->product_material_id]
-            ])->update(['quantity' => $req->quantity]);
+            ])->first();
+
+            $data->quantity = $req->quantity;
+            $data->total_unit_price = ($req->quantity * $data->productMaterial->inventory->unit_price);
+            $data->save();
 
             // Return Success Message
             return response()->json([
