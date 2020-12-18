@@ -476,7 +476,9 @@ $router->delete('/product-material/{id}', 'ProductMaterialController@delete');
 // Material To Select in Product Detail Page
 $router->get('/select-product-material', 'ProductMaterialController@selectProductMaterial');
 // Material To Display in Product Detail Page
-$router->get('/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
+$router->get('/product-material/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
+// Sum Start Price Product
+$router->get('/get-product-start-price/{product_id}', 'ProductMaterialController@getProductStartPrice');
 // Save Product Material Relation
 $router->post('/store-product-material-relation', 'ProductMaterialController@storeProductMaterial');
 // Delete Product Material Relation

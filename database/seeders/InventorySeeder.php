@@ -65,7 +65,7 @@ class InventorySeeder extends Seeder
 
         $db = new Inventory;
         $db->outlet_id = 2;
-        $db->product_material_id = 3;
+        $db->product_material_id = 7;
         $db->uom_id = 4;
         $db->quantity = 30;
         $db->unit_price = 75000;
