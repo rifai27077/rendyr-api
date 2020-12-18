@@ -61,7 +61,7 @@ class TestController extends Controller
 
         try {
             $dateStart = '2020-12-03 00:00:00';
-            $dateEnd = '2020-12-18 00:00:00';
+            $dateEnd = '2020-12-19 00:00:00';
             $req->id = 2;
 
             $data = DB::select("SELECT 
