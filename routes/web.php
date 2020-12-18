@@ -547,8 +547,7 @@ $router->get('/category', 'ExpenseReportController@category');
 $router->get('/report/expense-get-summary', 'ExpenseReportController@getSummary');
 // Get Aggreagates Value From Expense Category
 $router->get('/report/expense-get-aggregate-value', 'ExpenseReportController@getAggregateValue');
-
-
+// get expense Chart data
 $router->get('/expense-chart', 'ExpenseReportController@expenseChart');
 
 // productMaterial report
@@ -556,6 +555,14 @@ $router->get('/product-report', 'ProductMaterialReportController@index');
 
 // Profit and Defisit report
 $router->get('/profit-defisit-report', 'ProfitDefisitReportController@index');
+
+// absence Report
+// get data absence by presence
+$router->get('/presence-absence-report', 'AbsenceReportController@index');
+// get detail absence report by user
+$router->get('/detail-absence-report', 'AbsenceReportController@get');
+// get attribute user for detail absence
+$router->get('/detail-attribute-user', 'AbsenceReportController@getAttributUser');
 
 // short selling data by product
 $router->get('/selling-product/{id}', 'ReportController@sellingByProduct');

@@ -134,7 +134,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan',
             'menu_type_id' => 2,
-            'navigation_to' => '/reporting/',
+            'navigation_to' => '/reporting/selling-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 10
         ]);
@@ -301,7 +301,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Penjualan',
             'menu_type_id' => 4,
-            'navigation_to' => 'http://localhost/kasair-app/report/selling-report.php',
+            'navigation_to' => '/reporting/selling-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 1
         ]);
@@ -309,7 +309,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Pengeluaran',
             'menu_type_id' => 4,
-            'navigation_to' => 'http://localhost/kasair-app/expense-report.php',
+            'navigation_to' => '/reporting/expense-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 2
         ]);
@@ -317,7 +317,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Laba & Rugi',
             'menu_type_id' => 4,
-            'navigation_to' => 'http://localhost/kasair-app/profit-defisit-report.php',
+            'navigation_to' => '/reporting/profit-defisit-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 3
         ]);
@@ -325,7 +325,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Bahan Baku',
             'menu_type_id' => 4,
-            'navigation_to' => 'http://localhost/kasair-app/product-material-report.php',
+            'navigation_to' => '/reporting/product-material-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 4
         ]);
@@ -333,7 +333,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Rekapitulasi Absen',
             'menu_type_id' => 4,
-            'navigation_to' => 'http://localhost/kasair-app/#',
+            'navigation_to' => '/reporting/recapitulation-absence-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 5
         ]);
