@@ -315,7 +315,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Laporan Laba & Rugi',
+            'name' => 'Laporan Laba Rugi',
             'menu_type_id' => 4,
             'navigation_to' => '/reporting/profit-defisit-report.php',
             'icon_url' => 'fa-file-pdf',
@@ -333,7 +333,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Rekapitulasi Absen',
             'menu_type_id' => 4,
-            'navigation_to' => '/reporting/recapitulation-absence-report.php',
+            'navigation_to' => '/reporting/absence-report.php',
             'icon_url' => 'fa-file-pdf',
             'order' => 5
         ]);
