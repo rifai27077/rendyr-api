@@ -61,78 +61,28 @@ class TestController extends Controller
 
         try {
             $dateStart = '2020-12-03 00:00:00';
-            $dateEnd = '2020-12-18 00:00:00';
+            $dateEnd = '2020-12-19 00:00:00';
             $req->id = 2;
 
-            $data = DB::select("SELECT 
-                A.transaction_date      AS 'Tanggal',            
-                B.product_id            AS 'ProdukID',
-                B.product_name          AS 'Produk',
-                B.quantity              AS 'Jumlah',
-                C.sales_price           AS 'HargaJual',
-                B.total_amount          AS 'TotalHargaJual',
-                   (IFNULL((SELECT 
-                               @modal := SUM(total_unit_price) 
-                               FROM product_x_product_material E 
-                               WHERE E.product_id = B.product_id ), 0))     AS 'HargaBeli',
-               @total_modal := (@modal * B.quantity)                        AS 'TotalHargaBeli',        #harga pokok penjualan
-               F.coupon_amount                                              AS 'TotalCouponvoucher',
-               F.final_amount                                               AS 'TotalPendapatan',        #penjualan produk
-               (B.total_amount - @total_modal)                              AS 'UntungRugi',
-           
-               (SELECT
-                   SUM(amount)
-                FROM payrolls
-                WHERE
-                    outlet_id = $req->id
-                    AND payroll_date BETWEEN '$dateStart' AND '$dateEnd'
-               ) AS 'Gaji',                                                                            # biaya gaji karyawan (ambil data pertama)
-               
-               (SELECT 
-                    SUM(amount)
-                FROM expenses A
-                WHERE
-                    outlet_id = $req->id
-                    AND expense_category_id = 1 # kategori umum
-                    AND expense_date BETWEEN '$dateStart' AND '$dateEnd'
-               ) AS 'PengeluaranOperasionalUmum', # pengeluaran operasional umum (ambil data pertama)    
-           
-               (SELECT 
-                    SUM(FF.final_amount)
-                FROM `orders` AA
-                INNER JOIN order_details BB ON BB.order_id = AA.id
-                INNER JOIN products CC ON CC.id = BB.product_id
-                INNER JOIN product_categories DD on DD.id = CC.product_category_id
-                INNER JOIN payments FF on FF.order_id = AA.id
-                WHERE 
-                    AA.outlet_id = $req->id
-                    AND AA.workstate_id = 2 #sudah bayar
-                    AND CC.selling_type_id = 2 #filter by official product
-                    AND AA.transaction_date BETWEEN '$dateStart' AND '$dateEnd'
-               ) AS 'PendapatanLainnya',  # pendapatan lainnya (ambil data pertama)
-               
-               
-               (SELECT
-                    SUM(amount)
-                FROM cash_flows
-                WHERE
-                    outlet_id = $req->id
-                    AND transaction_date BETWEEN '$dateStart' AND '$dateEnd'
-                    AND is_debit = 0
-                ) AS 'BebanLainnya'  # beban lainnya (ambil data pertama)
+            
+        
+
+           $data = Order::selectRaw('
+                        orders.transaction_date     as created_at, 
+                        orders.order_type_name      as order_type_name,
+                        orders.id                   as order_id,
+                        orders.customer_name        as name,
+                        order_details.total_amount  as total_amount,
+                        order_details.quantity      as quantity,
+                        product_categories.name     as product_category_name')
+                    ->Join('order_details','order_details.order_id','=','orders.id')
+                    ->Join('products','products.id','=','order_details.product_id')
+                    ->Join('product_categories','product_categories.id','=','products.product_category_id')
+                    ->where('orders.workstate_id',2)
+                    ->where('orders.outlet_id',$req->id)
+                    ->whereBetween('orders.transaction_date',[$dateStart,$dateEnd])
+                    ->get();
                 
-                
-                FROM `orders` A
-                INNER JOIN order_details B ON B.order_id = A.id
-                INNER JOIN products C ON C.id = B.product_id
-                INNER JOIN product_categories D on D.id = C.product_category_id
-                INNER JOIN payments F on F.order_id = A.id
-                WHERE 
-                    A.outlet_id = $req->id
-                    AND A.workstate_id = 2 #sudah bayar
-                    AND C.selling_type_id = 1 #filter by official product
-                    AND A.transaction_date BETWEEN '$dateStart' AND '$dateEnd'
-            ");
 
 
 
