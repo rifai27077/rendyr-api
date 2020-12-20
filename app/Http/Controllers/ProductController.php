@@ -121,12 +121,52 @@ class ProductController extends Controller
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     array_push($arr, $stock);
                 }
-                $item['stock'] = $arr;
+                $item['stock'] = min($arr);
                 return $item;
             });
 
             // Return JSON
             return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+    
+    public function otherProductDataTable(Request $req)
+    {
+        try {
+
+            // Query Data
+            $data = Product::where([
+                ['outlet_id', $req->outlet_id],
+                ['is_sales', 1],
+                ['selling_type_id', 2]
+            ])->get();
+            return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function($data) use ($req) {
+                $url = 'other-transaction';
+                $outlet_id = $req->outlet_id;
+                $role_id = $req->role_id;
+                return view('component.other_transaction_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
+            })
+            ->editColumn('sales_price', function($data) {
+                return 'Rp ' . number_format($data->sales_price, null, null, '.');
+            })
+            ->addColumn('stock', function($data) {
+                return $data->productXProductMaterials[0]->productMaterial->inventory->quantity . ' ' . $data->productXProductMaterials[0]->productMaterial->uom->name;
+            })
+            ->editColumn('created_at', function($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->removeColumn('id')
+            ->rawColumns(['action'])
+            ->make(true);
 
         } catch (\Exception $e) {
 
@@ -148,6 +188,15 @@ class ProductController extends Controller
                 ['is_sales', 1],
                 ['selling_type_id', 2]
             ])->with('productImage', 'productCategory', 'promo')->get();
+            $data->transform(function($item) {
+                $arr = [];
+                foreach ($item->productXProductMaterials as $productXProductMaterial) {
+                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    array_push($arr, $stock);
+                }
+                $item['stock'] = min($arr);
+                return $item;
+            });
 
             // Return JSON
             return response()->json($data);
@@ -169,10 +218,19 @@ class ProductController extends Controller
             $data = Product::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
-            ])->with('productImage:id,name', 'productCategory', 'promo')->first();
+            ])->with('productImage:id,name', 'productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->get();
+            $data->transform(function($item) {
+                $arr = [];
+                foreach ($item->productXProductMaterials as $productXProductMaterial) {
+                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    array_push($arr, $stock);
+                }
+                $item['stock'] = min($arr);
+                return $item;
+            });
 
             // Return JSON
-            return response()->json($data);
+            return response()->json($data[0]);
 
         } catch (\Exception $e) {
 

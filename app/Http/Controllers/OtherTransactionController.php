@@ -7,7 +7,6 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Coupon;
 use App\Models\OrderDetail;
-use App\Models\Outlet;
 use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -15,10 +14,7 @@ use Illuminate\Support\Str;
 
 class OtherTransactionController extends Controller
 {
-
-
-
-
+    
     // Validation
     public function validation($req)
     {
@@ -36,6 +32,7 @@ class OtherTransactionController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
+        return $req->all();
         $validator = $this->validation($req);
 
         // Gagal
@@ -48,18 +45,10 @@ class OtherTransactionController extends Controller
             
             // Check Stock
             $product = Product::whereId($req->product_id)->first();
-            if ($req->quantity > $product->inventory->quantity) {
-                return response()->json([
-                    'title' => 'error',
-                    'message' => 'Jumlah Barang Melebihi Jumlah Stock!',
-                ], 406);
-            }
 
             $customer = Customer::whereId($req->customer_id)->first();
-            
             $coupon = Coupon::whereId($req->coupon_id)->first();
-            $workstate = Workstate::whereId(3)->first();
-            $companyName = Outlet::whereId($req->outlet_id)->first()->company->name;
+            $workstate = Workstate::whereId(2)->first();
 
             // Query Insert Data To `orders` Table
             $order = new Order;
@@ -69,13 +58,11 @@ class OtherTransactionController extends Controller
             $order->coupon_id = $req->coupon_id;
             $order->workstate_id = 3;
             $order->code = Str::random(6);
-            $order->company_name = $companyName;
             $order->customer_type_name = $customer->customerType->name;
             $order->customer_name = $customer->name;
             $order->coupon_name = $coupon->name;
             $order->workstate_name = $workstate->name;
-            $order->is_delivery = 0;
-            $order->description = $req->description;
+            $order->transaction_date = date('Y-m-d H:i:s');
             $order->save();
 
             // Query Insert Data To `order_details` Table
@@ -87,8 +74,25 @@ class OtherTransactionController extends Controller
             $orderDetail->quantity = $req->quantity;
             $orderDetail->amount = $product->sales_price;
             $orderDetail->total_amount = ($product->sales_price * $req->quantity);
-            $orderDetail->description = $req->description;
             $orderDetail->save();
+
+            // Query Insert Data To `payments` Table
+            $payment = new Payment;
+            $payment->outlet_id = $req->outlet_id;
+            $payment->order_id = $order->id;
+            $payment->payment_method_id = 1;
+            $payment->customer_id = $req->customer_id;
+            $payment->coupon_id = 1;
+            $payment->payment_code = Str::random(6);
+            $payment->payment_method_name = 'Cash';
+            $payment->customer_name = $customer->name;
+            $payment->total_amount = ($product->sales_price * $req->quantity);
+            $payment->coupon_amount = 0;
+            $payment->final_amount = ($payment->total_amount - $payment->coupon_amount);
+            $payment->payment_amount = $payment->total_amount;
+            $payment->change_amount = 0;
+            $payment->save();
+
 
             // Return Success Message
             return response()->json([

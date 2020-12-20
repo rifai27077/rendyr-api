@@ -454,6 +454,7 @@ $router->delete('/product/{id}', 'ProductController@delete');
 $router->get('/products/all', 'ProductController@all');
 $router->get('/products/fetch', 'ProductController@fetch');
 $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
+$router->get('/other-products', 'ProductController@otherProductDataTable');
 // Detail Page
 $router->get('/product/{id}', 'ProductController@get');
 $router->get('/product/order-history/{id}', 'ProductController@orderHistory');

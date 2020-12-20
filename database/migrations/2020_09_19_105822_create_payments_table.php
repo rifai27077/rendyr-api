@@ -19,7 +19,7 @@ class CreatePaymentsTable extends Migration
             // Foreign
             $table->integer('outlet_id');
             $table->integer('order_id');
-            $table->integer('payment_method_id');
+            $table->integer('payment_method_id')->default(1);
             $table->integer('customer_id');
             $table->integer('coupon_id');
     
