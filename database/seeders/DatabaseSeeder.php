@@ -58,7 +58,6 @@ class DatabaseSeeder extends Seeder
         $this->call(ProductMaterialSeeder::class);
         $this->call(ProductXProductMaterialSeeder::class);
         $this->call(ProductSeeder::class);
-        $this->call(ProductImageSeeder::class);
         $this->call(ExpenseCategorySeeder::class);
         $this->call(ExpenseSeeder::class);
         $this->call(CustomerTypeSeeder::class);

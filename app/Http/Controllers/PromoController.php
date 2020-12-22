@@ -132,7 +132,7 @@ class PromoController extends Controller
                     return $data->productCategory->name;
                 })
                 ->addColumn('product_image', function($data) use ($req) {
-                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->productImage->name;
+                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
                     return view('component.image_column', compact('data', 'image'));
                 })
                 ->addColumn('category_name', function($data) {

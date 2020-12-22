@@ -26,15 +26,22 @@ class SubscriptionPackageSeeder extends Seeder
         $db->save();
 
         $db = new SubscriptionPackage;
-        $db->name = 'Paket 2 Bulan';
-        $db->price = 140000;
-        $db->duration = 60;
+        $db->name = 'Paket 3 Bulan';
+        $db->price = 210000;
+        $db->duration = 90;
         $db->description = 'Paket 2 Bulan';
         $db->save();
 
         $db = new SubscriptionPackage;
-        $db->name = 'Paket 1 Tahun';
+        $db->name = 'Paket 6 Bulan';
         $db->price = 400000;
+        $db->duration = 180;
+        $db->description = 'Paket 6 Bulan';
+        $db->save();
+
+        $db = new SubscriptionPackage;
+        $db->name = 'Paket 1 Tahun';
+        $db->price = 750000;
         $db->duration = 365;
         $db->description = 'Paket 1 Tahun';
         $db->save();

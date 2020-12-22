@@ -63,7 +63,7 @@ class OrderController extends Controller
                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                 array_push($arr, $stock);
             }
-            $item['stock'] = $arr;
+            $item['stock'] = min($arr);
             return $item;
         });
     }

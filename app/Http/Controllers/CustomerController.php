@@ -85,6 +85,7 @@ class CustomerController extends Controller
             // Query Data
             $data = Customer::has('customerType')->where([
                 ['id', '!=', 1],
+                ['name', 'like', "%$req->search%"],
                 ['outlet_id', $req->outlet_id]
             ])->with('customerType:id,name')->get();
 
