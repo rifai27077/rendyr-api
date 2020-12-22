@@ -60,13 +60,17 @@ class SellingReportHelper
             $bottom = $bottom->whereBetween('created_at', [$dateStart, $dateEnd]);
 
         }
-    
-        $top = $top->select('product_name')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->limit(1)->first();
-        $bottom = $bottom->select('product_name')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
+
+        $top = $top->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->limit(1)->first();
+        $topCount = OrderDetail::where('product_id', $top->product_id)->count();
+        $bottom = $bottom->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
+        $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->count();
 
         $result = [
             'topOrder' => intval($order->max('final_amount')),
+            'topCount' => $topCount,
             'bottomOrder' => intval($order->min('final_amount')),
+            'bottomCount' => $bottomCount,
             'top' => $top,
             'bottom' => $bottom
         ];

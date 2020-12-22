@@ -262,6 +262,8 @@ $router->get('/menu-report/{id}', 'MenuController@get_report');
 $router->get('/menu-vendor', 'MenuController@get_vendor');
 // get Vendor Setting aside
 $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
+// Check User Access
+// $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
 
 
 /**
