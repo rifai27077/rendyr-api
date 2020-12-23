@@ -27,6 +27,7 @@ class UserController extends Controller
             'email' => 'required|email:rfc,dns|unique:users,email',
             'password' => 'required|min:3',
             'absence_pin' => 'required|digits:6',
+            'salary' => 'required|numeric',
             'description' => 'nullable'
         ];
         $this->pengantarRoleId = Role::where('name', 'Pengantar')->first()->id;
@@ -60,7 +61,7 @@ class UserController extends Controller
             ->addColumn('action', function($data) use ($req) {
                 $url = 'user';
                 $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                return view('component.user_management_action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->addColumn('profile_image', function($data) use($req) {
                 $image = $req->getSchemeAndHttpHost() . '/image/profile/' . $data->profile_image;
@@ -119,6 +120,13 @@ class UserController extends Controller
             $user->password = $req->password;
             $user->absence_pin = $req->absence_pin;
             $user->save();
+
+            // Insert User Salary
+            $employee = new Employee;
+            $employee->user_id = $user->id;
+            $employee->npwp = Str::random(6);
+            $employee->salary = $req->salary;
+            $employee->save();
 
             // Insert Role Data
             $userXRole = new UserXRole;
@@ -185,6 +193,11 @@ class UserController extends Controller
             $user->password = $req->password;
             $user->absence_pin = $req->absence_pin;
             $user->save();
+            
+            // Update User Salary
+            $employee = Employee::where('user_id', $user->id)->first();
+            $employee->salary = $req->salary;
+            $employee->save();
 
             // Update Role Data
             $userXRole = UserXRole::where('user_id', $id)->first();
@@ -261,7 +274,7 @@ class UserController extends Controller
         try {
 
             // Query Data
-            $data = User::with('userXRole:user_id,role_id')->whereId($id)->first();
+            $data = User::with('userXRole:user_id,role_id', 'employee:user_id,salary', 'userXRole.role')->whereId($id)->first();
 
             // Return JSON
             return response()->json($data);

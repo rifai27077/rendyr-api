@@ -85,6 +85,7 @@ class CustomerController extends Controller
             // Query Data
             $data = Customer::has('customerType')->where([
                 ['id', '!=', 1],
+                ['name', 'like', "%$req->search%"],
                 ['outlet_id', $req->outlet_id]
             ])->with('customerType:id,name')->get();
 
@@ -136,8 +137,11 @@ class CustomerController extends Controller
                 ->editColumn('created_at', function($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->editColumn('amount', function($data) {
-                    return 'Rp ' . number_format($data->amount);
+                ->editColumn('total_amount', function($data) {
+                    return 'Rp ' . number_format($data->total_amount);
+                })
+                ->editColumn('coupon_amount', function($data) {
+                    return 'Rp ' . number_format($data->coupon_amount);
                 })
                 ->addColumn('order_coupon_name', function($data) {
                     return $data->order->coupon_name;

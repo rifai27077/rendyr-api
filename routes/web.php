@@ -262,6 +262,8 @@ $router->get('/menu-report/{id}', 'MenuController@get_report');
 $router->get('/menu-vendor', 'MenuController@get_vendor');
 // get Vendor Setting aside
 $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
+// Check User Access
+// $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
 
 
 /**
@@ -550,7 +552,7 @@ $router->delete('/po/{id}', 'PoController@delete');
  * Report Route 
  */
 
-// summary route
+// Summary route
 $router->get('/gross', 'ReportController@grossSales');
 
 // Selling Report
@@ -620,6 +622,16 @@ $router->post('/splash-screen', 'LoginSplashScreenController@store');
 $router->delete('/splash-screen/{id}', 'LoginSplashScreenController@delete');
 // Get Selected Image to Display
 $router->get('/splash-screen/set-selected-image/{id}', 'LoginSplashScreenController@setSelectedImage');
+
+
+/**
+ * Struct Route
+ */
+
+// Print Struct
+$router->post('/print-struct', 'StructController@printStruct');
+$router->get('/get-struct', 'StructController@getStruct');
+$router->post('/change-struct', 'StructController@changeStruct');
 
 
 /**

@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
         Billing::truncate();
         
         // Master Configuration        
+        $this->call(StructSeeder::class);
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
         $this->call(LoginSplashScreenSeeder::class);
@@ -58,7 +59,6 @@ class DatabaseSeeder extends Seeder
         $this->call(ProductMaterialSeeder::class);
         $this->call(ProductXProductMaterialSeeder::class);
         $this->call(ProductSeeder::class);
-        $this->call(ProductImageSeeder::class);
         $this->call(ExpenseCategorySeeder::class);
         $this->call(ExpenseSeeder::class);
         $this->call(CustomerTypeSeeder::class);

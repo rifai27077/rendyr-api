@@ -417,7 +417,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Penggajian',
             'menu_type_id' => 2,
-            'navigation_to' => '/expense/',
+            'navigation_to' => '/payroll/',
             'icon_url' => 'fa-money-check-alt',
             'order' => 12
         ]);

@@ -19,12 +19,12 @@ class CreateProductsTable extends Migration
             // Foreign
             $table->integer('outlet_id');
             $table->integer('product_category_id');
-            $table->integer('product_image_id');
             $table->integer('promo_id');
             $table->integer('selling_type_id');
 
             // 
             $table->string('code');
+            $table->string('image');
             $table->string('name');
             $table->integer('is_sales');
             $table->decimal('sales_price');

@@ -7,7 +7,6 @@ use App\Models\OrderDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-// use Illuminate\Database\Eloquent\Builder;
 use App\Helpers\SellingReportHelper;
 use Yajra\DataTables\DataTables;
 

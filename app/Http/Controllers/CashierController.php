@@ -44,7 +44,7 @@ class CashierController extends Controller
             ['outlet_id', $req->outlet_id],
             ['is_sales', 1],
             ['selling_type_id', 1]
-        ])->with('productImage:id,name', 'promo:id,amount,is_percent');
+        ])->with('promo:id,amount,is_percent');
         $data = $product->paginate(8);
         $data->getCollection()->transform(function ($item) {
             $arr = [];
@@ -62,7 +62,7 @@ class CashierController extends Controller
     // Filter Product By Category - Cashier Page
     public function filterCategory(Request $req)
     {
-        $product = Product::has('productXProductMaterials')->with('productImage:id,name', 'promo:id,amount,is_percent')->where([
+        $product = Product::has('productXProductMaterials')->with('promo:id,amount,is_percent')->where([
             ['outlet_id', $req->outlet_id],
             ['is_sales', 1],
             ['selling_type_id', 1]

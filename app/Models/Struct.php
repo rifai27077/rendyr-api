@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class ProductImage extends Model
+class Struct extends Model
 {
 
     // Menggunakan Factory
@@ -16,7 +16,7 @@ class ProductImage extends Model
     use SoftDeletes;
 
     // Definisikan Table
-    protected $table = 'product_images';
+    protected $table = 'structs';
 
     // Mass Assignment 
     protected $guarded = [];
@@ -27,17 +27,10 @@ class ProductImage extends Model
      */
 
 
-    // Belongs
+    // Has
     public function outlet()
     {
-        return $this->belongsTo(Outlet::class);
-    }
-
-
-    // Has
-    public function products()
-    {
-        return $this->hasOne(ProductImage::class);
+        return $this->hasOne(Outlet::class);
     }
 
 }

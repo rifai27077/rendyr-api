@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\OrderDetail;
 use App\Models\Product;
-use App\Models\ProductImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -20,7 +19,7 @@ class ProductController extends Controller
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
-            'promo_id' => 'required|exists:App\Models\Promo,id',
+            'promo_id' => 'nullable|exists:App\Models\Promo,id',
             'selling_type_id' => 'required|exists:App\Models\SellingType,id',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
             'name' => 'required|min:3',
@@ -58,7 +57,7 @@ class ProductController extends Controller
                 return $data->sellingType->name;
             })
             ->addColumn('product_image', function($data) use ($req) {
-                $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->productImage->name;
+                $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
                 return view('component.image_column', compact('image'));
             })
             ->editColumn('created_at', function($data) {
@@ -91,7 +90,7 @@ class ProductController extends Controller
             })->where([
                 ['outlet_id', $req->outlet_id],
                 ['is_sales', 1]
-            ])->with('productImage', 'productCategory', 'inventory', 'promo')->get();
+            ])->with('productCategory', 'inventory', 'promo')->get();
 
             // Return JSON
             return response()->json($data);
@@ -114,7 +113,7 @@ class ProductController extends Controller
                 ['outlet_id', $req->outlet_id], 
                 ['selling_type_id', 1], 
                 ['is_sales', 1]
-            ])->with('productImage:id,name', 'promo:id,amount,is_percent')->paginate(8);
+            ])->with('promo:id,amount,is_percent')->paginate();
             $data->getCollection()->transform(function($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
@@ -185,9 +184,14 @@ class ProductController extends Controller
             // Query Data
             $data = Product::where([
                 ['outlet_id', $req->outlet_id],
+                ['name', 'like', "%$req->search%"],
                 ['is_sales', 1],
                 ['selling_type_id', 2]
-            ])->with('productImage', 'productCategory', 'promo')->get();
+            ]);
+            if ($req->previousSelected) {
+                $data = $data->whereNotIn('id', $req->previousSelected);
+            }
+            $data = $data->with('productCategory', 'promo')->get();
             $data->transform(function($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
@@ -218,7 +222,7 @@ class ProductController extends Controller
             $data = Product::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
-            ])->with('productImage:id,name', 'productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->get();
+            ])->with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->get();
             $data->transform(function($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
@@ -303,14 +307,6 @@ class ProductController extends Controller
                 $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/product'), $imageName);
 
-                // Query Insert ProductImage
-                $productImage = new ProductImage;
-                $productImage->outlet_id = $req->outlet_id;
-                $productImage->name = $imageName; 
-                $productImage->description = $imageName;
-                $productImage->save();
-                $req->product_image_id = $productImage->id;
-
             }
 
             // Query Insert Product
@@ -320,10 +316,13 @@ class ProductController extends Controller
             $product = new Product;
             $product->outlet_id = $req->outlet_id;
             $product->product_category_id = $req->product_category_id;
-            $product->product_image_id = $req->product_image_id;
-            $product->promo_id = $req->promo_id;
+            if ($req->selling_type_id == 2) {
+                $req->promo_id = 1;
+            }
             $product->selling_type_id = $req->selling_type_id;
+            $product->promo_id = $req->promo_id;
             $product->code = Str::random(6);
+            $product->image = $imageName;
             $product->name = $req->name;
             $product->is_sales = $req->is_sales;
             $product->sales_price = $req->sales_price;
@@ -364,7 +363,7 @@ class ProductController extends Controller
             if ($req->hasFile('product_image')) {
 
                 // Delete Old Image
-                $oldImageName = Product::findOrFail($id)->productImage->name;
+                $oldImageName = Product::findOrFail($id)->image;
                 if (!$oldImageName == 'dummy-img.png') {
                     unlink(public_path('image/product/' . $oldImageName));
                 }
@@ -374,24 +373,19 @@ class ProductController extends Controller
                 $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/product'), $imageName);
 
-                // Update Image Name to Database
-                $productImage = new ProductImage;
-                $productImage->outlet_id = $req->outlet_id;
-                $productImage->name = $imageName; 
-                $productImage->description = $imageName;
-                $productImage->save();
-                $req->product_image_id = $productImage->id;
-
             }
 
             // Query Update Product
             $product = Product::findOrFail($id);
             $product->outlet_id = $req->outlet_id;
             $product->product_category_id = $req->product_category_id;
-            $product->product_image_id = $req->product_image_id;
+            if ($req->selling_type_id == 2) {
+                $req->promo_id = 1;
+            }
             $product->promo_id = $req->promo_id;
             $product->code = $req->code;
             $product->name = $req->name;
+            $product->image = $imageName;
             $product->is_sales = $req->is_sales;
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
@@ -420,7 +414,7 @@ class ProductController extends Controller
         try {
 
             // Delete Old Image
-            $oldImageName = Product::findOrFail($id)->productImage->name;
+            $oldImageName = Product::findOrFail($id)->image;
             // dd($oldImageName);
             if ($oldImageName != 'dummy-img.png') {
                 unlink(public_path('image/product/' . $oldImageName));

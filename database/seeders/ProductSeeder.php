@@ -19,7 +19,7 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 1;
-        $db->product_image_id = 1;
+        $db->image = 'galon.jpeg';
         $db->promo_id = 1;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);
@@ -32,7 +32,7 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 1;
-        $db->product_image_id = 1;
+        $db->image = 'martabak telor biasa.jpeg';
         $db->promo_id = 1;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);
@@ -45,7 +45,7 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 1;
-        $db->product_image_id = 1;
+        $db->image = 'martabak telor spesial.png';
         $db->promo_id = 2;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);
@@ -58,7 +58,7 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 2;
-        $db->product_image_id = 1;
+        $db->image = 'dummy-img.png';
         $db->promo_id = 1;
         $db->selling_type_id = 2;
         $db->code = Str::random(8);
@@ -71,7 +71,7 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 1;
-        $db->product_image_id = 1;
+        $db->image = 'dummy-img.png';
         $db->promo_id = 1;
         $db->selling_type_id = 2;
         $db->code = Str::random(8);

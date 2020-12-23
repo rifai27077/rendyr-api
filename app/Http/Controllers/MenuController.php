@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Menu;
 use Illuminate\Database\Eloquent\Builder;
 
-
 class MenuController extends Controller
 {
 
@@ -110,5 +109,29 @@ class MenuController extends Controller
 
         }
     }
+
+
+    // Check User Access
+    // public function checkUserAccess(Request $req)
+    // {
+    //     try {
+            
+    //         $access = MenuXRole::where([
+    //             ['role_id', $req->role_id],
+    //             ['menu_id', $req->menu_id]
+    //         ])->count();
+            
+    //         $access != 0 ? $response = true : $response = false;
+
+    //         // Return JSON
+    //         return response()->json($response);
+
+    //     } catch (\Exception $e) {
+            
+    //         // Return Exception Message
+    //         return response()->json($e->getMessage(), 500); 
+
+    //     }
+    // }
 
 }

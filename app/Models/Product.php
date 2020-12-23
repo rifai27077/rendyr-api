@@ -42,11 +42,6 @@ class Product extends Model
         return $this->belongsTo(ProductCategory::class);
     }
 
-    public function productImage()
-    {
-        return $this->belongsTo(ProductImage::class);
-    }
-
     public function promo()
     {
         return $this->belongsTo(Promo::class);
