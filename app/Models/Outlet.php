@@ -21,6 +21,7 @@ class Outlet extends Model
     // Mass Assignment 
     protected $guarded = [];
 
+    
     /**
      * Eloquent Relation
      */
@@ -30,6 +31,11 @@ class Outlet extends Model
     public function company()
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function struct()
+    {
+        return $this->belongsTo(Struct::class);
     }
 
     // Has
@@ -182,8 +188,10 @@ class Outlet extends Model
     {
         return $this->hasMany(ExpenseCategory::class);
     }
+
     public function payrolll()
     {
         return $this->hasMany(Payroll::class);
     }
+
 }

@@ -274,7 +274,7 @@ class UserController extends Controller
         try {
 
             // Query Data
-            $data = User::with('userXRole:user_id,role_id', 'employee:user_id,salary')->whereId($id)->first();
+            $data = User::with('userXRole:user_id,role_id', 'employee:user_id,salary', 'userXRole.role')->whereId($id)->first();
 
             // Return JSON
             return response()->json($data);

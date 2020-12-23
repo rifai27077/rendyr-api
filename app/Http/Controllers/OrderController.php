@@ -23,7 +23,7 @@ class OrderController extends Controller
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
 
-        return DataTables::of($data->orderBy('workstate_id')->get())
+        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('workstate_id')->get())
             ->addIndexColumn()
             ->removeColumn('id')
             ->editColumn('customer_name', function ($data) {

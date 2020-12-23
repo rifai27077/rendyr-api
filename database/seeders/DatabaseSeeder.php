@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
         Billing::truncate();
         
         // Master Configuration        
+        $this->call(StructSeeder::class);
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
         $this->call(LoginSplashScreenSeeder::class);

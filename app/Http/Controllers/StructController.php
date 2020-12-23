@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Outlet;
+use App\Models\Struct;
+
+class StructController extends Controller
+{
+
+    public function getStruct(Request $req)
+    {
+        try {
+
+            $structs = Struct::all();
+            $structUsedByOutlet = Outlet::whereId($req->outlet_id)->first()->struct_id;
+
+            $arr = [
+                'data' => []
+            ];
+            foreach ($structs as $struct) {
+                $data['name'] = $struct->name;
+                $data['id'] = $struct->id;
+                $data['dom'] = view('struct.' . $struct->name)->render();
+                array_push($arr['data'], $data);
+            }
+            $arr['usedStruct'] = $structUsedByOutlet;
+
+            return response()->json($arr);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    public function changeStruct(Request $req)
+    {
+
+        try {
+            
+            $data = Outlet::whereId($req->outlet_id)->first();
+            $data->struct_id = $req->struct_id;
+            $data->save();
+    
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menerapkan Struk!',
+                'id' => $data->id
+            ]);
+            
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+
+    }
+
+
+    public function printStruct(Request $req)
+    {
+        try {
+            
+            $structName = Outlet::whereId($req->outlet_id)->first()->struct->name;
+            $request = $req;
+
+            return view('struct.' . $structName, compact('request'));
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+}
