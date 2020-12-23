@@ -79,6 +79,8 @@ $app->middleware([
     App\Http\Middleware\CorsMiddleware::class
 ]);
 
+
+
 $app->routeMiddleware([
     'auth' => App\Http\Middleware\Authenticate::class,
     'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class
@@ -123,6 +125,8 @@ $app->alias('mailer', Illuminate\Contracts\Mail\MailQueue::class);
 class_alias('Yajra\DataTables\DataTables', 'DataTables');
 $app->configure('datatables');
 $app->register('Yajra\DataTables\DataTablesServiceProvider');
+
+// $app->register(Fruitcake\Cors\CorsServiceProvider::class);
 
 /*
 |--------------------------------------------------------------------------

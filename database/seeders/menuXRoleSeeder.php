@@ -180,6 +180,10 @@ class menuXRoleSeeder extends Seeder
             'menu_id' => 39,
             'role_id'=> 1
         ]);
+        // DB::table('menu_x_role')->insert([
+        //     'menu_id' => 40,
+        //     'role_id'=> 1
+        // ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 46,
@@ -188,10 +192,10 @@ class menuXRoleSeeder extends Seeder
 
         // ================== Kasir ===========
 
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 6,
-            'role_id'=> 2
-        ]);
+        // DB::table('menu_x_role')->insert([
+        //     'menu_id' => 6,
+        //     'role_id'=> 2
+        // ]);
         DB::table('menu_x_role')->insert([
             'menu_id' => 7,
             'role_id'=> 2
@@ -320,6 +324,10 @@ class menuXRoleSeeder extends Seeder
             'menu_id' => 38,
             'role_id'=> 2
         ]);
+        // DB::table('menu_x_role')->insert([
+        //     'menu_id' => 39,
+        //     'role_id'=> 2
+        // ]);
         
         // =============== PENGANTAR =============
         DB::table('menu_x_role')->insert([
