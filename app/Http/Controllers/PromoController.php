@@ -19,6 +19,8 @@ class PromoController extends Controller
             'promo_type_id' => 'required|numeric|exists:App\Models\PromoType,id',
             'name' => 'required|min:3',
             'description' => 'nullable',
+            'is_percent' => 'required|numeric',
+            'amount' => 'required|numeric',
             'start_date' => 'required|date|after:yesterday',
             'end_date' => 'required|date|after:start_date'
         ]);
@@ -50,6 +52,13 @@ class PromoController extends Controller
             })
             ->addColumn('promo_type_name', function($data) {
                 return $data->promoType->name;
+            })
+            ->editColumn('amount', function($data) {
+                if ($data->is_percent == 1) {
+                    return ($data->amount * 100) . '%';
+                } else {
+                    return 'Rp ' . number_format($data->amount, null, null, '.');
+                }
             })
             ->editColumn('start_date', function($data) {
                 return date('d-m-Y', strtotime($data->start_date));
@@ -165,7 +174,21 @@ class PromoController extends Controller
         try {
 
             // Query Insert Data
-            $promo = Promo::create($req->all());
+            $promo = new Promo;
+            $promo->outlet_id = $req->outlet_id;
+            $promo->promo_type_id = $req->promo_type_id;
+            $promo->name = $req->name;
+            $promo->is_percent = $req->is_percent;
+            if ($req->is_percent == 1) {
+                $promoAmount = ($req->amount / 100);
+            } else {
+                $promoAmount = $req->amount;
+            }
+            $promo->amount = $promoAmount;
+            $promo->description = $req->description;
+            $promo->start_date = $req->start_date;
+            $promo->end_date = $req->end_date;
+            $promo->save();
 
             // Return Success Message
             return response()->json([
@@ -199,7 +222,20 @@ class PromoController extends Controller
 
             // Query Update Data
             $promo = Promo::whereId($id)->first();
-            $promo->update($req->except('_method'));
+            $promo->outlet_id = $req->outlet_id;
+            $promo->promo_type_id = $req->promo_type_id;
+            $promo->name = $req->name;
+            $promo->is_percent = $req->is_percent;
+            if ($req->is_percent == 1) {
+                $promoAmount = ($req->amount / 100);
+            } else {
+                $promoAmount = $req->amount;
+            }
+            $promo->amount = $promoAmount;
+            $promo->description = $req->description;
+            $promo->start_date = $req->start_date;
+            $promo->end_date = $req->end_date;
+            $promo->save();
 
             // Return Success Message
             return response()->json([

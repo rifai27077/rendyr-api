@@ -16,7 +16,7 @@ class LoginSplashScreenSeeder extends Seeder
 
         // Seed Table
         $db = new LoginSplashScreen;
-        $db->name = 'pexels-andrea-piacquadio-3907119-min.jpg';
+        $db->name = 'banner-2.png';
         $db->is_selected = 1;
         $db->save();
         
