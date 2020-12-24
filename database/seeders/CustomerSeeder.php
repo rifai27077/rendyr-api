@@ -13,12 +13,13 @@ class CustomerSeeder extends Seeder
 
         // Truncate Table
         Customer::truncate();
+        $i = 1;
 
         // Seed Table
         $db = new Customer;
         $db->outlet_id = 2;
         $db->customer_type_id = 1;
-        // $db->code = 'Walk in Customer';
+        $db->email = 'test' . $i++ . '@email.com';
         $db->name = 'Walk in Customer';
         $db->description = 'Walk in Customer';
         $db->address = '';
@@ -28,7 +29,7 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 2;
         $db->customer_type_id = 1;
-        // $db->code = '90XBA';
+        $db->email = 'test' . $i++ . '@email.com';
         $db->name = 'Andra';
         $db->description = 'Pengguna';
         $db->address = 'Tangerang';
@@ -38,7 +39,7 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 2;
         $db->customer_type_id = 2;
-        // $db->code = '90XBC';
+        $db->email = 'test' . $i++ . '@email.com';
         $db->name = 'Rizal';
         $db->description = 'Pengguna';
         $db->address = 'Bekasi';
@@ -48,7 +49,7 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 2;
         $db->customer_type_id = 3;
-        // $db->code = '90XBD';
+        $db->email = 'test' . $i++ . '@email.com';
         $db->name = 'Hana';
         $db->description = 'Pengguna';
         $db->address = 'Bogor';
@@ -58,6 +59,7 @@ class CustomerSeeder extends Seeder
         $db = new Customer;
         $db->outlet_id = 2;
         $db->customer_type_id = 2;
+        $db->email = 'test' . $i++ . '@email.com';
         // $db->code = '90XJC';
         $db->name = 'Anton';
         $db->description = 'Pengguna';
