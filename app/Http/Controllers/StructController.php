@@ -15,6 +15,8 @@ class StructController extends Controller
 
             $structs = Struct::all();
             $structUsedByOutlet = Outlet::whereId($req->outlet_id)->first()->struct_id;
+            $outlet = Outlet::whereId($req->outlet_id)->first();
+            $outletImage = $outlet->image;
 
             $arr = [
                 'data' => []
@@ -22,7 +24,7 @@ class StructController extends Controller
             foreach ($structs as $struct) {
                 $data['name'] = $struct->name;
                 $data['id'] = $struct->id;
-                $data['dom'] = view('struct.' . $struct->name)->render();
+                $data['dom'] = view('struct.' . $struct->name, compact('outletImage'))->render();
                 array_push($arr['data'], $data);
             }
             $arr['usedStruct'] = $structUsedByOutlet;
@@ -68,10 +70,12 @@ class StructController extends Controller
     {
         try {
             
-            $structName = Outlet::whereId($req->outlet_id)->first()->struct->name;
+            $outlet = Outlet::whereId($req->outlet_id)->first();
+            $structName = $outlet->struct->name;
+            $outletImage = $outlet->image;
             $request = $req;
 
-            return view('struct.' . $structName, compact('request'));
+            return view('struct.' . $structName, compact('request', 'outletImage'));
 
         } catch (\Exception $e) {
             
