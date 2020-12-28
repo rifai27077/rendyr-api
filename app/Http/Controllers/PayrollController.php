@@ -110,6 +110,26 @@ class PayrollController extends Controller
     }
 
 
+    // Get 1 Row Data
+    public function get($id)
+    {
+        try {
+
+            // Query Data
+            $data = Payroll::whereId($id)->with('user:id,name', 'user.userXRole.role')->first();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }    
+
+
     // Update Data
     public function update(Request $req, $id)
     {

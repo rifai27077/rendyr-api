@@ -17,9 +17,11 @@ class CouponController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
             'description' => 'nullable',
+            'is_percent' => 'required|numeric',
             'start_date' => 'required|date|after:yesterday',
             'end_date' => 'required|date|after:start_date',
-            'amount' => 'required'
+            'amount' => 'required',
+            'max_amount' => 'required'
         ]);
     }
 
@@ -135,7 +137,14 @@ class CouponController extends Controller
             $coupon->start_date = $req->start_date;
             $coupon->end_date = $req->end_date;
             $coupon->name = $req->name;
-            $coupon->amount = ($req->amount / 100);
+            $coupon->is_percent = $req->is_percent;
+            if ($req->is_percent == 1) {
+                $couponAmount = ($req->amount / 100);
+                $coupon->max_amount = $req->max_amount;
+            } else {
+                $couponAmount = $req->amount;
+            }
+            $coupon->amount = $couponAmount;
             $coupon->description = $req->description;
             $coupon->save();
 
@@ -175,7 +184,14 @@ class CouponController extends Controller
             $coupon->start_date = $req->start_date;
             $coupon->end_date = $req->end_date;
             $coupon->name = $req->name;
-            $coupon->amount = ($req->amount / 100);
+            $coupon->is_percent = $req->is_percent;
+            if ($req->is_percent == 1) {
+                $couponAmount = ($req->amount / 100);
+                $coupon->max_amount = $req->max_amount;
+            } else {
+                $couponAmount = $req->amount;
+            }
+            $coupon->amount = $couponAmount;
             $coupon->description = $req->description;
             $coupon->save();
 

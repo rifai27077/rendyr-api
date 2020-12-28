@@ -12,7 +12,9 @@
     <div class="px-1">
 
         <div class="struct-header text-center mt-3">
-            <h1><i class="fas fa-fw fa-store fa-lg text-danger"></i></h1>
+            
+            <img src="{{ url('/image/outlet/' . $outletImage) }}" alt="" width="50%">
+
             @if (!isset($request))
                 <h4 class="d-block outlet-name">Nama Outlet</h4>
                 <h5 class="d-block outlet-address">Alamat Outlet</h5>
@@ -24,7 +26,7 @@
             @endif
         </div>
 
-        <div class="my-1" style="border-top: 2px dashed #00f"></div>
+        <div class="my-1" style="border-top: 2px solid #00f"></div>
 
         <div class="struct-info">
             <div class='d-flex justify-content-between align-items-center py-1'>
@@ -45,7 +47,7 @@
             </div>
         </div>
 
-        <div class="my-1" style="border-top: 2px dashed #00f"></div>
+        <div class="my-1" style="border-top: 2px solid #00f"></div>
 
         @php
         isset($request) ? $request->couponIsPercent == '1' ? $displayCoupon = ($request->couponAmount * 100) . "%" :
@@ -75,7 +77,7 @@
             </div>
         </div>
 
-        <div class="my-1" style="border-top: 2px dashed #00f"></div>
+        <div class="my-1" style="border-top: 2px solid #00f"></div>
 
         <div class="struct-item">
             @if (!isset($request))
@@ -121,7 +123,7 @@
             @endif
         </div>
 
-        <div class="my-1" style="border-top: 2px dashed #00f"></div>
+        <div class="my-1" style="border-top: 2px solid #00f"></div>
 
         <div class="struct-summary">
             <div class='d-flex justify-content-between align-items-center py-1'>
@@ -144,7 +146,7 @@
                 @endif
             </div>
 
-            <div class='my-1' style='border-top: 2px dashed #00f'></div>
+            <div class='my-1' style='border-top: 2px solid #00f'></div>
 
             <div class='d-flex justify-content-between align-items-center py-1'>
                 <div>Total Bayar</div>

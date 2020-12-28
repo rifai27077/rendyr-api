@@ -21,11 +21,11 @@ class AuthController extends Controller
     public function signInvalidation($req)
     {
         $messages = [
-            'name.required' => 'Kolom username tidak boleh kosong',
+            'email.required' => 'Kolom Email tidak boleh kosong',
             'password.required' => 'Kolom :attribute tidak boleh kosong'
         ];
         return Validator::make($req->all(), [
-            'name' => 'required',
+            'email' => 'required|email:rfc,dns',
             'password' => 'required',
         ], $messages);
     }
@@ -34,13 +34,14 @@ class AuthController extends Controller
     {
         $messages = [
             'required' => 'Kolom ini tidak boleh kosong',
+            'unique' => 'Email Sudah Terdaftar',
             'password.required' => 'Kolom :attribute tidak boleh kosong'
         ];
         return Validator::make($req->all(), [
             'name' => 'required',
             'password' => 'required',
             'phone' => 'required|digits:12',
-            'email' => 'required|email:rfc,dns',
+            'email' => 'required|email:rfc,dns|unique:users,email',
         ], $messages);
     }
 
@@ -145,7 +146,7 @@ class AuthController extends Controller
         try {
 
             // Check User
-            $user = User::where('name', $req->name)->first();
+            $user = User::where('email', $req->email)->first();
             
             if (!empty($user)) {
                 if($user->is_active == 0) {
@@ -157,7 +158,7 @@ class AuthController extends Controller
                 if (date('Y-m-d', strtotime($user->outlet->end_date . ' 14 days')) < date('Y-m-d')) {
                     return response()->json([
                         'title' => 'error',
-                        'message' => 'Outlet Telah Disuspend Karena Menunggak Biaya Langganan',
+                        'message' => 'Outlet Anda Telah Disuspend Karena Menunggak Biaya Langganan, Segera Hubungi Customer Service Kami Untuk Bantuan',
                     ], 422);
                 }
                 if (Hash::check($req->password, $user->password)) {
@@ -167,6 +168,7 @@ class AuthController extends Controller
                         'token' => $user->createToken('KasairToken')->accessToken,
                         'user_id' => $user->id,
                         'user_name' => $user->name,
+                        'user_email' => $user->email,
                         'user_role_id' => $user->userXRole->role_id,
                         'user_role_name' => $user->userXRole->role->name,
                         'outlet_id' => $user->outlet_id,
@@ -174,12 +176,12 @@ class AuthController extends Controller
                 }
                 return response()->json([
                     'title' => 'error',
-                    'message' => 'Username atau Password Tidak Valid',
+                    'message' => 'E-mail atau Password Tidak Valid',
                 ], 422);
             } else {
                 return response()->json([
                     'title' => 'error',
-                    'message' => 'Username atau Password Tidak Valid',
+                    'message' => 'E-mail atau Password Tidak Valid',
                 ], 422);
             }
         } catch (\Exception $e) {
