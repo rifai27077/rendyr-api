@@ -184,10 +184,9 @@ class BillingController extends Controller
             });
             if ($unpaidBilling->count() != 0) {
                 $compareDate = strtotime($unpaidBilling->first()->end_date) - strtotime(date('Y-m-d'));
-                $hoursDiff = round($compareDate / (60 * 60));
                 $response = [
                     'status' => 'unpaid',
-                    'message' => 'Segera Lakukan Pembayaran, Sisa Waktu ' . $hoursDiff . ' Jam',
+                    'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
                     'billing_id' => $unpaidBilling->first()->id,
                     'package' => SubscriptionPackage::whereId($unpaidBilling->first()->subscription_package_id)->first()
                 ];

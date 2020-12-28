@@ -181,17 +181,20 @@ class ProductController extends Controller
     {
         try {
 
-            // Query Data
-            $data = Product::where([
+            $where = [
                 ['outlet_id', $req->outlet_id],
-                ['name', 'like', "%$req->search%"],
                 ['is_sales', 1],
-                ['selling_type_id', 2]
-            ]);
-            if ($req->previousSelected) {
-                $data = $data->whereNotIn('id', $req->previousSelected);
+                ['selling_type_id', 2],
+                ['name', 'like', "%$req->search%"],
+            ];
+
+            // If Filter Category
+            if ($req->product_category_id != null) {
+                array_push($where, ['product_category_id', $req->product_category_id]);
             }
-            $data = $data->with('productCategory', 'promo')->get();
+
+            // Query Data
+            $data = Product::where($where)->with('productCategory', 'promo')->get();
             $data->transform(function($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {

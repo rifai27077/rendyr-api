@@ -34,14 +34,14 @@ class AuthController extends Controller
     {
         $messages = [
             'required' => 'Kolom ini tidak boleh kosong',
-            'unique' => 'Email Sudah Terdaftar',
+            // 'unique' => 'Email Sudah Terdaftar',
             'password.required' => 'Kolom :attribute tidak boleh kosong'
         ];
         return Validator::make($req->all(), [
             'name' => 'required',
             'password' => 'required',
             'phone' => 'required|digits:12',
-            'email' => 'required|email:rfc,dns|unique:users,email',
+            'email' => 'required|email:rfc,dns'
         ], $messages);
     }
 
@@ -104,11 +104,13 @@ class AuthController extends Controller
 
             // Send Activation Code Via Email
             $data = [
+                'name' => $user->name,
                 'url' => $req->url,
                 'code' => $activation->code,
                 'token' => $activation->token
             ];
 
+            // Mail::to($req->email)->send(new ActivationEmail($data));
             Mail::to($req->email)->send(new ActivationEmail($data));
 
             return response()->json([

@@ -31,6 +31,7 @@ class ActivationEmail extends Mailable
     public function build()
     {
         return $this->markdown('emails.activation.activation-email');
+        // return $this->markdown('emails.activation.activation-email-2');
     }
 
 }
