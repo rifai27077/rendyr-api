@@ -178,6 +178,14 @@ $router->get('/customer/{id}', 'CustomerController@get');
 $router->get('/customer/order-history/{customer_id}', 'CustomerController@orderHistory');
 $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@orderDetailHistory');
 
+/**
+  * Dashboard
+  */
+
+// get Product summary chart
+$router->get('product-dashboard','DashboardController@productGrouping');
+// get Product summary chart
+$router->get('category-dashboard','DashboardController@categoryGrouping');
 
 /**
  * Expense Route

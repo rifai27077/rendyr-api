@@ -126,11 +126,18 @@ class ExpenseReportController extends Controller
         return $data;
     }
 
-    public function payrollExpenseChart($id, $chart)
+    public function payrollExpenseChart($id, $dateStart, $dateEnd, $type, $chart)
     {
-        $data = Payroll::with('user,expenseCategory')
-            ->where('outlet_id', $id)->sum('total_amount');
-
+        if ($type == "lastMonth") {
+            $data = Payroll::with('user,expenseCategory')
+            ->where('outlet_id', $id)->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->sum('total_amount');
+        } else if ($type == "year") {
+            Payroll::with('user,expenseCategory')
+            ->where('outlet_id', $id)->whereYear('created_at', $dateStart)->sum('total_amount');
+        } else {
+            Payroll::with('user,expenseCategory')
+            ->where('outlet_id', $id)->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->sum('total_amount');
+        }
         return $data;
     }
 
@@ -405,7 +412,7 @@ class ExpenseReportController extends Controller
                         ->make(true);
                 } else if ($req->category == "3") {
 
-                    return DataTables::of($this->payrollExpense($id))
+                    return DataTables::of($this->payrollExpense($id, $dateStart, $dateEnd, $type))
                         ->addIndexColumn()
                         ->editColumn('payroll_date', function ($data) {
                             return date('d-m-Y', strtotime($data->payroll_date));
@@ -499,7 +506,7 @@ class ExpenseReportController extends Controller
                         ->make(true);
                 } else if ($req->category == "3") {
 
-                    return DataTables::of($this->payrollExpense($id))
+                    return DataTables::of($this->payrollExpense($id, $dateStart, $dateEnd, $type))
                         ->addIndexColumn()
                         ->editColumn('payroll_date', function ($data) {
                             return date('d-m-Y', strtotime($data->payroll_date));
@@ -593,7 +600,7 @@ class ExpenseReportController extends Controller
                         ->make(true);
                 } else if ($req->category == "3") {
 
-                    return DataTables::of($this->payrollExpense($id))
+                    return DataTables::of($this->payrollExpense($id, $dateStart, $dateEnd, $type))
                         ->addIndexColumn()
                         ->editColumn('payroll_date', function ($data) {
                             return date('d-m-Y', strtotime($data->payroll_date));
@@ -687,7 +694,7 @@ class ExpenseReportController extends Controller
                         ->make(true);
                 } else if ($req->category == "3") {
 
-                    return DataTables::of($this->payrollExpense($id))
+                    return DataTables::of($this->payrollExpense($id, $dateStart, $dateEnd, $type))
                         ->addIndexColumn()
                         ->editColumn('payroll_date', function ($data) {
                             return date('d-m-Y', strtotime($data->payroll_date));
@@ -781,7 +788,7 @@ class ExpenseReportController extends Controller
                         ->make(true);
                 } else if ($req->category == "3") {
 
-                    return DataTables::of($this->payrollExpense($id))
+                    return DataTables::of($this->payrollExpense($id, $dateStart, $dateEnd, $type))
                         ->addIndexColumn()
                         ->editColumn('payroll_date', function ($data) {
                             return date('d-m-Y', strtotime($data->payroll_date));
@@ -875,7 +882,7 @@ class ExpenseReportController extends Controller
                         ->make(true);
                 } else if ($req->category == "3") {
 
-                    return DataTables::of($this->payrollExpense($id))
+                    return DataTables::of($this->payrollExpense($id, $dateStart, $dateEnd, $type))
                         ->addIndexColumn()
                         ->editColumn('payroll_date', function ($data) {
                             return date('d-m-Y', strtotime($data->payroll_date));
@@ -1011,5 +1018,4 @@ class ExpenseReportController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
 }

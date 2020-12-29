@@ -64,39 +64,26 @@ class TestController extends Controller
             $dateEnd = '2020-12-19 00:00:00';
             $req->id = 2;
 
-            
-        
+            // $data = OrderDetail::join('products','order_details.product_id','=','products.id')
+            // ->join('product_categories','products.product_category_id','=','product_categories.id')
+            // ->where('order_details.outlet_id',2)
+            // ->groupBy('products.product_category_id')->get();
 
-           $data = Order::selectRaw('
-                        orders.transaction_date     as created_at, 
-                        orders.order_type_name      as order_type_name,
-                        orders.id                   as order_id,
-                        orders.customer_name        as name,
-                        order_details.total_amount  as total_amount,
-                        order_details.quantity      as quantity,
-                        product_categories.name     as product_category_name')
-                    ->Join('order_details','order_details.order_id','=','orders.id')
-                    ->Join('products','products.id','=','order_details.product_id')
-                    ->Join('product_categories','product_categories.id','=','products.product_category_id')
-                    ->where('orders.workstate_id',2)
-                    ->where('orders.outlet_id',$req->id)
-                    ->whereBetween('orders.transaction_date',[$dateStart,$dateEnd])
-                    ->get();
-                
-
-
-
-
-
-
-            // $data = Absence::selectRaw('users.name, absences.come_time, absences.return_time, absences.come_image, absences.return_image')
-            // ->leftJoin('users','users.id','=','absences.user_id')
-            // ->where('absences.user_id',$req->id)
-            // ->whereMonth('absences.created_at',Carbon::now()->format('m'))
+            // $data = OrderDetail::selectRaw('product_categories.name as category , sum(order_details.total_amount) as amount')
+            // ->leftJoin('products','order_details.product_id','=','products.id')
+            // ->leftJoin('product_categories','products.product_category_id','=','product_categories.id')
+            // ->where('order_details.outlet_id',$req->id)
+            // ->whereMonth('order_details.created_at',Carbon::now()->format('m'))
+            // ->groupBy('products.product_category_id')
+            // ->limit(5)
+            // ->orderBy('amount','DESC')
             // ->get();
 
-           
-
+            $data = OrderDetail::selectRaw('sum(order_details.total_amount) as amount, avg(order_details.total_amount) as average')
+            ->where('order_details.outlet_id',$req->id)
+            ->whereDay('order_details.created_at',Carbon::now()->format('d'))
+            ->get();
+            
             // return $data;
             return response()->json($data);
         } catch (\Exception $e) {
