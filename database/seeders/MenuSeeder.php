@@ -425,7 +425,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Billing',
             'menu_type_id' => 3,
-            'navigation_to' => '/billing/',`
+            'navigation_to' => '/billing/',
             'icon_url' => 'fa-receipt',
             'order' => 3
         ]);

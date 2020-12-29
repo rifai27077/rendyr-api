@@ -25,7 +25,7 @@ class AuthController extends Controller
             'password.required' => 'Kolom :attribute tidak boleh kosong'
         ];
         return Validator::make($req->all(), [
-            'email' => 'required|email:rfc,dns',
+            'email' => 'required|email:rfc',
             'password' => 'required',
         ], $messages);
     }
@@ -34,14 +34,14 @@ class AuthController extends Controller
     {
         $messages = [
             'required' => 'Kolom ini tidak boleh kosong',
-            // 'unique' => 'Email Sudah Terdaftar',
+            'unique' => 'Email Sudah Terdaftar',
             'password.required' => 'Kolom :attribute tidak boleh kosong'
         ];
         return Validator::make($req->all(), [
             'name' => 'required',
             'password' => 'required',
             'phone' => 'required|digits:12',
-            'email' => 'required|email:rfc,dns'
+            'email' => 'required|email:rfc|unique:users,email'
         ], $messages);
     }
 
