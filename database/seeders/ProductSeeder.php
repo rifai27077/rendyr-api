@@ -70,7 +70,7 @@ class ProductSeeder extends Seeder
 
         $db = new Product;
         $db->outlet_id = 2;
-        $db->product_category_id = 1;
+        $db->product_category_id = 2;
         $db->image = 'dummy-img.png';
         $db->promo_id = 1;
         $db->selling_type_id = 2;
