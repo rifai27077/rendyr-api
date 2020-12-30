@@ -32,7 +32,6 @@
                 <div class="card-body text-dark">
                     <h4>Hai {{ $data['name'] }}</h4>
                     <div>Akun Kamu Sudah Berhasil Di Aktivasi, Selamat Menikmati Layanan Dari Kasair</div>
-                    <div style="margin-top: 10px">Untuk Mengaktifkan Akun Kamu :</div>
                 </div>
                 <div class="divider"></div>
                 <h4 style="font-size: 1.5rem ; text-align: center"><span class="font-weight-bold text-pink"

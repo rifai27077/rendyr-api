@@ -35,13 +35,15 @@ class AuthController extends Controller
         $messages = [
             'required' => 'Kolom ini tidak boleh kosong',
             'unique' => 'Email Sudah Terdaftar',
-            'password.required' => 'Kolom :attribute tidak boleh kosong'
+            'password.required' => 'Kolom :attribute tidak boleh kosong',
+            'store_type.required' => 'Pilih Jenis Usaha'
         ];
         return Validator::make($req->all(), [
             'name' => 'required',
             'password' => 'required',
             'phone' => 'required|min:10',
-            'email' => 'required|email:rfc|unique:users,email'
+            'email' => 'required|email:rfc|unique:users,email',
+            'store_type' => 'required'
         ], $messages);
     }
 
@@ -69,9 +71,9 @@ class AuthController extends Controller
             // Create Outlet
             $outlet = new Outlet;
             $outlet->company_id = $company->id;
-            $outlet->name = $req->name;
+            $outlet->name = $req->store_type . ' ' . $req->name;
             $outlet->code = '00001';
-            $outlet->description = 'Outlet Toko ' . $req->name;
+            $outlet->description = $req->store_type . ' ' . $req->name;
             $outlet->save();
 
             // Create Owner Account
