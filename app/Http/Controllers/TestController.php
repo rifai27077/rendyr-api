@@ -79,9 +79,14 @@ class TestController extends Controller
             // ->orderBy('amount','DESC')
             // ->get();
 
-            $data = OrderDetail::selectRaw('sum(order_details.total_amount) as amount, avg(order_details.total_amount) as average')
+            $data = OrderDetail::selectRaw('product_categories.name as name , sum(order_details.total_amount) as amount')
+            ->leftJoin('products','order_details.product_id','=','products.id')
+            ->leftJoin('product_categories','products.product_category_id','=','product_categories.id')
             ->where('order_details.outlet_id',$req->id)
-            ->whereDay('order_details.created_at',Carbon::now()->format('d'))
+            ->whereMonth('order_details.created_at',Carbon::now()->format('m'))
+            ->groupBy('products.product_category_id')
+            ->limit(5)
+            ->orderBy('amount','DESC')
             ->get();
             
             // return $data;
