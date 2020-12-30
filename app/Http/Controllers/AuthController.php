@@ -40,7 +40,7 @@ class AuthController extends Controller
         return Validator::make($req->all(), [
             'name' => 'required',
             'password' => 'required',
-            'phone' => 'required|digits:12',
+            'phone' => 'required|min:10',
             'email' => 'required|email:rfc|unique:users,email'
         ], $messages);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\SuccessActivationEmail;
 use App\Models\EmailActivationCode;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -52,6 +53,9 @@ class EmailActivationController extends Controller
                     // Query Activate Account
                     User::where('email', $activate->email)->update(['is_active' => 1]);
                     $activate->delete();
+                    
+                    // Send Email to user to inform his account is successfully activated
+                    Mail::to($activate->email)->send(new SuccessActivationEmail(null));
         
                     // Return Success Message
                     return response()->json([
