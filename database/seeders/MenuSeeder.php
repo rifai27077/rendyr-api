@@ -264,7 +264,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/product-category/',
             'icon_url' => 'fa-clipboard-list',
-            'order' => 32
+            'order' => 31
         ]);
 
         DB::table('menus')->insert([
@@ -272,7 +272,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/vehicle/',
             'icon_url' => 'fa-truck',
-            'order' => 33
+            'order' => 32
         ]);
 
         // hide
@@ -281,7 +281,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/vehicle-type/',
             'icon_url' => 'fa-truck',
-            'order' => 34
+            'order' => 33
         ]);
 
         DB::table('menus')->insert([
@@ -289,7 +289,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/customer-type/',
             'icon_url' => 'fa-users',
-            'order' => 35
+            'order' => 34
         ]);
 
         DB::table('menus')->insert([
@@ -297,7 +297,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/payment-method/',
             'icon_url' => 'fa-money-bill-wave',
-            'order' => 36
+            'order' => 35
         ]);
 
         DB::table('menus')->insert([
@@ -305,7 +305,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/profile-management/',
             'icon_url' => 'fa-user-tie',
-            'order' => 37
+            'order' => 36
         ]);
 
         DB::table('menus')->insert([
@@ -313,27 +313,74 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/help/',
             'icon_url' => 'fa-question-circle',
-            'order' => 38
+            'order' => 37
         ]);
 
+        // vendor menu
 
+        DB::table('menus')->insert([
+            'name' => 'Billing Outlet',
+            'menu_type_id' => 1,
+            'navigation_to' => '/manage-billing/',
+            'icon_url' => 'fa-file-invoice-dollar',
+            'order' => 1
+        ]);
 
+        DB::table('menus')->insert([
+            'name' => 'Pesan',
+            'menu_type_id' => 1,
+            'navigation_to' => '/message-vendor/',
+            'icon_url' => 'fa-envelope',
+            'order' => 3
+        ]);
 
+        DB::table('menus')->insert([
+            'name' => 'Manage Outlet',
+            'menu_type_id' => 1,
+            'navigation_to' => '/manage-outlet/',
+            'icon_url' => 'fa-store-alt',
+            'order' => 2
+        ]);
 
+        DB::table('menus')->insert([
+            'name' => 'Login Image',
+            'menu_type_id' => 1,
+            'navigation_to' => '/splash-screen-image/',
+            'icon_url' => 'fa-file-image',
+            'order' => 4
+        ]);
+        // ============== setting vendor ================
+        DB::table('menus')->insert([
+            'name' => 'Info Outlet',
+            'menu_type_id' => 1,
+            'navigation_to' => '/outlet/',
+            'icon_url' => 'fa-store',
+            'order' => 5
+        ]);
 
+        DB::table('menus')->insert([
+            'name' => 'Profile Akun',
+            'menu_type_id' => 1,
+            'navigation_to' => '/profile-management/',
+            'icon_url' => 'fa-user-tie',
+            'order' => 6
+        ]);
 
+        DB::table('menus')->insert([
+            'name' => 'Bank',
+            'menu_type_id' => 1,
+            'navigation_to' => '/bank/',
+            'icon_url' => 'fa-credit-card',
+            'order' => 7
+        ]);
 
-
-
-
-
-
-
-
-
-
-
-
+        DB::table('menus')->insert([
+            'name' => 'Satuan Ukur',
+            'menu_type_id' => 1,
+            'navigation_to' => '/unit-of-measurement/',
+            'icon_url' => 'fa-balance-scale',
+            'order' => 8
+        ]);
 
     }
 }
