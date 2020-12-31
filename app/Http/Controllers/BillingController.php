@@ -182,11 +182,7 @@ class BillingController extends Controller
             ])->whereHas('outlet', function(Builder $query) {
                 $query->where('end_date', '>', date('Y-m-d'));
             });
-            // Check is Suspended or Free Trial
-            $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function(Builder $query) {
-                $query->where('end_date', '>', date('Y-m-d'));
-            });
-            if ($unpaidBilling->count() != 0 && $suspended->count() != 0) {
+            if ($unpaidBilling->count() != 0) {
                 $compareDate = strtotime($unpaidBilling->first()->end_date) - strtotime(date('Y-m-d'));
                 $response = [
                     'status' => 'unpaid',
@@ -227,6 +223,10 @@ class BillingController extends Controller
                             'package' => SubscriptionPackage::whereId($confirmedBilling->first()->subscription_package_id)->first()
                         ];
                     } else {
+                        // Check is Suspended or Free Trial
+                        $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function(Builder $query) {
+                            $query->where('end_date', '>', date('Y-m-d'));
+                        });
                         if ($suspended->count() != 0) {
                             // Suspended
                             $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
