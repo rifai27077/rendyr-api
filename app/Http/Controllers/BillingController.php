@@ -182,7 +182,11 @@ class BillingController extends Controller
             ])->whereHas('outlet', function(Builder $query) {
                 $query->where('end_date', '>', date('Y-m-d'));
             });
-            if ($unpaidBilling->count() != 0) {
+            // Check is Suspended or Free Trial
+            $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function(Builder $query) {
+                $query->where('end_date', '>', date('Y-m-d'));
+            });
+            if ($unpaidBilling->count() != 0 && $suspended->count() != 0) {
                 $compareDate = strtotime($unpaidBilling->first()->end_date) - strtotime(date('Y-m-d'));
                 $response = [
                     'status' => 'unpaid',
@@ -201,7 +205,7 @@ class BillingController extends Controller
                 if ($paidBilling->count() != 0) {
                     $response = [
                         'status' => 'paid',
-                        'message' => 'Tunggu Amin Kasair Konfirmasi Pembayaran Anda',
+                        'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
                         'package' => SubscriptionPackage::whereId($paidBilling->first()->subscription_package_id)->first()
                     ];     
                 } else {
@@ -223,10 +227,6 @@ class BillingController extends Controller
                             'package' => SubscriptionPackage::whereId($confirmedBilling->first()->subscription_package_id)->first()
                         ];
                     } else {
-                        // Check is Suspended or Free Trial
-                        $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function(Builder $query) {
-                            $query->where('end_date', '>', date('Y-m-d'));
-                        });
                         if ($suspended->count() != 0) {
                             // Suspended
                             $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
@@ -288,7 +288,7 @@ class BillingController extends Controller
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Harap Tunggu Konfirmasi Dari Admin Ya, Terima Kasih!',
+                'message' => 'Silahkan Ikuti Instruksi Selanjutnya',
                 'id' => $data->id
             ]);
 
