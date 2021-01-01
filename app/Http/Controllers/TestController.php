@@ -60,37 +60,12 @@ class TestController extends Controller
         //     return response($data);
 
         try {
-            $dateStart = '2020-12-03 00:00:00';
-            $dateEnd = '2020-12-19 00:00:00';
-            $req->id = 2;
-
-            // $data = OrderDetail::join('products','order_details.product_id','=','products.id')
-            // ->join('product_categories','products.product_category_id','=','product_categories.id')
-            // ->where('order_details.outlet_id',2)
-            // ->groupBy('products.product_category_id')->get();
-
-            // $data = OrderDetail::selectRaw('product_categories.name as category , sum(order_details.total_amount) as amount')
-            // ->leftJoin('products','order_details.product_id','=','products.id')
-            // ->leftJoin('product_categories','products.product_category_id','=','product_categories.id')
-            // ->where('order_details.outlet_id',$req->id)
-            // ->whereMonth('order_details.created_at',Carbon::now()->format('m'))
-            // ->groupBy('products.product_category_id')
-            // ->limit(5)
-            // ->orderBy('amount','DESC')
-            // ->get();
-
-            $data = OrderDetail::selectRaw('product_categories.name as name , sum(order_details.total_amount) as amount')
-            ->leftJoin('products','order_details.product_id','=','products.id')
-            ->leftJoin('product_categories','products.product_category_id','=','product_categories.id')
-            ->where('order_details.outlet_id',$req->id)
-            ->whereMonth('order_details.created_at',Carbon::now()->format('m'))
-            ->groupBy('products.product_category_id')
-            ->limit(5)
-            ->orderBy('amount','DESC')
-            ->get();
             
-            // return $data;
-            return response()->json($data);
+            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
+
+            var_dump($dateStart);
+            var_dump($dateEnd);
         } catch (\Exception $e) {
 
             // Return Exception Message
