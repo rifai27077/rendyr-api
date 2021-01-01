@@ -61,11 +61,45 @@ class TestController extends Controller
 
         try {
             
-            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
+            $yesterdayStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
+            $yesterdayEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
+            $nowStart =  Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $nowEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+            $req->outlet_id = 2;
+            $data = DB::select("SELECT
+            (SELECT  
+                    SUM(B.total_amount)
+            FROM `orders` A
+            INNER JOIN order_details B ON B.order_id = A.id
+            WHERE 
+                A.workstate_id = 2
+                AND A.outlet_id = $req->outlet_id
+                AND transaction_date BETWEEN '$nowStart' AND '$nowEnd') AS 'penjualan_hari_ini',
+            (SELECT 
+                    SUM(B.total_amount)
+            FROM `orders` A
+            INNER JOIN order_details B ON B.order_id = A.id
+            WHERE 
+                A.workstate_id = 2
+                AND A.outlet_id = $req->outlet_id
+                AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd') AS 'penjualan_kemarin',
+            (SELECT 
+                COUNT(A.id)
+            FROM `orders` A
+            WHERE 
+                A.workstate_id = 2
+                AND A.outlet_id = $req->outlet_id
+                AND transaction_date BETWEEN '$nowStart' AND '$nowEnd') AS 'transaksi_hari_ini',
+            (SELECT 
+                COUNT(A.id)
+            FROM `orders` A
+            WHERE 
+                A.workstate_id = 2
+                AND A.outlet_id = $req->outlet_id
+                AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd') AS 'transaksi_kemarin'
+            ");
 
-            var_dump($dateStart);
-            var_dump($dateEnd);
+            return response()->json($data);
         } catch (\Exception $e) {
 
             // Return Exception Message

@@ -195,7 +195,8 @@ $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@or
 $router->get('/product-dashboard','DashboardController@productGrouping');
 // get Product summary chart
 $router->get('/category-dashboard','DashboardController@categoryGrouping');
-
+// get amount trancaction and selling
+$router->get('/general-dashboard','DashboardController@generalGrouping');
 /**
  * Expense Route
  */
