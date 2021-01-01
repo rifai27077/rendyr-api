@@ -10,9 +10,6 @@ use Illuminate\Support\Facades\Validator;
 class PaymentController extends Controller
 {
 
-
-
-
     // Validation
     public function validation($req)
     {

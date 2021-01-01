@@ -184,10 +184,9 @@ class BillingController extends Controller
             });
             if ($unpaidBilling->count() != 0) {
                 $compareDate = strtotime($unpaidBilling->first()->end_date) - strtotime(date('Y-m-d'));
-                $hoursDiff = round($compareDate / (60 * 60));
                 $response = [
                     'status' => 'unpaid',
-                    'message' => 'Segera Lakukan Pembayaran, Sisa Waktu ' . $hoursDiff . ' Jam',
+                    'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
                     'billing_id' => $unpaidBilling->first()->id,
                     'package' => SubscriptionPackage::whereId($unpaidBilling->first()->subscription_package_id)->first()
                 ];
@@ -202,7 +201,7 @@ class BillingController extends Controller
                 if ($paidBilling->count() != 0) {
                     $response = [
                         'status' => 'paid',
-                        'message' => 'Tunggu Amin Kasair Konfirmasi Pembayaran Anda',
+                        'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
                         'package' => SubscriptionPackage::whereId($paidBilling->first()->subscription_package_id)->first()
                     ];     
                 } else {
@@ -289,7 +288,7 @@ class BillingController extends Controller
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Harap Tunggu Konfirmasi Dari Admin Ya, Terima Kasih!',
+                'message' => 'Silahkan Ikuti Instruksi Selanjutnya',
                 'id' => $data->id
             ]);
 

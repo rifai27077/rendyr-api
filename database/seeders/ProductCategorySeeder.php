@@ -27,5 +27,23 @@ class ProductCategorySeeder extends Seeder
         $db->description = 'Parabot';
         $db->save();
 
+        $db = new ProductCategory;
+        $db->outlet_id = 2;
+        $db->name = 'Minuman';
+        $db->description = 'Minuman';
+        $db->save();
+
+        $db = new ProductCategory;
+        $db->outlet_id = 2;
+        $db->name = 'Sembako';
+        $db->description = 'Sembako';
+        $db->save();
+
+        $db = new ProductCategory;
+        $db->outlet_id = 2;
+        $db->name = 'Cepat Saji';
+        $db->description = 'Cepat Saji';
+        $db->save();
+
     }
 }

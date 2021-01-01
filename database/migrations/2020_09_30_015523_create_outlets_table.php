@@ -25,6 +25,7 @@ class CreateOutletsTable extends Migration
             
             //Field 
             $table->string('name');
+            $table->string('store_type')->default('Restoran');
             $table->string('code', 5);
             $table->string('tax_name')->default('');
             $table->decimal('tax_amount')->default(0);

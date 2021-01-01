@@ -15,6 +15,8 @@ class StructSeeder extends Seeder
     public function run()
     {
 
+        Struct::truncate();
+
         $db = new Struct;
         $db->name = 'struct-1';
         $db->description = 'Struct Pertama';

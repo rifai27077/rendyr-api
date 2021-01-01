@@ -20,6 +20,15 @@
 // Sign In Route
 $router->post('/auth/sign-in', 'AuthController@signIn');
 $router->post('/auth/register', 'AuthController@register');
+$router->get('/mail', function() {
+  $data = [
+    'name' => '$user->name',
+    'url' => '$req->url',
+    'code' => '$activation->code',
+    'token' => '$activation->token'
+];
+  return new App\Mail\ActivationEmail($data);
+});
 
 
 // SplashScreen Route
