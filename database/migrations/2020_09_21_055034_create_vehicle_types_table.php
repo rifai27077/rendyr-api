@@ -15,10 +15,7 @@ class CreateVehicleTypesTable extends Migration
     {
         Schema::create('vehicle_types', function (Blueprint $table) {
             $table->id();
-
-            // Foreign
-            $table->integer('outlet_id');
-
+            
             // 
             $table->string('name');
             $table->text('description')->default('');

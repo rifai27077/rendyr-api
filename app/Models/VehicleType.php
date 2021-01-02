@@ -27,13 +27,6 @@ class VehicleType extends Model
      */
 
 
-    // Belongs
-    public function outlet()
-    {
-        return $this->belongsTo(Outlet::class);
-    }
-
-
     // Has
     public function vehicles()
     {
