@@ -6,7 +6,7 @@ use App\Models\MenuXRole;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class menuXRoleSeeder extends Seeder
+class MenuXRoleSeeder extends Seeder
 {
     /**
      * Run the database seeds.
