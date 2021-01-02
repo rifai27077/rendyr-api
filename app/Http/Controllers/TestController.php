@@ -42,6 +42,22 @@ class TestController extends Controller
     //     return $data;
 
     // }
+    public function expenseGeneral($id, $dateStart, $dateEnd, $type)
+    {
+
+        if ($type == "thisMonth") {
+            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->get();
+        } else if ($type == "year") {
+            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereYear('created_at', $dateStart)->get();
+        } else if ($type == "lastMonth") {
+            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereMonth('created_at', $dateStart)->whereYear('created_at', $dateEnd)->get();
+        } else {
+            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+        }
+
+        // Return Response JSON
+        return $data;
+    }
     public function index(Request $req)
     {
         //  try{
@@ -61,45 +77,48 @@ class TestController extends Controller
 
         try {
             
-            $yesterdayStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
-            $yesterdayEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
-            $nowStart =  Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
-            $nowEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-            $req->outlet_id = 2;
-            $data = DB::select("SELECT
-            (SELECT  
-                    SUM(B.total_amount)
-            FROM `orders` A
-            INNER JOIN order_details B ON B.order_id = A.id
-            WHERE 
-                A.workstate_id = 2
-                AND A.outlet_id = $req->outlet_id
-                AND transaction_date BETWEEN '$nowStart' AND '$nowEnd') AS 'penjualan_hari_ini',
-            (SELECT 
-                    SUM(B.total_amount)
-            FROM `orders` A
-            INNER JOIN order_details B ON B.order_id = A.id
-            WHERE 
-                A.workstate_id = 2
-                AND A.outlet_id = $req->outlet_id
-                AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd') AS 'penjualan_kemarin',
-            (SELECT 
-                COUNT(A.id)
-            FROM `orders` A
-            WHERE 
-                A.workstate_id = 2
-                AND A.outlet_id = $req->outlet_id
-                AND transaction_date BETWEEN '$nowStart' AND '$nowEnd') AS 'transaksi_hari_ini',
-            (SELECT 
-                COUNT(A.id)
-            FROM `orders` A
-            WHERE 
-                A.workstate_id = 2
-                AND A.outlet_id = $req->outlet_id
-                AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd') AS 'transaksi_kemarin'
-            ");
+            
+            // $dateStart = Carbon::now()->subMonth()->firstOfMonth()->format('Y-m-d H:i:s');
+            // $dateEnd =  Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d H:i:s');
+            // var_dump($dateStart);
+            // var_dump($dateEnd);die;
+            // $id = 2;
+
+            // // sum
+            // $general = CashFlow::selectRaw('expense_categories.name as name,sum(cash_flows.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'cash_flows.expense_category_id')
+            //     ->where('outlet_id', $id)->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd])->get();
+
+            // $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')->where('outlet_id', $id)
+            //     ->whereBetween('po_date', [$dateStart, $dateEnd])->get();
+
+            // $payroll = Payroll::selectRaw('expense_categories.name as name,sum(payrolls.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'payrolls.expense_category_id')
+            //     ->where('outlet_id', $id)
+            //     ->whereBetween('payrolls.created_at', [$dateStart, $dateEnd])->get();
+
+            // $expense = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
+            //     ->where('outlet_id', $id)
+            //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
+
+            // $arr = json_encode(
+            //     array_merge(
+            //         json_decode($general, true),
+            //         json_decode($material, true),
+            //         json_decode($payroll, true),
+            //         json_decode($expense, true),
+            //     )
+            // );
+
+            // return response($arr);
+
+            $dateStart = Carbon::now()->subMonth()->firstOfMonth()->format('m');
+            $dateEnd =  Carbon::now()->format('Y');
+            $id = 2;
+            $type = "lastMonth";
+
+            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereMonth('created_at', $dateStart)->get();
 
             return response()->json($data);
+               
         } catch (\Exception $e) {
 
             // Return Exception Message

@@ -7,6 +7,7 @@ use App\Models\OrderDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Models\Order;
 
 class DashboardController extends Controller
 {
@@ -103,6 +104,24 @@ class DashboardController extends Controller
             return response()->json($data);
         } catch (\Exception $e) {
 
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function avgSelling(Request $req)
+    {
+        try{
+
+            $data = Order::selectRaw(' AVG(order_details.total_amount) as average')
+            ->join('order_details','order_details.order_id','=','orders.id')
+            ->where('orders.workstate_id',2)
+            ->where('orders.outlet_id',$req->outlet_id)
+            ->whereMonth('transaction_date', Carbon::now()->format('m'))->get();
+
+            return response()->json($data,200);
+
+        }catch(\Exception $e){
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

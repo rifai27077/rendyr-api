@@ -197,6 +197,8 @@ $router->get('/product-dashboard','DashboardController@productGrouping');
 $router->get('/category-dashboard','DashboardController@categoryGrouping');
 // get amount trancaction and selling
 $router->get('/general-dashboard','DashboardController@generalGrouping');
+// get average
+$router->get('/average-dashboard','DashboardController@avgSelling');
 /**
  * Expense Route
  */
