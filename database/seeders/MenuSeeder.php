@@ -237,7 +237,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Satuan Ukur',
-            'menu_type_id' => 2,
+            'menu_type_id' => 1,
             'navigation_to' => '/unit-of-measurement/',
             'icon_url' => 'fa-balance-scale',
             'order' => 28
@@ -245,7 +245,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Bank',
-            'menu_type_id' => 2,
+            'menu_type_id' => 1,
             'navigation_to' => '/bank/',
             'icon_url' => 'fa-credit-card',
             'order' => 29
@@ -253,7 +253,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Jenis Penjualan',
-            'menu_type_id' => 2,
+            'menu_type_id' => 1,
             'navigation_to' => '/selling-type/',
             'icon_url' => 'fa-ticket-alt',
             'order' => 30
@@ -275,10 +275,9 @@ class MenuSeeder extends Seeder
             'order' => 32
         ]);
 
-        // hide
         DB::table('menus')->insert([
             'name' => 'Tipe Kendaraan',
-            'menu_type_id' => 2,
+            'menu_type_id' => 1,
             'navigation_to' => '/vehicle-type/',
             'icon_url' => 'fa-truck',
             'order' => 33
@@ -286,7 +285,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Tipe Pelanggan',
-            'menu_type_id' => 2,
+            'menu_type_id' => 1,
             'navigation_to' => '/customer-type/',
             'icon_url' => 'fa-users',
             'order' => 34
@@ -294,7 +293,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Metode Pembayaran',
-            'menu_type_id' => 2,
+            'menu_type_id' => 1,
             'navigation_to' => '/payment-method/',
             'icon_url' => 'fa-money-bill-wave',
             'order' => 35
@@ -372,14 +371,6 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/bank/',
             'icon_url' => 'fa-credit-card',
             'order' => 7
-        ]);
-
-        DB::table('menus')->insert([
-            'name' => 'Satuan Ukur',
-            'menu_type_id' => 1,
-            'navigation_to' => '/unit-of-measurement/',
-            'icon_url' => 'fa-balance-scale',
-            'order' => 8
         ]);
 
     }
