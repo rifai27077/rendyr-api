@@ -18,7 +18,7 @@ class CouponController extends Controller
             'name' => 'required|min:3',
             'description' => 'nullable',
             'is_percent' => 'required|numeric',
-            'start_date' => 'required|date|after:yesterday',
+            'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
             'amount' => 'required',
             'max_amount' => 'required'

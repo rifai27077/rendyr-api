@@ -20,7 +20,7 @@ class CashFlowController extends Controller
             'is_debit' => 'required|numeric',
             'amount' => 'required|numeric',
             'transaction_date' => 'required|date',
-            'image' => 'required'
+            'image' => 'nullable|mimes:jpeg,jpg,png|max:3072'
         ]);
     }
 
@@ -82,7 +82,7 @@ class CashFlowController extends Controller
             ->addColumn('action', function($data) use($req) {
                 $url = 'cashflow';
                 $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                return view('component.cashflow_action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->editColumn('account_balance', function($data) {
                 return 'Rp ' . number_format($data->account_balance);
@@ -146,9 +146,12 @@ class CashFlowController extends Controller
         // Berhasil
         try {
 
-            $image = $req->file('image');
-            $image_name = time().'-'.Str::slug($req->name).'.'.$image->getClientOriginalExtension();
-            $image->move(public_path('image/cashflow'),$image_name);
+            $image_name = 'dummy-img.png';
+            if ($req->hasFile('image')) {
+                $image = $req->file('image');
+                $image_name = time().'-'.Str::slug($req->name).'.'.$image->getClientOriginalExtension();
+                $image->move(public_path('image/cashflow'),$image_name);
+            }
 
             $oldAccountBalance = Cashflow::orderBy('id', 'desc')->first()->account_balance;
             $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - $req->amount;
@@ -195,7 +198,30 @@ class CashFlowController extends Controller
         try {
 
             // Query Update Data
-            CashFlow::whereId($id)->update($req->except('_method'));
+            $imageName = CashFlow::findOrFail($id)->image;
+            if ($req->hasFile('image')) {
+                $oldImageName = CashFlow::findOrFail($id)->image;
+                if (!$oldImageName == 'dummy-img.png') {
+                    unlink(public_path('image/cashflow/' . $oldImageName));
+                }
+                // Upload Image
+                $image = $req->file('image');
+                $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('image/cashflow'), $imageName);
+            }
+
+            $oldAccountBalance = Cashflow::orderBy('id', 'desc')->first()->account_balance;
+            $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - $req->amount;
+            $cashflow = CashFlow::findOrFail($id);
+            $cashflow->name = $req->name;
+            $cashflow->outlet_id = $req->outlet_id;
+            $cashflow->description = $req->description;
+            $cashflow->is_debit = $req->is_debit;
+            $cashflow->amount = $req->amount;
+            $cashflow->account_balance = $newAccountBalance;
+            $cashflow->transaction_date = $req->transaction_date;
+            $cashflow->image = $imageName;
+            $cashflow->save();
 
             // Return Success Message
             return response()->json([

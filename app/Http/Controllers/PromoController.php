@@ -21,7 +21,7 @@ class PromoController extends Controller
             'description' => 'nullable',
             'is_percent' => 'required|numeric',
             'amount' => 'required|numeric',
-            'start_date' => 'required|date|after:yesterday',
+            'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date'
         ]);
     }
