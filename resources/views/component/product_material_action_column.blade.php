@@ -1,6 +1,6 @@
 @if ($purpose == 'select')
 
-  <button class="btn btn-sm btn-purple btn-check-material" data-stock="{{ $data->inventory->quantity }}" data-material-id="{{ $data->id }}" data-product-id="{{ $productId }}">Tambahkan</button>
+  <button class="btn btn-sm btn-purple btn-check-material" data-stock="{{ $quantity }}" data-material-id="{{ $data->id }}" data-product-id="{{ $productId }}">Tambahkan</button>
     
 @elseif ($purpose == 'display')
   

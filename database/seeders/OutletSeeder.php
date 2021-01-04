@@ -21,7 +21,7 @@ class OutletSeeder extends Seeder
         $data->code = '00000';
         $data->description = 'Vendor Kasair';
         $data->save();
-            
+
         $data = new Outlet;
         $data->company_id = 2;
         $data->struct_id = 1;

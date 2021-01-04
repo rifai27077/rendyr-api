@@ -16,9 +16,6 @@ class CreateStructsTable extends Migration
         Schema::create('structs', function (Blueprint $table) {
             $table->id();
 
-            // Foreign
-            $table->integer('outlet_id');
-
             // 
             $table->string('name');
             $table->string('description');

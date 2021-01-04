@@ -471,6 +471,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/other-products', 'ProductController@otherProductDataTable');
   // Detail Page
   $router->get('/product/{id}', 'ProductController@get');
+  $router->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
   $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
 
 

@@ -39,30 +39,30 @@ class PoController extends Controller
 
             // Query Data
             return DataTables::of($data->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'po';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->addColumn('material_name', function($data) {
-                return $data->productMaterial->name;
-            })
-            ->addColumn('unit_price', function($data) {
-                return 'Rp ' . number_format($data->unit_price);
-            })
-            ->editColumn('po_date', function($data) {
-                return date('d-m-Y', strtotime($data->po_date));
-            })
-            ->editColumn('quantity', function($data) {
-                return $data->quantity . ' ' . $data->productMaterial->uom->name;
-            })
-            ->editColumn('total_amount', function($data) {
-                return 'Rp ' .number_format($data->total_amount);
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'po';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('material_name', function ($data) {
+                    return $data->productMaterial->name;
+                })
+                ->addColumn('unit_price', function ($data) {
+                    return 'Rp ' . number_format($data->unit_price);
+                })
+                ->editColumn('po_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->po_date));
+                })
+                ->editColumn('quantity', function ($data) {
+                    return $data->quantity . ' ' . $data->productMaterial->uom->name;
+                })
+                ->editColumn('total_amount', function ($data) {
+                    return 'Rp ' . number_format($data->total_amount);
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
         } catch (\Exception $e) {
 
@@ -220,7 +220,7 @@ class PoController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

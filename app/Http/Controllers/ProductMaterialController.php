@@ -40,21 +40,21 @@ class ProductMaterialController extends Controller
 
             // Query Data
             return DataTables::of($data->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'product-material';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->editColumn('unit_price', function($data) {
-                return 'Rp ' . number_format($data->inventory->unit_price, null, null, '.');
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'product-material';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('unit_price', function ($data) {
+                    return 'Rp ' . number_format($data->inventory->unit_price, null, null, '.');
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
         } catch (\Exception $e) {
 
@@ -207,7 +207,7 @@ class ProductMaterialController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
     
@@ -238,7 +238,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::whereDoesntHave('productXProductMaterial', function(Builder $query) use($req) {
+            $data = ProductMaterial::whereDoesntHave('productXProductMaterial', function (Builder $query) use ($req) {
                 $query->where([
                     ['product_id', $req->id],
                     ['outlet_id', $req->outlet_id]
@@ -247,16 +247,21 @@ class ProductMaterialController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
-                ->editColumn('unit_price', function($data) {
+                ->editColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->inventory->unit_price, 0, '.', '.');
                 })
-                ->addColumn('available_stock', function($data) {
-                    return $data->inventory->quantity . ' ' . $data->uom->name;
+                ->addColumn('available_stock', function ($data) {
+                    if (isset($data->inventory->quantity)) {
+                        return $data->inventory->quantity . ' ' . $data->uom->name;
+                    } else {
+                        return '0 ' . $data->uom->name;
+                    }
                 })
-                ->addColumn('action', function($data) use($req) {
+                ->addColumn('action', function ($data) use ($req) {
                     $purpose = 'select';
                     $productId = $req->id;
-                    return view('component.product_material_action_column', compact('data', 'purpose', 'productId'))->render();
+                    isset($data->inventory->quantity) ? $quantity = $data->inventory->quantity : $quantity = 0;
+                    return view('component.product_material_action_column', compact('data', 'purpose', 'productId', 'quantity'))->render();
                 })
                 ->make(true);
 
@@ -266,7 +271,7 @@ class ProductMaterialController extends Controller
             return response()->json($e->getMessage(), 500);
 
         }
-	}
+    }
 	
 
     // Get Product Material of Product
@@ -282,25 +287,25 @@ class ProductMaterialController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
-                ->editColumn('unit_price', function($data) {
+                ->editColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->productMaterial->inventory->unit_price, null, null, '.');
                 })
-                ->editColumn('total_unit_price', function($data) {
+                ->editColumn('total_unit_price', function ($data) {
                     return 'Rp ' . number_format($data->total_unit_price, null, null, '.');
                 })
-                ->addColumn('name', function($data) {
+                ->addColumn('name', function ($data) {
                     return $data->productMaterial->name;
                 })
-                ->editColumn('quantity', function($data) {
+                ->editColumn('quantity', function ($data) {
                     return $data->quantity . ' ' . $data->productMaterial->uom->name;
                 })
-                ->addColumn('available_stock', function($data) {
+                ->addColumn('available_stock', function ($data) {
                     return $data->productMaterial->inventory->quantity . ' ' . $data->productMaterial->uom->name;
                 })
-                ->addColumn('description', function($data) {
+                ->addColumn('description', function ($data) {
                     return $data->productMaterial->description;
                 })
-                ->addColumn('action', function($data) use($id) {
+                ->addColumn('action', function ($data) use ($id) {
                     $productId = $id;
                     $purpose = 'display';
                     return view('component.product_material_action_column', compact('data', 'productId', 'purpose'))->render();
@@ -341,7 +346,7 @@ class ProductMaterialController extends Controller
 
     // Store Product Material to `product_x_product_material` Table
     public function storeProductMaterial(Request $req)
-    {    
+    {
         try {
 
             // Get Product Material UnitPrice
@@ -366,7 +371,7 @@ class ProductMaterialController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -396,7 +401,7 @@ class ProductMaterialController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -421,7 +426,7 @@ class ProductMaterialController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

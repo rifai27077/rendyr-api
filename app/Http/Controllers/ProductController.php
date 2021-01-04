@@ -8,7 +8,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
+use App\Models\ProductMaterial;
+use App\Models\Inventory;
+use App\Models\Po;
+use App\Models\ProductXProductMaterial;
 
 class ProductController extends Controller
 {
@@ -24,7 +29,10 @@ class ProductController extends Controller
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
             'name' => 'required|min:3',
             'is_sales' => 'nullable',
-            'sales_price' => 'nullable',
+            'is_retail' => 'nullable',
+            'sales_price' => Rule::requiredIf($req->is_sales == 1),
+            'unit_price' => Rule::requiredIf($req->is_retail == 1),
+            'stock' => Rule::requiredIf($req->is_retail == 1),
             'description' => 'nullable',
         ]);
     }
@@ -44,31 +52,31 @@ class ProductController extends Controller
 
             // Query Data
             return DataTables::of($data->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'product';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->addColumn('category_name', function($data) {
-                return $data->productCategory->name;
-            })
-            ->addColumn('selling_type_name', function($data) {
-                return $data->sellingType->name;
-            })
-            ->addColumn('product_image', function($data) use ($req) {
-                $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
-                return view('component.image_column', compact('image'));
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->editColumn('sales_price', function($data) {
-                return 'Rp ' . number_format($data->sales_price);
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'product';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('category_name', function ($data) {
+                    return $data->productCategory->name;
+                })
+                ->addColumn('selling_type_name', function ($data) {
+                    return $data->sellingType->name;
+                })
+                ->addColumn('product_image', function ($data) use ($req) {
+                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
+                    return view('component.image_column', compact('image'));
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('sales_price', function ($data) {
+                    return 'Rp ' . number_format($data->sales_price);
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
         } catch (\Exception $e) {
 
@@ -85,7 +93,7 @@ class ProductController extends Controller
         try {
 
             // Query Data
-            $data = Product::whereHas('inventory', function(Builder $query) {
+            $data = Product::whereHas('inventory', function (Builder $query) {
                 $query->where('quantity', '!=', 0);
             })->where([
                 ['outlet_id', $req->outlet_id],
@@ -110,11 +118,11 @@ class ProductController extends Controller
         try {
             // Query Data
             $data = Product::has('productXProductMaterials')->where([
-                ['outlet_id', $req->outlet_id], 
-                ['selling_type_id', 1], 
+                ['outlet_id', $req->outlet_id],
+                ['selling_type_id', 1],
                 ['is_sales', 1]
             ])->with('promo:id,amount,is_percent')->paginate();
-            $data->getCollection()->transform(function($item) {
+            $data->getCollection()->transform(function ($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
@@ -135,7 +143,7 @@ class ProductController extends Controller
         }
     }
 
-    
+
     public function otherProductDataTable(Request $req)
     {
         try {
@@ -147,25 +155,25 @@ class ProductController extends Controller
                 ['selling_type_id', 2]
             ])->get();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use ($req) {
-                $url = 'other-transaction';
-                $outlet_id = $req->outlet_id;
-                $role_id = $req->role_id;
-                return view('component.other_transaction_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-            })
-            ->editColumn('sales_price', function($data) {
-                return 'Rp ' . number_format($data->sales_price, null, null, '.');
-            })
-            ->addColumn('stock', function($data) {
-                return $data->productXProductMaterials[0]->productMaterial->inventory->quantity . ' ' . $data->productXProductMaterials[0]->productMaterial->uom->name;
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'other-transaction';
+                    $outlet_id = $req->outlet_id;
+                    $role_id = $req->role_id;
+                    return view('component.other_transaction_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
+                })
+                ->editColumn('sales_price', function ($data) {
+                    return 'Rp ' . number_format($data->sales_price, null, null, '.');
+                })
+                ->addColumn('stock', function ($data) {
+                    return $data->productXProductMaterials[0]->productMaterial->inventory->quantity . ' ' . $data->productXProductMaterials[0]->productMaterial->uom->name;
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
         } catch (\Exception $e) {
 
@@ -195,7 +203,7 @@ class ProductController extends Controller
 
             // Query Data
             $data = Product::where($where)->with('productCategory', 'promo')->get();
-            $data->transform(function($item) {
+            $data->transform(function ($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
@@ -217,7 +225,28 @@ class ProductController extends Controller
     }
 
 
-    // Get 1 Row Data - Detail Page
+    // Get 1 Row Data - Master Data
+    public function getForMaster(Request $req, $id)
+    {
+        try {
+            // Query Data
+            $data = Product::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->first();    
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+    
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get 1 Row Data - General Use
     public function get(Request $req, $id)
     {
         try {
@@ -226,7 +255,7 @@ class ProductController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->get();
-            $data->transform(function($item) {
+            $data->transform(function ($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
@@ -268,12 +297,12 @@ class ProductController extends Controller
                     return $data->order->customer_name;
                 })
                 ->addColumn('order_amount', function ($data) {
-                    return  'Rp ' . number_format($data->amount);
+                    return 'Rp ' . number_format($data->amount);
                 })
                 ->addColumn('order_total_amount', function ($data) {
-                    return  'Rp ' . number_format($data->total_amount);
+                    return 'Rp ' . number_format($data->total_amount);
                 })
-                ->editColumn('created_at', function($data) {
+                ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->make(true);
@@ -303,6 +332,7 @@ class ProductController extends Controller
         try {
 
             // Query Insert Product Image
+            $imageName = 'dummy-img.png';
             if ($req->hasFile('product_image')) {
 
                 // Upload Image
@@ -331,6 +361,41 @@ class ProductController extends Controller
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
             $product->save();
+
+            // Insert Material Data
+            if (isset($req->is_retail) && $req->is_retail == 1) {
+                $material = new ProductMaterial;
+                $material->outlet_id = $req->outlet_id;
+                $material->uom_id = 4;
+                $material->name = $req->name;
+                $material->description = $req->description;
+                $material->save();
+
+                $inventory = new Inventory;
+                $inventory->outlet_id = $req->outlet_id;
+                $inventory->uom_id = 4;
+                $inventory->product_material_id = $material->id;
+                $inventory->unit_price = $req->unit_price;
+                $inventory->save();
+
+                $po = new Po;
+                $po->outlet_id = $req->outlet_id;
+                $po->product_material_id = $material->id;
+                $po->po_date = date('Y-m-d');
+                $po->po_number = Str::random(6);
+                $po->quantity = $req->stock;
+                $po->unit_price = $req->unit_price;
+                $po->total_amount = ($req->unit_price * $req->stock);
+                $po->save();
+
+                $data = new ProductXProductMaterial;
+                $data->outlet_id = $req->outlet_id;
+                $data->product_id = $product->id;
+                $data->quantity = 1;
+                $data->total_unit_price = ($req->unit_price * $data->quantity);
+                $data->product_material_id = $material->id;
+                $data->save();
+            }
 
             // Return Success Message
             return response()->json([
@@ -439,7 +504,7 @@ class ProductController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

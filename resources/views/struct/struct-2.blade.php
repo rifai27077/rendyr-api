@@ -3,11 +3,11 @@
         font-size: 16px;
         font-weight: bold;
         width: 100%;
-        /* font-family: 'Times New Roman'; */
     }
 </style>
 
-<div class="struct-wrapper">
+<div class="row no-gutters">
+<div class="struct-wrapper col-12">
     <div class="px-1">
 
         <div class="struct-header text-center mt-3">
@@ -182,4 +182,5 @@
         </div>
 
     </div>
+</div>
 </div>
