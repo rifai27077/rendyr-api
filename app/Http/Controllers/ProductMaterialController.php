@@ -21,7 +21,6 @@ class ProductMaterialController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'uom_id' => 'required|numeric|exists:App\Models\Uom,id',
             'name' => 'required|min:3',
-            'sales_price' => 'required|numeric',
             'description' => 'nullable'
         ]);
     }
@@ -123,7 +122,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Insert Data
-            $material = ProductMaterial::create($req->all());
+            $material = ProductMaterial::create($req->except('unit_price'));
 
             // Query Insert Inventory
             $inventory = new Inventory;

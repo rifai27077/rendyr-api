@@ -362,6 +362,7 @@ class ProductController extends Controller
             $product->image = $imageName;
             $product->name = $req->name;
             $product->is_sales = $req->is_sales;
+            $product->is_retail = $req->is_retail;
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
             $product->save();
@@ -432,6 +433,7 @@ class ProductController extends Controller
         try {
 
             // Query Update Product Image
+            $imageName = Product::findOrFail($id)->image;
             if ($req->hasFile('product_image')) {
 
                 // Delete Old Image

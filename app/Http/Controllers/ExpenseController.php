@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Expense;
-use App\Models\ExpenseCategory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -11,7 +11,7 @@ use Yajra\DataTables\Facades\DataTables;
 class ExpenseController extends Controller
 {
 
-    // Validation
+    // Validations
     public function validation($req)
     {
         return Validator::make($req->all(), [
@@ -27,8 +27,10 @@ class ExpenseController extends Controller
     // Index Page
     public function index(Request $req)
     {
-        $data = Expense::where('outlet_id', $req->outlet_id);
-        
+        $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function(Builder $query) {
+            $query->where('is_general', 1);
+        });
+
         if ($req->endDate && $req->startDate) {
             $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
         }

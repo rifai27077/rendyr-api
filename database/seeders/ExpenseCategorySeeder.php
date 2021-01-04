@@ -18,17 +18,38 @@ class ExpenseCategorySeeder extends Seeder
         // Truncate Table
         ExpenseCategory::truncate();
 
-        ExpenseCategory::insert([
-            'name' => 'Kategori Umum'
-        ]);
-        ExpenseCategory::insert([
-            'name' => 'Kategori Stok Material'
-        ]);
-        ExpenseCategory::insert([
-            'name' => 'kategori Penggajian'
-        ]);
-        ExpenseCategory::insert([
-            'name' => 'Kategori Lainnya'
-        ]);
+        $db = new ExpenseCategory;
+        $db->name = 'Umum';
+        $db->is_general = 1;
+        $db->description = 'Umum';
+        $db->save();
+
+        $db = new ExpenseCategory;
+        $db->name = 'Stok Material';
+        $db->description = 'Stok Material';
+        $db->save();
+
+        $db = new ExpenseCategory;
+        $db->name = 'Penggajian';
+        $db->description = 'Penggajian';
+        $db->save();
+
+        $db = new ExpenseCategory;
+        $db->name = 'Lainnya';
+        $db->is_general = 1;
+        $db->description = 'Lainnya';
+        $db->save();
+
+        $db = new ExpenseCategory;
+        $db->name = 'Umum Listrik';
+        $db->is_general = 1;
+        $db->description = 'Umum Listrik';
+        $db->save();
+
+        $db = new ExpenseCategory;
+        $db->name = 'Umum Air';
+        $db->is_general = 1;
+        $db->description = 'Umum Air';
+        $db->save();
     }
 }

@@ -215,7 +215,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
   // Get All Data
   $router->get('/expense-categories/fetch', 'ExpenseCategoryController@fetch');
-
+  // Get General Data
+  $router->get('/expense-categories/fetch-general-categories', 'ExpenseCategoryController@fetchGeneralCategories');
 
 
   /**

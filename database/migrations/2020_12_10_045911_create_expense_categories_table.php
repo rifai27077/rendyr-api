@@ -17,6 +17,7 @@ class CreateExpenseCategoriesTable extends Migration
 
             // 
             $table->string('name');
+            $table->integer('is_general')->default(0);
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
