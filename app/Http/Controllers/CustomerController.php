@@ -15,7 +15,7 @@ class CustomerController extends Controller
     private $rules;
 
     // Construktor
-    public function __construct() 
+    public function __construct()
     {
         $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -50,23 +50,23 @@ class CustomerController extends Controller
 
             // Query Data
             return DataTables::of($data->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'customer';
-                $outlet_id = $req->outlet_id;
-                if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {     // For Cashier Page
-                    $modal = 'customer';
-                    return view('component.cashier_modal_table_action_column', compact('data', 'modal', 'outlet_id'))->render();
-                } else {    // For Customer Page
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                }
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'customer';
+                    $outlet_id = $req->outlet_id;
+                    if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {     // For Cashier Page
+                        $modal = 'customer';
+                        return view('component.cashier_modal_table_action_column', compact('data', 'modal', 'outlet_id'))->render();
+                    } else {    // For Customer Page
+                        return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                    }
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
         } catch (\Exception $e) {
 
@@ -96,7 +96,7 @@ class CustomerController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -134,19 +134,19 @@ class CustomerController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
-                ->editColumn('created_at', function($data) {
+                ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->editColumn('total_amount', function($data) {
+                ->editColumn('total_amount', function ($data) {
                     return 'Rp ' . number_format($data->total_amount);
                 })
-                ->editColumn('coupon_amount', function($data) {
+                ->editColumn('coupon_amount', function ($data) {
                     return 'Rp ' . number_format($data->coupon_amount);
                 })
-                ->addColumn('order_coupon_name', function($data) {
+                ->addColumn('order_coupon_name', function ($data) {
                     return $data->order->coupon_name;
                 })
-                ->addColumn('action', function($data) {
+                ->addColumn('action', function ($data) {
                     return view('component.customer_order_history_action_column', compact('data'))->render();
                 })
                 ->make(true);
@@ -170,13 +170,13 @@ class CustomerController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
-                ->editColumn('created_at', function($data) {
+                ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->editColumn('amount', function($data) {
+                ->editColumn('amount', function ($data) {
                     return 'Rp ' . number_format($data->amount);
                 })
-                ->addColumn('total_amount', function($data) {
+                ->addColumn('total_amount', function ($data) {
                     return 'Rp ' . number_format($data->total_amount);
                 })
                 ->make(true);
@@ -276,7 +276,7 @@ class CustomerController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

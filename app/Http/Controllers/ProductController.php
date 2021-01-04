@@ -332,6 +332,10 @@ class ProductController extends Controller
         try {
 
             // Query Insert Product Image
+            $req->promo_id = 1;
+            if (isset($req->promo_id)) {
+                $req->promo_id = $req->promo_id;
+            }
             $imageName = 'dummy-img.png';
             if ($req->hasFile('product_image')) {
 
