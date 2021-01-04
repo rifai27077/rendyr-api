@@ -48,7 +48,9 @@ class AbsenceReportController extends Controller
                 $url = 'reporting';
                 $outlet_id = $req->outlet_id;
                 $role_id = $req->role;
-                return view('component.absence_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
+                $dateStart = $req->dateStart;
+                $dateEnd = $req->dateEnd;
+                return view('component.absence_action_column', compact('data', 'url', 'outlet_id', 'role_id','dateStart','dateEnd'))->render();
             })
             ->addColumn('id', function ($data) {
                 return $data->id;

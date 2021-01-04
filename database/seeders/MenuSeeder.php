@@ -180,7 +180,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Laporan Rekapitulasi Absen',
+            'name' => 'Rekapitulasi Absen',
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/absence-report.php',
             'icon_url' => 'fa-file-pdf',
