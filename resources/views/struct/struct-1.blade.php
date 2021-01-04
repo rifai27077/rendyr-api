@@ -2,7 +2,7 @@
     .struct-wrapper {
         font-size: 12px !important;
         /* font-weight: lighter !important; */
-        width: 250px;
+        width: 100%;
         /* font-family: 'Times New Roman'; */
     }
 </style>

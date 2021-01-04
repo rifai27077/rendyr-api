@@ -24,7 +24,7 @@ class CustomerController extends Controller
             'email' => 'required|email:rfc,dns|unique:customers,email',
             'description' => 'nullable',
             'address' => 'required',
-            'phone' => 'required|numeric|digits:12'
+            'phone' => 'required|numeric|min:10'
         ];
     }
 

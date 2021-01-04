@@ -26,12 +26,6 @@ class CustomerType extends Model
      * Eloquent Relation
      */
 
-    // Belongs
-    public function outlet()
-    {
-        return $this->belongsTo(Outlet::class);
-    }
-
     // Has
     public function customers()
     {

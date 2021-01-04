@@ -14,7 +14,6 @@ class CustomerTypeController extends Controller
     public function validation($req)
     {
         return Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
             'description' => 'nullable',
         ]);
@@ -27,7 +26,7 @@ class CustomerTypeController extends Controller
         try {
 
             // Query
-            $data = CustomerType::where('outlet_id', $req->outlet_id)->get();
+            $data = CustomerType::all();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function($data) use($req) {
@@ -57,7 +56,7 @@ class CustomerTypeController extends Controller
         try {
 
             // Query Data
-            $data = CustomerType::where('outlet_id', $req->outlet_id)->get();
+            $data = CustomerType::all();
 
             // Return JSON
             return response()->json($data);
@@ -78,7 +77,6 @@ class CustomerTypeController extends Controller
 
             // Query Data
             $data = CustomerType::where([
-                ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->first();
 

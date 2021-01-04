@@ -59,11 +59,6 @@ class Outlet extends Model
         return $this->hasMany(Customer::class);
     }
 
-    public function customerTypes()
-    {
-        return $this->hasMany(CustomerType::class);
-    }
-
     public function inventories()
     {
         return $this->hasMany(Inventory::class);

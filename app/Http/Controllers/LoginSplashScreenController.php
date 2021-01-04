@@ -15,7 +15,7 @@ class LoginSplashScreenController extends Controller
     public function validation($req)
     {
         return Validator::make($req->all(), [
-            'image' => 'nullable|mimes:png|max:3072',
+            'image' => 'required|mimes:png|max:3072',
         ]);
     }
 

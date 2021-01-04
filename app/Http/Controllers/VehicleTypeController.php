@@ -14,7 +14,6 @@ class VehicleTypeController extends Controller
     public function validation($req)
     {
         return Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
             'description' => 'nullable'
         ]);
@@ -27,7 +26,7 @@ class VehicleTypeController extends Controller
         try {
 
             // Query Data
-            $data = VehicleType::where('outlet_id', $req->outlet_id)->get();
+            $data = VehicleType::all();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) use($req) {
@@ -57,7 +56,7 @@ class VehicleTypeController extends Controller
         try {
 
             // Query Data
-            $data = VehicleType::where('outlet_id', $req->outlet_id);
+            $data = VehicleType::all();
 
             // Return JSON
             return response()->json($data);
@@ -78,7 +77,6 @@ class VehicleTypeController extends Controller
 
             // Query Data
             $data = VehicleType::where([
-                ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->first();
 

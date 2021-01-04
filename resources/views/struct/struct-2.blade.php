@@ -2,17 +2,16 @@
     .struct-wrapper {
         font-size: 16px;
         font-weight: bold;
-        width: 250px;
+        width: 100%;
         /* font-family: 'Times New Roman'; */
     }
-
 </style>
 
 <div class="struct-wrapper">
     <div class="px-1">
 
         <div class="struct-header text-center mt-3">
-            
+
             <img src="{{ url('/image/outlet/' . $outletImage) }}" alt="" width="50%">
 
             @if (!isset($request))
