@@ -164,7 +164,7 @@ class ProductMaterialController extends Controller
 
             // Query Update Data
             $material = ProductMaterial::whereId($id)->first();
-            $material->update($req->except('_method'));
+            $material->update($req->except('_method', 'sales_price'));
             
             // Update Inventory Table
             $inventory = Inventory::where('product_material_id', $id)->first();

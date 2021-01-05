@@ -29,18 +29,18 @@ class ProductCategoryController extends Controller
             // Query Data
             $data = ProductCategory::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'product-category';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'product-category';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
         } catch (\Exception $e) {
 
@@ -65,7 +65,7 @@ class ProductCategoryController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -178,7 +178,7 @@ class ProductCategoryController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

@@ -119,7 +119,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . $data->total_amount;
+                        $dataAmount = "Rp " . $data->total_amount;
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -128,7 +128,7 @@ class ReportController extends Controller
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
                 orders.transaction_date     as created_at, 
@@ -160,7 +160,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . $data->total_amount;
+                        $dataAmount = "Rp " . $data->total_amount;
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -169,7 +169,7 @@ class ReportController extends Controller
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
                 orders.transaction_date     as created_at, 
@@ -201,7 +201,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . $data->total_amount;
+                        $dataAmount = "Rp " . $data->total_amount;
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -210,7 +210,7 @@ class ReportController extends Controller
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
                 orders.transaction_date     as created_at, 
@@ -242,7 +242,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . $data->total_amount;
+                        $dataAmount = "Rp " . $data->total_amount;
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -251,7 +251,7 @@ class ReportController extends Controller
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
                 orders.transaction_date     as created_at, 
@@ -283,7 +283,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . $data->total_amount;
+                        $dataAmount = "Rp " . $data->total_amount;
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -349,7 +349,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -358,7 +358,7 @@ class ReportController extends Controller
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
                     orders.transaction_date     as created_at, 
@@ -394,7 +394,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -403,7 +403,7 @@ class ReportController extends Controller
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
                     orders.transaction_date     as created_at, 
@@ -439,7 +439,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -448,7 +448,7 @@ class ReportController extends Controller
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
                     orders.transaction_date     as created_at, 
@@ -484,7 +484,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -493,7 +493,7 @@ class ReportController extends Controller
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
                     orders.transaction_date     as created_at, 
@@ -529,7 +529,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
                     ->removeColumn('id')
@@ -565,7 +565,7 @@ class ReportController extends Controller
                 ->get();
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
@@ -573,7 +573,7 @@ class ReportController extends Controller
                 ->get();
         } else if ($req->date_type == "lastMonth") {
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
@@ -581,7 +581,7 @@ class ReportController extends Controller
                 ->get();
         } else if ($req->date_type == "year") {
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
@@ -589,7 +589,7 @@ class ReportController extends Controller
                 ->get();
         } else if ($req->date_type == "custom") {
             $dateStart = $req->start;
-            $dateEnd =  $req->end;
+            $dateEnd = $req->end;
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
@@ -635,7 +635,7 @@ class ReportController extends Controller
             return response()->json($data);
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
@@ -648,7 +648,7 @@ class ReportController extends Controller
             return response()->json($data);
         } else if ($req->date_type == "lastMonth") {
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
@@ -661,7 +661,7 @@ class ReportController extends Controller
             return response()->json($data);
         } else if ($req->date_type == "year") {
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
@@ -674,7 +674,7 @@ class ReportController extends Controller
             return response()->json($data);
         } else if ($req->date_type == "custom") {
             $dateStart = $req->start;
-            $dateEnd =  $req->end;
+            $dateEnd = $req->end;
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')

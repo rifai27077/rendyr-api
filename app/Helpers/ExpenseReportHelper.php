@@ -52,7 +52,7 @@ class ExpenseReportHelper
                 return $data->expenseCategory->name;
             })
             ->addColumn('total_amount', function ($data) {
-                $dataAmount =  "Rp " . $data->amount;
+                $dataAmount = "Rp " . $data->amount;
                 return $dataAmount;
             })
             ->removeColumn('id')
@@ -157,7 +157,7 @@ class ExpenseReportHelper
         } else if ($dateType == 'custom') { // Sum custom date
             $data = $data->whereBetween('created_at', [$dateStart, $dateEnd]);
         }
-        
+
         return $data;
     }
 

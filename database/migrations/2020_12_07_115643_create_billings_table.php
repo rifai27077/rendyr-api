@@ -31,14 +31,14 @@ class CreateBillingsTable extends Migration
             $table->integer('subscription_package_duration');
             $table->integer('subscription_package_price');
             $table->string('workstate_name');
-            $table->string('billing_image');
+            $table->string('billing_image')->nullable();
             // Batas Waktu Untuk Membayar
             // $table->date('end_date')->default($dateEnd);
             // Tanggal Kirim bukti transfer
             $table->dateTime('confirmed_at');
             // Tanggal Konfirmasi Oleh Vendor
             $table->dateTime('approved_at');
-            
+
             $table->timestamps();
             $table->softDeletes();
         });
