@@ -176,6 +176,7 @@ class AuthController extends Controller
                         'user_role_id' => $user->userXRole->role_id,
                         'user_role_name' => $user->userXRole->role->name,
                         'outlet_id' => $user->outlet_id,
+                        'outlet_name' => $user->outlet->name
                     ]);
                 }
                 return response()->json([
