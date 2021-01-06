@@ -212,12 +212,12 @@ class ProductMaterialController extends Controller
     
 
     // Get All For Sale Official Products Which Has Stock
-    public function fetch()
+    public function fetch(Request $req)
     {
         try {
 
             // Query Data
-            $data = ProductMaterial::has('inventory')->with('uom')->get();
+            $data = ProductMaterial::has('inventory')->with('uom')->where('outlet_id', $req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);

@@ -14,8 +14,6 @@ class SellingReportHelper
         $top = new OrderDetail;
         $bottom = new OrderDetail;
         $order = new Payment;
-        // $top->where('outlet_id', $outlet_id);
-        // $bottom->where('outlet_id', $outlet_id);
 
         if ($dateType == 'days') { // Sum last 7 days
 
@@ -62,9 +60,17 @@ class SellingReportHelper
         }
 
         $top = $top->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->limit(1)->first();
-        $topCount = OrderDetail::where('product_id', $top->product_id)->count();
+        if (isset($top->product_id)) {
+            $topCount = OrderDetail::where('product_id', $top->product_id)->count();
+        } else {
+            $topCount = 0;
+        }
         $bottom = $bottom->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
-        $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->count();
+        if (isset($bottom->product_id)) {
+            $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->count();
+        } else {
+            $bottomCount = 0;
+        }
 
         $result = [
             'topOrder' => intval($order->max('final_amount')),

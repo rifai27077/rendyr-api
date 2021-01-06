@@ -893,7 +893,7 @@ class ExpenseReportController extends Controller
                 $table = new Expense;
             }
             $table->where('outlet_id', $req->outlet_id);
-            $data = ExpenseReportHelper::getExpenseReport($table, $req->date_type, $req->dateStart, $req->dateEnd);
+            $data = ExpenseReportHelper::getExpenseReport($table, $req->date_type, $req->dateStart, $req->dateEnd, $req->outlet_id);
 
             // Return Response JSON
             return response()->json($data->sum('amount'));

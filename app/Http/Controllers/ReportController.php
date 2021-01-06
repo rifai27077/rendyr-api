@@ -26,27 +26,27 @@ class ReportController extends Controller
             if ($req->date_type == "days") {
                 $dateStart = Carbon::now();
                 $dateEnd = Carbon::now()->subDays(7);
-                $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->sum("total_amount");
+                $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)->sum("total_amount");
                 return response()->json($data);
             }
             // if this month
             else if ($req->date_type == "thisMonth") {
-                $data = OrderDetail::whereMonth('created_at', Carbon::now()->format('m'))->sum("total_amount");
+                $data = OrderDetail::whereMonth('created_at', Carbon::now()->format('m'))->where('outlet_id', $req->outlet_id)->sum("total_amount");
                 return response()->json($data);
             }
             // if last month
             else if ($req->date_type == "lastMonth") {
-                $data = OrderDetail::whereMonth('created_at', Carbon::now()->subMonth()->format('m'))->sum("total_amount");
+                $data = OrderDetail::whereMonth('created_at', Carbon::now()->subMonth()->format('m'))->where('outlet_id', $req->outlet_id)->sum("total_amount");
                 return response()->json($data);
             }
             // if this year
             else if ($req->date_type == "year") {
-                $data = OrderDetail::whereYear('created_at', Carbon::now()->format('Y'))->sum("total_amount");
+                $data = OrderDetail::whereYear('created_at', Carbon::now()->format('Y'))->where('outlet_id', $req->outlet_id)->sum("total_amount");
                 return response()->json($data);
             }
             //if last year
             else if ($req->date_type == "last year") {
-                $data = OrderDetail::whereYear('created_at', Carbon::now()->subMonth()->format('Y'))->sum("total_amount");
+                $data = OrderDetail::whereYear('created_at', Carbon::now()->subMonth()->format('Y'))->where('outlet_id', $req->outlet_id)->sum("total_amount");
             } else if ($req->date_type == "custom") {
 
                 $start = Carbon::parse($req->dateStart)
@@ -57,7 +57,7 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
 
-                $data = OrderDetail::whereBetween('created_at', [$start, $end])->sum("total_amount");
+                $data = OrderDetail::whereBetween('created_at', [$start, $end])->where('outlet_id', $req->outlet_id)->sum("total_amount");
                 return response()->json($data);
             }
 
