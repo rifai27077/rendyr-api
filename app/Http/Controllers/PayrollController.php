@@ -7,6 +7,7 @@ use App\Models\Employee;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Carbon;
 
 class PayrollController extends Controller
 {
@@ -28,12 +29,34 @@ class PayrollController extends Controller
     {
         try {
 
-            // Query Data
-            $data = Payroll::where('outlet_id', $req->outlet_id);
-
-            if ($req->startDate && $req->endDate) {
-                $data->whereBetween('payroll_date', [$req->startDate, $req->endDate]);
+            if($req->date_type == "days"){
+                $dateStart =Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+                
+            }else if($req->date_type == "thisMonth"){
+                $dateStart =Carbon::now()->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+                
+            }else if($req->date_type == "lastMonth"){
+                $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
+    
+            }else if($req->date_type == "year"){
+                $dateStart =Carbon::now()->firstOfYear()->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd =  Carbon::now()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
+    
+            }else if($req->date_type == "custom"){
+                $dateStart =  $req->startDate;
+                $dateEnd = $req->endDate;
+             
             }
+            // Query Data
+            $data = Payroll::where('outlet_id', $req->outlet_id)
+            ->whereBetween('payroll_date', [$dateStart, $dateEnd]);
+
+            // if ($req->startDate && $req->endDate) {
+            //     $data->whereBetween('payroll_date', [$dateStart, $dateEnd]);
+            // }
 
             return DataTables::of($data->get())
             ->addIndexColumn()
