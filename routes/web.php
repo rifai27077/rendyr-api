@@ -41,7 +41,7 @@ $router->post('/email-activation', 'EmailActivationController@activate');
  * Middleware
  */
 
-$router->group(['middleware' => 'client'], function () use ($router) {
+// $router->group(['middleware' => 'client'], function () use ($router) {
 
   // Absence Route
   $router->get('/user-absence/{id}', 'AbsenceController@users');
@@ -794,4 +794,4 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/test', 'TestController@index');
   $router->get('/', 'Controller@welcome');
 
-});
+// });

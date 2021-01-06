@@ -176,7 +176,7 @@ class OutletController extends Controller
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
-            'code' => 'required|min:3',
+            // 'code' => 'required|min:3',
             'address' => 'required|min:3',
             'tax_name' => 'string',
             'tax_amount' => 'numeric',

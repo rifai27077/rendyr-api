@@ -56,12 +56,12 @@ class PromoTypeController extends Controller
 
 
     // Get Data
-    public function fetch()
+    public function fetch(Request $req)
     {
         try {
 
             // Query Data
-            $data = PromoType::all();
+            $data = PromoType::where('outlet_id', $req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);
