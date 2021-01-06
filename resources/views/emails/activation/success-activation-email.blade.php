@@ -34,10 +34,10 @@
                     <div>Akun Kamu Sudah Berhasil Di Aktivasi, Selamat Menikmati Layanan Dari Kasair</div>
                 </div>
                 <div class="divider"></div>
-                <h4 style="font-size: 1.5rem ; text-align: center"><span class="font-weight-bold text-pink"
-                        style="font-size: 2rem;">K</span>asair
-                </h4>
-                <div style="text-align: center" class="text-pink">WellMagic Media Digital @ {{ date('Y') }}</div>
+                <div class="text-center">
+                    <img src="{{ public_path('/image/logo') }}/kasair_header.png" alt="" style="width: 120px;">
+                </div>
+                <div style="text-align: center" class="text-pink">@ 2021 KASAIR ALL Rights Reserved</div>
             </div>
         @endcomponent
     @endslot

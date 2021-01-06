@@ -103,7 +103,6 @@ class AuthController extends Controller
             $activation->code = Str::random(6);
             $activation->save();
 
-
             // Send Activation Code Via Email
             $data = [
                 'name' => $user->name,
