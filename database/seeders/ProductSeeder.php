@@ -64,6 +64,7 @@ class ProductSeeder extends Seeder
         $db->code = Str::random(8);
         $db->name = 'Gayung';
         $db->is_sales = 1;
+        $db->is_retail = 1;
         $db->sales_price = 25000;
         $db->description = 'Gayung';
         $db->save();
@@ -77,6 +78,7 @@ class ProductSeeder extends Seeder
         $db->code = Str::random(8);
         $db->name = 'Power Bank';
         $db->is_sales = 1;
+        $db->is_retail = 1;
         $db->sales_price = 95000;
         $db->description = 'Power Bank';
         $db->save();

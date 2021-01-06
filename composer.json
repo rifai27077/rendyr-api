@@ -1,11 +1,16 @@
 {
     "name": "laravel/lumen",
     "description": "The Laravel Lumen Framework.",
-    "keywords": ["framework", "laravel", "lumen"],
+    "keywords": [
+        "framework",
+        "laravel",
+        "lumen"
+    ],
     "license": "MIT",
     "type": "project",
     "require": {
         "php": "^7.3",
+        "barryvdh/laravel-dompdf": "^0.9.0",
         "dusterio/lumen-passport": "^0.3.1",
         "illuminate/mail": "^8.16",
         "laravel/lumen-framework": "^8.0",

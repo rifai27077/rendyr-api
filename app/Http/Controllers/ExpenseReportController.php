@@ -37,26 +37,26 @@ class ExpenseReportController extends Controller
     public function productMaterialExpense($id, $dateStart, $dateEnd, $type)
     {
 
-        
+
         $data = Po::with('productMaterial', 'expenseCategory')->where('outlet_id', $id)
-        ->whereBetween('po_date', [$dateStart, $dateEnd])->get();
+            ->whereBetween('po_date', [$dateStart, $dateEnd])->get();
 
         return $data;
     }
 
-    public function payrollExpense($id,$dateStart, $dateEnd)
+    public function payrollExpense($id, $dateStart, $dateEnd)
     {
         $data = Payroll::with('user', 'expenseCategory')
-            ->where('outlet_id', $id) ->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+            ->where('outlet_id', $id)->whereBetween('created_at', [$dateStart, $dateEnd])->get();
 
         return $data;
     }
 
     public function otherExpense($id, $dateStart, $dateEnd, $type)
     {
-       
-            $data = Expense::with('expenseCategory')->where('outlet_id', $id)
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+
+        $data = Expense::with('expenseCategory')->where('outlet_id', $id)
+            ->whereBetween('created_at', [$dateStart, $dateEnd])->get();
 
         return $data;
     }
@@ -141,7 +141,7 @@ class ExpenseReportController extends Controller
 
         if ($req->date_type == "days") {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
             $id = $req->id;
 
             // sum
@@ -173,7 +173,7 @@ class ExpenseReportController extends Controller
             return response($arr);
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
             $id = $req->id;
 
             // sum
@@ -203,7 +203,7 @@ class ExpenseReportController extends Controller
             return response($arr);
         } else if ($req->date_type == "lastMonth") {
             $dateStart = Carbon::now()->subMonth()->firstOfMonth()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d H:i:s');
             $id = $req->id;
 
             // sum
@@ -233,7 +233,7 @@ class ExpenseReportController extends Controller
             return response($arr);
         } else if ($req->date_type == "year") {
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             $id = $req->id;
 
             // sum
@@ -293,7 +293,7 @@ class ExpenseReportController extends Controller
             return response($arr);
         } else {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
-            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
             $id = $req->id;
 
             // sum
@@ -364,7 +364,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -383,7 +383,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->total_amount;
+                            $dataAmount = "Rp " . $data->total_amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -408,7 +408,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -430,7 +430,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -440,7 +440,7 @@ class ExpenseReportController extends Controller
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
                 $id = $req->id;
                 $type = $req->date_type;
 
@@ -458,7 +458,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -477,7 +477,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->total_amount;
+                            $dataAmount = "Rp " . $data->total_amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -502,7 +502,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -524,7 +524,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -535,7 +535,7 @@ class ExpenseReportController extends Controller
             else if ($req->date_type == "thisMonth") {
                 // where type == this month dateStart = month , dateEnd = year
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
                 $id = $req->id;
                 $type = $req->date_type;
 
@@ -552,7 +552,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -571,7 +571,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->total_amount;
+                            $dataAmount = "Rp " . $data->total_amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -596,7 +596,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -618,7 +618,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -629,7 +629,7 @@ class ExpenseReportController extends Controller
             else if ($req->date_type == "lastMonth") {
                 // where type == last month dateStart = month , dateEnd = year
                 $dateStart = Carbon::now()->subMonth()->firstOfMonth()->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d H:i:s');
                 $id = $req->id;
                 $type = $req->date_type;
 
@@ -646,7 +646,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -665,7 +665,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->total_amount;
+                            $dataAmount = "Rp " . $data->total_amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -690,7 +690,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -712,7 +712,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -723,7 +723,7 @@ class ExpenseReportController extends Controller
             else if ($req->date_type == "year") {
                 // where type == year dateStart = year and dateEnd = null
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
-                $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
                 $id = $req->id;
                 $type = $req->date_type;
 
@@ -740,7 +740,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -759,7 +759,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->total_amount;
+                            $dataAmount = "Rp " . $data->total_amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -784,7 +784,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
@@ -806,14 +806,14 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount =  "Rp " . $data->amount;
+                            $dataAmount = "Rp " . $data->amount;
                             return $dataAmount;
                         })
                         ->removeColumn('id')
                         ->make(true);
                 }
             }
-            
+
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
@@ -893,7 +893,7 @@ class ExpenseReportController extends Controller
                 $table = new Expense;
             }
             $table->where('outlet_id', $req->outlet_id);
-            $data = ExpenseReportHelper::getExpenseReport($table, $req->date_type, $req->dateStart, $req->dateEnd);
+            $data = ExpenseReportHelper::getExpenseReport($table, $req->date_type, $req->dateStart, $req->dateEnd, $req->outlet_id);
 
             // Return Response JSON
             return response()->json($data->sum('amount'));

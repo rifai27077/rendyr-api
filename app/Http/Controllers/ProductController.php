@@ -12,7 +12,6 @@ use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\ProductMaterial;
 use App\Models\Inventory;
-use App\Models\Po;
 use App\Models\ProductXProductMaterial;
 
 class ProductController extends Controller
@@ -32,7 +31,6 @@ class ProductController extends Controller
             'is_retail' => 'nullable',
             'sales_price' => Rule::requiredIf($req->is_sales == 1),
             'unit_price' => Rule::requiredIf($req->is_retail == 1),
-            'stock' => Rule::requiredIf($req->is_retail == 1),
             'description' => 'nullable',
         ]);
     }
@@ -383,16 +381,6 @@ class ProductController extends Controller
                 $inventory->unit_price = $req->unit_price;
                 $inventory->save();
 
-                $po = new Po;
-                $po->outlet_id = $req->outlet_id;
-                $po->product_material_id = $material->id;
-                $po->po_date = date('Y-m-d');
-                $po->po_number = Str::random(6);
-                $po->quantity = $req->stock;
-                $po->unit_price = $req->unit_price;
-                $po->total_amount = ($req->unit_price * $req->stock);
-                $po->save();
-
                 $data = new ProductXProductMaterial;
                 $data->outlet_id = $req->outlet_id;
                 $data->product_id = $product->id;
@@ -464,6 +452,9 @@ class ProductController extends Controller
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
             $product->selling_type_id = $req->selling_type_id;
+            // if ($product->is_retail == 1) {
+
+            // }
             $product->save();
 
             // Return Success Message
@@ -489,7 +480,6 @@ class ProductController extends Controller
 
             // Delete Old Image
             $oldImageName = Product::findOrFail($id)->image;
-            // dd($oldImageName);
             if ($oldImageName != 'dummy-img.png') {
                 unlink(public_path('image/product/' . $oldImageName));
             }
@@ -497,8 +487,8 @@ class ProductController extends Controller
             // Delete Data on Product Table
             Product::whereId($id)->delete();
 
-            // Delete Data on Inventory Table
-            // Inventory::where('product_id', $id)->delete();
+            // Delete ProductXProductMaterial Data
+            ProductXProductMaterial::where('product_id', $id)->delete();
 
             // Return Success Message
             return response()->json([

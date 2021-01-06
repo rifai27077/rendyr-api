@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Validation\Rule;
 
 class CouponController extends Controller
 {
@@ -21,7 +22,7 @@ class CouponController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
             'amount' => 'required',
-            'max_amount' => 'required'
+            'max_amount' => Rule::requiredIf($req->is_sales == 1)
         ]);
     }
 
@@ -40,29 +41,29 @@ class CouponController extends Controller
 
             // Query Data
             return DataTables::of($data->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'coupon';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->editColumn('start_date', function($data) {
-                return date('d-m-Y', strtotime($data->start_date));
-            })
-            ->editColumn('end_date', function($data) {
-                return date('d-m-Y', strtotime($data->end_date));
-            })
-            ->editColumn('amount', function($data) {
-                $coupon = ($data->amount * 100) . '%';
-                $data->is_percent != 1 ? $coupon = 'Rp ' . number_format($data->amount, null, null, '.') : false;
-                return $coupon;
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'coupon';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('start_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->start_date));
+                })
+                ->editColumn('end_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->end_date));
+                })
+                ->editColumn('amount', function ($data) {
+                    $coupon = ($data->amount * 100) . '%';
+                    $data->is_percent != 1 ? $coupon = 'Rp ' . number_format($data->amount, null, null, '.') : false;
+                    return $coupon;
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
         } catch (\Exception $e) {
 
@@ -88,7 +89,7 @@ class CouponController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }    
 
@@ -229,7 +230,7 @@ class CouponController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

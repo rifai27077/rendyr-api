@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Outlet;
 use App\Models\Struct;
+use \Barryvdh\DomPDF\Facade as PDF;
 
 class StructController extends Controller
 {
@@ -44,7 +45,7 @@ class StructController extends Controller
     {
 
         try {
-            
+
             $data = Outlet::whereId($req->outlet_id)->first();
             $data->struct_id = $req->struct_id;
             $data->save();
@@ -55,7 +56,7 @@ class StructController extends Controller
                 'message' => 'Berhasil Menerapkan Struk!',
                 'id' => $data->id
             ]);
-            
+
         } catch (\Exception $e) {
 
             // Return Exception Message
@@ -69,13 +70,17 @@ class StructController extends Controller
     public function printStruct(Request $req)
     {
         try {
-            
+
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $structName = $outlet->struct->name;
             $outletImage = $outlet->image;
             $request = $req;
 
-            return view('struct.' . $structName, compact('request', 'outletImage'));
+            $pdf = PDF::loadview('struct.' . $structName, compact('request', 'outletImage'));
+            $pdf->setPaper([0, 210, 58], 'portrait');
+            return $pdf->download('struct.pdf');
+
+            // return view('struct.' . $structName, compact('request', 'outletImage'));
 
         } catch (\Exception $e) {
             

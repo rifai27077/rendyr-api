@@ -21,7 +21,7 @@ class BillingController extends Controller
     public function getBillingInfo(Request $req, $outlet_id)
     {
         try {
-            
+
             $data = Billing::where([
                 ['outlet_id', $outlet_id],
             ])->with('subscriptionPackage')->first();
@@ -51,28 +51,28 @@ class BillingController extends Controller
 
             // Generate DataTable
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use ($req) {
-                $url = 'billing';
-                $outlet_id = $req->outlet_id;
-                $role_id = $req->role_id;
-                return view('component.billing_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-            })
-            ->addColumn('package_name', function($data) {
-                return $data->subscriptionPackage->name;
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->editColumn('confirmed_at', function($data) {
-                return date('d-m-Y', strtotime($data->confirmed_at));
-            })
-            ->editColumn('approved_at', function($data) {
-                return date('d-m-Y', strtotime($data->approved_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'billing';
+                    $outlet_id = $req->outlet_id;
+                    $role_id = $req->role_id;
+                    return view('component.billing_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
+                })
+                ->addColumn('package_name', function ($data) {
+                    return $data->subscriptionPackage->name;
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('confirmed_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->confirmed_at));
+                })
+                ->editColumn('approved_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->approved_at));
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
         } catch (\Exception $e) {
 
@@ -98,7 +98,7 @@ class BillingController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }    
 
@@ -113,31 +113,31 @@ class BillingController extends Controller
                 ['workstate_id', 13]
             ])->get();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'invoice';
-                $outlet_id = $req->outlet_id;
-                $role_id = $req->role_id;
-                return view('component.billing_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-            })
-            ->addColumn('company_name', function($data) {
-                return $data->company->name;
-            })
-            ->addColumn('package_name', function($data) {
-                return $data->subscriptionPackage->name;
-            })
-            ->addColumn('outlet_name', function($data) {
-                return $data->outlet->name;
-            })
-            ->addColumn('outlet_address', function($data) {
-                return $data->outlet->address;
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'invoice';
+                    $outlet_id = $req->outlet_id;
+                    $role_id = $req->role_id;
+                    return view('component.billing_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
+                })
+                ->addColumn('company_name', function ($data) {
+                    return $data->company->name;
+                })
+                ->addColumn('package_name', function ($data) {
+                    return $data->subscriptionPackage->name;
+                })
+                ->addColumn('outlet_name', function ($data) {
+                    return $data->outlet->name;
+                })
+                ->addColumn('outlet_address', function ($data) {
+                    return $data->outlet->address;
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
         } catch (\Exception $e) {
             
@@ -163,7 +163,7 @@ class BillingController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -179,7 +179,7 @@ class BillingController extends Controller
                 ['outlet_id', $outlet_id],
                 ['workstate_id', 12],
                 // ['end_date', '>', date('Y-m-d')]
-            ])->whereHas('outlet', function(Builder $query) {
+            ])->whereHas('outlet', function (Builder $query) {
                 $query->where('end_date', '>', date('Y-m-d'));
             });
             if ($unpaidBilling->count() != 0) {
@@ -195,7 +195,7 @@ class BillingController extends Controller
                 $paidBilling = Billing::where([
                     ['outlet_id', $outlet_id],
                     ['workstate_id', 13]
-                ])->whereHas('outlet', function(Builder $query) {
+                ])->whereHas('outlet', function (Builder $query) {
                     $query->where('end_date', '>', date('Y-m-d'));
                 });
                 if ($paidBilling->count() != 0) {
@@ -203,19 +203,19 @@ class BillingController extends Controller
                         'status' => 'paid',
                         'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
                         'package' => SubscriptionPackage::whereId($paidBilling->first()->subscription_package_id)->first()
-                    ];     
+                    ];
                 } else {
                     // Get Confirmed Billing
                     $confirmedBilling = Billing::where([
                         ['outlet_id', $outlet_id],
                         ['workstate_id', 14]
-                    ])->whereHas('outlet', function(Builder $query) {
+                    ])->whereHas('outlet', function (Builder $query) {
                         $query->where('end_date', '>', date('Y-m-d'));
                     });
                     if ($confirmedBilling->count() != 0) {
                         $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
                         $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-                        $dayDiff = round($compareDate / (60 * 60 * 24)); 
+                        $dayDiff = round($compareDate / (60 * 60 * 24));
                         $response = [
                             'status' => 'confirmed',
                             'day_diff' => $dayDiff,
@@ -224,14 +224,14 @@ class BillingController extends Controller
                         ];
                     } else {
                         // Check is Suspended or Free Trial
-                        $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function(Builder $query) {
+                        $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function (Builder $query) {
                             $query->where('end_date', '>', date('Y-m-d'));
                         });
                         if ($suspended->count() != 0) {
                             // Suspended
                             $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
                             $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-                            $dayDiff = round($compareDate / (60 * 60 * 24));     
+                            $dayDiff = round($compareDate / (60 * 60 * 24));
                             $response = [
                                 'status' => 'ended',
                                 'day_diff' => $dayDiff += 14,
@@ -371,7 +371,7 @@ class BillingController extends Controller
             ]);
 
             // Send Email To Outlet Owner
-            $user = User::whereHas('userXRole', function(Builder $query) {
+            $user = User::whereHas('userXRole', function (Builder $query) {
                 $query->where('role_id', 1);
             })->where('outlet_id', $req->outlet_id)->first();
             $data = [
@@ -402,6 +402,28 @@ class BillingController extends Controller
 
         } catch (\Exception $e) {
             
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Outlet Cancel Billing
+    public function cancelBilling(Request $req, $id)
+    {
+        try {
+
+            Billing::whereId($id)->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Pembatalan Berhasil!'
+            ]);
+
+        } catch (\Exception $e) {
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

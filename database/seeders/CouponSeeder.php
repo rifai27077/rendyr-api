@@ -33,7 +33,7 @@ class CouponSeeder extends Seeder
         $db = new Coupon;
         $db->outlet_id = 2;
         $db->name = 'Belanja Terus';
-        $db->is_percent = 0;    
+        $db->is_percent = 0;
         $db->description = 'Belanja Tak Habis Habis';
         $db->start_date = date('Y-m-d H:i:s');
         $db->end_date = $dateTime->format('Y-m-d H:i:s');
@@ -50,6 +50,6 @@ class CouponSeeder extends Seeder
         $db->amount = 0.30;
         $db->max_amount = 7000;
         $db->save();
-            
+
     }
 }

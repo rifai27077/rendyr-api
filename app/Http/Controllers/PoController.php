@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Inventory;
 use App\Models\Po;
 use App\Models\Product;
+use App\Models\ProductXProductMaterial;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -19,7 +20,7 @@ class PoController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'product_material_id' => 'required|numeric|exists:App\Models\ProductMaterial,id',
             'po_date' => 'required|date',
-            'po_number' => 'required|numeric',
+            'po_number' => 'required',
             'quantity' => 'required|numeric',
             'unit_price' => 'required'
         ]);
@@ -120,7 +121,6 @@ class PoController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        // dd($req->all());
         $validator = $this->validation($req);
 
         // Gagal
@@ -144,6 +144,11 @@ class PoController extends Controller
 
             // Query Update Inventory unit_price field
             Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $req->unit_price]);
+            
+            // Update ProductXProductMaterial total_unit_price
+            $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id)->first();
+            $ProductXProductMaterial->total_unit_price = ($ProductXProductMaterial->quantity * $req->unit_price);
+            $ProductXProductMaterial->save();
 
             // Return Success Message
             return response()->json([
@@ -184,7 +189,11 @@ class PoController extends Controller
             $po->unit_price = $req->unit_price;
             $po->total_amount = ($req->unit_price * $req->quantity);
             $po->save();
-           
+
+            // Update Stock At Inventory
+            $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();
+            $inventory->quantity = ($inventory->quantity - $inventory->quantity + $req->quantity);
+            $inventory->save();
 
             // Return Success Message
             return response()->json([
@@ -207,8 +216,16 @@ class PoController extends Controller
     {
         try {
 
+            // 
+            $po = Po::whereId($id)->first();
+
+            // Undo Inventory Quantity
+            $inventory = Inventory::where('product_material_id', $po->product_material_id)->first();
+            $inventory->quantity = ($inventory->quantity - $po->quantity);
+            $inventory->save();
+
             // Delete Data
-            Po::whereId($id)->delete();
+            $po->delete();
 
             // Return Success Message
             return response()->json([

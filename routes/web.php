@@ -94,6 +94,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/billing/get-outlet-billing-detail/{id}', 'BillingController@getDetailOutletBilling');
   // Get Billing Info For Outlet
   $router->get('/billing/get-billing-info/{id}', 'BillingController@getBillingInfo');
+  // Cancel Billing By Outlet
+  $router->get('/billing/cancel-billing/{id}', 'BillingController@cancelBilling');
 
 
   // Cashflow Route

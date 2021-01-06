@@ -1,4 +1,4 @@
-<a href="detail.php?id={{ $data->id }}"><button class="btn btn-sm my-1 btn-cancel">Detail</button></a>
+<a href="detail.php?id={{ $data->id }}"><button class="btn btn-sm my-1 btn-teal">Detail</button></a>
 
 {{-- Show Only for Vendor --}}
 @if ($role_id == 4)
@@ -10,6 +10,7 @@
 
     @if ($data->workstate_id == 12)
 
+      <button class="btn btn-cancel btn-delete" data-id="{{ $data->id }}">Batal</button>
       <a href="post-payment-proof.php?id={{ $data->id }}" class="btn btn-sm my-1 btn-teal">Transfer</a>
       
     @endif
