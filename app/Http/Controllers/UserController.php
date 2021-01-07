@@ -253,7 +253,8 @@ class UserController extends Controller
                 // Where Role Is Not Owner
                 $query->where('role_id', '!=', 1);
             })->whereDoesntHave('payroll', function(Builder $query) use($req) {
-                $query->whereMonth('period', date('m', strtotime($req->period)));
+                $query->whereMonth('period', date('m', strtotime($req->period)))
+                ->whereYear('period', date('Y', strtotime($req->period)));
             })->select('name', 'id')->with('userXRole.role:id,name')->get();
             
             // Return Response JSON

@@ -30,7 +30,7 @@
         @component('mail::subcopy')
             <div class="card shadow-sm">
                 <div class="card-body text-dark">
-                    <h4>Hai {{ $data['name'] }}</h4>
+                    <h4>Hai {{ $data['name'] }}</h4>c
                     <div>Akun Kamu Sudah Berhasil Di Aktivasi, Selamat Menikmati Layanan Dari Kasair</div>
                 </div>
                 <div class="divider"></div>

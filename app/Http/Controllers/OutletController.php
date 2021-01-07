@@ -181,7 +181,7 @@ class OutletController extends Controller
             'tax_name' => 'string',
             'tax_amount' => 'numeric',
             'enable_tax' => 'boolean',
-            'image' => 'required',
+            'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
             'description' => 'required|min:3',
         ]);
 
