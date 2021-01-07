@@ -192,48 +192,53 @@ class OutletController extends Controller
 
         // Berhasil
         try {
+            
+            $old_image = Outlet::findOrFail($id);
+            $image_name = $old_image->image;
+
             // Query update data 
             if ($req->hasFile('image')) {
-                // Delete old image
-                $old_image = Outlet::findOrFail($id);
-                $image_name = $old_image->image;
 
-                if (!$old_image == 'dummy-img.png') {
+                // Delete old image
+                if (!$image_name == 'dummy-img.png') {
                     unlink(public_path('image/outlet/' . $image_name));
                 }
-
-                //Upload image
+                
+                // Upload image
                 $image = $req->file('image');
                 $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/outlet'), $image_name);
-
-                // Set Default tax if null
-                if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
-                    $req->enable_tax = '0';
-                    $req->tax_name = 'Tidak Ada Pajak';
-                    $req->tax_amount = 0;
-                }
-
-                //Update outlet
-                $outlet = Outlet::findOrFail($id);
-                $outlet->company_id = $req->company_id;
-                $outlet->name = $req->name;
-                $outlet->code = $req->code;
-                $outlet->address = $req->address;
-                $outlet->tax_name = $req->tax_name;
-                $outlet->tax_amount = $req->tax_amount;
-                $outlet->enable_tax = $req->enable_tax;
-                $outlet->longitude = $req->longitude;
-                $outlet->latitude = $req->latitude;
-                $outlet->image = $image_name;
-                $outlet->splash_screen = $image_name;
-                $outlet->description = $req->description;
-                $outlet->save();
             }
+
+            // Set Default tax if null
+            if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
+                $req->enable_tax = '0';
+                $req->tax_name = 'Tidak Ada Pajak';
+                $req->tax_amount = 0;
+            }
+
+            // Update outlet
+            $outlet = Outlet::findOrFail($id);
+            $outlet->company_id = $req->company_id;
+            $outlet->name = $req->name;
+            $outlet->code = $req->code;
+            $outlet->address = $req->address;
+            $outlet->tax_name = $req->tax_name;
+            $outlet->tax_amount = $req->tax_amount;
+            $outlet->enable_tax = $req->enable_tax;
+            $outlet->longitude = $req->longitude;
+            $outlet->latitude = $req->latitude;
+            $outlet->image = $image_name;
+            $outlet->splash_screen = $image_name;
+            $outlet->description = $req->description;
+            $outlet->save();
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!'
+                'message' => 'Berhasil Mengubah Info Outlet!',
+                'outlet_id' => $outlet->id,
+                'outlet_name' => $outlet->name
             ]);
         } catch (\Exception $e) {
 

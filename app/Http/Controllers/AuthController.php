@@ -71,9 +71,14 @@ class AuthController extends Controller
             // Create Outlet
             $outlet = new Outlet;
             $outlet->company_id = $company->id;
-            $outlet->name = $req->store_type . ' ' . $req->name;
+            if ($req->store_type == 'else') {
+                $outlet->name = 'Toko ' . $req->name;
+                $outlet->description = 'Toko ' . $req->name;
+            } else {
+                $outlet->name = $req->store_type . ' ' . $req->name;
+                $outlet->description = $req->store_type . ' ' . $req->name;
+            }
             $outlet->code = '00001';
-            $outlet->description = $req->store_type . ' ' . $req->name;
             $outlet->save();
 
             // Create Owner Account
@@ -123,6 +128,7 @@ class AuthController extends Controller
                 'user_role_id' => $user->userXRole->role_id,
                 'user_role_name' => $user->userXRole->role->name,
                 'outlet_id' => $user->outlet_id,
+                'outlet_name' => $user->outlet->name
             ]);
 
         } catch (\Exception $e) {
