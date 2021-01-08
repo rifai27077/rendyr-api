@@ -119,13 +119,20 @@ class ProductController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['selling_type_id', 1],
                 ['is_sales', 1]
-            ])->with('promo:id,amount,is_percent')->paginate();
+            ])->with('promo:id,amount,is_percent,end_date')->paginate();
             $data->getCollection()->transform(function ($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     array_push($arr, $stock);
                 }
+                if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
+                    $promoExpired = true;
+                    $item->promo->amount = 0;
+                } else {
+                    $promoExpired = false;
+                }
+                $item['is_promo_expired'] = $promoExpired;
                 $item['stock'] = min($arr);
                 return $item;
             });

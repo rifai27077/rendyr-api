@@ -30,19 +30,19 @@ class PayrollController extends Controller
         try {
 
             if($req->date_type == "days"){
-                $dateStart =Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+                $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
                 
             }else if($req->date_type == "thisMonth"){
-                $dateStart =Carbon::now()->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
+                $dateStart = Carbon::now()->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
                 
             }else if($req->date_type == "lastMonth"){
-                $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
+                $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
     
             }else if($req->date_type == "year"){
-                $dateStart =Carbon::now()->firstOfYear()->startOfDay()->format('Y-m-d H:i:s');
+                $dateStart = Carbon::now()->firstOfYear()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
     
             }else if($req->date_type == "custom"){

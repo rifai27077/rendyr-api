@@ -28,14 +28,6 @@ class PayrollSeeder extends Seeder
 
         $db = new Payroll;
         $db->outlet_id = 2;
-        $db->user_id = 4;
-        $db->amount = 2000000;
-        $db->payroll_date = date('Y-m-d');
-        $db->period = date('Y-m-d');
-        $db->save();
-
-        $db = new Payroll;
-        $db->outlet_id = 2;
         $db->user_id = 5;
         $db->amount = 2000000;
         $db->payroll_date = date('Y-m-d');
