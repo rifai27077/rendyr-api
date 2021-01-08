@@ -128,7 +128,9 @@ class AuthController extends Controller
                 'user_role_id' => $user->userXRole->role_id,
                 'user_role_name' => $user->userXRole->role->name,
                 'outlet_id' => $user->outlet_id,
-                'outlet_name' => $user->outlet->name
+                'outlet_name' => $user->outlet->name,
+                'tax' => 0,
+                'tax_amount' => 0
             ]);
 
         } catch (\Exception $e) {
@@ -181,7 +183,9 @@ class AuthController extends Controller
                         'user_role_id' => $user->userXRole->role_id,
                         'user_role_name' => $user->userXRole->role->name,
                         'outlet_id' => $user->outlet_id,
-                        'outlet_name' => $user->outlet->name
+                        'outlet_name' => $user->outlet->name,
+                        'tax' => $user->outlet->enable_tax,
+                        'tax_amount' => $user->outlet->tax_amount
                     ]);
                 }
                 return response()->json([

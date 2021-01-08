@@ -238,7 +238,9 @@ class OutletController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Info Outlet!',
                 'outlet_id' => $outlet->id,
-                'outlet_name' => $outlet->name
+                'outlet_name' => $outlet->name,
+                'tax' => $outlet->enable_tax,
+                'tax_amount' => $outlet->tax_amount,
             ]);
         } catch (\Exception $e) {
 
