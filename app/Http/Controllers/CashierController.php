@@ -177,6 +177,10 @@ class CashierController extends Controller
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $coupon->name;
+            $order->total_amount = $req->total;
+            $order->final_amount = $req->final_total_after_tax;
+            $order->total_promo_amount = $req->total_promo_amount;
+            $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
             $order->coupon_amount = $req->coupon_amount;
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;

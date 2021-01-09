@@ -179,7 +179,7 @@ class OutletController extends Controller
             // 'code' => 'required|min:3',
             'address' => 'required|min:3',
             'tax_name' => 'string',
-            'tax_amount' => 'numeric',
+            'tax_amount' => 'numeric|min:5',
             'enable_tax' => 'boolean',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
             'description' => 'required|min:3',

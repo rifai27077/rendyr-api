@@ -16,7 +16,7 @@ class LoginSplashScreenSeeder extends Seeder
 
         // Seed Table
         $db = new LoginSplashScreen;
-        $db->name = 'banner-2.png';
+        $db->name = 'poster-login-kasair-utama.png';
         $db->is_selected = 1;
         $db->save();
         

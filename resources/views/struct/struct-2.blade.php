@@ -2,8 +2,11 @@
     .struct-wrapper {
         font-size: 10px;
         color: black;
-        /* font-weight: bold; */
-        width: 100%;
+        width: 56mm;
+    }
+
+    h4, h5 {
+        font-size: 0.8rem;
     }
 
 </style>

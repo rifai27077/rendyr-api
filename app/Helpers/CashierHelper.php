@@ -172,7 +172,9 @@ class CashierHelper
             $orderDetail->product_name = $item['product_name'];
             $orderDetail->quantity = $item['quantity'];
             $orderDetail->amount = $item['product_price'];
+            $orderDetail->promo_amount = $item['product_promo'];
             $orderDetail->total_amount = $item['subtotal'];
+            $orderDetail->final_amount = ($item['subtotal'] - $orderDetail->promo_amount);
             $orderDetail->save();
             if ($countStock) {
                 CashierHelper::countStock($item);
@@ -207,8 +209,10 @@ class CashierHelper
         $payment->payment_method_name = $paymentMethod->name;
         $payment->customer_name = $req->customer_name;
         $payment->total_amount = $req->total;
+        $payment->final_amount = $req->final_total_after_tax;
         $payment->coupon_amount = $req->coupon_amount;
-        $payment->final_amount = ($req->total - $req->coupon_amount);
+        $payment->total_promo_amount = $req->total_promo_amount;
+        $payment->tax_amount = ($req->tax_amount / 100) * $req->total;
         $payment->change_amount = $req->change_amount;
         $payment->save();
     }
