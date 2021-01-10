@@ -45,8 +45,8 @@ class CashierController extends Controller
             ['is_sales', 1],
             ['selling_type_id', 1]
         ])->with('promo:id,amount,is_percent');
-        $data = $product->paginate(8);
-        $data->getCollection()->transform(function ($item) {
+        $data = $product->get();
+        $data->transform(function ($item) {
             $arr = [];
             foreach ($item->productXProductMaterials as $productXProductMaterial) {
                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
@@ -72,8 +72,8 @@ class CashierController extends Controller
             $product->where('product_category_id', $req->categoryId);
         }
         
-        $data = $product->paginate(8);
-        $data->getCollection()->transform(function ($item) {
+        $data = $product->get();
+        $data->transform(function ($item) {
             $arr = [];
             foreach ($item->productXProductMaterials as $productXProductMaterial) {
                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);

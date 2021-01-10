@@ -119,8 +119,8 @@ class ProductController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['selling_type_id', 1],
                 ['is_sales', 1]
-            ])->with('promo:id,amount,is_percent,end_date')->paginate();
-            $data->getCollection()->transform(function ($item) {
+            ])->with('promo:id,amount,is_percent,end_date')->get();
+            $data->transform(function ($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
