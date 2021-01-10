@@ -21,6 +21,9 @@
 // Sign In Route
 $router->post('/auth/sign-in', 'AuthController@signIn');
 $router->post('/auth/register', 'AuthController@register');
+// Reset Password
+$router->post('/auth/reset-password/verification-code', 'AuthController@getResetPasswordCode');
+$router->post('/auth/reset-password', 'AuthController@resetPassword');
 
 
 // SplashScreen Route

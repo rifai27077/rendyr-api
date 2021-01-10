@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\EmailActivationHelper;
 use App\Mail\SuccessActivationEmail;
 use Illuminate\Support\Facades\Mail;
 use App\Models\EmailActivationCode;
@@ -43,12 +44,15 @@ class EmailActivationController extends Controller
             $activate = EmailActivationCode::where('code', $req->activation_code)->first();
             if ($activate != null) {
                 if(date('Y-m-d') > $activate->expired_at) {
-                    User::where('email', $activate->email)->delete();
+                    // Delete Account and its related
+                    EmailActivationHelper::deleteAccountData($activate);
+                    // Delete Code
                     $activate->delete();
+                    // Return Response
                     return response()->json([
                         'expired' => true,
                         'title' => 'error',
-                        'message' => 'Kode Sudah Kadaluarsa',
+                        'message' => 'Kode Sudah Kadaluarsa, Harap Lakukan Proses Registrasi Dari Awal',
                     ], 422);
                 } else {
                     // Query Activate Account

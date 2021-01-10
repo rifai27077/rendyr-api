@@ -52,7 +52,7 @@
                 </div>
                 <div class="divider"></div>
                 <div class="text-center">
-                    <img src="{{ $message->embed(storage_path('/image/logo/' . 'kasair_header.png')) }}" style="width: 120px;">
+                    <img src="{{ public_path('image/logo/' . 'kasair_header.png') }}" style="width: 120px;">
                 </div>
                 <div style="text-align: center" class="text-pink">@ 2021 KASAIR ALL Rights Reserved</div>
             </div>

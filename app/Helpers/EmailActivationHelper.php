@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Helpers;
+
+use App\Models\Company;
+use App\Models\User;
+use App\Models\EmailActivationCode;
+use App\Models\UserXRole;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use App\Models\Outlet;
+
+class EmailActivationHelper
+{
+
+    public static function createCompleteUserAccount($req)
+    {
+        // Create Company
+        $company = new Company;
+        $company->name = $req->name;
+        $company->description = 'Perusahaan ' . $req->name;
+        $company->save();
+
+        // Create Outlet
+        $outlet = new Outlet;
+        $outlet->company_id = $company->id;
+        if ($req->store_type == 'else') {
+            $outlet->name = 'Toko ' . explode(' ', $req->name)[0];
+            $outlet->description = 'Toko ' . $req->name;
+        } else {
+            $outlet->name = $req->store_type . ' ' . $req->name;
+            $outlet->description = $req->store_type . ' ' . $req->name;
+        }
+        $outlet->code = '00001';
+        $outlet->save();
+
+        // Create Owner Account
+        $user = new User;
+        $user->outlet_id = $outlet->id;
+        $user->name = $req->name;
+        $user->email = $req->email;
+        $user->phone = $req->phone;
+        $user->password = Hash::make($req->password);
+        $user->description = 'Akun ' . $req->name;
+        $user->save();
+
+        // Create Account Role
+        $userXRole = new UserXRole;
+        $userXRole->outlet_id = $outlet->id;
+        $userXRole->user_id = $user->id;
+        $userXRole->role_id = 1;
+        $userXRole->save();
+
+        // Create Activation Code
+        $time = date('Y-m-d H:i');
+        $expiredAt = date('Y-m-d H:i', strtotime($time .  ' + 60 minutes'));
+        $activation = new EmailActivationCode;
+        $activation->email = $req->email;
+        $activation->company_id = $company->id;
+        $activation->outlet_id = $outlet->id;
+        $activation->user_id = $user->id;
+        $activation->expired_at = $expiredAt;
+        $activation->token = Str::random(12);
+        $activation->code = Str::random(6);
+        $activation->save();
+
+        $data = [
+            'user' => $user,
+            'activation' => $activation,
+        ];
+
+        return $data;
+    }
+
+    public static function deleteAccountData($data)
+    {
+        // Delete Company
+        Company::whereId($data->company_id)->delete();
+
+        // Outlet
+        Outlet::whereId($data->outlet_id)->delete();
+        
+        // Delete User
+        User::whereId($data->user_id)->delete();
+    }
+
+}
