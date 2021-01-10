@@ -20,7 +20,6 @@ class ExpenseCategorySeeder extends Seeder
 
         $db = new ExpenseCategory;
         $db->name = 'Umum';
-        $db->is_general = 1;
         $db->description = 'Umum';
         $db->save();
 
@@ -35,21 +34,27 @@ class ExpenseCategorySeeder extends Seeder
         $db->save();
 
         $db = new ExpenseCategory;
-        $db->name = 'Lainnya';
+        $db->name = 'Listrik dan Internet';
         $db->is_general = 1;
-        $db->description = 'Lainnya';
+        $db->description = 'listrik dan internet';
+        $db->save();
+       
+        $db = new ExpenseCategory;
+        $db->name = 'Alat Tulis Kantor';
+        $db->is_general = 1;
+        $db->description ='alat tulis' ;
+        $db->save();
+      
+        $db = new ExpenseCategory;
+        $db->name = 'Rumah Tangga dan Peralatan';
+        $db->is_general = 1;
+        $db->description ='rumah tangga dan peralatan' ;
         $db->save();
 
         $db = new ExpenseCategory;
-        $db->name = 'Umum Listrik';
+        $db->name = 'Elektronik';
         $db->is_general = 1;
-        $db->description = 'Umum Listrik';
-        $db->save();
-
-        $db = new ExpenseCategory;
-        $db->name = 'Umum Air';
-        $db->is_general = 1;
-        $db->description = 'Umum Air';
+        $db->description = 'elektronik';
         $db->save();
     }
 }

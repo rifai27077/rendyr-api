@@ -26,7 +26,8 @@ class ReportController extends Controller
             if ($req->date_type == "days") {
                 $dateStart = Carbon::now();
                 $dateEnd = Carbon::now()->subDays(7);
-                $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)->sum("total_amount");
+                $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)
+                ->sum("total_amount");
                 return response()->json($data);
             }
             // if this month

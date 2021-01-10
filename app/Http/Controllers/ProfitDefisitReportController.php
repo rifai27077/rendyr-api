@@ -60,7 +60,7 @@ class ProfitDefisitReportController extends Controller
                 FROM payrolls
                 WHERE
                     outlet_id = $req->id
-                    AND payroll_date BETWEEN '$dateStart' AND '$dateEnd'
+                    AND created_at BETWEEN '$dateStart' AND '$dateEnd'
                ) AS 'Gaji',                                                                            # biaya gaji karyawan (ambil data pertama)
                
                (SELECT 
@@ -68,7 +68,7 @@ class ProfitDefisitReportController extends Controller
                 FROM expenses A
                 WHERE
                     outlet_id = $req->id
-                    AND expense_category_id = 1 # kategori umum
+                    -- AND expense_category_id = 1 # kategori umum
                     AND expense_date BETWEEN '$dateStart' AND '$dateEnd'
                ) AS 'PengeluaranOperasionalUmum', # pengeluaran operasional umum (ambil data pertama)    
            
