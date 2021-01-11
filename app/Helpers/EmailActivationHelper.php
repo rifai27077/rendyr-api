@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\Models\Company;
 use App\Models\User;
+use Illuminate\Support\Facades\Crypt;
 use App\Models\EmailActivationCode;
 use App\Models\UserXRole;
 use Illuminate\Support\Facades\Hash;
@@ -33,7 +34,7 @@ class EmailActivationHelper
         }
         $outlet->code = '00001';
         $outlet->is_open = 1;
-        $outlet->outlet_pin = Str::random(6);
+        $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
         $outlet->save();
 
         // Create Owner Account

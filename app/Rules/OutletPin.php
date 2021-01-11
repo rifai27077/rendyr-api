@@ -4,6 +4,7 @@ namespace App\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
 use App\Models\Outlet;
+use Illuminate\Support\Facades\Crypt;
 
 class OutletPin implements Rule
 {
@@ -30,7 +31,8 @@ class OutletPin implements Rule
     public function passes($attribute, $value)
     {
 
-        if (Outlet::findOrFail($this->outletId)->outlet_pin == $value) {
+        $outletPin = Outlet::whereId($this->outletId)->first()->outlet_pin;
+        if (Crypt::decrypt($outletPin) == $value) {
             return true;
         } else {
             return false;

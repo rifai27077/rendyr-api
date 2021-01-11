@@ -7,6 +7,7 @@ use App\Mail\SuccessActivationEmail;
 use Illuminate\Support\Facades\Mail;
 use App\Models\EmailActivationCode;
 use App\Models\User;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -62,7 +63,7 @@ class EmailActivationController extends Controller
                     // Send Email to user to inform his account is successfully activated
                     $data = [
                         'name' => $user->name,
-                        'outlet_pin' => $user->outlet->outlet_pin
+                        'outlet_pin' => Crypt::decrypt($user->outlet->outlet_pin)
                     ];
                     Mail::to($activate->email)->send(new SuccessActivationEmail($data));
 

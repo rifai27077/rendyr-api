@@ -33,7 +33,10 @@
                     <h4>Hai {{ $data['name'] }}</h4>
                     <div>Akun Kamu Sudah Berhasil Di Aktivasi, Selamat Menikmati Layanan Dari Kasair</div>
                     <div>Berikut Pin Toko Kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
-                    <div>Pin Diatas Digunakan Fitur Buka / Tutup Toko Kamu</div>
+                    <ul>
+                        <li>Pin Diatas Digunakan Fitur Buka / Tutup Toko Kamu</li>
+                        <li>Pin Dapat Diubah DiDalam Menu Outlet</li>
+                    </ul>
                 </div>
                 <div class="divider"></div>
                 <div class="text-center">

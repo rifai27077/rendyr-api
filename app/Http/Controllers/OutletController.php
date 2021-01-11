@@ -7,6 +7,7 @@ use App\Rules\OutletPin;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Product;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -245,6 +246,43 @@ class OutletController extends Controller
             ]);
         } catch (\Exception $e) {
 
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Change Outlet Pin
+    public function changePin(Request $req, $id) 
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'old_password' => ['required', new OutletPin($id)],
+            'new_password' => 'required|min:4|different:old|confirmed',
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            
+            $outlet = Outlet::whereId($id)->first();
+			
+            // Update Outlet Data
+            $outlet->outlet_pin = Crypt::encrypt($req->new_password);
+            $outlet->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Pin Outlet!',
+                'id' => $outlet->id
+            ]);
+
+
+        } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

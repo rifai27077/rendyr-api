@@ -391,6 +391,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->delete('/outlet/{id}', 'OutletController@delete');
   // Change Outlet Status (Open / Close)
   $router->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
+  // Change Outlet Pin
+  $router->put('/outlet/change-pin/{id}', 'OutletController@changePin');
 
 
   /**
