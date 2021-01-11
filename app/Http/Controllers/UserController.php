@@ -290,11 +290,11 @@ class UserController extends Controller
 
 
     // Get All User With `Pengantar` Role
-    public function getUserPengantar()
+    public function getUserPengantar(Request $req)
     {
         try {
             // Query Data
-            $data = User::whereHas('userXRole', function (Builder $query) {
+            $data = User::where('outlet_id', $req->outlet_id)->whereHas('userXRole', function (Builder $query) {
                 $query->where('role_id', $this->pengantarRoleId);
             })->get();
 

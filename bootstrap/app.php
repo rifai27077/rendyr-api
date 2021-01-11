@@ -97,15 +97,13 @@ $app->routeMiddleware([
 
 // $app->register(App\Providers\AppServiceProvider::class);
 // $app->register(App\Providers\AuthServiceProvider::class);
-$app->register(App\Providers\EventServiceProvider::class);
+// $app->register(App\Providers\EventServiceProvider::class);
 $app->register(Geocoder\Laravel\Providers\GeocoderService::class);
-
-// Load DOMPDF
-$app->register(Barryvdh\DomPDF\ServiceProvider::class);
 
 // Load Passport
 $app->register(Laravel\Passport\PassportServiceProvider::class);
 $app->register(Dusterio\LumenPassport\PassportServiceProvider::class);
+
 Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'lumen-passport']);
 
 // Register MailServiceProvider
@@ -113,9 +111,6 @@ $app->register(Illuminate\Mail\MailServiceProvider::class);
 
 // Configure MailServiceProvider
 $app->configure('mail');
-
-// Configure DOMPDF
-$app->configure('dompdf');
 
 $app->alias('mail.manager', Illuminate\Mail\MailManager::class);
 $app->alias('mail.manager', Illuminate\Contracts\Mail\Factory::class);

@@ -43,6 +43,8 @@
     data-voucher-name="{{ $data->coupon_name }}"
     data-payment-method-name="{{ $data->payment->payment_method_name }}"
     data-total-after-discount="{{ ($data->payment->total_amount - $data->payment->coupon_amount) }}"
+    data-tax-amount="{{ $data->tax_amount }}"
+    data-total-promo-amount="{{ $data->total_promo_amount }}"
   @endif
 
   {{-- Order Type Delivery --}}

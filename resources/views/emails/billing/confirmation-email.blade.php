@@ -21,7 +21,7 @@
     {{-- Header --}}
     @slot('header')
         @component('mail::header', ['url' => config('app.url')])
-            <h3 class="text-muted text-center">WellMagic Media Digital - Langganan</h3>
+            <h3 class="text-muted text-center">Kasair - Berlangganan</h3>
         @endcomponent
     @endslot
 
@@ -55,7 +55,7 @@
                 </div>
                 <div class="divider"></div>
                 <div class="text-center">
-                    <img src="{{ public_path('/image/logo') }}/kasair_header.png" alt="" style="width: 120px;">
+                    <img src="{{ $message->embed(url('/image/logo/' . 'kasair_header.png')) }}" style="width: 120px;">
                 </div>
                 <div style="text-align: center" class="text-pink">@ 2021 KASAIR ALL Rights Reserved</div>
             </div>

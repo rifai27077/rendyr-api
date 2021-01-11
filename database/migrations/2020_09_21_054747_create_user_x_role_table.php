@@ -17,7 +17,7 @@ class CreateUserXRoleTable extends Migration
             $table->id();
 
             // Foreign
-            $table->integer('outlet_id');
+            $table->integer('outlet_id')->nullable();
             $table->integer('user_id');
             $table->integer('role_id');
 

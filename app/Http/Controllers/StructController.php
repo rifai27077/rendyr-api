@@ -76,11 +76,10 @@ class StructController extends Controller
             $outletImage = $outlet->image;
             $request = $req;
 
-            $pdf = PDF::loadview('struct.' . $structName, compact('request', 'outletImage'));
-            $pdf->setPaper([0, 210, 58], 'portrait');
-            return $pdf->download('struct.pdf');
+            // $pdf = PDF::loadview('struct.' . $structName, compact('request', 'outletImage'));
+            // return $pdf->stream('struct.pdf');
 
-            // return view('struct.' . $structName, compact('request', 'outletImage'));
+            return view('struct.' . $structName, compact('request', 'outletImage'));
 
         } catch (\Exception $e) {
             

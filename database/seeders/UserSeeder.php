@@ -21,6 +21,7 @@ class UserSeeder extends Seeder
         $db->name = 'Kasair Admin';
         $db->is_active = 1;
         $db->email = 'admin@email.com';
+        $db->password = 'K@5@1r2021';
         $db->absence_pin = '111111';
         $db->description = 'Akun Vendor Kasair';
         $db->save();

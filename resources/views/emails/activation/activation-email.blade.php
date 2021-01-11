@@ -1,5 +1,4 @@
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
 
     * {
         color: #393F4F;
@@ -21,7 +20,7 @@
     {{-- Header --}}
     @slot('header')
         @component('mail::header', ['url' => config('app.url')])
-            <h3 class="text-muted text-center">WellMagic Media Digital - Aktivasi Akun</h3>
+            <h3 class="text-muted text-center">Kasair - Aktivasi Akun</h3>
         @endcomponent
     @endslot
 
@@ -38,7 +37,7 @@
                     <table class="table-borderless">
                         <tr>
                             <td style="padding: 0px; margin: 0px">1. </td>
-                            <td>Salin Kode Pendaftaran Ini : <span class="font-weight-bold">{{ $data['code'] }}</span>, </td>
+                            <td>Salin Kode Pendaftaran Ini : <span style="font-weight: 800">{{ $data['code'] }}</span>, </td>
                         </tr>
                         <tr>
                             <td style="padding: 0px; margin: 0px">2. </td>
@@ -53,7 +52,7 @@
                 </div>
                 <div class="divider"></div>
                 <div class="text-center">
-                    <img src="{{ public_path('/image/logo') }}/kasair_header.png" alt="" style="width: 120px;">
+                    <img src="{{ public_path('image/logo/' . 'kasair_header.png') }}" style="width: 120px;">
                 </div>
                 <div style="text-align: center" class="text-pink">@ 2021 KASAIR ALL Rights Reserved</div>
             </div>

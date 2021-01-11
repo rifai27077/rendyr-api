@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\EmailActivationHelper;
 use App\Models\User;
-use App\Models\Company;
-use App\Models\Outlet;
-use App\Models\UserXRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Mail\ActivationEmail;
+use App\Mail\ResetPasswordEmail;
+use App\Rules\EmailIsActive;
 use App\Models\EmailActivationCode;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -42,7 +42,7 @@ class AuthController extends Controller
             'name' => 'required',
             'password' => 'required',
             'phone' => 'required|min:10',
-            'email' => 'required|email:rfc|unique:users,email',
+            'email' => ['required', 'email:rfc', new EmailIsActive($req->email)],
             'store_type' => 'required'
         ], $messages);
     }
@@ -62,73 +62,31 @@ class AuthController extends Controller
         // Success
         try {
 
-            // Create Company
-            $company = new Company;
-            $company->name = $req->name;
-            $company->description = 'Perusahaan ' . $req->name;
-            $company->save();
-
-            // Create Outlet
-            $outlet = new Outlet;
-            $outlet->company_id = $company->id;
-            if ($req->store_type == 'else') {
-                $outlet->name = 'Toko ' . $req->name;
-                $outlet->description = 'Toko ' . $req->name;
-            } else {
-                $outlet->name = $req->store_type . ' ' . $req->name;
-                $outlet->description = $req->store_type . ' ' . $req->name;
-            }
-            $outlet->code = '00001';
-            $outlet->save();
-
             // Create Owner Account
-            $user = new User;
-            $user->outlet_id = $outlet->id;
-            $user->name = $req->name;
-            $user->email = $req->email;
-            $user->phone = $req->phone;
-            $user->password = Hash::make($req->password);
-            $user->description = 'Akun ' . $req->name;
-            $user->save();
-
-            // Create Account Role
-            $userXRole = new UserXRole;
-            $userXRole->outlet_id = $outlet->id;
-            $userXRole->user_id = $user->id;
-            $userXRole->role_id = 1;
-            $userXRole->save();
-
-            // Insert Activation Code
-            $time = date('Y-m-d H:i');
-            $expiredAt = date('Y-m-d H:i', strtotime($time .  ' + 20 minutes'));
-            $activation = new EmailActivationCode;
-            $activation->email = $req->email;
-            $activation->expired_at = $expiredAt;
-            $activation->token = Str::random(12);
-            $activation->code = Str::random(6);
-            $activation->save();
+            $arr = EmailActivationHelper::createCompleteUserAccount($req);
 
             // Send Activation Code Via Email
             $data = [
-                'name' => $user->name,
+                'name' => $arr['user']->name,
                 'url' => $req->url,
-                'code' => $activation->code,
-                'token' => $activation->token
+                'code' => $arr['activation']->code,
+                'token' => $arr['activation']->token
             ];
 
-            // Mail::to($req->email)->send(new ActivationEmail($data));
             Mail::to($req->email)->send(new ActivationEmail($data));
 
             return response()->json([
                 'title' => 'success',
                 'message' => 'Pembuatan Akun Berhasil, Check Email Anda Untuk Aktivasi Akun',
-                'token' => $user->createToken('KasairToken')->accessToken,
-                'user_id' => $user->id,
-                'user_name' => $user->name,
-                'user_role_id' => $user->userXRole->role_id,
-                'user_role_name' => $user->userXRole->role->name,
-                'outlet_id' => $user->outlet_id,
-                'outlet_name' => $user->outlet->name
+                'token' => $arr['user']->createToken('KasairToken')->accessToken,
+                'user_id' => $arr['user']->id,
+                'user_name' => explode(' ', $arr['user']->name)[0],
+                'user_role_id' => $arr['user']->userXRole->role_id,
+                'user_role_name' => $arr['user']->userXRole->role->name,
+                'outlet_id' => $arr['user']->outlet_id,
+                'outlet_name' => $arr['user']->outlet->name,
+                'tax' => 0,
+                'tax_amount' => 0
             ]);
 
         } catch (\Exception $e) {
@@ -176,12 +134,14 @@ class AuthController extends Controller
                         'message' => 'Sign In Berhasil',
                         'token' => $user->createToken('KasairToken')->accessToken,
                         'user_id' => $user->id,
-                        'user_name' => $user->name,
+                        'user_name' => explode(" ", $user->name)[0],
                         'user_email' => $user->email,
                         'user_role_id' => $user->userXRole->role_id,
                         'user_role_name' => $user->userXRole->role->name,
                         'outlet_id' => $user->outlet_id,
-                        'outlet_name' => $user->outlet->name
+                        'outlet_name' => $user->outlet->name,
+                        'tax' => $user->outlet->enable_tax,
+                        'tax_amount' => $user->outlet->tax_amount
                     ]);
                 }
                 return response()->json([
@@ -198,6 +158,119 @@ class AuthController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    
+    // Reset The Password
+    public function resetPassword(Request $req)
+    {
+        // Validate
+        $validator = Validator::make($req->all(), [
+            'verification_code' => 'required',
+            'password' => 'required|min:4',
+            'confirm_password' => 'required|same:password'
+        ]);
+
+        // Fails
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Success
+        try {
+
+            $activate = EmailActivationCode::where('code', $req->verification_code)->first();
+            if ($activate != null) {
+                if (date('Y-m-d') > $activate->expired_at) {
+                    // Delete Code
+                    $activate->delete();
+
+                    return response()->json([
+                        'expired' => true,
+                        'title' => 'error',
+                        'message' => 'Kode Sudah Kadaluarsa',
+                    ], 422);
+                } else {
+                   // Update User Password
+                    User::whereId($activate->user_id)->update([
+                        'password' => Hash::make($req->password)
+                    ]);
+
+                    // Delete Code
+                    $activate->delete();
+                    
+                    // Return Success Message
+                    return response()->json([
+                        'title' => 'success',
+                        'message' => 'Penggantian Password Berhasil',
+                    ]);
+                }
+            } else {
+                // Return Error Message
+                return response()->json([
+                    'invalid' => true,
+                    'title' => 'Gagal',
+                    'message' => 'Kode Tidak Valid',
+                ], 422);
+            }
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+    
+
+
+    // Send Code For Reset Password
+    public function getResetPasswordCode(Request $req)
+    {
+        // Validate
+        $validator = Validator::make($req->all(), [
+            'email' => 'required|email:rfc'
+        ]);
+
+        // Fails
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Success
+        try {
+
+            $user = User::where('email', $req->email)->first();
+
+            // Insert Activation Code
+            $time = date('Y-m-d H:i');
+            $expiredAt = date('Y-m-d H:i', strtotime($time .  ' + 20 minutes'));
+            $activation = new EmailActivationCode;
+            $activation->email = $req->email;
+            $activation->user_id = $user->id;
+            $activation->expired_at = $expiredAt;
+            $activation->token = Str::random(12);
+            $activation->code = Str::random(6);
+            $activation->save();
+            
+            // Send Reset Password Code Via Email
+            $data = [
+                'name' => $user->name,
+                'code' => $activation->code
+            ];
+            Mail::to($req->email)->send(new ResetPasswordEmail($data));
+
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Kode Verifikasi Sudah Dikirim, Harap Check E-mail Anda',
+            ]);
+
+        } catch (\Exception $e) {
+            
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
         }
     }
 }

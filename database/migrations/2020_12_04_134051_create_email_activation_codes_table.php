@@ -16,6 +16,11 @@ class CreateEmailActivationCodesTable extends Migration
         Schema::create('email_activation_codes', function (Blueprint $table) {
             $table->id();
             
+            // Foreign
+            $table->integer('company_id');
+            $table->integer('outlet_id');
+            $table->integer('user_id');
+            
             // 
             $table->string('code');
             $table->string('token');

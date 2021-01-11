@@ -1,8 +1,12 @@
 <style>
     .struct-wrapper {
-        font-size: 16px;
-        font-weight: bold;
-        width: 100%;
+        font-size: 10px;
+        color: black;
+        width: 56mm;
+    }
+
+    h4, h5 {
+        font-size: 0.8rem;
     }
 
 </style>
@@ -142,6 +146,17 @@
                     @else
                         <div class='struct-text-total'>Rp
                             {{ number_format($request->total - $request->totalAfterDiscount, null, null, '.') }}
+                        </div>
+                    @endif
+                </div>
+
+                <div class='d-flex justify-content-between align-items-center py-1'>
+                    <div>Pajak</div>
+                    @if (!isset($request))
+                        <div class='struct-text-total'>Rp 2.000</div>
+                    @else
+                        <div class='struct-text-total'>Rp
+                            {{ number_format($request->tax, null, null, '.') }}
                         </div>
                     @endif
                 </div>
