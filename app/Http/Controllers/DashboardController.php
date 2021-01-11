@@ -17,7 +17,7 @@ class DashboardController extends Controller
 
             $yesterdayStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
             $yesterdayEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
-            
+
             $nowStart =  Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $nowEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
@@ -109,21 +109,132 @@ class DashboardController extends Controller
         }
     }
 
+    // average 
     public function avgSelling(Request $req)
     {
-        try{
+        try {
 
             $data = Order::selectRaw(' AVG(order_details.total_amount) as average')
-            ->join('order_details','order_details.order_id','=','orders.id')
-            ->where('orders.workstate_id',2)
-            ->where('orders.outlet_id',$req->outlet_id)
-            ->whereMonth('transaction_date', Carbon::now()->format('m'))->get();
+                ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->outlet_id)
+                ->whereMonth('transaction_date', Carbon::now()->format('m'))->get();
 
-            return response()->json($data,200);
-
-        }catch(\Exception $e){
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    // daily chart report
+    // selling per hour
+    public function sellingPerHour(Request $req)
+    {
+    
+        // name = jam
+        // amount = penjualan_perjam
+
+        $startDate = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+
+        $data  = DB::select("SELECT   CONCAT(Hour, ':00-', Hour+1, ':00') AS 'name'
+        ,SUM(B.total_amount) AS `amount`
+        FROM     orders A
+        INNER JOIN order_details B ON B.order_id = A.id
+        RIGHT JOIN (
+            SELECT  0 AS Hour
+               UNION ALL SELECT  1 UNION ALL SELECT  2 UNION ALL SELECT  3
+               UNION ALL SELECT  4 UNION ALL SELECT  5 UNION ALL SELECT  6
+               UNION ALL SELECT  7 UNION ALL SELECT  8 UNION ALL SELECT  9
+               UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
+               UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15
+               UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18
+               UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21
+               UNION ALL SELECT 22 UNION ALL SELECT 23
+        )      AS AllHours ON HOUR(A.transaction_date) = Hour
+        WHERE    
+          A.workstate_id = 2
+          AND A.outlet_id = $req->outlet_id
+          AND    A.transaction_date BETWEEN '$startDate' AND '$endDate'
+        GROUP BY Hour
+        ORDER BY Hour
+      ");
+
+      return response()->json($data);
+    }
+
+    // order per hour
+    public function orderPerHour(Request $req)
+    {
+        // name = jam
+        // amount = order_perjam
+
+        $data = DB::select("SELECT   CONCAT(Hour, ':00-', Hour+1, ':00') AS 'name'
+        ,COUNT(A.id) AS `amount`
+        FROM  orders A
+        RIGHT JOIN (
+                         SELECT  0 AS Hour
+               UNION ALL SELECT  1 UNION ALL SELECT  2 UNION ALL SELECT  3
+               UNION ALL SELECT  4 UNION ALL SELECT  5 UNION ALL SELECT  6
+               UNION ALL SELECT  7 UNION ALL SELECT  8 UNION ALL SELECT  9
+               UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
+               UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15
+               UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18
+               UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21
+               UNION ALL SELECT 22 UNION ALL SELECT 23
+        )      AS AllHours ON HOUR(A.transaction_date) = Hour
+        WHERE    
+          A.workstate_id = 2
+          AND A.outlet_id = $req->outlet_id
+          AND    A.transaction_date BETWEEN '$dateStart' AND '$endDate'
+        GROUP BY Hour
+        ORDER BY Hour
+      ");
+
+      return response()->json($data);
+    }
+
+    // selling per day
+    public function sellingPerDay(Request $req)
+    {
+        // name = hari
+        // amount = penjualan_perhari
+
+        $data = DB::select("SELECT 
+            DAYNAME(A.transaction_date)    AS 'name', 
+            SUM(B.total_amount)            AS 'amount'
+        FROM orders A
+            INNER JOIN order_details B ON B.order_id = A.id
+         WHERE
+          A.workstate_id = 2
+          AND A.outlet_id = $req->outlet_id
+          AND    A.transaction_date BETWEEN '$startDate' AND '$endDate' OR A.transaction_date IS NULL
+        GROUP BY DAYOFWEEK(transaction_date)
+        ORDER BY DAYOFWEEK(transaction_date)
+      ");
+
+      return response()->json($data);
+    }
+
+    // order per day
+    public function orderPerDay(Request $req)
+    {
+        // name = hari
+        // amount = order_perhari
+
+        $data = DB::select("SELECT 
+        DAYNAME(A.transaction_date)            AS 'name', 
+        Count(A.id)                             AS 'amount'
+      FROM orders A
+      WHERE
+          A.workstate_id = 2
+          AND A.outlet_id = $req->outlet_id
+          AND    A.transaction_date BETWEEN '$startDate' AND '$endDate' OR A.transaction_date IS NULL
+      GROUP BY DAYOFWEEK(transaction_date)
+      ORDER BY DAYOFWEEK(transaction_date)
+      ");
+
+      return response()->json($data);
     }
 }

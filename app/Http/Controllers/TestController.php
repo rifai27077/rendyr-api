@@ -109,15 +109,34 @@ class TestController extends Controller
             // );
 
             // return response($arr);
+            $startDate = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-            $dateStart = Carbon::now()->subMonth()->firstOfMonth()->format('m');
-            $dateEnd =  Carbon::now()->format('Y');
-            $id = 2;
-            $type = "lastMonth";
+        $data  = DB::select("SELECT   CONCAT(Hour, ':00-', Hour+1, ':00') AS 'name'
+        ,SUM(B.total_amount) AS `amount`
+        FROM     orders A
+        INNER JOIN order_details B ON B.order_id = A.id
+        RIGHT JOIN (
+            SELECT  0 AS Hour
+               UNION ALL SELECT  1 UNION ALL SELECT  2 UNION ALL SELECT  3
+               UNION ALL SELECT  4 UNION ALL SELECT  5 UNION ALL SELECT  6
+               UNION ALL SELECT  7 UNION ALL SELECT  8 UNION ALL SELECT  9
+               UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
+               UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15
+               UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18
+               UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21
+               UNION ALL SELECT 22 UNION ALL SELECT 23
+        )      AS AllHours ON HOUR(A.transaction_date) = Hour
+        WHERE    
+          A.workstate_id = 2
+          AND A.outlet_id = $req->outlet_id
+          AND    A.transaction_date BETWEEN '$startDate' AND '$endDate'
+        GROUP BY Hour
+        ORDER BY Hour
+      ");
 
-            $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereMonth('created_at', $dateStart)->get();
-
-            return response()->json($data);
+      return response()->json($data);
+            
                
         } catch (\Exception $e) {
 

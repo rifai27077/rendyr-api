@@ -193,6 +193,15 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/general-dashboard', 'DashboardController@generalGrouping');
   // get average
   $router->get('/average-dashboard', 'DashboardController@avgSelling');
+  // selling per hour 
+  $router->get('/hour-selling-dashboard', 'DashboardController@sellingPerHour');
+  // order per hour
+  $router->get('/hour-order-dashboard', 'DashboardController@orderPerHour');
+  // selling per day
+  $router->get('/daily-selling-dashboard', 'DashboardController@sellingPerDay');
+  // order per day
+  $router->get('/daily-order-dashboard', 'DashboardController@orderPerDay');
+
   /**
    * Expense Route
    */
