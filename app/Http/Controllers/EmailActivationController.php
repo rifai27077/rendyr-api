@@ -61,7 +61,8 @@ class EmailActivationController extends Controller
 
                     // Send Email to user to inform his account is successfully activated
                     $data = [
-                        'name' => $user->name
+                        'name' => $user->name,
+                        'outlet_pin' => $user->outlet->outlet_pin
                     ];
                     Mail::to($activate->email)->send(new SuccessActivationEmail($data));
 

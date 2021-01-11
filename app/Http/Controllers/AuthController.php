@@ -86,7 +86,8 @@ class AuthController extends Controller
                 'outlet_id' => $arr['user']->outlet_id,
                 'outlet_name' => $arr['user']->outlet->name,
                 'tax' => 0,
-                'tax_amount' => 0
+                'tax_amount' => 0,
+                'is_open' => 1
             ]);
 
         } catch (\Exception $e) {
@@ -141,7 +142,8 @@ class AuthController extends Controller
                         'outlet_id' => $user->outlet_id,
                         'outlet_name' => $user->outlet->name,
                         'tax' => $user->outlet->enable_tax,
-                        'tax_amount' => $user->outlet->tax_amount
+                        'tax_amount' => $user->outlet->tax_amount,
+                        'is_open' => $user->outlet->is_open
                     ]);
                 }
                 return response()->json([

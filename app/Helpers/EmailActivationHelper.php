@@ -32,6 +32,8 @@ class EmailActivationHelper
             $outlet->description = $req->store_type . ' ' . $req->name;
         }
         $outlet->code = '00001';
+        $outlet->is_open = 1;
+        $outlet->outlet_pin = Str::random(6);
         $outlet->save();
 
         // Create Owner Account
@@ -82,6 +84,9 @@ class EmailActivationHelper
         
         // Delete User
         User::whereId($data->user_id)->delete();
+
+        // Delete User Role
+        UserXRole::where('user_id', $data->user_id)->delete();
     }
 
 }

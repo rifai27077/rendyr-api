@@ -373,5 +373,14 @@ class MenuSeeder extends Seeder
             'order' => 7
         ]);
 
+        // ============== Bisnis Buka Tutup Outlet ================
+        DB::table('menus')->insert([
+            'name' => 'Buka & Tutup Outlet',
+            'menu_type_id' => 2,
+            'navigation_to' => '/open-close-outlet/',
+            'icon_url' => 'fa-store',
+            'order' => 5
+        ]);
+
     }
 }

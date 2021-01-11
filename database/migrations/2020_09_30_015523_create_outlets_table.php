@@ -35,6 +35,8 @@ class CreateOutletsTable extends Migration
             $table->string('latitude')->default('');
             $table->string('image')->default('dummy-img.png');
             $table->string('splash_screen')->default('');
+            $table->integer('is_open')->default(1);
+            $table->string('outlet_pin');
             $table->integer('is_suspended')->default(0);
             $table->date('start_date')->default($dateStart);
             $table->date('end_date')->default($dateEnd);

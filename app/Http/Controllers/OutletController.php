@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Outlet;
+use App\Rules\OutletPin;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Product;
@@ -241,6 +242,41 @@ class OutletController extends Controller
                 'outlet_name' => $outlet->name,
                 'tax' => $outlet->enable_tax,
                 'tax_amount' => $outlet->tax_amount,
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Change Status Outlet
+    public function changeStatus(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'password' => ['required', new OutletPin($id)]
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+
+            // Change Outlet Status
+            $outlet = Outlet::whereId($id)->first();
+            $outlet->update(['is_open' => $req->status]);
+
+            $outlet->is_open == 1 ? $message = 'Outlet Berhasil Di Buka' : $message = 'Outlet Berhasil Di Tutup'; 
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => $message . '!',
+                'is_open' => $outlet->is_open
             ]);
         } catch (\Exception $e) {
 
