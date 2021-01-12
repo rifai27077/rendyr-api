@@ -384,12 +384,24 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->put('/order-reservation/change-status', 'OrderReservationController@changeStatus');
 
 
-  // Outlet Route
+  /**
+   * Order Reservation Route
+   */
+
+  // Outlet Info
   $router->get('/info-outlet', 'OutletController@index');
+  // Get Outlet
   $router->get('/outlet/{id}', 'OutletController@get');
+  // Create OUtlet
   $router->post('/outlet', 'OutletController@store');
+  // Update Outlet
   $router->put('/outlet/{id}', 'OutletController@update');
+  // Delete outlet
   $router->delete('/outlet/{id}', 'OutletController@delete');
+  // Change Outlet Status (Open / Close)
+  $router->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
+  // Change Outlet Pin
+  $router->put('/outlet/change-pin/{id}', 'OutletController@changePin');
 
 
   /**
@@ -800,9 +812,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
   // Get Reservation Workstate Data
   $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
-
-
-  
 
 });
 // Test Route

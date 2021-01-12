@@ -3,6 +3,7 @@
 namespace App\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Support\Facades\Crypt;
 use App\Models\User;
 
 class EmailIsActive implements Rule

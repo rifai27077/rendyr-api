@@ -31,6 +31,9 @@
   data-order-type-id="{{ $data->order_type_id }}"
   data-order-type-name="{{ $data->order_type_name }}"
   data-order-type-description="{{ $data->order_type_description }}"
+  data-total-after-discount="{{ ($data->final_amount) }}"
+  data-tax-amount="{{ $data->tax_amount }}"
+  data-total-promo-amount="{{ $data->total_promo_amount }}"
 
   {{-- Paid Order Data (Struct) --}}
   @if ($data->workstate_id == '2')
@@ -42,9 +45,9 @@
     data-payment-amount="{{ $data->payment->payment_amount }}"
     data-voucher-name="{{ $data->coupon_name }}"
     data-payment-method-name="{{ $data->payment->payment_method_name }}"
-    data-total-after-discount="{{ ($data->payment->total_amount - $data->payment->coupon_amount) }}"
+    {{-- data-total-after-discount="{{ ($data->payment->total_amount - $data->payment->coupon_amount) }}"
     data-tax-amount="{{ $data->tax_amount }}"
-    data-total-promo-amount="{{ $data->total_promo_amount }}"
+    data-total-promo-amount="{{ $data->total_promo_amount }}" --}}
   @endif
 
   {{-- Order Type Delivery --}}

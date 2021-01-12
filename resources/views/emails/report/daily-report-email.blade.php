@@ -1,0 +1,110 @@
+<style>
+    * {
+        color: #393F4F;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* Main Layout Style */
+    table.inner-body {
+        width: 900px !important;
+    }
+
+    #table,
+    #table th,
+    #table td {
+        border: 1px solid #bfbfbf;
+        text-align: center;
+    }
+
+    #table td {
+        color: #6e6e6e;
+    }
+
+    #table th {
+        color: white;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+        vertical-align: middle;
+    }
+
+    #table thead {
+        background-color: #713fbdd0;
+        color: white;
+    }
+
+    #table {
+        border-collapse: collapse;
+    }
+
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+</style>
+@component('mail::layout')
+
+    {{-- Header --}}
+    @slot('header')
+        @component('mail::header', ['url' => config('app.url')])
+            <h3 class="text-muted text-center">Kasair - Laporan Penjualan Hari Ini</h3>
+        @endcomponent
+    @endslot
+
+    {{-- Subcopy --}}
+    @slot('subcopy')
+        <div style="text-align: center; font-weight: 600">
+            <div>Laporan Penjualan {{ $data['outlet_name'] }}</div>
+            <div style="margin-top: 20px">Tanggal: {{ date('d-m-Y') }}</div>
+        </div>
+        @component('mail::table')
+            <div class="table-responsive">
+                <table id="table">
+                    <thead>
+                        <th>#</th>
+                        <th>Produk</th>
+                        <th>Jumlah</th>
+                        <th>Harga Jual</th>
+                        <th>Promo</th>
+                        <th>Subtotal</th>
+                        <th>Total</th>
+                    </thead>
+                    <tbody>
+                        @php
+                        $i = 1
+                        @endphp
+                        @foreach ($data['orders'] as $order)
+                            <tr>
+                                <td>{{ $i }}</td>
+                                <td>{{ $order->product_name }}</td>
+                                <td>{{ $order->quantity }}</td>
+                                <td>Rp {{ number_format($order->amount, null, null, '.') }}</td>
+                                <td>Rp {{ number_format($order->promo_amount, null, null, '.') }}</td>
+                                <td>Rp {{ number_format($order->total_amount, null, null, '.') }}</td>
+                                <td>Rp {{ number_format($order->final_amount, null, null, '.') }}</td>
+                            </tr>
+                            @php
+                            $i++
+                            @endphp
+                        @endforeach
+                        <tr>
+                            <td style="color: black">Total Keseluruhan</td>
+                            <td style="color: black" colspan="7">Rp {{ number_format($data['summary'], null, null, '.') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        @endcomponent
+    @endslot
+
+
+    {{-- Footer --}}
+    @slot('footer')
+        @component('mail::footer')
+            <img src="http://dev-kasair-api.wellmagicteam.com/image/logo/kasair_header.png" alt="" srcset="" width="120px">
+            <div style="text-align: center">&copy; 2021 KASAIR ALL Rights Reserved</div>
+        @endcomponent
+    @endslot
+@endcomponent

@@ -3,11 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Outlet;
+use App\Rules\OutletPin;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Product;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\DailyReportEmail;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
+use App\Helpers\SellingReportHelper;
 
 class OutletController extends Controller
 {
@@ -241,6 +246,89 @@ class OutletController extends Controller
                 'outlet_name' => $outlet->name,
                 'tax' => $outlet->enable_tax,
                 'tax_amount' => $outlet->tax_amount,
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Change Outlet Pin
+    public function changePin(Request $req, $id) 
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'old_password' => ['required', new OutletPin($id)],
+            'new_password' => 'required|min:4|different:old|confirmed',
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            
+            $outlet = Outlet::whereId($id)->first();
+			
+            // Update Outlet Data
+            $outlet->outlet_pin = Crypt::encrypt($req->new_password);
+            $outlet->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Pin Outlet!',
+                'id' => $outlet->id
+            ]);
+
+
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Change Status Outlet
+    public function changeStatus(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'password' => ['required', new OutletPin($id)]
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+
+            // Change Outlet Status
+            $outlet = Outlet::whereId($id)->first();
+            $outlet->update(['is_open' => $req->status]);
+
+            if ($outlet->is_open == 1) {
+                $message = 'Outlet Berhasil Di Buka';   
+            } else {
+                $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke E-mail Anda';
+                $order = SellingReportHelper::getTodaySelling($outlet->id);
+                $data = [
+                    'outlet_name' => $outlet->name,
+                    'orders' => $order,
+                    'summary' => $order->sum('final_amount')
+                ];
+                Mail::to($req->email)->send(new DailyReportEmail($data));
+            }
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => $message . '!',
+                'is_open' => $outlet->is_open
             ]);
         } catch (\Exception $e) {
 
