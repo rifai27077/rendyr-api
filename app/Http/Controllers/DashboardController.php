@@ -71,7 +71,7 @@ class DashboardController extends Controller
             $data = OrderDetail::selectRaw('products.name as name, sum(order_details.total_amount) as amount')
                 ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereMonth('order_details.created_at', Carbon::now()->format('m'))
+                ->whereBetween('order_details.created_at', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->groupBy('products.id')
                 ->limit(5)
                 ->orderBy('amount', 'DESC')
@@ -95,7 +95,7 @@ class DashboardController extends Controller
                 ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
                 ->leftJoin('product_categories', 'products.product_category_id', '=', 'product_categories.id')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereMonth('order_details.created_at', Carbon::now()->format('m'))
+                ->whereBetween('order_details.created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->groupBy('products.product_category_id')
                 ->limit(5)
                 ->orderBy('amount', 'DESC')
@@ -118,7 +118,8 @@ class DashboardController extends Controller
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
-                ->whereMonth('transaction_date', Carbon::now()->format('m'))->get();
+                ->whereBetween('transaction_date', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->get();
 
             return response()->json($data, 200);
         } catch (\Exception $e) {
@@ -135,7 +136,7 @@ class DashboardController extends Controller
         // name = jam
         // amount = penjualan_perjam
 
-        $startDate = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+        $startDate = Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s');
         $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
         $data  = DB::select("SELECT   CONCAT(Hour, ':00-', Hour+1, ':00') AS 'name'
@@ -155,8 +156,8 @@ class DashboardController extends Controller
         )      AS AllHours ON HOUR(A.transaction_date) = Hour
         WHERE    
           A.workstate_id = 2
-          AND A.outlet_id = $req->outlet_id
-          AND    A.transaction_date BETWEEN '$startDate' AND '$endDate'
+          AND A.outlet_id = $req->id
+          AND A.transaction_date BETWEEN '$startDate' AND '$endDate'
         GROUP BY Hour
         ORDER BY Hour
       ");
@@ -169,6 +170,9 @@ class DashboardController extends Controller
     {
         // name = jam
         // amount = order_perjam
+
+        $startDate = Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
         $data = DB::select("SELECT   CONCAT(Hour, ':00-', Hour+1, ':00') AS 'name'
         ,COUNT(A.id) AS `amount`
@@ -186,8 +190,8 @@ class DashboardController extends Controller
         )      AS AllHours ON HOUR(A.transaction_date) = Hour
         WHERE    
           A.workstate_id = 2
-          AND A.outlet_id = $req->outlet_id
-          AND    A.transaction_date BETWEEN '$dateStart' AND '$endDate'
+          AND A.outlet_id = $req->id
+          AND A.transaction_date BETWEEN '$startDate' AND '$endDate'
         GROUP BY Hour
         ORDER BY Hour
       ");
@@ -201,6 +205,9 @@ class DashboardController extends Controller
         // name = hari
         // amount = penjualan_perhari
 
+        $startDate = Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+
         $data = DB::select("SELECT 
             DAYNAME(A.transaction_date)    AS 'name', 
             SUM(B.total_amount)            AS 'amount'
@@ -208,7 +215,7 @@ class DashboardController extends Controller
             INNER JOIN order_details B ON B.order_id = A.id
          WHERE
           A.workstate_id = 2
-          AND A.outlet_id = $req->outlet_id
+          AND A.outlet_id = $req->id
           AND    A.transaction_date BETWEEN '$startDate' AND '$endDate' OR A.transaction_date IS NULL
         GROUP BY DAYOFWEEK(transaction_date)
         ORDER BY DAYOFWEEK(transaction_date)
@@ -223,13 +230,16 @@ class DashboardController extends Controller
         // name = hari
         // amount = order_perhari
 
+        $startDate = Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+
         $data = DB::select("SELECT 
         DAYNAME(A.transaction_date)            AS 'name', 
         Count(A.id)                             AS 'amount'
       FROM orders A
       WHERE
           A.workstate_id = 2
-          AND A.outlet_id = $req->outlet_id
+          AND A.outlet_id = $req->id
           AND    A.transaction_date BETWEEN '$startDate' AND '$endDate' OR A.transaction_date IS NULL
       GROUP BY DAYOFWEEK(transaction_date)
       ORDER BY DAYOFWEEK(transaction_date)

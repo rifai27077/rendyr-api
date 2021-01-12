@@ -129,7 +129,7 @@ class TestController extends Controller
         )      AS AllHours ON HOUR(A.transaction_date) = Hour
         WHERE    
           A.workstate_id = 2
-          AND A.outlet_id = $req->outlet_id
+          AND A.outlet_id = 2
           AND    A.transaction_date BETWEEN '$startDate' AND '$endDate'
         GROUP BY Hour
         ORDER BY Hour
