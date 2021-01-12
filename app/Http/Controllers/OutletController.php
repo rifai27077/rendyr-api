@@ -321,7 +321,7 @@ class OutletController extends Controller
                     'orders' => $order,
                     'summary' => $order->sum('final_amount')
                 ];
-                Mail::to('andra.yuda0308@gmail.com')->send(new DailyReportEmail($data));
+                Mail::to($req->email)->send(new DailyReportEmail($data));
             }
 
             // Return Success Message
