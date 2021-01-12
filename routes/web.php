@@ -803,9 +803,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
   // Get Reservation Workstate Data
   $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
-
-
-  // Test Route
-  $router->get('/test', 'TestController@index');
-  $router->get('/', 'Controller@welcome');
 });
+
+// Test Route
+$router->get('/test', 'TestController@index');
+$router->get('/', 'Controller@welcome');

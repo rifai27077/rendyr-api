@@ -104,7 +104,9 @@ class ProfileController extends Controller
 			
             // Update User Data
             $user->password = $req->new_password;
-            $user->absence_pin = $req->absence_pin;
+            if ($req->absence_pin != null) {
+                $user->absence_pin = $req->absence_pin;
+            }
             $user->save();
 
             // Return Success Message
