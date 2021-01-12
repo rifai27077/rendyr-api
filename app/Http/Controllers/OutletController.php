@@ -321,9 +321,7 @@ class OutletController extends Controller
                 ];
                 Mail::to('andra.yuda0308@gmail.com')->send(new DailyReportEmail($data));
             }
-
-            $outlet->is_open == 1 ? $message = 'Outlet Berhasil Di Buka' : $message = 'Outlet Berhasil Di Tutup'; 
-
+            
             // Return Success Message
             return response()->json([
                 'title' => 'success',

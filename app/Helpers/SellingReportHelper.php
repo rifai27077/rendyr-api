@@ -14,7 +14,8 @@ class SellingReportHelper
     {
         return Order::where([
             ['outlet_id', $outlet_id],
-            ['workstate_id', 2]
+            ['workstate_id', 2],
+            ['transaction_date', date('Y-m-d')]
         ])->get()->transform(function($item) {
             $item->customer_id == 1 ? $email = '-' : $email = $item->customer->email;
             $item->orderType->id == 1 ? $orderTypeName = 'Dine-in' : $orderTypeName = $item->orderType->name;

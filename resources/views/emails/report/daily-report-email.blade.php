@@ -35,7 +35,6 @@
                             <th>Nominal Transaksi</th>
                             <th>Status</th>
                             <th>Tgl Transaksi</th>
-                            <th></th>
                         </thead>
                         <tbody>
                             @php
@@ -51,6 +50,9 @@
                                     <td>{{ $order->workstate_name }}</td>
                                     <td>{{ date('d-m-Y', strtotime($order->transaction_date)) }}</td>
                                 </tr>
+                                @php
+                                $i++
+                                @endphp
                             @endforeach
                         </tbody>
                     </table>
