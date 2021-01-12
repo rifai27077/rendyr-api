@@ -5,19 +5,54 @@ namespace App\Http\Controllers;
 use App\Mail\TestEmail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use App\Models\Absence;
+use App\Models\User;
+use Illuminate\Support\Carbon;
 
 class TestController extends Controller
 {
 
-    public function index()
+    public function index(Request $req)
     {
-        $data['name'] = 'Andra';
-        $data['outlet_pin'] = Str::random(6);
-        Mail::to('andra.yuda0308@gmail.com')->send(new TestEmail($data));
+        $req->date_type = "days";
+        $req->id = 3;
+        if($req->date_type == "days"){
+            $dateStart =Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+            
+        }else if($req->date_type == "thisMonth"){
+            $dateStart =Carbon::now()->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+            
+        }else if($req->date_type == "lastMonth"){
+            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
 
-        return response()->json([
-            'berhasil'
-        ], 200);
+        }else if($req->date_type == "year"){
+            $dateStart =Carbon::now()->firstOfYear()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
+
+        }else if($req->date_type == "custom"){
+            $dateStart =  $req->dateStart;
+            $dateEnd = $req->dateEnd;
+         
+        }
+
+        $absence = Absence::selectRaw('count(*) as presence')
+        ->where('user_id', $req->id)
+        ->whereBetween('created_at',[$dateStart,$dateEnd])
+        ->groupBy('user_id')->get();
+
+        $user = User::selectRaw('name')
+        ->where('id',$req->id)
+        ->get();
+
+        $data = [];
+        array_push($data,$absence,$user);
+
+
+        return response()->json($data);
     }
 
             // $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')->where('outlet_id', $id)
