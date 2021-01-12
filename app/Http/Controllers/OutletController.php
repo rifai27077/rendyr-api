@@ -8,8 +8,11 @@ use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\DailyReportEmail;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
+use App\Helpers\SellingReportHelper;
 
 class OutletController extends Controller
 {
@@ -307,6 +310,17 @@ class OutletController extends Controller
             // Change Outlet Status
             $outlet = Outlet::whereId($id)->first();
             $outlet->update(['is_open' => $req->status]);
+
+            if ($outlet->is_open == 1) {
+                $message = 'Outlet Berhasil Di Buka';   
+            } else {
+                $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Dikirim Ke E-mail Anda';
+                $data = [
+                    'name' => $req->name,
+                    'orders' => SellingReportHelper::getTodaySelling($outlet->id)
+                ];
+                Mail::to('andra.yuda0308@gmail.com')->send(new DailyReportEmail($data));
+            }
 
             $outlet->is_open == 1 ? $message = 'Outlet Berhasil Di Buka' : $message = 'Outlet Berhasil Di Tutup'; 
 

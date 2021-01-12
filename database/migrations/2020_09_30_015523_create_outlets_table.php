@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Schema;
 
 class CreateOutletsTable extends Migration
@@ -36,7 +37,7 @@ class CreateOutletsTable extends Migration
             $table->string('image')->default('dummy-img.png');
             $table->string('splash_screen')->default('');
             $table->integer('is_open')->default(1);
-            $table->string('outlet_pin');
+            $table->string('outlet_pin')->default(Crypt::encrypt('112233'));
             $table->integer('is_suspended')->default(0);
             $table->date('start_date')->default($dateStart);
             $table->date('end_date')->default($dateEnd);

@@ -2,12 +2,27 @@
 
 namespace App\Helpers;
 
+use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Payment;
 use Illuminate\Support\Carbon;
 
 class SellingReportHelper
 {
+
+    public static function getTodaySelling($outlet_id)
+    {
+        return Order::where([
+            ['outlet_id', $outlet_id],
+            ['workstate_id', 2]
+        ])->get()->transform(function($item) {
+            $item->customer_id == 1 ? $email = '-' : $email = $item->customer->email;
+            $item->orderType->id == 1 ? $orderTypeName = 'Dine-in' : $orderTypeName = $item->orderType->name;
+            $item['customer_email'] = $email;
+            $item['order_type_name'] = $orderTypeName;
+            return $item;
+        });
+    }
 
     public static function getMaxOrMinProduct($dateType, $dateStart, $dateEnd, $outlet_id)
     {
