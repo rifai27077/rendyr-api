@@ -314,14 +314,16 @@ class OutletController extends Controller
             if ($outlet->is_open == 1) {
                 $message = 'Outlet Berhasil Di Buka';   
             } else {
-                $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Dikirim Ke E-mail Anda';
+                $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke E-mail Anda';
+                $order = SellingReportHelper::getTodaySelling($outlet->id);
                 $data = [
-                    'name' => $req->name,
-                    'orders' => SellingReportHelper::getTodaySelling($outlet->id)
+                    'outlet_name' => $outlet->name,
+                    'orders' => $order,
+                    'summary' => $order->sum('final_amount')
                 ];
                 Mail::to('andra.yuda0308@gmail.com')->send(new DailyReportEmail($data));
             }
-            
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',

@@ -25,6 +25,7 @@ class OrderDetailSeeder extends Seeder
         $db->quantity = 3;
         $db->amount = $product->sales_price;
         $db->total_amount = ($product->sales_price * 3);
+        $db->final_amount = ($db->total_amount - 0);
         $db->save();
 
         $product = Product::whereId(1)->first();
@@ -36,6 +37,7 @@ class OrderDetailSeeder extends Seeder
         $db->quantity = 2;
         $db->amount = $product->sales_price;
         $db->total_amount = ($product->sales_price * 2);
+        $db->final_amount = ($db->total_amount - 0);
         $db->save();
 
         $product = Product::whereId(2)->first();
@@ -47,6 +49,7 @@ class OrderDetailSeeder extends Seeder
         $db->quantity = 2;
         $db->amount = $product->sales_price;
         $db->total_amount = ($product->sales_price * 2);
+        $db->final_amount = ($db->total_amount - 0);
         $db->save();
 
     }

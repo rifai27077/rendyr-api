@@ -4,9 +4,43 @@
         font-family: 'Poppins', sans-serif;
     }
 
-    .divider {
-        border-top: 1px solid #e8e5ef;
-        margin-top: 15px;
+    /* Main Layout Style */
+    table.inner-body {
+        width: 900px !important;
+    }
+
+    #table,
+    #table th,
+    #table td {
+        border: 1px solid #bfbfbf;
+        text-align: center;
+    }
+
+    #table td {
+        color: #6e6e6e;
+    }
+
+    #table th {
+        color: white;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+        vertical-align: middle;
+    }
+
+    #table thead {
+        background-color: #713fbdd0;
+        color: white;
+    }
+
+    #table {
+        border-collapse: collapse;
+    }
+
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
 </style>
@@ -21,44 +55,48 @@
 
     {{-- Subcopy --}}
     @slot('subcopy')
-        <div class="card shadow-sm">
-            <div class="card-body text-dark">
-                <h4>Hai {{ $data['name'] }}</h4>
-                <div>Laporan Penjualan Tanggal: {{ date('d-m-Y') }}</div>
-                @component('mail::table')
-                    <table>
-                        <thead class="text-center">
-                            <th>#</th>
-                            <th>Nama</th>
-                            <th>E-mail</th>
-                            <th>Jenis Order</th>
-                            <th>Nominal Transaksi</th>
-                            <th>Status</th>
-                            <th>Tgl Transaksi</th>
-                        </thead>
-                        <tbody>
-                            @php
-                            $i = 1
-                            @endphp
-                            @foreach ($data['orders'] as $order)
-                                <tr>
-                                    <td>{{ $i }}</td>
-                                    <td>{{ $order->name }}</td>
-                                    <td>{{ $order->customer_email }}</td>
-                                    <td>{{ $order->order_type_name }}</td>
-                                    <td>{{ number_format($order->final_amount, null, null, '.') }}</td>
-                                    <td>{{ $order->workstate_name }}</td>
-                                    <td>{{ date('d-m-Y', strtotime($order->transaction_date)) }}</td>
-                                </tr>
-                                @php
-                                $i++
-                                @endphp
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endcomponent
-            </div>
+        <div style="text-align: center; font-weight: 600">
+            <div>Laporan Penjualan {{ $data['outlet_name'] }}</div>
+            <div style="margin-top: 20px">Tanggal: {{ date('d-m-Y') }}</div>
         </div>
+        @component('mail::table')
+            <div class="table-responsive">
+                <table id="table">
+                    <thead>
+                        <th>#</th>
+                        <th>Produk</th>
+                        <th>Jumlah</th>
+                        <th>Harga Jual</th>
+                        <th>Promo</th>
+                        <th>Subtotal</th>
+                        <th>Total</th>
+                    </thead>
+                    <tbody>
+                        @php
+                        $i = 1
+                        @endphp
+                        @foreach ($data['orders'] as $order)
+                            <tr>
+                                <td>{{ $i }}</td>
+                                <td>{{ $order->product_name }}</td>
+                                <td>{{ $order->quantity }}</td>
+                                <td>Rp {{ number_format($order->amount, null, null, '.') }}</td>
+                                <td>Rp {{ number_format($order->promo_amount, null, null, '.') }}</td>
+                                <td>Rp {{ number_format($order->total_amount, null, null, '.') }}</td>
+                                <td>Rp {{ number_format($order->final_amount, null, null, '.') }}</td>
+                            </tr>
+                            @php
+                            $i++
+                            @endphp
+                        @endforeach
+                        <tr>
+                            <td style="color: black">Total Keseluruhan</td>
+                            <td style="color: black" colspan="7">Rp {{ number_format($data['summary'], null, null, '.') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        @endcomponent
     @endslot
 
 
