@@ -151,7 +151,7 @@ class MenuSeeder extends Seeder
             'name' => 'Laporan Penjualan',
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/selling-report.php',
-            'icon_url' => 'fa-file-pdf',
+            'icon_url' => 'fa-file',
             'order' => 17
         ]);
 
@@ -159,7 +159,7 @@ class MenuSeeder extends Seeder
             'name' => 'Laporan Pengeluaran',
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/expense-report.php',
-            'icon_url' => 'fa-file-pdf',
+            'icon_url' => 'fa-file',
             'order' => 18
         ]);
 
@@ -167,7 +167,7 @@ class MenuSeeder extends Seeder
             'name' => 'Laporan Laba Rugi',
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/profit-defisit-report.php',
-            'icon_url' => 'fa-file-pdf',
+            'icon_url' => 'fa-file',
             'order' => 19
         ]);
 
@@ -175,7 +175,7 @@ class MenuSeeder extends Seeder
             'name' => 'Laporan Bahan Baku',
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/product-material-report.php',
-            'icon_url' => 'fa-file-pdf',
+            'icon_url' => 'fa-file',
             'order' => 20
         ]);
 
@@ -183,7 +183,7 @@ class MenuSeeder extends Seeder
             'name' => 'Rekapitulasi Absen',
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/absence-report.php',
-            'icon_url' => 'fa-file-pdf',
+            'icon_url' => 'fa-file',
             'order' => 21
         ]);
 

@@ -47,6 +47,7 @@ $router->post('/email-activation', 'EmailActivationController@activate');
 $router->group(['middleware' => 'client'], function () use ($router) {
 
   // Absence Route
+  $router->get('/get-presence', 'AbsenceController@getPresence');
   $router->get('/user-absence/{id}', 'AbsenceController@users');
   $router->get('/absence/{id}', 'OutletController@index');
   $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
@@ -196,6 +197,15 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/general-dashboard', 'DashboardController@generalGrouping');
   // get average
   $router->get('/average-dashboard', 'DashboardController@avgSelling');
+  // selling per hour 
+  $router->get('/hour-selling-dashboard', 'DashboardController@sellingPerHour');
+  // order per hour
+  $router->get('/hour-order-dashboard', 'DashboardController@orderPerHour');
+  // selling per day
+  $router->get('/daily-selling-dashboard', 'DashboardController@sellingPerDay');
+  // order per day
+  $router->get('/daily-order-dashboard', 'DashboardController@orderPerDay');
+
   /**
    * Expense Route
    */
@@ -803,8 +813,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
   // Get Reservation Workstate Data
   $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
-});
 
+});
 // Test Route
 $router->get('/test', 'TestController@index');
 $router->get('/', 'Controller@welcome');

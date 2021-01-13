@@ -121,4 +121,44 @@ class AbsenceReportController extends Controller
         $data = UserXRole::with('user', 'role')->where('outlet_id', $req->outlet_id)->where('user_id', $req->id)->get();
         return response()->json($data);
     }
+
+    public function getPresence(Request $req)
+    {
+        if($req->date_type == "days"){
+            $dateStart =Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+            
+        }else if($req->date_type == "thisMonth"){
+            $dateStart =Carbon::now()->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+            
+        }else if($req->date_type == "lastMonth"){
+            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
+
+        }else if($req->date_type == "year"){
+            $dateStart =Carbon::now()->firstOfYear()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
+
+        }else if($req->date_type == "custom"){
+            $dateStart =  $req->dateStart;
+            $dateEnd = $req->dateEnd;
+         
+        }
+
+        $absence = Absence::selectRaw('count(*) as presence')
+        ->where('user_id', $req->id)
+        ->whereBetween('created_at',[$dateStart,$dateEnd])
+        ->groupBy('user_id')->get();
+
+        $user = User::selectRaw('name')
+        ->where('id',$req->id)
+        ->get();
+
+        $data = [];
+        array_push($data,$absence,$user);
+
+
+        return response()->json($data);
+    }
 }
