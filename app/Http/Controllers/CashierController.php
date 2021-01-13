@@ -40,11 +40,20 @@ class CashierController extends Controller
     // Search Product By Name - Cashier Page
     public function search(Request $req)
     {
-        $product = Product::has('productXProductMaterials')->where('name', 'like', "%$req->search%")->where([
-            ['outlet_id', $req->outlet_id],
-            ['is_sales', 1],
-            ['selling_type_id', 1]
-        ])->with('promo:id,amount,is_percent');
+        $product = Product::has('productXProductMaterials')
+            ->where([
+                ['outlet_id', $req->outlet_id],
+                ['is_sales', 1],
+                ['selling_type_id', 1],
+                ['name', 'like', "%$req->search%"]
+            ])
+            ->orWhere([
+                ['outlet_id', $req->outlet_id],
+                ['is_sales', 1],
+                ['selling_type_id', 1],
+                ['code', 'like', "%$req->search%"]
+            ])
+            ->with('promo:id,amount,is_percent');
         $data = $product->get();
         $data->transform(function ($item) {
             $arr = [];
