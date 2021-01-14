@@ -2,7 +2,6 @@
 
 namespace App\Helpers;
 
-use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
@@ -86,12 +85,15 @@ class SellingReportHelper
         $top = $top->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->limit(1)->first();
         if (isset($top->product_id)) {
             $topCount = OrderDetail::where('product_id', $top->product_id)->count();
+            $topCountAmount = $top->product->sales_price * $topCount;
         } else {
             $topCount = 0;
         }
+        
         $bottom = $bottom->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
         if (isset($bottom->product_id)) {
             $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->count();
+            $bottomCountAmount = $bottom->product->sales_price * $bottomCount;
         } else {
             $bottomCount = 0;
         }
@@ -99,8 +101,10 @@ class SellingReportHelper
         $result = [
             'topOrder' => intval($order->max('final_amount')),
             'topCount' => $topCount,
+            'topCountAmount' => $topCountAmount,
             'bottomOrder' => intval($order->min('final_amount')),
             'bottomCount' => $bottomCount,
+            'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
             'bottom' => $bottom
         ];

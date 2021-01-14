@@ -25,6 +25,7 @@ class ProductController extends Controller
             'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
             'promo_id' => 'nullable|exists:App\Models\Promo,id',
             'selling_type_id' => 'required|exists:App\Models\SellingType,id',
+            'code' => 'nullable|unique:products,code',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
             'name' => 'required|min:3',
             'is_sales' => 'nullable',
@@ -363,7 +364,7 @@ class ProductController extends Controller
             }
             $product->selling_type_id = $req->selling_type_id;
             $product->promo_id = $req->promo_id;
-            $product->code = Str::random(6);
+            $product->code = $req->code;
             $product->image = $imageName;
             $product->name = $req->name;
             $product->is_sales = $req->is_sales;
