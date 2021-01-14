@@ -47,7 +47,7 @@ $router->post('/email-activation', 'EmailActivationController@activate');
 $router->group(['middleware' => 'client'], function () use ($router) {
 
   // Absence Route
-  $router->get('/get-presence', 'AbsenceController@getPresence');
+  
   $router->get('/user-absence/{id}', 'AbsenceController@users');
   $router->get('/absence/{id}', 'OutletController@index');
   $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
@@ -232,7 +232,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/expense-categories/fetch', 'ExpenseCategoryController@fetch');
   // Get General Data
   $router->get('/expense-categories/fetch-general-categories', 'ExpenseCategoryController@fetchGeneralCategories');
-
+  // get category by id
+  $router->get('/get-category', 'ExpenseCategoryController@get');
 
   /**
    * Inventory Route
@@ -292,7 +293,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
   // Check User Access
   // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
-
+  $router->get('/get-absence', 'AbsenceReportController@getPresence');
 
   /**
    * Message Route
@@ -619,7 +620,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/report/expense-get-aggregate-value', 'ExpenseReportController@getAggregateValue');
   // get expense Chart data
   $router->get('/expense-chart', 'ExpenseReportController@expenseChart');
+  // get summary all category
+  $router->get('/report/all-category-summary', 'ExpenseReportController@summaryAll');
 
+  
   // productMaterial report
   $router->get('/product-report', 'ProductMaterialReportController@index');
 

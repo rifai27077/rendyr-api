@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use App\Models\Absence;
+use App\Models\User;
 use App\Models\UserXRole;
 use Yajra\DataTables\DataTables;
 
