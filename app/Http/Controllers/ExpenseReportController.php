@@ -108,11 +108,7 @@ class ExpenseReportController extends Controller
             ->union($operational)
             ->get();
 
-        $amount = 0;
-        foreach ($electronic as $data) {
-
-            $amount = $amount + $data['total'];
-        }
+        
         return $electronic;
     }
 
