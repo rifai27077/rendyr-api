@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Helpers\CashierHelper;
+use Illuminate\Support\Carbon;
 
 class CashierController extends Controller
 {
@@ -263,7 +264,8 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
 
-            $order->transaction_date = date("Y-m-d H:i:s");
+            // $order->transaction_date = date("Y-m-d H:i:s");
+            $order->transaction_date = Carbon::now()->format("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $req->coupon_name;
@@ -338,7 +340,8 @@ class CashierController extends Controller
             $order->order_type_id = $req->order_type_id;
 
             $order->code = Str::random(6);
-            $order->transaction_date = date("Y-m-d H:i:s");
+            // $order->transaction_date = date("Y-m-d H:i:s");
+            $order->transaction_date = Carbon::now()->format("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $req->coupon_name;
@@ -408,7 +411,8 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
 
-            $order->transaction_date = date("Y-m-d H:i:s");
+            // $order->transaction_date = date("Y-m-d H:i:s");
+            $order->transaction_date = Carbon::now()->format("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $coupon->name;

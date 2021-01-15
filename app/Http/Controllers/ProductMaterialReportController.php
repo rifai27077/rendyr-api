@@ -66,7 +66,7 @@ class ProductMaterialReportController extends Controller
                          return intval($data->quantity);
                      })
                      ->addColumn('unit_price', function($data) {
-                         return intval($data->unit_price)  ;
+                         return 'Rp ' . number_format(intval($data->unit_price));
                      })
                      ->make(true);
         
