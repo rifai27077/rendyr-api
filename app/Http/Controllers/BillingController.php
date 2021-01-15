@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\BillingHelper;
 use Illuminate\Http\Request;
 use App\Models\Billing;
 use App\Models\Outlet;
@@ -173,84 +174,91 @@ class BillingController extends Controller
     {
         try {
 
-            $response = [];
-            // Get Unpaid Billing
-            $unpaidBilling = Billing::where([
-                ['outlet_id', $outlet_id],
-                ['workstate_id', 12],
-                // ['end_date', '>', date('Y-m-d')]
-            ])->whereHas('outlet', function (Builder $query) {
-                $query->where('end_date', '>', date('Y-m-d'));
-            });
-            if ($unpaidBilling->count() != 0) {
-                $compareDate = strtotime($unpaidBilling->first()->end_date) - strtotime(date('Y-m-d'));
-                $response = [
-                    'status' => 'unpaid',
-                    'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
-                    'billing_id' => $unpaidBilling->first()->id,
-                    'package' => SubscriptionPackage::whereId($unpaidBilling->first()->subscription_package_id)->first()
-                ];
-            } else {
-                // Get Paid Billing
-                $paidBilling = Billing::where([
-                    ['outlet_id', $outlet_id],
-                    ['workstate_id', 13]
-                ])->whereHas('outlet', function (Builder $query) {
-                    $query->where('end_date', '>', date('Y-m-d'));
-                });
-                if ($paidBilling->count() != 0) {
-                    $response = [
-                        'status' => 'paid',
-                        'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
-                        'package' => SubscriptionPackage::whereId($paidBilling->first()->subscription_package_id)->first()
-                    ];
-                } else {
-                    // Get Confirmed Billing
-                    $confirmedBilling = Billing::where([
-                        ['outlet_id', $outlet_id],
-                        ['workstate_id', 14]
-                    ])->whereHas('outlet', function (Builder $query) {
-                        $query->where('end_date', '>', date('Y-m-d'));
-                    });
-                    if ($confirmedBilling->count() != 0) {
-                        $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-                        $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-                        $dayDiff = round($compareDate / (60 * 60 * 24));
-                        $response = [
-                            'status' => 'confirmed',
-                            'day_diff' => $dayDiff,
-                            'message' => 'Pembayaran Sudah Dikonfirmasi Oleh Admin, Selamat Menikmati Layanan Kasair',
-                            'package' => SubscriptionPackage::whereId($confirmedBilling->first()->subscription_package_id)->first()
-                        ];
-                    } else {
-                        // Check is Suspended or Free Trial
-                        $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function (Builder $query) {
-                            $query->where('end_date', '>', date('Y-m-d'));
-                        });
-                        if ($suspended->count() != 0) {
-                            // Suspended
-                            $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-                            $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-                            $dayDiff = round($compareDate / (60 * 60 * 24));
-                            $response = [
-                                'status' => 'ended',
-                                'day_diff' => $dayDiff += 14,
-                                'message' => 'Masa Berlangganan Anda Sudah Habis, Sisa Masa Toleransi ' . $dayDiff . ' Hari'
-                            ];
-                        } else if ($suspended->count() == 0) {
-                            // Free Trial Mode
-                            $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-                            $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-                            $dayDiff = round($compareDate / (60 * 60 * 24));
-                            $response = [
-                                'status' => 'free trial',
-                                'day_diff' => $dayDiff,
-                                'message' => 'Anda Menggunakan Mode Percobaan Gratis Selama ' . $dayDiff . ' Hari'
-                            ];
-                        }
-                    }
-                }
-            }
+            $response = BillingHelper::checkIsSubscribed($req, $outlet_id);
+            // $response = [];
+            // // Get Unpaid Billing
+            // $unpaidBilling = Billing::where([
+            //     ['outlet_id', $outlet_id],
+            //     ['workstate_id', 12],
+            //     // ['end_date', '>', date('Y-m-d')]
+            // ])->whereHas('outlet', function (Builder $query) {
+            //     $query->where('end_date', '>', date('Y-m-d'));
+            // });
+            // if ($unpaidBilling->count() != 0) {
+            //     $compareDate = strtotime($unpaidBilling->first()->end_date) - strtotime(date('Y-m-d'));
+            //     $response = [
+            //         'status' => 'unpaid',
+            //         'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
+            //         'billing_id' => $unpaidBilling->first()->id,
+            //         'package' => SubscriptionPackage::whereId($unpaidBilling->first()->subscription_package_id)->first()
+            //     ];
+            // } else {
+            //     // Get Paid Billing
+            //     $paidBilling = Billing::where([
+            //         ['outlet_id', $outlet_id],
+            //         ['workstate_id', 13]
+            //     ])->whereHas('outlet', function (Builder $query) {
+            //         $query->where('end_date', '>', date('Y-m-d'));
+            //     });
+            //     if ($paidBilling->count() != 0) {
+            //         $response = [
+            //             'status' => 'paid',
+            //             'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
+            //             'package' => SubscriptionPackage::whereId($paidBilling->first()->subscription_package_id)->first()
+            //         ];
+            //     } else {
+            //         // Get Confirmed Billing
+            //         $confirmedBilling = Billing::where([
+            //             ['outlet_id', $outlet_id],
+            //             ['workstate_id', 14]
+            //         ])->whereHas('outlet', function (Builder $query) {
+            //             $query->where('end_date', '>', date('Y-m-d'));
+            //         });
+            //         if ($confirmedBilling->count() != 0) {
+            //             $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
+            //             $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
+            //             $dayDiff = round($compareDate / (60 * 60 * 24));
+            //             $response = [
+            //                 'status' => 'confirmed',
+            //                 'day_diff' => $dayDiff,
+            //                 'message' => 'Pembayaran Sudah Dikonfirmasi Oleh Admin, Selamat Menikmati Layanan Kasair',
+            //                 'package' => SubscriptionPackage::whereId($confirmedBilling->first()->subscription_package_id)->first()
+            //             ];
+            //         } else {
+            //             // Check is Suspended or Free Trial
+            //             $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function (Builder $query) {
+            //                 $query->where('end_date', '>', date('Y-m-d'));
+            //             });
+            //             if ($suspended->count() != 0) {
+            //                 // Suspended
+            //                 $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
+            //                 $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
+            //                 $dayDiff = round($compareDate / (60 * 60 * 24));
+            //                 $response = [
+            //                     'status' => 'ended',
+            //                     'day_diff' => $dayDiff += 14,
+            //                     'message' => 'Masa Berlangganan Anda Sudah Habis, Sisa Masa Toleransi ' . $dayDiff . ' Hari'
+            //                 ];
+            //             } else if ($suspended->count() == 0) {
+            //                 // Free Trial Mode
+            //                 $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
+            //                 if ($outletEndDate < date('Y-m-d')) {
+            //                     $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
+            //                     $dayDiff = round($compareDate / (60 * 60 * 24));
+            //                     $response = [
+            //                         'status' => 'free trial',
+            //                         'day_diff' => $dayDiff,
+            //                         'message' => 'Anda Menggunakan Mode Percobaan Gratis Selama ' . $dayDiff . ' Hari'
+            //                     ];
+            //                 } else {
+            //                     $response = [
+            //                         'status' => 'not subscribed',
+            //                     ];
+            //                 }
+            //             }
+            //         }
+            //     }
+            // }
             
             // Return JSON
             return response()->json($response);
