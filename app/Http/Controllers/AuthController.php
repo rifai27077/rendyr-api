@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\BillingHelper;
 use App\Helpers\EmailActivationHelper;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -115,6 +116,8 @@ class AuthController extends Controller
 
             // Check User
             $user = User::where('email', $req->email)->first();
+            $subscriptionStatus = BillingHelper::checkIsSubscribed($user->outlet_id);
+            $dayDiff = $subscriptionStatus['day_diff'];
             
             if (!empty($user)) {
                 if($user->is_active == 0) {
@@ -123,10 +126,10 @@ class AuthController extends Controller
                         'message' => 'Akun Belum Diaktivasi',
                     ], 422);
                 }
-                if (date('Y-m-d', strtotime($user->outlet->end_date . ' 14 days')) < date('Y-m-d')) {
+                if ($dayDiff < 0) {
                     return response()->json([
                         'title' => 'error',
-                        'message' => 'Outlet Anda Telah Disuspend Karena Menunggak Biaya Langganan, Segera Hubungi Customer Service Kami Untuk Bantuan',
+                        'message' => 'Outlet Disuspend Karena Menunggak Biaya Langganan Atau Percobaan Gratis Anda Sudah Habis, Segera Hubungi Customer Service Kami Untuk Bantuan',
                     ], 422);
                 }
                 if (Hash::check($req->password, $user->password)) {

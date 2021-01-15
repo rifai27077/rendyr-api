@@ -174,7 +174,7 @@ class BillingController extends Controller
     {
         try {
 
-            $response = BillingHelper::checkIsSubscribed($req, $outlet_id);
+            $response = BillingHelper::checkIsSubscribed($outlet_id);
             // $response = [];
             // // Get Unpaid Billing
             // $unpaidBilling = Billing::where([

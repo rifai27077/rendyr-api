@@ -10,7 +10,7 @@ use App\Models\Outlet;
 class BillingHelper
 {
 
-    public static function checkIsSubscribed($req, $outlet_id)
+    public static function checkIsSubscribed($outlet_id)
     {
         $response = [];
 
@@ -24,11 +24,15 @@ class BillingHelper
         $isSubscribe->count() != 0 ? $subscribe = true : $subscribe = false;
 
         if ($subscribe) {      // if subscribed
+            $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
+            $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
+            $dayDiff = round($compareDate / (60 * 60 * 24)); 
             if ($isSubscribe->first()->workstate_id == 12) {
                 // $compareDate = strtotime($isSubscribe->first()->end_date) - strtotime(date('Y-m-d'));
                 $response = [
                     'status' => 'unpaid',
                     'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
+                    'day_diff' => $dayDiff,
                     'billing_id' => $isSubscribe->first()->id,
                     'package' => SubscriptionPackage::whereId($isSubscribe->first()->subscription_package_id)->first()
                 ];
@@ -36,12 +40,10 @@ class BillingHelper
                 $response = [
                     'status' => 'paid',
                     'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
+                    'day_diff' => $dayDiff,
                     'package' => SubscriptionPackage::whereId($isSubscribe->first()->subscription_package_id)->first()
                 ];     
             } else if ($isSubscribe->first()->workstate_id == 14) {
-                $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-                $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-                $dayDiff = round($compareDate / (60 * 60 * 24)); 
                 $response = [
                     'status' => 'confirmed',
                     'day_diff' => $dayDiff,
@@ -50,14 +52,14 @@ class BillingHelper
                 ];
             }
         } else {        // if not Subscribed yet
-            $response = BillingHelper::checkIsSuspended($req, $outlet_id);
+            $response = BillingHelper::checkIsSuspended($outlet_id);
         }
 
         return $response;
     }
 
 
-    public static function checkIsSuspended($req, $outlet_id)
+    public static function checkIsSuspended($outlet_id)
     {
         $response = [];
 
@@ -68,10 +70,11 @@ class BillingHelper
 
         $isSuspended->count() != 0 ? $suspend = true : $suspend = false;
 
+        $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
+        $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
+        $dayDiff = round($compareDate / (60 * 60 * 24));
+
         if ($suspend) {      // if suspended
-            $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-            $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-            $dayDiff = round($compareDate / (60 * 60 * 24));
             $dayDiff += 14;
             if ($dayDiff == 0) {
                 $message = 'Masa Berlangganan Anda Akan Berakhir Hari Ini';
@@ -84,9 +87,6 @@ class BillingHelper
                 'message' => $message
             ];
         } else {            // if NOT suspended 
-            $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-            $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-            $dayDiff = round($compareDate / (60 * 60 * 24));
             if ($dayDiff == 0) {
                 $message = 'Mode Percobaan Gratis Akan Berakhir Hari Ini';
             } else {
