@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -21,19 +22,19 @@ class UserSeeder extends Seeder
         $db->name = 'Kasair Admin';
         $db->is_active = 1;
         $db->email = 'admin@email.com';
-        $db->password = 'K@5@1r2021';
+        $db->password = Hash::make('K@5@1r2021');
         $db->absence_pin = '111111';
         $db->description = 'Akun Vendor Kasair';
         $db->save();
 
-        $db = new User;
-        $db->outlet_id = 1;
-        $db->name = 'Kasair Support';
-        $db->is_active = 1;
-        $db->email = 'support@email.com';
-        $db->absence_pin = '111111';
-        $db->description = 'Akun Vendor Kasair';
-        $db->save();
+        // $db = new User;
+        // $db->outlet_id = 1;
+        // $db->name = 'Kasair Support';
+        // $db->is_active = 1;
+        // $db->email = 'support@email.com';
+        // $db->absence_pin = '111111';
+        // $db->description = 'Akun Vendor Kasair';
+        // $db->save();
 
         $db = new User;
         $db->outlet_id = 2;

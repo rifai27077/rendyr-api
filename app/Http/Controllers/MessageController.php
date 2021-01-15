@@ -22,137 +22,128 @@ class MessageController extends Controller
             'from' => 'required|numeric|exists:App\Models\User,id',
             'to' => 'required|numeric|exists:App\Models\User,id',
             'message' => 'required',
-            
+
         ]);
     }
 
     // get all user where 
     public function getUserVendor($id)
     {
-        try{
-            $data = UserXRole::where("outlet_id",$id)->with(["user","role"])
-                                ->orWhere("outlet_id","=",1)->with(["user","role"])->get();
+        try {
+            $data = UserXRole::where("outlet_id", $id)->with(["user", "role"])
+                ->orWhere("outlet_id", "=", 1)->with(["user", "role"])->get();
 
-            return response()->json([$data],200);
-        }catch(\Exception $e){
+            return response()->json([$data], 200);
+        } catch (\Exception $e) {
 
-            return response()->json($e->getMessage(),500);
+            return response()->json($e->getMessage(), 500);
         }
-        
     }
 
     // get all user where 
     public function getUsername($id)
     {
-        try{
-            $data = UserXRole::where("id",$id)->with(["user","role"])->get();
-           
-            return response()->json([$data],200);
-        }catch(\Exception $e){
+        try {
+            $data = UserXRole::where("id", $id)->with(["user", "role"])->get();
 
-            return response()->json($e->getMessage(),500);
+            return response()->json([$data], 200);
+        } catch (\Exception $e) {
+
+            return response()->json($e->getMessage(), 500);
         }
-        
     }
-    
+
     // get all user where 
     public function getUserOutlet($id)
     {
-        try{
-            $data = UserXRole::where("outlet_id",$id)->with(["user","role"])->get();
+        try {
+            $data = UserXRole::where("outlet_id", $id)->with(["user", "role"])->get();
 
-            return response()->json([$data],200);
-        }catch(\Exception $e){
+            return response()->json([$data], 200);
+        } catch (\Exception $e) {
 
-            return response()->json($e->getMessage(),500);
+            return response()->json($e->getMessage(), 500);
         }
-        
     }
 
     // get outlet message
-    public function getOutletMessage($outlet_from,$outlet_to,$id_from,$id_to)
+    public function getOutletMessage($outlet_from, $outlet_to, $id_from, $id_to)
     {
-        try{
+        try {
             $data = Message::where([
                 ["outlet_from" => $outlet_from],
                 ["outlet_to" => $outlet_to],
                 ["from" => $id_from],
-                ["to"=> $id_to]
+                ["to" => $id_to]
             ])->get();
 
-            return response()->json($data,200);
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
 
-        }catch(\Exception $e){
-
-            return response()->json($e->getMessage(),500);
-
+            return response()->json($e->getMessage(), 500);
         }
     }
 
     // get unique user for notification specific
     public function notifUser(Request $req)
     {
-        try
-        {
-            $data = Message::where("is_read",0)->where("to",$req->user)->distinct()->get(["from","to"]);
-            return response()->json($data,200);
-        }
-        catch(\Exception $e)
-        {
-            return response()->json($e->getMessage(),500);
+        try {
+            $data = Message::where("is_read", 0)->where("to", $req->user)->distinct()->get(["from", "to"]);
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
     }
 
     // get outlets
     public function getOutlet()
     {
-        try{
+        try {
             $data = Outlet::all();
 
-            return response()->json($data,200);
-        }catch(\Exception $e){
-            return response()->json($e->getMessage(),500);
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
     }
 
     public function getIsRead($id)
     {
-        try{
-            $data = Message::where('is_read',0)->where('to',$id)->get()->count();
+        try {
+            $data = Message::where('is_read', 0)->where('to', $id)->get()->count();
 
             return response()->json($data);
-        }catch(\Exception $e){
-            return response()->json($e->getMessage(),500);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
     }
 
-    
+
     // get all data message
-    public function index(Request $req){
-        try{
-        
-            $data = Message::where(function($query) use ($req) {
-                                $query->where("outlet_id_from" , $req->outlet_from)
-                                      ->orWhere("outlet_id_from" , $req->outlet_to);
-                            })->where(function($query) use ($req) {
-                                $query->where("outlet_id_to" , $req->outlet_to)
-                                      ->orWhere("outlet_id_to" , $req->outlet_from);
-                            })->where(function($query) use ($req) {
-                                $query->where("from" , $req->from)
-                                      ->orWhere("from" , $req->to);
-                            })->where(function($query) use ($req) {
-                                $query->where("to" , $req->from)
-                                      ->orWhere("to" , $req->to);
-                            })->get();
-            
+    public function index(Request $req)
+    {
+        try {
+
+            $data = Message::where(function ($query) use ($req) {
+                $query->where("outlet_id_from", $req->outlet_from)
+                    ->orWhere("outlet_id_from", $req->outlet_to);
+            })->where(function ($query) use ($req) {
+                $query->where("outlet_id_to", $req->outlet_to)
+                    ->orWhere("outlet_id_to", $req->outlet_from);
+            })->where(function ($query) use ($req) {
+                $query->where("from", $req->from)
+                    ->orWhere("from", $req->to);
+            })->where(function ($query) use ($req) {
+                $query->where("to", $req->from)
+                    ->orWhere("to", $req->to);
+            })->get();
+
             return response()->json($data);
-        }
-        catch(\Exception $e)
-        {
-            return response()->json($e->getMessage(),500);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
     }
-    
+
     // Store Data
     public function store(Request $req)
     {
@@ -176,16 +167,14 @@ class MessageController extends Controller
             $message->message = $req->message;
             $message->is_read = $req->is_read;
             $message->save();
-            
+
 
             // Return Success Message
-            return response()->json([],200);
-
+            return response()->json([], 200);
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -197,22 +186,20 @@ class MessageController extends Controller
         try {
 
             // Query Insert Data
-           
-                $res = Message::where("from",$req->user_id)
-                                ->where("is_read",0)
-                                ->update(array('is_read' => 1));
-            
-            // Return Success Message
-            return response()->json($res,200);
 
+            $res = Message::where("from", $req->user_id)
+                ->where("is_read", 0)
+                ->update(array('is_read' => 1));
+
+            // Return Success Message
+            return response()->json($res, 200);
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-    
+
     // Delete Data
     // public function delete($id)
     // {
@@ -231,7 +218,7 @@ class MessageController extends Controller
 
     //         // Return Exception Message
     //         return response()->json($e->getMessage(), 500);
-            
+
     //     }
     // }
 
