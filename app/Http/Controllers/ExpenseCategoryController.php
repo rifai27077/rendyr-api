@@ -26,6 +26,24 @@ class ExpenseCategoryController extends Controller
         }
     }
 
+    public function get(Request $req)
+    {
+        try {
+
+            // Query Data
+            $data = ExpenseCategory::where('id',$req->id)->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
 
     public function fetchGeneralCategories()
     {
