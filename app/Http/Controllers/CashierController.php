@@ -80,6 +80,15 @@ class CashierController extends Controller
                 ->editColumn('sales_price', function ($data) {
                     return 'Rp ' . number_format($data->sales_price);
                 })
+                ->addColumn('is_percent', function ($data) {
+                    return $data->promo->is_percent;
+                })
+                ->addColumn('raw_sales_price', function ($data) {
+                    return $data->sales_price;
+                })
+                ->addColumn('promo_amount', function ($data) {
+                    return $data->promo->promo_amount;
+                })
                 ->addColumn('stock', function ($data) {
                     $arr = [];
                     foreach ($data->productXProductMaterials as $productXProductMaterial) {
@@ -88,8 +97,6 @@ class CashierController extends Controller
                     }
                     return min($arr);
                 })
-                ->removeColumn('id')
-                ->rawColumns(['action'])
                 ->make(true);
 
         } catch (\Exception $e) {
