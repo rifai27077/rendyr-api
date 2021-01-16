@@ -114,10 +114,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
    * Cashier Route
    */
 
-  // Search Products By Name
-  $router->get('/cashier/search', 'CashierController@search');
-  // Filter Products By Category
-  $router->get('/cashier/filter-category', 'CashierController@filterCategory');
+  // Get Product Table Mode
+  $router->get('/cashier/get-product-table-mode', 'CashierController@getProductTableMode');
   // Use Coupon
   $router->post('/cashier/use-coupon', 'CashierController@useCoupon');
   // Store / Save Order Data

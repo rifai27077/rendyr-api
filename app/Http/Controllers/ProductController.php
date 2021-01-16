@@ -111,16 +111,40 @@ class ProductController extends Controller
     }
     
 
-    // Get All For Sale Official Products Which Has Stock
+    // Get All For Sale Official Products Which Has Stock - Cashier Page
     public function fetch(Request $req)
     {
         try {
             // Query Data
-            $data = Product::has('productXProductMaterials')->where([
+            $data = Product::has('productXProductMaterials')->has('productCategory')->where([
                 ['outlet_id', $req->outlet_id],
                 ['selling_type_id', 1],
                 ['is_sales', 1]
-            ])->with('promo:id,amount,is_percent,end_date')->get();
+            ]);
+
+            // Filter Category
+            if ($req->categoryId != null && $req->categoryId != 'all') {
+                $data->where('product_category_id', $req->categoryId);
+            }
+
+            // Search
+            if ($req->search != null) {
+                $data->where([
+                    ['outlet_id', $req->outlet_id],
+                    ['is_sales', 1],
+                    ['selling_type_id', 1],
+                    ['name', 'like', "%$req->search%"]
+                ])
+                ->orWhere([
+                    ['outlet_id', $req->outlet_id],
+                    ['is_sales', 1],
+                    ['selling_type_id', 1],
+                    ['code', 'like', "%$req->search%"]
+                ]);
+            }
+
+            $data = $data->with('promo:id,amount,is_percent,end_date')->get();
+
             $data->transform(function ($item) {
                 $arr = [];
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
@@ -190,7 +214,7 @@ class ProductController extends Controller
     }
 
 
-    // Get All For Sale Other Products Which Has Stock
+    // Get All For Sale Other Products Which Has Stock - Other Transaction Page
     public function fetchOtherProduct(Request $req)
     {
         try {

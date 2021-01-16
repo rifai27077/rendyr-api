@@ -10,6 +10,7 @@ use App\Models\PaymentMethod;
 use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
 use App\Helpers\CashierHelper;
 
@@ -37,62 +38,66 @@ class CashierController extends Controller
     }
 
 
-    // Search Product By Name - Cashier Page
-    public function search(Request $req)
+    // Get Product View Mode Table
+    public function getProductTableMode(Request $req)
     {
-        $product = Product::has('productXProductMaterials')
-            ->where([
+        try {
+
+            $product = Product::has('productXProductMaterials')->has('productCategory')->where([
                 ['outlet_id', $req->outlet_id],
-                ['is_sales', 1],
                 ['selling_type_id', 1],
-                ['name', 'like', "%$req->search%"]
-            ])
-            ->orWhere([
-                ['outlet_id', $req->outlet_id],
-                ['is_sales', 1],
-                ['selling_type_id', 1],
-                ['code', 'like', "%$req->search%"]
-            ])
-            ->with('promo:id,amount,is_percent');
-        $data = $product->get();
-        $data->transform(function ($item) {
-            $arr = [];
-            foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                array_push($arr, $stock);
+                ['is_sales', 1]
+            ]);
+
+            // Filter Category
+            if ($req->categoryId != null && $req->categoryId != 'all') {
+                $product->where('product_category_id', $req->categoryId);
             }
-            $item['stock'] = min($arr);
-            return $item;
-        });
-        return response()->json($data);
-    }
 
+            // Query Data
+            return DataTables::of($product->get())
+                ->addIndexColumn()
+                ->addColumn('product_image', function ($data) use ($req) {
+                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
+                    return view('component.image_column', compact('image'));
+                })
+                ->addColumn('discount', function ($data) {
+                    if (date('Y-m-d') > date('Y-m-d', strtotime($data->promo->end_date))) {
+                        $promoAmount = '-';
+                    } else {
+                        if ($data->promo->amount != 0) {
+                            if ($data->promo->is_percent == 1 && $data->promo->amount != 0) {
+                                $promoAmount = 'Diskon ' . ($data->promo->amount * 100) . '%';
+                            } else {
+                                $promoAmount = 'Diskon ' . number_format($data->promo->amount, null, null, '.');
+                            }
+                        } else {
+                            $promoAmount = '-';
+                        }
+                    }
+                    return $promoAmount;
+                })
+                ->editColumn('sales_price', function ($data) {
+                    return 'Rp ' . number_format($data->sales_price);
+                })
+                ->addColumn('stock', function ($data) {
+                    $arr = [];
+                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
+                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                        array_push($arr, $stock);
+                    }
+                    return min($arr);
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
 
-    // Filter Product By Category - Cashier Page
-    public function filterCategory(Request $req)
-    {
-        $product = Product::has('productXProductMaterials')->with('promo:id,amount,is_percent')->where([
-            ['outlet_id', $req->outlet_id],
-            ['is_sales', 1],
-            ['selling_type_id', 1]
-        ]);
+        } catch (\Exception $e) {
 
-        if ($req->categoryId !== 'all') {
-            $product->where('product_category_id', $req->categoryId);
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
         }
-        
-        $data = $product->get();
-        $data->transform(function ($item) {
-            $arr = [];
-            foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                array_push($arr, $stock);
-            }
-            $item['stock'] = min($arr);
-            return $item;
-        });
-        
-        return response()->json($data);
     }
 
 
