@@ -58,10 +58,26 @@ class OrderController extends Controller
             $query->where('id', $orderId);
         })->has('product.productXProductMaterials')->get()->map(function ($item) {
             $arr = [];
+            $isExpired = false;
+            $expiredDate = null;
             foreach ($item->product->productXProductMaterials as $productXProductMaterial) {
                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                 array_push($arr, $stock);
+                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                if ($currentExpiredDate != null) {
+                    $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                    $isExpired = true;
+                }
             }
+            if (date('Y-m-d') > date('Y-m-d', strtotime($item->product->promo->end_date))) {
+                $promoExpired = true;
+                $item->promo->amount = 0;
+            } else {
+                $promoExpired = false;
+            }
+            $item['is_promo_expired'] = $promoExpired;
+            $item['is_expired'] = $isExpired;
+            $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
             $item['stock'] = min($arr);
             return $item;
         });

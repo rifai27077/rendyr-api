@@ -28,6 +28,7 @@ class ProductController extends Controller
             'code' => 'nullable|unique:products,code',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
             'name' => 'required|min:3',
+            'expired_date' => 'nullable',
             'is_sales' => 'nullable',
             'is_retail' => 'nullable',
             'sales_price' => Rule::requiredIf($req->is_sales == 1),
@@ -147,9 +148,16 @@ class ProductController extends Controller
 
             $data->transform(function ($item) {
                 $arr = [];
+                $isExpired = false;
+                $expiredDate = null;
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     array_push($arr, $stock);
+                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                    if ($currentExpiredDate != null) {
+                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                        $isExpired = true;
+                    }
                 }
                 if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
                     $promoExpired = true;
@@ -158,6 +166,8 @@ class ProductController extends Controller
                     $promoExpired = false;
                 }
                 $item['is_promo_expired'] = $promoExpired;
+                $item['is_expired'] = $isExpired;
+                $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
                 $item['stock'] = min($arr);
                 return $item;
             });
@@ -392,7 +402,11 @@ class ProductController extends Controller
             $product->image = $imageName;
             $product->name = $req->name;
             $product->is_sales = $req->is_sales;
-            $product->is_retail = $req->is_retail;
+            if ($req->is_retail != null) {
+                $product->is_retail = $req->is_retail;
+            } else {
+                $product->is_retail = 0;
+            }
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
             $product->save();
@@ -404,6 +418,9 @@ class ProductController extends Controller
                 $material->uom_id = 4;
                 $material->name = $req->name;
                 $material->description = $req->description;
+                if ($req->expired_date != null) {
+                    $material->expired_date = $req->expired_date;
+                }
                 $material->save();
 
                 $inventory = new Inventory;

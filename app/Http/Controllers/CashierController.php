@@ -57,10 +57,6 @@ class CashierController extends Controller
             // Query Data
             return DataTables::of($product->get())
                 ->addIndexColumn()
-                ->addColumn('product_image', function ($data) use ($req) {
-                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
-                    return view('component.image_column', compact('image'));
-                })
                 ->addColumn('discount', function ($data) {
                     if (date('Y-m-d') > date('Y-m-d', strtotime($data->promo->end_date))) {
                         $promoAmount = '-';
@@ -72,13 +68,13 @@ class CashierController extends Controller
                                 $promoAmount = 'Diskon ' . number_format($data->promo->amount, null, null, '.');
                             }
                         } else {
-                            $promoAmount = '-';
+                            $promoAmount = '';
                         }
                     }
                     return $promoAmount;
                 })
                 ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
+                    return 'Rp ' . number_format($data->sales_price, null, null, '.');
                 })
                 ->addColumn('is_percent', function ($data) {
                     return $data->promo->is_percent;
@@ -87,7 +83,22 @@ class CashierController extends Controller
                     return $data->sales_price;
                 })
                 ->addColumn('promo_amount', function ($data) {
-                    return $data->promo->promo_amount;
+                    return $data->promo->amount;
+                })
+                ->addColumn('expired_date', function ($data) {
+                    $expiredDate = null;
+                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
+                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                        if ($currentExpiredDate != null) {
+                            $expiredDate = round((strtotime(date('Y-m-d', strtotime($currentExpiredDate))) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+                            if ($expiredDate <= 0) {
+                                $expiredDate = 'Kadaluarsa';
+                            }
+                        } else {
+                            $expiredDate = '';
+                        }
+                    }
+                    return $expiredDate;
                 })
                 ->addColumn('stock', function ($data) {
                     $arr = [];
