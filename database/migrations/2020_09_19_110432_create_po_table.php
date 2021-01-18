@@ -25,8 +25,8 @@ class CreatePoTable extends Migration
             $table->dateTime('po_date');
             $table->string('po_number');
             $table->integer('quantity');
-            $table->decimal('unit_price');
-            $table->decimal('total_amount');
+            $table->bigInteger('unit_price');
+            $table->bigInteger('total_amount');
             $table->softDeletes();
             $table->timestamps();
         });

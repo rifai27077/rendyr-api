@@ -17,10 +17,12 @@ use App\Models\ProductXProductMaterial;
 class ProductController extends Controller
 {
 
-    // Validation
-    public function validation($req)
+    private $rules;
+
+    // Construktor
+    public function __construct(Request $req)
     {
-        return Validator::make($req->all(), [
+        $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
             'promo_id' => 'nullable|exists:App\Models\Promo,id',
@@ -34,7 +36,13 @@ class ProductController extends Controller
             'sales_price' => Rule::requiredIf($req->is_sales == 1),
             'unit_price' => Rule::requiredIf($req->is_retail == 1),
             'description' => 'nullable',
-        ]);
+        ];
+    }
+
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), $this->rules);
     }
 
 
@@ -459,6 +467,7 @@ class ProductController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
+        $this->rules['code'] = 'nullable|unique:products,code,' . $id;
         $validator = $this->validation($req);
 
         // Gagal

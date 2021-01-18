@@ -209,10 +209,10 @@ class ProductMaterialController extends Controller
             ProductMaterial::whereId($id)->delete();
 
             // Delete Relation Data
-            ProductXProductMaterial::where('product_material', $id)->delete($id);
+            ProductXProductMaterial::where('product_material_id', $id)->delete($id);
 
             // Delete Inventory
-            Inventory::where('product_material', $id)->delete($id);
+            Inventory::where('product_material_id', $id)->delete($id);
 
             // Return Success Message
             return response()->json([

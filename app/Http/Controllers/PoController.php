@@ -148,8 +148,9 @@ class PoController extends Controller
             // Update ProductXProductMaterial total_unit_price
             $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
             if ($ProductXProductMaterial->count() != 0) {
-                $ProductXProductMaterial->first()->total_unit_price = ($ProductXProductMaterial->quantity * $req->unit_price);
-                $ProductXProductMaterial->save();
+                $data = $ProductXProductMaterial->first();
+                $data->total_unit_price = ($data->quantity * $req->unit_price);
+                $data->save();
             }
 
             // Return Success Message

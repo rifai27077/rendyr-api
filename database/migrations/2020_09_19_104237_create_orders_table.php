@@ -30,11 +30,11 @@ class CreateOrdersTable extends Migration
             $table->string('customer_type_name');
             $table->string('customer_name');
             $table->string('coupon_name');
-            $table->decimal('total_amount');
-            $table->decimal('final_amount');
-            $table->decimal('coupon_amount')->default(0);
-            $table->decimal('total_promo_amount')->default(0);
-            $table->decimal('tax_amount')->default(0);
+            $table->bigInteger('total_amount');
+            $table->bigInteger('final_amount');
+            $table->bigInteger('coupon_amount')->default(0);
+            $table->bigInteger('total_promo_amount')->default(0);
+            $table->bigInteger('tax_amount')->default(0);
             $table->string('workstate_name');
             $table->string('order_type_name')->default('');
             $table->string('order_type_description')->default(''); // order type => ojek online dan bungkus
