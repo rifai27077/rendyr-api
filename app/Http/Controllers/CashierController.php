@@ -53,7 +53,7 @@ class CashierController extends Controller
             if ($req->categoryId != null && $req->categoryId != 'all') {
                 $product->where('product_category_id', $req->categoryId);
             }
-
+            
             // Query Data
             return DataTables::of($product->get())
                 ->addIndexColumn()
@@ -91,14 +91,21 @@ class CashierController extends Controller
                         $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
                         if ($currentExpiredDate != null) {
                             $expiredDate = round((strtotime(date('Y-m-d', strtotime($currentExpiredDate))) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
-                            if ($expiredDate <= 0) {
-                                $expiredDate = 'Kadaluarsa';
-                            }
                         } else {
                             $expiredDate = '';
                         }
                     }
                     return $expiredDate;
+                })
+                ->addColumn('is_expired', function($data) {
+                    $isExpired = false;
+                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
+                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                        if ($currentExpiredDate != null) {
+                            $isExpired = true;
+                        }
+                    }
+                    return $isExpired;
                 })
                 ->addColumn('stock', function ($data) {
                     $arr = [];

@@ -255,7 +255,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::whereDoesntHave('productXProductMaterial', function (Builder $query) use ($req) {
+            $data = ProductMaterial::where('outlet_id', $req->outlet_id)->whereDoesntHave('productXProductMaterial', function (Builder $query) use ($req) {
                 $query->where([
                     ['product_id', $req->id],
                     ['outlet_id', $req->outlet_id]

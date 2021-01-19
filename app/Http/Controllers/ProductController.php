@@ -253,10 +253,26 @@ class ProductController extends Controller
             $data = Product::where($where)->with('productCategory', 'promo')->get();
             $data->transform(function ($item) {
                 $arr = [];
+                $isExpired = false;
+                $expiredDate = null;
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     array_push($arr, $stock);
+                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                    if ($currentExpiredDate != null) {
+                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                        $isExpired = true;
+                    }
                 }
+                if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
+                    $promoExpired = true;
+                    $item->promo->amount = 0;
+                } else {
+                    $promoExpired = false;
+                }
+                $item['is_promo_expired'] = $promoExpired;
+                $item['is_expired'] = $isExpired;
+                $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
                 $item['stock'] = min($arr);
                 return $item;
             });
@@ -380,9 +396,8 @@ class ProductController extends Controller
         try {
 
             // Query Insert Product Image
-            $req->promo_id = 1;
-            if (isset($req->promo_id)) {
-                $req->promo_id = $req->promo_id;
+            if ($req->promo_id == 0) {
+                $req->promo_id = 1;
             }
             $imageName = 'dummy-img.png';
             if ($req->hasFile('product_image')) {
@@ -495,6 +510,9 @@ class ProductController extends Controller
 
             }
 
+            if ($req->promo_id == 0) {
+                $req->promo_id = 1;
+            }
             // Query Update Product
             $product = Product::findOrFail($id);
             $product->outlet_id = $req->outlet_id;
@@ -510,9 +528,9 @@ class ProductController extends Controller
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
             $product->selling_type_id = $req->selling_type_id;
-            // if ($product->is_retail == 1) {
-
-            // }
+            if ($product->is_retail == 1) {
+                // TODO Update Product Material
+            }
             $product->save();
 
             // Return Success Message
