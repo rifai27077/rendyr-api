@@ -194,6 +194,7 @@ class CustomerController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
+        $this->rules['email'] = 'email:rfc,dns|unique:customers,email,' . $req->outlet_id . ',outlet_id';
         $validator = $this->validation($req);
 
         // Gagal

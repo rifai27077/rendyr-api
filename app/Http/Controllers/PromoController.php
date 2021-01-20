@@ -219,7 +219,6 @@ class PromoController extends Controller
 
         // Berhasil
         try {
-            // dd($req->all());
             // Query Update Data
             $promo = Promo::whereId($id)->first();
             $promo->outlet_id = $req->outlet_id;
@@ -231,7 +230,6 @@ class PromoController extends Controller
             } else {
                 $promoAmount = $req->amount;
             }
-            dd($promoAmount);
             $promo->amount = $promoAmount;
             $promo->description = $req->description;
             $promo->start_date = $req->start_date;

@@ -572,10 +572,11 @@ class ProductController extends Controller
 
             // Delete Data on Product Table
             $product = Product::whereId($id)->first();
-
+            
+            $productXProductMaterial = ProductXProductMaterial::where('product_id', $id)->first();
+            
             // Delete Product Material if retail
             if ($product->is_retail == 1) {
-                $productXProductMaterial = ProductXProductMaterial::where('product_id', $id)->first();
                 $materialId = $productXProductMaterial->product_material_id;
                 ProductMaterial::whereId($materialId)->delete();
             }
