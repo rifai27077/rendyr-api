@@ -32,7 +32,7 @@ class PoController extends Controller
     {
         try {
 
-            $data = Po::where('outlet_id', $req->outlet_id);
+            $data = Po::where('outlet_id', $req->outlet_id)->has('productMaterial');
 
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('po_date', [$req->startDate, $req->endDate]);

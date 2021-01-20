@@ -528,10 +528,20 @@ class ProductController extends Controller
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
             $product->selling_type_id = $req->selling_type_id;
-            if ($product->is_retail == 1) {
-                // TODO Update Product Material
-            }
             $product->save();
+            if ($product->is_retail == 1) {
+                // Update Product Material
+                $materialId = ProductXProductMaterial::where('product_id', $product->id)->first()->product_material_id;
+                $material = ProductMaterial::whereId($materialId)->first();
+                $material->name = $product->name;
+                $material->expired_date = $req->expired_date;
+                $material->save();
+
+                // Update Inventory
+                $inventory = Inventory::where('product_material_id', $materialId)->first();
+                $inventory->unit_price = $req->unit_price;
+                $inventory->save();
+            }
 
             // Return Success Message
             return response()->json([
@@ -561,10 +571,20 @@ class ProductController extends Controller
             }
 
             // Delete Data on Product Table
-            Product::whereId($id)->delete();
+            $product = Product::whereId($id)->first();
+
+            // Delete Product Material if retail
+            if ($product->is_retail == 1) {
+                $productXProductMaterial = ProductXProductMaterial::where('product_id', $id)->first();
+                $materialId = $productXProductMaterial->product_material_id;
+                ProductMaterial::whereId($materialId)->delete();
+            }
 
             // Delete ProductXProductMaterial Data
-            ProductXProductMaterial::where('product_id', $id)->delete();
+            $productXProductMaterial->delete();
+
+            // Delete Product Data
+            $product->delete();
 
             // Return Success Message
             return response()->json([
