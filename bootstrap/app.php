@@ -104,7 +104,7 @@ $app->register(Geocoder\Laravel\Providers\GeocoderService::class);
 $app->register(Laravel\Passport\PassportServiceProvider::class);
 $app->register(Dusterio\LumenPassport\PassportServiceProvider::class);
 
-Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'lumen-passport']);
+Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'oauth']);
 
 // Register MailServiceProvider
 $app->register(Illuminate\Mail\MailServiceProvider::class);

@@ -145,7 +145,7 @@
                         <div class='struct-text-total'>Rp 1.000.000</div>
                     @else
                         <div class='struct-text-total'>Rp
-                            {{ number_format($request->total - $request->totalAfterDiscount, null, null, '.') }}
+                            {{ number_format($request->total_promo, null, null, '.') }}
                         </div>
                     @endif
                 </div>
