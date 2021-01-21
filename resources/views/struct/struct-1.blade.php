@@ -9,14 +9,37 @@
         font-size: 0.8rem;
     }
 
+    .image-container {
+      /* background: #6b6b6b38; */
+    }
+
+    .image {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: auto;
+    }
+
 </style>
 
 <div class="row no-gutters">
     <div class="struct-wrapper col-12">
         <div class="px-1">
 
-            <div class="struct-header text-center mt-3">
-                <h1><i class="fas fa-fw fa-store fa-lg text-primary"></i></h1>
+            <div class="struct-header text-center">
+
+                <div class="d-flex justify-content-center align-items-center image-container">
+                    <div style='height: 100px; width: 100px; position: relative'>
+                        <i class="fas fa-fw fa-store fa-lg text-primary img-product image" style="width: 100%"></i>
+                    </div>
+                </div>
+                
                 @if (!isset($request))
                     <h4 class="d-block outlet-name">Nama Outlet</h4>
                     <h5 class="d-block outlet-address">Alamat Outlet</h5>

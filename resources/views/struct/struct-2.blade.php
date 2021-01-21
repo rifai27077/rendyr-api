@@ -9,6 +9,23 @@
         font-size: 0.8rem;
     }
 
+    .image-container {
+      /* background: #6b6b6b38; */
+    }
+
+    .image {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: auto;
+    }
+
 </style>
 
 <div class="row no-gutters">
@@ -17,7 +34,11 @@
 
             <div class="struct-header text-center">
 
-                <img src="{{ url('/image/outlet/' . $outletImage) }}" alt="" width="120px">
+                <div class="d-flex justify-content-center align-items-center image-container">
+                    <div style='height: 100px; width: 100px; position: relative'>
+                        <img src="{{ url('/image/outlet/' . $outletImage) }}" alt="" class="img-product image text-center">
+                    </div>
+                </div>
 
                 @if (!isset($request))
                     <h4 class="d-block outlet-name">Nama Outlet</h4>
