@@ -15,9 +15,6 @@ class CreateRolesTable extends Migration
     {
         Schema::create('roles', function (Blueprint $table) {
             $table->id();
-
-            // Foreign
-            $table->integer('outlet_id');
             
             //
             $table->string('name');

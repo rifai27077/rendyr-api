@@ -24,10 +24,9 @@ class RoleController extends Controller
         try {
 
             // Query Data
-            
             $data = Role::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', '!=', $this->ownerRoleId]
+                ['id', '!=', $this->ownerRoleId],
+                ['id', '!=', 4]
             ])->get();
 
             // Return JSON
