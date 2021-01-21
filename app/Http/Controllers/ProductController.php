@@ -527,7 +527,6 @@ class ProductController extends Controller
             $product->is_sales = $req->is_sales;
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
-            $product->selling_type_id = $req->selling_type_id;
             $product->save();
             if ($product->is_retail == 1) {
                 // Update Product Material

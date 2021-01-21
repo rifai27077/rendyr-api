@@ -20,6 +20,12 @@ class EmployeeSeeder extends Seeder
 
         // Seed Table
         $db = new Employee;
+        $db->user_id = 3;
+        $db->salary = 2000000;
+        $db->npwp = Str::random(6);
+        $db->save();
+        
+        $db = new Employee;
         $db->user_id = 4;
         $db->salary = 2000000;
         $db->npwp = Str::random(6);
