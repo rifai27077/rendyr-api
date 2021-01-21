@@ -119,6 +119,7 @@ class UserController extends Controller
             $user->outlet_id = $req->outlet_id;
             $user->name = $req->name;
             $user->email = $req->email;
+            $user->phone = $req->phone;
             $user->password = Hash::make($req->password);
             $user->absence_pin = $req->absence_pin;
             $user->is_active = 1;

@@ -133,8 +133,16 @@ class ProductMaterialController extends Controller
         // Berhasil
         try {
 
-            // Query Insert Data
-            $material = ProductMaterial::create($req->except('unit_price'));
+            // Query Insert Data            
+            $material = new Material;
+            $material->outlet_id = $req->outlet_id;
+            $material->uom_id = $req->uom_id;
+            $material->name = $req->name;
+            if ($req->expired_date != '') {
+                $material->expired_date = $req->expired_date;
+            }
+            $material->description = $req->description;
+            $material->save();
 
             // Query Insert Inventory
             $inventory = new Inventory;
