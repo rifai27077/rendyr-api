@@ -483,6 +483,7 @@ class ProductController extends Controller
     {
         // Validasi Data
         $this->rules['code'] = 'nullable|unique:products,code,' . $id;
+        $this->rules['selling_type_id'] = 'nullable';
         $validator = $this->validation($req);
 
         // Gagal
@@ -492,7 +493,6 @@ class ProductController extends Controller
 
         // Berhasil
         try {
-
             // Query Update Product Image
             $imageName = Product::findOrFail($id)->image;
             if ($req->hasFile('product_image')) {
@@ -533,7 +533,9 @@ class ProductController extends Controller
                 $materialId = ProductXProductMaterial::where('product_id', $product->id)->first()->product_material_id;
                 $material = ProductMaterial::whereId($materialId)->first();
                 $material->name = $product->name;
-                $material->expired_date = $req->expired_date;
+                if ($material->expired_date != '') {
+                    $material->expired_date = $req->expired_date;
+                }
                 $material->save();
 
                 // Update Inventory

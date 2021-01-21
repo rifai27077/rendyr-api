@@ -228,8 +228,17 @@ class AuthController extends Controller
 
         }
     }
-    
 
+    
+    // Logout
+    public function logout(Request $req, $user_id)
+    {
+        foreach (User::whereId($user_id)->first()->tokens as $user) {
+            $user->revoke();
+        }    
+        return response()->json(['success']);
+    }
+    
 
     // Send Code For Reset Password
     public function getResetPasswordCode(Request $req)

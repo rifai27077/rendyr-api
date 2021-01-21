@@ -217,6 +217,13 @@
                         </div>
                     @endif
                 </div>
+
+                <div class='text-center pt-1'>
+                    @if (isset($request) && !$request->draft)
+                        <div class="d-block">Terima Kasih</div>
+                        <div>*LUNAS*</div>
+                    @endif
+                </div>
             </div>
 
         </div>

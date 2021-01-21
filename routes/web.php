@@ -17,13 +17,14 @@
  * Authentication Route
  */
 
-
 // Sign In Route
 $router->post('/auth/sign-in', 'AuthController@signIn');
 $router->post('/auth/register', 'AuthController@register');
 // Reset Password
 $router->post('/auth/reset-password/verification-code', 'AuthController@getResetPasswordCode');
 $router->post('/auth/reset-password', 'AuthController@resetPassword');
+// Logout Route
+$router->post('/logout/{user_id}', 'AuthController@logout');
 
 
 // SplashScreen Route
@@ -44,10 +45,9 @@ $router->post('/email-activation', 'EmailActivationController@activate');
  * Middleware
  */
 
-// $router->group(['middleware' => 'client'], function () use ($router) {
+$router->group(['middleware' => 'client'], function () use ($router) {
 
   // Absence Route
-  
   $router->get('/user-absence/{id}', 'AbsenceController@users');
   $router->get('/absence/{id}', 'OutletController@index');
   $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
@@ -621,7 +621,7 @@ $router->post('/email-activation', 'EmailActivationController@activate');
   // get summary all category
   $router->get('/report/all-category-summary', 'ExpenseReportController@summaryAll');
 
-  
+
   // productMaterial report
   $router->get('/product-report', 'ProductMaterialReportController@index');
 
@@ -811,12 +811,12 @@ $router->post('/email-activation', 'EmailActivationController@activate');
   $router->get('/workstates/fetch-service-workstate', 'WorkstateController@fetchServiceWorkstate');
   // Get Order Workstate Data
   $router->get('/workstates/fetch-order-workstate', 'WorkstateController@fetchOrderWorkstate');
-  // Get Delivery Workstate Data
+  // Get Delivery Workstate Data`
   $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
   // Get Reservation Workstate Data
   $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
+});
 
-// });
 // Test Route
 $router->get('/test', 'TestController@index');
 $router->get('/', 'Controller@welcome');
