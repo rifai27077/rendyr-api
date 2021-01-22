@@ -136,8 +136,8 @@ data-outlet-address="{{ $data->outlet->address }}"
 
 @endif
 
-data-toggle="modal"
-data-target="#modalTemporaryReceipt"
+{{-- data-toggle="modal"
+data-target="#modalTemporaryReceipt" --}}
 
 >Kirim Struk
 </button>

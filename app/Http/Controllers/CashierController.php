@@ -252,6 +252,8 @@ class CashierController extends Controller
                 'structDate' => date('d-m-Y H:i', strtotime($order->payment->created_at)),
                 'structNumber' => $order->payment->payment_code,
                 'changeAmount' => $order->payment->change_amount,
+                'couponAmount' => $order->coupon_amount,
+                'taxAmount' => $order->tax_amount,
                 'paymentAmount' => $order->payment->payment_amount,
                 'voucherName' => $order->coupon_name,
                 'paymentMethodName' => $order->payment->payment_method_name,

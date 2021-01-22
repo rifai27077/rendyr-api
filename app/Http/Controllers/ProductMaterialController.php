@@ -134,7 +134,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Insert Data            
-            $material = new Material;
+            $material = new ProductMaterial;
             $material->outlet_id = $req->outlet_id;
             $material->uom_id = $req->uom_id;
             $material->name = $req->name;

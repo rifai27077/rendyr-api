@@ -71,7 +71,7 @@ class OrderController extends Controller
             }
             if (date('Y-m-d') > date('Y-m-d', strtotime($item->product->promo->end_date))) {
                 $promoExpired = true;
-                $item->promo->amount = 0;
+                // $item->promo->amount = 0;
             } else {
                 $promoExpired = false;
             }

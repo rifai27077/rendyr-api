@@ -568,22 +568,26 @@ class ProductController extends Controller
             // Delete Old Image
             $oldImageName = Product::findOrFail($id)->image;
             if ($oldImageName != 'dummy-img.png') {
-                unlink(public_path('image/product/' . $oldImageName));
+                if (file_exists(public_path('image/product/' . $oldImageName))) {
+                    unlink(public_path('image/product/' . $oldImageName));
+                }
             }
 
             // Delete Data on Product Table
             $product = Product::whereId($id)->first();
             
-            $productXProductMaterial = ProductXProductMaterial::where('product_id', $id)->first();
+            $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
             
             // Delete Product Material if retail
             if ($product->is_retail == 1) {
-                $materialId = $productXProductMaterial->product_material_id;
+                $materialId = $productXProductMaterial->first()->product_material_id;
                 ProductMaterial::whereId($materialId)->delete();
             }
 
             // Delete ProductXProductMaterial Data
-            $productXProductMaterial->delete();
+            if ($productXProductMaterial->count() != 0) {
+                $productXProductMaterial->delete();
+            }
 
             // Delete Product Data
             $product->delete();
