@@ -129,15 +129,15 @@ class CashierHelper
     {
         $resultCode = '';
         $dateCode = date('ymd');
-        $payment = Payment::orderByDesc('id')->first();
+        $payment = Order::orderByDesc('id')->first();
         $outlet = Outlet::whereId($req->outlet_id)->first();
         if (empty($payment)) {
             $resultCode = '000001';
         } else {
             if (date('Y-m-d', strtotime($payment->created_at)) != date('Y-m-d')) {
-                $resultCode = '00001';
+                $resultCode = '00001';                
             } else {
-                $latestPaymentcode = intVal(substr($payment->payment_code, - 6));
+                $latestPaymentcode = intVal(substr($payment->code, - 6));
                 $latestPaymentcode += 1;
                 $resultCode = str_pad($latestPaymentcode, 6, 0, STR_PAD_LEFT);
                 if (strlen($resultCode) > 6) {

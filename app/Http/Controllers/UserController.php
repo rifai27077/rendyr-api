@@ -181,7 +181,9 @@ class UserController extends Controller
                 // Delete Old Image
                 $oldImageName = User::findOrFail($id)->profile_image;
                 if (!$oldImageName == 'dummy-img.png') {
-                    unlink(public_path('image/profile/' . $oldImageName));
+                    if (file_exists(public_path('image/profile/' . $oldImageName))) {
+                        unlink(public_path('image/profile/' . $oldImageName));
+                    }
                 }
 
                 // Upload Image

@@ -234,7 +234,7 @@ class AuthController extends Controller
     public function logout(Request $req, $user_id)
     {
         foreach (User::whereId($user_id)->first()->tokens as $user) {
-            $user->revoke();
+            $user->delete();
         }    
         return response()->json(['success']);
     }

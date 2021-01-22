@@ -29,7 +29,7 @@ class RevokeExistingTokens
     {
         $user = User::find($event->userId);
         $user->tokens()->limit(PHP_INT_MAX)->offset(1)->get()->map(function ($token) {
-            $token->revoke();
+            $token->delete();
         });
     }
 }
