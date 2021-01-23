@@ -1,8 +1,9 @@
 <style>
     .struct-wrapper {
-        font-size: 10px;
+        font-size: 13px;
+        font-family: 'Times New Roman', Times, serif;
         color: black;
-        width: 56mm;
+        width: 58mm;
     }
 
     .struct-wrapper h4, .struct-wrapper h5 {
@@ -54,7 +55,7 @@
             <div class="my-1" style="border-top: 2px dashed #00f"></div>
 
             <div class="struct-info">
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     <div>Tanggal :</div>
                     @if (!isset($request))
                         <div class='struct-date'>{{ date('d-m-Y') }}</div>
@@ -62,7 +63,7 @@
                         <div class='struct-date'>{{ $request->structDate }}</div>
                     @endif
                 </div>
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     <div>Kasir :</div>
                     @if (!isset($request))
                         <div class='cashier-name'>Nama Kasir</div>
@@ -83,7 +84,7 @@
             @endphp
 
             <div class="struct-other-info">
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     @if (!isset($request))
                         <div class='struct-voucher-name'>Voucher : Nama Voucher</div>
                         <div class='struct-voucher-amount'>20%</div>
@@ -93,7 +94,7 @@
                     @endif
                 </div>
 
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     <div>Pembayaran :</div>
                     @if (!isset($request))
                         <div class='struct-payment-method-name'>Metode Bayar</div>
@@ -107,7 +108,7 @@
 
             <div class="struct-item">
                 @if (!isset($request))
-                    <div class='d-flex justify-content-between align-items-center py-1'>
+                    <div class='d-flex justify-content-between align-items-center'>
                         <div>
                             <div class='d-block struct-item'>Produk 1</div>
                             <div class='d-block struct-item-price'>
@@ -119,7 +120,7 @@
                             Rp 1.000.000
                         </div>
                     </div>
-                    <div class='d-flex justify-content-between align-items-center py-1'>
+                    <div class='d-flex justify-content-between align-items-center'>
                         <div>
                             <div class='d-block struct-item'>Produk 2</div>
                             <div class='d-block struct-item-price'>
@@ -133,7 +134,7 @@
                     </div>
                 @else
                     @foreach ($request->items as $item)
-                        <div class='d-flex justify-content-between align-items-center py-1'>
+                        <div class='d-flex justify-content-between align-items-center'>
                             <div>
                                 <div class='d-block struct-item'>{{ $item['product_name'] }}</div>
                                 <div class='d-block struct-item-price'>
@@ -152,7 +153,7 @@
             <div class="my-1" style="border-top: 2px dashed #00f"></div>
 
             <div class="struct-summary">
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     <div>Total Belanja</div>
                     @if (!isset($request))
                         <div class='struct-text-total'>Rp 1.000.000</div>
@@ -162,7 +163,7 @@
                     @endif
                 </div>
 
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     <div>Potongan</div>
                     @if (!isset($request))
                         <div class='struct-text-total'>Rp 1.000.000</div>
@@ -173,7 +174,7 @@
                     @endif
                 </div>
 
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     <div>Pajak</div>
                     @if (!isset($request))
                         <div class='struct-text-total'>Rp 2.000</div>
@@ -186,7 +187,7 @@
 
                 <div class='my-1' style='border-top: 2px dashed #00f'></div>
 
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     <div>Total Bayar</div>
                     @if (!isset($request))
                         <div class='struct-text-total'>
@@ -199,7 +200,7 @@
                     @endif
                 </div>
 
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     <div>Bayar</div>
                     @if (!isset($request))
                         <div class='struct-text-pay'>Rp 2.000.000</div>
@@ -210,7 +211,7 @@
                     @endif
                 </div>
 
-                <div class='d-flex justify-content-between align-items-center py-1'>
+                <div class='d-flex justify-content-between align-items-center'>
                     <div>Kembalian</div>
                     @if (!isset($request))
                         <div class='struct-text-change'>Rp 0</div>

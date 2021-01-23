@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Outlet;
 use App\Models\Struct;
-use \Barryvdh\DomPDF\Facade as PDF;
 
 class StructController extends Controller
 {
@@ -75,9 +74,6 @@ class StructController extends Controller
             $structName = $outlet->struct->name;
             $outletImage = $outlet->image;
             $request = $req;
-
-            // $pdf = PDF::loadview('struct.' . $structName, compact('request', 'outletImage'));
-            // return $pdf->stream('struct.pdf');
 
             return view('struct.' . $structName, compact('request', 'outletImage'));
 
