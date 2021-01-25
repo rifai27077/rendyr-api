@@ -24,10 +24,10 @@ class CreateOrderDetailsTable extends Migration
             // 
             $table->string('product_name');
             $table->integer('quantity');
-            $table->decimal('amount');
-            $table->decimal('promo_amount')->default(0);
-            $table->decimal('total_amount');
-            $table->decimal('final_amount');
+            $table->bigInteger('amount');
+            $table->bigInteger('promo_amount')->default(0);
+            $table->bigInteger('total_amount');
+            $table->bigInteger('final_amount');
             $table->softDeletes();
             $table->timestamps();
         });

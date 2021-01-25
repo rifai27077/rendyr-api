@@ -17,10 +17,12 @@ use App\Models\ProductXProductMaterial;
 class ProductController extends Controller
 {
 
-    // Validation
-    public function validation($req)
+    private $rules;
+
+    // Construktor
+    public function __construct(Request $req)
     {
-        return Validator::make($req->all(), [
+        $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
             'promo_id' => 'nullable|exists:App\Models\Promo,id',
@@ -28,12 +30,19 @@ class ProductController extends Controller
             'code' => 'nullable|unique:products,code',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
             'name' => 'required|min:3',
+            'expired_date' => 'nullable',
             'is_sales' => 'nullable',
             'is_retail' => 'nullable',
             'sales_price' => Rule::requiredIf($req->is_sales == 1),
             'unit_price' => Rule::requiredIf($req->is_retail == 1),
             'description' => 'nullable',
-        ]);
+        ];
+    }
+
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), $this->rules);
     }
 
 
@@ -147,9 +156,16 @@ class ProductController extends Controller
 
             $data->transform(function ($item) {
                 $arr = [];
+                $isExpired = false;
+                $expiredDate = null;
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     array_push($arr, $stock);
+                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                    if ($currentExpiredDate != null) {
+                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                        $isExpired = true;
+                    }
                 }
                 if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
                     $promoExpired = true;
@@ -158,6 +174,8 @@ class ProductController extends Controller
                     $promoExpired = false;
                 }
                 $item['is_promo_expired'] = $promoExpired;
+                $item['is_expired'] = $isExpired;
+                $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
                 $item['stock'] = min($arr);
                 return $item;
             });
@@ -235,10 +253,26 @@ class ProductController extends Controller
             $data = Product::where($where)->with('productCategory', 'promo')->get();
             $data->transform(function ($item) {
                 $arr = [];
+                $isExpired = false;
+                $expiredDate = null;
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     array_push($arr, $stock);
+                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                    if ($currentExpiredDate != null) {
+                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                        $isExpired = true;
+                    }
                 }
+                if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
+                    $promoExpired = true;
+                    $item->promo->amount = 0;
+                } else {
+                    $promoExpired = false;
+                }
+                $item['is_promo_expired'] = $promoExpired;
+                $item['is_expired'] = $isExpired;
+                $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
                 $item['stock'] = min($arr);
                 return $item;
             });
@@ -362,9 +396,8 @@ class ProductController extends Controller
         try {
 
             // Query Insert Product Image
-            $req->promo_id = 1;
-            if (isset($req->promo_id)) {
-                $req->promo_id = $req->promo_id;
+            if ($req->promo_id == 0) {
+                $req->promo_id = 1;
             }
             $imageName = 'dummy-img.png';
             if ($req->hasFile('product_image')) {
@@ -392,7 +425,11 @@ class ProductController extends Controller
             $product->image = $imageName;
             $product->name = $req->name;
             $product->is_sales = $req->is_sales;
-            $product->is_retail = $req->is_retail;
+            if ($req->is_retail != null) {
+                $product->is_retail = $req->is_retail;
+            } else {
+                $product->is_retail = 0;
+            }
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
             $product->save();
@@ -404,6 +441,9 @@ class ProductController extends Controller
                 $material->uom_id = 4;
                 $material->name = $req->name;
                 $material->description = $req->description;
+                if ($req->expired_date != null) {
+                    $material->expired_date = $req->expired_date;
+                }
                 $material->save();
 
                 $inventory = new Inventory;
@@ -442,6 +482,8 @@ class ProductController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
+        $this->rules['code'] = 'nullable|unique:products,code,' . $id;
+        $this->rules['selling_type_id'] = 'nullable';
         $validator = $this->validation($req);
 
         // Gagal
@@ -451,7 +493,6 @@ class ProductController extends Controller
 
         // Berhasil
         try {
-
             // Query Update Product Image
             $imageName = Product::findOrFail($id)->image;
             if ($req->hasFile('product_image')) {
@@ -469,6 +510,9 @@ class ProductController extends Controller
 
             }
 
+            if ($req->promo_id == 0) {
+                $req->promo_id = 1;
+            }
             // Query Update Product
             $product = Product::findOrFail($id);
             $product->outlet_id = $req->outlet_id;
@@ -483,11 +527,22 @@ class ProductController extends Controller
             $product->is_sales = $req->is_sales;
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
-            $product->selling_type_id = $req->selling_type_id;
-            // if ($product->is_retail == 1) {
-
-            // }
             $product->save();
+            if ($product->is_retail == 1) {
+                // Update Product Material
+                $materialId = ProductXProductMaterial::where('product_id', $product->id)->first()->product_material_id;
+                $material = ProductMaterial::whereId($materialId)->first();
+                $material->name = $product->name;
+                if ($material->expired_date != '') {
+                    $material->expired_date = $req->expired_date;
+                }
+                $material->save();
+
+                // Update Inventory
+                $inventory = Inventory::where('product_material_id', $materialId)->first();
+                $inventory->unit_price = $req->unit_price;
+                $inventory->save();
+            }
 
             // Return Success Message
             return response()->json([
@@ -513,14 +568,29 @@ class ProductController extends Controller
             // Delete Old Image
             $oldImageName = Product::findOrFail($id)->image;
             if ($oldImageName != 'dummy-img.png') {
-                unlink(public_path('image/product/' . $oldImageName));
+                if (file_exists(public_path('image/product/' . $oldImageName))) {
+                    unlink(public_path('image/product/' . $oldImageName));
+                }
             }
 
             // Delete Data on Product Table
-            Product::whereId($id)->delete();
+            $product = Product::whereId($id)->first();
+            
+            $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
+            
+            // Delete Product Material if retail
+            if ($product->is_retail == 1) {
+                $materialId = $productXProductMaterial->first()->product_material_id;
+                ProductMaterial::whereId($materialId)->delete();
+            }
 
             // Delete ProductXProductMaterial Data
-            ProductXProductMaterial::where('product_id', $id)->delete();
+            if ($productXProductMaterial->count() != 0) {
+                $productXProductMaterial->delete();
+            }
+
+            // Delete Product Data
+            $product->delete();
 
             // Return Success Message
             return response()->json([

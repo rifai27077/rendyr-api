@@ -22,6 +22,9 @@ class EmailActivationHelper
         $company->description = 'Perusahaan ' . $req->name;
         $company->save();
 
+        $dateStart = date('Y-m-d');
+        $dateEnd = date('Y-m-d', strtotime($dateStart . ' + 14 days'));
+
         // Create Outlet
         $outlet = new Outlet;
         $outlet->company_id = $company->id;
@@ -34,6 +37,8 @@ class EmailActivationHelper
         }
         $outlet->code = '00001';
         $outlet->is_open = 1;
+        $outlet->start_date = $dateStart;
+        $outlet->end_date = $dateEnd;
         $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
         $outlet->save();
 

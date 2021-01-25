@@ -88,9 +88,9 @@ class BillingHelper
             ];
         } else {            // if NOT suspended 
             if ($dayDiff == 0) {
-                $message = 'Mode Percobaan Gratis Akan Berakhir Hari Ini';
+                $message = 'Mode Gratis Akan Berakhir Hari Ini';
             } else {
-                $message = 'Anda Menggunakan Mode Percobaan Gratis Selama ' . $dayDiff . ' Hari';
+                $message = 'Anda Menggunakan Mode Gratis Selama ' . $dayDiff . ' Hari';
             }
             $response = [
                 'status' => 'free trial',

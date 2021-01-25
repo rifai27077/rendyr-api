@@ -6,10 +6,12 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
+use App\Models\Employee;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -90,7 +92,7 @@ class UserController extends Controller
     public function store(Request $req)
     {
 
-        // Validasi Data
+        // Validasi Data        
         $validator = $this->validation($req);
 
         // Fail
@@ -117,8 +119,10 @@ class UserController extends Controller
             $user->outlet_id = $req->outlet_id;
             $user->name = $req->name;
             $user->email = $req->email;
-            $user->password = $req->password;
+            $user->phone = $req->phone;
+            $user->password = Hash::make($req->password);
             $user->absence_pin = $req->absence_pin;
+            $user->is_active = 1;
             $user->save();
 
             // Insert User Salary
@@ -157,6 +161,8 @@ class UserController extends Controller
     {
         // Validasi Data
         $this->rules['email'] = 'email:rfc,dns|unique:users,email,' . $id;
+        $this->rules['password'] = 'nullable';
+        $this->rules['absence_pin'] = 'nullable';
         $validator = $this->validation($req);
 
         // Fail
@@ -175,7 +181,9 @@ class UserController extends Controller
                 // Delete Old Image
                 $oldImageName = User::findOrFail($id)->profile_image;
                 if (!$oldImageName == 'dummy-img.png') {
-                    unlink(public_path('image/profile/' . $oldImageName));
+                    if (file_exists(public_path('image/profile/' . $oldImageName))) {
+                        unlink(public_path('image/profile/' . $oldImageName));
+                    }
                 }
 
                 // Upload Image

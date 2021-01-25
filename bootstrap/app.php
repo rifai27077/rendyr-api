@@ -97,14 +97,14 @@ $app->routeMiddleware([
 
 // $app->register(App\Providers\AppServiceProvider::class);
 // $app->register(App\Providers\AuthServiceProvider::class);
-// $app->register(App\Providers\EventServiceProvider::class);
+$app->register(App\Providers\EventServiceProvider::class);
 $app->register(Geocoder\Laravel\Providers\GeocoderService::class);
 
 // Load Passport
 $app->register(Laravel\Passport\PassportServiceProvider::class);
 $app->register(Dusterio\LumenPassport\PassportServiceProvider::class);
 
-Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'lumen-passport']);
+Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'oauth']);
 
 // Register MailServiceProvider
 $app->register(Illuminate\Mail\MailServiceProvider::class);

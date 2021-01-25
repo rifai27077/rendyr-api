@@ -28,7 +28,7 @@ class CreateProductsTable extends Migration
             $table->string('name');
             $table->integer('is_sales');
             $table->integer('is_retail')->default(0);
-            $table->decimal('sales_price');
+            $table->bigInteger('sales_price');
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

@@ -219,7 +219,6 @@ class PromoController extends Controller
 
         // Berhasil
         try {
-
             // Query Update Data
             $promo = Promo::whereId($id)->first();
             $promo->outlet_id = $req->outlet_id;

@@ -32,7 +32,7 @@ class PoController extends Controller
     {
         try {
 
-            $data = Po::where('outlet_id', $req->outlet_id);
+            $data = Po::where('outlet_id', $req->outlet_id)->has('productMaterial');
 
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
@@ -146,9 +146,12 @@ class PoController extends Controller
             Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $req->unit_price]);
             
             // Update ProductXProductMaterial total_unit_price
-            $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id)->first();
-            $ProductXProductMaterial->total_unit_price = ($ProductXProductMaterial->quantity * $req->unit_price);
-            $ProductXProductMaterial->save();
+            $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
+            if ($ProductXProductMaterial->count() != 0) {
+                $data = $ProductXProductMaterial->first();
+                $data->total_unit_price = ($data->quantity * $req->unit_price);
+                $data->save();
+            }
 
             // Return Success Message
             return response()->json([

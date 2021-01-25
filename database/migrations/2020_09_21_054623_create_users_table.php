@@ -24,9 +24,9 @@ class CreateUsersTable extends Migration
             $table->string('name');
             $table->string('profile_image')->default('dummy-img.png');
             $table->string('email');
-            $table->string('phone')->default('000011119999');
-            $table->string('password')->default(Hash::make('K4541r'));
-            $table->string('absence_pin')->default('0000');
+            $table->string('phone');
+            $table->string('password');
+            $table->string('absence_pin');
             $table->string('is_active')->default(0);
             $table->text('description')->default('');
             $table->softDeletes();

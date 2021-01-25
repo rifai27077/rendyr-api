@@ -116,10 +116,9 @@ class AuthController extends Controller
 
             // Check User
             $user = User::where('email', $req->email)->first();
-            $subscriptionStatus = BillingHelper::checkIsSubscribed($user->outlet_id);
-            $dayDiff = $subscriptionStatus['day_diff'];
-            
             if (!empty($user)) {
+                $subscriptionStatus = BillingHelper::checkIsSubscribed($user->outlet_id);
+                $dayDiff = $subscriptionStatus['day_diff'];
                 if($user->is_active == 0) {
                     return response()->json([
                         'title' => 'error',
@@ -228,8 +227,17 @@ class AuthController extends Controller
 
         }
     }
-    
 
+    
+    // Logout
+    public function logout(Request $req, $user_id)
+    {
+        foreach (User::whereId($user_id)->first()->tokens as $user) {
+            $user->delete();
+        }    
+        return response()->json(['success']);
+    }
+    
 
     // Send Code For Reset Password
     public function getResetPasswordCode(Request $req)

@@ -13,6 +13,7 @@ use App\Mail\DailyReportEmail;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Helpers\SellingReportHelper;
+use Illuminate\Validation\Rule;
 
 class OutletController extends Controller
 {
@@ -181,11 +182,10 @@ class OutletController extends Controller
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
-            // 'code' => 'required|min:3',
             'address' => 'required|min:3',
-            'tax_name' => 'string',
-            'tax_amount' => 'numeric|min:5',
-            'enable_tax' => 'boolean',
+            'enable_tax' => 'nullable',
+            'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
+            'tax_amount' => [Rule::requiredIf($req->enable_tax == 1), 'numeric', 'min:5'],
             'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
             'description' => 'required|min:3',
         ]);
@@ -226,7 +226,6 @@ class OutletController extends Controller
             $outlet = Outlet::findOrFail($id);
             $outlet->company_id = $req->company_id;
             $outlet->name = $req->name;
-            $outlet->code = $req->code;
             $outlet->address = $req->address;
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;

@@ -19,7 +19,7 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 1;
-        $db->image = 'galon.jpeg';
+        $db->image = 'galon.png';
         $db->promo_id = 1;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);

@@ -48,8 +48,20 @@ class ProductMaterialController extends Controller
                 ->editColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->inventory->unit_price, null, null, '.');
                 })
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
+                ->editColumn('expired_date', function ($data) {
+                    if ($data->expired_date) {
+                        return date('d-m-Y', strtotime($data->expired_date));
+                    } else {
+                        return '-';
+                    }
+                })
+                ->addColumn('is_expired', function ($data) {
+                    if ($data->expired_date != null) {
+                        date('Y-m-d', strtotime($data->expired_date)) <= date('Y-m-d') ? $isExpired = true : $isExpired = false;
+                        return $isExpired;
+                    } else {
+                        return false;
+                    }
                 })
                 ->removeColumn('id')
                 ->rawColumns(['action'])
@@ -121,8 +133,16 @@ class ProductMaterialController extends Controller
         // Berhasil
         try {
 
-            // Query Insert Data
-            $material = ProductMaterial::create($req->except('unit_price'));
+            // Query Insert Data            
+            $material = new ProductMaterial;
+            $material->outlet_id = $req->outlet_id;
+            $material->uom_id = $req->uom_id;
+            $material->name = $req->name;
+            if ($req->expired_date != '') {
+                $material->expired_date = $req->expired_date;
+            }
+            $material->description = $req->description;
+            $material->save();
 
             // Query Insert Inventory
             $inventory = new Inventory;
@@ -164,12 +184,12 @@ class ProductMaterialController extends Controller
 
             // Query Update Data
             $material = ProductMaterial::whereId($id)->first();
-            $material->update($req->except('_method', 'sales_price'));
+            $material->update($req->except('_method', 'unit_price'));
             
             // Update Inventory Table
             $inventory = Inventory::where('product_material_id', $id)->first();
             $inventory->uom_id = $req->uom_id;
-            $inventory->unit_price = $req->sales_price;
+            $inventory->unit_price = $req->unit_price;
             $inventory->save();
 
             // Return Success Message
@@ -197,10 +217,10 @@ class ProductMaterialController extends Controller
             ProductMaterial::whereId($id)->delete();
 
             // Delete Relation Data
-            ProductXProductMaterial::where('product_material', $id)->delete($id);
+            ProductXProductMaterial::where('product_material_id', $id)->delete($id);
 
             // Delete Inventory
-            Inventory::where('product_material', $id)->delete($id);
+            Inventory::where('product_material_id', $id)->delete($id);
 
             // Return Success Message
             return response()->json([
@@ -243,7 +263,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::whereDoesntHave('productXProductMaterial', function (Builder $query) use ($req) {
+            $data = ProductMaterial::where('outlet_id', $req->outlet_id)->whereDoesntHave('productXProductMaterial', function (Builder $query) use ($req) {
                 $query->where([
                     ['product_id', $req->id],
                     ['outlet_id', $req->outlet_id]
@@ -355,7 +375,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Get Product Material UnitPrice
-            $unitPrice = Inventory::where('product_material_id', $req->product_material_id)->unit_price;
+            $unitPrice = Inventory::where('product_material_id', $req->product_material_id)->first()->unit_price;
 
             // Store Data
             $data = new ProductXProductMaterial;

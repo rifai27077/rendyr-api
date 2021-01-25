@@ -53,14 +53,10 @@ class CashierController extends Controller
             if ($req->categoryId != null && $req->categoryId != 'all') {
                 $product->where('product_category_id', $req->categoryId);
             }
-
+            
             // Query Data
             return DataTables::of($product->get())
                 ->addIndexColumn()
-                ->addColumn('product_image', function ($data) use ($req) {
-                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
-                    return view('component.image_column', compact('image'));
-                })
                 ->addColumn('discount', function ($data) {
                     if (date('Y-m-d') > date('Y-m-d', strtotime($data->promo->end_date))) {
                         $promoAmount = '-';
@@ -72,13 +68,13 @@ class CashierController extends Controller
                                 $promoAmount = 'Diskon ' . number_format($data->promo->amount, null, null, '.');
                             }
                         } else {
-                            $promoAmount = '-';
+                            $promoAmount = '';
                         }
                     }
                     return $promoAmount;
                 })
                 ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
+                    return 'Rp ' . number_format($data->sales_price, null, null, '.');
                 })
                 ->addColumn('is_percent', function ($data) {
                     return $data->promo->is_percent;
@@ -87,7 +83,29 @@ class CashierController extends Controller
                     return $data->sales_price;
                 })
                 ->addColumn('promo_amount', function ($data) {
-                    return $data->promo->promo_amount;
+                    return $data->promo->amount;
+                })
+                ->addColumn('expired_date', function ($data) {
+                    $expiredDate = null;
+                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
+                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                        if ($currentExpiredDate != null) {
+                            $expiredDate = round((strtotime(date('Y-m-d', strtotime($currentExpiredDate))) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+                        } else {
+                            $expiredDate = '';
+                        }
+                    }
+                    return $expiredDate;
+                })
+                ->addColumn('is_expired', function($data) {
+                    $isExpired = false;
+                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
+                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                        if ($currentExpiredDate != null) {
+                            $isExpired = true;
+                        }
+                    }
+                    return $isExpired;
                 })
                 ->addColumn('stock', function ($data) {
                     $arr = [];
@@ -234,6 +252,8 @@ class CashierController extends Controller
                 'structDate' => date('d-m-Y H:i', strtotime($order->payment->created_at)),
                 'structNumber' => $order->payment->payment_code,
                 'changeAmount' => $order->payment->change_amount,
+                'couponAmount' => $order->coupon_amount,
+                'taxAmount' => $order->tax_amount,
                 'paymentAmount' => $order->payment->payment_amount,
                 'voucherName' => $order->coupon_name,
                 'paymentMethodName' => $order->payment->payment_method_name,
@@ -349,7 +369,7 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
 
-            $order->code = Str::random(6);
+            $order->code = CashierHelper::generateCode($req);
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
@@ -423,7 +443,12 @@ class CashierController extends Controller
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
-            $order->coupon_name = $coupon->name;
+            $order->coupon_name = $req->coupon_name;
+            $order->total_amount = $req->total;
+            $order->final_amount = $req->final_total_after_tax;
+            $order->total_promo_amount = $req->total_promo_amount;
+            $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
+            $order->coupon_amount = $req->coupon_amount;
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;

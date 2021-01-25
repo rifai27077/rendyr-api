@@ -8,6 +8,7 @@ use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
+use App\Rules\EmailUnique;
 
 class CustomerController extends Controller
 {
@@ -21,9 +22,9 @@ class CustomerController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
             'name' => 'required|min:3',
-            'email' => 'required|email:rfc,dns|unique:customers,email',
+            'email' => 'nullable|email:rfc,dns|unique:customers,email',
             'description' => 'nullable',
-            'address' => 'required',
+            'address' => 'nullable',
             'phone' => 'required|numeric|min:10'
         ];
     }
@@ -194,6 +195,7 @@ class CustomerController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
+        $this->rules['email'] = ['required', 'email:rfc,dns', new EmailUnique($req->outlet_id)];
         $validator = $this->validation($req);
 
         // Gagal

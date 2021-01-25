@@ -41,6 +41,7 @@ class UserSeeder extends Seeder
         $db->name = 'Doni';
         $db->is_active = 1;
         $db->email = 'test' . $i++ . '@email.com';
+        $db->password = Hash::make('K4541r');
         $db->absence_pin = '111111';
         $db->description = 'Akun Doni';
         $db->save();
@@ -50,6 +51,7 @@ class UserSeeder extends Seeder
         $db->name = 'Herman';
         $db->is_active = 1;
         $db->email = 'test' . $i++ . '@email.com';
+        $db->password = Hash::make('K4541r');
         $db->absence_pin = '111111';
         $db->description = 'Akun Herman';
         $db->save();
@@ -59,6 +61,7 @@ class UserSeeder extends Seeder
         $db->name = 'Rahmad';
         $db->is_active = 1;
         $db->email = 'test' . $i++ . '@email.com';
+        $db->password = Hash::make('K4541r');
         $db->absence_pin = '111111';
         $db->description = 'Akun Rahmad';
         $db->save();
@@ -68,6 +71,7 @@ class UserSeeder extends Seeder
         $db->name = 'Fatha';
         $db->is_active = 1;
         $db->email = 'test' . $i++ . '@email.com';
+        $db->password = Hash::make('K4541r');
         $db->absence_pin = '111111';
         $db->description = 'Akun Fatha';
         $db->save();
@@ -77,6 +81,7 @@ class UserSeeder extends Seeder
         $db->name = 'Rangga';
         $db->is_active = 1;
         $db->email = 'test' . $i++ . '@email.com';
+        $db->password = Hash::make('K4541r');
         $db->absence_pin = '111111';
         $db->description = 'Akun Rangga';
         $db->save();
@@ -86,6 +91,7 @@ class UserSeeder extends Seeder
         $db->name = 'Siti';
         $db->is_active = 1;
         $db->email = 'test' . $i++ . '@email.com';
+        $db->password = Hash::make('K4541r');
         $db->absence_pin = '111111';
         $db->description = 'Akun siti';
         $db->save();

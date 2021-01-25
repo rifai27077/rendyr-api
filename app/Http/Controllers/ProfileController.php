@@ -7,6 +7,7 @@ use App\Rules\Password;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
@@ -103,7 +104,7 @@ class ProfileController extends Controller
 			$user = User::findOrFail($id);
 			
             // Update User Data
-            $user->password = $req->new_password;
+            $user->password = Hash::make($req->new_password);
             if ($req->absence_pin != null) {
                 $user->absence_pin = $req->absence_pin;
             }
