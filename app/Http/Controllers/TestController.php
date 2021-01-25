@@ -21,7 +21,8 @@ class TestController extends Controller
 {
     public function index(Request $req)
     {
-
+$req->date_type = "days";
+$req->outlet_id = 
         // Get Max From Helper
         $aggregate = ExpenseReportHelper::getMaxOrMinCategory(
           $req->date_type,
