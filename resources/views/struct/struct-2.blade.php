@@ -1,7 +1,8 @@
 <style>
     .struct-wrapper {
-        font-size: 13px;
-        font-family: 'Times New Roman', Times, serif;
+        font-size: 0.8rem;
+        /* font-family: 'Times New Roman', Times, serif; */
+        font-family: monospace, monospace;
         color: black;
         width: 58mm;
     }
@@ -77,18 +78,26 @@
 
             @php
             isset($request) ? $request->couponIsPercent == '1' ? $displayCoupon = ($request->couponAmount * 100) . "%" :
-            $displayCoupon = "Rp
-            " .
-            number_format($request->couponAmount, null, null, '.') : false
+            $displayCoupon = number_format($request->couponAmount, null, null, '.') : false
             @endphp
 
             <div class="struct-other-info">
                 <div class='d-flex justify-content-between align-items-center'>
                     @if (!isset($request))
-                        <div class='struct-voucher-name'>Voucher : Nama Voucher</div>
+                        <div class='struct-voucher'>Voucher :</div>
+                        <div class='struct-voucher-name'>Nama Voucher</div>
+                    @else
+                        <div class='struct-voucher'>Voucher :</div>
+                        <div class='struct-voucher-name'>{{ $request->voucherName }}</div>
+                    @endif
+                </div>
+
+                <div class='d-flex justify-content-between align-items-center'>
+                    @if (!isset($request))
+                        <div class='struct-voucher-name'>Nilai Voucher :</div>
                         <div class='struct-voucher-amount'>20%</div>
                     @else
-                        <div class='struct-voucher-name'>Voucher : {{ $request->voucherName }}</div>
+                        <div class='struct-voucher-name'>Nilai Voucher :</div>
                         <div class='struct-voucher-amount'>{{ $displayCoupon }}</div>
                     @endif
                 </div>
@@ -138,11 +147,11 @@
                                 <div class='d-block struct-item'>{{ $item['product_name'] }}</div>
                                 <div class='d-block struct-item-price'>
                                     {{ $item['quantity'] }} x
-                                    Rp {{ number_format($item['product_price'], null, null, '.') }}
+                                    {{ number_format($item['product_price'], null, null, '.') }}
                                 </div>
                             </div>
                             <div class='struct-subtotal'>
-                                Rp {{ number_format($item['quantity'] * $item['product_price'], null, null, '.') }}
+                                {{ number_format($item['quantity'] * $item['product_price'], null, null, '.') }}
                             </div>
                         </div>
                     @endforeach
@@ -157,7 +166,7 @@
                     @if (!isset($request))
                         <div class='struct-text-total'>Rp 1.000.000</div>
                     @else
-                        <div class='struct-text-total'>Rp {{ number_format($request->total, null, null, '.') }}</div>
+                        <div class='struct-text-total'>{{ number_format($request->total, null, null, '.') }}</div>
                     @endif
                 </div>
 
@@ -166,7 +175,7 @@
                     @if (!isset($request))
                         <div class='struct-text-total'>Rp 1.000.000</div>
                     @else
-                        <div class='struct-text-total'>Rp
+                        <div class='struct-text-total'>
                             {{ number_format($request->total - $request->totalAfterDiscount, null, null, '.') }}
                         </div>
                     @endif
@@ -177,7 +186,7 @@
                     @if (!isset($request))
                         <div class='struct-text-total'>Rp 2.000</div>
                     @else
-                        <div class='struct-text-total'>Rp
+                        <div class='struct-text-total'>
                             {{ number_format($request->tax, null, null, '.') }}
                         </div>
                     @endif
@@ -193,7 +202,7 @@
                         </div>
                     @else
                         <div class='struct-text-total'>
-                            Rp {{ number_format($request->totalAfterDiscount, null, null, '.') }}
+                            {{ number_format($request->totalAfterDiscount, null, null, '.') }}
                         </div>
                     @endif
                 </div>
@@ -203,7 +212,7 @@
                     @if (!isset($request))
                         <div class='struct-text-pay'>Rp 2.000.000</div>
                     @else
-                        <div class='struct-text-pay'>Rp {{ number_format($request->paymentAmount, null, null, '.') }}
+                        <div class='struct-text-pay'>{{ number_format($request->paymentAmount, null, null, '.') }}
                         </div>
                     @endif
                 </div>
@@ -214,7 +223,7 @@
                         <div class='struct-text-change'>Rp 0</div>
                     @else
                         <div class='struct-text-change'>
-                            Rp {{ number_format($request->changeAmount, null, null, '.') }}
+                            {{ number_format($request->changeAmount, null, null, '.') }}
                         </div>
                     @endif
                 </div>
