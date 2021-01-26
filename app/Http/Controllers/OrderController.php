@@ -51,6 +51,98 @@ class OrderController extends Controller
     }
 
 
+    public function getDeliveryOrder(Request $req)
+    {
+        $data = Order::has('workstate')->where('order_type_id', 3)->whereHas('orderDetails.product', function (Builder $query) {
+            $query->where('selling_type_id', 1);
+        });
+
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        }
+
+        if ($req->view_as == 'courir') {
+            $data->whereHas('orderDelivery', function(Builder $query) {
+                $query->where('workstate_id', 3);
+            });
+        }
+
+        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
+            ->addIndexColumn()
+            ->removeColumn('id')
+            ->editColumn('customer_name', function ($data) {
+                return $data->orderDelivery->recipient_name;
+            })        
+            ->addColumn('address', function ($data) {
+                return $data->orderDelivery->address;
+            })
+            ->addColumn('agent_name', function ($data) {
+                return $data->orderDelivery->agent_name;
+            })
+            ->addColumn('vehicle_name', function ($data) {
+                return $data->orderDelivery->vehicle_name;
+            })
+            ->editColumn('workstate_name', function ($data) {
+                return $data->orderDelivery->workstate_name;
+            })
+            ->addColumn('action', function ($data) use($req) {
+                if ($req->view_as == 'courir') {
+                    $modal = 'delivery-list';
+                    return view('component.delivery_list_table_action_column', compact('data', 'modal'))->render();
+                } else {
+                    $modal = 'order';
+                    return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
+                }
+            })
+            ->editColumn('transaction_date', function ($data) {
+                return date('d-m-Y H:i', strtotime($data->transaction_date));
+            })
+            ->make(true);
+    }
+
+
+    public function getServiceOrder(Request $req)
+    {
+        $data = Order::has('workstate')->where('order_type_id', 5)->whereHas('orderDetails.product', function (Builder $query) {
+            $query->where('selling_type_id', 1);
+        });
+
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        }
+
+        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
+            ->addIndexColumn()
+            ->removeColumn('id')
+            ->addColumn('receiver_name', function ($data) {
+                return $data->orderService->receiver_name;
+            })        
+            ->addColumn('taker_name', function ($data) {
+                return $data->orderService->taker_name;
+            })
+            ->addColumn('receive_time', function ($data) {
+                return $data->orderService->receive_time;
+            })
+            ->addColumn('take_time', function ($data) {
+                return $data->orderService->take_time;
+            })
+            ->addColumn('finish_time', function ($data) {
+                return $data->orderService->finish_time;
+            })
+            ->editColumn('workstate_name', function ($data) {
+                return $data->orderService->workstate_name;
+            })
+            ->addColumn('action', function ($data) {
+                $modal = 'order';
+                return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
+            })
+            ->editColumn('transaction_date', function ($data) {
+                return date('d-m-Y H:i', strtotime($data->transaction_date));
+            })
+            ->make(true);
+    }
+
+
     // Get Previously Saved Order Details
     public function getSavedOrderDetail($orderId)
     {
@@ -71,7 +163,6 @@ class OrderController extends Controller
             }
             if (date('Y-m-d') > date('Y-m-d', strtotime($item->product->promo->end_date))) {
                 $promoExpired = true;
-                // $item->promo->amount = 0;
             } else {
                 $promoExpired = false;
             }
