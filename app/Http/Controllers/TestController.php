@@ -14,6 +14,7 @@ use App\Models\Expense;
 use App\Models\CashFlow;
 use App\Models\Po;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\ExpenseReportHelper;
 
 
 class TestController extends Controller
@@ -21,40 +22,16 @@ class TestController extends Controller
     public function index(Request $req)
     {
 
-        $startDate = Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s');
-        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        // Get Max From Helper
+        $aggregate = ExpenseReportHelper::getMaxOrMinCategory(
+          $req->date_type,
+          $req->dateStart,
+          $req->dateEnd,
+          $req->outlet_id
+      );
 
-        $req->id = 2;
-        $data  = DB::select("SELECT CONCAT(Hour, ':00') AS 'name'
-        ,SUM(B.total_amount) AS `amount`
-        FROM     orders A
-        INNER JOIN order_details B ON B.order_id = A.id
-        RIGHT JOIN (
-            SELECT  0 AS Hour
-               UNION ALL SELECT  1 UNION ALL SELECT  2 UNION ALL SELECT  3
-               UNION ALL SELECT  4 UNION ALL SELECT  5 UNION ALL SELECT  6
-               UNION ALL SELECT  7 UNION ALL SELECT  8 UNION ALL SELECT  9
-               UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
-               UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15
-               UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18
-               UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21
-               UNION ALL SELECT 22 UNION ALL SELECT 23
-        )      AS AllHours ON HOUR(A.transaction_date) = Hour
-        WHERE    
-          A.workstate_id = 2
-          AND A.outlet_id = $req->id
-          AND A.transaction_date BETWEEN '$startDate' AND '$endDate'
-        GROUP BY Hour
-        ORDER BY Hour
-      ");
-
-    //   $time = Carbon::createFromFormat('H:i:',$data[0]->name, 'UTC');
-    //   $timeGmt = $time->setTimezone('Asia/Jakarta');
-    
-
-    
-
-      return response()->json($data);
+      // Return Response JSON
+      return response()->json($aggregate);
     }
 
     // $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')->where('outlet_id', $id)
