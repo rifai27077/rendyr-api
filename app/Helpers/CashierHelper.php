@@ -84,7 +84,7 @@ class CashierHelper
     {
         $agent = User::whereId($data['agent_id'])->first();
         $workstate = Workstate::whereId(3)->first();
-        $vehicle = Vehicle::whereId(1)->first();
+        $vehicle = Vehicle::whereId($data['vehicle_id'])->first();
 
         $delivery = new OrderDelivery;
         $delivery->outlet_id = $req->outlet_id;

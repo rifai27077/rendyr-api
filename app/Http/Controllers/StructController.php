@@ -21,10 +21,12 @@ class StructController extends Controller
             $arr = [
                 'data' => []
             ];
+
+            $imgDir = $req->img_dir;
             foreach ($structs as $struct) {
                 $data['name'] = $struct->name;
                 $data['id'] = $struct->id;
-                $data['dom'] = view('struct.' . $struct->name, compact('outletImage'))->render();
+                $data['dom'] = view('struct.' . $struct->name, compact('outletImage', 'imgDir'))->render();
                 array_push($arr['data'], $data);
             }
             $arr['usedStruct'] = $structUsedByOutlet;

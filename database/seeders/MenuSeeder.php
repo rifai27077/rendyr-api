@@ -66,7 +66,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Material Produk',
+            'name' => 'Bahan Baku',
             'menu_type_id' => 2,
             'navigation_to' => '/product-material/',
             'icon_url' => 'fa-archive',
@@ -116,7 +116,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Pembelian',
+            'name' => 'Pembelian Stok',
             'menu_type_id' => 2,
             'navigation_to' => '/po/',
             'icon_url' => 'fa-box',
@@ -380,6 +380,15 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/open-close-outlet/',
             'icon_url' => 'fa-store',
             'order' => 5
+        ]);
+
+        // ============== Bisnis Buka Tutup Outlet ================
+        DB::table('menus')->insert([
+            'name' => 'Daftar Pengiriman',
+            'menu_type_id' => 2,
+            'navigation_to' => '/delivery-list/',
+            'icon_url' => 'fa-shipping-fast',
+            'order' => 3
         ]);
 
     }

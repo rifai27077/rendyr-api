@@ -348,6 +348,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/order/get-saved-order-details/{orderId}', 'OrderController@getSavedOrderDetail');
   // Get Order Table Data
   $router->get('/order/get-table-data/{id}', 'OrderController@getOrderTableData');
+  // Get Delivery Order
+  $router->get('/order/get-delivery-order', 'OrderController@getDeliveryOrder');
+  // Get Service Order
+  $router->get('/order/get-service-order', 'OrderController@getServiceOrder');
 
 
   /**
@@ -803,6 +807,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/vehicles', 'VehicleController@index');
   // Detail Page
   $router->get('/vehicle/{id}', 'VehicleController@get');
+  // Get All Vehicle
+  $router->get('/vehicles/fetch', 'VehicleController@fetch');
   // Create Page
   $router->post('/vehicle', 'VehicleController@store');
   // Update Page

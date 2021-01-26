@@ -143,6 +143,7 @@ class AuthController extends Controller
                         'user_role_name' => $user->userXRole->role->name,
                         'outlet_id' => $user->outlet_id,
                         'outlet_name' => $user->outlet->name,
+                        'outlet_phone' => $user->outlet->phone,
                         'tax' => $user->outlet->enable_tax,
                         'tax_amount' => $user->outlet->tax_amount,
                         'is_open' => $user->outlet->is_open,

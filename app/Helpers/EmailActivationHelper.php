@@ -28,6 +28,7 @@ class EmailActivationHelper
         // Create Outlet
         $outlet = new Outlet;
         $outlet->company_id = $company->id;
+        $outlet->struct_id = 1;
         if ($req->store_type == 'else') {
             $outlet->name = 'Toko ' . explode(' ', $req->name)[0];
             $outlet->description = 'Toko ' . $req->name;
@@ -37,6 +38,7 @@ class EmailActivationHelper
         }
         $outlet->code = '00001';
         $outlet->is_open = 1;
+        $outlet->phone = $req->phone;
         $outlet->start_date = $dateStart;
         $outlet->end_date = $dateEnd;
         $outlet->outlet_pin = Crypt::encrypt(Str::random(6));

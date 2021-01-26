@@ -182,6 +182,7 @@ class OutletController extends Controller
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
+            'phone' => 'required|numeric|min:10',
             'address' => 'required|min:3',
             'enable_tax' => 'nullable',
             'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
@@ -206,13 +207,15 @@ class OutletController extends Controller
 
                 // Delete old image
                 if (!$image_name == 'dummy-img.png') {
-                    unlink(public_path('image/outlet/' . $image_name));
+                    // unlink(public_path('image/outlet/' . $image_name));
+                    unlink($req->img_dir . '/' . $image_name);
                 }
                 
                 // Upload image
                 $image = $req->file('image');
                 $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/outlet'), $image_name);
+                // $image->move(public_path('image/outlet'), $image_name);
+                $image->move($req->img_dir, $image_name);
             }
 
             // Set Default tax if null

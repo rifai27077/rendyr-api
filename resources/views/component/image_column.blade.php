@@ -1,6 +1,6 @@
 <style>
     .image-container {
-        background: #6b6b6b38;
+        /* background: #6b6b6b38; */
     }
 
     .image {
