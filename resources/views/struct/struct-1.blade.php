@@ -38,7 +38,7 @@
 
                 <div class="d-flex justify-content-center align-items-center image-container">
                     <div style='height: 100px; width: 100px; position: relative'>
-                        <i class="fas fa-fw fa-store fa-lg text-primary img-product image" style="width: 100%"></i>
+                        <img src="{{ $imgDir . '/default-store.png' }}" alt="" class="img-product struct-image image text-center">
                     </div>
                 </div>
                 

@@ -38,7 +38,8 @@
 
                 <div class="d-flex justify-content-center align-items-center image-container">
                     <div style='height: 100px; width: 100px; position: relative'>
-                        <img src="{{ url('/image/outlet/' . $outletImage) }}" alt="" class="img-product struct-image image text-center">
+                        <img src="{{ $imgDir . '/' .$outletImage }}" alt="" class="img-product struct-image image text-center">
+                        {{-- <img src="{{ url('/image/outlet/' . $outletImage) }}" alt="" class="img-product struct-image image text-center"> --}}
                     </div>
                 </div>
 
