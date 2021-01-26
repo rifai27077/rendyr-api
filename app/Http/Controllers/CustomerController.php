@@ -162,12 +162,12 @@ class CustomerController extends Controller
 
 
     // Detail Page - for Order Detail History Modal
-    public function orderDetailHistory($order_id)
+    public function orderDetailHistory(Request $req, $order_id)
     {
         try {
             
             // Query Data
-            $data = OrderDetail::where('order_id', $order_id)->get();
+            $data = OrderDetail::where('order_id', $req->order_id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
@@ -177,7 +177,10 @@ class CustomerController extends Controller
                 ->editColumn('amount', function ($data) {
                     return 'Rp ' . number_format($data->amount);
                 })
-                ->addColumn('total_amount', function ($data) {
+                ->editColumn('promo_amount', function ($data) {
+                    return 'Rp ' . number_format($data->promo_amount);
+                })
+                ->addColumn('final_amount', function ($data) {
                     return 'Rp ' . number_format($data->total_amount);
                 })
                 ->make(true);

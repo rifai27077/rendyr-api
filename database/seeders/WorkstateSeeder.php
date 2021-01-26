@@ -33,8 +33,8 @@ class WorkstateSeeder extends Seeder
         // Delivery
         $db = new Workstate;
         $db->workstate_type_id = 2;
-        $db->name = 'Kirim';
-        $db->description = 'Kirim';
+        $db->name = 'DiKirim';
+        $db->description = 'DiKirim';
         $db->save();
 
         $db = new Workstate;

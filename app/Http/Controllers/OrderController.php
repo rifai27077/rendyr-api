@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderDelivery;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
 use App\Models\OrderTable;
@@ -54,7 +55,7 @@ class OrderController extends Controller
     public function getDeliveryOrder(Request $req)
     {
         $data = Order::has('workstate')->where('order_type_id', 3)->whereHas('orderDetails.product', function (Builder $query) {
-            $query->where('selling_type_id', 1);
+            $query->where('selling_type_id', 1)->orderBy('workstate_id', 'DESC');
         });
 
         if ($req->startDate && $req->endDate) {
@@ -62,8 +63,8 @@ class OrderController extends Controller
         }
 
         if ($req->view_as == 'courir') {
-            $data->whereHas('orderDelivery', function(Builder $query) {
-                $query->where('workstate_id', 3);
+            $data->whereHas('orderDelivery', function(Builder $query) use($req) {
+                $query->where('agent_id', $req->user_id);
             });
         }
 
@@ -72,7 +73,10 @@ class OrderController extends Controller
             ->removeColumn('id')
             ->editColumn('customer_name', function ($data) {
                 return $data->orderDelivery->recipient_name;
-            })        
+            })
+            ->addColumn('phone', function ($data) {
+                return $data->orderDelivery->phone;
+            })
             ->addColumn('address', function ($data) {
                 return $data->orderDelivery->address;
             })
@@ -87,8 +91,7 @@ class OrderController extends Controller
             })
             ->addColumn('action', function ($data) use($req) {
                 if ($req->view_as == 'courir') {
-                    $modal = 'delivery-list';
-                    return view('component.delivery_list_table_action_column', compact('data', 'modal'))->render();
+                    return view('component.delivery_list_table_action_column', compact('data'))->render();
                 } else {
                     $modal = 'order';
                     return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
@@ -98,6 +101,52 @@ class OrderController extends Controller
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
             ->make(true);
+    }
+
+
+    // Get Delivery Order Detail
+    public function getDeliveryOrderDetail(Request $req, $id)
+    {
+        try {
+            
+            $data = Order::whereId($id)->whereHas('orderDelivery', function(Builder $query) use($req) {
+                $query->where([
+                    ['agent_id', $req->user_id]
+                ]);
+            })->with('orderDelivery', 'orderDetails')->first();
+
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+            
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+    
+    // Mark Delivery Done
+    public function markDeliveryDone(Request $req, $id)
+    {
+        try {
+            
+            // Set Order Delivery Workstate Id
+            OrderDelivery::where('order_id', $id)->update([
+                'workstate_id' => '4',
+                'workstate_name' => 'Selesai'
+            ]);
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Pengiriman Selesai!',
+            ]);
+
+        } catch (\Exception $e) {
+            
+            return response()->json($e->getMessage(), 500);
+
+        }
     }
 
 
