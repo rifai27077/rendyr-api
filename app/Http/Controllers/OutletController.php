@@ -207,13 +207,15 @@ class OutletController extends Controller
 
                 // Delete old image
                 if (!$image_name == 'dummy-img.png') {
-                    unlink(public_path('image/outlet/' . $image_name));
+                    // unlink(public_path('image/outlet/' . $image_name));
+                    unlink($req->img_dir . '/' . $image_name);
                 }
                 
                 // Upload image
                 $image = $req->file('image');
                 $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/outlet'), $image_name);
+                // $image->move(public_path('image/outlet'), $image_name);
+                $image->move($req->img_dir, $image_name);
             }
 
             // Set Default tax if null
