@@ -55,6 +55,26 @@ class VehicleController extends Controller
     }
 
 
+    // Get All Vehicle Data
+    public function fetch(Request $req)
+    {
+        try {
+
+            // Query Data
+            $data = Vehicle::where('outlet_id', $req->outlet_id)->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+            
+        }
+    }
+
+
     // Get 1 Data
     public function get(Request $req, $id)
     {

@@ -26,6 +26,7 @@ class OutletSeeder extends Seeder
         $data->company_id = 2;
         $data->struct_id = 1;
         $data->name = 'Toko Ahong Cabang Tangerang';
+        $data->phone = '9828292729';
         $data->code = '00001';
         $data->tax_name = 'Pajak Belanja';
         $data->tax_amount = 10;
@@ -38,6 +39,7 @@ class OutletSeeder extends Seeder
         $data->company_id = 3;
         $data->struct_id = 1;
         $data->name = 'Toko Afuk Tangerang';
+        $data->phone = '9828292729';
         $data->code = '00002';
         $data->tax_name = 'Pajak Belanja';
         $data->tax_amount = 10;

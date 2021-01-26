@@ -370,9 +370,24 @@ class MenuXRoleSeeder extends Seeder
             'menu_id' => 33,
             'role_id'=> 3
         ]);
-        // Menu Buka Tutup Outlet
+
         DB::table('menu_x_role')->insert([
-            'menu_id' => 45,
+            'menu_id' => 36,
+            'role_id'=> 3
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 22,
+            'role_id'=> 3
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 37,
+            'role_id'=> 3
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 46,
             'role_id'=> 3
         ]);
 

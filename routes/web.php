@@ -795,6 +795,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/vehicles', 'VehicleController@index');
   // Detail Page
   $router->get('/vehicle/{id}', 'VehicleController@get');
+  // Get All Vehicle
+  $router->get('/vehicles/fetch', 'VehicleController@fetch');
   // Create Page
   $router->post('/vehicle', 'VehicleController@store');
   // Update Page

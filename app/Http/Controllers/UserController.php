@@ -30,6 +30,7 @@ class UserController extends Controller
             'password' => 'required|min:3',
             'absence_pin' => 'required|digits:6',
             'salary' => 'required|numeric',
+            'phone' => 'required|numeric|min:10',
             'description' => 'nullable'
         ];
         $this->pengantarRoleId = Role::where('name', 'Pengantar')->first()->id;

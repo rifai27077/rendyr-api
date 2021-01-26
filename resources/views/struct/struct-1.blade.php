@@ -43,12 +43,14 @@
                 </div>
                 
                 @if (!isset($request))
-                    <h4 class="d-block outlet-name">Nama Outlet</h4>
-                    <h5 class="d-block outlet-address">Alamat Outlet</h5>
+                    <h4 class="d-block my-0 outlet-name">Nama Outlet</h4>
+                    <h4 class="d-block my-0 outlet-phone">Nomor Telepon Outlet</h4>
+                    <h5 class="d-block my-0 outlet-address">Alamat Outlet</h5>
                     <div class="struct-number">Nomor Struk</div>
                 @else
-                    <h4 class="d-block outlet-name">{{ $request->outletName }}</h4>
-                    <h5 class="d-block outlet-address">{{ $request->outletAddress }}</h5>
+                    <h4 class="d-block my-0 outlet-name">{{ $request->outletName }}</h4>
+                    <h4 class="d-block my-0 outlet-phone">{{ $request->outletPhone }}</h4>
+                    <h5 class="d-block my-0 outlet-address">{{ $request->outletAddress }}</h5>
                     <div class="struct-number">{{ $request->structNumber }}</div>
                 @endif
             </div>

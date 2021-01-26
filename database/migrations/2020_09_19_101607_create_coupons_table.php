@@ -21,8 +21,8 @@ class CreateCouponsTable extends Migration
 
             //
             $table->string('name');
-            $table->bigInteger('max_amount')->default(0);
-            $table->bigInteger('amount');
+            $table->decimal('max_amount', 19, 2)->default(0);
+            $table->decimal('amount', 19, 2);
             $table->integer('is_percent');
             $table->text('description')->default('');
             $table->dateTime('start_date');
