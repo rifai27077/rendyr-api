@@ -606,6 +606,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->get('/selling-order', 'ReportController@sellingOrder');
   // Get Aggregates Value From Selling Category
   $router->get('/report/selling-get-aggregate-value', 'ReportController@getAggregateValue');
+  // selling by category
+  $router->get('/selling-category', 'ReportController@sellingCategory');
+  // selling by category chart
+  $router->get('/selling-category-chart', 'ReportController@CategoryChart');
+  // selling by order_type
+  $router->get('/selling-order-type', 'ReportController@sellingOrderType');
+  // selling by order_type chart
+  $router->get('/selling-order-type-chart', 'ReportController@OrderTypeChart');
 
   // Expense Report
   // get all expense data
