@@ -57,36 +57,59 @@ class CashierHelper
     }
 
     // Store Order Service
-    public static function storeOrderService($req, $data, $orderId)
+    public static function storeOrderService($req, $data, $orderId, $purpose = '')
     {
+
+        $workstate = Workstate::whereId($data['workstate_id'])->first();
+
         $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
         $finalReceiveTime = date('Y-m-d H:i:s', strtotime("$concatedReceiveTime"));
-        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
-        $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
-        $concatedTakeTime = $data['take_date'] . $data['take_time'];
-        $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
 
-        $service = new OrderService;
+        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
+        if ($concatedFinishtime == "") {
+            $finalFinishTime = '-';
+        } else {
+            $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
+        }
+        
+        $concatedTakeTime = $data['take_date'] . $data['take_time'];
+        if ($concatedTakeTime == "") {
+            $finalTakeTime = '-';
+        } else {
+            $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
+        }
+
+        if ($purpose == 'update') {
+            $service = OrderService::where('order_id', $orderId)->first();
+        } else {
+            $service = new OrderService;
+        }
         $service->outlet_id = $req->outlet_id;
         $service->order_id = $orderId;
-        $service->workstate_id = $data['workstate_id'];
-        $service->taker_name = $data['taker_name'];
+        $service->workstate_id = $workstate->id;
         $service->receive_time = $finalReceiveTime;
+        $service->taker_name = $data['customer_name'];
         $service->receiver_name = $data['receiver_name'];
         $service->take_time = $finalTakeTime;
         $service->finish_time = $finalFinishTime;
+        $service->workstate_name = $workstate->name;
+        $service->description = $data['description'];
         $service->save();
     }
 
 
     // Store Order Delivery
-    public static function storeOrderDelivery($req, $data, $orderId)
+    public static function storeOrderDelivery($req, $data, $orderId, $purpose = '')
     {
         $agent = User::whereId($data['agent_id'])->first();
         $workstate = Workstate::whereId(3)->first();
         $vehicle = Vehicle::whereId($data['vehicle_id'])->first();
 
-        $delivery = new OrderDelivery;
+        if ($purpose == 'update') {
+            $delivery = OrderDelivery::where('order_id', $orderId)->first();
+        } else {
+            $delivery = new OrderDelivery;
+        }
         $delivery->outlet_id = $req->outlet_id;
         $delivery->order_id = $orderId;
         $delivery->agent_id = $agent->id;
@@ -104,10 +127,15 @@ class CashierHelper
         $delivery->city = $data['city'];
         $delivery->postal_fee = $data['postal_fee'];
         $delivery->no_shipping = $data['no_shipping'];
+        $delivery->description = $data['description'];
         $delivery->save();
 
         if (isset($data['save_customer'])) {
-            $customer = new Customer;
+            if ($purpose == 'update') {
+                $customer = Customer::whereId($req->customer_id)->first();
+            } else {
+                $customer = new Customer;
+            }
             $customer->outlet_id = $req->outlet_id;
             $customer->customer_type_id = 1;
             $customer->name = $data['customer_name'];

@@ -62,6 +62,7 @@ class OrderTypeController extends Controller
             'agent_id' => 'required|exists:App\Models\User,id',
             'postal_fee' => 'nullable|numeric',
             'city' => 'required',
+            'description' => 'nullable',
             'no_shipping' => 'numeric'
         ]);
 
@@ -83,10 +84,10 @@ class OrderTypeController extends Controller
             'receive_date' => 'required|date|after:yesterday',
             'receive_time' => 'required',
             'customer_name' => 'required',
-            'take_date' => 'required|date|after:yesterday',
-            'take_time' => 'required',
-            'finish_date' => 'required|date|after:yesterday',
-            'finish_time' => 'required',
+            'take_date' => 'nullable|date|after:yesterday',
+            'take_time' => 'nullable',
+            'finish_date' => 'nullable|date|after:yesterday',
+            'finish_time' => 'nullable',
         ]);
 
         if ($validator->fails()) {  // Fails
