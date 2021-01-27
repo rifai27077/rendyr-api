@@ -27,7 +27,6 @@ class TestController extends Controller
     $req->id = 2;
 
     $data = Order::selectRaw('
-                    sum(order_details.quantity)      as quantity,
                     product_categories.name     as product_category_name,
                     sum(order_details.total_amount) as total_amount')
 
