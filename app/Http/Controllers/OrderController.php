@@ -91,11 +91,11 @@ class OrderController extends Controller
             })
             ->addColumn('action', function ($data) use($req) {
                 if ($req->view_as == 'courir') {
-                    return view('component.delivery_list_table_action_column', compact('data'))->render();
+                    $purpose = 'courir';
                 } else {
-                    $modal = 'order';
-                    return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
+                    $purpose = 'cashier';
                 }
+                return view('component.delivery_list_table_action_column', compact('data', 'purpose'))->render();
             })
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
