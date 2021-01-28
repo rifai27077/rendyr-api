@@ -209,9 +209,13 @@ class OrderController extends Controller
             $arr = [];
             $isExpired = false;
             $expiredDate = null;
+            $manageStock = false;
             foreach ($item->product->productXProductMaterials as $productXProductMaterial) {
-                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                array_push($arr, $stock);
+                if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
+                    $manageStock = true;
+                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    array_push($arr, $stock);
+                }
                 $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
                 if ($currentExpiredDate != null) {
                     $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
@@ -225,8 +229,11 @@ class OrderController extends Controller
             }
             $item['is_promo_expired'] = $promoExpired;
             $item['is_expired'] = $isExpired;
+            $item['manage_stock'] = $manageStock;
             $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
-            $item['stock'] = min($arr);
+            if ($manageStock) {
+                $item['stock'] = min($arr);
+            }
             return $item;
         });
     }
