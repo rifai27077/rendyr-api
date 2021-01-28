@@ -68,7 +68,7 @@ class ExpenseReportHelper
         // Sum CashFlow
         $cashFlow = new Cashflow;
         $cashFlow->where([
-            ['is_debit', 1]
+            ['is_debit', 0]
         ]);
         // Sum Purchase Order
         $purchase = new Po;
@@ -119,6 +119,7 @@ class ExpenseReportHelper
             'Kategori Stock Material' => intval($purchase->sum('total_amount')),
             'Kategori Penggajian' => intval($payroll->sum('amount')),
         ];
+        
         $response['max'] = [
             'key' => array_keys($arr, max($arr))[0],
             'value' => max($arr)
@@ -154,7 +155,7 @@ class ExpenseReportHelper
             $data = $data->whereBetween('created_at', [$dateStart, $dateEnd]);
         }
 
-        return $data;
+        return $data->where('is_debit', 0);
     }
 
 }

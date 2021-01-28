@@ -28,7 +28,10 @@ class ExpenseReportController extends Controller
     public function expenseGeneral($id, $dateStart, $dateEnd, $type)
     {
 
-        $data = CashFlow::with('expenseCategory')->where('outlet_id', $id)->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+        $data = CashFlow::with('expenseCategory')->where([
+            ['outlet_id', $id],
+            ['is_debit', 0]
+        ])->whereBetween('created_at', [$dateStart, $dateEnd])->get();
 
         // Return Response JSON
         return $data;
@@ -66,7 +69,10 @@ class ExpenseReportController extends Controller
     public function showAll($id, $dateStart, $dateEnd)
     {
         $general = CashFlow::selectRaw('cash_flows.name as name,cash_flows.amount as total, expense_categories.name as category, cash_flows.description as deskripsi')->join('expense_categories', 'expense_categories.id', '=', 'cash_flows.expense_category_id')
-            ->where('cash_flows.outlet_id', $id)->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd]);
+            ->where([
+                ['cash_flows.outlet_id', $id],
+                ['cash_flows.is_debit', 0]
+            ])->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd]);
 
         $material = Po::selectRaw('expense_categories.name as name,po.total_amount as total, expense_categories.name as category, product_materials.name as deskripsi ')
             ->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')
@@ -137,7 +143,10 @@ class ExpenseReportController extends Controller
         }
 
         $general = CashFlow::selectRaw('cash_flows.name as name,cash_flows.amount as total, expense_categories.name as category, cash_flows.description as deskripsi')->join('expense_categories', 'expense_categories.id', '=', 'cash_flows.expense_category_id')
-            ->where('cash_flows.outlet_id', $req->id)->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd]);
+            ->where([
+                ['cash_flows.outlet_id', $req->id],
+                ['cash_flows.is_debit', 0]
+            ])->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd]);
 
         $material = Po::selectRaw('expense_categories.name as name,po.total_amount as total, expense_categories.name as category, product_materials.name as deskripsi ')
             ->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')
@@ -182,7 +191,6 @@ class ExpenseReportController extends Controller
         $amount = 0;
         foreach($electronic as $data)
         {
-            
             $amount = $amount + $data['total'];
         }
 
@@ -982,7 +990,7 @@ class ExpenseReportController extends Controller
                 ->toDateTimeString();
         }
 
-        $general = CashFlow::selectRaw('cash_flows.name as name,cash_flows.amount as total, expense_categories.name as category, cash_flows.description as deskripsi')->join('expense_categories', 'expense_categories.id', '=', 'cash_flows.expense_category_id')
+        $general = CashFlow::selectRaw('cash_flows.name as name,cash_flows.amount as total, expense_categories.name as category, cash_flows.name as deskripsi')->join('expense_categories', 'expense_categories.id', '=', 'cash_flows.expense_category_id')
             ->where('cash_flows.outlet_id', $req->id)->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd]);
 
         $material = Po::selectRaw('expense_categories.name as name,po.total_amount as total, expense_categories.name as category, product_materials.name as deskripsi ')

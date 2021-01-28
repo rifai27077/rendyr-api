@@ -18,6 +18,7 @@ class ExpenseCategorySeeder extends Seeder
         // Truncate Table
         ExpenseCategory::truncate();
 
+        // for cashflow
         $db = new ExpenseCategory;
         $db->name = 'Umum';
         $db->description = 'Umum';
