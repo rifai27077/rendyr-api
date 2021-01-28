@@ -109,11 +109,28 @@ class CashierController extends Controller
                 })
                 ->addColumn('stock', function ($data) {
                     $arr = [];
+                    $manageStock = false;
                     foreach ($data->productXProductMaterials as $productXProductMaterial) {
-                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                        array_push($arr, $stock);
+                        if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
+                            $manageStock = true;
+                            $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                            array_push($arr, $stock);
+                        }
                     }
-                    return min($arr);
+                    if ($manageStock) {
+                        return min($arr);
+                    } else {
+                        return 'Tanpa Stok';
+                    }
+                })
+                ->addColumn('manage_stock', function ($data) {
+                    $manageStock = false;
+                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
+                        if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
+                            $manageStock = true;
+                        }
+                    }
+                    return $manageStock;
                 })
                 ->make(true);
 

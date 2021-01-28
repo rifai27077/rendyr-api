@@ -158,9 +158,13 @@ class ProductController extends Controller
                 $arr = [];
                 $isExpired = false;
                 $expiredDate = null;
+                $manageStock = false;
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                    array_push($arr, $stock);
+                    if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
+                        $manageStock = true;
+                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                        array_push($arr, $stock);
+                    }
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
                     if ($currentExpiredDate != null) {
                         $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
@@ -175,8 +179,11 @@ class ProductController extends Controller
                 }
                 $item['is_promo_expired'] = $promoExpired;
                 $item['is_expired'] = $isExpired;
+                $item['manage_stock'] = $manageStock;
                 $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
-                $item['stock'] = min($arr);
+                if ($manageStock) {
+                    $item['stock'] = min($arr);
+                }
                 return $item;
             });
 
@@ -255,9 +262,13 @@ class ProductController extends Controller
                 $arr = [];
                 $isExpired = false;
                 $expiredDate = null;
+                $manageStock = false;
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                    array_push($arr, $stock);
+                    if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
+                        $manageStock = true;
+                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                        array_push($arr, $stock);
+                    }
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
                     if ($currentExpiredDate != null) {
                         $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
@@ -272,8 +283,12 @@ class ProductController extends Controller
                 }
                 $item['is_promo_expired'] = $promoExpired;
                 $item['is_expired'] = $isExpired;
+                $item['manage_stock'] = $manageStock;
                 $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
                 $item['stock'] = min($arr);
+                if ($manageStock) {
+                    $item['stock'] = min($arr);
+                }
                 return $item;
             });
 
@@ -297,7 +312,7 @@ class ProductController extends Controller
             $data = Product::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
-            ])->with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->first();    
+            ])->with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory', 'productXProductMaterials.productMaterial')->first();    
             // Return JSON
             return response()->json($data);
 
@@ -383,7 +398,6 @@ class ProductController extends Controller
     // Store Data
     public function store(Request $req)
     {
-
         // Validasi Data
         $validator = $this->validation($req);
 
@@ -401,12 +415,10 @@ class ProductController extends Controller
             }
             $imageName = 'dummy-img.png';
             if ($req->hasFile('product_image')) {
-
                 // Upload Image
                 $image = $req->file('product_image');
                 $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/product'), $imageName);
-
             }
 
             // Query Insert Product
@@ -434,6 +446,10 @@ class ProductController extends Controller
             $product->description = $req->description;
             $product->save();
 
+            if (!isset($req->maintain_stock)) {
+                $req->maintain_stock = 0;
+            }
+
             // Insert Material Data
             if (isset($req->is_retail) && $req->is_retail == 1) {
                 $material = new ProductMaterial;
@@ -444,14 +460,19 @@ class ProductController extends Controller
                 if ($req->expired_date != null) {
                     $material->expired_date = $req->expired_date;
                 }
+                if ($req->maintain_stock == 0) {
+                    $material->maintain_stock = 0;
+                }
                 $material->save();
 
-                $inventory = new Inventory;
-                $inventory->outlet_id = $req->outlet_id;
-                $inventory->uom_id = 4;
-                $inventory->product_material_id = $material->id;
-                $inventory->unit_price = $req->unit_price;
-                $inventory->save();
+                if ($req->maintain_stock == 1) {
+                    $inventory = new Inventory;
+                    $inventory->outlet_id = $req->outlet_id;
+                    $inventory->uom_id = 4;
+                    $inventory->product_material_id = $material->id;
+                    $inventory->unit_price = $req->unit_price;
+                    $inventory->save();
+                }
 
                 $data = new ProductXProductMaterial;
                 $data->outlet_id = $req->outlet_id;
@@ -539,9 +560,11 @@ class ProductController extends Controller
                 $material->save();
 
                 // Update Inventory
-                $inventory = Inventory::where('product_material_id', $materialId)->first();
-                $inventory->unit_price = $req->unit_price;
-                $inventory->save();
+                if ($material->maintain_stock == 1) {
+                    $inventory = Inventory::where('product_material_id', $materialId)->first();
+                    $inventory->unit_price = $req->unit_price;
+                    $inventory->save();
+                }
             }
 
             // Return Success Message

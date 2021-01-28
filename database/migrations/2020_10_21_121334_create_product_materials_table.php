@@ -23,6 +23,7 @@ class CreateProductMaterialsTable extends Migration
             // 
             $table->string('name');
             $table->date('expired_date')->nullable();
+            $table->integer('maintain_stock')->default(1);
             $table->string('description')->default("");
             $table->softDeletes();
             $table->timestamps();

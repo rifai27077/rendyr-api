@@ -243,7 +243,10 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::has('inventory')->with('uom')->where('outlet_id', $req->outlet_id)->get();
+            $data = ProductMaterial::has('inventory')->with('uom')->where([
+                ['outlet_id', $req->outlet_id],
+                ['maintain_stock', 1]
+            ])->get();
 
             // Return JSON
             return response()->json($data);
