@@ -89,6 +89,9 @@ class OrderController extends Controller
             ->editColumn('workstate_name', function ($data) {
                 return $data->orderDelivery->workstate_name;
             })
+            ->addColumn('payment_status', function ($data) {
+                return $data->workstate_name;
+            })
             ->addColumn('action', function ($data) use($req) {
                 if ($req->view_as == 'courir') {
                     $purpose = 'courir';
@@ -188,6 +191,9 @@ class OrderController extends Controller
             })
             ->editColumn('workstate_name', function ($data) {
                 return $data->orderService->workstate_name;
+            })
+            ->addColumn('payment_status', function ($data) {
+                return $data->workstate_name;
             })
             ->addColumn('action', function ($data) {
                 $modal = 'order';
