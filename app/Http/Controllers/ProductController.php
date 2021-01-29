@@ -32,7 +32,7 @@ class ProductController extends Controller
             'name' => 'required|min:3',
             'expired_date' => 'nullable',
             'is_sales' => 'nullable',
-            'is_retail' => 'nullable',
+            'is_retail' => 'nullable',            
             'sales_price' => Rule::requiredIf($req->is_sales == 1),
             'unit_price' => Rule::requiredIf($req->is_retail == 1),
             'description' => 'nullable',
@@ -399,6 +399,7 @@ class ProductController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
+        $this->rules['selling_type_id'] = [Rule::requiredIf($req->type == 0), 'exists:App\Models\SellingType,id'];
         $validator = $this->validation($req);
 
         // Gagal
@@ -428,6 +429,9 @@ class ProductController extends Controller
             $product = new Product;
             $product->outlet_id = $req->outlet_id;
             $product->product_category_id = $req->product_category_id;
+            if (!isset($req->selling_type_id)) {
+                $req->selling_type_id = 1;
+            }
             if ($req->selling_type_id == 2) {
                 $req->promo_id = 1;
             }
