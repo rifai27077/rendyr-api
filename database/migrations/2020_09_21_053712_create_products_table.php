@@ -27,6 +27,7 @@ class CreateProductsTable extends Migration
             $table->string('image');
             $table->string('name');
             $table->integer('is_sales');
+            $table->integer('is_service')->default(0);
             $table->integer('is_retail')->default(0);
             $table->decimal('sales_price', 19, 2);
             $table->text('description')->default('');

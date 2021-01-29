@@ -76,8 +76,9 @@ class StructController extends Controller
             $structName = $outlet->struct->name;
             $outletImage = $outlet->image;
             $request = $req;
+            $imgDir = $req->img_dir;
 
-            return view('struct.' . $structName, compact('request', 'outletImage'));
+            return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir'));
 
         } catch (\Exception $e) {
             

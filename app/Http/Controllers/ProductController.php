@@ -433,6 +433,10 @@ class ProductController extends Controller
             }
             $product->selling_type_id = $req->selling_type_id;
             $product->promo_id = $req->promo_id;
+            if ($req->type == 1) {
+                $req->code = '';
+            }
+            $product->is_service = $req->type;
             $product->code = $req->code;
             $product->image = $imageName;
             $product->name = $req->name;
@@ -451,7 +455,7 @@ class ProductController extends Controller
             }
 
             // Insert Material Data
-            if (isset($req->is_retail) && $req->is_retail == 1) {
+            if ($req->is_retail == null && $req->maintain_stock == null) {
                 $material = new ProductMaterial;
                 $material->outlet_id = $req->outlet_id;
                 $material->uom_id = 4;
