@@ -74,7 +74,7 @@ class CashierController extends Controller
                     return $promoAmount;
                 })
                 ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price, null, null, '.');
+                    return number_format($data->sales_price, null, null, '.');
                 })
                 ->addColumn('is_percent', function ($data) {
                     return $data->promo->is_percent;

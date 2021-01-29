@@ -85,16 +85,16 @@ class OrderTypeController extends Controller
             'receive_date' => 'required|date',
             'receive_time' => 'required',
             'customer_name' => 'required',
-            'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
-            'take_time' => [Rule::requiredIf($req->workstate_id == 8)],
             'finish_date' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8), 'date'],
             'finish_time' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8)],
+            'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
+            'take_time' => [Rule::requiredIf($req->workstate_id == 8)],
         ]);
 
         if ($validator->fails()) {  // Fails
             return response()->json($validator->errors(), 422);
         } else {    // Succeed
-            return response()->json('validated');
+            return response()->json($req->all());
         }
     }
     

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bank;
 use Illuminate\Http\Request;
 use App\Models\Outlet;
+use App\Models\PaymentMethod;
 use App\Models\Struct;
 
 class StructController extends Controller
@@ -77,8 +79,17 @@ class StructController extends Controller
             $outletImage = $outlet->image;
             $request = $req;
             $imgDir = $req->img_dir;
-
-            return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir'));
+            $bankName = '';
+            $eWalletName = '';
+            if ($req->paymentMethodName == 'EDC') {
+                $bankName = Bank::whereId($req->bank_id)->first()->name;
+            } else if ($req->paymentMethodName == 'E-Wallet') {
+                $eWalletName = PaymentMethod::where([
+                    ['is_e_wallet', 1],
+                    ['id', $req->e_wallet_id],
+                ])->first()->name;
+            }
+            return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName'));
 
         } catch (\Exception $e) {
             

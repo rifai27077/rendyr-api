@@ -173,20 +173,20 @@ class OrderController extends Controller
                 return $data->orderService->taker_name;
             })
             ->addColumn('receive_time', function ($data) {
-                return date('Y-m-d H:i', strtotime($data->orderService->receive_time));
+                return date('d-m-Y H:i', strtotime($data->orderService->receive_time));
             })
             ->addColumn('take_time', function ($data) {
                 if ($data->orderService->take_time == "0000-00-00 00:00:00") {
                     return '-';
                 } else {
-                    return date('Y-m-d H:i', strtotime($data->orderService->take_time));
+                    return date('d-m-Y H:i', strtotime($data->orderService->take_time));
                 }
             })
             ->addColumn('finish_time', function ($data) {
                 if ($data->orderService->finish_time == "0000-00-00 00:00:00") {
                     return '-';
                 } else {
-                    return date('Y-m-d H:i', strtotime($data->orderService->finish_time));
+                    return date('d-m-Y H:i', strtotime($data->orderService->finish_time));
                 }
             })
             ->editColumn('workstate_name', function ($data) {

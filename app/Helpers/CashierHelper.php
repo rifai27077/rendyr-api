@@ -228,10 +228,11 @@ class CashierHelper
             $payment->card_type = $req->card_type;
             $payment->card_number = $req->card_number;
             $payment->struct_edc = $req->struct_edc;
-            $payment->payment_amount = $req->payment_amount;
+            $payment->payment_amount = $req->final_total_after_tax;
         } else if ($req->payment_method_id == '3') {
             $methodId = $req->e_wallet_id;
-            $payment->payment_amount = $req->payment_amount;
+            $payment->e_wallet_id = $req->e_wallet_id;
+            $payment->payment_amount = $req->final_total_after_tax;
         }
         $payment->payment_method_id = $methodId;
         $payment->payment_method_name = $paymentMethod->name;

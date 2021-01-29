@@ -29,6 +29,9 @@ class CreatePaymentsTable extends Migration
             $table->string('card_number')->nullable();
             $table->string('struct_edc')->nullable();
 
+            // E-Wallet
+            $table->integer('e_wallet_id')->nullable();
+
             // 
             $table->string('payment_code');
             $table->string('payment_method_name');

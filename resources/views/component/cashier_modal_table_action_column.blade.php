@@ -31,6 +31,8 @@
         data-payment-amount="{{ $data->payment->payment_amount }}"
         data-voucher-name="{{ $data->coupon_name }}"
         data-payment-method-name="{{ $data->payment->payment_method_name }}"
+        data-e-wallet-id="{{ $data->payment->e_wallet_id }}"
+        data-bank-id="{{ $data->payment->bank_id }}"
         {{--
         data-total-after-discount="{{ $data->payment->total_amount - $data->payment->coupon_amount }}"
         data-tax-amount="{{ $data->tax_amount }}"
@@ -97,6 +99,8 @@ data-outlet-address="{{ $data->outlet->address }}"
   data-payment-amount="{{ $data->payment->payment_amount }}"
   data-voucher-name="{{ $data->coupon_name }}"
   data-payment-method-name="{{ $data->payment->payment_method_name }}"
+  data-e-wallet-id="{{ $data->payment->e_wallet_id }}"
+  data-bank-id="{{ $data->payment->bank_id }}"
   {{--
   data-total-after-discount="{{ $data->payment->total_amount - $data->payment->coupon_amount }}"
   data-tax-amount="{{ $data->tax_amount }}"
