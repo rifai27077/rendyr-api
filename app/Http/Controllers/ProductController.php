@@ -441,21 +441,21 @@ class ProductController extends Controller
             $product->image = $imageName;
             $product->name = $req->name;
             $product->is_sales = $req->is_sales;
-            if ($req->is_retail != null) {
-                $product->is_retail = $req->is_retail;
-            } else {
-                $product->is_retail = 0;
+            if (!isset($req->is_retail)) {
+                $req->is_retail = 0;
             }
+            $product->is_retail = $req->is_retail;
             $product->sales_price = $req->sales_price;
             $product->description = $req->description;
             $product->save();
 
             if (!isset($req->maintain_stock)) {
                 $req->maintain_stock = 0;
+                $req->is_retail = 1;
             }
 
-            // Insert Material Data
-            if ($req->is_retail == null && $req->maintain_stock == null) {
+            // Insert Table Product_materials
+            if ($req->is_retail == 1 || $req->maintain_stock == 0) {
                 $material = new ProductMaterial;
                 $material->outlet_id = $req->outlet_id;
                 $material->uom_id = 4;
@@ -464,27 +464,28 @@ class ProductController extends Controller
                 if ($req->expired_date != null) {
                     $material->expired_date = $req->expired_date;
                 }
-                if ($req->maintain_stock == 0) {
-                    $material->maintain_stock = 0;
-                }
+                $material->maintain_stock = $req->maintain_stock;
                 $material->save();
 
-                if ($req->maintain_stock == 1) {
-                    $inventory = new Inventory;
-                    $inventory->outlet_id = $req->outlet_id;
-                    $inventory->uom_id = 4;
-                    $inventory->product_material_id = $material->id;
-                    $inventory->unit_price = $req->unit_price;
-                    $inventory->save();
+                $inventory = new Inventory;
+                $inventory->outlet_id = $req->outlet_id;
+                $inventory->uom_id = 4;
+                $inventory->product_material_id = $material->id;
+                if ($req->type == 1) {
+                    $req->unit_price = 0;
                 }
+                $inventory->unit_price = $req->unit_price;
+                $inventory->save();
+            }
 
+            if ($req->is_retail == 1) {
                 $data = new ProductXProductMaterial;
                 $data->outlet_id = $req->outlet_id;
                 $data->product_id = $product->id;
                 $data->quantity = 1;
                 $data->total_unit_price = ($req->unit_price * $data->quantity);
                 $data->product_material_id = $material->id;
-                $data->save();
+                $data->save();                
             }
 
             // Return Success Message
