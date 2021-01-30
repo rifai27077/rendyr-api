@@ -891,7 +891,7 @@ class ExpenseReportController extends Controller
 
             $table = null;
             if ($req->category == 1) {
-                $table = new CashFlow;
+                $table = CashFlow::where('is_debit', 0);
             } else if ($req->category == 2) {
                 $table = new Po;
             } else if ($req->category == 3) {
@@ -904,8 +904,7 @@ class ExpenseReportController extends Controller
             ) {
                 $table = new Expense;
             }
-            $table->where('outlet_id', $req->outlet_id);
-            $data = ExpenseReportHelper::getSummary($table, $req->date_type, $req->dateStart, $req->dateEnd);
+            $data = ExpenseReportHelper::getSummary($table, $req->date_type, $req->dateStart, $req->dateEnd, $req->outlet_id);
             if ($req->category == 2) {
                 $data = $data->sum('total_amount');
             } else {

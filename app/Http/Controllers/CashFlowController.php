@@ -254,11 +254,12 @@ class CashFlowController extends Controller
                 ['id', '>', $id],
                 ['outlet_id', $req->outlet_id]
             ])->get();
+            // $afterId = 
             foreach ($cashflowAfter as $after) {
                 if ($after->is_debit == 0) {
-                    $after->account_balance = $newBalance - $after->amount;
+                    $after->account_balance = $newBalance -= $after->amount;
                 } else if ($after->is_debit == 1) {
-                    $after->account_balance = $newBalance + $after->amount;
+                    $after->account_balance = $newBalance += $after->amount;
                 }
                 $after->save();
             }

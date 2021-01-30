@@ -121,7 +121,7 @@ class ExpenseReportHelper
         return $response;
     }
 
-    public static function getSummary($table, $dateType, $dateStart, $dateEnd)
+    public static function getSummary($table, $dateType, $dateStart, $dateEnd, $outlet_id)
     {
         $data = $table;
         if ($dateType == 'days') { // Sum last 7 days
@@ -146,7 +146,7 @@ class ExpenseReportHelper
                 ->toDateTimeString();
         }
 
-        $data = $data->whereBetween('created_at', [$dateStart, $dateEnd])->where('is_debit', 0);
+        $data = $data->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
         return $data;
     }
 
