@@ -25,8 +25,8 @@ class ExpenseCategorySeeder extends Seeder
         $db->save();
 
         $db = new ExpenseCategory;
-        $db->name = 'Stok Material';
-        $db->description = 'Stok Material';
+        $db->name = 'Bahan Baku';
+        $db->description = 'Bahan Baku';
         $db->save();
 
         $db = new ExpenseCategory;
