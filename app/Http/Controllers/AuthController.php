@@ -115,6 +115,7 @@ class AuthController extends Controller
         try {
 
             // Check User
+            $expired = false;
             $user = User::where('email', $req->email)->first();
             if (!empty($user)) {
                 $subscriptionStatus = BillingHelper::checkIsSubscribed($user->outlet_id);
@@ -126,10 +127,12 @@ class AuthController extends Controller
                     ], 422);
                 }
                 if ($dayDiff < 0) {
-                    return response()->json([
-                        'title' => 'error',
-                        'message' => 'Outlet Disuspend Karena Menunggak Biaya Langganan Atau Percobaan Gratis Anda Sudah Habis, Segera Hubungi Customer Service Kami Untuk Bantuan',
-                    ], 422);
+                    $expired = true;
+                    
+                    // return response()->json([
+                    //     'title' => 'error',
+                    //     'message' => 'Outlet Disuspend Karena Menunggak Biaya Langganan Atau Percobaan Gratis Anda Sudah Habis, Segera Hubungi Customer Service Kami Untuk Bantuan',
+                    // ], 422);
                 }
                 if (Hash::check($req->password, $user->password)) {
                     return response()->json([
@@ -147,7 +150,8 @@ class AuthController extends Controller
                         'tax' => $user->outlet->enable_tax,
                         'tax_amount' => $user->outlet->tax_amount,
                         'is_open' => $user->outlet->is_open,
-                        'end_date' => $user->outlet->end_date
+                        'end_date' => $user->outlet->end_date,
+                        'expired' => $expired
                     ]);
                 }
                 return response()->json([
