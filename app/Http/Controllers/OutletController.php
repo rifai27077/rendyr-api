@@ -97,7 +97,7 @@ class OutletController extends Controller
         try {
 
             // Query Data
-            $data = Outlet::findOrFail($id);
+            $data = Outlet::whereId($id)->first();
 
             // Return JSON
             return response()->json($data);
@@ -117,13 +117,11 @@ class OutletController extends Controller
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
-            'code' => 'required|min:3',
+            'store_type' => 'required',
+            'phone' => 'required|min:10',
             'address' => 'required|min:3',
-            'tax_name' => 'string',
-            'tax_amount' => 'numeric',
-            'enable_tax' => 'boolean',
-            'image' => 'required',
-            'description' => 'required|min:3',
+            'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
+            'description' => 'nullable',
         ]);
 
         // Gagal
@@ -135,10 +133,12 @@ class OutletController extends Controller
         try {
 
             // Query Insert Data
+            $image_name = 'dummy-img.png';
             if ($req->hasFile('image')) {
                 $image = $req->file('image');
                 $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/outlet'), $image_name);
+                // $image->move(public_path('image/outlet'), $image_name);
+                $image->move($req->img_dir, $image_name);
 
                 // Set Default tax if null
                 if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
@@ -147,16 +147,29 @@ class OutletController extends Controller
                     $req->tax_amount = 0;
                 }
 
+                $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
+                if ($oldCode->count() != 0) {
+                    $oldCode = $oldCode->first()->code;
+                    $oldCode = intVal(substr($oldCode, -5));
+                    $oldCode += 1;
+                    $newCode = str_pad($oldCode, 5, 0, STR_PAD_LEFT);
+                    if (strlen($newCode) > 6) {
+                        $newCode = substr($newCode, strlen($newCode) - 6);
+                    }
+                } else {
+                    $newCode = '00001';
+                }
+
                 $outlet = new Outlet;
+                $outlet->struct_id = 1;
+                $outlet->store_type = $req->store_type;
                 $outlet->company_id = $req->company_id;
                 $outlet->name = $req->name;
-                $outlet->code = $req->code;
+                $outlet->code = $newCode;
                 $outlet->address = $req->address;
                 $outlet->tax_name = $req->tax_name;
                 $outlet->tax_amount = $req->tax_amount;
                 $outlet->enable_tax = $req->enable_tax;
-                $outlet->longitude = $req->longitude;
-                $outlet->latitude = $req->latitude;
                 $outlet->image = $image_name;
                 $outlet->splash_screen = $image_name;
                 $outlet->description = $req->description;
@@ -199,7 +212,7 @@ class OutletController extends Controller
         // Berhasil
         try {
             
-            $old_image = Outlet::findOrFail($id);
+            $old_image = Outlet::whereId($id)->first();
             $image_name = $old_image->image;
 
             // Query update data 

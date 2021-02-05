@@ -44,7 +44,8 @@ class AuthController extends Controller
             'password' => 'required',
             'phone' => 'required|min:10',
             'email' => ['required', 'email:rfc', new EmailIsActive($req->email)],
-            'store_type' => 'required'
+            'store_type' => 'required',
+            'company_name' => 'required'
         ], $messages);
     }
 
@@ -151,6 +152,7 @@ class AuthController extends Controller
                         'tax_amount' => $user->outlet->tax_amount,
                         'is_open' => $user->outlet->is_open,
                         'end_date' => $user->outlet->end_date,
+                        'company_id' => $user->outlet->company_id,
                         'expired' => $expired
                     ]);
                 }

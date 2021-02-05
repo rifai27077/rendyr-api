@@ -102,7 +102,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->post('/billing/cancel-billing/{id}', 'BillingController@cancelBilling');
 
 
-  // Cashflow Route
+  /**
+   * CashFlow Route
+   */
   $router->get('/cashflows', 'CashFlowController@index');
   $router->get('/cashflow/{id}', 'CashFlowController@get');
   $router->post('/cashflow', 'CashFlowController@store');
@@ -144,6 +146,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
   $router->delete('/coupon/{id}', 'CouponController@delete');
   // Detail Page
   $router->get('/coupon/{id}', 'CouponController@get');
+  
+
+  /**
+   * Company Route
+   */
+  $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
+  $router->put('/company/update-outlet/{outlet_id}', 'CompanyController@updateOutlet');
 
 
   /**
@@ -392,7 +401,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
   /**
-   * Order Reservation Route
+   * Outlet Route
    */
 
   // Outlet Info
