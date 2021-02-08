@@ -139,42 +139,48 @@ class OutletController extends Controller
                 $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 // $image->move(public_path('image/outlet'), $image_name);
                 $image->move($req->img_dir, $image_name);
-
-                // Set Default tax if null
-                if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
-                    $req->enable_tax = '0';
-                    $req->tax_name = 'Tidak Ada Pajak';
-                    $req->tax_amount = 0;
-                }
-
-                $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
-                if ($oldCode->count() != 0) {
-                    $oldCode = $oldCode->first()->code;
-                    $oldCode = intVal(substr($oldCode, -5));
-                    $oldCode += 1;
-                    $newCode = str_pad($oldCode, 5, 0, STR_PAD_LEFT);
-                    if (strlen($newCode) > 6) {
-                        $newCode = substr($newCode, strlen($newCode) - 6);
-                    }
-                } else {
-                    $newCode = '00001';
-                }
-
-                $outlet = new Outlet;
-                $outlet->struct_id = 1;
-                $outlet->store_type = $req->store_type;
-                $outlet->company_id = $req->company_id;
-                $outlet->name = $req->name;
-                $outlet->code = $newCode;
-                $outlet->address = $req->address;
-                $outlet->tax_name = $req->tax_name;
-                $outlet->tax_amount = $req->tax_amount;
-                $outlet->enable_tax = $req->enable_tax;
-                $outlet->image = $image_name;
-                $outlet->splash_screen = $image_name;
-                $outlet->description = $req->description;
-                $outlet->save();
             }
+
+            // Set Default tax if null
+            if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
+                $req->enable_tax = '0';
+                $req->tax_name = 'Tidak Ada Pajak';
+                $req->tax_amount = 0;
+            }
+
+            $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
+            if ($oldCode->count() != 0) {
+                $oldCode = $oldCode->first()->code;
+                $oldCode = intVal(substr($oldCode, -5));
+                $oldCode += 1;
+                $newCode = str_pad($oldCode, 5, 0, STR_PAD_LEFT);
+                if (strlen($newCode) > 6) {
+                    $newCode = substr($newCode, strlen($newCode) - 6);
+                }
+            } else {
+                $newCode = '00001';
+            }
+
+            $startDate = date('Y-m-d');
+            $endDate = date('Y-m-d', strtotime($startDate . ' + 14 days'));
+
+            $outlet = new Outlet;
+            $outlet->struct_id = 1;
+            $outlet->phone = $req->phone;
+            $outlet->store_type = $req->store_type;
+            $outlet->company_id = $req->company_id;
+            $outlet->name = $req->name;
+            $outlet->code = $newCode;
+            $outlet->address = $req->address;
+            $outlet->tax_name = $req->tax_name;
+            $outlet->tax_amount = $req->tax_amount;
+            $outlet->enable_tax = $req->enable_tax;
+            $outlet->image = $image_name;
+            $outlet->splash_screen = $image_name;
+            $outlet->description = $req->description;
+            $outlet->end_date = $endDate;
+            $outlet->save();
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',
