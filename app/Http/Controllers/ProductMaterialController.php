@@ -21,6 +21,7 @@ class ProductMaterialController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'uom_id' => 'required|numeric|exists:App\Models\Uom,id',
             'name' => 'required|min:3',
+            'unit_price' => 'required',
             'description' => 'nullable'
         ]);
     }
@@ -82,10 +83,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price')->where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->first();
+            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price')->whereId($id)->first();
 
             // Return JSON
             return response()->json($data);
@@ -149,7 +147,7 @@ class ProductMaterialController extends Controller
             $inventory->outlet_id = $req->outlet_id;
             $inventory->uom_id = $req->uom_id;
             $inventory->product_material_id = $material->id;
-            $inventory->unit_price = $req->unit_price;
+            $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $inventory->save();
 
             // Return Success Message
@@ -184,12 +182,20 @@ class ProductMaterialController extends Controller
 
             // Query Update Data
             $material = ProductMaterial::whereId($id)->first();
-            $material->update($req->except('_method', 'unit_price'));
+            $material->name = $req->name;
+            $material->uom_id = $req->uom_id;
+            if ($req->expired_date == '') {
+                $material->expired_date = null;
+            } else {
+                $material->expired_date = $req->expired_date;
+            }
+            $material->description = $req->description;
+            $material->save();
             
             // Update Inventory Table
             $inventory = Inventory::where('product_material_id', $id)->first();
             $inventory->uom_id = $req->uom_id;
-            $inventory->unit_price = $req->unit_price;
+            $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $inventory->save();
 
             // Return Success Message

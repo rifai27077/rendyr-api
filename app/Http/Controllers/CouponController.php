@@ -141,9 +141,9 @@ class CouponController extends Controller
             $coupon->is_percent = $req->is_percent;
             if ($req->is_percent == 1) {
                 $couponAmount = ($req->amount / 100);
-                $coupon->max_amount = $req->max_amount;
+                $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
             } else {
-                $couponAmount = $req->amount;
+                $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $coupon->amount = $couponAmount;
             $coupon->description = $req->description;
@@ -188,9 +188,9 @@ class CouponController extends Controller
             $coupon->is_percent = $req->is_percent;
             if ($req->is_percent == 1) {
                 $couponAmount = ($req->amount / 100);
-                $coupon->max_amount = $req->max_amount;
+                $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
             } else {
-                $couponAmount = $req->amount;
+                $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $coupon->amount = $couponAmount;
             $coupon->description = $req->description;

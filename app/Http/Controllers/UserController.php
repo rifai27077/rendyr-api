@@ -110,7 +110,7 @@ class UserController extends Controller
             if ($req->hasFile('profile_image')) {
 
                 $image = $req->file('profile_image');
-                $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/profile'), $imageName);
                 $user->profile_image = $imageName;
 
@@ -130,7 +130,7 @@ class UserController extends Controller
             $employee = new Employee;
             $employee->user_id = $user->id;
             $employee->npwp = Str::random(6);
-            $employee->salary = $req->salary;
+            $employee->salary = str_replace(['.', ','], ['', ''], $req->salary);
             $employee->save();
 
             // Insert Role Data
@@ -189,7 +189,7 @@ class UserController extends Controller
 
                 // Upload Image
                 $image = $req->file('profile_image');
-                $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/profile'), $imageName);
                 $user->profile_image = $imageName;
 
@@ -205,7 +205,7 @@ class UserController extends Controller
             
             // Update User Salary
             $employee = Employee::where('user_id', $user->id)->first();
-            $employee->salary = $req->salary;
+            $employee->salary = str_replace(['.', ','], ['', ''], $req->salary);;
             $employee->save();
 
             // Update Role Data

@@ -138,7 +138,7 @@ class PoController extends Controller
             $po->po_date = $req->po_date;
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;
-            $po->unit_price = $req->unit_price;
+            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $po->total_amount = ($req->unit_price * $req->quantity);
             $po->save();
 
@@ -189,7 +189,7 @@ class PoController extends Controller
             $po->po_date = $req->po_date;
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;
-            $po->unit_price = $req->unit_price;
+            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $po->total_amount = ($req->unit_price * $req->quantity);
             $po->save();
 

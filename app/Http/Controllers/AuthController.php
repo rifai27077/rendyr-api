@@ -119,7 +119,7 @@ class AuthController extends Controller
             $expired = false;
             $user = User::where('email', $req->email)->first();
             if (!empty($user)) {
-                $subscriptionStatus = BillingHelper::checkIsSubscribed($user->outlet_id);
+                $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
                 $dayDiff = $subscriptionStatus['day_diff'];
                 if($user->is_active == 0) {
                     return response()->json([

@@ -16,8 +16,8 @@ class CompanyController extends Controller
         try {
             // Get Outlet
             $data = Outlet::where('company_id', $id)->get();
-            $data->transform(function ($item) use ($id) {
-                $subscriptionStatus = BillingHelper::checkIsSubscribed($id);
+            $data->transform(function ($item) {
+                $subscriptionStatus = BillingHelper::outletStatus($item->id);
                 $dayDiff = $subscriptionStatus['day_diff'];
                 $item['day_diff'] = $dayDiff;
                 return $item;

@@ -182,7 +182,7 @@ class PromoController extends Controller
             if ($req->is_percent == 1) {
                 $promoAmount = ($req->amount / 100);
             } else {
-                $promoAmount = $req->amount;
+                $promoAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $promo->amount = $promoAmount;
             $promo->description = $req->description;
@@ -228,7 +228,7 @@ class PromoController extends Controller
             if ($req->is_percent == 1) {
                 $promoAmount = ($req->amount / 100);
             } else {
-                $promoAmount = $req->amount;
+                $promoAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $promo->amount = $promoAmount;
             $promo->description = $req->description;

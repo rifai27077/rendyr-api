@@ -87,20 +87,20 @@
             <div class="struct-other-info">
                 <div class='d-flex justify-content-between align-items-center'>
                     @if (!isset($request))
-                        <div class='struct-voucher'>Voucher :</div>
-                        <div class='struct-voucher-name'>Nama Voucher</div>
+                        <div class='struct-voucher'>Kupon :</div>
+                        <div class='struct-voucher-name'>Nama Kupon</div>
                     @else
-                        <div class='struct-voucher'>Voucher :</div>
+                        <div class='struct-voucher'>Kupon :</div>
                         <div class='struct-voucher-name'>{{ $request->voucherName }}</div>
                     @endif
                 </div>
 
                 <div class='d-flex justify-content-between align-items-center'>
                     @if (!isset($request))
-                        <div class='struct-voucher-name'>Nilai Voucher :</div>
+                        <div class='struct-voucher-name'>Nilai Kupon :</div>
                         <div class='struct-voucher-amount'>20%</div>
                     @else
-                        <div class='struct-voucher-name'>Nilai Voucher :</div>
+                        <div class='struct-voucher-name'>Nilai Kupon :</div>
                         <div class='struct-voucher-amount'>{{ $displayCoupon }}</div>
                     @endif
                 </div>

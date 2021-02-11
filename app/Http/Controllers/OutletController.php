@@ -184,7 +184,7 @@ class OutletController extends Controller
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Data!'
+                'message' => 'Berhasil Menambah Outlet!'
             ]);
         } catch (\Exception $e) {
 

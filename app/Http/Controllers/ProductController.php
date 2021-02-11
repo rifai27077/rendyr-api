@@ -51,7 +51,7 @@ class ProductController extends Controller
     {
         try {
 
-            $data = Product::has('productCategory')->where('outlet_id', $req->outlet_id);
+            $data = Product::has('productCategory')->has('productXProductMaterials.productMaterial')->where('outlet_id', $req->outlet_id);
 
             // Filter Selling Type
             if ($req->sellingTypeId) {
@@ -418,7 +418,7 @@ class ProductController extends Controller
             if ($req->hasFile('product_image')) {
                 // Upload Image
                 $image = $req->file('product_image');
-                $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/product'), $imageName);
             }
 
@@ -449,7 +449,7 @@ class ProductController extends Controller
                 $req->is_retail = 0;
             }
             $product->is_retail = $req->is_retail;
-            $product->sales_price = $req->sales_price;
+            $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
             $product->description = $req->description;
             $product->save();
 
@@ -478,7 +478,7 @@ class ProductController extends Controller
                 if ($req->type == 1) {
                     $req->unit_price = 0;
                 }
-                $inventory->unit_price = $req->unit_price;
+                $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
                 $inventory->save();
             }
 
@@ -487,7 +487,7 @@ class ProductController extends Controller
                 $data->outlet_id = $req->outlet_id;
                 $data->product_id = $product->id;
                 $data->quantity = 1;
-                $data->total_unit_price = ($req->unit_price * $data->quantity);
+                $data->total_unit_price = (str_replace(['.', ','], ['', ''], $req->unit_price) * $data->quantity);
                 $data->product_material_id = $material->id;
                 $data->save();                
             }
@@ -535,7 +535,7 @@ class ProductController extends Controller
 
                 // Upload Image
                 $image = $req->file('product_image');
-                $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/product'), $imageName);
 
             }
@@ -555,7 +555,7 @@ class ProductController extends Controller
             $product->name = $req->name;
             $product->image = $imageName;
             $product->is_sales = $req->is_sales;
-            $product->sales_price = $req->sales_price;
+            $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
             $product->description = $req->description;
             $product->save();
             if ($product->is_retail == 1) {
@@ -571,7 +571,7 @@ class ProductController extends Controller
                 // Update Inventory
                 if ($material->maintain_stock == 1) {
                     $inventory = Inventory::where('product_material_id', $materialId)->first();
-                    $inventory->unit_price = $req->unit_price;
+                    $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);;
                     $inventory->save();
                 }
             }
