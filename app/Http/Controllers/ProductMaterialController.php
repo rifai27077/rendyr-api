@@ -33,13 +33,26 @@ class ProductMaterialController extends Controller
         try {
 
             $data = ProductMaterial::has('inventory')->where('outlet_id', $req->outlet_id);
-
+            
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
+            $data = $data->get();
+
+            // Filter From Bahan Baku Retail
+            $newData = $data->transform(function($item) {
+                if ($item->productXProductMaterial->product->is_retail == 0) {
+                    return $item;
+                }
+            });
+
+            $newData = $newData->filter(function($item) {
+                return !is_null($item);
+            });
+
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::of($newData)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'product-material';
@@ -83,7 +96,11 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price')->whereId($id)->first();
+            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price')->whereId($id)->get();
+            $data = $data->map(function ($item) {
+                $item['is_retail'] = $item->productXProductMaterial->product->is_retail;
+                return $item;
+            })[0];
 
             // Return JSON
             return response()->json($data);
