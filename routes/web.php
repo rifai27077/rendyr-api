@@ -45,7 +45,7 @@ $router->post('/email-activation', 'EmailActivationController@activate');
  * Middleware
  */
 
-// $router->group(['middleware' => 'client'], function () use ($router) {
+$router->group(['middleware' => 'client'], function () use ($router) {
 
   // Absence Route
   $router->get('/user-absence/{id}', 'AbsenceController@users');
@@ -842,7 +842,7 @@ $router->post('/email-activation', 'EmailActivationController@activate');
   // Get Reservation Workstate Data
   $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
   
-// });
+});
 
 // Test Route
 $router->get('/test', 'TestController@index');

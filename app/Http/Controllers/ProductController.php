@@ -21,7 +21,7 @@ class ProductController extends Controller
 
     // Construktor
     public function __construct(Request $req)
-    {
+    {        
         $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
@@ -398,6 +398,15 @@ class ProductController extends Controller
     // Store Data
     public function store(Request $req)
     {
+        if (!isset($req->maintain_stock)) {
+            $req->maintain_stock = 0;
+            $req->is_retail = 1;
+        }
+
+        if ($req->unit_price == "") {
+            $req->unit_price = 0;
+        }
+
         // Validasi Data
         $this->rules['selling_type_id'] = [Rule::requiredIf($req->type == 0), 'exists:App\Models\SellingType,id'];
         $validator = $this->validation($req);
@@ -451,12 +460,7 @@ class ProductController extends Controller
             $product->is_retail = $req->is_retail;
             $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
             $product->description = $req->description;
-            $product->save();
-
-            if (!isset($req->maintain_stock)) {
-                $req->maintain_stock = 0;
-                $req->is_retail = 1;
-            }
+            $product->save();            
 
             // Insert Table Product_materials
             if ($req->is_retail == 1 || $req->maintain_stock == 0) {
