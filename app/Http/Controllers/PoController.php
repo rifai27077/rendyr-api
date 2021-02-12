@@ -22,7 +22,7 @@ class PoController extends Controller
             'po_date' => 'required|date',
             'po_number' => 'nullable',
             'quantity' => 'required|numeric',
-            'unit_price' => 'required'
+            'unit_price' => 'nullable'
         ]);
     }
 
@@ -130,6 +130,10 @@ class PoController extends Controller
 
         // Berhasil
         try {
+
+            if ($req->unit_price == "") {
+                $req->unit_price = 0;
+            }
 
             // Query Insert Data
             $po = new Po;
