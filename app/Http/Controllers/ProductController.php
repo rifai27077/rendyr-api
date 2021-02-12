@@ -51,7 +51,7 @@ class ProductController extends Controller
     {
         try {
 
-            $data = Product::has('productCategory')->has('productXProductMaterials.productMaterial')->where('outlet_id', $req->outlet_id);
+            $data = Product::has('productCategory')->where('outlet_id', $req->outlet_id);
 
             // Filter Selling Type
             if ($req->sellingTypeId) {

@@ -34,7 +34,7 @@ class OrderReservationController extends Controller
     {
         try {
             
-            $data = OrderReservation::orderBy('reservation_date');
+            $data = OrderReservation::where('outlet_id', $req->outlet_id)->orderBy('reservation_date');
 
             // Filter reservation_date
             if ($req->startDate && $req->endDate) {
