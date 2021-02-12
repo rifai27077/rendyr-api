@@ -27,7 +27,7 @@ class ProductController extends Controller
             'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
             'promo_id' => 'nullable|exists:App\Models\Promo,id',
             'selling_type_id' => 'required|exists:App\Models\SellingType,id',
-            'code' => 'nullable|unique:products,code',
+            'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
             'name' => 'required|min:3',
             'expired_date' => 'nullable',
