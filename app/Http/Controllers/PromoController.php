@@ -260,6 +260,11 @@ class PromoController extends Controller
             // Delete Data
             Promo::whereId($id)->delete();
 
+            // Update Product with this promo_id
+            Product::where('promo_id', $id)->update([
+                'promo_id' => 1
+            ]);
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',
