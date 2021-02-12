@@ -20,7 +20,7 @@ class PoController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'product_material_id' => 'required|numeric|exists:App\Models\ProductMaterial,id',
             'po_date' => 'required|date',
-            'po_number' => 'required',
+            'po_number' => 'nullable',
             'quantity' => 'required|numeric',
             'unit_price' => 'required'
         ]);
