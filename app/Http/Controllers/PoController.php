@@ -143,13 +143,13 @@ class PoController extends Controller
             $po->save();
 
             // Query Update Inventory unit_price field
-            Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $req->unit_price]);
+            Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
             
             // Update ProductXProductMaterial total_unit_price
             $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
             if ($ProductXProductMaterial->count() != 0) {
                 $data = $ProductXProductMaterial->first();
-                $data->total_unit_price = ($data->quantity * $req->unit_price);
+                $data->total_unit_price = ($data->quantity * $po->unit_price);
                 $data->save();
             }
 
