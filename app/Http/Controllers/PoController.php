@@ -130,6 +130,10 @@ class PoController extends Controller
                 $req->unit_price = 0;
             }
 
+            if (!isset($req->is_consignment)) {
+                $req->is_consignment = 0;
+            }
+
             // Query Insert Data
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
@@ -140,7 +144,7 @@ class PoController extends Controller
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;
             $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-            $po->total_amount = ($req->unit_price * $req->quantity);
+            $po->total_amount = ($po->unit_price * $req->quantity);
             $po->save();
 
             if ($req->unit_price != 0) {
