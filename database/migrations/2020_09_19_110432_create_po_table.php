@@ -19,9 +19,10 @@ class CreatePoTable extends Migration
             // Foreign
             $table->integer('outlet_id');
             $table->integer('product_material_id');
+            $table->integer('supplier_id');
             $table->integer('expense_category_id')->default(2);
 
-            // 
+            //
             $table->dateTime('po_date');
             $table->string('po_number');
             $table->integer('quantity');

@@ -18,7 +18,7 @@ class Po extends Model
     // Definisikan Table
     protected $table = 'po';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
@@ -27,10 +27,15 @@ class Po extends Model
      */
 
     // Belongs
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
-    }    
+    }
 
     public function productMaterial()
     {
