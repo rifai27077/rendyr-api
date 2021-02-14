@@ -207,7 +207,7 @@ class OutletController extends Controller
             'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
             'tax_amount' => [Rule::requiredIf($req->enable_tax == 1), 'numeric', 'min:5'],
             'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
-            'description' => 'required|min:3',
+            'description' => 'nullable',
         ]);
 
         // Gagal
