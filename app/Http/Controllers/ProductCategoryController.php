@@ -33,7 +33,8 @@ class ProductCategoryController extends Controller
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'product-category';
                     $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                    $purpose = $req->purpose;
+                    return view('component.product_category_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
@@ -50,7 +51,7 @@ class ProductCategoryController extends Controller
         }
     }
 
-    
+
     // Get Data
     public function fetch(Request $req)
     {
@@ -118,7 +119,7 @@ class ProductCategoryController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -152,7 +153,7 @@ class ProductCategoryController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
