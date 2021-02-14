@@ -391,5 +391,14 @@ class MenuSeeder extends Seeder
             'order' => 3
         ]);
 
+        // Master Supplier
+        DB::table('menus')->insert([
+            'name' => 'Supplier',
+            'menu_type_id' => 2,
+            'navigation_to' => '/supplier/',
+            'icon_url' => 'fa-people-carry',
+            'order' => 32
+        ]);
+
     }
 }

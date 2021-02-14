@@ -47,801 +47,812 @@ $router->post('/email-activation', 'EmailActivationController@activate');
 
 $router->group(['middleware' => 'client'], function () use ($router) {
 
-  // Absence Route
-  $router->get('/user-absence/{id}', 'AbsenceController@users');
-  $router->get('/absence/{id}', 'OutletController@index');
-  $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
-  $router->post('/absence/{id}', 'AbsenceController@store');
-  $router->put('/absence/{id}', 'AbsenceController@update');
-  $router->delete('/outlet/{id}', 'OutletController@delete');
-  $router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile');
-  $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
-
-
-  /**
-   * Bank Route
-   */
-
-  // Index Page
-  $router->get('/banks', 'BankController@index');
-  // Get All Bank Data
-  $router->get('/banks/fetch', 'BankController@fetch');
-  // Get One Row Data
-  $router->get('/bank/{id}', 'BankController@get');
-  // Store Data
-  $router->post('/bank', 'BankController@store');
-  // Update Data
-  $router->put('/bank/{id}', 'BankController@update');
-  // Delete Data
-  $router->delete('/bank/{id}', 'BankController@delete');
-
-
-  /**
-   * Billing Route
-   */
-
-  // Get Unconfirmed Billing For vendor
-  $router->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
-  // Get Detail of Billing Vendor
-  $router->get('/billing/get-vendor-billing-detail/{id}', 'BillingController@getDetailVendorBilling');
-  // Vendor Confirm Billing
-  $router->post('/billing/confirm-billing', 'BillingController@confirmBilling');
-  // Check Outlet Subscription
-  $router->get('/billing/check-outlet-subscription/{outlet_id}', 'BillingController@checkOutletSubscription');
-  // Outlet Subscribe
-  $router->post('/billing/subscribe/{outlet_id}', 'BillingController@subscribe');
-  // Post Billing Image
-  $router->post('/billing/post-billing-image/{id}', 'BillingController@postBillingImage');
-  // Get Billing History For Outlet
-  $router->get('/billing/get-outlet-billing/{outlet_id}', 'BillingController@getOutletBilling');
-  // Get Detail of Billing History For Outlet
-  $router->get('/billing/get-outlet-billing-detail/{id}', 'BillingController@getDetailOutletBilling');
-  // Get Billing Info For Outlet
-  $router->get('/billing/get-billing-info/{id}', 'BillingController@getBillingInfo');
-  // Cancel Billing By Outlet
-  $router->post('/billing/cancel-billing/{id}', 'BillingController@cancelBilling');
-
-
-  /**
-   * CashFlow Route
-   */
-  $router->get('/cashflows', 'CashFlowController@index');
-  $router->get('/cashflow/{id}', 'CashFlowController@get');
-  $router->post('/cashflow', 'CashFlowController@store');
-  $router->put('/cashflow/{id}', 'CashFlowController@update');
-  $router->delete('/cashflow/{id}', 'CashFlowController@delete');
-
-
-  /**
-   * Cashier Route
-   */
-
-  // Get Product Table Mode
-  $router->get('/cashier/get-product-table-mode', 'CashierController@getProductTableMode');
-  // Use Coupon
-  $router->post('/cashier/use-coupon', 'CashierController@useCoupon');
-  // Store / Save Order Data
-  $router->post('/cashier', 'CashierController@store');
-  // Update Previously Saved Order Data
-  $router->put('/cashier/{orderId}', 'CashierController@update');
-  // Checkout Order
-  $router->post('/cashier/checkout', 'CashierController@checkout');
-  // Checkout Previously Saved Order Data
-  $router->put('/cashier/checkout/{orderId}', 'CashierController@checkoutSavedOrder');
-
-
-  /**
-   * Coupon Route
-   */
-
-  // Index Page
-  $router->get('/coupons', 'CouponController@index');
-  // Create Page
-  $router->post('/coupon', 'CouponController@store');
-  // Update Page
-  $router->put('/coupon/{id}', 'CouponController@update');
-  // Other
-  $router->get('/coupons/fetch', 'CouponController@fetch');
-  // Delete Data
-  $router->delete('/coupon/{id}', 'CouponController@delete');
-  // Detail Page
-  $router->get('/coupon/{id}', 'CouponController@get');
-  
-
-  /**
-   * Company Route
-   */
-  $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
-  $router->put('/company/update-outlet/{outlet_id}', 'CompanyController@updateOutlet');
-
-
-  /**
-   * Customer Type Route
-   */
-
-  // Index Page
-  $router->get('/customer-types', 'CustomerTypeController@index');
-  // Detail Page
-  $router->get('/customer-type/{id}', 'CustomerTypeController@get');
-  // Create Page
-  $router->post('/customer-type', 'CustomerTypeController@store');
-  // Update Page
-  $router->put('/customer-type/{id}', 'CustomerTypeController@update');
-  // Delete Data
-  $router->delete('/customer-type/{id}', 'CustomerTypeController@delete');
-  // Other
-  $router->get('/customer-types/fetch', 'CustomerTypeController@fetch');
-
-
-  /**
-   * Customer Route
-   */
-
-  // Index Page
-  $router->get('/customers', 'CustomerController@index');
-  // Create Page
-  $router->post('/customer', 'CustomerController@store');
-  // Update Page
-  $router->put('/customer/{id}', 'CustomerController@update');
-  // Delete
-  $router->delete('/customer/{id}', 'CustomerController@delete');
-  // Other
-  $router->get('/customers/fetch', 'CustomerController@fetch');
-  // Detail Page
-  $router->get('/customer/{id}', 'CustomerController@get');
-  $router->get('/customer/order-history/{customer_id}', 'CustomerController@orderHistory');
-  $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@orderDetailHistory');
-
-  /**
-   * Dashboard
-   */
-
-  // get Product summary chart
-  $router->get('/product-dashboard', 'DashboardController@productGrouping');
-  // get Product summary chart
-  $router->get('/category-dashboard', 'DashboardController@categoryGrouping');
-  // get amount trancaction and selling
-  $router->get('/general-dashboard', 'DashboardController@generalGrouping');
-  // get average
-  $router->get('/average-dashboard', 'DashboardController@avgSelling');
-  // selling per hour 
-  $router->get('/hour-selling-dashboard', 'DashboardController@sellingPerHour');
-  // order per hour
-  $router->get('/hour-order-dashboard', 'DashboardController@orderPerHour');
-  // selling per day
-  $router->get('/daily-selling-dashboard', 'DashboardController@sellingPerDay');
-  // order per day
-  $router->get('/daily-order-dashboard', 'DashboardController@orderPerDay');
-
-  /**
-   * Expense Route
-   */
-
-  // Expense Index Page
-  $router->get('/expenses', 'ExpenseController@index');
-  // Store Data
-  $router->post('/expense', 'ExpenseController@store');
-  // Update Data
-  $router->put('/expense/{id}', 'ExpenseController@update');
-  // Delete Data
-  $router->delete('/expense/{id}', 'ExpenseController@delete');
-  // Get All Data
-  $router->get('/expenses/fetch', 'ExpenseController@fetch');
-  // Get One Row Data
-  $router->get('/expense/{id}', 'ExpenseController@get');
-
-
-  /**
-   * Expense Category Route
-   */
-
-  // Get All Data
-  $router->get('/expense-categories/fetch', 'ExpenseCategoryController@fetch');
-  // Get General Data
-  $router->get('/expense-categories/fetch-general-categories', 'ExpenseCategoryController@fetchGeneralCategories');
-  // get category by id
-  $router->get('/get-category', 'ExpenseCategoryController@get');
-
-  /**
-   * Inventory Route
-   */
-
-  //  Index Page
-  $router->get('/inventories', 'InventoryController@index');
-  // Create Page
-  $router->post('/inventory', 'InventoryController@store');
-  // Delete Data
-  $router->delete('/inventory/{id}', 'InventoryController@delete');
-  // Update Page
-  $router->put('/inventory/{id}', 'InventoryController@update');
-  $router->get('/inventory/products/all', 'InventoryController@fetchProduct');
-  // Detail Page
-  $router->get('/inventory/{id}', 'InventoryController@get');
-  $router->get('/inventory/product-history/{product_id}', 'InventoryController@productHistory');
-
-
-  /**
-   * Invoice Outlet Route
-   */
-
-  // Index Page
-  $router->get('/invoice-outlets', 'InvoiceOutletController@index');
-  // Get One Row Data
-  $router->get('/invoice-outlet/{id}', 'InvoiceOutletController@get');
-  // Send Invoice
-  $router->post('/invoice-outlet/send-invoice/{id}', 'InvoiceOutletController@sendInvoice');
-
-
-  /**
-   * ManageOutlet Route
-   */
-
-  // Index Page
-  $router->get('/manage-outlets', 'ManageOutletController@index');
-  // Suspend Outlet
-  $router->post('/manage-outlet/suspend/{outlet_id}', 'ManageOutletController@suspend');
-  // Remind Outlet
-  $router->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
-
-
-  /**
-   * Menu Route
-   */
-
-  // Get Aside Menu
-  $router->get('/menu-master/{id}', 'MenuController@get_master');
-  // Get Sidebar Menu
-  $router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
-  // Get sidebar laporan/report
-  $router->get('/menu-report/{id}', 'MenuController@get_report');
-  // Get Vendor Menu
-  $router->get('/menu-vendor', 'MenuController@get_vendor');
-  // get Vendor Setting aside
-  $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
-  // Check User Access
-  // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
-  $router->get('/get-absence', 'AbsenceReportController@getPresence');
-
-  /**
-   * Message Route
-   */
-
-  // Get sidebar message
-  $router->get('/menu-message/{id}', 'MessageController@getUserVendor');
-  //get Message
-  $router->get('/message', 'MessageController@index');
-  // get all outlet
-  $router->get('/outlets', 'MessageController@getOutlet');
-  // Insert message
-  $router->post('/message-insert', 'MessageController@store');
-  // get username
-  $router->get('/menu-user/{id}', 'MessageController@getusername');
-  // get username
-  $router->get('/is-read/{id}', 'MessageController@getIsRead');
-  // get notif specific
-  $router->get('/notif', 'MessageController@notifUser');
-  // upadet Message
-  $router->put('/message', 'MessageController@update');
-
-
-  // vendor
-  // get user outlet
-  // $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
-  // find user where outlet id
-  $router->get('/user-outlet', 'MessageVendorController@findUser');
-  // get Outlet
-  $router->get('/get-outlet', 'MessageVendorController@getOutlet');
-  //get Message
-  $router->get('/message-vendor', 'MessageVendorController@index');
-  // Insert message
-  $router->post('/message-insert-vendor', 'MessageVendorController@store');
-  // get username
-  $router->get('/menu-user-vendor/{id}', 'MessageVendorController@getusername');
-  // get username
-  $router->get('/is-read-vendor/{id}', 'MessageVendorController@getIsRead');
-  // get notif specific
-  $router->get('/notif-vendor', 'MessageVendorController@notifUser');
-  // upadet Message
-  $router->put('/message-vendor', 'MessageVendorController@update');
-  // get latest message
-  $router->get('/message-latest', 'MessageVendorController@getLatestMessage');
-
-
-  /**
-   * Order Route
-   */
-
-  // Get Previously Saved Orders
-  $router->get('/order/get-saved-orders', 'OrderController@getSavedOrder');
-  // Get Previously Saved Orders Details
-  $router->get('/order/get-saved-order-details/{orderId}', 'OrderController@getSavedOrderDetail');
-  // Get Order Table Data
-  $router->get('/order/get-table-data/{id}', 'OrderController@getOrderTableData');
-  // Get Delivery Order
-  $router->get('/order/get-delivery-order', 'OrderController@getDeliveryOrder');
-  // Get Delivery Order Detail
-  $router->get('/order/delivery-order/{id}', 'OrderController@getDeliveryOrderDetail');
-  $router->get('/order/mark-delivery-done/{id}', 'OrderController@markDeliveryDone');
-  // Get Service Order
-  $router->get('/order/get-service-order', 'OrderController@getServiceOrder');
-
-
-  /**
-   * Other Transaction Route
-   */
-
-  // Store Data
-  $router->post('/other-transaction', 'OtherTransactionController@store');
-
-
-  /**
-   * Order Type Route
-   */
-
-  // Order Type Delivery Validation
-  $router->post('/order-type/delivery-validation', 'OrderTypeController@deliveryValidation');
-  // Order Type Service Validation
-  $router->post('/order-type/service-validation', 'OrderTypeController@serviceValidation');
-  // Get Order Types for General POS APP
-  $router->get('/order-types/fetch-general', 'OrderTypeController@fetchGeneral');
-  // Get Order Types for Kasair APP
-  $router->get('/order-types/fetch-kasair', 'OrderTypeController@fetchKasair');
-
-
-  /**
-   * Order Reservation Route
-   */
-
-  // Get All Data for DataTable
-  $router->get('/order-reservations', 'OrderReservationController@index');
-  // Store Reservation Data
-  $router->post('/order-reservation', 'OrderReservationController@store');
-  // Change Reservation Status
-  $router->put('/order-reservation/change-status', 'OrderReservationController@changeStatus');
-
-
-  /**
-   * Outlet Route
-   */
-
-  // Outlet Info
-  $router->get('/info-outlet', 'OutletController@index');
-  // Get Outlet
-  $router->get('/outlet/{id}', 'OutletController@get');
-  // Create OUtlet
-  $router->post('/outlet', 'OutletController@store');
-  // Update Outlet
-  $router->put('/outlet/{id}', 'OutletController@update');
-  // Delete outlet
-  $router->delete('/outlet/{id}', 'OutletController@delete');
-  // Change Outlet Status (Open / Close)
-  $router->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
-  // Change Outlet Pin
-  $router->put('/outlet/change-pin/{id}', 'OutletController@changePin');
-
-
-  /**
-   * Payment Method Route
-   */
-
-  // Index Page
-  $router->get('/payment-methods', 'PaymentMethodController@index');
-  // Detail Page
-  $router->get('/payment-method/{id}', 'PaymentMethodController@get');
-  // Create Page
-  $router->post('/payment-method', 'PaymentMethodController@store');
-  // Update Page
-  $router->put('/payment-method/{id}', 'PaymentMethodController@update');
-  // Delete Data
-  $router->delete('/payment-method/{id}', 'PaymentMethodController@delete');
-  // Other
-  $router->get('/payment-methods/fetch', 'PaymentMethodController@fetch');
-  $router->get('/payment-methods/fetch-e-wallet', 'PaymentMethodController@fetchEWallet');
-
-
-  // Payment Route
-  $router->get('/payments', 'PaymentController@index');
-  $router->get('/payment/{id}', 'PaymentController@get');
-  $router->post('/payment', 'PaymentController@store');
-  $router->put('/payment/{id}', 'PaymentController@update');
-  $router->delete('/payment/{id}', 'PaymentController@delete');
-
-
-  // Payment Type Route
-  $router->get('/selling-types', 'SellingTypeController@index');
-  $router->get('/selling-types/fetch', 'SellingTypeController@fetch');
-  $router->get('/selling-type/{id}', 'SellingTypeController@get');
-  $router->post('/selling-type', 'SellingTypeController@store');
-  $router->put('/selling-type/{id}', 'SellingTypeController@update');
-  $router->delete('/selling-type/{id}', 'SellingTypeController@delete');
-
-
-  /**
-   * Payroll Route
-   */
-
-  // Index Page
-  $router->get('/payrolls', 'PayrollController@index');
-  // Detail Page
-  $router->get('/payroll/{id}', 'PayrollController@get');
-  // Create Page
-  $router->post('/payroll', 'PayrollController@store');
-  // Update Page
-  $router->put('/payroll/{id}', 'PayrollController@update');
-  // Delete Data
-  $router->delete('/payroll/{id}', 'PayrollController@delete');
-  // Get All Payroll Based On Outlet Id
-  $router->get('/payrolls/fetch', 'PayrollController@fetch');
-  // Get User Who is not Paid Yet This Month
-  $router->get('/payroll/get-user-to-paid/{outlet_id}', 'PayrollController@getUserToPaid');
-
-
-  /**
-   * Product Category Route
-   */
-
-  // Index Page
-  $router->get('/product-categories', 'ProductCategoryController@index');
-  // Detail Page
-  $router->get('/product-category/{id}', 'ProductCategoryController@get');
-  // Create Page
-  $router->post('/product-category', 'ProductCategoryController@store');
-  // Update Page
-  $router->put('/product-category/{id}', 'ProductCategoryController@update');
-  // Delete Data
-  $router->delete('/product-category/{id}', 'ProductCategoryController@delete');
-  // Other
-  $router->get('/product-categories/fetch', 'ProductCategoryController@fetch');
-
-
-
-  /**
-   * Product Route
-   */
-
-  // Index Page
-  $router->get('/products', 'ProductController@index');
-  // Create Page
-  $router->post('/product', 'ProductController@store');
-  // Update Page
-  $router->put('/product/{id}', 'ProductController@update');
-  // Delete Data
-  $router->delete('/product/{id}', 'ProductController@delete');
-  // Other
-  $router->get('/products/all', 'ProductController@all');
-  $router->get('/products/fetch', 'ProductController@fetch');
-  $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
-  $router->get('/other-products', 'ProductController@otherProductDataTable');
-  // Detail Page
-  $router->get('/product/{id}', 'ProductController@get');
-  $router->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
-  $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
-
-
-  /**
-   * Product Material Route
-   */
-
-  // Index Page
-  $router->get('/product-materials', 'ProductMaterialController@index');
-  // Create Page
-  $router->post('/product-material', 'ProductMaterialController@store');
-  // Update Page
-  $router->put('/product-material/{id}', 'ProductMaterialController@update');
-  // Detail Page
-  $router->get('/product-material/{id}', 'ProductMaterialController@get');
-  // Delete Page
-  $router->delete('/product-material/{id}', 'ProductMaterialController@delete');
-  // Material To Select in Product Detail Page
-  $router->get('/select-product-material', 'ProductMaterialController@selectProductMaterial');
-  // Material To Display in Product Detail Page
-  $router->get('/product-material/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
-  // Sum Start Price Product
-  $router->get('/get-product-start-price/{product_id}', 'ProductMaterialController@getProductStartPrice');
-  // Save Product Material Relation
-  $router->post('/store-product-material-relation', 'ProductMaterialController@storeProductMaterial');
-  // Delete Product Material Relation
-  $router->delete('/delete-product-material-relation', 'ProductMaterialController@deleteProductMaterial');
-  // Change Product Material Quantity for Product
-  $router->put('/change-product-material-quantity', 'ProductMaterialController@changeProductMaterialQuantity');
-  // Other
-  $router->get('/product-materials/fetch', 'ProductMaterialController@fetch');
-
-
-  /**
-   * Profile Route
-   */
-
-  // Update Profile
-  $router->put('/profile/update/{id}', 'ProfileController@update');
-  // Change Password
-  $router->put('/profile/change-password/{id}', 'ProfileController@changePassword');
-
-
-  /**
-   * Promo Route
-   */
-
-  // Index Page
-  $router->get('/promos', 'PromoController@index');
-  // Create Page
-  $router->post('/promo', 'PromoController@store');
-  // Update Page
-  $router->put('/promo/{id}', 'PromoController@update');
-  // Delete Data
-  $router->delete('/promo/{id}', 'PromoController@delete');
-  // Other
-  $router->get('/promos/fetch', 'PromoController@fetch');
-  // Detail Page
-  $router->get('/promo/detail/{id}', 'PromoController@detail');
-  $router->get('/promo/{id}', 'PromoController@get');
-
-
-  /**
-   * Promo Type Route
-   */
-
-  // Index Page
-  $router->get('/promo-types', 'PromoTypeController@index');
-  // Detail Page
-  $router->get('/promo-type/{id}', 'PromoTypeController@get');
-  // Create Page
-  $router->post('/promo-type', 'PromoTypeController@store');
-  // Update Page
-  $router->put('/promo-type/{id}', 'PromoTypeController@update');
-  // Delete Data
-  $router->delete('/promo-type/{id}', 'PromoTypeController@delete');
-  // Other
-  $router->get('/promo-types/fetch', 'PromoTypeController@fetch');
-
-
-  // Purchase Order Route
-  $router->get('/po', 'PoController@index');
-  $router->get('/po/{id}', 'PoController@get');
-  $router->get('/po/products/all', 'PoController@fetchProduct');
-  $router->post('/po', 'PoController@store');
-  $router->put('/po/{id}', 'PoController@update');
-  $router->delete('/po/{id}', 'PoController@delete');
-
-
-  /**
-   * Report Route 
-   */
-
-  // Summary route
-  $router->get('/gross', 'ReportController@grossSales');
-
-  // Selling Report
-  // get all selling data
-  $router->get('/selling', 'ReportController@sellingIndex');
-  // get selling report chart by product
-  $router->get('/selling-chart', 'ReportController@orderChart');
-  // get product report chart by product
-  $router->get('/product-chart', 'ReportController@productChart');
-  // get all selling data by order
-  $router->get('/selling-order', 'ReportController@sellingOrder');
-  // Get Aggregates Value From Selling Category
-  $router->get('/report/selling-get-aggregate-value', 'ReportController@getAggregateValue');
-  // selling by category
-  $router->get('/selling-category', 'ReportController@sellingCategory');
-  // selling by category chart
-  $router->get('/selling-category-chart', 'ReportController@CategoryChart');
-  // selling by order_type
-  $router->get('/selling-order-type', 'ReportController@sellingOrderType');
-  // selling by order_type chart
-  $router->get('/selling-order-type-chart', 'ReportController@OrderTypeChart');
-
-  // Expense Report
-  // get all expense data
-  $router->get('/expense', 'ExpenseReportController@expenseIndex');
-  // get expense category
-  $router->get('/category', 'ExpenseReportController@category');
-  // Get Expense Report Summary
-  $router->get('/report/expense-get-summary', 'ExpenseReportController@getSummary');
-  // Get Aggregates Value From Expense Category
-  $router->get('/report/expense-get-aggregate-value', 'ExpenseReportController@getAggregateValue');
-  // get expense Chart data
-  $router->get('/expense-chart', 'ExpenseReportController@expenseChart');
-  // get summary all category
-  $router->get('/report/all-category-summary', 'ExpenseReportController@summaryAll');
-
-
-  // productMaterial report
-  $router->get('/product-report', 'ProductMaterialReportController@index');
-
-  // Profit and Defisit report
-  $router->get('/profit-defisit-report', 'ProfitDefisitReportController@index');
-
-  // absence Report
-  // get data absence by presence
-  $router->get('/presence-absence-report', 'AbsenceReportController@index');
-  // get detail absence report by user
-  $router->get('/detail-absence-report', 'AbsenceReportController@get');
-  // get attribute user for detail absence
-  $router->get('/detail-attribute-user', 'AbsenceReportController@getAttributUser');
-
-  // short selling data by product
-  $router->get('/selling-product/{id}', 'ReportController@sellingByProduct');
-  // short selling data by period date
-  $router->get('/selling-period', 'ReportController@sellingByDate');
-  // product selling dropdown
-  $router->get('/product-get', 'ReportController@product');
-  $router->get('/product-category-get/{id}', 'ReportController@productType');
-
-
-  /**
-   * Role Route
-   */
-
-  // Get All Role Data
-  $router->get('/roles/fetch', 'RoleController@fetch');
-
-
-  /**
-   * SplashScreen Route
-   */
-
-  // Get All Data
-  $router->get('/splash-screens', 'LoginSplashScreenController@fetch');
-  // Store Data
-  $router->post('/splash-screen', 'LoginSplashScreenController@store');
-  // Delete Data
-  $router->delete('/splash-screen/{id}', 'LoginSplashScreenController@delete');
-  // Get Selected Image to Display
-  $router->get('/splash-screen/set-selected-image/{id}', 'LoginSplashScreenController@setSelectedImage');
-
-
-  /**
-   * Struct Route
-   */
-
-  // Print Struct
-  $router->post('/print-struct', 'StructController@printStruct');
-  $router->get('/get-struct', 'StructController@getStruct');
-  $router->post('/change-struct', 'StructController@changeStruct');
-
-
-  /**
-   * SubscriptionPackage Route
-   */
-
-  // Index Page
-  $router->get('/subscription-packages', 'SubscriptionPackageController@index');
-  // Fetch Data
-  $router->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
-  // Store Data
-  $router->post('/subscription-package', 'SubscriptionPackageController@store');
-  // Update Data
-  $router->put('/subscription-package/{id}', 'SubscriptionPackageController@update');
-  // Get One Row Data
-  $router->get('/subscription-package/{id}', 'SubscriptionPackageController@get');
-  // Delete Data
-  $router->delete('/subscription-package/{id}', 'SubscriptionPackageController@delete');
-
-
-  /**
-   * Table Route
-   */
-
-  // index-table
-  $router->get('/table-data', 'TablesController@list');
-  // index all data
-  $router->get('/table', 'TablesController@index');
-  // get 
-  $router->get('/table/{id}', 'TablesController@get');
-  //store
-  $router->post('/table', 'TablesController@store');
-  // update
-  $router->put('/table/{id}', 'TablesController@update');
-  //delete
-  $router->delete('/table/{id}', 'TablesController@delete');
-
-
-  /**
-   * Table-list
-   */
-
-  // index all data
-  $router->get('/table-list', 'TableListController@index');
-  // get 
-  $router->get('/table-list/{id}', 'TableListController@get');
-  //store
-  $router->post('/table-list', 'TableListController@store');
-  // update
-  $router->put('/table-list/{id}', 'TableListController@update');
-  //delete
-  $router->delete('/table-list/{id}', 'TableListController@delete');
-
-
-  /**
-   * Unit of Measurement Route
-   */
-
-  // Index Page
-  $router->get('/uoms', 'UomController@index');
-  // Get All Uom Data
-  $router->get('/uoms/fetch', 'UomController@fetch');
-  // Get One Row Data
-  $router->get('/uom/{id}', 'UomController@get');
-  // Store Data
-  $router->post('/uom', 'UomController@store');
-  // Update Data
-  $router->put('/uom/{id}', 'UomController@update');
-  // Delete Data
-  $router->delete('/uom/{id}', 'UomController@delete');
-
-
-  /**
-   * User Route
-   */
-
-  // Index Page
-  $router->get('/users', 'UserController@index');
-  // Create Page
-  $router->post('/user', 'UserController@store');
-  // Update Page
-  $router->put('/user/{id}', 'UserController@update');
-  // Delete Page
-  $router->delete('/user/{id}', 'UserController@delete');
-  // Get User By Outlet ID
-  $router->get('/users/fetch', 'UserController@fetch');
-  // Get User By ID
-  $router->get('/user-data/{id}', 'UserController@get');
-  // Get User With `Pengantar` Role
-  $router->get('/user/get-user-pengantar', 'UserController@getUserPengantar');
-  // Get User Who is not Paid Yet This Month
-  $router->get('/user/get-user-to-paid', 'UserController@getUserToPaid');
-
-
-  /**
-   * Vehicle Type Route
-   */
-
-  // Index Page
-  $router->get('/vehicle-types', 'VehicleTypeController@index');
-  // Detail Page
-  $router->get('/vehicle-type/{id}', 'VehicleTypeController@get');
-  // Create Page
-  $router->post('/vehicle-type', 'VehicleTypeController@store');
-  // Update Page
-  $router->put('/vehicle-type/{id}', 'VehicleTypeController@update');
-  // Delete Data
-  $router->delete('/vehicle-type/{id}', 'VehicleTypeController@delete');
-  // Other
-  $router->get('/vehicle-types/fetch', 'VehicleTypeController@fetch');
-
-
-  /**
-   * Vehicle Route
-   */
-
-  // Index Page
-  $router->get('/vehicles', 'VehicleController@index');
-  // Detail Page
-  $router->get('/vehicle/{id}', 'VehicleController@get');
-  // Get All Vehicle
-  $router->get('/vehicles/fetch', 'VehicleController@fetch');
-  // Create Page
-  $router->post('/vehicle', 'VehicleController@store');
-  // Update Page
-  $router->put('/vehicle/{id}', 'VehicleController@update');
-  // Delete Data
-  $router->delete('/vehicle/{id}', 'VehicleController@delete');
-
-
-  /**
-   * Workstate Route
-   */
-
-  // Get Service Workstate Data
-  $router->get('/workstates/fetch-service-workstate', 'WorkstateController@fetchServiceWorkstate');
-  // Get Order Workstate Data
-  $router->get('/workstates/fetch-order-workstate', 'WorkstateController@fetchOrderWorkstate');
-  // Get Delivery Workstate Data`
-  $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
-  // Get Reservation Workstate Data
-  $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
-  
+    // Absence Route
+    $router->get('/user-absence/{id}', 'AbsenceController@users');
+    $router->get('/absence/{id}', 'OutletController@index');
+    $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
+    $router->post('/absence/{id}', 'AbsenceController@store');
+    $router->put('/absence/{id}', 'AbsenceController@update');
+    $router->delete('/outlet/{id}', 'OutletController@delete');
+    $router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile');
+    $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
+
+
+    /**
+     * Bank Route
+     */
+
+    // Index Page
+    $router->get('/banks', 'BankController@index');
+    // Get All Bank Data
+    $router->get('/banks/fetch', 'BankController@fetch');
+    // Get One Row Data
+    $router->get('/bank/{id}', 'BankController@get');
+    // Store Data
+    $router->post('/bank', 'BankController@store');
+    // Update Data
+    $router->put('/bank/{id}', 'BankController@update');
+    // Delete Data
+    $router->delete('/bank/{id}', 'BankController@delete');
+
+
+    /**
+     * Billing Route
+     */
+
+    // Get Unconfirmed Billing For vendor
+    $router->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
+    // Get Detail of Billing Vendor
+    $router->get('/billing/get-vendor-billing-detail/{id}', 'BillingController@getDetailVendorBilling');
+    // Vendor Confirm Billing
+    $router->post('/billing/confirm-billing', 'BillingController@confirmBilling');
+    // Check Outlet Subscription
+    $router->get('/billing/check-outlet-subscription/{outlet_id}', 'BillingController@checkOutletSubscription');
+    // Outlet Subscribe
+    $router->post('/billing/subscribe/{outlet_id}', 'BillingController@subscribe');
+    // Post Billing Image
+    $router->post('/billing/post-billing-image/{id}', 'BillingController@postBillingImage');
+    // Get Billing History For Outlet
+    $router->get('/billing/get-outlet-billing/{outlet_id}', 'BillingController@getOutletBilling');
+    // Get Detail of Billing History For Outlet
+    $router->get('/billing/get-outlet-billing-detail/{id}', 'BillingController@getDetailOutletBilling');
+    // Get Billing Info For Outlet
+    $router->get('/billing/get-billing-info/{id}', 'BillingController@getBillingInfo');
+    // Cancel Billing By Outlet
+    $router->post('/billing/cancel-billing/{id}', 'BillingController@cancelBilling');
+
+
+    /**
+     * CashFlow Route
+     */
+    $router->get('/cashflows', 'CashFlowController@index');
+    $router->get('/cashflow/{id}', 'CashFlowController@get');
+    $router->post('/cashflow', 'CashFlowController@store');
+    $router->put('/cashflow/{id}', 'CashFlowController@update');
+    $router->delete('/cashflow/{id}', 'CashFlowController@delete');
+
+
+    /**
+     * Cashier Route
+     */
+
+    // Get Product Table Mode
+    $router->get('/cashier/get-product-table-mode', 'CashierController@getProductTableMode');
+    // Use Coupon
+    $router->post('/cashier/use-coupon', 'CashierController@useCoupon');
+    // Store / Save Order Data
+    $router->post('/cashier', 'CashierController@store');
+    // Update Previously Saved Order Data
+    $router->put('/cashier/{orderId}', 'CashierController@update');
+    // Checkout Order
+    $router->post('/cashier/checkout', 'CashierController@checkout');
+    // Checkout Previously Saved Order Data
+    $router->put('/cashier/checkout/{orderId}', 'CashierController@checkoutSavedOrder');
+
+
+    /**
+     * Coupon Route
+     */
+
+    // Index Page
+    $router->get('/coupons', 'CouponController@index');
+    // Create Page
+    $router->post('/coupon', 'CouponController@store');
+    // Update Page
+    $router->put('/coupon/{id}', 'CouponController@update');
+    // Other
+    $router->get('/coupons/fetch', 'CouponController@fetch');
+    // Delete Data
+    $router->delete('/coupon/{id}', 'CouponController@delete');
+    // Detail Page
+    $router->get('/coupon/{id}', 'CouponController@get');
+
+
+    /**
+     * Company Route
+     */
+    $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
+    $router->put('/company/update-outlet/{outlet_id}', 'CompanyController@updateOutlet');
+
+
+    /**
+     * Customer Type Route
+     */
+
+    // Index Page
+    $router->get('/customer-types', 'CustomerTypeController@index');
+    // Detail Page
+    $router->get('/customer-type/{id}', 'CustomerTypeController@get');
+    // Create Page
+    $router->post('/customer-type', 'CustomerTypeController@store');
+    // Update Page
+    $router->put('/customer-type/{id}', 'CustomerTypeController@update');
+    // Delete Data
+    $router->delete('/customer-type/{id}', 'CustomerTypeController@delete');
+    // Other
+    $router->get('/customer-types/fetch', 'CustomerTypeController@fetch');
+
+
+    /**
+     * Customer Route
+     */
+
+    // Index Page
+    $router->get('/customers', 'CustomerController@index');
+    // Create Page
+    $router->post('/customer', 'CustomerController@store');
+    // Update Page
+    $router->put('/customer/{id}', 'CustomerController@update');
+    // Delete
+    $router->delete('/customer/{id}', 'CustomerController@delete');
+    // Other
+    $router->get('/customers/fetch', 'CustomerController@fetch');
+    // Detail Page
+    $router->get('/customer/{id}', 'CustomerController@get');
+    $router->get('/customer/order-history/{customer_id}', 'CustomerController@orderHistory');
+    $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@orderDetailHistory');
+
+    /**
+     * Dashboard
+     */
+
+    // get Product summary chart
+    $router->get('/product-dashboard', 'DashboardController@productGrouping');
+    // get Product summary chart
+    $router->get('/category-dashboard', 'DashboardController@categoryGrouping');
+    // get amount trancaction and selling
+    $router->get('/general-dashboard', 'DashboardController@generalGrouping');
+    // get average
+    $router->get('/average-dashboard', 'DashboardController@avgSelling');
+    // selling per hour
+    $router->get('/hour-selling-dashboard', 'DashboardController@sellingPerHour');
+    // order per hour
+    $router->get('/hour-order-dashboard', 'DashboardController@orderPerHour');
+    // selling per day
+    $router->get('/daily-selling-dashboard', 'DashboardController@sellingPerDay');
+    // order per day
+    $router->get('/daily-order-dashboard', 'DashboardController@orderPerDay');
+
+    /**
+     * Expense Route
+     */
+
+    // Expense Index Page
+    $router->get('/expenses', 'ExpenseController@index');
+    // Store Data
+    $router->post('/expense', 'ExpenseController@store');
+    // Update Data
+    $router->put('/expense/{id}', 'ExpenseController@update');
+    // Delete Data
+    $router->delete('/expense/{id}', 'ExpenseController@delete');
+    // Get All Data
+    $router->get('/expenses/fetch', 'ExpenseController@fetch');
+    // Get One Row Data
+    $router->get('/expense/{id}', 'ExpenseController@get');
+
+
+    /**
+     * Expense Category Route
+     */
+
+    // Get All Data
+    $router->get('/expense-categories/fetch', 'ExpenseCategoryController@fetch');
+    // Get General Data
+    $router->get('/expense-categories/fetch-general-categories', 'ExpenseCategoryController@fetchGeneralCategories');
+    // get category by id
+    $router->get('/get-category', 'ExpenseCategoryController@get');
+
+    /**
+     * Inventory Route
+     */
+
+    //  Index Page
+    $router->get('/inventories', 'InventoryController@index');
+    // Create Page
+    $router->post('/inventory', 'InventoryController@store');
+    // Delete Data
+    $router->delete('/inventory/{id}', 'InventoryController@delete');
+    // Update Page
+    $router->put('/inventory/{id}', 'InventoryController@update');
+    $router->get('/inventory/products/all', 'InventoryController@fetchProduct');
+    // Detail Page
+    $router->get('/inventory/{id}', 'InventoryController@get');
+    $router->get('/inventory/product-history/{product_id}', 'InventoryController@productHistory');
+
+
+    /**
+     * Invoice Outlet Route
+     */
+
+    // Index Page
+    $router->get('/invoice-outlets', 'InvoiceOutletController@index');
+    // Get One Row Data
+    $router->get('/invoice-outlet/{id}', 'InvoiceOutletController@get');
+    // Send Invoice
+    $router->post('/invoice-outlet/send-invoice/{id}', 'InvoiceOutletController@sendInvoice');
+
+
+    /**
+     * ManageOutlet Route
+     */
+
+    // Index Page
+    $router->get('/manage-outlets', 'ManageOutletController@index');
+    // Suspend Outlet
+    $router->post('/manage-outlet/suspend/{outlet_id}', 'ManageOutletController@suspend');
+    // Remind Outlet
+    $router->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
+
+
+    /**
+     * Menu Route
+     */
+
+    // Get Aside Menu
+    $router->get('/menu-master/{id}', 'MenuController@get_master');
+    // Get Sidebar Menu
+    $router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
+    // Get sidebar laporan/report
+    $router->get('/menu-report/{id}', 'MenuController@get_report');
+    // Get Vendor Menu
+    $router->get('/menu-vendor', 'MenuController@get_vendor');
+    // get Vendor Setting aside
+    $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
+    // Check User Access
+    // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
+    $router->get('/get-absence', 'AbsenceReportController@getPresence');
+
+    /**
+     * Message Route
+     */
+
+    // Get sidebar message
+    $router->get('/menu-message/{id}', 'MessageController@getUserVendor');
+    //get Message
+    $router->get('/message', 'MessageController@index');
+    // get all outlet
+    $router->get('/outlets', 'MessageController@getOutlet');
+    // Insert message
+    $router->post('/message-insert', 'MessageController@store');
+    // get username
+    $router->get('/menu-user/{id}', 'MessageController@getusername');
+    // get username
+    $router->get('/is-read/{id}', 'MessageController@getIsRead');
+    // get notif specific
+    $router->get('/notif', 'MessageController@notifUser');
+    // upadet Message
+    $router->put('/message', 'MessageController@update');
+
+
+    // vendor
+    // get user outlet
+    // $router->get('/user-outlet/{id}', 'MessageController@getUserOutlet');
+    // find user where outlet id
+    $router->get('/user-outlet', 'MessageVendorController@findUser');
+    // get Outlet
+    $router->get('/get-outlet', 'MessageVendorController@getOutlet');
+    //get Message
+    $router->get('/message-vendor', 'MessageVendorController@index');
+    // Insert message
+    $router->post('/message-insert-vendor', 'MessageVendorController@store');
+    // get username
+    $router->get('/menu-user-vendor/{id}', 'MessageVendorController@getusername');
+    // get username
+    $router->get('/is-read-vendor/{id}', 'MessageVendorController@getIsRead');
+    // get notif specific
+    $router->get('/notif-vendor', 'MessageVendorController@notifUser');
+    // upadet Message
+    $router->put('/message-vendor', 'MessageVendorController@update');
+    // get latest message
+    $router->get('/message-latest', 'MessageVendorController@getLatestMessage');
+
+
+    /**
+     * Order Route
+     */
+
+    // Get Previously Saved Orders
+    $router->get('/order/get-saved-orders', 'OrderController@getSavedOrder');
+    // Get Previously Saved Orders Details
+    $router->get('/order/get-saved-order-details/{orderId}', 'OrderController@getSavedOrderDetail');
+    // Get Order Table Data
+    $router->get('/order/get-table-data/{id}', 'OrderController@getOrderTableData');
+    // Get Delivery Order
+    $router->get('/order/get-delivery-order', 'OrderController@getDeliveryOrder');
+    // Get Delivery Order Detail
+    $router->get('/order/delivery-order/{id}', 'OrderController@getDeliveryOrderDetail');
+    $router->get('/order/mark-delivery-done/{id}', 'OrderController@markDeliveryDone');
+    // Get Service Order
+    $router->get('/order/get-service-order', 'OrderController@getServiceOrder');
+
+
+    /**
+     * Other Transaction Route
+     */
+
+    // Store Data
+    $router->post('/other-transaction', 'OtherTransactionController@store');
+
+
+    /**
+     * Order Type Route
+     */
+
+    // Order Type Delivery Validation
+    $router->post('/order-type/delivery-validation', 'OrderTypeController@deliveryValidation');
+    // Order Type Service Validation
+    $router->post('/order-type/service-validation', 'OrderTypeController@serviceValidation');
+    // Get Order Types for General POS APP
+    $router->get('/order-types/fetch-general', 'OrderTypeController@fetchGeneral');
+    // Get Order Types for Kasair APP
+    $router->get('/order-types/fetch-kasair', 'OrderTypeController@fetchKasair');
+
+
+    /**
+     * Order Reservation Route
+     */
+
+    // Get All Data for DataTable
+    $router->get('/order-reservations', 'OrderReservationController@index');
+    // Store Reservation Data
+    $router->post('/order-reservation', 'OrderReservationController@store');
+    // Change Reservation Status
+    $router->put('/order-reservation/change-status', 'OrderReservationController@changeStatus');
+
+
+    /**
+     * Outlet Route
+     */
+
+    // Outlet Info
+    $router->get('/info-outlet', 'OutletController@index');
+    // Get Outlet
+    $router->get('/outlet/{id}', 'OutletController@get');
+    // Create OUtlet
+    $router->post('/outlet', 'OutletController@store');
+    // Update Outlet
+    $router->put('/outlet/{id}', 'OutletController@update');
+    // Delete outlet
+    $router->delete('/outlet/{id}', 'OutletController@delete');
+    // Change Outlet Status (Open / Close)
+    $router->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
+    // Change Outlet Pin
+    $router->put('/outlet/change-pin/{id}', 'OutletController@changePin');
+
+
+    /**
+     * Payment Method Route
+     */
+
+    // Index Page
+    $router->get('/payment-methods', 'PaymentMethodController@index');
+    // Detail Page
+    $router->get('/payment-method/{id}', 'PaymentMethodController@get');
+    // Create Page
+    $router->post('/payment-method', 'PaymentMethodController@store');
+    // Update Page
+    $router->put('/payment-method/{id}', 'PaymentMethodController@update');
+    // Delete Data
+    $router->delete('/payment-method/{id}', 'PaymentMethodController@delete');
+    // Other
+    $router->get('/payment-methods/fetch', 'PaymentMethodController@fetch');
+    $router->get('/payment-methods/fetch-e-wallet', 'PaymentMethodController@fetchEWallet');
+
+
+    // Payment Route
+    $router->get('/payments', 'PaymentController@index');
+    $router->get('/payment/{id}', 'PaymentController@get');
+    $router->post('/payment', 'PaymentController@store');
+    $router->put('/payment/{id}', 'PaymentController@update');
+    $router->delete('/payment/{id}', 'PaymentController@delete');
+
+
+    // Payment Type Route
+    $router->get('/selling-types', 'SellingTypeController@index');
+    $router->get('/selling-types/fetch', 'SellingTypeController@fetch');
+    $router->get('/selling-type/{id}', 'SellingTypeController@get');
+    $router->post('/selling-type', 'SellingTypeController@store');
+    $router->put('/selling-type/{id}', 'SellingTypeController@update');
+    $router->delete('/selling-type/{id}', 'SellingTypeController@delete');
+
+
+    /**
+     * Payroll Route
+     */
+
+    // Index Page
+    $router->get('/payrolls', 'PayrollController@index');
+    // Detail Page
+    $router->get('/payroll/{id}', 'PayrollController@get');
+    // Create Page
+    $router->post('/payroll', 'PayrollController@store');
+    // Update Page
+    $router->put('/payroll/{id}', 'PayrollController@update');
+    // Delete Data
+    $router->delete('/payroll/{id}', 'PayrollController@delete');
+    // Get All Payroll Based On Outlet Id
+    $router->get('/payrolls/fetch', 'PayrollController@fetch');
+    // Get User Who is not Paid Yet This Month
+    $router->get('/payroll/get-user-to-paid/{outlet_id}', 'PayrollController@getUserToPaid');
+
+
+    /**
+     * Product Category Route
+     */
+
+    // Index Page
+    $router->get('/product-categories', 'ProductCategoryController@index');
+    // Detail Page
+    $router->get('/product-category/{id}', 'ProductCategoryController@get');
+    // Create Page
+    $router->post('/product-category', 'ProductCategoryController@store');
+    // Update Page
+    $router->put('/product-category/{id}', 'ProductCategoryController@update');
+    // Delete Data
+    $router->delete('/product-category/{id}', 'ProductCategoryController@delete');
+    // Other
+    $router->get('/product-categories/fetch', 'ProductCategoryController@fetch');
+
+
+
+    /**
+     * Product Route
+     */
+
+    // Index Page
+    $router->get('/products', 'ProductController@index');
+    // Create Page
+    $router->post('/product', 'ProductController@store');
+    // Update Page
+    $router->put('/product/{id}', 'ProductController@update');
+    // Delete Data
+    $router->delete('/product/{id}', 'ProductController@delete');
+    // Other
+    $router->get('/products/all', 'ProductController@all');
+    $router->get('/products/fetch', 'ProductController@fetch');
+    $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
+    $router->get('/other-products', 'ProductController@otherProductDataTable');
+    // Detail Page
+    $router->get('/product/{id}', 'ProductController@get');
+    $router->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
+    $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
+
+
+    /**
+     * Product Material Route
+     */
+
+    // Index Page
+    $router->get('/product-materials', 'ProductMaterialController@index');
+    // Create Page
+    $router->post('/product-material', 'ProductMaterialController@store');
+    // Update Page
+    $router->put('/product-material/{id}', 'ProductMaterialController@update');
+    // Detail Page
+    $router->get('/product-material/{id}', 'ProductMaterialController@get');
+    // Delete Page
+    $router->delete('/product-material/{id}', 'ProductMaterialController@delete');
+    // Material To Select in Product Detail Page
+    $router->get('/select-product-material', 'ProductMaterialController@selectProductMaterial');
+    // Material To Display in Product Detail Page
+    $router->get('/product-material/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
+    // Sum Start Price Product
+    $router->get('/get-product-start-price/{product_id}', 'ProductMaterialController@getProductStartPrice');
+    // Save Product Material Relation
+    $router->post('/store-product-material-relation', 'ProductMaterialController@storeProductMaterial');
+    // Delete Product Material Relation
+    $router->delete('/delete-product-material-relation', 'ProductMaterialController@deleteProductMaterial');
+    // Change Product Material Quantity for Product
+    $router->put('/change-product-material-quantity', 'ProductMaterialController@changeProductMaterialQuantity');
+    // Other
+    $router->get('/product-materials/fetch', 'ProductMaterialController@fetch');
+
+
+    /**
+     * Profile Route
+     */
+
+    // Update Profile
+    $router->put('/profile/update/{id}', 'ProfileController@update');
+    // Change Password
+    $router->put('/profile/change-password/{id}', 'ProfileController@changePassword');
+
+
+    /**
+     * Promo Route
+     */
+
+    // Index Page
+    $router->get('/promos', 'PromoController@index');
+    // Create Page
+    $router->post('/promo', 'PromoController@store');
+    // Update Page
+    $router->put('/promo/{id}', 'PromoController@update');
+    // Delete Data
+    $router->delete('/promo/{id}', 'PromoController@delete');
+    // Other
+    $router->get('/promos/fetch', 'PromoController@fetch');
+    // Detail Page
+    $router->get('/promo/detail/{id}', 'PromoController@detail');
+    $router->get('/promo/{id}', 'PromoController@get');
+
+
+    /**
+     * Promo Type Route
+     */
+
+    // Index Page
+    $router->get('/promo-types', 'PromoTypeController@index');
+    // Detail Page
+    $router->get('/promo-type/{id}', 'PromoTypeController@get');
+    // Create Page
+    $router->post('/promo-type', 'PromoTypeController@store');
+    // Update Page
+    $router->put('/promo-type/{id}', 'PromoTypeController@update');
+    // Delete Data
+    $router->delete('/promo-type/{id}', 'PromoTypeController@delete');
+    // Other
+    $router->get('/promo-types/fetch', 'PromoTypeController@fetch');
+
+
+    // Purchase Order Route
+    $router->get('/po', 'PoController@index');
+    $router->get('/po/{id}', 'PoController@get');
+    $router->get('/po/products/all', 'PoController@fetchProduct');
+    $router->post('/po', 'PoController@store');
+    $router->put('/po/{id}', 'PoController@update');
+    $router->delete('/po/{id}', 'PoController@delete');
+
+
+    /**
+     * Report Route
+     */
+
+    // Summary route
+    $router->get('/gross', 'ReportController@grossSales');
+
+    // Selling Report
+    // get all selling data
+    $router->get('/selling', 'ReportController@sellingIndex');
+    // get selling report chart by product
+    $router->get('/selling-chart', 'ReportController@orderChart');
+    // get product report chart by product
+    $router->get('/product-chart', 'ReportController@productChart');
+    // get all selling data by order
+    $router->get('/selling-order', 'ReportController@sellingOrder');
+    // Get Aggregates Value From Selling Category
+    $router->get('/report/selling-get-aggregate-value', 'ReportController@getAggregateValue');
+    // selling by category
+    $router->get('/selling-category', 'ReportController@sellingCategory');
+    // selling by category chart
+    $router->get('/selling-category-chart', 'ReportController@CategoryChart');
+    // selling by order_type
+    $router->get('/selling-order-type', 'ReportController@sellingOrderType');
+    // selling by order_type chart
+    $router->get('/selling-order-type-chart', 'ReportController@OrderTypeChart');
+
+    // Expense Report
+    // get all expense data
+    $router->get('/expense', 'ExpenseReportController@expenseIndex');
+    // get expense category
+    $router->get('/category', 'ExpenseReportController@category');
+    // Get Expense Report Summary
+    $router->get('/report/expense-get-summary', 'ExpenseReportController@getSummary');
+    // Get Aggregates Value From Expense Category
+    $router->get('/report/expense-get-aggregate-value', 'ExpenseReportController@getAggregateValue');
+    // get expense Chart data
+    $router->get('/expense-chart', 'ExpenseReportController@expenseChart');
+    // get summary all category
+    $router->get('/report/all-category-summary', 'ExpenseReportController@summaryAll');
+
+
+    // productMaterial report
+    $router->get('/product-report', 'ProductMaterialReportController@index');
+
+    // Profit and Defisit report
+    $router->get('/profit-defisit-report', 'ProfitDefisitReportController@index');
+
+    // absence Report
+    // get data absence by presence
+    $router->get('/presence-absence-report', 'AbsenceReportController@index');
+    // get detail absence report by user
+    $router->get('/detail-absence-report', 'AbsenceReportController@get');
+    // get attribute user for detail absence
+    $router->get('/detail-attribute-user', 'AbsenceReportController@getAttributUser');
+
+    // short selling data by product
+    $router->get('/selling-product/{id}', 'ReportController@sellingByProduct');
+    // short selling data by period date
+    $router->get('/selling-period', 'ReportController@sellingByDate');
+    // product selling dropdown
+    $router->get('/product-get', 'ReportController@product');
+    $router->get('/product-category-get/{id}', 'ReportController@productType');
+
+
+    /**
+     * Role Route
+     */
+
+    // Get All Role Data
+    $router->get('/roles/fetch', 'RoleController@fetch');
+
+
+    /**
+     * SplashScreen Route
+     */
+
+    // Get All Data
+    $router->get('/splash-screens', 'LoginSplashScreenController@fetch');
+    // Store Data
+    $router->post('/splash-screen', 'LoginSplashScreenController@store');
+    // Delete Data
+    $router->delete('/splash-screen/{id}', 'LoginSplashScreenController@delete');
+    // Get Selected Image to Display
+    $router->get('/splash-screen/set-selected-image/{id}', 'LoginSplashScreenController@setSelectedImage');
+
+
+    /**
+     * Struct Route
+     */
+
+    // Print Struct
+    $router->post('/print-struct', 'StructController@printStruct');
+    $router->get('/get-struct', 'StructController@getStruct');
+    $router->post('/change-struct', 'StructController@changeStruct');
+
+
+    /**
+     * SubscriptionPackage Route
+     */
+
+    // Index Page
+    $router->get('/subscription-packages', 'SubscriptionPackageController@index');
+    // Fetch Data
+    $router->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
+    // Store Data
+    $router->post('/subscription-package', 'SubscriptionPackageController@store');
+    // Update Data
+    $router->put('/subscription-package/{id}', 'SubscriptionPackageController@update');
+    // Get One Row Data
+    $router->get('/subscription-package/{id}', 'SubscriptionPackageController@get');
+    // Delete Data
+    $router->delete('/subscription-package/{id}', 'SubscriptionPackageController@delete');
+
+
+    /**
+     * Supplier Route
+     */
+    $router->group(['prefix' => 'suppliers'], function () use ($router) {
+        $router->get('datatable', 'SupplierController@dataTable');
+        $router->get('get/{id}', 'SupplierController@get');
+        $router->post('store', 'SupplierController@store');
+        $router->put('update/{id}', 'SupplierController@update');
+    });
+    $router->delete('/supplier/{id}', 'SupplierController@delete');
+
+
+    /**
+     * Table Route
+     */
+
+    // index-table
+    $router->get('/table-data', 'TablesController@list');
+    // index all data
+    $router->get('/table', 'TablesController@index');
+    // get
+    $router->get('/table/{id}', 'TablesController@get');
+    //store
+    $router->post('/table', 'TablesController@store');
+    // update
+    $router->put('/table/{id}', 'TablesController@update');
+    //delete
+    $router->delete('/table/{id}', 'TablesController@delete');
+
+
+    /**
+     * Table-list
+     */
+
+    // index all data
+    $router->get('/table-list', 'TableListController@index');
+    // get
+    $router->get('/table-list/{id}', 'TableListController@get');
+    //store
+    $router->post('/table-list', 'TableListController@store');
+    // update
+    $router->put('/table-list/{id}', 'TableListController@update');
+    //delete
+    $router->delete('/table-list/{id}', 'TableListController@delete');
+
+
+    /**
+     * Unit of Measurement Route
+     */
+
+    // Index Page
+    $router->get('/uoms', 'UomController@index');
+    // Get All Uom Data
+    $router->get('/uoms/fetch', 'UomController@fetch');
+    // Get One Row Data
+    $router->get('/uom/{id}', 'UomController@get');
+    // Store Data
+    $router->post('/uom', 'UomController@store');
+    // Update Data
+    $router->put('/uom/{id}', 'UomController@update');
+    // Delete Data
+    $router->delete('/uom/{id}', 'UomController@delete');
+
+
+    /**
+     * User Route
+     */
+
+    // Index Page
+    $router->get('/users', 'UserController@index');
+    // Create Page
+    $router->post('/user', 'UserController@store');
+    // Update Page
+    $router->put('/user/{id}', 'UserController@update');
+    // Delete Page
+    $router->delete('/user/{id}', 'UserController@delete');
+    // Get User By Outlet ID
+    $router->get('/users/fetch', 'UserController@fetch');
+    // Get User By ID
+    $router->get('/user-data/{id}', 'UserController@get');
+    // Get User With `Pengantar` Role
+    $router->get('/user/get-user-pengantar', 'UserController@getUserPengantar');
+    // Get User Who is not Paid Yet This Month
+    $router->get('/user/get-user-to-paid', 'UserController@getUserToPaid');
+
+
+    /**
+     * Vehicle Type Route
+     */
+
+    // Index Page
+    $router->get('/vehicle-types', 'VehicleTypeController@index');
+    // Detail Page
+    $router->get('/vehicle-type/{id}', 'VehicleTypeController@get');
+    // Create Page
+    $router->post('/vehicle-type', 'VehicleTypeController@store');
+    // Update Page
+    $router->put('/vehicle-type/{id}', 'VehicleTypeController@update');
+    // Delete Data
+    $router->delete('/vehicle-type/{id}', 'VehicleTypeController@delete');
+    // Other
+    $router->get('/vehicle-types/fetch', 'VehicleTypeController@fetch');
+
+
+    /**
+     * Vehicle Route
+     */
+
+    // Index Page
+    $router->get('/vehicles', 'VehicleController@index');
+    // Detail Page
+    $router->get('/vehicle/{id}', 'VehicleController@get');
+    // Get All Vehicle
+    $router->get('/vehicles/fetch', 'VehicleController@fetch');
+    // Create Page
+    $router->post('/vehicle', 'VehicleController@store');
+    // Update Page
+    $router->put('/vehicle/{id}', 'VehicleController@update');
+    // Delete Data
+    $router->delete('/vehicle/{id}', 'VehicleController@delete');
+
+
+    /**
+     * Workstate Route
+     */
+
+    // Get Service Workstate Data
+    $router->get('/workstates/fetch-service-workstate', 'WorkstateController@fetchServiceWorkstate');
+    // Get Order Workstate Data
+    $router->get('/workstates/fetch-order-workstate', 'WorkstateController@fetchOrderWorkstate');
+    // Get Delivery Workstate Data`
+    $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
+    // Get Reservation Workstate Data
+    $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
 });
 
 // Test Route

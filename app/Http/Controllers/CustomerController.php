@@ -129,7 +129,7 @@ class CustomerController extends Controller
     public function orderHistory($customer_id)
     {
         try {
-            
+
             // Query Data
             $data = Payment::has('paymentMethod')->where('customer_id', $customer_id)->get();
             return DataTables::of($data)
@@ -165,7 +165,7 @@ class CustomerController extends Controller
     public function orderDetailHistory(Request $req, $order_id)
     {
         try {
-            
+
             // Query Data
             $data = OrderDetail::where('order_id', $req->order_id)->get();
             return DataTables::of($data)
@@ -220,7 +220,7 @@ class CustomerController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -245,7 +245,7 @@ class CustomerController extends Controller
 
             // Query Update Data
             $customer = Customer::whereId($id)->first();
-            $customer->update($req->except('_method'));            
+            $customer->update($req->except('_method'));
 
             // Return Success Message
             return response()->json([
@@ -255,7 +255,7 @@ class CustomerController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
