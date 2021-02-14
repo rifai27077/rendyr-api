@@ -53,6 +53,23 @@ class SupplierController extends Controller
         }
     }
 
+    // Fetch
+    public function fetch(Request $req)
+    {
+        try {
+            // Query
+            $data = Supplier::where([
+                ['outlet_id', $req->outlet_id]
+            ])->get();
+
+            // Return Response
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Error Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Store
     public function store(Request $req)
     {

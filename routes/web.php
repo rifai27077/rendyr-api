@@ -725,6 +725,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->group(['prefix' => 'suppliers'], function () use ($router) {
         $router->get('datatable', 'SupplierController@dataTable');
         $router->get('get/{id}', 'SupplierController@get');
+        $router->get('fetch', 'SupplierController@fetch');
         $router->post('store', 'SupplierController@store');
         $router->put('update/{id}', 'SupplierController@update');
     });

@@ -18,6 +18,7 @@ class PoController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'supplier_id' => 'nullable',
             'product_material_id' => 'required|numeric|exists:App\Models\ProductMaterial,id',
             'po_date' => 'required|date',
             'po_number' => 'nullable',
@@ -64,12 +65,10 @@ class PoController extends Controller
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -83,16 +82,14 @@ class PoController extends Controller
             $data = Po::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
-            ])->with('productMaterial', 'productMaterial.uom')->first();
+            ])->with('productMaterial', 'productMaterial.uom', 'supplier')->first();
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -107,12 +104,10 @@ class PoController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -138,7 +133,9 @@ class PoController extends Controller
             // Query Insert Data
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
+            $po->supplier_id = $req->supplier_id;
             $po->product_material_id = $req->product_material_id;
+            $po->is_consignment = $req->is_consignment;
             $po->po_date = $req->po_date;
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;
@@ -146,15 +143,17 @@ class PoController extends Controller
             $po->total_amount = ($req->unit_price * $req->quantity);
             $po->save();
 
-            // Query Update Inventory unit_price field
-            Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
-            
-            // Update ProductXProductMaterial total_unit_price
-            $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
-            if ($ProductXProductMaterial->count() != 0) {
-                $data = $ProductXProductMaterial->first();
-                $data->total_unit_price = ($data->quantity * $po->unit_price);
-                $data->save();
+            if ($req->unit_price != 0) {
+                // Query Update Inventory unit_price field
+                Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
+
+                // Update ProductXProductMaterial total_unit_price
+                $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
+                if ($ProductXProductMaterial->count() != 0) {
+                    $data = $ProductXProductMaterial->first();
+                    $data->total_unit_price = ($data->quantity * $po->unit_price);
+                    $data->save();
+                }
             }
 
             // Return Success Message
@@ -163,12 +162,10 @@ class PoController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $po->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -186,10 +183,20 @@ class PoController extends Controller
 
         try {
 
-            // Query Update Data
+            if ($req->unit_price == "") {
+                $req->unit_price = 0;
+            }
+
+            if (!isset($req->is_consignment)) {
+                $req->is_consignment = 0;
+            }
+
+            // Update Po
             $po = Po::findOrFail($id);
             $po->outlet_id = $req->outlet_id;
+            $po->supplier_id = $req->supplier_id;
             $po->product_material_id = $req->product_material_id;
+            $po->is_consignment = $req->is_consignment;
             $po->po_date = $req->po_date;
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;
@@ -197,9 +204,12 @@ class PoController extends Controller
             $po->total_amount = ($req->unit_price * $req->quantity);
             $po->save();
 
-            // Update Stock At Inventory
+            // Update Inventory
             $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();
             $inventory->quantity = ($inventory->quantity - $inventory->quantity + $req->quantity);
+            if ($req->unit_price != 0) {
+                $inventory->unit_price = $po->unit_price;
+            }
             $inventory->save();
 
             // Return Success Message
@@ -208,12 +218,10 @@ class PoController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $po->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -223,7 +231,7 @@ class PoController extends Controller
     {
         try {
 
-            // 
+            //
             $po = Po::whereId($id)->first();
 
             // Undo Inventory Quantity
@@ -239,13 +247,10 @@ class PoController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }
