@@ -1,7 +1,9 @@
 {{-- Show Only for Vendor --}}
 @if ($role_id == 4)
 
-  <button class="btn btn-sm my-1 btn-teal btn-confirm-billing" data-id="{{ $data->id }}" data-package-id="{{ $data->subscription_package_id }}" data-outlet-id="{{ $data->outlet_id }}"><i class="fas fa-fw fa-check-double"></i></button>
+    @if ($data->workstate_id == 13)
+        <button class="btn btn-sm my-1 btn-teal btn-confirm-billing" data-id="{{ $data->id }}" data-package-id="{{ $data->subscription_package_id }}" data-outlet-id="{{ $data->outlet_id }}"><i class="fas fa-fw fa-check-double"></i></button>
+    @endif
 
   {{-- Show for Outlet --}}
   @else
@@ -10,7 +12,7 @@
 
       <button class="btn btn-cancel btn-sm btn-delete" data-id="{{ $data->id }}">Batal</button>
       <a href="post-payment-proof.php?id={{ $data->id }}" class="btn btn-sm my-1 btn-teal">Transfer</a>
-      
+
     @endif
 
 @endif

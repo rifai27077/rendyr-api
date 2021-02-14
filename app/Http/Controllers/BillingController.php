@@ -29,16 +29,14 @@ class BillingController extends Controller
 
             // return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
-    
+
     // Get Billing For Outlet
     public function getOutletBilling(Request $req, $outlet_id)
     {
@@ -74,12 +72,10 @@ class BillingController extends Controller
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -94,25 +90,23 @@ class BillingController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
-    }    
+    }
 
 
     // Get Unconfirmed Billing DataTable for Vendor
     public function getVendorBilling(Request $req)
     {
         try {
-            
+
             // Query Data
             $data = Billing::where([
-                ['workstate_id', 13]
-            ])->get();
+                ['workstate_id', '!=', 12]
+            ])->orderBy('workstate_id')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
@@ -133,18 +127,23 @@ class BillingController extends Controller
                 ->addColumn('outlet_address', function ($data) {
                     return $data->outlet->address;
                 })
+                ->editColumn('workstate_name', function ($data) {
+                    if ($data->workstate_id == 13) {
+                        return 'Invoice';
+                    } else {
+                        return 'Terkonfirmasi';
+                    }
+                })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -159,12 +158,10 @@ class BillingController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -175,15 +172,13 @@ class BillingController extends Controller
         try {
 
             $response = BillingHelper::outletStatus($outlet_id);
-            
+
             // Return JSON
             return response()->json($response);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -192,7 +187,7 @@ class BillingController extends Controller
     public function subscribe(Request $req, $outlet_id)
     {
         try {
-            
+
             // Query Insert Data
             $package = SubscriptionPackage::whereId($req->subscription_package_id)->first();
             $outlet = Outlet::whereId($outlet_id)->first();
@@ -215,12 +210,10 @@ class BillingController extends Controller
                 'message' => 'Silahkan Ikuti Instruksi Selanjutnya',
                 'id' => $data->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -241,7 +234,7 @@ class BillingController extends Controller
         }
 
         try {
-            
+
             // Upload Image
             $image = $req->file('billing_image');
             $imageName = $image->getClientOriginalName();
@@ -262,12 +255,10 @@ class BillingController extends Controller
                 'message' => 'Harap Tunggu Konfirmasi Dari Admin Ya, Terima Kasih!',
                 'id' => $data->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -280,7 +271,7 @@ class BillingController extends Controller
             $subscription = SubscriptionPackage::whereId($req->subscription_package_id)->first();
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->duration . ' days'));
-            
+
             // Set Outlet End Date
             $outlet->update([
                 'end_date' => $endDate,
@@ -323,12 +314,10 @@ class BillingController extends Controller
                 'message' => 'Berhasil Konfirmasi Tagihan',
                 'id' => $outlet->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -345,13 +334,10 @@ class BillingController extends Controller
                 'title' => 'success',
                 'message' => 'Pembatalan Berhasil!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

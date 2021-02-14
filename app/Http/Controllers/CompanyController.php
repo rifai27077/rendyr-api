@@ -49,7 +49,7 @@ class CompanyController extends Controller
         try {
             $outlet = Outlet::whereId($outlet_id)->first();
             $imageName = $outlet->image;
-            
+
             // Check Image
             if ($req->hasFile('image')) {
                 // Delete Old Image
