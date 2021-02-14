@@ -260,9 +260,9 @@ class MenuBackupSeeder extends Seeder
             'menu_type_id' => 3,
             'navigation_to' => '/customer-type/',
             'icon_url' => 'fa-users',
-            'order' => 11 
+            'order' => 11
         ]);
-        
+
         DB::table('menus')->insert([
             'name' => 'Kategori Produk',
             'menu_type_id' => 3,
@@ -271,7 +271,7 @@ class MenuBackupSeeder extends Seeder
             'order' => 12
         ]);
         // End hide
-        
+
         DB::table('menus')->insert([
             'name' => 'Jenis Penjualan',
             'menu_type_id' => 3,
@@ -353,7 +353,7 @@ class MenuBackupSeeder extends Seeder
             'icon_url' => 'fa-store',
             'order' => 1
         ]);
-        
+
         DB::table('menus')->insert([
             'name' => 'Profile Akun',
             'menu_type_id' => 5,

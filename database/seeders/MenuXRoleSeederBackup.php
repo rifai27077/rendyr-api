@@ -6,7 +6,7 @@ use App\Models\MenuXRole;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class MenuXRoleSeeder extends Seeder
+class MenuXRoleSeederBackup extends Seeder
 {
     /**
      * Run the database seeds.
@@ -328,7 +328,7 @@ class MenuXRoleSeeder extends Seeder
         //     'menu_id' => 39,
         //     'role_id'=> 2
         // ]);
-        
+
         // =============== PENGANTAR =============
         DB::table('menu_x_role')->insert([
             'menu_id' => 14,
@@ -388,6 +388,6 @@ class MenuXRoleSeeder extends Seeder
             'menu_id' => 49,
             'role_id'=> 1
         ]);
-        
+
     }
 }

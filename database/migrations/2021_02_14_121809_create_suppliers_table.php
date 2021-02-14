@@ -17,7 +17,7 @@ class CreateSuppliersTable extends Migration
             $table->id();
 
             // Foreign
-            $table->integer('outlet_id');
+            $table->integer('outlet_id')->nullable();
 
             //
             $table->string('name');

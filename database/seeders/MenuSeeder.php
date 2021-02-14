@@ -121,7 +121,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/po/',
             'icon_url' => 'fa-box',
             'order' => 13
-        ]);   
+        ]);
 
         DB::table('menus')->insert([
             'name' => 'Pengeluaran',

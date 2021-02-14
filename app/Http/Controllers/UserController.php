@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Role;
 use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
@@ -16,7 +15,7 @@ use Illuminate\Support\Facades\Hash;
 class UserController extends Controller
 {
 
-    private $rules, $pengantarRoleId;
+    private $rules, $pengantarRoleId = 3;
 
     // Construktor
     public function __construct()
@@ -33,7 +32,6 @@ class UserController extends Controller
             'phone' => 'required|numeric|min:10',
             'description' => 'nullable'
         ];
-        $this->pengantarRoleId = Role::where('name', 'Pengantar')->first()->id;
     }
 
 
@@ -93,7 +91,7 @@ class UserController extends Controller
     public function store(Request $req)
     {
 
-        // Validasi Data        
+        // Validasi Data
         $validator = $this->validation($req);
 
         // Fail
@@ -105,7 +103,7 @@ class UserController extends Controller
         try {
 
             $user = new User;
-            
+
             // Check Image
             if ($req->hasFile('profile_image')) {
 
@@ -148,7 +146,7 @@ class UserController extends Controller
             ]);
 
         } catch (\Exception $e) {
-        
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -175,7 +173,7 @@ class UserController extends Controller
         try {
 
             $user = User::findOrFail($id);
-            
+
             // Check Image
             if ($req->hasFile('profile_image')) {
 
@@ -202,7 +200,7 @@ class UserController extends Controller
             $user->password = $req->password;
             $user->absence_pin = $req->absence_pin;
             $user->save();
-            
+
             // Update User Salary
             $employee = Employee::where('user_id', $user->id)->first();
             $employee->salary = str_replace(['.', ','], ['', ''], $req->salary);;
@@ -223,7 +221,7 @@ class UserController extends Controller
             ]);
 
         } catch (\Exception $e) {
-        
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -247,7 +245,7 @@ class UserController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -256,7 +254,7 @@ class UserController extends Controller
     public function getUserToPaid(Request $req)
     {
         try {
-            
+
             // Get User
             $data = User::where('outlet_id', $req->outlet_id)->whereHas('userXRole', function(Builder $query) {
                 // Where Role Is Not Owner
@@ -265,12 +263,12 @@ class UserController extends Controller
                 $query->whereMonth('period', date('m', strtotime($req->period)))
                 ->whereYear('period', date('Y', strtotime($req->period)));
             })->select('name', 'id')->with('userXRole.role:id,name')->get();
-            
+
             // Return Response JSON
             return response()->json($data);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -293,7 +291,7 @@ class UserController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -314,7 +312,7 @@ class UserController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
