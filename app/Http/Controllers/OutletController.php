@@ -54,7 +54,7 @@ class OutletController extends Controller
     }
 
 
-    // Data Om table 
+    // Data Om table
 
     // Get All Data
     public function index(Request $req)
@@ -217,11 +217,11 @@ class OutletController extends Controller
 
         // Berhasil
         try {
-            
+
             $old_image = Outlet::whereId($id)->first();
             $image_name = $old_image->image;
 
-            // Query update data 
+            // Query update data
             if ($req->hasFile('image')) {
 
                 // Delete old image
@@ -229,7 +229,7 @@ class OutletController extends Controller
                     // unlink(public_path('image/outlet/' . $image_name));
                     unlink($req->img_dir . '/' . $image_name);
                 }
-                
+
                 // Upload image
                 $image = $req->file('image');
                 $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
@@ -248,6 +248,7 @@ class OutletController extends Controller
             $outlet = Outlet::findOrFail($id);
             $outlet->company_id = $req->company_id;
             $outlet->name = $req->name;
+            $outlet->phone = $req->phone;
             $outlet->address = $req->address;
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
@@ -277,7 +278,7 @@ class OutletController extends Controller
 
 
     // Change Outlet Pin
-    public function changePin(Request $req, $id) 
+    public function changePin(Request $req, $id)
     {
         // Validasi Data
         $validator = Validator::make($req->all(), [
@@ -291,9 +292,9 @@ class OutletController extends Controller
         }
 
         try {
-            
+
             $outlet = Outlet::whereId($id)->first();
-			
+
             // Update Outlet Data
             $outlet->outlet_pin = Crypt::encrypt($req->new_password);
             $outlet->save();
@@ -333,7 +334,7 @@ class OutletController extends Controller
             $outlet->update(['is_open' => $req->status]);
 
             if ($outlet->is_open == 1) {
-                $message = 'Outlet Berhasil Di Buka';   
+                $message = 'Outlet Berhasil Di Buka';
             } else {
                 if ($req->send_report == 1 ) {
                     $order = SellingReportHelper::getTodaySelling($outlet->id);

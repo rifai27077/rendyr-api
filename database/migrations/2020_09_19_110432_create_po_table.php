@@ -24,6 +24,7 @@ class CreatePoTable extends Migration
 
             //
             $table->dateTime('po_date');
+            $table->integer('is_consignment')->default(0);
             $table->string('po_number');
             $table->integer('quantity');
             $table->decimal('unit_price', 19, 2);
