@@ -1,14 +1,14 @@
 <style>
     .struct-wrapper {
-        font-size: 0.8rem;
+        font-size: 0.7rem;
         /* font-family: 'Times New Roman', Times, serif; */
         font-family: monospace, monospace;
         color: black;
-        width: 58mm;
+        width: 100%;
     }
 
     .struct-wrapper h4, .struct-wrapper h5 {
-        font-size: 0.8rem;
+        font-size: 0.7rem;
     }
 
     .image-container {
