@@ -42,12 +42,10 @@ class ProductCategoryController extends Controller
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -61,12 +59,10 @@ class ProductCategoryController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -84,12 +80,10 @@ class ProductCategoryController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -115,14 +109,13 @@ class ProductCategoryController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
-                'id' => $category->id
+                'id' => $category->id,
+                'name' => $category->name
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -151,12 +144,10 @@ class ProductCategoryController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $category->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -174,13 +165,10 @@ class ProductCategoryController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

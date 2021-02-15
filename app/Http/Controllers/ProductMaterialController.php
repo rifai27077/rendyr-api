@@ -33,7 +33,7 @@ class ProductMaterialController extends Controller
         try {
 
             $data = ProductMaterial::has('inventory')->where('outlet_id', $req->outlet_id);
-            
+
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
@@ -148,7 +148,7 @@ class ProductMaterialController extends Controller
         // Berhasil
         try {
 
-            // Query Insert Data            
+            // Query Insert Data
             $material = new ProductMaterial;
             $material->outlet_id = $req->outlet_id;
             $material->uom_id = $req->uom_id;
@@ -175,7 +175,7 @@ class ProductMaterialController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -208,7 +208,7 @@ class ProductMaterialController extends Controller
             }
             $material->description = $req->description;
             $material->save();
-            
+
             // Update Inventory Table
             $inventory = Inventory::where('product_material_id', $id)->first();
             $inventory->uom_id = $req->uom_id;
@@ -223,7 +223,7 @@ class ProductMaterialController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -258,7 +258,7 @@ class ProductMaterialController extends Controller
 
         }
     }
-    
+
 
     // Get All For Sale Official Products Which Has Stock
     public function fetch(Request $req)
@@ -268,7 +268,6 @@ class ProductMaterialController extends Controller
             // Query Data
             $data = ProductMaterial::has('inventory')->with('uom')->where([
                 ['outlet_id', $req->outlet_id],
-                ['maintain_stock', 1]
             ])->get();
 
             // Return JSON
@@ -323,7 +322,7 @@ class ProductMaterialController extends Controller
 
         }
     }
-	
+
 
     // Get Product Material of Product
     public function getProductMaterial(Request $req, $id)
@@ -370,13 +369,13 @@ class ProductMaterialController extends Controller
 
         }
     }
-    
+
 
     // Get Start Price Of Product
     public function getProductStartPrice(Request $req, $product_id)
     {
         try {
-            
+
             // Sum Data
             $data = ProductXProductMaterial::where([
                 ['product_id', $product_id],
@@ -387,13 +386,13 @@ class ProductMaterialController extends Controller
             return response()->json($data);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
         }
     }
-	
+
 
     // Store Product Material to `product_x_product_material` Table
     public function storeProductMaterial(Request $req)
