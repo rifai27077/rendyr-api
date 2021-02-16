@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
 use App\Models\ProductCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -159,6 +160,9 @@ class ProductCategoryController extends Controller
 
             // Delete Data
             ProductCategory::whereId($id)->delete();
+
+            // Also Delete Product
+            Product::where('product_category_id', $id)->delete();
 
             // Return Success Message
             return response()->json([

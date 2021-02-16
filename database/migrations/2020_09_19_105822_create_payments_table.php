@@ -32,7 +32,7 @@ class CreatePaymentsTable extends Migration
             // E-Wallet
             $table->integer('e_wallet_id')->nullable();
 
-            // 
+            //
             $table->string('payment_code');
             $table->string('payment_method_name');
             $table->string('customer_name');
@@ -43,6 +43,7 @@ class CreatePaymentsTable extends Migration
             $table->decimal('tax_amount', 19, 2)->default(0);
             $table->decimal('payment_amount', 19, 2);
             $table->decimal('change_amount', 19, 2);
+            $table->text('description')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

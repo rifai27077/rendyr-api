@@ -1,14 +1,13 @@
 <style>
     .struct-wrapper {
-        font-size: 0.7rem;
-        /* font-family: 'Times New Roman', Times, serif; */
+        font-size: 12px;
         font-family: monospace, monospace;
         color: black;
-        width: 100%;
+        width: 58mm;
     }
 
     .struct-wrapper h4, .struct-wrapper h5 {
-        font-size: 0.7rem;
+        font-size: 12px;
     }
 
     .image-container {
@@ -37,7 +36,7 @@
             <div class="struct-header text-center">
 
                 <div class="d-flex justify-content-center align-items-center image-container">
-                    <div style='height: 100px; width: 100px; position: relative'>
+                    <div style='height: 80px; width: 80px; position: relative'>
                         <img src="{{ $imgDir . '/default-store.png' }}" alt="" class="img-product struct-image image text-center">
                     </div>
                 </div>

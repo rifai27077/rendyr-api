@@ -543,18 +543,19 @@ class ProductController extends Controller
 
             if ($product->is_retail == 1) {
                 // Update Product Material
-                $materialId = ProductXProductMaterial::where('product_id', $product->id)->first()->product_material_id;
-                $material = ProductMaterial::whereId($materialId)->first();
-                $material->name = $product->name;
-                if ($material->expired_date != '') {
-                    $material->expired_date = $req->expired_date;
-                }
-                $material->save();
+                $material = ProductXProductMaterial::where('product_id', $product->id)->first();
+                if (!empty($material)) {
+                    $materialId = $material->product_material_id;
+                    $material = ProductMaterial::whereId($materialId)->first();
+                    $material->name = $product->name;
+                    if ($material->expired_date != '') {
+                        $material->expired_date = $req->expired_date;
+                    }
+                    $material->save();
 
-                // Update Inventory
-                if ($material->maintain_stock == 1) {
+                    // Update Inventory
                     $inventory = Inventory::where('product_material_id', $materialId)->first();
-                    $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);;
+                    $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
                     $inventory->save();
                 }
             }
@@ -563,7 +564,7 @@ class ProductController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
-                'id' => $product->id
+                'id' => $product->id,
             ]);
         } catch (\Exception $e) {
 
@@ -593,8 +594,11 @@ class ProductController extends Controller
 
             // Delete Product Material if retail
             if ($product->is_retail == 1) {
-                $materialId = $productXProductMaterial->first()->product_material_id;
-                ProductMaterial::whereId($materialId)->delete();
+                $material = $productXProductMaterial->first();
+                if (!empty($material)) {
+                    $materialId = $productXProductMaterial->first()->product_material_id;
+                    ProductMaterial::whereId($materialId)->delete();
+                }
             }
 
             // Delete ProductXProductMaterial Data
