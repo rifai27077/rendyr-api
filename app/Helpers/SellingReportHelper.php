@@ -27,7 +27,7 @@ class SellingReportHelper
         return OrderDetail::where('outlet_id', $outlet_id)->has('product')->whereHas('order', function(Builder $query) {
             $query->where([
                 ['workstate_id', 2],
-                ['transaction_date', date('Y-m-d')]
+                // ['transaction_date', date('Y-m-d')]
             ]);
         })->get();
     }
@@ -41,7 +41,7 @@ class SellingReportHelper
         if ($dateType == 'days') { // Sum last 7 days
 
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
-            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');            
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
         } else if ($dateType == 'thisMonth') { // Sum this month
 
@@ -80,7 +80,7 @@ class SellingReportHelper
         } else {
             $topCount = 0;
         }
-        
+
         $bottom = $bottom->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
         if (isset($bottom->product_id)) {
             $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->count();

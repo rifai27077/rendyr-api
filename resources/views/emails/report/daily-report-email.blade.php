@@ -59,44 +59,48 @@
             <div>Laporan Penjualan {{ $data['outlet_name'] }}</div>
             <div style="margin-top: 20px">Tanggal: {{ date('d-m-Y') }}</div>
         </div>
-        @component('mail::table')
-            <div class="table-responsive">
-                <table id="table">
-                    <thead>
-                        <th>#</th>
-                        <th>Produk</th>
-                        <th>Jumlah</th>
-                        <th>Harga Jual</th>
-                        <th>Promo</th>
-                        <th>Subtotal</th>
-                        <th>Total</th>
-                    </thead>
-                    <tbody>
-                        @php
-                        $i = 1
-                        @endphp
-                        @foreach ($data['orders'] as $order)
-                            <tr>
-                                <td>{{ $i }}</td>
-                                <td>{{ $order->product_name }}</td>
-                                <td>{{ $order->quantity }}</td>
-                                <td>Rp {{ number_format($order->amount, null, null, '.') }}</td>
-                                <td>Rp {{ number_format($order->promo_amount, null, null, '.') }}</td>
-                                <td>Rp {{ number_format($order->total_amount, null, null, '.') }}</td>
-                                <td>Rp {{ number_format($order->final_amount, null, null, '.') }}</td>
-                            </tr>
+        @if (!empty($data['orders']))
+            @component('mail::table')
+                <div class="table-responsive">
+                    <table id="table">
+                        <thead>
+                            <th>#</th>
+                            <th>Produk</th>
+                            <th>Jumlah</th>
+                            <th>Harga Jual</th>
+                            <th>Promo</th>
+                            <th>Subtotal</th>
+                            <th>Total</th>
+                        </thead>
+                        <tbody>
                             @php
-                            $i++
+                            $i = 1
                             @endphp
-                        @endforeach
-                        <tr>
-                            <td style="color: black">Total Keseluruhan</td>
-                            <td style="color: black" colspan="7">Rp {{ number_format($data['summary'], null, null, '.') }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        @endcomponent
+                            @foreach ($data['orders'] as $order)
+                                <tr>
+                                    <td>{{ $i }}</td>
+                                    <td>{{ $order->product_name }}</td>
+                                    <td>{{ $order->quantity }}</td>
+                                    <td>Rp {{ number_format($order->amount, null, null, '.') }}</td>
+                                    <td>Rp {{ number_format($order->promo_amount, null, null, '.') }}</td>
+                                    <td>Rp {{ number_format($order->total_amount, null, null, '.') }}</td>
+                                    <td>Rp {{ number_format($order->final_amount, null, null, '.') }}</td>
+                                </tr>
+                                @php
+                                $i++
+                                @endphp
+                            @endforeach
+                            <tr>
+                                <td style="color: black">Total Keseluruhan</td>
+                                <td style="color: black" colspan="7">Rp {{ number_format($data['summary'], null, null, '.') }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            @endcomponent
+        @else
+            <div>Belum Ada Penjualan Hari ini</div>
+        @endif
     @endslot
 
 
