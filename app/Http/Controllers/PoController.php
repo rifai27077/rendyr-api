@@ -235,7 +235,7 @@ class PoController extends Controller
     {
         try {
 
-            //
+            // Get Po By Id
             $po = Po::whereId($id)->first();
 
             // Undo Inventory Quantity
@@ -243,7 +243,7 @@ class PoController extends Controller
             $inventory->quantity = ($inventory->quantity - $po->quantity);
             $inventory->save();
 
-            // Delete Data
+            // Delete Po
             $po->delete();
 
             // Return Success Message

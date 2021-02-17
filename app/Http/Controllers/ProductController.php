@@ -251,13 +251,10 @@ class ProductController extends Controller
                 $arr = [];
                 $isExpired = false;
                 $expiredDate = null;
-                $manageStock = false;
+                $manageStock = $item->maintain_stock;
                 foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                    if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
-                        $manageStock = true;
-                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                        array_push($arr, $stock);
-                    }
+                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    array_push($arr, $stock);
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                     if ($currentExpiredDate != null) {
                         $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
