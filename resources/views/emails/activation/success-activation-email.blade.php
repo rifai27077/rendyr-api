@@ -19,7 +19,9 @@
             <div class="card shadow-sm">
                 <div class="card-body text-dark">
                     <h4>Hai {{ $data['name'] }}</h4>
-                    <div>Akun Kamu Sudah Berhasil Di Aktivasi, Selamat Menikmati Layanan Dari Kasair</div>
+                    @if ($data['purpose'] == 'new-account')
+                        <div>Akun Kamu Sudah Berhasil Di Aktivasi, Selamat Menikmati Layanan Dari Kasair</div>
+                    @endif
                     <div>Berikut Pin Toko Kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
                     <ul>
                         <li>Pin Diatas Digunakan Fitur Buka / Tutup Toko Kamu</li>

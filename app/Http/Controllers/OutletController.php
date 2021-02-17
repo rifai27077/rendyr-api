@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Helpers\SellingReportHelper;
 use Illuminate\Validation\Rule;
+use App\Mail\SuccessActivationEmail;
 
 class OutletController extends Controller
 {
@@ -181,10 +182,18 @@ class OutletController extends Controller
             $outlet->end_date = $endDate;
             $outlet->save();
 
+            // Send E-mail
+            $data = [
+                'name' => $req->user_name,
+                'purpose' => 'new-outlet',
+                'outlet_pin' => Crypt::decrypt($outlet->outlet_pin),
+            ];
+            Mail::to($req->user_email)->send(new SuccessActivationEmail($data));
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Outlet!'
+                'message' => 'Berhasil Menambah Outlet!, Pin Outlet Akan Dikirim ke Email kamu'
             ]);
         } catch (\Exception $e) {
 
