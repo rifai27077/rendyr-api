@@ -60,6 +60,12 @@ class EmailActivationController extends Controller
                     $user = User::where('email', $activate->email)->first();
                     $user->update(['is_active' => 1]);
 
+                    // Delete Not Activated Account
+                    $user = User::where([
+                        ['email', $activate->email],
+                        ['is_active', 0]
+                    ])->delete();
+
                     // Send Email to user to inform his account is successfully activated
                     $data = [
                         'name' => $user->name,

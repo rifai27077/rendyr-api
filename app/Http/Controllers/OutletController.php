@@ -177,6 +177,7 @@ class OutletController extends Controller
             $outlet->tax_amount = $req->tax_amount;
             $outlet->enable_tax = $req->enable_tax;
             $outlet->image = $image_name;
+            $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
             $outlet->splash_screen = $image_name;
             $outlet->description = $req->description;
             $outlet->end_date = $endDate;

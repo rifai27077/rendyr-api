@@ -3,7 +3,7 @@
         font-size: 12px;
         font-family: monospace, monospace;
         color: black;
-        width: 58mm;
+        width: 100% !important;
     }
 
     .struct-wrapper h4, .struct-wrapper h5 {
