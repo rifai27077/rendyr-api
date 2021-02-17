@@ -58,7 +58,7 @@
 
             <div class="struct-info">
                 <div class='d-flex justify-content-between align-items-center'>
-                    <div>Tanggal :</div>
+                    <div>Tanggal</div>
                     @if (!isset($request))
                         <div class='struct-date'>{{ date('d-m-Y') }}</div>
                     @else
@@ -66,7 +66,7 @@
                     @endif
                 </div>
                 <div class='d-flex justify-content-between align-items-center'>
-                    <div>Kasir :</div>
+                    <div>Kasir</div>
                     @if (!isset($request))
                         <div class='cashier-name'>Nama Kasir</div>
                     @else
@@ -88,26 +88,26 @@
             <div class="struct-other-info">
                 <div class='d-flex justify-content-between align-items-center'>
                     @if (!isset($request))
-                        <div class='struct-voucher'>Kupon :</div>
+                        <div class='struct-voucher'>Kupon</div>
                         <div class='struct-voucher-name'>Nama Kupon</div>
                     @else
-                        <div class='struct-voucher'>Kupon :</div>
+                        <div class='struct-voucher'>Kupon</div>
                         <div class='struct-voucher-name'>{{ $request->voucherName }}</div>
                     @endif
                 </div>
 
                 <div class='d-flex justify-content-between align-items-center'>
                     @if (!isset($request))
-                        <div class='struct-voucher-name'>Nilai Kupon :</div>
+                        <div class='struct-voucher-name'>Nilai Kupon</div>
                         <div class='struct-voucher-amount'>20%</div>
                     @else
-                        <div class='struct-voucher-name'>Nilai Kupon :</div>
+                        <div class='struct-voucher-name'>Nilai Kupon</div>
                         <div class='struct-voucher-amount'>{{ $displayCoupon }}</div>
                     @endif
                 </div>
 
                 <div class='d-flex justify-content-between align-items-center'>
-                    <div>Pembayaran :</div>
+                    <div>Pembayaran</div>
                     @if (!isset($request))
                         <div class='struct-payment-method-name'>Metode Bayar</div>
                     @else
@@ -118,12 +118,12 @@
                 @if (isset($request))
                     @if ($request->paymentMethodName == 'EDC')
                     <div class='d-flex justify-content-between align-items-center'>
-                        <div>EDC :</div>
+                        <div>EDC</div>
                         <div class='struct-payment-method-name'>{{ $bankName }}</div>
                     </div>
                     @elseif ($request->paymentMethodName == 'E-Wallet')
                     <div class='d-flex justify-content-between align-items-center'>
-                        <div>E-Wallet :</div>
+                        <div>E-Wallet</div>
                         <div class='struct-payment-method-name'>{{ $eWalletName }}</div>
                     </div>
                     @endif
