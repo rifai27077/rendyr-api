@@ -186,7 +186,7 @@ class OutletController extends Controller
             $data = [
                 'name' => $req->user_name,
                 'purpose' => 'new-outlet',
-                'outlet_pin' => Crypt::decrypt($outlet->outlet_pin),
+                'outlet_pin' => Crypt::decrypt($outlet->first()->outlet_pin),
             ];
             Mail::to($req->user_email)->send(new SuccessActivationEmail($data));
 

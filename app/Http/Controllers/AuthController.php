@@ -43,7 +43,7 @@ class AuthController extends Controller
             'name' => 'required',
             'password' => 'required',
             'phone' => 'required|min:10',
-            'email' => ['required', 'email:rfc', new EmailIsActive($req->email)],
+            'email' => ['required', 'email:rfc,dns', new EmailIsActive($req->email)],
             'store_type' => 'required',
             'company_name' => 'required'
         ], $messages);
