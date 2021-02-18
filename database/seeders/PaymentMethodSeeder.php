@@ -38,6 +38,13 @@ class PaymentMethodSeeder extends Seeder
 
         $data = new PaymentMethod;
         $data->outlet_id = 1;
+        $data->name = 'Lainnya';
+        $data->is_e_wallet = '0';
+        $data->description = 'Lain-lain';
+        $data->save();
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
         $data->name = 'Gopay';
         $data->is_e_wallet = '1';
         $data->image = 'gopay.png';
@@ -59,6 +66,20 @@ class PaymentMethodSeeder extends Seeder
         $data->image = 'dana.png';
         $data->description = 'Bayar dengan Dana';
         $data->save();
-            
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
+        $data->name = 'BCA Barcode';
+        $data->is_e_wallet = '2';
+        $data->description = 'BCA Barcode';
+        $data->save();
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
+        $data->name = 'Transfer';
+        $data->is_e_wallet = '2';
+        $data->description = 'Transfer';
+        $data->save();
+
     }
 }

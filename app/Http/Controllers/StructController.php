@@ -34,12 +34,10 @@ class StructController extends Controller
             $arr['usedStruct'] = $structUsedByOutlet;
 
             return response()->json($arr);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -52,28 +50,24 @@ class StructController extends Controller
             $data = Outlet::whereId($req->outlet_id)->first();
             $data->struct_id = $req->struct_id;
             $data->save();
-    
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menerapkan Struk!',
                 'id' => $data->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
-
     }
 
 
     public function printStruct(Request $req)
     {
         try {
-
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $structName = $outlet->struct->name;
             $outletImage = $outlet->image;
@@ -81,6 +75,7 @@ class StructController extends Controller
             $imgDir = $req->img_dir;
             $bankName = '';
             $eWalletName = '';
+            $otherPaymentName = '';
             if ($req->paymentMethodName == 'EDC') {
                 $bankName = Bank::whereId($req->bank_id)->first()->name;
             } else if ($req->paymentMethodName == 'E-Wallet') {
@@ -88,15 +83,14 @@ class StructController extends Controller
                     ['is_e_wallet', 1],
                     ['id', $req->e_wallet_id],
                 ])->first()->name;
+            } else if ($req->paymentMethodName == 'Lainnya') {
+                $otherPaymentName = PaymentMethod::whereId($req->other_payment_method)->first()->name;
             }
-            return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName'));
-
+            return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName', 'otherPaymentName'));
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }
