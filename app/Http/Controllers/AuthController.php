@@ -43,7 +43,7 @@ class AuthController extends Controller
             'name' => 'required',
             'password' => 'required',
             'phone' => 'required|min:10',
-            'email' => ['required', 'email:rfc', new EmailIsActive($req->email)],
+            'email' => ['required', 'email:rfc,dns', new EmailIsActive($req->email)],
             'store_type' => 'required',
             'company_name' => 'required'
         ], $messages);
@@ -129,7 +129,7 @@ class AuthController extends Controller
                 }
                 if ($dayDiff < 0) {
                     $expired = true;
-                    
+
                     // return response()->json([
                     //     'title' => 'error',
                     //     'message' => 'Outlet Disuspend Karena Menunggak Biaya Langganan Atau Percobaan Gratis Anda Sudah Habis, Segera Hubungi Customer Service Kami Untuk Bantuan',
@@ -173,7 +173,7 @@ class AuthController extends Controller
         }
     }
 
-    
+
     // Reset The Password
     public function resetPassword(Request $req)
     {
@@ -211,7 +211,7 @@ class AuthController extends Controller
 
                     // Delete Code
                     $activate->delete();
-                    
+
                     // Return Success Message
                     return response()->json([
                         'title' => 'success',
@@ -228,23 +228,23 @@ class AuthController extends Controller
             }
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
         }
     }
 
-    
+
     // Logout
     public function logout(Request $req, $user_id)
     {
         foreach (User::whereId($user_id)->first()->tokens as $user) {
             $user->delete();
-        }    
+        }
         return response()->json(['success']);
     }
-    
+
 
     // Send Code For Reset Password
     public function getResetPasswordCode(Request $req)
@@ -274,7 +274,7 @@ class AuthController extends Controller
             $activation->token = Str::random(12);
             $activation->code = Str::random(6);
             $activation->save();
-            
+
             // Send Reset Password Code Via Email
             $data = [
                 'name' => $user->name,
@@ -288,7 +288,7 @@ class AuthController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

@@ -91,7 +91,7 @@ class EmailActivationHelper
 
         // Outlet
         Outlet::whereId($data->outlet_id)->delete();
-        
+
         // Delete User
         User::whereId($data->user_id)->delete();
 

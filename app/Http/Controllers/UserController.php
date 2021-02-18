@@ -11,6 +11,7 @@ use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -18,7 +19,7 @@ class UserController extends Controller
     private $rules, $pengantarRoleId = 3;
 
     // Construktor
-    public function __construct()
+    public function __construct(Request $req)
     {
         $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -28,7 +29,7 @@ class UserController extends Controller
             'email' => 'required|email:rfc,dns|unique:users,email',
             'password' => 'required|min:3',
             'absence_pin' => 'required|digits:6',
-            'salary' => 'required|numeric',
+            'salary' => Rule::requiredIf($req->role_id != 1),
             'phone' => 'required|numeric|min:10',
             'description' => 'nullable'
         ];
@@ -48,7 +49,8 @@ class UserController extends Controller
         try {
             $data = User::where([
                 ['outlet_id', $req->outlet_id],
-                ['id', '!=', $req->user_id]
+                ['id', '!=', $req->user_id],
+                ['is_owner', 0]
             ]);
 
             // Filter start_date & end_date
@@ -91,31 +93,27 @@ class UserController extends Controller
     public function store(Request $req)
     {
 
-        // Validasi Data
         $validator = $this->validation($req);
 
-        // Fail
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
 
-        // Succeed
         try {
 
             $user = new User;
 
             // Check Image
             if ($req->hasFile('profile_image')) {
-
                 $image = $req->file('profile_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/profile'), $imageName);
                 $user->profile_image = $imageName;
-
             }
 
             // Insert User Data
             $user->outlet_id = $req->outlet_id;
+            $user->is_owner = 0;
             $user->name = $req->name;
             $user->email = $req->email;
             $user->phone = $req->phone;
@@ -176,7 +174,6 @@ class UserController extends Controller
 
             // Check Image
             if ($req->hasFile('profile_image')) {
-
                 // Delete Old Image
                 $oldImageName = User::findOrFail($id)->profile_image;
                 if (!$oldImageName == 'dummy-img.png') {
@@ -184,13 +181,11 @@ class UserController extends Controller
                         unlink(public_path('image/profile/' . $oldImageName));
                     }
                 }
-
                 // Upload Image
                 $image = $req->file('profile_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/profile'), $imageName);
                 $user->profile_image = $imageName;
-
             }
 
             // Update User Data

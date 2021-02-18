@@ -19,7 +19,8 @@ class CreateUsersTable extends Migration
             // Foreign
             $table->integer('outlet_id')->nullable();
 
-            // 
+            //
+            $table->integer('is_owner')->default(0);
             $table->string('name');
             $table->string('profile_image')->default('dummy-img.png');
             $table->string('email');

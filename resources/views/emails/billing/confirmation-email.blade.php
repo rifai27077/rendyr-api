@@ -33,7 +33,7 @@
                         </tr>
                         <tr>
                             <td>Jangka Waktu Langganan</td>
-                            <td>: {{ $data['package_duration'] }}</td>
+                            <td>: {{ $data['package_duration'] }} Hari</td>
                         </tr>
                         <tr>
                             <td></td>

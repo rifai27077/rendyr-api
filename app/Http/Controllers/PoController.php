@@ -62,6 +62,13 @@ class PoController extends Controller
                 ->editColumn('total_amount', function ($data) {
                     return 'Rp ' . number_format($data->total_amount);
                 })
+                ->addColumn('supplier_name', function ($data) {
+                    if ($data->supplier) {
+                        return $data->supplier->name;
+                    } else {
+                        return '';
+                    }
+                })
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
@@ -235,7 +242,7 @@ class PoController extends Controller
     {
         try {
 
-            //
+            // Get Po By Id
             $po = Po::whereId($id)->first();
 
             // Undo Inventory Quantity
@@ -243,7 +250,7 @@ class PoController extends Controller
             $inventory->quantity = ($inventory->quantity - $po->quantity);
             $inventory->save();
 
-            // Delete Data
+            // Delete Po
             $po->delete();
 
             // Return Success Message

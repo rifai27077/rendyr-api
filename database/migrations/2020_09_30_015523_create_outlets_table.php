@@ -23,8 +23,8 @@ class CreateOutletsTable extends Migration
             // Foreign
             $table->integer('company_id');
             $table->integer('struct_id')->nullable();
-            
-            //Field 
+
+            //Field
             $table->string('name');
             $table->string('store_type');
             $table->string('code', 5);

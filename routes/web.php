@@ -530,6 +530,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/product-material/{id}', 'ProductMaterialController@update');
     // Detail Page
     $router->get('/product-material/{id}', 'ProductMaterialController@get');
+    $router->get('/get-product-of-product-material-datatable/{id}', 'ProductMaterialController@getProductOfProductMaterialDataTable');
     // Delete Page
     $router->delete('/product-material/{id}', 'ProductMaterialController@delete');
     // Material To Select in Product Detail Page

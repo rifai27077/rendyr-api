@@ -18,7 +18,7 @@ class OtherTransactionController extends Controller
 
         // Berhasil
         try {
-        
+
             $coupon = Coupon::whereId(1)->first();
             $paymentMethod = PaymentMethod::whereid(1)->first();
             $workstate = Workstate::whereId(2)->first();
@@ -38,10 +38,10 @@ class OtherTransactionController extends Controller
             $order->transaction_date = date('Y-m-d H:i:s');
             $order->save();
 
-            
+
             // Query Insert Data To `order_details` Table
             CashierHelper::storeOrderDetails($req, $order, true);
-            
+
             // Query Insert Data To `payments` Table
             CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
 
@@ -61,7 +61,7 @@ class OtherTransactionController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

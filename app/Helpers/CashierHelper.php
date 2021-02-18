@@ -71,7 +71,7 @@ class CashierHelper
         } else {
             $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
         }
-        
+
         $concatedTakeTime = $data['take_date'] . $data['take_time'];
         if ($concatedTakeTime == "") {
             $finalTakeTime = '-';
@@ -163,7 +163,7 @@ class CashierHelper
             $resultCode = '000001';
         } else {
             if (date('Y-m-d', strtotime($payment->created_at)) != date('Y-m-d')) {
-                $resultCode = '00001';                
+                $resultCode = '00001';
             } else {
                 $latestPaymentcode = intVal(substr($payment->code, - 6));
                 $latestPaymentcode += 1;
@@ -190,8 +190,9 @@ class CashierHelper
 
 
     // Store Data to `order_details` Table
-    public static function storeOrderDetails($req, $order, $countStock)
+    public static function storeOrderDetails($req, $order, $purpose)
     {
+        $countStock = null;
         foreach ($req['request'] as $item) {
             $orderDetail = new OrderDetail;
             $orderDetail->outlet_id = $req->outlet_id;
@@ -204,7 +205,8 @@ class CashierHelper
             $orderDetail->total_amount = $item['subtotal'];
             $orderDetail->final_amount = ($item['subtotal'] - $orderDetail->promo_amount);
             $orderDetail->save();
-            if ($countStock) {
+            $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
+            if ($countStock && $purpose == 'checkout') {
                 CashierHelper::countStock($item);
             }
         }

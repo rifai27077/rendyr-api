@@ -18,7 +18,7 @@ class ProductMaterial extends Model
     // Definisikan Table
     protected $table = 'product_materials';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
