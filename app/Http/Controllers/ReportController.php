@@ -2964,7 +2964,7 @@ class ReportController extends Controller
                     ->join('payments','payments.order_id','=','orders.id')
                     ->where('orders.workstate_id',2)
                     ->where('payments.payment_method_id',$req->id)
-                    ->get();
+                    ->get(); 
             
             return DataTables::of($data)
                     ->addIndexColumn()
