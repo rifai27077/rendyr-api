@@ -406,6 +406,124 @@ class ExpenseReportController extends Controller
                         ->make(true);
                 }
             }
+            // Where this day
+            else if ($req->date_type == "thisDay") {
+                $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+                $id = $req->id;
+                $type = $req->date_type;
+                $category = $req->category;
+
+                if ($req->category == "1") {
+
+                    return DataTables::of($this->expenseGeneral($id, $dateStart, $dateEnd, $type))
+                        ->addIndexColumn()
+                        ->editColumn('created_at', function ($data) {
+                            return date('d-m-Y', strtotime($data->created_at));
+                        })
+                        ->addColumn('description', function ($data) {
+                            return $data->description;
+                        })
+                        ->addColumn('category', function ($data) {
+                            return $data->expenseCategory->name;
+                        })
+                        ->addColumn('total_amount', function ($data) {
+                            $dataAmount = "Rp " . number_format($data->amount);
+                            return $dataAmount;
+                        })
+                        ->removeColumn('id')
+                        ->make(true);
+                } else if ($req->category == "2") {
+
+                    return DataTables::of($this->productMaterialExpense($id, $dateStart, $dateEnd, $type))
+                        ->addIndexColumn()
+                        ->editColumn('po_date', function ($data) {
+                            return date('d-m-Y', strtotime($data->po_date));
+                        })
+                        ->addColumn('product_material', function ($data) {
+                            return $data->productMaterial->name;
+                        })
+                        ->addColumn('category', function ($data) {
+                            return $data->expenseCategory->name;
+                        })
+                        ->addColumn('total_amount', function ($data) {
+                            $dataAmount = "Rp " . number_format($data->total_amount);
+                            return $dataAmount;
+                        })
+                        ->removeColumn('id')
+                        ->make(true);
+                } else if ($req->category == "3") {
+
+                    return DataTables::of($this->payrollExpense($id, $dateStart, $dateEnd, $type))
+                        ->addIndexColumn()
+                        ->editColumn('payroll_date', function ($data) {
+                            return date('d-m-Y', strtotime($data->payroll_date));
+                        })
+                        ->addColumn('user', function ($data) {
+                            return $data->user->name;
+                        })
+                        ->addColumn('description', function ($data) {
+                            return $data->description;
+                        })
+                        ->addColumn('period', function ($data) {
+                            return $data->period;
+                        })
+                        ->addColumn('category', function ($data) {
+                            return $data->expenseCategory->name;
+                        })
+                        ->addColumn('total_amount', function ($data) {
+                            $dataAmount = "Rp " . number_format($data->amount);
+                            return $dataAmount;
+                        })
+                        ->removeColumn('id')
+                        ->make(true);
+                } else if (
+                    $req->category == "4" ||
+                    $req->category == "5" ||
+                    $req->category == "6" ||
+                    $req->category == "7"
+                ) {
+
+                    return DataTables::of($this->otherExpense($id, $dateStart, $dateEnd, $category))
+                        ->addIndexColumn()
+                        ->editColumn('created_at', function ($data) {
+                            return date('d-m-Y', strtotime($data->created_at));
+                        })
+                        ->addColumn('explanation', function ($data) {
+                            return $data->explanation;
+                        })
+                        ->addColumn('description', function ($data) {
+                            return $data->description;
+                        })
+                        ->addColumn('category', function ($data) {
+                            return $data->expenseCategory->name;
+                        })
+                        ->addColumn('total_amount', function ($data) {
+                            $dataAmount = "Rp " . number_format($data->amount);
+                            return $dataAmount;
+                        })
+                        ->removeColumn('id')
+                        ->make(true);
+                } else if ($req->category == "semua") {
+
+                    return DataTables::of($this->showAll($id, $dateStart, $dateEnd))
+                        ->addIndexColumn()
+                        ->addColumn('name', function ($data) {
+                            return $data->name;
+                        })
+                        ->addColumn('description', function ($data) {
+                            return $data->deskripsi;
+                        })
+                        ->addColumn('category', function ($data) {
+                            return $data->category;
+                        })
+                        ->addColumn('total', function ($data) {
+                            $dataAmount = "Rp " . number_format($data->total);
+                            return $dataAmount;
+                        })
+                        ->make(true);
+                }
+            }
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
