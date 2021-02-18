@@ -82,7 +82,6 @@ class ProductController extends Controller
                 ->editColumn('sales_price', function ($data) {
                     return 'Rp ' . number_format($data->sales_price);
                 })
-                ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {

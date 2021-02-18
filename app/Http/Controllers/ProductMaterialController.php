@@ -78,13 +78,6 @@ class ProductMaterialController extends Controller
                         return false;
                     }
                 })
-                ->addColumn('is_used', function ($data) {
-                    if ($data->productXProductMaterial) {
-                        return 'Sudah Digunakan';
-                    } else {
-                        return 'Belum Digunakan';
-                    }
-                })
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
@@ -111,6 +104,41 @@ class ProductMaterialController extends Controller
             return response()->json($data);
         } catch (\Exception $e) {
 
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get Product of Product Material DataTable
+    public function getProductOfProductMaterialDataTable(Request $req, $id)
+    {
+        try {
+            // Get Data
+            $data = Product::whereHas('productXProductMaterials', function(Builder $query) use($id) {
+                $query->where('product_material_id', $id);
+            })->get();
+
+            // Return DataTable
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('category_name', function ($data) {
+                    return $data->productCategory->name;
+                })
+                ->addColumn('selling_type_name', function ($data) {
+                    return $data->sellingType->name;
+                })
+                ->addColumn('product_image', function ($data) use ($req) {
+                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
+                    return view('component.image_column', compact('image'));
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('sales_price', function ($data) {
+                    return 'Rp ' . number_format($data->sales_price);
+                })
+                ->make(true);
+        } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
