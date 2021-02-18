@@ -18,6 +18,10 @@ class ExpenseReportHelper
             $dateStart = Carbon::now();
             $dateEnd = $dateStart->subDays(7);
             $data->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+        } else if ($dateType == 'thisDay') { // Sum this day
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+            $data->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
         } else if ($dateType == 'thisMonth') { // Sum this month
             $month = Carbon::now()->format('m');
             $data->whereMonth('created_at', $month)->where('outlet_id', $outlet_id);
@@ -76,6 +80,9 @@ class ExpenseReportHelper
         if ($dateType == 'days') { // Sum last 7 days
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+        } else if ($dateType == 'thisDay') { // Sum this day
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
         } else if ($dateType == 'thisMonth') { // Sum this month
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
@@ -128,6 +135,9 @@ class ExpenseReportHelper
             $dateStart = Carbon::now()->subDays(7);
             $dateEnd = Carbon::now();
             $data = $data->whereBetween('created_at', [$dateStart, $dateEnd]);
+        } else if ($dateType == 'thisDay') { // Sum this day
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
         } else if ($dateType == 'thisMonth') { // Sum this month
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');

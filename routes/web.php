@@ -610,6 +610,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Summary route
     $router->get('/gross', 'ReportController@grossSales');
+    // Summary route profit
+    $router->get('/profit', 'ReportController@profitSales');
 
     // Selling Report
     // get all selling data
@@ -624,12 +626,28 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/report/selling-get-aggregate-value', 'ReportController@getAggregateValue');
     // selling by category
     $router->get('/selling-category', 'ReportController@sellingCategory');
+    // selling by payment method
+    $router->get('/selling-payment', 'ReportController@sellingPayment');
+    // selling by product detail
+    $router->get('/selling-product-detail', 'ReportController@sellingProductDetail');
+    // selling pop up detail order
+    $router->get('/selling-order-detail', 'ReportController@detailOrder');
+    // selling pop up detail orderType
+    $router->get('/selling-orderType-detail', 'ReportController@detailOrderType');
+    // selling pop up detail Category
+    $router->get('/selling-category-detail', 'ReportController@detailCategory');
+    // selling pop up detail Payment
+    $router->get('/selling-payment-detail', 'ReportController@detailPayment');
+    // selling COGS report
+    $router->get('/selling-cogs', 'ReportController@sellingCogs');
     // selling by category chart
     $router->get('/selling-category-chart', 'ReportController@CategoryChart');
     // selling by order_type
     $router->get('/selling-order-type', 'ReportController@sellingOrderType');
     // selling by order_type chart
     $router->get('/selling-order-type-chart', 'ReportController@OrderTypeChart');
+    // selling payment chart
+    $router->get('/selling-payment-chart', 'ReportController@paymentChart');
 
     // Expense Report
     // get all expense data
@@ -858,4 +876,5 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 // Test Route
 $router->get('/test', 'TestController@index');
+$router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');

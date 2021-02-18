@@ -43,6 +43,11 @@ class SellingReportHelper
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');            
 
+        } else if ($dateType == 'thisDay') { // Sum this Day
+
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');  
+
         } else if ($dateType == 'thisMonth') { // Sum this month
 
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');

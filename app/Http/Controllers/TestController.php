@@ -16,30 +16,101 @@ use App\Models\Po;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\ExpenseReportHelper;
 use App\Models\Order;
+use App\Models\OrderDetail;
+
 
 
 class TestController extends Controller
 {
   public function index(Request $req)
   {
-    $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
-    $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-    $req->id = 2;
+   
 
-    $data = Order::selectRaw('
-                    product_categories.name     as product_category_name,
-                    sum(order_details.total_amount) as total_amount')
+                // $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+                // $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-      ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-      ->Join('products', 'products.id', '=', 'order_details.product_id')
-      ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-      ->where('orders.workstate_id', 2)
-      ->where('orders.outlet_id', $req->id)
-      ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-      ->groupBy('product_categories.name')
-      ->get();
+                $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+                // $data = Order::selectRaw('
+                // orders.transaction_date     as created_at, 
+                // order_details.product_name  as product_name,
+                // product_categories.name     as product_category_name,
+                // products.sales_price        as sales_price,
+                
+                // order_details.quantity as quantity')
+                // ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                // ->Join('products', 'products.id', '=', 'order_details.product_id')
+                // ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                // ->join('product_x_product_material','product_x_product_material.product_id','=','products.id')
+                // ->where('orders.workstate_id', 2)
+                // ->where('orders.outlet_id', 2)
+                // ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                // ->get();
 
-    return response()->json($data);
+               
+                // $data = OrderDetail::whereBetween('created_at', [$dateStart,$dateEnd])->where('outlet_id', 2)
+                //     ->sum("total_amount");
+
+                    // $data = Order::selectRaw('
+                    //   sum(order_details.total_amount) as final')
+                    // ->join('order_details','order_details.order_id','=','orders.id')
+                    // ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
+                    // ->where('orders.workstate_id',2)
+                    // ->where('order_details.outlet_id',2)
+                    // ->get();
+
+                  //   $data = Order::selectRaw('
+                  //   sum(order_details.total_amount) as total_amount')
+                  // ->join('order_details','order_details.order_id','=','orders.id')
+                  // ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
+                  // ->where('orders.workstate_id',2)
+                  // ->where('order_details.outlet_id',2)
+                  // ->get();
+
+                  // SELECT 
+                  //     o.product_name,pc.name as kategori, 
+                  //     po.unit_price as harga_beli, 
+                  //     p.sales_price as harga_jual, 
+                  //     SUM(o.quantity) as terjual, 
+                  //     (po.unit_price*SUM(o.quantity)) as modal,
+                  //     (p.sales_price*SUM(o.quantity)) as omset, 
+                  //     (p.sales_price*SUM(o.quantity))-(po.unit_price*SUM(o.quantity)) as laba,
+                  //     s.name as supplier
+
+                  // FROM order_details as o
+                  // LEFT JOIN products as p ON o.product_id = p.id
+                  // LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                  // LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
+                  // LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
+                  // LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+                  // WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
+                  // GROUP BY o.product_id
+
+                  $data = DB::select("SELECT 
+                   
+                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
+                    
+
+                  FROM order_details as o
+                  LEFT JOIN products as p ON o.product_id = p.id
+                  LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
+                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
+                  LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = 2
+                  ");
+
+                  // $data = Order::selectRaw('
+                  //   order_details.product_name     as name,
+                  //   order_details.quantity         as quantity,
+                  //   order_details.total_amount     as amount')
+                  //   ->join('order_details','order_details.order_id','=','orders.id')
+                  //   ->join('payments','payments.order_id','=','orders.id')
+                  //   ->where('payments.payment_method_id',$req->id)
+                  //   ->get();
+                  
+                    
+                  return response()->json($data);
   }
 
   // $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')->where('outlet_id', $id)
