@@ -59,7 +59,7 @@ class UserController extends Controller
             }
 
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->addColumn('action', function($data) use ($req) {
                 $url = 'user';

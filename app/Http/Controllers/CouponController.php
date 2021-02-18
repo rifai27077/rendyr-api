@@ -40,7 +40,7 @@ class CouponController extends Controller
             }
 
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'coupon';
@@ -91,7 +91,7 @@ class CouponController extends Controller
             return response()->json($e->getMessage(), 500);
 
         }
-    }    
+    }
 
 
     // Get 1 Data
@@ -157,7 +157,7 @@ class CouponController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -204,7 +204,7 @@ class CouponController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

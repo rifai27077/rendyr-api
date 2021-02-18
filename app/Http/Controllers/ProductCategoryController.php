@@ -28,7 +28,7 @@ class ProductCategoryController extends Controller
         try {
 
             // Query Data
-            $data = ProductCategory::where('outlet_id', $req->outlet_id)->get();
+            $data = ProductCategory::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {

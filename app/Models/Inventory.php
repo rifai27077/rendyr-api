@@ -18,7 +18,7 @@ class Inventory extends Model
     // Definisikan Table
     protected $table = 'inventories';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
