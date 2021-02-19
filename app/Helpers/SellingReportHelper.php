@@ -27,7 +27,7 @@ class SellingReportHelper
         return OrderDetail::where('outlet_id', $outlet_id)->has('product')->whereHas('order', function(Builder $query) {
             $query->where([
                 ['workstate_id', 2],
-                // ['transaction_date', date('Y-m-d')]
+                ['transaction_date', date('Y-m-d')]
             ]);
         })->get();
     }
@@ -46,7 +46,7 @@ class SellingReportHelper
         } else if ($dateType == 'thisDay') { // Sum this Day
 
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
-            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');  
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
         } else if ($dateType == 'thisMonth') { // Sum this month
 

@@ -16,6 +16,8 @@ use App\Helpers\SellingReportHelper;
 use Illuminate\Validation\Rule;
 use App\Mail\SuccessActivationEmail;
 
+use function PHPUnit\Framework\isEmpty;
+
 class OutletController extends Controller
 {
 

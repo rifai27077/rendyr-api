@@ -59,12 +59,13 @@
             <div>Laporan Penjualan {{ $data['outlet_name'] }}</div>
             <div style="margin-top: 20px">Tanggal: {{ date('d-m-Y') }}</div>
         </div>
-        @if (!empty($data['orders']))
+        @if (count($data['orders']) != 0)
             @component('mail::table')
                 <div class="table-responsive">
                     <table id="table">
                         <thead>
                             <th>#</th>
+                            <th>Nomor Struk</th>
                             <th>Produk</th>
                             <th>Jumlah</th>
                             <th>Harga Jual</th>
@@ -79,6 +80,7 @@
                             @foreach ($data['orders'] as $order)
                                 <tr>
                                     <td>{{ $i }}</td>
+                                    <td>{{ $order->code }}</td>
                                     <td>{{ $order->product_name }}</td>
                                     <td>{{ $order->quantity }}</td>
                                     <td>Rp {{ number_format($order->amount, null, null, '.') }}</td>
