@@ -32,7 +32,7 @@ class PromoTypeController extends Controller
             }
 
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->addColumn('action', function($data) use($req) {
                 $url = 'promo-type';
@@ -70,7 +70,7 @@ class PromoTypeController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -100,7 +100,7 @@ class PromoTypeController extends Controller
 
     // Store Data
     public function store(Request $req)
-    {   
+    {
         // Validasi Data
         $validator = $this->validation($req);
 
@@ -123,7 +123,7 @@ class PromoTypeController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -157,7 +157,7 @@ class PromoTypeController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -183,7 +183,7 @@ class PromoTypeController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

@@ -14,7 +14,7 @@ class SupplierController extends Controller
     {
         try {
             // Query
-            $data = Supplier::where('outlet_id', $req->outlet_id)->get();
+            $data = Supplier::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
 
             // DataTable
             return DataTables::of($data)

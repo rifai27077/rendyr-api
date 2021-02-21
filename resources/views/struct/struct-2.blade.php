@@ -109,24 +109,17 @@
                     @if (!isset($request))
                         <div class='struct-payment-method-name'>Metode Bayar</div>
                     @else
-                        <div class='struct-payment-method-name'>{{ $request->paymentMethodName }}</div>
+                        @if ($request->paymentMethodName == 'EDC')
+                            <div class='struct-payment-method-name'>{{ $bankName }}</div>
+                        @elseif ($request->paymentMethodName == 'E-Wallet')
+                            <div class='struct-payment-method-name'>{{ $eWalletName }}</div>
+                        @elseif ($request->paymentMethodName == 'Lainnya')
+                            <div class='struct-payment-method-name'>{{ $otherPaymentName }}</div>
+                        @else
+                            <div class='struct-payment-method-name'>{{ $request->paymentMethodName }}</div>
+                        @endif
                     @endif
                 </div>
-
-                @if (isset($request))
-                    @if ($request->paymentMethodName == 'EDC')
-                    <div class='d-flex justify-content-between align-items-center'>
-                        <div>EDC</div>
-                        <div class='struct-payment-method-name'>{{ $bankName }}</div>
-                    </div>
-                    @elseif ($request->paymentMethodName == 'E-Wallet')
-                    <div class='d-flex justify-content-between align-items-center'>
-                        <div>E-Wallet</div>
-                        <div class='struct-payment-method-name'>{{ $eWalletName }}</div>
-                    </div>
-                    @endif
-                @endif
-            </div>
 
             <div class="my-1 struct-devider" style="border-top: 2px solid #00f"></div>
 

@@ -437,6 +437,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Other
     $router->get('/payment-methods/fetch', 'PaymentMethodController@fetch');
     $router->get('/payment-methods/fetch-e-wallet', 'PaymentMethodController@fetchEWallet');
+    $router->get('/payment-methods/fetch-other-payment-methods', 'PaymentMethodController@fetchOtherPaymentMethod');
 
 
     // Payment Route

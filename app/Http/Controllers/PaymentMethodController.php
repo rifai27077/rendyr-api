@@ -28,25 +28,23 @@ class PaymentMethodController extends Controller
             // Query Data
             $data = PaymentMethod::all();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use ($req) {
-                $url = 'payment-method';
-                $outlet_id = $req->outlet_id;
-                $role_id = $req->role_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'payment-method';
+                    $outlet_id = $req->outlet_id;
+                    $role_id = $req->role_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->removeColumn('id')
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -60,12 +58,28 @@ class PaymentMethodController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+        }
+    }
+
+
+    // Get Other Payment Method
+    public function fetchOtherPaymentMethod()
+    {
+        try {
+
+            // Query Data
+            $data = PaymentMethod::where('is_e_wallet', 2)->get();
+
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
         }
     }
 
@@ -80,12 +94,10 @@ class PaymentMethodController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
         }
     }
 
@@ -100,12 +112,10 @@ class PaymentMethodController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -134,12 +144,10 @@ class PaymentMethodController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $payment_method->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -168,12 +176,10 @@ class PaymentMethodController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $payment_method->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -191,13 +197,10 @@ class PaymentMethodController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
         }
     }
-
 }

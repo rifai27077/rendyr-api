@@ -33,6 +33,7 @@
         data-payment-method-name="{{ $data->payment->payment_method_name }}"
         data-e-wallet-id="{{ $data->payment->e_wallet_id }}"
         data-bank-id="{{ $data->payment->bank_id }}"
+        data-other-payment-method="{{ $data->payment->payment_method_id }}"
         {{--
         data-total-after-discount="{{ $data->payment->total_amount - $data->payment->coupon_amount }}"
         data-tax-amount="{{ $data->tax_amount }}"
@@ -76,7 +77,7 @@
 
 @if ($data->workstate_id == 1)
 <button class="btn my-1 btn-sm btn-teal shadow-sm btn-send-receipt"
-{{-- General Order Data --}} 
+{{-- General Order Data --}}
 data-is-percent={{ $data->coupon->is_percent }} data-id={{ $data->id }}
 data-workstate-id="{{ $data->workstate_id }}" data-coupon-id={{ $data->coupon_id }}
 data-coupon-name="{{ $data->coupon_name }}" data-coupon-amount="{{ $data->coupon->amount }}"
@@ -91,7 +92,7 @@ data-total-promo-amount="{{ $data->total_promo_amount }}"
 data-order-date="{{ date('d-m-Y', strtotime($data->created_at)) }}"
 data-outlet-name="{{ $data->outlet->name }}"
 data-outlet-address="{{ $data->outlet->address }}"
-{{-- Paid Order Data (Struct) --}} 
+{{-- Paid Order Data (Struct) --}}
 @if ($data->workstate_id == '2')
   data-struct-date="{{ date('d-m-Y H:i', strtotime($data->payment->created_at)) }}"
   data-struct-number="{{ $data->payment->payment_code }}"

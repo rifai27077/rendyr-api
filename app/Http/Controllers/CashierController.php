@@ -33,6 +33,8 @@ class CashierController extends Controller
             $rules['card_number'] = 'required|numeric';
         } else if ($req->payment_method_id == '3') {
             $rules['e_wallet_id'] = 'required';
+        } else if ($req->payment_method_id == '4') {
+            $rules['other_payment_method'] = 'required';
         }
         return Validator::make($req->all(), $rules);
     }
@@ -109,13 +111,10 @@ class CashierController extends Controller
                 })
                 ->addColumn('stock', function ($data) {
                     $arr = [];
-                    $manageStock = false;
+                    $manageStock = $data->maintain_stock;
                     foreach ($data->productXProductMaterials as $productXProductMaterial) {
-                        if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
-                            $manageStock = true;
-                            $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                            array_push($arr, $stock);
-                        }
+                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                        array_push($arr, $stock);
                     }
                     if ($manageStock) {
                         return min($arr);
@@ -124,13 +123,7 @@ class CashierController extends Controller
                     }
                 })
                 ->addColumn('manage_stock', function ($data) {
-                    $manageStock = false;
-                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
-                        if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
-                            $manageStock = true;
-                        }
-                    }
-                    return $manageStock;
+                    return $data->manage_stock;
                 })
                 ->make(true);
 

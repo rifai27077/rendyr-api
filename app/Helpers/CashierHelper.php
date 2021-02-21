@@ -235,6 +235,9 @@ class CashierHelper
             $methodId = $req->e_wallet_id;
             $payment->e_wallet_id = $req->e_wallet_id;
             $payment->payment_amount = $req->final_total_after_tax;
+        } else if ($req->payment_method_id == '4') {
+            $methodId = $req->other_payment_method;
+            $payment->payment_amount = $req->final_total_after_tax;
         }
         $payment->payment_method_id = $methodId;
         $payment->payment_method_name = $paymentMethod->name;
@@ -245,6 +248,7 @@ class CashierHelper
         $payment->total_promo_amount = $req->total_promo_amount;
         $payment->tax_amount = ($req->tax_amount / 100) * $req->total;
         $payment->change_amount = $req->change_amount;
+        $payment->description = $req->description;
         $payment->save();
     }
 }

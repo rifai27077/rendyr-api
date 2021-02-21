@@ -59,7 +59,7 @@ class ProductController extends Controller
             }
 
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'product';
@@ -147,7 +147,7 @@ class ProductController extends Controller
                     ]);
             }
 
-            $data = $data->with('promo:id,amount,is_percent,end_date')->get();
+            $data = $data->with('promo:id,amount,is_percent,end_date')->orderBy('created_at', 'DESC')->get();
 
             $data->transform(function ($item) {
                 $arr = [];

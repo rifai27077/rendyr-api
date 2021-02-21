@@ -39,7 +39,7 @@ class ProductMaterialController extends Controller
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
-            $data = $data->get();
+            $data = $data->orderBy('created_at', 'DESC')->get();
 
             // // Filter From Bahan Baku Retail
             // $newData = $data->transform(function($item) {

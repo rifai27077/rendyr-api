@@ -31,7 +31,7 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = Inventory::has('productMaterial')->where('outlet_id', $req->outlet_id)->get();
+            $data = Inventory::has('productMaterial')->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) use($req) {
@@ -129,14 +129,14 @@ class InventoryController extends Controller
                 })
                 ->removeColumn('id')
                 ->make(true);
-            
+
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
         }
-    } 
+    }
 
 
     // Store Data
@@ -163,7 +163,7 @@ class InventoryController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -197,7 +197,7 @@ class InventoryController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -223,7 +223,7 @@ class InventoryController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
