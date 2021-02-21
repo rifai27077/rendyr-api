@@ -69,7 +69,7 @@ class MessageVendorController extends Controller
     public function getUsername($id)
     {
         try{
-            $data = UserXRole::where("id",$id)->with(["user","role","outlet"])->get();
+            $data = UserXRole::where("user_id",$id)->with(["user","role","outlet"])->get();
            
             return response()->json([$data],200);
         }catch(\Exception $e){
