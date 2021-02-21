@@ -48,7 +48,7 @@ class ManageOutletController extends Controller
             ->make(true);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -60,7 +60,7 @@ class ManageOutletController extends Controller
     public function suspend(Request $req, $outlet_id)
     {
         try {
-            
+
             // Suspend Outlet
             $outlet = Outlet::whereId($outlet_id)->first();
             $outlet->update([
@@ -75,7 +75,7 @@ class ManageOutletController extends Controller
             ]);
 
         } catch (\Exception $e) {
-    
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -87,7 +87,7 @@ class ManageOutletController extends Controller
     public function remind(Request $req, $outlet_id)
     {
         try {
-            
+
             $user = User::whereHas('userXRole', function(Builder $query) {
                 $query->where('role_id', 1);
             })->where('outlet_id', $req->outlet_id)->first();
@@ -113,7 +113,7 @@ class ManageOutletController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

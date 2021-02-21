@@ -55,11 +55,11 @@
 
     {{-- Subcopy --}}
     @slot('subcopy')
-        <div style="text-align: center; font-weight: 600">
-            <div>Laporan Penjualan {{ $data['outlet_name'] }}</div>
-            <div style="margin-top: 20px">Tanggal: {{ date('d-m-Y') }}</div>
-        </div>
         @if (count($data['orders']) != 0)
+            <div style="text-align: center; font-weight: 600">
+                <div>Laporan Penjualan {{ $data['outlet_name'] }}</div>
+                <div style="margin-top: 20px">Tanggal: {{ date('d-m-Y') }}</div>
+            </div>
             @component('mail::table')
                 <div class="table-responsive">
                     <table id="table">
@@ -101,7 +101,9 @@
                 </div>
             @endcomponent
         @else
-            <div>Belum Ada Penjualan Hari ini</div>
+            <div style="text-align: center; font-weight: 600">
+                Belum Ada Penjualan Hari ini
+            </div>
         @endif
     @endslot
 

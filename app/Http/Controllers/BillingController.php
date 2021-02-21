@@ -104,9 +104,7 @@ class BillingController extends Controller
         try {
 
             // Query Data
-            $data = Billing::where([
-                ['workstate_id', '!=', 12]
-            ])->orderBy('workstate_id')->get();
+            $data = Billing::orderBy('workstate_id')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
@@ -129,7 +127,9 @@ class BillingController extends Controller
                 })
                 ->editColumn('workstate_name', function ($data) {
                     if ($data->workstate_id == 13) {
-                        return 'Invoice';
+                        return 'Sudah Bayar';
+                    } else if ($data->workstate_id == 12) {
+                        return 'Belum Bayar';
                     } else {
                         return 'Terkonfirmasi';
                     }

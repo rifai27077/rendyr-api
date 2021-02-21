@@ -15,14 +15,13 @@ class CreatePromosTable extends Migration
     {
         Schema::create('promos', function (Blueprint $table) {
             $table->id();
-            
+
             // Foreign
             $table->integer('outlet_id');
-            $table->integer('promo_type_id');
+            $table->integer('promo_type_id')->nullable();
 
-            // 
+            //
             $table->string('name');
-            // $table->decimal('max_amount')->default(0);
             $table->decimal('amount', 19, 2);
             $table->integer('is_percent');
             $table->text('description')->default('');

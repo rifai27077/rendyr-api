@@ -114,7 +114,6 @@ class ExpenseReportController extends Controller
             ->union($operational)
             ->get();
 
-        
         return $electronic;
     }
 
@@ -123,6 +122,9 @@ class ExpenseReportController extends Controller
         if ($req->date_type == "days") {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == 'thisDay') { // Sum this Day
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
@@ -206,6 +208,9 @@ class ExpenseReportController extends Controller
         if ($req->date_type == "days") {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == 'thisDay') { // Sum this Day
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');

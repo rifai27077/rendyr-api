@@ -13,8 +13,11 @@ use App\Mail\DailyReportEmail;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Helpers\SellingReportHelper;
+use App\Jobs\DailyReportEmailJob;
 use Illuminate\Validation\Rule;
 use App\Mail\SuccessActivationEmail;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 use function PHPUnit\Framework\isEmpty;
 
@@ -326,7 +329,7 @@ class OutletController extends Controller
     }
 
 
-    // Change Status Outlet
+    // Change Status Outletenv
     public function changeStatus(Request $req, $id)
     {
         // Validasi Data
@@ -355,7 +358,10 @@ class OutletController extends Controller
                         'orders' => $order,
                         'summary' => $order->sum('final_amount')
                     ];
-                    Mail::to($req->email)->send(new DailyReportEmail($data));
+                    $users = User::select('email')->where('outlet_id', $id)->whereHas('userXRole', function(Builder $query) {
+                        $query->where('role_id', 1);
+                    })->get();
+                    Mail::to($users)->send(new DailyReportEmail($data));
                     $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke E-mail Anda';
                 } else {
                     $message = 'Outlet Berhasil Di Tutup';
