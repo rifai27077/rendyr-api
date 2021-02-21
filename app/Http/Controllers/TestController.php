@@ -86,19 +86,19 @@ class TestController extends Controller
                   // WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
                   // GROUP BY o.product_id
 
-                  $data = DB::select("SELECT 
+                  // $data = DB::select("SELECT 
                    
-                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
+                  //   (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
                     
 
-                  FROM order_details as o
-                  LEFT JOIN products as p ON o.product_id = p.id
-                  LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-                  LEFT JOIN suppliers as s ON s.id = po.supplier_id 
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = 2
-                  ");
+                  // FROM order_details as o
+                  // LEFT JOIN products as p ON o.product_id = p.id
+                  // LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                  // LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
+                  // LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
+                  // LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+                  // WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = 2
+                  // ");
 
                   // $data = Order::selectRaw('
                   //   order_details.product_name     as name,
@@ -108,6 +108,16 @@ class TestController extends Controller
                   //   ->join('payments','payments.order_id','=','orders.id')
                   //   ->where('payments.payment_method_id',$req->id)
                   //   ->get();
+
+                  $data = Order::selectRaw('
+            order_details.order_id         as nameDetail,
+            payments.payment_code          as code,
+            order_details.product_name     as name,
+            order_details.quantity         as quantity,
+            order_details.total_amount     as amount')
+            ->join('order_details','order_details.order_id','=','orders.id')
+            ->join('payments','payments.order_id','=','orders.id')
+            ->where('order_details.order_id',2)->get();
                   
                     
                   return response()->json($data);
