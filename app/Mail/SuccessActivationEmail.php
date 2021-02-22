@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class SuccessActivationEmail extends Mailable implements ShouldQueue
+class SuccessActivationEmail extends Mailable
 {
     use Queueable, SerializesModels;
 

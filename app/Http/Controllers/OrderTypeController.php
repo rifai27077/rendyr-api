@@ -58,9 +58,10 @@ class OrderTypeController extends Controller
             'customer_id' => 'required|numeric',
             'customer_name' => 'required',
             'customer_phone' => 'required|numeric|digits:12',
-            'customer_email' => 'required|email:rfc,dns',
+            'customer_email' => 'nullable',
             'customer_address' => 'required|min:5',
             'agent_id' => 'required|exists:App\Models\User,id',
+            'vehicle_id' => 'nullable',
             'postal_fee' => 'nullable|numeric',
             'city' => 'required',
             'description' => 'nullable',
@@ -97,5 +98,5 @@ class OrderTypeController extends Controller
             return response()->json($req->all());
         }
     }
-    
+
 }

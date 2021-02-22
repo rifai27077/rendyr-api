@@ -117,13 +117,14 @@ class ExpenseReportHelper
             'Penggajian' => intval($payroll->sum('amount')),
         ];
 
+        $response['min'] = [
+            'key' => array_keys($arr, min($arr))[0],
+            'value' => min($arr)
+        ];
+
         $response['max'] = [
             'key' => array_keys($arr, max($arr))[0],
             'value' => max($arr)
-        ];
-        $response['min'] = [
-            'key' => array_keys($arr, min(array_filter($arr)))[0],
-            'value' => min(array_filter($arr))
         ];
 
         return $response;

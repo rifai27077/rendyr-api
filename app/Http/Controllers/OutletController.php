@@ -358,10 +358,10 @@ class OutletController extends Controller
                         'orders' => $order,
                         'summary' => $order->sum('final_amount')
                     ];
-                    $users = User::select('email')->where('outlet_id', $id)->whereHas('userXRole', function(Builder $query) {
-                        $query->where('role_id', 1);
-                    })->get();
-                    Mail::to($users)->send(new DailyReportEmail($data));
+                    // $users = User::select('email')->where('outlet_id', $id)->whereHas('userXRole', function(Builder $query) {
+                    //     $query->where('role_id', 1);
+                    // })->get();
+                    Mail::to($req->email)->send(new DailyReportEmail($data));
                     $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke E-mail Anda';
                 } else {
                     $message = 'Outlet Berhasil Di Tutup';

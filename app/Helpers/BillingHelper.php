@@ -85,7 +85,7 @@ class BillingHelper
     //             'day_diff' => $dayDiff,
     //             'message' => $message
     //         ];
-    //     } else {            // if NOT suspended 
+    //     } else {            // if NOT suspended
     //         if ($dayDiff == 0) {
     //             $message = 'Mode Gratis Akan Berakhir Hari Ini';
     //         } else if ($dayDiff < 0) {
