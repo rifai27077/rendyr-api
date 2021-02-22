@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Carbon;
 
 class MessageVendorController extends Controller
 {
@@ -41,7 +42,10 @@ class MessageVendorController extends Controller
     public function getLatestMessage()
     {
         try{
-            $data = Message::where('outlet_id_to',1)->where('is_read',0)->with(["user"])->get();
+            // $data = Message::where('outlet_id_to',1)->where('is_read',0)->with(["user"])->get();
+            $dateStart = Carbon::now()->subDay(3)->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+            $data = Message::where('outlet_id_to',1)->whereBetween('created_at',[$dateStart,$dateEnd])->with(["user"])->get();
 
             return response()->json($data); 
         }catch(\Exception $e){
