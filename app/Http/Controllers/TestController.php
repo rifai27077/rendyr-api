@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use App\Helpers\ExpenseReportHelper;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Models\Message;
 
 
 
@@ -109,15 +110,7 @@ class TestController extends Controller
                   //   ->where('payments.payment_method_id',$req->id)
                   //   ->get();
 
-                  $data = Order::selectRaw('
-            order_details.order_id         as nameDetail,
-            payments.payment_code          as code,
-            order_details.product_name     as name,
-            order_details.quantity         as quantity,
-            order_details.total_amount     as amount')
-            ->join('order_details','order_details.order_id','=','orders.id')
-            ->join('payments','payments.order_id','=','orders.id')
-            ->where('order_details.order_id',2)->get();
+                  $data = Message::where('outlet_id_to',1)->whereBetween('created_at',[$dateStart,$dateEnd])->with(["user"])->get();
                   
                     
                   return response()->json($data);
