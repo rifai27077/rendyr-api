@@ -18,8 +18,8 @@ class EmailActivationHelper
     {
         // Create Company
         $company = new Company;
-        $company->name = $req->name;
-        $company->description = 'Perusahaan ' . $req->name;
+        $company->name = $req->company_name;
+        $company->description = 'Usaha ' . $req->name;
         $company->save();
 
         $dateStart = date('Y-m-d');
@@ -28,15 +28,20 @@ class EmailActivationHelper
         // Create Outlet
         $outlet = new Outlet;
         $outlet->company_id = $company->id;
+        $outlet->struct_id = 1;
         if ($req->store_type == 'else') {
-            $outlet->name = 'Toko ' . explode(' ', $req->name)[0];
-            $outlet->description = 'Toko ' . $req->name;
+            $outlet->name = 'Toko ' . explode(' ', $req->company_name )[0];
+            $outlet->description = 'Toko ' . $req->company_name ;
+            $outlet->store_type = 'Lainnya';
         } else {
-            $outlet->name = $req->store_type . ' ' . $req->name;
-            $outlet->description = $req->store_type . ' ' . $req->name;
+            $outlet->name = $req->store_type . ' ' . $req->company_name ;
+            $outlet->description = $req->store_type . ' ' . $req->company_name ;
+            $outlet->store_type = $req->store_type;
         }
         $outlet->code = '00001';
         $outlet->is_open = 1;
+        $outlet->phone = $req->phone;
+        $outlet->start_date = $dateStart;
         $outlet->end_date = $dateEnd;
         $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
         $outlet->save();
@@ -86,7 +91,7 @@ class EmailActivationHelper
 
         // Outlet
         Outlet::whereId($data->outlet_id)->delete();
-        
+
         // Delete User
         User::whereId($data->user_id)->delete();
 

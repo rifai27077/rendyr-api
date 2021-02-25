@@ -21,7 +21,7 @@ class CreateEmployeesTable extends Migration
             
             //
             $table->string('npwp');
-            $table->bigInteger('salary');
+            $table->decimal('salary', 19, 2);
             $table->softDeletes();
             $table->timestamps();
         });

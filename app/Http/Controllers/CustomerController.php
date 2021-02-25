@@ -8,6 +8,7 @@ use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
+use App\Rules\EmailUnique;
 
 class CustomerController extends Controller
 {
@@ -21,9 +22,9 @@ class CustomerController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
             'name' => 'required|min:3',
-            'email' => 'required|email:rfc,dns|unique:customers,email',
+            'email' => 'nullable|email:rfc,dns|unique:customers,email',
             'description' => 'nullable',
-            'address' => 'required',
+            'address' => 'nullable',
             'phone' => 'required|numeric|min:10'
         ];
     }
@@ -49,7 +50,7 @@ class CustomerController extends Controller
             }
 
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'customer';
@@ -128,7 +129,7 @@ class CustomerController extends Controller
     public function orderHistory($customer_id)
     {
         try {
-            
+
             // Query Data
             $data = Payment::has('paymentMethod')->where('customer_id', $customer_id)->get();
             return DataTables::of($data)
@@ -161,12 +162,12 @@ class CustomerController extends Controller
 
 
     // Detail Page - for Order Detail History Modal
-    public function orderDetailHistory($order_id)
+    public function orderDetailHistory(Request $req, $order_id)
     {
         try {
-            
+
             // Query Data
-            $data = OrderDetail::where('order_id', $order_id)->get();
+            $data = OrderDetail::where('order_id', $req->order_id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
@@ -176,7 +177,10 @@ class CustomerController extends Controller
                 ->editColumn('amount', function ($data) {
                     return 'Rp ' . number_format($data->amount);
                 })
-                ->addColumn('total_amount', function ($data) {
+                ->editColumn('promo_amount', function ($data) {
+                    return 'Rp ' . number_format($data->promo_amount);
+                })
+                ->addColumn('final_amount', function ($data) {
                     return 'Rp ' . number_format($data->total_amount);
                 })
                 ->make(true);
@@ -194,6 +198,7 @@ class CustomerController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
+        $this->rules['email'] = ['required', 'email:rfc,dns', new EmailUnique($req->outlet_id)];
         $validator = $this->validation($req);
 
         // Gagal
@@ -215,7 +220,7 @@ class CustomerController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -240,7 +245,7 @@ class CustomerController extends Controller
 
             // Query Update Data
             $customer = Customer::whereId($id)->first();
-            $customer->update($req->except('_method'));            
+            $customer->update($req->except('_method'));
 
             // Return Success Message
             return response()->json([
@@ -250,7 +255,7 @@ class CustomerController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

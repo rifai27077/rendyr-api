@@ -20,7 +20,7 @@ class BillingSeeder extends Seeder
 
         // Truncate Table
         Billing::truncate();
-        
+
         $outlet = Outlet::whereId(2)->first();
         $subscription = SubscriptionPackage::whereId(1)->first();
         $workstate = Workstate::whereId(12)->first();

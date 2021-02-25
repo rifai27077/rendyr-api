@@ -29,16 +29,14 @@ class BillingController extends Controller
 
             // return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
-    
+
     // Get Billing For Outlet
     public function getOutletBilling(Request $req, $outlet_id)
     {
@@ -74,12 +72,10 @@ class BillingController extends Controller
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -94,25 +90,23 @@ class BillingController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
-    }    
+    }
 
 
     // Get Unconfirmed Billing DataTable for Vendor
     public function getVendorBilling(Request $req)
     {
         try {
-            
+
             // Query Data
             $data = Billing::where([
-                ['workstate_id', 13]
-            ])->get();
+                ['workstate_id', '!=', 12]
+            ])->orderBy('workstate_id')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
@@ -133,18 +127,23 @@ class BillingController extends Controller
                 ->addColumn('outlet_address', function ($data) {
                     return $data->outlet->address;
                 })
+                ->editColumn('workstate_name', function ($data) {
+                    if ($data->workstate_id == 13) {
+                        return 'Invoice';
+                    } else {
+                        return 'Terkonfirmasi';
+                    }
+                })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -159,12 +158,10 @@ class BillingController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -174,100 +171,14 @@ class BillingController extends Controller
     {
         try {
 
-            $response = BillingHelper::checkIsSubscribed($outlet_id);
-            // $response = [];
-            // // Get Unpaid Billing
-            // $unpaidBilling = Billing::where([
-            //     ['outlet_id', $outlet_id],
-            //     ['workstate_id', 12],
-            //     // ['end_date', '>', date('Y-m-d')]
-            // ])->whereHas('outlet', function (Builder $query) {
-            //     $query->where('end_date', '>', date('Y-m-d'));
-            // });
-            // if ($unpaidBilling->count() != 0) {
-            //     $compareDate = strtotime($unpaidBilling->first()->end_date) - strtotime(date('Y-m-d'));
-            //     $response = [
-            //         'status' => 'unpaid',
-            //         'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
-            //         'billing_id' => $unpaidBilling->first()->id,
-            //         'package' => SubscriptionPackage::whereId($unpaidBilling->first()->subscription_package_id)->first()
-            //     ];
-            // } else {
-            //     // Get Paid Billing
-            //     $paidBilling = Billing::where([
-            //         ['outlet_id', $outlet_id],
-            //         ['workstate_id', 13]
-            //     ])->whereHas('outlet', function (Builder $query) {
-            //         $query->where('end_date', '>', date('Y-m-d'));
-            //     });
-            //     if ($paidBilling->count() != 0) {
-            //         $response = [
-            //             'status' => 'paid',
-            //             'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
-            //             'package' => SubscriptionPackage::whereId($paidBilling->first()->subscription_package_id)->first()
-            //         ];
-            //     } else {
-            //         // Get Confirmed Billing
-            //         $confirmedBilling = Billing::where([
-            //             ['outlet_id', $outlet_id],
-            //             ['workstate_id', 14]
-            //         ])->whereHas('outlet', function (Builder $query) {
-            //             $query->where('end_date', '>', date('Y-m-d'));
-            //         });
-            //         if ($confirmedBilling->count() != 0) {
-            //             $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-            //             $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-            //             $dayDiff = round($compareDate / (60 * 60 * 24));
-            //             $response = [
-            //                 'status' => 'confirmed',
-            //                 'day_diff' => $dayDiff,
-            //                 'message' => 'Pembayaran Sudah Dikonfirmasi Oleh Admin, Selamat Menikmati Layanan Kasair',
-            //                 'package' => SubscriptionPackage::whereId($confirmedBilling->first()->subscription_package_id)->first()
-            //             ];
-            //         } else {
-            //             // Check is Suspended or Free Trial
-            //             $suspended = Billing::where('outlet_id', $req->outlet_id)->whereHas('outlet', function (Builder $query) {
-            //                 $query->where('end_date', '>', date('Y-m-d'));
-            //             });
-            //             if ($suspended->count() != 0) {
-            //                 // Suspended
-            //                 $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-            //                 $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-            //                 $dayDiff = round($compareDate / (60 * 60 * 24));
-            //                 $response = [
-            //                     'status' => 'ended',
-            //                     'day_diff' => $dayDiff += 14,
-            //                     'message' => 'Masa Berlangganan Anda Sudah Habis, Sisa Masa Toleransi ' . $dayDiff . ' Hari'
-            //                 ];
-            //             } else if ($suspended->count() == 0) {
-            //                 // Free Trial Mode
-            //                 $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-            //                 if ($outletEndDate < date('Y-m-d')) {
-            //                     $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-            //                     $dayDiff = round($compareDate / (60 * 60 * 24));
-            //                     $response = [
-            //                         'status' => 'free trial',
-            //                         'day_diff' => $dayDiff,
-            //                         'message' => 'Anda Menggunakan Mode Percobaan Gratis Selama ' . $dayDiff . ' Hari'
-            //                     ];
-            //                 } else {
-            //                     $response = [
-            //                         'status' => 'not subscribed',
-            //                     ];
-            //                 }
-            //             }
-            //         }
-            //     }
-            // }
-            
+            $response = BillingHelper::outletStatus($outlet_id);
+
             // Return JSON
             return response()->json($response);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -276,7 +187,7 @@ class BillingController extends Controller
     public function subscribe(Request $req, $outlet_id)
     {
         try {
-            
+
             // Query Insert Data
             $package = SubscriptionPackage::whereId($req->subscription_package_id)->first();
             $outlet = Outlet::whereId($outlet_id)->first();
@@ -299,12 +210,10 @@ class BillingController extends Controller
                 'message' => 'Silahkan Ikuti Instruksi Selanjutnya',
                 'id' => $data->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -325,7 +234,7 @@ class BillingController extends Controller
         }
 
         try {
-            
+
             // Upload Image
             $image = $req->file('billing_image');
             $imageName = $image->getClientOriginalName();
@@ -346,12 +255,10 @@ class BillingController extends Controller
                 'message' => 'Harap Tunggu Konfirmasi Dari Admin Ya, Terima Kasih!',
                 'id' => $data->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -364,7 +271,7 @@ class BillingController extends Controller
             $subscription = SubscriptionPackage::whereId($req->subscription_package_id)->first();
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->duration . ' days'));
-            
+
             // Set Outlet End Date
             $outlet->update([
                 'end_date' => $endDate,
@@ -407,12 +314,10 @@ class BillingController extends Controller
                 'message' => 'Berhasil Konfirmasi Tagihan',
                 'id' => $outlet->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -429,13 +334,10 @@ class BillingController extends Controller
                 'title' => 'success',
                 'message' => 'Pembatalan Berhasil!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

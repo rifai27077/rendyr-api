@@ -27,7 +27,7 @@ class SellingReportHelper
         return OrderDetail::where('outlet_id', $outlet_id)->has('product')->whereHas('order', function(Builder $query) {
             $query->where([
                 ['workstate_id', 2],
-                ['transaction_date', date('Y-m-d')]
+                // ['transaction_date', date('Y-m-d')]
             ]);
         })->get();
     }
@@ -40,47 +40,43 @@ class SellingReportHelper
 
         if ($dateType == 'days') { // Sum last 7 days
 
-            $dateEnd = Carbon::now();
-            $dateStart = Carbon::now()->subDays(7);
-            $order = $order->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $top = $top->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $bottom = $bottom->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+
+        } else if ($dateType == 'thisDay') { // Sum this Day
+
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');  
 
         } else if ($dateType == 'thisMonth') { // Sum this month
 
-            $month = Carbon::now()->format('m');
-            $order = $order->whereMonth('created_at', $month)->where('outlet_id', $outlet_id);
-            $top = $top->whereMonth('created_at', $month)->where('outlet_id', $outlet_id);
-            $bottom = $bottom->whereMonth('created_at', $month)->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
         } else if ($dateType == 'lastMonth') { // Sum last month
 
-            $lastMonth = Carbon::now()->subMonth()->format('m');
-            $order = $order->whereMonth('created_at', $lastMonth)->where('outlet_id', $outlet_id);
-            $top = $top->whereMonth('created_at', $lastMonth)->where('outlet_id', $outlet_id);
-            $bottom = $bottom->whereMonth('created_at', $lastMonth)->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
         } else if ($dateType == 'year') { // Sum this year
 
-            $year = Carbon::now()->format('Y');
-            $order = $order->whereYear('created_at', $year)->where('outlet_id', $outlet_id);
-            $top = $top->whereYear('created_at', $year)->where('outlet_id', $outlet_id);
-            $bottom = $bottom->whereYear('created_at', $year)->where('outlet_id', $outlet_id);
-
-        } else if ($dateType == 'lastYears') { // Sum last year
-
-            $lastYear = Carbon::now()->subYear()->format('Y');
-            $order = $order->whereYear('created_at', $lastYear)->where('outlet_id', $outlet_id);
-            $top = $top->whereYear('created_at', $lastYear)->where('outlet_id', $outlet_id);
-            $bottom = $bottom->whereYear('created_at', $lastYear)->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
         } else if ($dateType == 'custom') { // Sum custom date
 
-            $top = $top->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $order = $order->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $bottom = $bottom->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::parse($dateStart)
+                ->startOfDay()
+                ->toDateTimeString();
+            $dateEnd = Carbon::parse($dateEnd)
+                ->endOfDay()
+                ->toDateTimeString();
 
         }
+
+        $order = $order->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+        $top = $top->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+        $bottom = $bottom->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
 
         $top = $top->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->limit(1)->first();
         if (isset($top->product_id)) {
@@ -89,7 +85,7 @@ class SellingReportHelper
         } else {
             $topCount = 0;
         }
-        
+
         $bottom = $bottom->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
         if (isset($bottom->product_id)) {
             $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->count();
@@ -99,10 +95,10 @@ class SellingReportHelper
         }
 
         $result = [
-            'topOrder' => intval($order->max('final_amount')),
+            'topOrder' => intval($order->max('total_amount')),
             'topCount' => $topCount,
             'topCountAmount' => $topCountAmount,
-            'bottomOrder' => intval($order->min('final_amount')),
+            'bottomOrder' => intval($order->min('total_amount')),
             'bottomCount' => $bottomCount,
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,

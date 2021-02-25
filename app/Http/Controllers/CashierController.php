@@ -33,6 +33,8 @@ class CashierController extends Controller
             $rules['card_number'] = 'required|numeric';
         } else if ($req->payment_method_id == '3') {
             $rules['e_wallet_id'] = 'required';
+        } else if ($req->payment_method_id == '4') {
+            $rules['other_payment_method'] = 'required';
         }
         return Validator::make($req->all(), $rules);
     }
@@ -53,7 +55,7 @@ class CashierController extends Controller
             if ($req->categoryId != null && $req->categoryId != 'all') {
                 $product->where('product_category_id', $req->categoryId);
             }
-            
+
             // Query Data
             return DataTables::of($product->get())
                 ->addIndexColumn()
@@ -74,7 +76,7 @@ class CashierController extends Controller
                     return $promoAmount;
                 })
                 ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price, null, null, '.');
+                    return number_format($data->sales_price, null, null, '.');
                 })
                 ->addColumn('is_percent', function ($data) {
                     return $data->promo->is_percent;
@@ -88,7 +90,7 @@ class CashierController extends Controller
                 ->addColumn('expired_date', function ($data) {
                     $expiredDate = null;
                     foreach ($data->productXProductMaterials as $productXProductMaterial) {
-                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                         if ($currentExpiredDate != null) {
                             $expiredDate = round((strtotime(date('Y-m-d', strtotime($currentExpiredDate))) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
                         } else {
@@ -100,7 +102,7 @@ class CashierController extends Controller
                 ->addColumn('is_expired', function($data) {
                     $isExpired = false;
                     foreach ($data->productXProductMaterials as $productXProductMaterial) {
-                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                         if ($currentExpiredDate != null) {
                             $isExpired = true;
                         }
@@ -109,11 +111,19 @@ class CashierController extends Controller
                 })
                 ->addColumn('stock', function ($data) {
                     $arr = [];
+                    $manageStock = $data->maintain_stock;
                     foreach ($data->productXProductMaterials as $productXProductMaterial) {
                         $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                         array_push($arr, $stock);
                     }
-                    return min($arr);
+                    if ($manageStock) {
+                        return min($arr);
+                    } else {
+                        return 'Tanpa Stok';
+                    }
+                })
+                ->addColumn('manage_stock', function ($data) {
+                    return $data->manage_stock;
                 })
                 ->make(true);
 
@@ -187,15 +197,12 @@ class CashierController extends Controller
     // Checkout Order
     public function checkout(Request $req)
     {
-        // Validasi Data
         $validator = $this->validation($req);
 
-        // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
 
-        // Berhasil
         try {
 
             $coupon = Coupon::whereId($req->coupon_id)->first();
@@ -210,7 +217,6 @@ class CashierController extends Controller
             $order->coupon_id = $coupon->id;
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
-
             $order->code = Str::random(6);
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
@@ -224,14 +230,13 @@ class CashierController extends Controller
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;
-
             $order->description = '';
             $order->save();
 
             // Query Insert Data To `payments` Table
             CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
 
-            // Query Insert Data To `order_tables` Table
+            // Query Insert Data To `order_types` Table
             if ($req->order_type_id == '1') {
                 CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkout');
             } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
@@ -241,7 +246,7 @@ class CashierController extends Controller
             }
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, true);
+            CashierHelper::storeOrderDetails($req, $order, 'checkout');
 
             // Return Success Message
             return response()->json([
@@ -252,6 +257,8 @@ class CashierController extends Controller
                 'structDate' => date('d-m-Y H:i', strtotime($order->payment->created_at)),
                 'structNumber' => $order->payment->payment_code,
                 'changeAmount' => $order->payment->change_amount,
+                'couponAmount' => $order->coupon_amount,
+                'taxAmount' => $order->tax_amount,
                 'paymentAmount' => $order->payment->payment_amount,
                 'voucherName' => $order->coupon_name,
                 'paymentMethodName' => $order->payment->payment_method_name,
@@ -266,18 +273,15 @@ class CashierController extends Controller
     }
 
 
-    // Checkout Previously Saved Order 
+    // Checkout Previously Saved Order
     public function checkoutSavedOrder(Request $req)
     {
-        // Validasi Data
         $validator = $this->validation($req);
 
-        // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
 
-        // Berhasil
         try {
 
             $coupon = Coupon::whereId($req->coupon_id)->first();
@@ -292,7 +296,6 @@ class CashierController extends Controller
             $order->coupon_id = $coupon->id;
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
-
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
@@ -301,7 +304,6 @@ class CashierController extends Controller
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;
-
             $order->description = '';
             $order->save();
 
@@ -317,7 +319,7 @@ class CashierController extends Controller
             OrderDetail::where('order_id', $req->order_id)->delete();
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, true);
+            CashierHelper::storeOrderDetails($req, $order, 'checkout');
 
             // Return Success Message
             return response()->json([
@@ -344,15 +346,12 @@ class CashierController extends Controller
     // Store Data
     public function store(Request $req)
     {
-        // Validasi Data
         $validator = $this->validation($req);
 
-        // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
 
-        // Berhasil
         try {
 
             $coupon = Coupon::whereId($req->coupon_id)->first();
@@ -366,8 +365,7 @@ class CashierController extends Controller
             $order->coupon_id = $coupon->id;
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
-
-            $order->code = Str::random(6);
+            $order->code = CashierHelper::generateCode($req);
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
@@ -380,7 +378,6 @@ class CashierController extends Controller
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;
-
             $order->description = '';
             $order->save();
 
@@ -394,7 +391,7 @@ class CashierController extends Controller
             }
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, false);
+            CashierHelper::storeOrderDetails($req, $order, 'save_order');
 
             // Return Success Message
             return response()->json([
@@ -415,15 +412,12 @@ class CashierController extends Controller
     // Update Previously Saved Order
     public function update(Request $req)
     {
-        // Validasi Data
         $validator = $this->validation($req);
 
-        // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
 
-        // Berhasil
         try {
 
             $coupon = Coupon::whereId(1)->first();
@@ -437,30 +431,35 @@ class CashierController extends Controller
             $order->coupon_id = $coupon->id;
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
-
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
-            $order->coupon_name = $coupon->name;
+            $order->coupon_name = $req->coupon_name;
+            $order->total_amount = $req->total;
+            $order->final_amount = $req->final_total_after_tax;
+            $order->total_promo_amount = $req->total_promo_amount;
+            $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
+            $order->coupon_amount = $req->coupon_amount;
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;
-
             $order->description = '';
             $order->save();
 
-            // Query Insert Data To `order_tables` Table
+            // Query Update Data To `order_tables` Table
             if ($req->order_type_id == '1') {
                 CashierHelper::storeOrderTable($req->order_table, $order->id, 'update');
             } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
-                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id, 'update');
+            } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
+                CashierHelper::storeOrderService($req, $req->order_service, $order->id, 'update');
             }
 
             // Delete Old `order_details` Data
             OrderDetail::where('order_id', $req->order_id)->delete();
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, false);
+            CashierHelper::storeOrderDetails($req, $order, 'save_order');
 
             // Return Success Message
             return response()->json([

@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bank;
 use Illuminate\Http\Request;
 use App\Models\Outlet;
+use App\Models\PaymentMethod;
 use App\Models\Struct;
-use \Barryvdh\DomPDF\Facade as PDF;
 
 class StructController extends Controller
 {
@@ -22,21 +23,21 @@ class StructController extends Controller
             $arr = [
                 'data' => []
             ];
+
+            $imgDir = $req->img_dir;
             foreach ($structs as $struct) {
                 $data['name'] = $struct->name;
                 $data['id'] = $struct->id;
-                $data['dom'] = view('struct.' . $struct->name, compact('outletImage'))->render();
+                $data['dom'] = view('struct.' . $struct->name, compact('outletImage', 'imgDir'))->render();
                 array_push($arr['data'], $data);
             }
             $arr['usedStruct'] = $structUsedByOutlet;
 
             return response()->json($arr);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -49,44 +50,47 @@ class StructController extends Controller
             $data = Outlet::whereId($req->outlet_id)->first();
             $data->struct_id = $req->struct_id;
             $data->save();
-    
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menerapkan Struk!',
                 'id' => $data->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
-
     }
 
 
     public function printStruct(Request $req)
     {
         try {
-
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $structName = $outlet->struct->name;
             $outletImage = $outlet->image;
             $request = $req;
-
-            // $pdf = PDF::loadview('struct.' . $structName, compact('request', 'outletImage'));
-            // return $pdf->stream('struct.pdf');
-
-            return view('struct.' . $structName, compact('request', 'outletImage'));
-
+            $imgDir = $req->img_dir;
+            $bankName = '';
+            $eWalletName = '';
+            $otherPaymentName = '';
+            if ($req->paymentMethodName == 'EDC') {
+                $bankName = Bank::whereId($req->bank_id)->first()->name;
+            } else if ($req->paymentMethodName == 'E-Wallet') {
+                $eWalletName = PaymentMethod::where([
+                    ['is_e_wallet', 1],
+                    ['id', $req->e_wallet_id],
+                ])->first()->name;
+            } else if ($req->paymentMethodName == 'Lainnya') {
+                $otherPaymentName = PaymentMethod::whereId($req->other_payment_method)->first()->name;
+            }
+            return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName', 'otherPaymentName'));
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

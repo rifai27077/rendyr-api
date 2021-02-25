@@ -43,7 +43,7 @@ class PromoController extends Controller
             }
 
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->addColumn('action', function($data) use($req) {
                 $url = 'promo';
@@ -97,7 +97,7 @@ class PromoController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -182,7 +182,7 @@ class PromoController extends Controller
             if ($req->is_percent == 1) {
                 $promoAmount = ($req->amount / 100);
             } else {
-                $promoAmount = $req->amount;
+                $promoAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $promo->amount = $promoAmount;
             $promo->description = $req->description;
@@ -198,7 +198,7 @@ class PromoController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -219,7 +219,6 @@ class PromoController extends Controller
 
         // Berhasil
         try {
-
             // Query Update Data
             $promo = Promo::whereId($id)->first();
             $promo->outlet_id = $req->outlet_id;
@@ -229,7 +228,7 @@ class PromoController extends Controller
             if ($req->is_percent == 1) {
                 $promoAmount = ($req->amount / 100);
             } else {
-                $promoAmount = $req->amount;
+                $promoAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $promo->amount = $promoAmount;
             $promo->description = $req->description;
@@ -245,7 +244,7 @@ class PromoController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -261,6 +260,11 @@ class PromoController extends Controller
             // Delete Data
             Promo::whereId($id)->delete();
 
+            // Update Product with this promo_id
+            Product::where('promo_id', $id)->update([
+                'promo_id' => 1
+            ]);
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -270,7 +274,7 @@ class PromoController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

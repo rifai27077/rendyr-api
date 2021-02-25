@@ -19,7 +19,7 @@ class BankController extends Controller
         ]);
     }
 
-    
+
     // Get All Data
     public function index(Request $req)
     {
@@ -49,7 +49,7 @@ class BankController extends Controller
 
         }
     }
-    
+
 
     // Get All Bank Data
     public function fetch()
@@ -66,7 +66,7 @@ class BankController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -86,9 +86,9 @@ class BankController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
-    }    
+    }
 
 
     // Store Data
@@ -117,7 +117,7 @@ class BankController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -151,12 +151,12 @@ class BankController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
         }
-    }    
+    }
 
 
     // Delete Data
@@ -177,8 +177,8 @@ class BankController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
-    }    
+    }
 
 }

@@ -22,7 +22,7 @@ class MenuXRoleSeeder extends Seeder
             'menu_id' => 38,
             'role_id'=> 4
         ]);
-        
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 39,
             'role_id'=> 4
@@ -35,7 +35,7 @@ class MenuXRoleSeeder extends Seeder
             'menu_id' => 41,
             'role_id'=> 4
         ]);
-        
+
         // setting vendor
         DB::table('menu_x_role')->insert([
             'menu_id' => 42,
@@ -66,7 +66,7 @@ class MenuXRoleSeeder extends Seeder
             'menu_id' => 34,
             'role_id'=> 4
         ]);
-        
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 30,
             'role_id'=> 4
@@ -77,7 +77,7 @@ class MenuXRoleSeeder extends Seeder
             'menu_id' => 1,
             'role_id'=> 1
         ]);
-        
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 2,
             'role_id'=> 1
@@ -215,13 +215,18 @@ class MenuXRoleSeeder extends Seeder
             'role_id'=> 1
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 47,
+            'role_id'=> 1
+        ]);
+
         // ================== Kasir =============
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 1,
             'role_id'=> 2
         ]);
-        
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 2,
             'role_id'=> 2
@@ -242,12 +247,17 @@ class MenuXRoleSeeder extends Seeder
             'role_id'=> 2
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 47,
+            'role_id'=> 2
+        ]);
+
         // Menu Buka Tutup Outlet
         DB::table('menu_x_role')->insert([
             'menu_id' => 45,
             'role_id'=> 2
         ]);
-        
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 6,
             'role_id'=> 2
@@ -370,9 +380,24 @@ class MenuXRoleSeeder extends Seeder
             'menu_id' => 33,
             'role_id'=> 3
         ]);
-        // Menu Buka Tutup Outlet
+
         DB::table('menu_x_role')->insert([
-            'menu_id' => 45,
+            'menu_id' => 36,
+            'role_id'=> 3
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 22,
+            'role_id'=> 3
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 37,
+            'role_id'=> 3
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 46,
             'role_id'=> 3
         ]);
 

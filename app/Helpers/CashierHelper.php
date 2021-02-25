@@ -57,36 +57,59 @@ class CashierHelper
     }
 
     // Store Order Service
-    public static function storeOrderService($req, $data, $orderId)
+    public static function storeOrderService($req, $data, $orderId, $purpose = '')
     {
+
+        $workstate = Workstate::whereId($data['workstate_id'])->first();
+
         $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
         $finalReceiveTime = date('Y-m-d H:i:s', strtotime("$concatedReceiveTime"));
-        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
-        $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
-        $concatedTakeTime = $data['take_date'] . $data['take_time'];
-        $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
 
-        $service = new OrderService;
+        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
+        if ($concatedFinishtime == "") {
+            $finalFinishTime = '-';
+        } else {
+            $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
+        }
+
+        $concatedTakeTime = $data['take_date'] . $data['take_time'];
+        if ($concatedTakeTime == "") {
+            $finalTakeTime = '-';
+        } else {
+            $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
+        }
+
+        if ($purpose == 'update') {
+            $service = OrderService::where('order_id', $orderId)->first();
+        } else {
+            $service = new OrderService;
+        }
         $service->outlet_id = $req->outlet_id;
         $service->order_id = $orderId;
-        $service->workstate_id = $data['workstate_id'];
-        $service->taker_name = $data['taker_name'];
+        $service->workstate_id = $workstate->id;
         $service->receive_time = $finalReceiveTime;
+        $service->taker_name = $data['customer_name'];
         $service->receiver_name = $data['receiver_name'];
         $service->take_time = $finalTakeTime;
         $service->finish_time = $finalFinishTime;
+        $service->workstate_name = $workstate->name;
+        $service->description = $data['description'];
         $service->save();
     }
 
 
     // Store Order Delivery
-    public static function storeOrderDelivery($req, $data, $orderId)
+    public static function storeOrderDelivery($req, $data, $orderId, $purpose = '')
     {
         $agent = User::whereId($data['agent_id'])->first();
         $workstate = Workstate::whereId(3)->first();
-        $vehicle = Vehicle::whereId(1)->first();
+        $vehicle = Vehicle::whereId($data['vehicle_id'])->first();
 
-        $delivery = new OrderDelivery;
+        if ($purpose == 'update') {
+            $delivery = OrderDelivery::where('order_id', $orderId)->first();
+        } else {
+            $delivery = new OrderDelivery;
+        }
         $delivery->outlet_id = $req->outlet_id;
         $delivery->order_id = $orderId;
         $delivery->agent_id = $agent->id;
@@ -104,10 +127,15 @@ class CashierHelper
         $delivery->city = $data['city'];
         $delivery->postal_fee = $data['postal_fee'];
         $delivery->no_shipping = $data['no_shipping'];
+        $delivery->description = $data['description'];
         $delivery->save();
 
         if (isset($data['save_customer'])) {
-            $customer = new Customer;
+            if ($purpose == 'update') {
+                $customer = Customer::whereId($req->customer_id)->first();
+            } else {
+                $customer = new Customer;
+            }
             $customer->outlet_id = $req->outlet_id;
             $customer->customer_type_id = 1;
             $customer->name = $data['customer_name'];
@@ -129,7 +157,7 @@ class CashierHelper
     {
         $resultCode = '';
         $dateCode = date('ymd');
-        $payment = Payment::orderByDesc('id')->first();
+        $payment = Order::orderByDesc('id')->first();
         $outlet = Outlet::whereId($req->outlet_id)->first();
         if (empty($payment)) {
             $resultCode = '000001';
@@ -137,7 +165,7 @@ class CashierHelper
             if (date('Y-m-d', strtotime($payment->created_at)) != date('Y-m-d')) {
                 $resultCode = '00001';
             } else {
-                $latestPaymentcode = intVal(substr($payment->payment_code, - 6));
+                $latestPaymentcode = intVal(substr($payment->code, - 6));
                 $latestPaymentcode += 1;
                 $resultCode = str_pad($latestPaymentcode, 6, 0, STR_PAD_LEFT);
                 if (strlen($resultCode) > 6) {
@@ -162,8 +190,9 @@ class CashierHelper
 
 
     // Store Data to `order_details` Table
-    public static function storeOrderDetails($req, $order, $countStock)
+    public static function storeOrderDetails($req, $order, $purpose)
     {
+        $countStock = null;
         foreach ($req['request'] as $item) {
             $orderDetail = new OrderDetail;
             $orderDetail->outlet_id = $req->outlet_id;
@@ -176,7 +205,8 @@ class CashierHelper
             $orderDetail->total_amount = $item['subtotal'];
             $orderDetail->final_amount = ($item['subtotal'] - $orderDetail->promo_amount);
             $orderDetail->save();
-            if ($countStock) {
+            $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
+            if ($countStock && $purpose == 'checkout') {
                 CashierHelper::countStock($item);
             }
         }
@@ -200,10 +230,14 @@ class CashierHelper
             $payment->card_type = $req->card_type;
             $payment->card_number = $req->card_number;
             $payment->struct_edc = $req->struct_edc;
-            $payment->payment_amount = $req->payment_amount;
+            $payment->payment_amount = $req->final_total_after_tax;
         } else if ($req->payment_method_id == '3') {
             $methodId = $req->e_wallet_id;
-            $payment->payment_amount = $req->payment_amount;
+            $payment->e_wallet_id = $req->e_wallet_id;
+            $payment->payment_amount = $req->final_total_after_tax;
+        } else if ($req->payment_method_id == '4') {
+            $methodId = $req->other_payment_method;
+            $payment->payment_amount = $req->final_total_after_tax;
         }
         $payment->payment_method_id = $methodId;
         $payment->payment_method_name = $paymentMethod->name;
@@ -214,6 +248,7 @@ class CashierHelper
         $payment->total_promo_amount = $req->total_promo_amount;
         $payment->tax_amount = ($req->tax_amount / 100) * $req->total;
         $payment->change_amount = $req->change_amount;
+        $payment->description = $req->description;
         $payment->save();
     }
 }

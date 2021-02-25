@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\OrderType;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 
 class OrderTypeController extends Controller
@@ -62,6 +63,7 @@ class OrderTypeController extends Controller
             'agent_id' => 'required|exists:App\Models\User,id',
             'postal_fee' => 'nullable|numeric',
             'city' => 'required',
+            'description' => 'nullable',
             'no_shipping' => 'numeric'
         ]);
 
@@ -80,19 +82,19 @@ class OrderTypeController extends Controller
             'customer_id' => 'nullable|exists:App\Models\Customer,id',
             'workstate_id' => 'required|exists:App\Models\Workstate,id',
             'receiver_name' => 'required',
-            'receive_date' => 'required|date|after:yesterday',
+            'receive_date' => 'required|date',
             'receive_time' => 'required',
             'customer_name' => 'required',
-            'take_date' => 'required|date|after:yesterday',
-            'take_time' => 'required',
-            'finish_date' => 'required|date|after:yesterday',
-            'finish_time' => 'required',
+            'finish_date' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8), 'date'],
+            'finish_time' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8)],
+            'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
+            'take_time' => [Rule::requiredIf($req->workstate_id == 8)],
         ]);
 
         if ($validator->fails()) {  // Fails
             return response()->json($validator->errors(), 422);
         } else {    // Succeed
-            return response()->json('validated');
+            return response()->json($req->all());
         }
     }
     

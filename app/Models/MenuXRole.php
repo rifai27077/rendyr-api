@@ -18,7 +18,7 @@ class MenuXRole extends Model
     // Definisikan Table
     protected $table = 'menu_x_role';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
     // relation

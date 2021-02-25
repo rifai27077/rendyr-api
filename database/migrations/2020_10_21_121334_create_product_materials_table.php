@@ -20,7 +20,7 @@ class CreateProductMaterialsTable extends Migration
             $table->integer('outlet_id');
             $table->integer('uom_id');
 
-            // 
+            //
             $table->string('name');
             $table->date('expired_date')->nullable();
             $table->string('description')->default("");

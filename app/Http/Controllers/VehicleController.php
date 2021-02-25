@@ -28,7 +28,7 @@ class VehicleController extends Controller
         try {
 
             // Query Data
-            $data = Vehicle::where('outlet_id', $req->outlet_id)->get();
+            $data = Vehicle::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) use($req) {
@@ -45,6 +45,26 @@ class VehicleController extends Controller
             ->removeColumn('id')
             ->rawColumns(['action'])
             ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get All Vehicle Data
+    public function fetch(Request $req)
+    {
+        try {
+
+            // Query Data
+            $data = Vehicle::where('outlet_id', $req->outlet_id)->get();
+
+            // Return JSON
+            return response()->json($data);
 
         } catch (\Exception $e) {
 
@@ -103,7 +123,7 @@ class VehicleController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -137,7 +157,7 @@ class VehicleController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -163,7 +183,7 @@ class VehicleController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

@@ -22,13 +22,15 @@ class CreateProductsTable extends Migration
             $table->integer('promo_id');
             $table->integer('selling_type_id');
 
-            // 
+            //
             $table->string('code');
             $table->string('image');
             $table->string('name');
             $table->integer('is_sales');
+            $table->integer('maintain_stock')->default(1);
+            $table->integer('is_service')->default(0);
             $table->integer('is_retail')->default(0);
-            $table->bigInteger('sales_price');
+            $table->decimal('sales_price', 19, 2);
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

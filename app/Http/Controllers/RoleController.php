@@ -27,10 +27,8 @@ class RoleController extends Controller
         try {
 
             // Query Data
-            
             $data = Role::where([
-                ['outlet_id' ,'!=', $this->outletId],
-                ['id', '!=', $this->ownerRoleId]
+                ['id', '!=', 4]
             ])->get();
 
             // Return JSON
@@ -40,7 +38,7 @@ class RoleController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

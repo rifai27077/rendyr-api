@@ -18,15 +18,15 @@ class Outlet extends Model
     // Definisikan Table
     protected $table = 'outlets';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
-    
+
     /**
      * Eloquent Relation
      */
 
-     
+
     // Belongs
     public function company()
     {
@@ -39,6 +39,11 @@ class Outlet extends Model
     }
 
     // Has
+    public function suppliers()
+    {
+        return $this->hasMany(Supplier::class);
+    }
+
     public function coupons()
     {
         return $this->hasMany(Coupon::class);

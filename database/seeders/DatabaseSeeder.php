@@ -18,15 +18,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        
+
         // Truncate Not Seeded Table
         OrderTable::truncate();
         OrderDelivery::truncate();
         OrderService::truncate();
         OrderReservation::truncate();
         Billing::truncate();
-        
-        // Master Configuration        
+
+        // Master Configuration
         $this->call(StructSeeder::class);
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
         $this->call(MenuTypeSeeder::class);
         $this->call(MenuSeeder::class);
         $this->call(MenuXRoleSeeder::class);
-        
+
         // Master Outlet Seed
         $this->call(VehicleTypeSeeder::class);
         $this->call(VehicleSeeder::class);
@@ -65,12 +65,13 @@ class DatabaseSeeder extends Seeder
         $this->call(CustomerSeeder::class);
         $this->call(CouponSeeder::class);
         $this->call(InventorySeeder::class);
-        $this->call(OrderTypeSeeder::class);        
+        $this->call(OrderTypeSeeder::class);
+        $this->call(SupplierSeeder::class);
         $this->call(PoSeeder::class);
         $this->call(OrderSeeder::class);
         $this->call(OrderDetailSeeder::class);
         $this->call(PaymentSeeder::class);
         $this->call(CashFlowSeeder::class);
-       
+
     }
 }

@@ -75,7 +75,7 @@ class CashFlowController extends Controller
                     $item['kredit'] = 0;
                     return $item;
                 });
-                $data = $kredit->merge($debit)->sortDesc();
+                $data = $kredit->merge($debit)->orderBy('created_at', 'DESC');
             }
             return DataTables::of($data)
             ->addIndexColumn()
@@ -118,7 +118,7 @@ class CashFlowController extends Controller
         try {
 
             // Query Data
-            $data = CashFlow::findOrFail($id);
+            $data = CashFlow::whereId($id)->first();
 
             // Return JSON
             return response()->json($data);
@@ -153,7 +153,12 @@ class CashFlowController extends Controller
                 $image->move(public_path('image/cashflow'),$image_name);
             }
 
-            $oldAccountBalance = Cashflow::orderBy('id', 'desc')->first()->account_balance;
+            $oldAccountBalance = Cashflow::where('outlet_id', $req->outlet_id)->orderBy('id', 'desc');
+            if ($oldAccountBalance->count() == 0) {
+                $oldAccountBalance = 0;
+            } else {
+                $oldAccountBalance = $oldAccountBalance->first()->account_balance;
+            }
             $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - $req->amount;
 
             // Query Insert Data
@@ -162,7 +167,7 @@ class CashFlowController extends Controller
             $cashflow->outlet_id = $req->outlet_id;
             $cashflow->description = $req->description;
             $cashflow->is_debit = $req->is_debit;
-            $cashflow->amount = $req->amount;
+            $cashflow->amount = str_replace(['.', ','], ['', ''], $req->amount);
             $cashflow->account_balance = $newAccountBalance;
             $cashflow->transaction_date = $req->transaction_date;
             $cashflow->image = $image_name;
@@ -210,18 +215,54 @@ class CashFlowController extends Controller
                 $image->move(public_path('image/cashflow'), $imageName);
             }
 
-            $oldAccountBalance = Cashflow::orderBy('id', 'desc')->first()->account_balance;
-            $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - $req->amount;
+            // Update Account Balance
+            $cashflow = CashFlow::whereId($id)->first();
+            $oldAmount = $cashflow->amount;
+            $oldIsDebit = $cashflow->is_debit;
+            $oldBalance = $cashflow->account_balance;
+            $balanceBefore = Cashflow::where([
+                ['id', '<', $id],
+                ['outlet_id', $req->outlet_id]
+            ])->orderBy('id', 'DESC')->first()->account_balance;
+            if ($req->is_debit == 0) {
+                if ($oldIsDebit == 0) {
+                    $newBalance = $oldBalance + $oldAmount - $req->amount;
+                } else if ($oldIsDebit == 1) {
+                    $newBalance = $balanceBefore - $req->amount;
+                }
+            } else if ($req->is_debit == 1) {
+                if ($oldIsDebit == 1) {
+                    $newBalance = $oldBalance - $oldAmount + $req->amount;
+                } else if ($oldIsDebit == 0) {
+                    $newBalance = $balanceBefore + $req->amount;
+                }
+            }
+
             $cashflow = CashFlow::findOrFail($id);
             $cashflow->name = $req->name;
             $cashflow->outlet_id = $req->outlet_id;
             $cashflow->description = $req->description;
             $cashflow->is_debit = $req->is_debit;
-            $cashflow->amount = $req->amount;
-            $cashflow->account_balance = $newAccountBalance;
+            $cashflow->amount = str_replace(['.', ','], ['', ''], $req->amount);
             $cashflow->transaction_date = $req->transaction_date;
+            $cashflow->account_balance = $newBalance;
             $cashflow->image = $imageName;
             $cashflow->save();
+
+            // Update All Account Balance After this data
+            $cashflowAfter = CashFlow::where([
+                ['id', '>', $id],
+                ['outlet_id', $req->outlet_id]
+            ])->get();
+            // $afterId = 
+            foreach ($cashflowAfter as $after) {
+                if ($after->is_debit == 0) {
+                    $after->account_balance = $newBalance -= $after->amount;
+                } else if ($after->is_debit == 1) {
+                    $after->account_balance = $newBalance += $after->amount;
+                }
+                $after->save();
+            }
 
             // Return Success Message
             return response()->json([

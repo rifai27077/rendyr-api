@@ -40,7 +40,7 @@ class CouponController extends Controller
             }
 
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'coupon';
@@ -91,7 +91,7 @@ class CouponController extends Controller
             return response()->json($e->getMessage(), 500);
 
         }
-    }    
+    }
 
 
     // Get 1 Data
@@ -141,9 +141,9 @@ class CouponController extends Controller
             $coupon->is_percent = $req->is_percent;
             if ($req->is_percent == 1) {
                 $couponAmount = ($req->amount / 100);
-                $coupon->max_amount = $req->max_amount;
+                $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
             } else {
-                $couponAmount = $req->amount;
+                $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $coupon->amount = $couponAmount;
             $coupon->description = $req->description;
@@ -157,7 +157,7 @@ class CouponController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -188,9 +188,9 @@ class CouponController extends Controller
             $coupon->is_percent = $req->is_percent;
             if ($req->is_percent == 1) {
                 $couponAmount = ($req->amount / 100);
-                $coupon->max_amount = $req->max_amount;
+                $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
             } else {
-                $couponAmount = $req->amount;
+                $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $coupon->amount = $couponAmount;
             $coupon->description = $req->description;
@@ -204,7 +204,7 @@ class CouponController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

@@ -18,6 +18,10 @@ class ExpenseReportHelper
             $dateStart = Carbon::now();
             $dateEnd = $dateStart->subDays(7);
             $data->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+        } else if ($dateType == 'thisDay') { // Sum this day
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+            $data->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
         } else if ($dateType == 'thisMonth') { // Sum this month
             $month = Carbon::now()->format('m');
             $data->whereMonth('created_at', $month)->where('outlet_id', $outlet_id);
@@ -63,97 +67,96 @@ class ExpenseReportHelper
     {
         $arr = [];
         $response = [];
+
         // Sum Expense
         $expense = new Expense;
         // Sum CashFlow
         $cashFlow = new Cashflow;
-        $cashFlow->where([
-            ['is_debit', 1]
-        ]);
         // Sum Purchase Order
         $purchase = new Po;
         // Sum Payroll
         $payroll = new Payroll;
 
         if ($dateType == 'days') { // Sum last 7 days
-            $dateStart = Carbon::now();
-            $dateEnd = $dateStart->subDays(7);
-            $expense->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $cashFlow->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $payroll->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $purchase->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+        } else if ($dateType == 'thisDay') { // Sum this day
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
         } else if ($dateType == 'thisMonth') { // Sum this month
-            $month = Carbon::now()->format('m');
-            $expense->whereMonth('created_at', $month)->where('outlet_id', $outlet_id);
-            $cashFlow->whereMonth('created_at', $month)->where('outlet_id', $outlet_id);
-            $payroll->whereMonth('created_at', $month)->where('outlet_id', $outlet_id);
-            $purchase->whereMonth('created_at', $month)->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
         } else if ($dateType == 'lastMonth') { // Sum last month
-            $lastMonth = Carbon::now()->subMonth()->format('m');
-            $expense->whereMonth('created_at', $lastMonth)->where('outlet_id', $outlet_id);
-            $payroll->whereMonth('created_at', $lastMonth)->where('outlet_id', $outlet_id);
-            $cashFlow->whereMonth('created_at', $lastMonth)->where('outlet_id', $outlet_id);
-            $purchase->whereMonth('created_at', $lastMonth)->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
         } else if ($dateType == 'year') { // Sum this year
-            $year = Carbon::now()->format('Y');
-            $expense->whereYear('created_at', $year)->where('outlet_id', $outlet_id);
-            $payroll->whereYear('created_at', $year)->where('outlet_id', $outlet_id);
-            $purchase->whereYear('created_at', $year)->where('outlet_id', $outlet_id);
-            $cashFlow->whereYear('created_at', $year)->where('outlet_id', $outlet_id);
-        } else if ($dateType == 'lastYears') { // Sum last year
-            $lastYear = Carbon::now()->subYear()->format('Y');
-            $expense->whereYear('created_at', $lastYear)->where('outlet_id', $outlet_id);
-            $payroll->whereYear('created_at', $lastYear)->where('outlet_id', $outlet_id);
-            $cashFlow->whereYear('created_at', $lastYear)->where('outlet_id', $outlet_id);
-            $purchase->whereYear('created_at', $lastYear)->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
         } else if ($dateType == 'custom') { // Sum custom date
-            $expense->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $payroll->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $purchase->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-            $cashFlow->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+            $dateStart = Carbon::parse($dateStart)
+                ->startOfDay()
+                ->toDateTimeString();
+            $dateEnd = Carbon::parse($dateEnd)
+                ->endOfDay()
+                ->toDateTimeString();
         }
 
+        $expense = $expense->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+        $payroll = $payroll->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+        $purchase = $purchase->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+        $cashFlow = $cashFlow->whereBetween('created_at', [$dateStart, $dateEnd])->where([
+            ['outlet_id', $outlet_id],
+            ['is_debit', 0]
+        ]);
+
         $arr = [
-            'Kategori Lainnya' => intval($expense->sum('amount')),
-            'Kategori Umum' => intval($cashFlow->sum('amount')),
-            'Kategori Stock Material' => intval($purchase->sum('total_amount')),
-            'Kategori Penggajian' => intval($payroll->sum('amount')),
+            'Lainnya' => intval($expense->sum('amount')),
+            'Umum' => intval($cashFlow->sum('amount')),
+            'Bahan Baku' => intval($purchase->sum('total_amount')),
+            'Penggajian' => intval($payroll->sum('amount')),
         ];
+        
         $response['max'] = [
             'key' => array_keys($arr, max($arr))[0],
             'value' => max($arr)
         ];
         $response['min'] = [
-            'key' => array_keys($arr, min($arr))[0],
-            'value' => min($arr)
+            'key' => array_keys($arr, min(array_filter($arr)))[0],
+            'value' => min(array_filter($arr))
         ];
 
         return $response;
     }
 
-    public static function getSummary($table, $dateType, $dateStart, $dateEnd)
+    public static function getSummary($table, $dateType, $dateStart, $dateEnd, $outlet_id)
     {
         $data = $table;
         if ($dateType == 'days') { // Sum last 7 days
-            $dateEnd = Carbon::now();
             $dateStart = Carbon::now()->subDays(7);
+            $dateEnd = Carbon::now();
             $data = $data->whereBetween('created_at', [$dateStart, $dateEnd]);
+        } else if ($dateType == 'thisDay') { // Sum this day
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
         } else if ($dateType == 'thisMonth') { // Sum this month
-            $month = Carbon::now()->format('m');
-            $data = $data->whereMonth('created_at', $month);
+            $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
         } else if ($dateType == 'lastMonth') { // Sum last month
-            $lastMonth = Carbon::now()->subMonth()->format('m');
-            $data = $data->whereMonth('created_at', $lastMonth);
+            $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
         } else if ($dateType == 'year') { // Sum this year
-            $year = Carbon::now()->format('Y');
-            $data = $data->whereYear('created_at', $year);
-        } else if ($dateType == 'lastYears') { // Sum last year
-            $lastYear = Carbon::now()->subYear()->format('Y');
-            $data = $data->whereYear('created_at', $lastYear);
+            $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
         } else if ($dateType == 'custom') { // Sum custom date
-            $data = $data->whereBetween('created_at', [$dateStart, $dateEnd]);
+            $dateStart = Carbon::parse($dateStart)
+                ->startOfDay()
+                ->toDateTimeString();
+            $dateEnd = Carbon::parse($dateEnd)
+                ->endOfDay()
+                ->toDateTimeString();
         }
 
+        $data = $data->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
         return $data;
     }
 

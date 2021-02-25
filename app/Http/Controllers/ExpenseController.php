@@ -73,7 +73,7 @@ class ExpenseController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -93,9 +93,9 @@ class ExpenseController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
-    }    
+    }
 
 
     // Store Data
@@ -113,7 +113,14 @@ class ExpenseController extends Controller
         try {
 
             // Query Insert Data
-            $expense = Expense::create($req->all());
+            $expense = new Expense();
+            $expense->outlet_id = $req->outlet_id;
+            $expense->expense_category_id = $req->expense_category_id;
+            $expense->explanation = $req->explanation;
+            $expense->description = $req->description;
+            $expense->amount = str_replace(['.', ','], ['', ''], $req->amount);
+            $expense->expense_date = $req->expense_date;
+            $expense->save();
 
             // Return Success Message
             return response()->json([
@@ -123,7 +130,7 @@ class ExpenseController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -147,7 +154,13 @@ class ExpenseController extends Controller
 
             // Query Insert Data
             $expense = Expense::whereId($id)->first();
-            $expense->update($req->except('_method'));
+            $expense->outlet_id = $req->outlet_id;
+            $expense->expense_category_id = $req->expense_category_id;
+            $expense->explanation = $req->explanation;
+            $expense->description = $req->description;
+            $expense->amount = str_replace(['.', ','], ['', ''], $req->amount);
+            $expense->expense_date = $req->expense_date;
+            $expense->save();
 
             // Return Success Message
             return response()->json([
@@ -157,7 +170,7 @@ class ExpenseController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -183,8 +196,8 @@ class ExpenseController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
-    }    
+    }
 
 }

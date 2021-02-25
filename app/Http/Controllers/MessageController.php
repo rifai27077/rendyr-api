@@ -44,7 +44,7 @@ class MessageController extends Controller
     public function getUsername($id)
     {
         try {
-            $data = UserXRole::where("id", $id)->with(["user", "role"])->get();
+            $data = UserXRole::where("user_id", $id)->with(["user", "role"])->get();
 
             return response()->json([$data], 200);
         } catch (\Exception $e) {

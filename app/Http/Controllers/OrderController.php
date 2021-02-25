@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderDelivery;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
 use App\Models\OrderTable;
@@ -51,6 +52,160 @@ class OrderController extends Controller
     }
 
 
+    public function getDeliveryOrder(Request $req)
+    {
+        $data = Order::has('workstate')->where('order_type_id', 3)->whereHas('orderDetails.product', function (Builder $query) {
+            $query->where('selling_type_id', 1)->orderBy('workstate_id', 'DESC');
+        });
+
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        }
+
+        if ($req->view_as == 'courir') {
+            $data->whereHas('orderDelivery', function(Builder $query) use($req) {
+                $query->where('agent_id', $req->user_id);
+            });
+        }
+
+        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
+            ->addIndexColumn()
+            ->removeColumn('id')
+            ->editColumn('customer_name', function ($data) {
+                return $data->orderDelivery->recipient_name;
+            })
+            ->addColumn('phone', function ($data) {
+                return $data->orderDelivery->phone;
+            })
+            ->addColumn('address', function ($data) {
+                return $data->orderDelivery->address;
+            })
+            ->addColumn('agent_name', function ($data) {
+                return $data->orderDelivery->agent_name;
+            })
+            ->addColumn('vehicle_name', function ($data) {
+                return $data->orderDelivery->vehicle_name;
+            })
+            ->editColumn('workstate_name', function ($data) {
+                return $data->orderDelivery->workstate_name;
+            })
+            ->addColumn('payment_status', function ($data) {
+                return $data->workstate_name;
+            })
+            ->addColumn('action', function ($data) use($req) {
+                if ($req->view_as == 'courir') {
+                    $purpose = 'courir';
+                } else {
+                    $purpose = 'cashier';
+                }
+                return view('component.delivery_list_table_action_column', compact('data', 'purpose'))->render();
+            })
+            ->editColumn('transaction_date', function ($data) {
+                return date('d-m-Y H:i', strtotime($data->transaction_date));
+            })
+            ->make(true);
+    }
+
+
+    // Get Delivery Order Detail
+    public function getDeliveryOrderDetail(Request $req, $id)
+    {
+        try {
+            
+            $data = Order::whereId($id)->whereHas('orderDelivery', function(Builder $query) use($req) {
+                $query->where([
+                    ['agent_id', $req->user_id]
+                ]);
+            })->with('orderDelivery', 'orderDetails')->first();
+
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+            
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+    
+    // Mark Delivery Done
+    public function markDeliveryDone(Request $req, $id)
+    {
+        try {
+            
+            // Set Order Delivery Workstate Id
+            OrderDelivery::where('order_id', $id)->update([
+                'workstate_id' => '4',
+                'workstate_name' => 'Selesai'
+            ]);
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Pengiriman Selesai!',
+            ]);
+
+        } catch (\Exception $e) {
+            
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    public function getServiceOrder(Request $req)
+    {
+        $data = Order::has('workstate')->where('order_type_id', 5)->whereHas('orderDetails.product', function (Builder $query) {
+            $query->where('selling_type_id', 1);
+        });
+
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        }
+
+        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
+            ->addIndexColumn()
+            ->removeColumn('id')
+            ->addColumn('receiver_name', function ($data) {
+                return $data->orderService->receiver_name;
+            })        
+            ->addColumn('taker_name', function ($data) {
+                return $data->orderService->taker_name;
+            })
+            ->addColumn('receive_time', function ($data) {
+                return date('d-m-Y H:i', strtotime($data->orderService->receive_time));
+            })
+            ->addColumn('take_time', function ($data) {
+                if ($data->orderService->take_time == "0000-00-00 00:00:00") {
+                    return '-';
+                } else {
+                    return date('d-m-Y H:i', strtotime($data->orderService->take_time));
+                }
+            })
+            ->addColumn('finish_time', function ($data) {
+                if ($data->orderService->finish_time == "0000-00-00 00:00:00") {
+                    return '-';
+                } else {
+                    return date('d-m-Y H:i', strtotime($data->orderService->finish_time));
+                }
+            })
+            ->editColumn('workstate_name', function ($data) {
+                return $data->orderService->workstate_name;
+            })
+            ->addColumn('payment_status', function ($data) {
+                return $data->workstate_name;
+            })
+            ->addColumn('action', function ($data) {
+                $modal = 'order';
+                return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
+            })
+            ->editColumn('transaction_date', function ($data) {
+                return date('d-m-Y H:i', strtotime($data->transaction_date));
+            })
+            ->make(true);
+    }
+
+
     // Get Previously Saved Order Details
     public function getSavedOrderDetail($orderId)
     {
@@ -60,9 +215,13 @@ class OrderController extends Controller
             $arr = [];
             $isExpired = false;
             $expiredDate = null;
+            $manageStock = false;
             foreach ($item->product->productXProductMaterials as $productXProductMaterial) {
-                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                array_push($arr, $stock);
+                if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
+                    $manageStock = true;
+                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    array_push($arr, $stock);
+                }
                 $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
                 if ($currentExpiredDate != null) {
                     $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
@@ -71,14 +230,16 @@ class OrderController extends Controller
             }
             if (date('Y-m-d') > date('Y-m-d', strtotime($item->product->promo->end_date))) {
                 $promoExpired = true;
-                $item->promo->amount = 0;
             } else {
                 $promoExpired = false;
             }
             $item['is_promo_expired'] = $promoExpired;
             $item['is_expired'] = $isExpired;
+            $item['manage_stock'] = $manageStock;
             $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
-            $item['stock'] = min($arr);
+            if ($manageStock) {
+                $item['stock'] = min($arr);
+            }
             return $item;
         });
     }

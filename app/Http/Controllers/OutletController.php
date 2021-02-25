@@ -13,6 +13,8 @@ use App\Mail\DailyReportEmail;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Helpers\SellingReportHelper;
+use Illuminate\Validation\Rule;
+use App\Mail\SuccessActivationEmail;
 
 class OutletController extends Controller
 {
@@ -53,7 +55,7 @@ class OutletController extends Controller
     }
 
 
-    // Data Om table 
+    // Data Om table
 
     // Get All Data
     public function index(Request $req)
@@ -96,7 +98,7 @@ class OutletController extends Controller
         try {
 
             // Query Data
-            $data = Outlet::findOrFail($id);
+            $data = Outlet::whereId($id)->first();
 
             // Return JSON
             return response()->json($data);
@@ -116,13 +118,11 @@ class OutletController extends Controller
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
-            'code' => 'required|min:3',
+            'store_type' => 'required',
+            'phone' => 'required|min:10',
             'address' => 'required|min:3',
-            'tax_name' => 'string',
-            'tax_amount' => 'numeric',
-            'enable_tax' => 'boolean',
-            'image' => 'required',
-            'description' => 'required|min:3',
+            'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
+            'description' => 'nullable',
         ]);
 
         // Gagal
@@ -134,37 +134,67 @@ class OutletController extends Controller
         try {
 
             // Query Insert Data
+            $image_name = 'dummy-img.png';
             if ($req->hasFile('image')) {
                 $image = $req->file('image');
                 $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/outlet'), $image_name);
-
-                // Set Default tax if null
-                if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
-                    $req->enable_tax = '0';
-                    $req->tax_name = 'Tidak Ada Pajak';
-                    $req->tax_amount = 0;
-                }
-
-                $outlet = new Outlet;
-                $outlet->company_id = $req->company_id;
-                $outlet->name = $req->name;
-                $outlet->code = $req->code;
-                $outlet->address = $req->address;
-                $outlet->tax_name = $req->tax_name;
-                $outlet->tax_amount = $req->tax_amount;
-                $outlet->enable_tax = $req->enable_tax;
-                $outlet->longitude = $req->longitude;
-                $outlet->latitude = $req->latitude;
-                $outlet->image = $image_name;
-                $outlet->splash_screen = $image_name;
-                $outlet->description = $req->description;
-                $outlet->save();
+                // $image->move(public_path('image/outlet'), $image_name);
+                $image->move($req->img_dir, $image_name);
             }
+
+            // Set Default tax if null
+            if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
+                $req->enable_tax = '0';
+                $req->tax_name = 'Tidak Ada Pajak';
+                $req->tax_amount = 0;
+            }
+
+            $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
+            if ($oldCode->count() != 0) {
+                $oldCode = $oldCode->first()->code;
+                $oldCode = intVal(substr($oldCode, -5));
+                $oldCode += 1;
+                $newCode = str_pad($oldCode, 5, 0, STR_PAD_LEFT);
+                if (strlen($newCode) > 6) {
+                    $newCode = substr($newCode, strlen($newCode) - 6);
+                }
+            } else {
+                $newCode = '00001';
+            }
+
+            $startDate = date('Y-m-d');
+            $endDate = date('Y-m-d', strtotime($startDate . ' + 14 days'));
+
+            $outlet = new Outlet;
+            $outlet->struct_id = 1;
+            $outlet->phone = $req->phone;
+            $outlet->store_type = $req->store_type;
+            $outlet->company_id = $req->company_id;
+            $outlet->name = $req->name;
+            $outlet->code = $newCode;
+            $outlet->address = $req->address;
+            $outlet->tax_name = $req->tax_name;
+            $outlet->tax_amount = $req->tax_amount;
+            $outlet->enable_tax = $req->enable_tax;
+            $outlet->image = $image_name;
+            $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
+            $outlet->splash_screen = $image_name;
+            $outlet->description = $req->description;
+            $outlet->end_date = $endDate;
+            $outlet->save();
+
+            // Send E-mail
+            $data = [
+                'name' => $req->user_name,
+                'purpose' => 'new-outlet',
+                'outlet_pin' => Crypt::decrypt($outlet->first()->outlet_pin),
+            ];
+            Mail::to($req->user_email)->send(new SuccessActivationEmail($data));
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Data!'
+                'message' => 'Berhasil Menambah Outlet!, Pin Outlet Akan Dikirim ke Email kamu'
             ]);
         } catch (\Exception $e) {
 
@@ -181,13 +211,13 @@ class OutletController extends Controller
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
-            // 'code' => 'required|min:3',
+            'phone' => 'required|numeric|min:10',
             'address' => 'required|min:3',
-            'tax_name' => 'string',
-            'tax_amount' => 'numeric|min:5',
-            'enable_tax' => 'boolean',
+            'enable_tax' => 'nullable',
+            'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
+            'tax_amount' => [Rule::requiredIf($req->enable_tax == 1), 'numeric', 'min:5'],
             'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
-            'description' => 'required|min:3',
+            'description' => 'nullable',
         ]);
 
         // Gagal
@@ -197,22 +227,24 @@ class OutletController extends Controller
 
         // Berhasil
         try {
-            
-            $old_image = Outlet::findOrFail($id);
+
+            $old_image = Outlet::whereId($id)->first();
             $image_name = $old_image->image;
 
-            // Query update data 
+            // Query update data
             if ($req->hasFile('image')) {
 
                 // Delete old image
                 if (!$image_name == 'dummy-img.png') {
-                    unlink(public_path('image/outlet/' . $image_name));
+                    // unlink(public_path('image/outlet/' . $image_name));
+                    unlink($req->img_dir . '/' . $image_name);
                 }
-                
+
                 // Upload image
                 $image = $req->file('image');
                 $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/outlet'), $image_name);
+                // $image->move(public_path('image/outlet'), $image_name);
+                $image->move($req->img_dir, $image_name);
             }
 
             // Set Default tax if null
@@ -226,7 +258,7 @@ class OutletController extends Controller
             $outlet = Outlet::findOrFail($id);
             $outlet->company_id = $req->company_id;
             $outlet->name = $req->name;
-            $outlet->code = $req->code;
+            $outlet->phone = $req->phone;
             $outlet->address = $req->address;
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
@@ -256,7 +288,7 @@ class OutletController extends Controller
 
 
     // Change Outlet Pin
-    public function changePin(Request $req, $id) 
+    public function changePin(Request $req, $id)
     {
         // Validasi Data
         $validator = Validator::make($req->all(), [
@@ -270,9 +302,9 @@ class OutletController extends Controller
         }
 
         try {
-            
+
             $outlet = Outlet::whereId($id)->first();
-			
+
             // Update Outlet Data
             $outlet->outlet_pin = Crypt::encrypt($req->new_password);
             $outlet->save();
@@ -312,7 +344,7 @@ class OutletController extends Controller
             $outlet->update(['is_open' => $req->status]);
 
             if ($outlet->is_open == 1) {
-                $message = 'Outlet Berhasil Di Buka';   
+                $message = 'Outlet Berhasil Di Buka';
             } else {
                 if ($req->send_report == 1 ) {
                     $order = SellingReportHelper::getTodaySelling($outlet->id);

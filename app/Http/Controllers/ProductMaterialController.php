@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inventory;
+use App\Models\Product;
 use App\Models\ProductMaterial;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,6 +22,7 @@ class ProductMaterialController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'uom_id' => 'required|numeric|exists:App\Models\Uom,id',
             'name' => 'required|min:3',
+            'unit_price' => 'required',
             'description' => 'nullable'
         ]);
     }
@@ -37,8 +39,21 @@ class ProductMaterialController extends Controller
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
+            $data = $data->orderBy('created_at', 'DESC')->get();
+
+            // // Filter From Bahan Baku Retail
+            // $newData = $data->transform(function($item) {
+            //     if ($item->productXProductMaterial->product->is_retail == 0) {
+            //         return $item;
+            //     }
+            // });
+
+            // $newData = $newData->filter(function($item) {
+            //     return !is_null($item);
+            // });
+
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'product-material';
@@ -63,15 +78,12 @@ class ProductMaterialController extends Controller
                         return false;
                     }
                 })
-                ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -82,19 +94,53 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price')->where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->first();
+            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price')->whereId($id)->get();
+            $data = $data->map(function ($item) {
+                $item['is_retail'] = $item->productXProductMaterial->product->is_retail;
+                return $item;
+            })[0];
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
+        }
+    }
 
+    // Get Product of Product Material DataTable
+    public function getProductOfProductMaterialDataTable(Request $req, $id)
+    {
+        try {
+            // Get Data
+            $data = Product::whereHas('productXProductMaterials', function(Builder $query) use($id) {
+                $query->where('product_material_id', $id);
+            })->get();
+
+            // Return DataTable
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('category_name', function ($data) {
+                    return $data->productCategory->name;
+                })
+                ->addColumn('selling_type_name', function ($data) {
+                    return $data->sellingType->name;
+                })
+                ->addColumn('product_image', function ($data) use ($req) {
+                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
+                    return view('component.image_column', compact('image'));
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('sales_price', function ($data) {
+                    return 'Rp ' . number_format($data->sales_price);
+                })
+                ->make(true);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
         }
     }
 
@@ -109,12 +155,10 @@ class ProductMaterialController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -134,14 +178,22 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Insert Data
-            $material = ProductMaterial::create($req->except('unit_price'));
+            $material = new ProductMaterial;
+            $material->outlet_id = $req->outlet_id;
+            $material->uom_id = $req->uom_id;
+            $material->name = $req->name;
+            if ($req->expired_date != '') {
+                $material->expired_date = $req->expired_date;
+            }
+            $material->description = $req->description;
+            $material->save();
 
             // Query Insert Inventory
             $inventory = new Inventory;
             $inventory->outlet_id = $req->outlet_id;
             $inventory->uom_id = $req->uom_id;
             $inventory->product_material_id = $material->id;
-            $inventory->unit_price = $req->unit_price;
+            $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $inventory->save();
 
             // Return Success Message
@@ -150,12 +202,10 @@ class ProductMaterialController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $material->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -176,12 +226,20 @@ class ProductMaterialController extends Controller
 
             // Query Update Data
             $material = ProductMaterial::whereId($id)->first();
-            $material->update($req->except('_method', 'unit_price'));
-            
+            $material->name = $req->name;
+            $material->uom_id = $req->uom_id;
+            if ($req->expired_date == '') {
+                $material->expired_date = null;
+            } else {
+                $material->expired_date = $req->expired_date;
+            }
+            $material->description = $req->description;
+            $material->save();
+
             // Update Inventory Table
             $inventory = Inventory::where('product_material_id', $id)->first();
             $inventory->uom_id = $req->uom_id;
-            $inventory->unit_price = $req->unit_price;
+            $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $inventory->save();
 
             // Return Success Message
@@ -190,12 +248,10 @@ class ProductMaterialController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $material->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -204,11 +260,24 @@ class ProductMaterialController extends Controller
     public function delete($id)
     {
         try {
+            $productXProductMaterial = ProductXProductMaterial::where('product_material_id', $id)->first();
+            if (!empty($productXProductMaterial)) {
+                if ($productXProductMaterial->product->is_retail == 1) {
+                    // Delete Product if is_retail = 1
+                    Product::whereId($productXProductMaterial->product->id)->delete();
+                } else {
+                    // Prevent Delete
+                    return response()->json([
+                        'title' => 'warning',
+                        'message' => 'Tidak dapat menghapus, karena bahan baku sudah digunakan oleh produk!'
+                    ]);
+                }
+            }
 
-            // Delete Data
+            // Delete ProductMaterial
             ProductMaterial::whereId($id)->delete();
 
-            // Delete Relation Data
+            // Delete ProductXProductMaterial
             ProductXProductMaterial::where('product_material_id', $id)->delete($id);
 
             // Delete Inventory
@@ -219,15 +288,13 @@ class ProductMaterialController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-    
+
 
     // Get All For Sale Official Products Which Has Stock
     public function fetch(Request $req)
@@ -235,16 +302,16 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::has('inventory')->with('uom')->where('outlet_id', $req->outlet_id)->get();
+            $data = ProductMaterial::has('inventory')->with('uom')->where([
+                ['outlet_id', $req->outlet_id],
+            ])->get();
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -263,7 +330,6 @@ class ProductMaterialController extends Controller
             })->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->removeColumn('id')
                 ->editColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->inventory->unit_price, 0, '.', '.');
                 })
@@ -281,15 +347,13 @@ class ProductMaterialController extends Controller
                     return view('component.product_material_action_column', compact('data', 'purpose', 'productId', 'quantity'))->render();
                 })
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-	
+
 
     // Get Product Material of Product
     public function getProductMaterial(Request $req, $id)
@@ -301,6 +365,7 @@ class ProductMaterialController extends Controller
                 ['product_id', $id],
                 ['outlet_id', $req->outlet_id]
             ])->get();
+            $isRetail = Product::whereId($id)->first()->is_retail;
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->removeColumn('id')
@@ -322,27 +387,25 @@ class ProductMaterialController extends Controller
                 ->addColumn('description', function ($data) {
                     return $data->productMaterial->description;
                 })
-                ->addColumn('action', function ($data) use ($id) {
+                ->addColumn('action', function ($data) use ($id, $isRetail) {
                     $productId = $id;
                     $purpose = 'display';
-                    return view('component.product_material_action_column', compact('data', 'productId', 'purpose'))->render();
+                    return view('component.product_material_action_column', compact('data', 'productId', 'purpose', 'isRetail'))->render();
                 })
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-    
+
 
     // Get Start Price Of Product
     public function getProductStartPrice(Request $req, $product_id)
     {
         try {
-            
+
             // Sum Data
             $data = ProductXProductMaterial::where([
                 ['product_id', $product_id],
@@ -351,15 +414,13 @@ class ProductMaterialController extends Controller
 
             // Return Response JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-	
+
 
     // Store Product Material to `product_x_product_material` Table
     public function storeProductMaterial(Request $req)
@@ -383,12 +444,10 @@ class ProductMaterialController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -413,12 +472,10 @@ class ProductMaterialController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -438,13 +495,10 @@ class ProductMaterialController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

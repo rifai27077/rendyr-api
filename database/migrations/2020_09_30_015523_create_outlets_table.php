@@ -23,11 +23,12 @@ class CreateOutletsTable extends Migration
             // Foreign
             $table->integer('company_id');
             $table->integer('struct_id')->nullable();
-            
-            //Field 
+
+            //Field
             $table->string('name');
-            $table->string('store_type')->default('Restoran');
+            $table->string('store_type');
             $table->string('code', 5);
+            $table->string('phone');
             $table->string('tax_name')->default('');
             $table->decimal('tax_amount')->default(0);
             $table->integer('enable_tax')->default(0);      // 1 or 0

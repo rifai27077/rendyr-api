@@ -60,16 +60,23 @@ class EmailActivationController extends Controller
                     $user = User::where('email', $activate->email)->first();
                     $user->update(['is_active' => 1]);
 
+                    // Delete Not Activated Account
+                    $user = User::where([
+                        ['email', $activate->email],
+                        ['is_active', 0]
+                    ])->delete();
+
                     // Send Email to user to inform his account is successfully activated
                     $data = [
                         'name' => $user->name,
+                        'purpose' => 'new-account',
                         'outlet_pin' => Crypt::decrypt($user->outlet->outlet_pin)
                     ];
                     Mail::to($activate->email)->send(new SuccessActivationEmail($data));
 
                     // Delete Activation Code
                     $activate->delete();
-        
+
                     // Return Success Message
                     return response()->json([
                         'title' => 'success',
@@ -87,7 +94,7 @@ class EmailActivationController extends Controller
 
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

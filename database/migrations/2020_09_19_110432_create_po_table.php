@@ -19,14 +19,16 @@ class CreatePoTable extends Migration
             // Foreign
             $table->integer('outlet_id');
             $table->integer('product_material_id');
+            $table->integer('supplier_id')->nullable();
             $table->integer('expense_category_id')->default(2);
 
-            // 
+            //
             $table->dateTime('po_date');
+            $table->integer('is_consignment')->default(0);
             $table->string('po_number');
             $table->integer('quantity');
-            $table->bigInteger('unit_price');
-            $table->bigInteger('total_amount');
+            $table->decimal('unit_price', 19, 2);
+            $table->decimal('total_amount', 19, 2);
             $table->softDeletes();
             $table->timestamps();
         });

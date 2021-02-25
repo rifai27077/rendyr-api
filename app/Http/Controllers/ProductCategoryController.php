@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
 use App\Models\ProductCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -27,13 +28,14 @@ class ProductCategoryController extends Controller
         try {
 
             // Query Data
-            $data = ProductCategory::where('outlet_id', $req->outlet_id)->get();
+            $data = ProductCategory::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'product-category';
                     $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                    $purpose = $req->purpose;
+                    return view('component.product_category_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
@@ -41,16 +43,14 @@ class ProductCategoryController extends Controller
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
-    
+
     // Get Data
     public function fetch(Request $req)
     {
@@ -60,12 +60,10 @@ class ProductCategoryController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -83,12 +81,10 @@ class ProductCategoryController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -114,14 +110,13 @@ class ProductCategoryController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
-                'id' => $category->id
+                'id' => $category->id,
+                'name' => $category->name
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -150,12 +145,10 @@ class ProductCategoryController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $category->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -168,18 +161,18 @@ class ProductCategoryController extends Controller
             // Delete Data
             ProductCategory::whereId($id)->delete();
 
+            // Also Delete Product
+            Product::where('product_category_id', $id)->delete();
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

@@ -14,9 +14,12 @@ class ExpenseSeeder extends Seeder
      */
     public function run()
     {
+
+        Expense::truncate();
+        
         $db = new Expense;
         $db->outlet_id = 2;
-        $db->expense_category_id = 1;
+        $db->expense_category_id = 4;
         $db->explanation = 'Belanja Harian';
         $db->description = 'description';
         $db->amount = 20000;

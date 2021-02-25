@@ -18,11 +18,12 @@ class PoController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'supplier_id' => 'nullable',
             'product_material_id' => 'required|numeric|exists:App\Models\ProductMaterial,id',
             'po_date' => 'required|date',
-            'po_number' => 'required',
+            'po_number' => 'nullable',
             'quantity' => 'required|numeric',
-            'unit_price' => 'required'
+            'unit_price' => 'nullable'
         ]);
     }
 
@@ -61,15 +62,20 @@ class PoController extends Controller
                 ->editColumn('total_amount', function ($data) {
                     return 'Rp ' . number_format($data->total_amount);
                 })
+                ->addColumn('supplier_name', function ($data) {
+                    if ($data->supplier) {
+                        return $data->supplier->name;
+                    } else {
+                        return '';
+                    }
+                })
                 ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -83,16 +89,14 @@ class PoController extends Controller
             $data = Po::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
-            ])->with('productMaterial', 'productMaterial.uom')->first();
+            ])->with('productMaterial', 'productMaterial.uom', 'supplier')->first();
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -107,12 +111,10 @@ class PoController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -131,26 +133,38 @@ class PoController extends Controller
         // Berhasil
         try {
 
+            if ($req->unit_price == "") {
+                $req->unit_price = 0;
+            }
+
+            if (!isset($req->is_consignment)) {
+                $req->is_consignment = 0;
+            }
+
             // Query Insert Data
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
+            $po->supplier_id = $req->supplier_id;
             $po->product_material_id = $req->product_material_id;
+            $po->is_consignment = $req->is_consignment;
             $po->po_date = $req->po_date;
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;
-            $po->unit_price = $req->unit_price;
-            $po->total_amount = ($req->unit_price * $req->quantity);
+            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+            $po->total_amount = ($po->unit_price * $req->quantity);
             $po->save();
 
-            // Query Update Inventory unit_price field
-            Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $req->unit_price]);
-            
-            // Update ProductXProductMaterial total_unit_price
-            $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
-            if ($ProductXProductMaterial->count() != 0) {
-                $data = $ProductXProductMaterial->first();
-                $data->total_unit_price = ($data->quantity * $req->unit_price);
-                $data->save();
+            if ($req->unit_price != 0) {
+                // Query Update Inventory unit_price field
+                Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
+
+                // Update ProductXProductMaterial total_unit_price
+                $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
+                if ($ProductXProductMaterial->count() != 0) {
+                    $data = $ProductXProductMaterial->first();
+                    $data->total_unit_price = ($data->quantity * $po->unit_price);
+                    $data->save();
+                }
             }
 
             // Return Success Message
@@ -159,12 +173,10 @@ class PoController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $po->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -182,20 +194,33 @@ class PoController extends Controller
 
         try {
 
-            // Query Update Data
+            if ($req->unit_price == "") {
+                $req->unit_price = 0;
+            }
+
+            if (!isset($req->is_consignment)) {
+                $req->is_consignment = 0;
+            }
+
+            // Update Po
             $po = Po::findOrFail($id);
             $po->outlet_id = $req->outlet_id;
+            $po->supplier_id = $req->supplier_id;
             $po->product_material_id = $req->product_material_id;
+            $po->is_consignment = $req->is_consignment;
             $po->po_date = $req->po_date;
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;
-            $po->unit_price = $req->unit_price;
+            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $po->total_amount = ($req->unit_price * $req->quantity);
             $po->save();
 
-            // Update Stock At Inventory
+            // Update Inventory
             $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();
             $inventory->quantity = ($inventory->quantity - $inventory->quantity + $req->quantity);
+            if ($req->unit_price != 0) {
+                $inventory->unit_price = $po->unit_price;
+            }
             $inventory->save();
 
             // Return Success Message
@@ -204,12 +229,10 @@ class PoController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $po->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -219,7 +242,7 @@ class PoController extends Controller
     {
         try {
 
-            // 
+            // Get Po By Id
             $po = Po::whereId($id)->first();
 
             // Undo Inventory Quantity
@@ -227,7 +250,7 @@ class PoController extends Controller
             $inventory->quantity = ($inventory->quantity - $po->quantity);
             $inventory->save();
 
-            // Delete Data
+            // Delete Po
             $po->delete();
 
             // Return Success Message
@@ -235,13 +258,10 @@ class PoController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

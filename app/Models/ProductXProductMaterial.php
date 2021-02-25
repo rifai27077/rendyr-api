@@ -18,7 +18,7 @@ class ProductXProductMaterial extends Model
     // Definisikan Table
     protected $table = 'product_x_product_material';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
@@ -26,7 +26,7 @@ class ProductXProductMaterial extends Model
      * Eloquent Relation
      */
 
-    
+
     // Belongs
     public function outlet()
     {
