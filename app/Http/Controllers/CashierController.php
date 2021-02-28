@@ -11,7 +11,6 @@ use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Str;
 use App\Helpers\CashierHelper;
 
 class CashierController extends Controller
@@ -217,7 +216,7 @@ class CashierController extends Controller
             $order->coupon_id = $coupon->id;
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
-            $order->code = Str::random(6);
+            $order->code = CashierHelper::generateCode($req);
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;

@@ -69,7 +69,7 @@ class EmailActivationController extends Controller
 
                     // Send Email to user to inform his account is successfully activated
                     $data = [
-                        'name' => $newUser,
+                        'name' => $newUser->name,
                         'purpose' => 'new-account',
                         'outlet_pin' => Crypt::decrypt($newUser->outlet->outlet_pin)
                     ];

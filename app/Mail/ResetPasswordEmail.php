@@ -9,7 +9,7 @@ use Illuminate\Queue\SerializesModels;
 class ResetPasswordEmail extends Mailable
 {
     use Queueable, SerializesModels;
-    
+
     public $data;
 
     /**

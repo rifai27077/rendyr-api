@@ -63,6 +63,15 @@ class BillingController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
+                ->editColumn('workstate_name', function ($data) {
+                    if ($data->workstate_name == 'Unpaid') {
+                        return 'Belum Bayar';
+                    } else if ($data->workstate_name == 'Paid') {
+                        return 'Sudah Bayar';
+                    } else if ($data->workstate_name == 'Confirmed') {
+                        return 'Terkonfirmasi Lunas';
+                    }
+                })
                 ->editColumn('confirmed_at', function ($data) {
                     return date('d-m-Y', strtotime($data->confirmed_at));
                 })

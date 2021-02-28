@@ -15,6 +15,7 @@ use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
+use App\Models\Customer;
 use Illuminate\Support\Facades\DB;
 
 class CashierHelper
@@ -27,7 +28,7 @@ class CashierHelper
             $db = new OrderTable;
             $db->order_id = $orderId;
             $db->save();
-            Order::findOrFail($orderId)->update(['order_type_name' => 'Dine In']);
+            Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
         } else {
             if ($purpose == 'update') {
                 OrderTable::where('order_id', $orderId)->delete();
