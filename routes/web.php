@@ -212,6 +212,34 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/daily-selling-dashboard', 'DashboardController@sellingPerDay');
     // order per day
     $router->get('/daily-order-dashboard', 'DashboardController@orderPerDay');
+    
+    /**
+     * Dashboard Central
+     */
+
+    // get Product summary chart
+    $router->get('/central-product-dashboard', 'CentralDashboardController@productGrouping');
+    // get Product summary chart
+    $router->get('/central-category-dashboard', 'CentralDashboardController@categoryGrouping');
+    // get amount trancaction and selling
+    $router->get('/central-general-dashboard', 'CentralDashboardController@generalGrouping');
+    // get average
+    $router->get('/central-average-dashboard', 'CentralDashboardController@avgSelling');
+    // selling per hour
+    $router->get('/central-hour-selling-dashboard', 'CentralDashboardController@sellingPerHour');
+    // order per hour
+    $router->get('/central-hour-order-dashboard', 'CentralDashboardController@orderPerHour');
+    // selling per day
+    $router->get('/central-daily-selling-dashboard', 'CentralDashboardController@sellingPerDay');
+    // order per day
+    $router->get('/central-daily-order-dashboard', 'CentralDashboardController@orderPerDay');
+    // selling per week
+    $router->get('/central-weekly-selling-dashboard', 'CentralDashboardController@sellingWeek');
+    // get outlets by company
+    $router->get('/central-get-outlets-dashboard', 'CentralDashboardController@getOutlets');
+    // get first outlet by company
+    $router->get('/central-get-outlet-dashboard', 'CentralDashboardController@getOutletFirst');
+
 
     /**
      * Expense Route
