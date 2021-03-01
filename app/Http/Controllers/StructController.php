@@ -69,6 +69,9 @@ class StructController extends Controller
     public function printStruct(Request $req)
     {
         try {
+            if ($req->changeAmount == 'Tidak Cukup') {
+                $req->changeAmount = 0;
+            }
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $structName = $outlet->struct->name;
             $outletImage = $outlet->image;
