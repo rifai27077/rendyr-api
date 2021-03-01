@@ -80,12 +80,12 @@ class OrderTypeController extends Controller
     {
         // Validate
         $validator = Validator::make($req->all(), [
-            'customer_id' => 'nullable|exists:App\Models\Customer,id',
+            'customer_id' => 'nullable|numeric',
             'workstate_id' => 'required|exists:App\Models\Workstate,id',
             'receiver_name' => 'required',
             'receive_date' => 'required|date',
             'receive_time' => 'required',
-            'customer_name' => 'required',
+            'taker_name' => 'nullable',
             'finish_date' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8), 'date'],
             'finish_time' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8)],
             'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
