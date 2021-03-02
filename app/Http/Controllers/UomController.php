@@ -19,7 +19,7 @@ class UomController extends Controller
         ]);
     }
 
-    
+
     // Get All Data
     public function index(Request $req)
     {
@@ -65,7 +65,7 @@ class UomController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -85,9 +85,9 @@ class UomController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
-    }    
+    }
 
 
     // Store Data
@@ -116,7 +116,7 @@ class UomController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -150,7 +150,7 @@ class UomController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -176,7 +176,7 @@ class UomController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

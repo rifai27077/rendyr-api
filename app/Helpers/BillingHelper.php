@@ -134,35 +134,69 @@ class BillingHelper
             } else {
                 $message = 'Anda Menggunakan Mode Gratis Selama ' . $dayDiff . ' Hari';
             }
+            $outletMessage = 'Mode Gratis';
             $response = [
                 'status' => 'trial',
                 'day_diff' => $dayDiff,
-                'message' => $message
+                'message' => $message,
+                'outlet_message' => $outletMessage,
             ];
         } else if ($subscribe) {    // Subscribed
             $isSubscribe = $isSubscribe->orderByDesc('created_at', 'DESC')->first();
-            if ($isSubscribe->workstate_id == 12) {
-                $response = [
-                    'status' => 'unpaid',
-                    'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
-                    'day_diff' => $dayDiff,
-                    'billing_id' => $isSubscribe->id,
-                    'package' => SubscriptionPackage::whereId($isSubscribe->subscription_package_id)->first()
-                ];
-            } else if ($isSubscribe->workstate_id == 13) {
-                $response = [
-                    'status' => 'paid',
-                    'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
-                    'day_diff' => $dayDiff,
-                    'package' => SubscriptionPackage::whereId($isSubscribe->subscription_package_id)->first()
-                ];
-            } else if ($isSubscribe->workstate_id == 14) {
-                $response = [
-                    'status' => 'confirmed',
-                    'message' => 'Pembayaran Sudah Dikonfirmasi Oleh Admin, Selamat Menikmati Layanan Kasair',
-                    'day_diff' => $dayDiff,
-                    'package' => SubscriptionPackage::whereId($isSubscribe->subscription_package_id)->first()
-                ];
+            if ($dayDiff > 0) {
+                if ($isSubscribe->workstate_id == 12) {
+                    $response = [
+                        'status' => 'unpaid',
+                        'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
+                        'day_diff' => $dayDiff,
+                        'billing_id' => $isSubscribe->id,
+                        'package' => SubscriptionPackage::whereId($isSubscribe->subscription_package_id)->first(),
+                        'workstate_id' => $isSubscribe->workstate_id,
+                        'outlet_message' => 'Mode Gratis'
+                    ];
+                } else if ($isSubscribe->workstate_id == 13) {
+                    $response = [
+                        'status' => 'paid',
+                        'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
+                        'day_diff' => $dayDiff,
+                        'package' => SubscriptionPackage::whereId($isSubscribe->subscription_package_id)->first(),
+                        'workstate_id' => $isSubscribe->workstate_id,
+                        'outlet_message' => 'Mode Gratis'
+                    ];
+                } else if ($isSubscribe->workstate_id == 14) {
+                    $response = [
+                        'status' => 'confirmed',
+                        'message' => 'Pembayaran Sudah Dikonfirmasi Oleh Admin, Selamat Menikmati Layanan Kasair',
+                        'day_diff' => $dayDiff,
+                        'package' => SubscriptionPackage::whereId($isSubscribe->subscription_package_id)->first(),
+                        'workstate_id' => $isSubscribe->workstate_id,
+                        'outlet_message' => 'Masa Berlangganan'
+                    ];
+                }
+            } else {
+                $dayDiff += 14;
+                if ($dayDiff == 0) {
+                    $response = [
+                        'status' => 'grace-period',
+                        'day_diff' => $dayDiff,
+                        'message' => 'Masa Toleransi Akan Berakhir Hari Ini',
+                        'outlet_message' => 'Masa Toleransi'
+                    ];
+                } else if ($dayDiff > 0) {
+                    $response = [
+                        'status' => 'grace-period',
+                        'day_diff' => $dayDiff,
+                        'message' => 'Masa Berlangganan Sudah Berakhir, Masa Toleransi Tersisa ' . $dayDiff . ' Hari',
+                        'outlet_message' => 'Masa Toleransi'
+                    ];
+                } else {
+                    $response = [
+                        'status' => 'ended',
+                        'day_diff' => $dayDiff,
+                        'message' => 'Masa Berlangganan Sudah Berakhir',
+                        'outlet_message' => 'Masa Berlangganan'
+                    ];
+                }
             }
         }
         // Return Response

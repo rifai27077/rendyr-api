@@ -115,7 +115,6 @@ class CashierHelper
             $customer->outlet_id = $req->outlet_id;
             $customer->customer_type_id = 1;
             $customer->name = $data['customer_name'];
-            $customer->phone = $data['customer_phone'];
             $customer->save();
 
             $order = Order::whereId($orderId)->first();

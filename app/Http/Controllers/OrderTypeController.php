@@ -86,7 +86,6 @@ class OrderTypeController extends Controller
             'receive_date' => 'required|date',
             'receive_time' => 'required',
             'taker_name' => 'nullable',
-            'customer_phone' => [Rule::requiredIf(($req->save_customer == 1))],
             'finish_date' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8), 'date'],
             'finish_time' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8)],
             'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
