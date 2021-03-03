@@ -42,6 +42,9 @@ class InventoryController extends Controller
             ->addColumn('stock_with_uom', function($data) {
                 return $data->quantity . ' ' . $data->uom->name;
             })
+            ->addColumn('minimal_stock', function($data) {
+                return $data->productMaterial->min_stock . ' ' . $data->uom->name;
+            })
             ->addColumn('material_name', function($data) {
                 return $data->productMaterial->name;
             })
