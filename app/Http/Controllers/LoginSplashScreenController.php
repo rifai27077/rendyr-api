@@ -48,7 +48,7 @@ class LoginSplashScreenController extends Controller
 	{
 		try {
 
-			// Get Data 
+			// Get Data
             $data = LoginSplashScreen::where('is_selected' , 1)->first();
 
 			// Return JSON
@@ -58,7 +58,7 @@ class LoginSplashScreenController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -67,10 +67,10 @@ class LoginSplashScreenController extends Controller
     public function setSelectedImage(Request $req, $id)
     {
         try {
-            
+
             // Set All Unselected
             DB::table('login_splash_screens')->update(['is_selected' => 0]);
-            
+
             // Set New Image Selected
             $data = LoginSplashScreen::whereId($id)->first();
             $data->is_selected = 1;
@@ -81,7 +81,7 @@ class LoginSplashScreenController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menerapkan Gambar!',
                 'id' => $data->id
-            ]);            
+            ]);
 
         } catch (\Exception $e) {
 
@@ -95,9 +95,9 @@ class LoginSplashScreenController extends Controller
     // Search Image
     public function search(Request $req)
     {
-        
+
     }
-    
+
 
     // Store Image
     public function store(Request $req)
@@ -134,7 +134,7 @@ class LoginSplashScreenController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -146,7 +146,7 @@ class LoginSplashScreenController extends Controller
     public function delete($id)
     {
         try {
-            
+
             // Delete Image
             $oldImageName = LoginSplashScreen::whereId($id)->first()->name;
             unlink(public_path('image/resources/' . $oldImageName));
@@ -161,10 +161,10 @@ class LoginSplashScreenController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
            // Return Exception Message
            return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
