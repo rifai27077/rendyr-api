@@ -22,6 +22,7 @@ class ProductMaterialController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'uom_id' => 'required|numeric|exists:App\Models\Uom,id',
             'name' => 'required|min:3',
+            'min_stock' => 'required|numeric|min:1',
             'unit_price' => 'required',
             'description' => 'nullable'
         ]);
@@ -189,6 +190,7 @@ class ProductMaterialController extends Controller
             $material->outlet_id = $req->outlet_id;
             $material->uom_id = $req->uom_id;
             $material->name = $req->name;
+            $material->min_stock = $req->min_stock;
             if ($req->expired_date != '') {
                 $material->expired_date = $req->expired_date;
             }
@@ -235,6 +237,7 @@ class ProductMaterialController extends Controller
             $material = ProductMaterial::whereId($id)->first();
             $material->name = $req->name;
             $material->uom_id = $req->uom_id;
+            $material->min_stock = $req->min_stock;
             if ($req->expired_date == '') {
                 $material->expired_date = null;
             } else {
