@@ -40,10 +40,16 @@ class ManageOutletController extends Controller
             ->editColumn('start_date', function($data) {
                 return date('d-m-Y', strtotime($data->start_date));
             })
+            ->addColumn('owner_email', function($data) {
+                $ownerEmail = User::where([
+                    ['is_owner', 1],
+                    ['outlet_id', $data->id]
+                ])->first();
+                return $ownerEmail->email ?? '';
+            })
             ->editColumn('end_date', function($data) {
                 return date('d-m-Y', strtotime($data->end_date));
             })
-            ->removeColumn('id')
             ->rawColumns(['action'])
             ->make(true);
 
