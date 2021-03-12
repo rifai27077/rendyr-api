@@ -67,10 +67,17 @@ class OutletController extends Controller
     {
         try {
             // Query data
-            $data = Outlet::with('company')->whereId($req->outlet_id)->first();
+            $data = Outlet::with('company')->whereId($req->outlet_id)->get()->transform(function ($item) {
+                $ownerEmail = User::where([
+                    ['is_owner', 1],
+                    ['outlet_id', $item->id]
+                ])->first();
+                $item['owner_email'] = $ownerEmail->email ?? '';
+                return $item;
+            });
 
             // Response
-            return response()->json($data);
+            return response()->json($data[0]);
         } catch (\Exception $e) {
 
             // return error
