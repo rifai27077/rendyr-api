@@ -59,9 +59,6 @@ class OutletController extends Controller
         }
     }
 
-
-    // Data Om table
-
     // Get All Data
     public function index(Request $req)
     {
