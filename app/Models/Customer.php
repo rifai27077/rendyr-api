@@ -18,7 +18,7 @@ class Customer extends Model
     // Definisikan Table
     protected $table = 'customers';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
@@ -38,6 +38,11 @@ class Customer extends Model
     }
 
     // Has
+    public function membership()
+    {
+        return $this->hasOne(Membership::class);
+    }
+
     public function orders()
     {
         return $this->hasMany(Order::class);
