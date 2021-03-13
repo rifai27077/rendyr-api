@@ -221,6 +221,7 @@ class OutletController extends Controller
             'enable_tax' => 'nullable',
             'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
             'tax_amount' => [Rule::requiredIf($req->enable_tax == 1), 'numeric', 'min:5'],
+            'membership_discount' => 'required',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
             'description' => 'nullable',
         ]);
@@ -273,6 +274,7 @@ class OutletController extends Controller
             $outlet->image = $image_name;
             $outlet->splash_screen = $image_name;
             $outlet->description = $req->description;
+            $outlet->membership_discount = $req->membership_discount;
             $outlet->save();
 
             // Return Success Message

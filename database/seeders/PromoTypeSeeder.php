@@ -26,6 +26,6 @@ class PromoTypeSeeder extends Seeder
         $db->name = 'Pelanggan Tetap';
         $db->description = 'Pelanggan Tetap';
         $db->save();
-        
+
     }
 }

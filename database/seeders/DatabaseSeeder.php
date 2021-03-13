@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
 
         // Master Configuration
         $this->call(StructSeeder::class);
+        $this->call(MembershipTypeSeeder::class);
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
         $this->call(LoginSplashScreenSeeder::class);
