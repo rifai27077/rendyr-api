@@ -20,14 +20,14 @@ class CreateOrderReservationsTable extends Migration
             $table->integer('outlet_id');
             $table->integer('workstate_id');
 
-            // 
+            //
             $table->string('workstate_name');
             $table->dateTime('reservation_date');
             $table->time('time_begin');
             $table->time('time_end');
             $table->string('customer_name');
             $table->string('phone');
-            $table->string('email');
+            $table->string('email')->nullable();
             $table->string('description');
             $table->softDeletes();
             $table->timestamps();

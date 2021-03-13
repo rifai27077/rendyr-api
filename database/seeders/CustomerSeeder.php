@@ -25,7 +25,7 @@ class CustomerSeeder extends Seeder
         $db->address = '';
         $db->phone = '';
         $db->save();
-        
+
         $db = new Customer;
         $db->outlet_id = 2;
         $db->customer_type_id = 1;
@@ -66,6 +66,6 @@ class CustomerSeeder extends Seeder
         $db->address = 'Jakarta';
         $db->phone = '023874892312';
         $db->save();
-            
+
     }
 }

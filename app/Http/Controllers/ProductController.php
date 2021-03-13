@@ -544,7 +544,7 @@ class ProductController extends Controller
                     $materialId = $material->product_material_id;
                     $material = ProductMaterial::whereId($materialId)->first();
                     $material->name = $product->name;
-                    if ($material->expired_date != '') {
+                    if ($req->expired_date != '') {
                         $material->expired_date = $req->expired_date;
                     }
                     $material->save();

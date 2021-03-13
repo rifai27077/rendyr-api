@@ -233,10 +233,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/central-daily-selling-dashboard', 'CentralDashboardController@sellingPerDay');
     // order per day
     $router->get('/central-daily-order-dashboard', 'CentralDashboardController@orderPerDay');
-    // get outlets
-    $router->get('/central-get-outlets', 'CentralDashboardController@getOutlets');
-    // get outlets
-    $router->get('/central-get-outlet', 'CentralDashboardController@getFirstOutlet');
+    // selling per week
+    $router->get('/central-weekly-selling-dashboard', 'CentralDashboardController@sellingWeek');
+    // get outlets by company
+    $router->get('/central-get-outlets-dashboard', 'CentralDashboardController@getOutlets');
+    // get first outlet by company
+    $router->get('/central-get-outlet-dashboard', 'CentralDashboardController@getOutletFirst');
+
 
     /**
      * Expense Route

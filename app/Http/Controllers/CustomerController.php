@@ -20,7 +20,7 @@ class CustomerController extends Controller
     {
         $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'customer_type_id' => 'required|numeric|exists:App\Models\CustomerType,id',
+            'customer_type_id' => 'nullable|exists:App\Models\CustomerType,id',
             'name' => 'required|min:3',
             'email' => 'nullable|email:rfc,dns|unique:customers,email',
             'description' => 'nullable',
@@ -40,7 +40,7 @@ class CustomerController extends Controller
     public function index(Request $req)
     {
         try {
-            $data = Customer::has('customerType')->where([
+            $data = Customer::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', '!=', 1]
             ]);
@@ -84,7 +84,7 @@ class CustomerController extends Controller
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->where([
+            $data = Customer::where([
                 ['id', '!=', 1],
                 ['name', 'like', "%$req->search%"],
                 ['outlet_id', $req->outlet_id]
@@ -108,7 +108,7 @@ class CustomerController extends Controller
         try {
 
             // Query Data
-            $data = Customer::has('customerType')->where([
+            $data = Customer::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->with('customerType:id,name')->first();
@@ -198,7 +198,7 @@ class CustomerController extends Controller
     public function store(Request $req)
     {
         // Validasi Data
-        $this->rules['email'] = ['required', 'email:rfc,dns', new EmailUnique($req->outlet_id)];
+        $this->rules['email'] = ['email:rfc,dns', new EmailUnique($req->outlet_id)];
         $validator = $this->validation($req);
 
         // Gagal
@@ -209,8 +209,19 @@ class CustomerController extends Controller
         // Berhasil
         try {
 
+            if (!isset($req->customer_type_id)) {
+                $req->customer_type_id = 1;
+            }
             // Query Insert Data
-            $customer = Customer::create($req->all());
+            $customer = new Customer;
+            $customer->outlet_id = $req->outlet_id;
+            $customer->customer_type_id = $req->customer_type_id;
+            $customer->name = $req->name;
+            $customer->email = $req->email;
+            $customer->phone = $req->phone;
+            $customer->address = $req->address;
+            $customer->description = $req->description;
+            $customer->save();
 
             // Return Success Message
             return response()->json([
@@ -245,7 +256,13 @@ class CustomerController extends Controller
 
             // Query Update Data
             $customer = Customer::whereId($id)->first();
-            $customer->update($req->except('_method'));
+            $customer->customer_type_id = $req->customer_type_id;
+            $customer->name = $req->name;
+            $customer->email = $req->email;
+            $customer->phone = $req->phone;
+            $customer->address = $req->address;
+            $customer->description = $req->description;
+            $customer->save();
 
             // Return Success Message
             return response()->json([

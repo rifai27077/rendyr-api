@@ -12,32 +12,25 @@ use App\Models\Outlet;
 
 class CentralDashboardController extends Controller
 {
-
-    // get outlets by company
-    public function getOutlets(Request $req) 
+    public function getOutlets(Request $req)
     {
-        try{
-            $data = Outlet::where('company_id',$req->company_id)
-            ->get();
-
+        try {
+            $data = Outlet::where('company_id',$req->company_id)->get();
+            
             return response()->json($data);
-        }catch (\Exception $e) {
-
+        } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // get first outlets by company
-    public function getFirstOutlet(Request $req) 
+    public function getOutletFirst(Request $req)
     {
-        try{
-            $data = Outlet::where('company_id',$req->company_id)
-            ->first();
-
+        try {
+            $data = Outlet::where('company_id',$req->company_id)->first();
+            
             return response()->json($data);
-        }catch (\Exception $e) {
-
+        } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -256,26 +249,30 @@ class CentralDashboardController extends Controller
       return response()->json($data);
     }
 
-    // selling per day
-    public function sellingWeek(Request $req)
-    {
-        $startDate = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
-        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-        $data = DB::select("SELECT 
-            DATE(A.transaction_date)            AS 'name', 
-            SUM(B.total_amount)                 AS 'amount'
-        FROM orders A
-            INNER JOIN order_details B ON B.order_id = A.id
-         WHERE
-          A.workstate_id = 2
-          AND A.outlet_id = $req->id
-          AND    A.transaction_date BETWEEN '$startDate' AND '$endDate' OR A.transaction_date IS NULL
-        GROUP BY DATE(transaction_date) 
-        ORDER BY DATE(transaction_date) 
-      ");
-      return response()->json($data);
-    }
+     // selling per day
+     public function sellingWeek(Request $req)
+     {
+         // name = hari
+         // amount = penjualan_perhari
+ 
+         $startDate = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+         $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+ 
+         $data = DB::select("SELECT 
+             DATE(A.transaction_date)       AS 'name', 
+             SUM(B.total_amount)            AS 'amount'
+         FROM orders A
+             INNER JOIN order_details B ON B.order_id = A.id
+          WHERE
+           A.workstate_id = 2
+           AND A.outlet_id = $req->id
+           AND    A.transaction_date BETWEEN '$startDate' AND '$endDate' OR A.transaction_date IS NULL
+         GROUP BY DATE(transaction_date)
+         ORDER BY DATE(transaction_date)
+       ");
+ 
+       return response()->json($data);
+     }
 
     // order per day
     public function orderPerDay(Request $req)

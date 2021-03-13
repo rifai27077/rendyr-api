@@ -60,6 +60,13 @@ class ProductMaterialController extends Controller
                     $outlet_id = $req->outlet_id;
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
+                ->addColumn('supplier_name', function($data) use ($req) {
+                    if ($data->supplier) {
+                        return $data->supplier->name;
+                    } else {
+                        return '';
+                    }
+                })
                 ->editColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->inventory->unit_price, null, null, '.');
                 })

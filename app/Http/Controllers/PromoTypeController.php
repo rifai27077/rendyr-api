@@ -37,7 +37,8 @@ class PromoTypeController extends Controller
             ->addColumn('action', function($data) use($req) {
                 $url = 'promo-type';
                 $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                $purpose = $req->purpose;
+                return view('component.promo_type_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));

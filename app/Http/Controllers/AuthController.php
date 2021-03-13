@@ -251,7 +251,7 @@ class AuthController extends Controller
     {
         // Validate
         $validator = Validator::make($req->all(), [
-            'email' => 'required|email:rfc'
+            'email' => 'required|email:rfc,dns'
         ]);
 
         // Fails

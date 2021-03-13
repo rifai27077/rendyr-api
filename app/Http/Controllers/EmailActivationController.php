@@ -58,6 +58,7 @@ class EmailActivationController extends Controller
                 } else {
                     // Query Activate Account
                     $user = User::where('email', $activate->email)->first();
+                    $newUser = $user;
                     $user->update(['is_active' => 1]);
 
                     // Delete Not Activated Account
@@ -68,9 +69,9 @@ class EmailActivationController extends Controller
 
                     // Send Email to user to inform his account is successfully activated
                     $data = [
-                        'name' => $user->name,
+                        'name' => $newUser->name,
                         'purpose' => 'new-account',
-                        'outlet_pin' => Crypt::decrypt($user->outlet->outlet_pin)
+                        'outlet_pin' => Crypt::decrypt($newUser->outlet->outlet_pin)
                     ];
                     Mail::to($activate->email)->send(new SuccessActivationEmail($data));
 

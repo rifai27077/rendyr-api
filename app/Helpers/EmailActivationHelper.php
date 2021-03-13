@@ -48,6 +48,7 @@ class EmailActivationHelper
 
         // Create Owner Account
         $user = new User;
+        $user->is_owner = 1;
         $user->outlet_id = $outlet->id;
         $user->name = $req->name;
         $user->email = $req->email;

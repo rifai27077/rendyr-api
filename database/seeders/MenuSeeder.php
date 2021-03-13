@@ -95,7 +95,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/promo-type/',
             'icon_url' => 'fa-tag',
-            'order' => 10
+            'order' => 32
         ]);
         // end hide
 
@@ -120,7 +120,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/po/',
             'icon_url' => 'fa-box',
-            'order' => 13
+            'order' => 8
         ]);
 
         DB::table('menus')->insert([
@@ -144,7 +144,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/absence/',
             'icon_url' => 'fa-user-check',
-            'order' => 16
+            'order' => 26
         ]);
 
         DB::table('menus')->insert([

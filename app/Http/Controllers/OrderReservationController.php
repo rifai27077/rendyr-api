@@ -24,7 +24,7 @@ class OrderReservationController extends Controller
             'time_end' => 'required',
             'customer_name' => 'required',
             'phone' => 'required|digits:12',
-            'email' => 'required|email:dns,rfc'
+            'email' => 'nullable'
         ]);
     }
 
@@ -33,7 +33,7 @@ class OrderReservationController extends Controller
     public function index(Request $req)
     {
         try {
-            
+
             $data = OrderReservation::where('outlet_id', $req->outlet_id)->orderBy('reservation_date');
 
             // Filter reservation_date
@@ -58,7 +58,7 @@ class OrderReservationController extends Controller
             ->make(true);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -81,7 +81,7 @@ class OrderReservationController extends Controller
         try {
 
             $workstate = Workstate::whereId(9)->first();
-            
+
             // Query Insert Data
             $reservation = new OrderReservation;
             $reservation->outlet_id = $req->outlet_id;
@@ -115,7 +115,7 @@ class OrderReservationController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -127,7 +127,7 @@ class OrderReservationController extends Controller
     public function changeStatus(Request $req)
     {
         try {
-            
+
             $workstate = Workstate::whereId($req->workstate_id)->first();
 
             // Query Update Data
@@ -144,7 +144,7 @@ class OrderReservationController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

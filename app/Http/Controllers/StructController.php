@@ -21,14 +21,15 @@ class StructController extends Controller
             $outletImage = $outlet->image;
 
             $arr = [
-                'data' => []
+                'data' => [],
             ];
+            $draft = null;
 
             $imgDir = $req->img_dir;
             foreach ($structs as $struct) {
                 $data['name'] = $struct->name;
                 $data['id'] = $struct->id;
-                $data['dom'] = view('struct.' . $struct->name, compact('outletImage', 'imgDir'))->render();
+                $data['dom'] = view('struct.' . $struct->name, compact('outletImage', 'imgDir', 'draft'))->render();
                 array_push($arr['data'], $data);
             }
             $arr['usedStruct'] = $structUsedByOutlet;
@@ -68,10 +69,14 @@ class StructController extends Controller
     public function printStruct(Request $req)
     {
         try {
+            if ($req->changeAmount == 'Tidak Cukup') {
+                $req->changeAmount = 0;
+            }
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $structName = $outlet->struct->name;
             $outletImage = $outlet->image;
             $request = $req;
+            $draft = $req->draft;
             $imgDir = $req->img_dir;
             $bankName = '';
             $eWalletName = '';
@@ -86,7 +91,7 @@ class StructController extends Controller
             } else if ($req->paymentMethodName == 'Lainnya') {
                 $otherPaymentName = PaymentMethod::whereId($req->other_payment_method)->first()->name;
             }
-            return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName', 'otherPaymentName'));
+            return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName', 'otherPaymentName', 'draft'));
         } catch (\Exception $e) {
 
             // Return Exception Message
