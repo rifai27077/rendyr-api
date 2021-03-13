@@ -21,13 +21,14 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('order_id');
             $table->integer('product_id');
 
-            // 
+            //
             $table->string('product_name');
             $table->integer('quantity');
             $table->decimal('amount', 19, 2);
             $table->decimal('promo_amount', 19, 2)->default(0);
             $table->decimal('total_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);
+            $table->string('item_notes');
             $table->softDeletes();
             $table->timestamps();
         });

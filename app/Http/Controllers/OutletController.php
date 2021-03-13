@@ -13,13 +13,9 @@ use App\Mail\DailyReportEmail;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Helpers\SellingReportHelper;
-use App\Jobs\DailyReportEmailJob;
 use Illuminate\Validation\Rule;
 use App\Mail\SuccessActivationEmail;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
-
-use function PHPUnit\Framework\isEmpty;
 
 class OutletController extends Controller
 {
