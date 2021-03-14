@@ -18,6 +18,7 @@
         data-customer-id={{ $data->customer_id }} data-customer-name="{{ $data->customer_name }}"
         data-customer-type-id={{ $data->customer_type_id }} data-customer-type-name="{{ $data->customer_type_name }}"
         data-customer-phone="{{ $data->customer->phone }}" data-customer-address="{{ $data->customer->address }}"
+        data-membership="{{ $data->customer->membership ? $data->customer->membership->id : 'false' }}"
         data-agent-id="{{ isset($data->orderDelivery->agent_id) ? $data->orderDelivery->agent_id : '' }}"
         data-order-type-id="{{ $data->order_type_id }}" data-order-type-name="{{ $data->order_type_name }}"
         data-order-type-description="{{ $data->order_type_description }}"

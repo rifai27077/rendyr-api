@@ -24,7 +24,7 @@ class CreateOrdersTable extends Migration
             $table->integer('workstate_id');
             $table->integer('order_type_id');
 
-            // 
+            //
             $table->string('code');
             $table->dateTime('transaction_date');
             $table->string('customer_type_name');
@@ -34,6 +34,7 @@ class CreateOrdersTable extends Migration
             $table->decimal('final_amount', 19, 2);
             $table->decimal('coupon_amount', 19, 2)->default(0);
             $table->decimal('total_promo_amount', 19, 2)->default(0);
+            $table->decimal('membership_discount_amount', 19, 2)->default(0);
             $table->decimal('tax_amount', 19, 2)->default(0);
             $table->string('workstate_name');
             $table->string('order_type_name')->default('');
