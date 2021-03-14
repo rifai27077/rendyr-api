@@ -20,13 +20,8 @@ class MembershipTypeSeeder extends Seeder
 
         // Seed Table
         $db = new MembershipType;
-        $db->name = 'Pengguna Baru';
-        $db->description = 'Pengguna Baru';
-        $db->save();
-
-        $db = new MembershipType;
-        $db->name = 'Pelanggan Tetap';
-        $db->description = 'Pelanggan Tetap';
+        $db->name = 'General';
+        $db->description = 'Tipe membership untuk umum';
         $db->save();
 
     }

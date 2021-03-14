@@ -2,6 +2,7 @@
 @if ($modal == 'customer')
 
     <button class="btn my-1 btn-sm btn-teal shadow-sm btn-check-customer" data-customer-id={{ $data->id }}
+        data-membership="{{ $data->membership ? $data->membership->id : 'false' }}"
         data-customer-phone="{{ $data->phone }}" data-customer-address="{{ $data->address }}"
         data-customer-name="{{ $data->name }}" data-customer-type-id={{ $data->customerType ? $data->customerType->id : '' }}
         data-customer-type-name="{{ $data->customerType ? $data->customerType->name : '' }}">Pilih</button>

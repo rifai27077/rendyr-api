@@ -400,5 +400,14 @@ class MenuSeeder extends Seeder
             'order' => 32
         ]);
 
+        // Master Membership
+        DB::table('menus')->insert([
+            'name' => 'Membership',
+            'menu_type_id' => 2,
+            'navigation_to' => '/membership/',
+            'icon_url' => 'fa-id-card-alt',
+            'order' => 4
+        ]);
+
     }
 }

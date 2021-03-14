@@ -313,6 +313,21 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
     /**
+     * Membership Route
+     */
+    $router->get('/memberships', 'MembershipController@index');
+    $router->post('/membership', 'MembershipController@store');
+    $router->post('/membership/claim-point/{id}', 'MembershipController@claimPoint');
+    $router->delete('/membership/{id}', 'MembershipController@delete');
+
+
+    /**
+     * Membership Type Route
+     */
+    $router->get('/membership-types/fetch', 'MembershipTypeController@fetch');
+
+
+    /**
      * Menu Route
      */
 
@@ -905,6 +920,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 });
 
 // Test Route
-$router->get('/test', 'TestController@index');
+$router->get('/test', 'MembershipTypeController@fetch');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');

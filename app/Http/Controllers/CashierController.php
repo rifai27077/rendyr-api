@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Helpers\CashierHelper;
+use App\Models\Membership;
 
 class CashierController extends Controller
 {
@@ -232,6 +233,11 @@ class CashierController extends Controller
             $order->description = '';
             $order->save();
 
+            $pointReward = false;
+            if (Membership::where('customer_id', $req->customer_id)->first() != null) {
+                $pointReward = true;
+            }
+
             // Query Insert Data To `payments` Table
             CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
 
@@ -245,7 +251,7 @@ class CashierController extends Controller
             }
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, 'checkout');
+            CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
 
             // Return Success Message
             return response()->json([
@@ -318,7 +324,7 @@ class CashierController extends Controller
             OrderDetail::where('order_id', $req->order_id)->delete();
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, 'checkout');
+            CashierHelper::storeOrderDetails($req, $order, 'checkout', false, $order->customer_id);
 
             // Return Success Message
             return response()->json([
@@ -390,7 +396,7 @@ class CashierController extends Controller
             }
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, 'save_order');
+            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
 
             // Return Success Message
             return response()->json([
@@ -458,7 +464,7 @@ class CashierController extends Controller
             OrderDetail::where('order_id', $req->order_id)->delete();
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, 'save_order');
+            CashierHelper::storeOrderDetails($req, $order, false, 'save_order', $order->customer_id);
 
             // Return Success Message
             return response()->json([

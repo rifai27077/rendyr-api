@@ -49,17 +49,22 @@ class CustomerController extends Controller
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
+            if ($req->purpose == 'select') {
+                $data->doesntHave('membership');
+            }
+
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'customer';
                     $outlet_id = $req->outlet_id;
+                    $purpose = $req->purpose;
                     if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {     // For Cashier Page
                         $modal = 'customer';
                         return view('component.cashier_modal_table_action_column', compact('data', 'modal', 'outlet_id'))->render();
                     } else {    // For Customer Page
-                        return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                        return view('component.customer_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
                     }
                 })
                 ->editColumn('created_at', function ($data) {
@@ -111,7 +116,7 @@ class CustomerController extends Controller
             $data = Customer::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
-            ])->with('customerType:id,name')->first();
+            ])->with('customerType:id,name', 'membership', 'membership.membershipType')->first();
 
             // Return JSON
             return response()->json($data);
@@ -219,14 +224,15 @@ class CustomerController extends Controller
             $customer->name = $req->name;
             $customer->email = $req->email;
             $customer->phone = $req->phone;
-            $customer->address = $req->address;
-            $customer->description = $req->description;
+            $customer->address = $req->has('address') ? $req->address : '';
+            $customer->description = $req->has('description') ? $req->description : '';
             $customer->save();
 
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
+                'name' => $customer->name,
                 'id' => $customer->id
             ]);
 

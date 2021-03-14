@@ -285,6 +285,7 @@ class OutletController extends Controller
                 'outlet_name' => $outlet->name,
                 'tax' => $outlet->enable_tax,
                 'tax_amount' => $outlet->tax_amount,
+                'membership_discount' => $outlet->membership_discount
             ]);
         } catch (\Exception $e) {
 

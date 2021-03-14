@@ -17,15 +17,16 @@ class CreateMembershipsTable extends Migration
             $table->id();
 
             // Foreign
+            $table->integer('outlet_id');
             $table->integer('customer_id');
-            $table->string('membership_type');
+            $table->string('membership_type_id');
 
             //
             $table->date('registration_date');
             $table->date('membership_expired');
-            $table->integer('point_reward');
-            $table->integer('point_claim');
-            $table->integer('point_balance');
+            $table->integer('point_reward')->default(0);
+            $table->integer('point_claimed')->default(0);
+            $table->integer('point_balance')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

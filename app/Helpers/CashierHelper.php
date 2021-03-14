@@ -16,6 +16,7 @@ use App\Models\Order;
 use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
 use App\Models\Customer;
+use App\Models\Membership;
 use Illuminate\Support\Facades\DB;
 
 class CashierHelper
@@ -217,9 +218,10 @@ class CashierHelper
 
 
     // Store Data to `order_details` Table
-    public static function storeOrderDetails($req, $order, $purpose)
+    public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId)
     {
         $countStock = null;
+        $sumQuantity = 1;
         foreach ($req['request'] as $item) {
             $orderDetail = new OrderDetail;
             $orderDetail->outlet_id = $req->outlet_id;
@@ -233,10 +235,17 @@ class CashierHelper
             $orderDetail->final_amount = ($item['subtotal'] - $orderDetail->promo_amount);
             $orderDetail->item_notes = $item['notes'];
             $orderDetail->save();
+            $sumQuantity += $item['quantity'];
             $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
             if ($countStock && $purpose == 'checkout') {
                 CashierHelper::countStock($item);
             }
+        }
+        if ($pointReward) {
+            $membership = Membership::where('customer_id', $customerId)->first();
+            $membership->point_reward = $membership->point_reward + $sumQuantity;
+            $membership->point_balance = $membership->point_balance + $sumQuantity;
+            $membership->save();
         }
     }
 
