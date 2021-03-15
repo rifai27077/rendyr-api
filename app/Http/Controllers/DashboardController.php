@@ -71,7 +71,7 @@ class DashboardController extends Controller
             $data = OrderDetail::selectRaw('products.name as name, sum(order_details.total_amount) as amount')
                 ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.created_at', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->whereBetween('order_details.created_at', [Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->groupBy('products.id')
                 ->limit(5)
                 ->orderBy('amount', 'DESC')
@@ -95,7 +95,7 @@ class DashboardController extends Controller
                 ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
                 ->leftJoin('product_categories', 'products.product_category_id', '=', 'product_categories.id')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->whereBetween('order_details.created_at',[Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->groupBy('products.product_category_id')
                 ->limit(5)
                 ->orderBy('amount', 'DESC')
@@ -114,14 +114,20 @@ class DashboardController extends Controller
     {
         try {
 
-            $data = Order::selectRaw(' AVG(order_details.total_amount) as average')
-                ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->outlet_id)
-                ->whereBetween('transaction_date', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
-                ->get();
+            $last = Carbon::now()->startOfMonth()->startOfDay();
+            $now = Carbon::tomorrow()->endOfDay();
+      
+              $date = $last->diffInDays($now);
 
-            return response()->json($data, 200);
+              $data = Order::selectRaw(' SUM(order_details.total_amount) as average')
+                  ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                  ->where('orders.workstate_id', 2)
+                  ->where('orders.outlet_id', $req->outlet_id)
+                  ->whereBetween('transaction_date', [Carbon::now()->startOfMonth()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                  ->get('average');
+                  $data['0']['average'] =round($data['0']['average']/$date);
+
+                  return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -136,11 +142,11 @@ class DashboardController extends Controller
         // name = jam
         // amount = penjualan_perjam
 
-        $startDate = Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s');
-        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        $startDate = Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
 
-        $data  = DB::select("SELECT   CONCAT(Hour, ':00-', Hour+1, ':00') AS 'name'
-        ,SUM(B.total_amount) AS `amount`
+        $data = DB::select("SELECT CONCAT(Hour, ':00-', Hour+1, ':00') AS 'name'
+        ,SUM(B.total_amount)/28 AS `amount`
         FROM     orders A
         INNER JOIN order_details B ON B.order_id = A.id
         RIGHT JOIN (
@@ -171,11 +177,15 @@ class DashboardController extends Controller
         // name = jam
         // amount = order_perjam
 
-        $startDate = Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s');
-        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        $startDate = Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
+        // $last = Carbon::now()->startOfMonth()->startOfDay();
+        // $now = Carbon::now()->endOfDay();
+
+        // $date = $last->diffInDays($now);
 
         $data = DB::select("SELECT   CONCAT(Hour, ':00-', Hour+1, ':00') AS 'name'
-        ,COUNT(A.id) AS `amount`
+        ,COUNT(A.id)/28 AS `amount`
         FROM  orders A
         RIGHT JOIN (
                          SELECT  0 AS Hour
@@ -196,6 +206,7 @@ class DashboardController extends Controller
         ORDER BY Hour
       ");
 
+
       return response()->json($data);
     }
 
@@ -205,12 +216,19 @@ class DashboardController extends Controller
         // name = hari
         // amount = penjualan_perhari
 
-        $startDate = Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s');
-        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        $startDate = Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
+        
+        // $last = Carbon::now()->startOfMonth()->startOfDay();
+        // $now = Carbon::now()->endOfDay();
 
+        // $date = $last->diffInDays($now);
+        // $sum = $date/7;
+     
+        
         $data = DB::select("SELECT 
             DAYNAME(A.transaction_date)    AS 'name', 
-            SUM(B.total_amount)            AS 'amount'
+            SUM(B.total_amount)/4      AS 'amount'
         FROM orders A
             INNER JOIN order_details B ON B.order_id = A.id
          WHERE
@@ -221,6 +239,24 @@ class DashboardController extends Controller
         ORDER BY DAYOFWEEK(transaction_date)
       ");
 
+        // if($sum <= 1){
+        //   if($data != null){
+        //     $data['0']->amount = round($data['0']->amount);
+        //   }
+        // }else if($sum <= 2 ){
+        //   if($data != null){
+        //     $data['0']->amount = round($data['0']->amount/2);
+        //   }
+        // }else if($sum <= 3){
+        //   if($data != null){
+        //     $data['0']->amount = round($data['0']->amount/3);
+        //   }
+        // }else if($sum <= 4 || $sum <=5 ){
+        //   if($data != null){
+        //     $data['0']->amount = round($data['0']->amount/4);
+        //   }
+        // }
+
       return response()->json($data);
     }
 
@@ -230,12 +266,19 @@ class DashboardController extends Controller
         // name = hari
         // amount = order_perhari
 
-        $startDate = Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s');
-        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        $startDate = Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
+        
+        // $last = Carbon::now()->startOfMonth()->startOfDay();
+        // $now = Carbon::now()->endOfDay();
 
+        // $date = $last->diffInDays($now);
+        // $sum = $date/7;
+     
+        
         $data = DB::select("SELECT 
         DAYNAME(A.transaction_date)            AS 'name', 
-        Count(A.id)                             AS 'amount'
+        Count(A.id)/4                  AS 'amount'
       FROM orders A
       WHERE
           A.workstate_id = 2
@@ -245,6 +288,24 @@ class DashboardController extends Controller
       ORDER BY DAYOFWEEK(transaction_date)
       ");
 
+    
+      // if($sum <= 1){
+      //   if($data != null){
+      //     $data['0']->amount = round($data['0']->amount);
+      //   }
+      // }else if($sum <= 2 ){
+      //   if($data != null){
+      //     $data['0']->amount = round($data['0']->amount/2);
+      //   }
+      // }else if($sum <= 3){
+      //   if($data != null){
+      //     $data['0']->amount = round($data['0']->amount/3);
+      //   }
+      // }else if($sum <= 4 || $sum <=5 ){
+      //   if($data != null){
+      //     $data['0']->amount = round($data['0']->amount/4);
+      //   }
+      // }
       return response()->json($data);
     }
 }
