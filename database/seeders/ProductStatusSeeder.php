@@ -38,7 +38,7 @@ class ProductStatusSeeder extends Seeder
         $db->description = 'Status bila ada pesanan telah selesai dibuat';
         $db->save();
 
-        
+
 
     }
 

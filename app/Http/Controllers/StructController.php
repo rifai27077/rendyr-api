@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bank;
+use App\Models\Order;
 use App\Models\OrderDetail;
 use Illuminate\Http\Request;
 use App\Models\Outlet;
@@ -105,12 +106,11 @@ class StructController extends Controller
     {
         try {
             $outlet = Outlet::whereId($req->outlet_id)->first();
-            $orderDetail = OrderDetail::whereId($req->order_id)->first();
-            $structDate = $orderDetail->created_at ? date('H:i', strtotime($orderDetail->created_at)) : '';
-            $structNumber = $orderDetail->order->code ?? '';
-            $request = OrderDetail::whereHas('order', function (Builder $query) use ($req) {
-                $query->where('id', $req->order_id);
-            })->has('product.productXProductMaterials')->get();
+            $order = Order::whereId($req->order_id)->first();
+            $orderDetail = OrderDetail::where('order_id', $req->order_id)->get();
+            $structNumber = $order->code ?? '';
+            $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
+            $request = $orderDetail;
             return view('struct.draft', compact('request', 'structDate', 'structNumber'));
         } catch (\Exception $e) {
             // Return Exception Message

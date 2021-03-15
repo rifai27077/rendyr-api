@@ -23,5 +23,5 @@
 @if ($url == 'product-statuses')
 <button class="btn my-1 btn-sm btn-purple shadow-sm btn-action" id="onProgres" data-id="{{$data->id}}">Diproses</button>
 <button class="btn my-1 btn-sm btn-purple shadow-sm btn-action" id="finish" data-id="{{$data->id}}">Selesai</button>
-<button class="btn my-1 btn-sm btn-purple shadow-sm btn-action btn-print-draft" id="print" data-id="{{$data->id}}">Cetak</button>
+<button class="btn my-1 btn-sm btn-purple shadow-sm btn-action btn-print-draft" id="print" data-order-id="{{ $data->order->id }}" data-id="{{$data->id}}">Cetak</button>
 @endif
