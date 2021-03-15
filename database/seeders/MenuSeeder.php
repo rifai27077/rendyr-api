@@ -409,5 +409,14 @@ class MenuSeeder extends Seeder
             'order' => 4
         ]);
 
+        // Order Status
+        DB::table('menus')->insert([
+            'name' => 'Produksi / Dapur',
+            'menu_type_id' => 2,
+            'navigation_to' => '/product-status/',
+            'icon_url' => 'fa-tasks',
+            'order' => 2
+        ]);
+
     }
 }

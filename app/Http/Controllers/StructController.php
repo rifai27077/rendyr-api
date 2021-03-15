@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bank;
+use App\Models\OrderDetail;
 use Illuminate\Http\Request;
 use App\Models\Outlet;
 use App\Models\PaymentMethod;
 use App\Models\Struct;
+use Illuminate\Database\Eloquent\Builder;
 
 class StructController extends Controller
 {
@@ -98,4 +100,22 @@ class StructController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    public function printDraftProductStatus(Request $req)
+    {
+        try {
+            $outlet = Outlet::whereId($req->outlet_id)->first();
+            $orderDetail = OrderDetail::whereId($req->order_id)->first();
+            $structDate = $orderDetail->created_at ? date('H:i', strtotime($orderDetail->created_at)) : '';
+            $structNumber = $orderDetail->order->code ?? '';
+            $request = OrderDetail::whereHas('order', function (Builder $query) use ($req) {
+                $query->where('id', $req->order_id);
+            })->has('product.productXProductMaterials')->get();
+            return view('struct.draft', compact('request', 'structDate', 'structNumber'));
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 }

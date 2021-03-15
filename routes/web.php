@@ -772,6 +772,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/print-struct', 'StructController@printStruct');
     $router->get('/get-struct', 'StructController@getStruct');
     $router->post('/change-struct', 'StructController@changeStruct');
+    $router->post('/print-draft-product-status', 'StructController@printDraftProductStatus');
 
 
     /**

@@ -42,7 +42,7 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Product::class)->withTrashed();
     }
-    
+
     public function productStatus()
     {
         return $this->belongsTo(ProductStatus::class);

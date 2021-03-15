@@ -226,6 +226,7 @@ class CashierHelper
             $orderDetail = new OrderDetail;
             $orderDetail->outlet_id = $req->outlet_id;
             $orderDetail->order_id = $order->id;
+            $orderDetail->product_status_id = 1;
             $orderDetail->product_id = $item['product_id'];
             $orderDetail->product_name = $item['product_name'];
             $orderDetail->quantity = $item['quantity'];

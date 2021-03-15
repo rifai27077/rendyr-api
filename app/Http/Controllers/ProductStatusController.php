@@ -16,9 +16,9 @@ class ProductStatusController extends Controller
     {
         try {
 
-            // Query Data  
+            // Query Data
             $data = OrderDetail::where('outlet_id', $req->outlet_id)->orderBy('order_id', 'DESC')->get();
-         
+
             return response()->json($data);
         } catch (\Exception $e) {
 
@@ -41,7 +41,7 @@ class ProductStatusController extends Controller
             }else if($req->status == "all"){
                 $data = OrderDetail::where('outlet_id', $req->outlet_id)->orderBy('order_id', 'DESC')->get();
             }
-           
+
 
             // dd($data);
             return DataTables::of($data)
@@ -64,9 +64,9 @@ class ProductStatusController extends Controller
                 return $data->quantity;
             })
             ->addColumn('product_status', function($data) {
-                return $data->productStatus->name;
+                return $data->productStatus->name ?? '';
             })
-            
+
             ->removeColumn('id')
             ->rawColumns(['action'])
             ->make(true);
@@ -83,24 +83,24 @@ class ProductStatusController extends Controller
      public function get(Request $req, $id)
      {
          try {
- 
+
              // Query Data
              $data = OrderDetail::where([
                  ['outlet_id', $req->outlet_id],
                  ['id', $id]
              ])->first();
- 
+
              // Return JSON
              return response()->json($data);
- 
+
          } catch (\Exception $e) {
- 
+
              // Return Exception Message
              return response()->json($e->getMessage(), 500);
- 
+
          }
     }
-         
+
 
     // Update Data
     public function update(Request $req, $id)
@@ -129,6 +129,6 @@ class ProductStatusController extends Controller
     }
 
 
-    
+
 
 }

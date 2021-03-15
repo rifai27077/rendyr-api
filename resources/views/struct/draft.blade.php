@@ -34,11 +34,7 @@
         <div class="px-1">
 
             <div class="struct-header text-center">
-                @if (!isset($request))
-                    <div class="struct-number">Nomor Order</div>
-                @else
-                    <div class="struct-number">{{ $request->structNumber }}</div>
-                @endif
+                <div class="struct-number">Order {{ $structNumber }}</div>
             </div>
 
             <div class="my-1" style="border-top: 2px dashed #00f"></div>
@@ -46,23 +42,11 @@
             <div class="struct-info">
                 <div class='d-flex justify-content-between align-items-center'>
                     <div>Waktu</div>
-                    @if (!isset($request))
-                        <div class='struct-date'>{{ date('d-m-Y') }}</div>
-                    @else
-                        <div class='struct-date'>{{ $request->structDate }}</div>
-                    @endif
+                    <div class='struct-date'>{{ $structDate }}</div>
                 </div>
             </div>
 
             <div class="my-1" style="border-top: 2px dashed #00f"></div>
-
-            @php
-            isset($request) ? $request->couponIsPercent == '1' ? $displayCoupon = ($request->couponAmount * 100) .
-            "%" :
-            $displayCoupon = "Rp
-            " .
-            number_format($request->couponAmount, null, null, '.') : false
-            @endphp
 
             <div class="struct-other-info">
 
@@ -93,10 +77,11 @@
                         </div>
                     </div>
                 @else
-                    @foreach ($request->items as $item)
+                    @foreach ($request as $item)
                         <div class='d-flex justify-content-between align-items-center'>
                             <div>
                                 <div class='d-block struct-item'>{{ $item['quantity'] }} x {{ $item['product_name'] }}</div>
+                                <div>Notes: {{ $item['item_notes'] }}</div>
                             </div>
                         </div>
                     @endforeach

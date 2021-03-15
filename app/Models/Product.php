@@ -18,14 +18,14 @@ class Product extends Model
     // Definisikan Table
     protected $table = 'products';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
     // Default Attribute
     protected $attributes = [
         'is_sales' => 1
     ];
-    
+
 
     /**
      * Eloquent Relation
@@ -39,7 +39,7 @@ class Product extends Model
 
     public function productCategory()
     {
-        return $this->belongsTo(ProductCategory::class);
+        return $this->belongsTo(ProductCategory::class)->withTrashed();
     }
 
     public function promo()
@@ -66,7 +66,7 @@ class Product extends Model
 
     public function productXProductMaterials()
     {
-        return $this->hasMany(ProductXProductMaterial::class);
+        return $this->hasMany(ProductXProductMaterial::class)->withTrashed();
     }
 
 

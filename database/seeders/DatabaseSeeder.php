@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Billing;
 use App\Models\OrderDelivery;
+use App\Models\OrderDetail;
 use App\Models\OrderReservation;
 use App\Models\OrderService;
 use App\Models\OrderTable;
@@ -23,6 +24,7 @@ class DatabaseSeeder extends Seeder
         OrderTable::truncate();
         OrderDelivery::truncate();
         OrderService::truncate();
+        OrderDetail::truncate();
         OrderReservation::truncate();
         Billing::truncate();
 

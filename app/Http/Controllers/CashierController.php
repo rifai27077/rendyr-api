@@ -318,9 +318,18 @@ class CashierController extends Controller
             $order->description = '';
             $order->save();
 
-            // If OrderType Table
-            if ($req->order_type_id == 1) {
+            $pointReward = false;
+            if (Membership::where('customer_id', $req->customer_id)->first() != null) {
+                $pointReward = true;
+            }
+
+            // Query Insert Data To `order_types` Table
+            if ($req->order_type_id == '1') {
                 CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkoutSavedOrder');
+            } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+            } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
+                CashierHelper::storeOrderService($req, $req->order_service, $order->id);
             }
 
             // Query Insert Data To `payments` Table
@@ -330,7 +339,7 @@ class CashierController extends Controller
             OrderDetail::where('order_id', $req->order_id)->delete();
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, 'checkout', false, $order->customer_id);
+            CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
 
             // Return Success Message
             return response()->json([
