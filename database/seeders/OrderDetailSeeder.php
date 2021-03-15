@@ -13,7 +13,7 @@ class OrderDetailSeeder extends Seeder
     {
 
         // Truncate Table
-        OrderDetail::truncate();
+        // OrderDetail::truncate();
 
         // Seed Table
         $product = Product::whereId(1)->first();
@@ -21,6 +21,7 @@ class OrderDetailSeeder extends Seeder
         $db->outlet_id = 2;
         $db->order_id = 1;
         $db->product_id = 1;
+        $db->product_status_id = 1;
         $db->product_name = $product->name;
         $db->quantity = 3;
         $db->amount = $product->sales_price;
@@ -33,6 +34,7 @@ class OrderDetailSeeder extends Seeder
         $db->outlet_id = 2;
         $db->order_id = 2;
         $db->product_id = 1;
+        $db->product_status_id = 1;
         $db->product_name = $product->name;
         $db->quantity = 2;
         $db->amount = $product->sales_price;
@@ -45,6 +47,7 @@ class OrderDetailSeeder extends Seeder
         $db->outlet_id = 2;
         $db->order_id = 3;
         $db->product_id = 2;
+        $db->product_status_id = 2;
         $db->product_name = $product->name;
         $db->quantity = 2;
         $db->amount = $product->sales_price;

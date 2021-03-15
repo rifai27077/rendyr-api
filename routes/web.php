@@ -546,6 +546,16 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
     $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
 
+    /**
+     * Product Status
+     */
+
+    // Index Page
+    $router->get('/product-statuses', 'ProductStatusController@index');
+    $router->get('/product-statuses-datas', 'ProductStatusController@datas');
+    $router->get('/product-statuses/{id}', 'ProductStatusController@get');
+    $router->put('/product-statuses/{id}', 'ProductStatusController@update');
+
 
     /**
      * Product Material Route

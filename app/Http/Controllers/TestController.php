@@ -110,23 +110,8 @@ class TestController extends Controller
                   //   ->where('payments.payment_method_id',$req->id)
                   //   ->get();
 
-                  $startDate = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
-         $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
- 
-         $data = DB::select("SELECT 
-             DATE(A.transaction_date)       AS 'name', 
-             SUM(B.total_amount)            AS 'amount'
-         FROM orders A
-             INNER JOIN order_details B ON B.order_id = A.id
-          WHERE
-           A.workstate_id = 2
-           AND A.outlet_id = 2
-           AND    A.transaction_date BETWEEN '$startDate' AND '$endDate' OR A.transaction_date IS NULL
-         GROUP BY DATE(transaction_date)
-         ORDER BY DATE(transaction_date)
-       ");
- 
-                  
+                  // $data = OrderDetail::where('outlet_id', 2)->where('product_status_id',0)->where('product_status_id',1)->orderBy('created_at', 'DESC')->get();
+                  $data = OrderDetail::where('outlet_id', 2)->where('product_status_id','!=',2)->orderBy('created_at', 'DESC')->orderBy('order_id', 'DESC')->get();
                     
                   return response()->json($data);
   }
