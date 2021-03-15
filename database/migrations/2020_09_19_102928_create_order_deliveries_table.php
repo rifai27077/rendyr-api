@@ -20,22 +20,22 @@ class CreateOrderDeliveriesTable extends Migration
             $table->integer('outlet_id');
             $table->integer('order_id');
             $table->integer('agent_id'); // kurir
-            $table->integer('vehicle_id');
+            $table->integer('vehicle_id')->nullable();
             $table->integer('workstate_id');
 
-            // 
+            //
             $table->string('agent_name');
-            $table->string('vehicle_name');
+            $table->string('vehicle_name')->nullable();
             $table->string('workstate_name');
             $table->datetime('delivery_date');
 
-            // Penamahan 2020-11-07
+            // Penambahan 2020-11-07
             $table->string('recipient_name'); // nama penerima
             $table->string('postal_fee'); //ongkos kirim
             $table->string('address'); //alamat
             $table->string('phone'); //telepon
             $table->string('city'); //kota
-            $table->string('email'); //email
+            $table->string('email')->nullable(); //email
             $table->string('no_shipping'); //no pengiriman
 
             $table->text('description')->default('');

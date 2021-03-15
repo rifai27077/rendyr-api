@@ -21,8 +21,11 @@
                     <h4>Hai {{ $data['name'] }}</h4>
                     @if ($data['purpose'] == 'new-account')
                         <div>Akun Kamu Sudah Berhasil Di Aktivasi, Selamat Menikmati Layanan Dari Kasair</div>
+                        <div>Berikut Pin Toko Kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
+                    @else
+                        <div>Outlet Kamu Berhasil Dibuat</div>
+                        <div>Nih Pin Outletnya <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
                     @endif
-                    <div>Berikut Pin Toko Kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
                     <ul>
                         <li>Pin Diatas Digunakan Fitur Buka / Tutup Toko Kamu</li>
                         <li>Pin Dapat Diubah DiDalam Menu Outlet</li>

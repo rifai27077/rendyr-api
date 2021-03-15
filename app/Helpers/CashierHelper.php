@@ -15,6 +15,7 @@ use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
+use App\Models\Customer;
 use Illuminate\Support\Facades\DB;
 
 class CashierHelper
@@ -27,7 +28,7 @@ class CashierHelper
             $db = new OrderTable;
             $db->order_id = $orderId;
             $db->save();
-            Order::findOrFail($orderId)->update(['order_type_name' => 'Dine In']);
+            Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
         } else {
             if ($purpose == 'update') {
                 OrderTable::where('order_id', $orderId)->delete();
@@ -84,17 +85,43 @@ class CashierHelper
         } else {
             $service = new OrderService;
         }
+
+        if ($data['taker_name'] == '') {
+            $data['taker_name'] = $data['customer_name'];
+        }
+
         $service->outlet_id = $req->outlet_id;
         $service->order_id = $orderId;
         $service->workstate_id = $workstate->id;
         $service->receive_time = $finalReceiveTime;
-        $service->taker_name = $data['customer_name'];
-        $service->receiver_name = $data['receiver_name'];
-        $service->take_time = $finalTakeTime;
-        $service->finish_time = $finalFinishTime;
+        $service->taker_name = $data['taker_name'];
+        $service->receiver_name = $data['customer_name'];
+        if ($finalTakeTime != '-') {
+            $service->take_time = $finalTakeTime;
+        }
+        if ($finalFinishTime != '-') {
+            $service->finish_time = $finalFinishTime;
+        }
         $service->workstate_name = $workstate->name;
         $service->description = $data['description'];
         $service->save();
+
+        if (isset($data['save_customer'])) {
+            if ($purpose == 'update') {
+                $customer = Customer::whereId($req->customer_id)->first();
+            } else {
+                $customer = new Customer;
+            }
+            $customer->outlet_id = $req->outlet_id;
+            $customer->customer_type_id = 1;
+            $customer->name = $data['customer_name'];
+            $customer->save();
+
+            $order = Order::whereId($orderId)->first();
+            $order->customer_id = $customer->id;
+            $order->customer_name = $customer->name;
+            $order->save();
+        }
     }
 
 

@@ -47,7 +47,7 @@ class ProfileController extends Controller
         try {
 
             $user = User::findOrFail($id);
-            
+
             // Check Image
             if ($req->hasFile('profile_image')) {
 
@@ -79,13 +79,13 @@ class ProfileController extends Controller
             ]);
 
         } catch (\Exception $e) {
-        
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
         }
 	}
-	
+
 
 	// Change Password
 	public function changePassword(Request $req, $id)
@@ -102,7 +102,7 @@ class ProfileController extends Controller
         try {
 
 			$user = User::findOrFail($id);
-			
+
             // Update User Data
             $user->password = Hash::make($req->new_password);
             if ($req->absence_pin != null) {
@@ -118,7 +118,7 @@ class ProfileController extends Controller
             ]);
 
         } catch (\Exception $e) {
-        
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 

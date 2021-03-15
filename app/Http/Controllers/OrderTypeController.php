@@ -58,9 +58,10 @@ class OrderTypeController extends Controller
             'customer_id' => 'required|numeric',
             'customer_name' => 'required',
             'customer_phone' => 'required|numeric|digits:12',
-            'customer_email' => 'required|email:rfc,dns',
+            'customer_email' => 'nullable',
             'customer_address' => 'required|min:5',
             'agent_id' => 'required|exists:App\Models\User,id',
+            'vehicle_id' => 'nullable',
             'postal_fee' => 'nullable|numeric',
             'city' => 'required',
             'description' => 'nullable',
@@ -79,12 +80,12 @@ class OrderTypeController extends Controller
     {
         // Validate
         $validator = Validator::make($req->all(), [
-            'customer_id' => 'nullable|exists:App\Models\Customer,id',
+            'customer_id' => 'nullable|numeric',
             'workstate_id' => 'required|exists:App\Models\Workstate,id',
-            'receiver_name' => 'required',
+            'customer_name' => 'required',
             'receive_date' => 'required|date',
             'receive_time' => 'required',
-            'customer_name' => 'required',
+            'taker_name' => 'nullable',
             'finish_date' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8), 'date'],
             'finish_time' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8)],
             'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
@@ -97,5 +98,5 @@ class OrderTypeController extends Controller
             return response()->json($req->all());
         }
     }
-    
+
 }

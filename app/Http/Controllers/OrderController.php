@@ -38,8 +38,7 @@ class OrderController extends Controller
                 return $email;
             })
             ->addColumn('order_type_name', function ($data) {
-                $data->orderType->id == 1 ? $orderTypeName = 'Dine-in' : $orderTypeName = $data->orderType->name;
-                return $orderTypeName;
+                return $data->order_type_name;
             })
             ->addColumn('action', function ($data) {
                 $modal = 'order';
@@ -111,7 +110,7 @@ class OrderController extends Controller
     public function getDeliveryOrderDetail(Request $req, $id)
     {
         try {
-            
+
             $data = Order::whereId($id)->whereHas('orderDelivery', function(Builder $query) use($req) {
                 $query->where([
                     ['agent_id', $req->user_id]
@@ -121,18 +120,18 @@ class OrderController extends Controller
             return response()->json($data);
 
         } catch (\Exception $e) {
-            
+
             return response()->json($e->getMessage(), 500);
 
         }
     }
 
-    
+
     // Mark Delivery Done
     public function markDeliveryDone(Request $req, $id)
     {
         try {
-            
+
             // Set Order Delivery Workstate Id
             OrderDelivery::where('order_id', $id)->update([
                 'workstate_id' => '4',
@@ -146,7 +145,7 @@ class OrderController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             return response()->json($e->getMessage(), 500);
 
         }
@@ -168,7 +167,7 @@ class OrderController extends Controller
             ->removeColumn('id')
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name;
-            })        
+            })
             ->addColumn('taker_name', function ($data) {
                 return $data->orderService->taker_name;
             })
@@ -222,7 +221,7 @@ class OrderController extends Controller
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     array_push($arr, $stock);
                 }
-                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;                    
+                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                 if ($currentExpiredDate != null) {
                     $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
                     $isExpired = true;

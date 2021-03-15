@@ -16,7 +16,7 @@ class PromoController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'promo_type_id' => 'required|numeric|exists:App\Models\PromoType,id',
+            'promo_type_id' => 'nullable|numeric|exists:App\Models\PromoType,id',
             'name' => 'required|min:3',
             'description' => 'nullable',
             'is_percent' => 'required|numeric',
@@ -32,7 +32,7 @@ class PromoController extends Controller
     {
         try {
 
-            $data = Promo::has('promoType')->where([
+            $data = Promo::where([
                 ['id', '!=', 1],
                 ['outlet_id', $req->outlet_id]
             ]);
@@ -51,7 +51,11 @@ class PromoController extends Controller
                 return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->addColumn('promo_type_name', function($data) {
-                return $data->promoType->name;
+                if ($data->promoType) {
+                    return $data->promoType->name;
+                } else {
+                    return '';
+                }
             })
             ->editColumn('amount', function($data) {
                 if ($data->is_percent == 1) {
@@ -88,7 +92,7 @@ class PromoController extends Controller
         try {
 
             // Query Data
-            $data = Promo::has('promoType')->where('outlet_id', $req->outlet_id)->get();
+            $data = Promo::where('outlet_id', $req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);
@@ -108,7 +112,7 @@ class PromoController extends Controller
         try {
 
             // Query Data
-            $data = Promo::has('promoType')->where([
+            $data = Promo::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->with('promoType')->first();

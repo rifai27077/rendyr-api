@@ -9,7 +9,7 @@ use Yajra\DataTables\Facades\DataTables;
 
 class VehicleTypeController extends Controller
 {
-    
+
     // Validation
     public function validation($req)
     {
@@ -65,7 +65,7 @@ class VehicleTypeController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -117,7 +117,7 @@ class VehicleTypeController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -151,7 +151,7 @@ class VehicleTypeController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -177,7 +177,7 @@ class VehicleTypeController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

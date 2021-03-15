@@ -55,16 +55,17 @@
 
     {{-- Subcopy --}}
     @slot('subcopy')
-        <div style="text-align: center; font-weight: 600">
-            <div>Laporan Penjualan {{ $data['outlet_name'] }}</div>
-            <div style="margin-top: 20px">Tanggal: {{ date('d-m-Y') }}</div>
-        </div>
-        @if (!empty($data['orders']))
+        @if (count($data['orders']) != 0)
+            <div style="text-align: center; font-weight: 600">
+                <div>Laporan Penjualan {{ $data['outlet_name'] }}</div>
+                <div style="margin-top: 20px">Tanggal: {{ date('d-m-Y') }}</div>
+            </div>
             @component('mail::table')
                 <div class="table-responsive">
                     <table id="table">
                         <thead>
                             <th>#</th>
+                            <th>Nomor Struk</th>
                             <th>Produk</th>
                             <th>Jumlah</th>
                             <th>Harga Jual</th>
@@ -79,6 +80,7 @@
                             @foreach ($data['orders'] as $order)
                                 <tr>
                                     <td>{{ $i }}</td>
+                                    <td>{{ $order->code }}</td>
                                     <td>{{ $order->product_name }}</td>
                                     <td>{{ $order->quantity }}</td>
                                     <td>Rp {{ number_format($order->amount, null, null, '.') }}</td>
@@ -99,7 +101,9 @@
                 </div>
             @endcomponent
         @else
-            <div>Belum Ada Penjualan Hari ini</div>
+            <div style="text-align: center; font-weight: 600">
+                Belum Ada Penjualan Hari ini
+            </div>
         @endif
     @endslot
 

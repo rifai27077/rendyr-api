@@ -212,7 +212,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/daily-selling-dashboard', 'DashboardController@sellingPerDay');
     // order per day
     $router->get('/daily-order-dashboard', 'DashboardController@orderPerDay');
-    
+
     /**
      * Dashboard Central
      */

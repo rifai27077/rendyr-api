@@ -7,6 +7,7 @@ use App\Models\Payroll;
 use App\Models\CashFlow;
 use App\Models\Po;
 use Illuminate\Support\Carbon;
+use Yajra\DataTables\Facades\DataTables;
 
 class ExpenseReportHelper
 {
@@ -115,14 +116,15 @@ class ExpenseReportHelper
             'Bahan Baku' => intval($purchase->sum('total_amount')),
             'Penggajian' => intval($payroll->sum('amount')),
         ];
-        
+
+        $response['min'] = [
+            'key' => array_keys($arr, min($arr))[0],
+            'value' => min($arr)
+        ];
+
         $response['max'] = [
             'key' => array_keys($arr, max($arr))[0],
             'value' => max($arr)
-        ];
-        $response['min'] = [
-            'key' => array_keys($arr, min(array_filter($arr)))[0],
-            'value' => min(array_filter($arr))
         ];
 
         return $response;

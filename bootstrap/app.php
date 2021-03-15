@@ -127,6 +127,8 @@ $app->register('Yajra\DataTables\DataTablesServiceProvider');
 
 // $app->register(Fruitcake\Cors\CorsServiceProvider::class);
 
+$app->make('queue');
+
 /*
 |--------------------------------------------------------------------------
 | Load The Application Routes
