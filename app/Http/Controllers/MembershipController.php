@@ -106,6 +106,25 @@ class MembershipController extends Controller
         }
     }
 
+    // Get 1 Row Data
+    public function get($id)
+    {
+        try {
+
+            // Query Data
+            $data = Membership::with('membershipType')->whereId($id)->first();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
     // Delete Data
     public function delete($id)
     {

@@ -316,6 +316,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Membership Route
      */
     $router->get('/memberships', 'MembershipController@index');
+    $router->get('/membership/{id}', 'MembershipController@get');
     $router->post('/membership', 'MembershipController@store');
     $router->post('/membership/claim-point/{id}', 'MembershipController@claimPoint');
     $router->delete('/membership/{id}', 'MembershipController@delete');
