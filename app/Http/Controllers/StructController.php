@@ -48,7 +48,6 @@ class StructController extends Controller
 
     public function changeStruct(Request $req)
     {
-
         try {
 
             $data = Outlet::whereId($req->outlet_id)->first();
@@ -97,6 +96,44 @@ class StructController extends Controller
             return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName', 'otherPaymentName', 'draft'));
         } catch (\Exception $e) {
 
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function printDraftProductKitchen(Request $req)
+    {
+        try {
+            $outlet = Outlet::whereId($req->outlet_id)->first();
+            $order = Order::whereId($req->order_id)->first();
+            $orderDetail = OrderDetail::whereHas('product', function(Builder $query) {
+                $query->where('room_type', 1);
+            })->where('order_id', $req->order_id)->get();
+            $structNumber = $order->code ?? '';
+            $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
+            $request = $orderDetail;
+            $purpose = 'PESANAN PRODUKSI DAPUR';
+            return view('struct.draft', compact('request', 'structDate', 'structNumber', 'purpose'));
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function printDraftProductBar(Request $req)
+    {
+        try {
+            $outlet = Outlet::whereId($req->outlet_id)->first();
+            $order = Order::whereId($req->order_id)->first();
+            $orderDetail = OrderDetail::whereHas('product', function(Builder $query) {
+                $query->where('room_type', 2);
+            })->where('order_id', $req->order_id)->get();
+            $structNumber = $order->code ?? '';
+            $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
+            $request = $orderDetail;
+            $purpose = 'PESANAN PRODUKSI BAR';
+            return view('struct.draft', compact('request', 'structDate', 'structNumber', 'purpose'));
+        } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

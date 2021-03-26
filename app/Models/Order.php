@@ -18,10 +18,10 @@ class Order extends Model
     // Definisikan Table
     protected $table = 'orders';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
-    
+
     /**
      * Eloquent Relation
      */

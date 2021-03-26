@@ -571,13 +571,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product-statuses-datas', 'ProductStatusController@datas');
     $router->get('/product-statuses/{id}', 'ProductStatusController@get');
     $router->put('/product-statuses/{id}', 'ProductStatusController@update');
-    
+
     // Kitchen Page
     $router->get('/product-statuses-bar', 'ProductStatusBarController@index');
     $router->get('/product-statuses-datas-bar', 'ProductStatusBarController@datas');
     $router->get('/product-statuses-bar/{id}', 'ProductStatusBarController@get');
     $router->put('/product-statuses-bar/{id}', 'ProductStatusBarController@update');
-    
+
     /**
      * Product Rooms
      */
@@ -793,6 +793,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/print-struct', 'StructController@printStruct');
     $router->get('/get-struct', 'StructController@getStruct');
     $router->post('/change-struct', 'StructController@changeStruct');
+    $router->post('/print-draft-product-bar', 'StructController@printDraftProductBar');
+    $router->post('/print-draft-product-kitchen', 'StructController@printDraftProductKitchen');
     $router->post('/print-draft-product-status', 'StructController@printDraftProductStatus');
 
 
