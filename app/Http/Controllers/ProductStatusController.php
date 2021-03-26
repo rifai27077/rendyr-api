@@ -17,7 +17,7 @@ class ProductStatusController extends Controller
         try {
 
             // Query Data
-            $data = OrderDetail::where('outlet_id', $req->outlet_id)->orderBy('order_id', 'DESC')->get();
+            $data = OrderDetail::where('order_details.outlet_id', $req->outlet_id)->join('products','products.id','=','order_details.product_id')->where('products.room_type',1)->orderBy('order_id', 'DESC')->get();
 
             return response()->json($data);
         } catch (\Exception $e) {
@@ -35,11 +35,11 @@ class ProductStatusController extends Controller
 
             // Query Data
             if($req->status == "latest"){
-                $data = OrderDetail::where('outlet_id', $req->outlet_id)->where('product_status_id','!=',3)->orderBy('order_id', 'DESC')->get();
+                $data = OrderDetail::where('order_details.outlet_id', $req->outlet_id)->where('product_status_id','!=',3)->join('products','products.id','=','order_details.product_id')->where('products.room_type',1)->orderBy('order_id', 'DESC')->get();
             }else if($req->status == "finish"){
-                $data = OrderDetail::where('outlet_id', $req->outlet_id)->where('product_status_id',3)->orderBy('order_id', 'DESC')->get();
+                $data = OrderDetail::where('order_details.outlet_id', $req->outlet_id)->where('product_status_id',3)->join('products','products.id','=','order_details.product_id')->where('products.room_type',1)->orderBy('order_id', 'DESC')->get();
             }else if($req->status == "all"){
-                $data = OrderDetail::where('outlet_id', $req->outlet_id)->orderBy('order_id', 'DESC')->get();
+                $data = OrderDetail::where('order_details.outlet_id', $req->outlet_id)->join('products','products.id','=','order_details.product_id')->where('products.room_type',1)->orderBy('order_id', 'DESC')->get();
             }
 
 
