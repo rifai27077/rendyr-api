@@ -217,7 +217,7 @@ data-outlet-address="{{ $data->outlet->address }}"
 {{-- data-toggle="modal"
 data-target="#modalTemporaryReceipt" --}}
 
->{{ $data->production_room == '1' ? 'Cetak Ke Dapur' : 'Cetak Ke Bar' }}
+>{{ $data->room_type == '1' ? 'Cetak Ke Dapur' : 'Cetak Ke Bar' }}
 </button>
 
 @endif

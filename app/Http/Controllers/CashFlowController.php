@@ -180,7 +180,7 @@ class CashFlowController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -254,7 +254,7 @@ class CashFlowController extends Controller
                 ['id', '>', $id],
                 ['outlet_id', $req->outlet_id]
             ])->get();
-            // $afterId = 
+            // $afterId =
             foreach ($cashflowAfter as $after) {
                 if ($after->is_debit == 0) {
                     $after->account_balance = $newBalance -= $after->amount;
@@ -271,7 +271,7 @@ class CashFlowController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -297,7 +297,7 @@ class CashFlowController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
