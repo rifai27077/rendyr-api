@@ -566,11 +566,31 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Product Status
      */
 
-    // Index Page
+    // Kitchen Page
     $router->get('/product-statuses', 'ProductStatusController@index');
     $router->get('/product-statuses-datas', 'ProductStatusController@datas');
     $router->get('/product-statuses/{id}', 'ProductStatusController@get');
     $router->put('/product-statuses/{id}', 'ProductStatusController@update');
+    
+    // Kitchen Page
+    $router->get('/product-statuses-bar', 'ProductStatusBarController@index');
+    $router->get('/product-statuses-datas-bar', 'ProductStatusBarController@datas');
+    $router->get('/product-statuses-bar/{id}', 'ProductStatusBarController@get');
+    $router->put('/product-statuses-bar/{id}', 'ProductStatusBarController@update');
+    
+    /**
+     * Product Rooms
+     */
+
+    // Index Page
+    $router->get('/product-rooms-kitchen', 'ProductRoomController@kitchen');
+    $router->get('/product-rooms-bar', 'ProductRoomController@bar');
+    $router->get('/product-rooms-data-kitchen', 'ProductRoomController@dataKitchen');
+    $router->get('/product-rooms-data-bar', 'ProductRoomController@dataBar');
+    $router->get('/product-rooms/{id}', 'ProductRoomController@get');
+    // $router->put('/product-rooms/{id}', 'ProductRoomController@update');
+    $router->post('/product-rooms-edit-kitchen', 'ProductRoomController@updateKitchen');
+    $router->post('/product-rooms-edit-bar', 'ProductRoomController@updateBar');
 
 
     /**

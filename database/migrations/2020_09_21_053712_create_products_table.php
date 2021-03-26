@@ -32,6 +32,7 @@ class CreateProductsTable extends Migration
             $table->integer('is_service')->default(0);
             $table->integer('is_retail')->default(0);
             $table->decimal('sales_price', 19, 2);
+            $table->integer('room_type')->default(1);
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
