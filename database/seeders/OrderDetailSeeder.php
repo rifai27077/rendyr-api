@@ -22,6 +22,8 @@ class OrderDetailSeeder extends Seeder
         $db->order_id = 1;
         $db->product_id = 1;
         $db->product_status_id = 1;
+        $db->product_variance_id = 1;
+        $db->product_variance_amount = 500000;
         $db->product_name = $product->name;
         $db->quantity = 3;
         $db->amount = $product->sales_price;
@@ -35,6 +37,8 @@ class OrderDetailSeeder extends Seeder
         $db->order_id = 2;
         $db->product_id = 1;
         $db->product_status_id = 1;
+        $db->product_variance_id = 2;
+        $db->product_variance_amount = 500000;
         $db->product_name = $product->name;
         $db->quantity = 2;
         $db->amount = $product->sales_price;
@@ -48,6 +52,8 @@ class OrderDetailSeeder extends Seeder
         $db->order_id = 3;
         $db->product_id = 2;
         $db->product_status_id = 2;
+        $db->product_variance_id = 1;
+        $db->product_variance_amount = 500000;
         $db->product_name = $product->name;
         $db->quantity = 2;
         $db->amount = $product->sales_price;
