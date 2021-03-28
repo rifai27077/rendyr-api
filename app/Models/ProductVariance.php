@@ -39,5 +39,10 @@ class ProductVariance extends Model
         return $this->hasMany(OrderDetail::class);
     }
 
+    public function productXProductVariance()
+    {
+        return $this->hasOne(ProductXProductVariance::class);
+    }
+
 
 }

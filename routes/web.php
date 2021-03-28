@@ -561,6 +561,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product/{id}', 'ProductController@get');
     $router->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
     $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
+    // Sementara
+    $router->get('/product-varian/get-product-varian/{product_id}', 'ProductController@getProductVarian');
+    $router->get('/select-product-varian', 'ProductController@selectProductVarian');
+    $router->post('/store-product-varian-relation', 'ProductController@storeProductVarian');
+    $router->put('/change-product-varian-additinal-price', 'ProductController@changeProductVarianAdditionalPrice');
 
     /**
      * Product Status

@@ -184,9 +184,19 @@ class Outlet extends Model
         return $this->hasMany(ExpenseCategory::class);
     }
 
-    public function payrolll()
+    public function payroll()
     {
         return $this->hasMany(Payroll::class);
+    }
+
+    public function productXProductVariance()
+    {
+        return $this->hasMany(ProductXProductVariance::class);
+    }
+
+    public function productVariance()
+    {
+        return $this->hasMany(ProductVariance::class);
     }
 
 }
