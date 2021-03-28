@@ -566,6 +566,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/select-product-varian', 'ProductController@selectProductVarian');
     $router->post('/store-product-varian-relation', 'ProductController@storeProductVarian');
     $router->put('/change-product-varian-additinal-price', 'ProductController@changeProductVarianAdditionalPrice');
+    $router->delete('/delete-product-varian-relation', 'ProductController@deleteProductVarian');
 
     /**
      * Product Status

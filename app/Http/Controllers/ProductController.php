@@ -715,4 +715,24 @@ class ProductController extends Controller
         }
     }
 
+    public function deleteProductVarian(Request $req)
+    {
+        try {
+            // Delete Data
+            ProductXProductVariance::where([
+                ['product_id', $req->product_id],
+                ['product_variance_id', $req->product_variance_id]
+            ])->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 }
