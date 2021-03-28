@@ -561,6 +561,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product/{id}', 'ProductController@get');
     $router->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
     $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
+    // Sementara
+    $router->get('/product-varian/get-product-varian/{product_id}', 'ProductController@getProductVarian');
+    $router->get('/select-product-varian', 'ProductController@selectProductVarian');
+    $router->post('/store-product-varian-relation', 'ProductController@storeProductVarian');
+    $router->put('/change-product-varian-additinal-price', 'ProductController@changeProductVarianAdditionalPrice');
 
     /**
      * Product Status
@@ -571,13 +576,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product-statuses-datas', 'ProductStatusController@datas');
     $router->get('/product-statuses/{id}', 'ProductStatusController@get');
     $router->put('/product-statuses/{id}', 'ProductStatusController@update');
-    
+
     // Kitchen Page
     $router->get('/product-statuses-bar', 'ProductStatusBarController@index');
     $router->get('/product-statuses-datas-bar', 'ProductStatusBarController@datas');
     $router->get('/product-statuses-bar/{id}', 'ProductStatusBarController@get');
     $router->put('/product-statuses-bar/{id}', 'ProductStatusBarController@update');
-    
+
     /**
      * Product Rooms
      */
@@ -742,39 +747,39 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     
     // Selling Report variance
     // get all selling data
-    $router->get('/selling', 'ReportVarianceController@sellingIndex');
+    $router->get('/selling-variance', 'ReportVarianceController@sellingIndex');
     // get selling report chart by product
-    $router->get('/selling-chart', 'ReportVarianceController@orderChart');
+    // $router->get('/selling-chart', 'ReportVarianceController@orderChart');
     // get product report chart by product
-    $router->get('/product-chart', 'ReportVarianceController@productChart');
-    // get all selling data by order
-    $router->get('/selling-order', 'ReportVarianceController@sellingOrder');
-    // Get Aggregates Value From Selling Category
-    $router->get('/report/selling-get-aggregate-value', 'ReportVarianceController@getAggregateValue');
-    // selling by category
-    $router->get('/selling-category', 'ReportVarianceController@sellingCategory');
-    // selling by payment method
-    $router->get('/selling-payment', 'ReportVarianceController@sellingPayment');
+    $router->get('/product-chart-variance', 'ReportVarianceController@productChart');
+    // // get all selling data by order
+    // $router->get('/selling-order', 'ReportVarianceController@sellingOrder');
+    // // Get Aggregates Value From Selling Category
+    // $router->get('/report/selling-get-aggregate-value', 'ReportVarianceController@getAggregateValue');
+    // // selling by category
+    // $router->get('/selling-category', 'ReportVarianceController@sellingCategory');
+    // // selling by payment method
+    // $router->get('/selling-payment', 'ReportVarianceController@sellingPayment');
     // selling by product detail
-    $router->get('/selling-product-detail', 'ReportVarianceController@sellingProductDetail');
-    // selling pop up detail order
-    $router->get('/selling-order-detail', 'ReportVarianceController@detailOrder');
-    // selling pop up detail orderType
-    $router->get('/selling-orderType-detail', 'ReportVarianceController@detailOrderType');
-    // selling pop up detail Category
-    $router->get('/selling-category-detail', 'ReportVarianceController@detailCategory');
-    // selling pop up detail Payment
-    $router->get('/selling-payment-detail', 'ReportVarianceController@detailPayment');
-    // selling COGS report
-    $router->get('/selling-cogs', 'ReportVarianceController@sellingCogs');
-    // selling by category chart
-    $router->get('/selling-category-chart', 'ReportVarianceController@CategoryChart');
-    // selling by order_type
-    $router->get('/selling-order-type', 'ReportVarianceController@sellingOrderType');
-    // selling by order_type chart
-    $router->get('/selling-order-type-chart', 'ReportVarianceController@OrderTypeChart');
-    // selling payment chart
-    $router->get('/selling-payment-chart', 'ReportVarianceController@paymentChart');
+    $router->get('/selling-product-detail-variance', 'ReportVarianceController@sellingProductDetail');
+    // // selling pop up detail order
+    // $router->get('/selling-order-detail', 'ReportVarianceController@detailOrder');
+    // // selling pop up detail orderType
+    // $router->get('/selling-orderType-detail', 'ReportVarianceController@detailOrderType');
+    // // selling pop up detail Category
+    // $router->get('/selling-category-detail', 'ReportVarianceController@detailCategory');
+    // // selling pop up detail Payment
+    // $router->get('/selling-payment-detail', 'ReportVarianceController@detailPayment');
+    // // selling COGS report
+    // $router->get('/selling-cogs', 'ReportVarianceController@sellingCogs');
+    // // selling by category chart
+    // $router->get('/selling-category-chart', 'ReportVarianceController@CategoryChart');
+    // // selling by order_type
+    // $router->get('/selling-order-type', 'ReportVarianceController@sellingOrderType');
+    // // selling by order_type chart
+    // $router->get('/selling-order-type-chart', 'ReportVarianceController@OrderTypeChart');
+    // // selling payment chart
+    // $router->get('/selling-payment-chart', 'ReportVarianceController@paymentChart');
 
     // Expense Report
     // get all expense data
@@ -844,6 +849,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/print-struct', 'StructController@printStruct');
     $router->get('/get-struct', 'StructController@getStruct');
     $router->post('/change-struct', 'StructController@changeStruct');
+    $router->post('/print-draft-product-bar', 'StructController@printDraftProductBar');
+    $router->post('/print-draft-product-kitchen', 'StructController@printDraftProductKitchen');
     $router->post('/print-draft-product-status', 'StructController@printDraftProductStatus');
 
 

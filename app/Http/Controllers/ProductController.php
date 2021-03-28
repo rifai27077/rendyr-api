@@ -12,7 +12,9 @@ use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\ProductMaterial;
 use App\Models\Inventory;
+use App\Models\ProductVariance;
 use App\Models\ProductXProductMaterial;
+use App\Models\ProductXProductVariance;
 
 class ProductController extends Controller
 {
@@ -616,4 +618,101 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+
+    // Sementara
+    public function getProductVarian(Request $req, $product_id)
+    {
+        try {
+            $data = ProductXProductVariance::where([
+                ['product_id', $product_id],
+                ['outlet_id', $req->outlet_id]
+            ])->get();
+            return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('name', function($data) {
+                return $data->productVariance->name ?? '';
+            })
+            ->editColumn('additional_price', function ($data) {
+                return 'Rp ' . number_format($data->additional_price, null, null, '.');
+            })
+            ->addColumn('action', function ($data) use ($product_id) {
+                $productId = $product_id;
+                $purpose = 'display';
+                return view('component.product_varian_action_column', compact('data', 'productId', 'purpose'))->render();
+            })
+            ->make(true);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function selectProductVarian(Request $req)
+    {
+        try {
+            $data = ProductVariance::where('outlet_id', $req->outlet_id)->whereDoesntHave('productXProductVariance', function(Builder $query) use ($req) {
+                $query->where([
+                    ['product_id', $req->id],
+                    ['outlet_id', $req->outlet_id]
+                ]);
+            })->get();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $purpose = 'select';
+                    $productId = $req->id;
+                    return view('component.product_varian_action_column', compact('data', 'purpose', 'productId'))->render();
+                })
+                ->make(true);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function storeProductVarian(Request $req)
+    {
+        try {
+            // Store Data
+            $data = new ProductXProductVariance;
+            $data->outlet_id = $req->outlet_id;
+            $data->product_id = $req->product_id;
+            $data->product_variance_id = $req->product_variance_id;
+            $data->additional_price = $req->additional_price;
+            $data->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!'
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function changeProductVarianAdditionalPrice(Request $req)
+    {
+        try {
+            // Change Price
+            $data = ProductXProductVariance::where([
+                ['product_id', $req->product_id],
+                ['product_variance_id', $req->product_variance_id]
+            ])->first();
+            $data->additional_price = $req->additional_price;
+            $data->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!'
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 }

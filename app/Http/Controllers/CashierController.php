@@ -481,7 +481,7 @@ class CashierController extends Controller
             OrderDetail::where('order_id', $req->order_id)->delete();
 
             // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, false, 'save_order', $order->customer_id);
+            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
 
             // Return Success Message
             return response()->json([

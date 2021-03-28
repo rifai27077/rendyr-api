@@ -242,7 +242,7 @@ class CashierHelper
                 CashierHelper::countStock($item);
             }
         }
-        if ($pointReward) {
+        if ($pointReward && $customerId != 1) {
             $membership = Membership::where('customer_id', $customerId)->first();
             $membership->point_reward = $membership->point_reward + $sumQuantity;
             $membership->point_balance = $membership->point_balance + $sumQuantity;

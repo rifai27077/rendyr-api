@@ -33,6 +33,12 @@
     <div class="struct-wrapper col-12">
         <div class="px-1">
 
+            <div class="text-center">
+                @if (isset($purpose))
+                    <h4>{{ $purpose }}</h4>
+                @endif
+            </div>
+
             <div class="struct-header text-center">
                 <div class="struct-number">Order {{ $structNumber }}</div>
             </div>

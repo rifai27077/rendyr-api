@@ -69,6 +69,11 @@ class Product extends Model
         return $this->hasMany(ProductXProductMaterial::class)->withTrashed();
     }
 
+    public function productXProductVariances()
+    {
+        return $this->hasMany(ProductXProductVariance::class);
+    }
+
 
     /**
      * GetAttribute

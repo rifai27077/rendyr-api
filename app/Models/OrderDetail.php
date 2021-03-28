@@ -53,6 +53,8 @@ class OrderDetail extends Model
         return $this->belongsTo(ProductVariance::class);
     }
 
+    
+
 
 
     // Has
