@@ -623,6 +623,21 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Other
     $router->get('/product-materials/fetch', 'ProductMaterialController@fetch');
 
+    /**
+     * Product Variance
+     */
+    // get data table
+    $router->get('/product-variances', 'ProductVarianceController@index');
+    // fetch
+    $router->get('/product-variances/fetch', 'ProductVarianceController@fetch');
+    // get
+    $router->get('/product-variance/{id}', 'ProductVarianceController@get');
+    // store
+    $router->post('/product-variance', 'ProductVarianceController@store');
+    // update
+    $router->put('/product-variance/{id}', 'ProductVarianceController@update');
+    // delete
+    $router->delete('/product-variance/{id}', 'ProductVarianceController@delete');
 
     /**
      * Profile Route
@@ -724,6 +739,42 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/selling-order-type-chart', 'ReportController@OrderTypeChart');
     // selling payment chart
     $router->get('/selling-payment-chart', 'ReportController@paymentChart');
+    
+    // Selling Report variance
+    // get all selling data
+    $router->get('/selling', 'ReportVarianceController@sellingIndex');
+    // get selling report chart by product
+    $router->get('/selling-chart', 'ReportVarianceController@orderChart');
+    // get product report chart by product
+    $router->get('/product-chart', 'ReportVarianceController@productChart');
+    // get all selling data by order
+    $router->get('/selling-order', 'ReportVarianceController@sellingOrder');
+    // Get Aggregates Value From Selling Category
+    $router->get('/report/selling-get-aggregate-value', 'ReportVarianceController@getAggregateValue');
+    // selling by category
+    $router->get('/selling-category', 'ReportVarianceController@sellingCategory');
+    // selling by payment method
+    $router->get('/selling-payment', 'ReportVarianceController@sellingPayment');
+    // selling by product detail
+    $router->get('/selling-product-detail', 'ReportVarianceController@sellingProductDetail');
+    // selling pop up detail order
+    $router->get('/selling-order-detail', 'ReportVarianceController@detailOrder');
+    // selling pop up detail orderType
+    $router->get('/selling-orderType-detail', 'ReportVarianceController@detailOrderType');
+    // selling pop up detail Category
+    $router->get('/selling-category-detail', 'ReportVarianceController@detailCategory');
+    // selling pop up detail Payment
+    $router->get('/selling-payment-detail', 'ReportVarianceController@detailPayment');
+    // selling COGS report
+    $router->get('/selling-cogs', 'ReportVarianceController@sellingCogs');
+    // selling by category chart
+    $router->get('/selling-category-chart', 'ReportVarianceController@CategoryChart');
+    // selling by order_type
+    $router->get('/selling-order-type', 'ReportVarianceController@sellingOrderType');
+    // selling by order_type chart
+    $router->get('/selling-order-type-chart', 'ReportVarianceController@OrderTypeChart');
+    // selling payment chart
+    $router->get('/selling-payment-chart', 'ReportVarianceController@paymentChart');
 
     // Expense Report
     // get all expense data
@@ -952,6 +1003,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 });
 
 // Test Route
-$router->get('/test', 'MembershipTypeController@fetch');
+$router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');

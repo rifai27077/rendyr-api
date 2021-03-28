@@ -28,6 +28,12 @@ class ProductVariance extends Model
 
 
     // Has
+    public function detailOrder()
+    {
+        return $this->hasMany(ProductVariance::class);
+    }
+
+    // belongs to
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);

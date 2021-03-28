@@ -19,6 +19,7 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Message;
 use SebastianBergmann\Environment\Console;
+use Yajra\DataTables\DataTables;
 
 class TestController extends Controller
 {
@@ -27,9 +28,52 @@ class TestController extends Controller
     {
         try {
 
-            // Return JSON
-            $data = OrderDetail::where('order_details.outlet_id', 2)->where('product_status_id','!=',3)->join('products','products.id','=','order_details.product_id')->where('products.room_type',2)->orderBy('order_id', 'DESC')->get();
-            return response()->json($data);
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+
+            $data = Order::selectRaw('
+                orders.transaction_date     as created_at, 
+                orders.order_type_name      as order_type_name,
+                order_details.product_name  as product_name,
+                order_details.amount        as amount,
+                product_categories.name     as product_category_name,
+                sum(order_details.total_amount) as total_amount,
+                sum( order_details.quantity) as quantity')
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', 2)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->groupBy('product_name')
+                ->get();
+
+            
+                // return DataTables::of($data)
+                // ->addIndexColumn()
+                // ->editColumn('created_at', function ($data) {
+                //     return date('d-m-Y', strtotime($data->created_at));
+                // })
+                // ->addColumn('product_name', function ($data) {
+                //     return $data->product_name + $data->productVariance->name;
+                // })
+                // ->addColumn('product_category_name', function ($data) {
+                //     return $data->product_category_name;
+                // })
+                // ->addColumn('amount', function ($data) {
+                //     $amount = "Rp " . number_format($data->amount);
+                //     return $amount;
+                // })
+                // ->addColumn('quantity', function ($data) {
+                //     return $data->quantity;
+                // })
+                // ->addColumn('total_amount', function ($data) {
+                //     $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                //     return $dataAmount;
+                // })
+                // // ->removeColumn('id')
+                // ->make(true);
+            return response()->json($data->orderDetails->productVariance);
 
         } catch (\Exception $e) {
 
