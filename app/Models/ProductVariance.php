@@ -27,10 +27,16 @@ class ProductVariance extends Model
      */
 
 
-    // Has
+    // Belongs
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
+    }
+
+    // Has
+    public function orderDetail()
+    {
+        return $this->hasMany(OrderDetail::class);
     }
 
 
