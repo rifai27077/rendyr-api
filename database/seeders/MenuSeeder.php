@@ -64,6 +64,14 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-shopping-basket',
             'order' => 8
         ]);
+        
+        DB::table('menus')->insert([
+            'name' => 'Varian Produk',
+            'menu_type_id' => 2,
+            'navigation_to' => '/product-variance/',
+            'icon_url' => 'fa-shopping-basket',
+            'order' => 9
+        ]);
 
         DB::table('menus')->insert([
             'name' => 'Bahan Baku (Ingredients)',
@@ -150,10 +158,18 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Laporan Penjualan',
             'menu_type_id' => 2,
-            'navigation_to' => '/reporting/selling-report.php',
+            'navigation_to' => '/reporting/selling-report-variance.php',
             'icon_url' => 'fa-file',
             'order' => 17
         ]);
+
+        // DB::table('menus')->insert([
+        //     'name' => 'Laporan Penjualan',
+        //     'menu_type_id' => 2,
+        //     'navigation_to' => '/reporting/selling-report.php',
+        //     'icon_url' => 'fa-file',
+        //     'order' => 17
+        // ]);
 
         DB::table('menus')->insert([
             'name' => 'Laporan Pengeluaran',
