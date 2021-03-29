@@ -27,9 +27,7 @@ class TestController extends Controller
     {
         try {
 
-            // Return JSON
-            $data = OrderDetail::where('order_details.outlet_id', 2)->where('product_status_id','!=',3)->join('products','products.id','=','order_details.product_id')->where('products.room_type',2)->orderBy('order_id', 'DESC')->get();
-            return response()->json($data);
+            // TODO
 
         } catch (\Exception $e) {
 
