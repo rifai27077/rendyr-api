@@ -216,10 +216,10 @@ class OrderController extends Controller
             $arr = [];
             $isExpired = false;
             $expiredDate = null;
-            $manageStock = false;
+            $manageStock = 0;
             foreach ($item->product->productXProductMaterials as $productXProductMaterial) {
-                if ($productXProductMaterial->productMaterial->maintain_stock == 1) {
-                    $manageStock = true;
+                if ($productXProductMaterial->product->maintain_stock == 1) {
+                    $manageStock = 1;
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     array_push($arr, $stock);
                 }
