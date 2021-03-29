@@ -64,14 +64,6 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-shopping-basket',
             'order' => 8
         ]);
-        
-        DB::table('menus')->insert([
-            'name' => 'Varian Produk',
-            'menu_type_id' => 2,
-            'navigation_to' => '/product-variance/',
-            'icon_url' => 'fa-shopping-basket',
-            'order' => 9
-        ]);
 
         DB::table('menus')->insert([
             'name' => 'Bahan Baku (Ingredients)',
@@ -440,6 +432,14 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/split-printer/',
             'icon_url' => 'fa-print',
             'order' => 14
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Varian Produk',
+            'menu_type_id' => 2,
+            'navigation_to' => '/product-variance/',
+            'icon_url' => 'fa-shopping-basket',
+            'order' => 9
         ]);
 
     }

@@ -4,7 +4,7 @@
 
 @elseif ($purpose == 'cashier')
 
-    <button class="btn btn-sm btn-purple btn-check-varian" data-additional-price="{{ $data->additional_price }}" data-varian-name="{{ $data->productVariance->name ?? '' }}" data-varian-id="{{ $data->product_variance_id }}" data-price="{{ $data->product->sales_price ?? 0 }}" data-expired="{{ $data->product->expired }}" data-is-expired="{{ $data->product->is_expired }}" data-manage-stock="{{ $data->product->maintain_stock }}" data-promo-amount="{{ $data->product->promo->amount ?? 0 }}" data-name="{{ $data->product->name ?? '' }}" data-product-id="{{ $productId }}">Tambahkan</button>
+    <button class="btn btn-sm btn-purple btn-check-varian" data-manage-stock="{{ $data->product->maintain_stock }}" data-additional-price="{{ $data->additional_price }}" data-varian-name="{{ $data->productVariance->name ?? '' }}" data-varian-id="{{ $data->product_variance_id }}" data-price="{{ $data->product->sales_price ?? 0 }}" data-expired="{{ $data->product->expired }}" data-is-expired="{{ $data->product->is_expired }}" data-manage-stock="{{ $data->product->maintain_stock }}" data-promo-amount="{{ $data->product->promo->amount ?? 0 }}" data-name="{{ $data->product->name ?? '' }}" data-product-id="{{ $productId }}">Tambahkan</button>
 
 @elseif ($purpose == 'display')
 

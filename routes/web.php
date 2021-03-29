@@ -745,7 +745,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/selling-order-type-chart', 'ReportController@OrderTypeChart');
     // selling payment chart
     $router->get('/selling-payment-chart', 'ReportController@paymentChart');
-    
+
     // Selling Report variance
     // get all selling data
     $router->get('/selling-variance', 'ReportVarianceController@sellingIndex');

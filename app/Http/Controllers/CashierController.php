@@ -45,7 +45,7 @@ class CashierController extends Controller
     {
         try {
 
-            $product = Product::has('productXProductMaterials')->has('productCategory')->where([
+            $product = Product::has('productXProductMaterials')->has('productCategory')->with('productXProductVariances')->where([
                 ['outlet_id', $req->outlet_id],
                 ['selling_type_id', 1],
                 ['is_sales', 1]
