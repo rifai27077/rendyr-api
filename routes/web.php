@@ -408,6 +408,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/mark-delivery-done/{id}', 'OrderController@markDeliveryDone');
     // Get Service Order
     $router->get('/order/get-service-order', 'OrderController@getServiceOrder');
+    // Delete Order
+    $router->delete('/order/{id}', 'OrderController@delete');
 
 
     /**

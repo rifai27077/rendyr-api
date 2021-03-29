@@ -149,7 +149,7 @@ class ProductController extends Controller
                     ]);
             }
 
-            $data = $data->with('promo:id,amount,is_percent,end_date')->with('productXProductVariances')->orderBy('created_at', 'DESC')->get();
+            $data = $data->with('promo:id,amount,is_percent,end_date')->with('productXProductVariances')->orderBy('created_at', 'ASC')->get();
 
             $data->transform(function ($item) {
                 $arr = [];

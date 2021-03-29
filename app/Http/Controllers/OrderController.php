@@ -6,8 +6,10 @@ use App\Models\Order;
 use App\Models\OrderDelivery;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
+use App\Models\OrderService;
 use App\Models\OrderTable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 
 class OrderController extends Controller
@@ -248,6 +250,35 @@ class OrderController extends Controller
     public function getOrderTableData($id)
     {
         return OrderTable::where('order_id', $id)->with('table')->get();
+    }
+
+
+    // Delete Data
+    public function delete($id)
+    {
+        try {
+
+            // Delete Data
+            DB::transaction(function () use ($id) {
+                Order::whereId($id)->delete();
+                OrderDetail::where('order_id', $id)->delete();
+                OrderTable::where('order_id', $id)->delete();
+                OrderService::where('order_id', $id)->delete();
+                OrderDelivery::where('order_id', $id)->delete();
+            });
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Order!'
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
     }
 
 }

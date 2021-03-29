@@ -159,7 +159,7 @@ class CashFlowController extends Controller
             } else {
                 $oldAccountBalance = $oldAccountBalance->first()->account_balance;
             }
-            $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - $req->amount;
+            $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - str_replace(['.', ','], ['', ''], $req->amount);
 
             // Query Insert Data
             $cashflow = new CashFlow;
@@ -226,15 +226,15 @@ class CashFlowController extends Controller
             ])->orderBy('id', 'DESC')->first()->account_balance;
             if ($req->is_debit == 0) {
                 if ($oldIsDebit == 0) {
-                    $newBalance = $oldBalance + $oldAmount - $req->amount;
+                    $newBalance = $oldBalance + $oldAmount - str_replace(['.', ','], ['', ''], $req->amount);
                 } else if ($oldIsDebit == 1) {
-                    $newBalance = $balanceBefore - $req->amount;
+                    $newBalance = $balanceBefore - str_replace(['.', ','], ['', ''], $req->amount);
                 }
             } else if ($req->is_debit == 1) {
                 if ($oldIsDebit == 1) {
-                    $newBalance = $oldBalance - $oldAmount + $req->amount;
+                    $newBalance = $oldBalance - $oldAmount + str_replace(['.', ','], ['', ''], $req->amount);
                 } else if ($oldIsDebit == 0) {
-                    $newBalance = $balanceBefore + $req->amount;
+                    $newBalance = $balanceBefore + str_replace(['.', ','], ['', ''], $req->amount);
                 }
             }
 
