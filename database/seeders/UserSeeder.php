@@ -59,16 +59,6 @@ class UserSeeder extends Seeder
         $db->save();
 
         $db = new User;
-        $db->outlet_id = 3;
-        $db->name = 'Rahmad';
-        $db->is_active = 1;
-        $db->email = 'test' . $i++ . '@email.com';
-        $db->password = Hash::make('K4541r');
-        $db->absence_pin = '111111';
-        $db->description = 'Akun Rahmad';
-        $db->save();
-
-        $db = new User;
         $db->outlet_id = 2;
         $db->name = 'Fatha';
         $db->is_owner = 0;
@@ -91,7 +81,7 @@ class UserSeeder extends Seeder
         $db->save();
 
         $db = new User;
-        $db->outlet_id = 2;
+        $db->outlet_id = 3;
         $db->name = 'Siti';
         $db->is_active = 1;
         $db->is_owner = 0;

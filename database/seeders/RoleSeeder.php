@@ -10,7 +10,7 @@ class RoleSeeder extends Seeder
 
     public function run()
     {
-
+        
         // Truncate Table
         Role::truncate();
 
@@ -21,13 +21,13 @@ class RoleSeeder extends Seeder
         $db->save();
 
         $db = new Role;
-        $db->name = 'Kasir';
-        $db->description = 'Cashier Outlet';
+        $db->name = 'Staf Kasir';
+        $db->description = 'Staf Kasir';
         $db->save();
 
         $db = new Role;
-        $db->name = 'Pengantar';
-        $db->description = 'Courier Outlet';
+        $db->name = 'Staf Umum';
+        $db->description = 'Staf Umum';
         $db->save();
 
         $db = new Role;
@@ -35,6 +35,15 @@ class RoleSeeder extends Seeder
         $db->description = 'Vendor';
         $db->save();
 
+        $db = new Role;
+        $db->name = 'Staf Produksi';
+        $db->description = 'Staf Produksi';
+        $db->save();
+
+        $db = new Role;
+        $db->name = 'Staf Admin';
+        $db->description = 'Staf Admin';
+        $db->save();
 
     }
 }

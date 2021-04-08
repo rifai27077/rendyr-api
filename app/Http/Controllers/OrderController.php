@@ -261,19 +261,21 @@ class OrderController extends Controller
         try {
 
             // Void Order
-            $order = Order::find($id);
-            $order->workstate_id = 15;
-            $order->workstate_name = 'Batal';
-            if ($req->notes != '') $order->description = $req->notes;
-            $order->save();
-            if ($req->has('workstate_id') && $req->workstate_id == '2') {
-                foreach ($order->orderDetails as $orderDetail) {
-                    CashierHelper::restoreStock($orderDetail);
+            DB::transaction(function () use ($req, $id) {
+                $order = Order::find($id);
+                $order->workstate_id = 15;
+                $order->workstate_name = 'Batal';
+                if ($req->notes != '') $order->description = $req->notes;
+                $order->save();
+                if ($req->has('workstate_id') && $req->workstate_id == '2') {
+                    foreach ($order->orderDetails as $orderDetail) {
+                        CashierHelper::restoreStock($orderDetail);
+                    }
+                    $payment = Payment::where('order_id', $order->id)->first();
+                    $payment->is_void = 1;
+                    $payment->save();
                 }
-                $payment = Payment::where('order_id', $order->id)->first();
-                $payment->is_void = 1;
-                $payment->save();
-            }
+            });
 
             // Return Success Message
             return response()->json([

@@ -227,7 +227,7 @@ class CashierHelper
             $po->outlet_id = $orderDetail->outlet_id;
             $po->product_material_id = $data->product_material_id;
             $po->po_date = date('Y-m-d H:i:s');
-            $po->quantity = $data->quantity;
+            $po->quantity = $data->quantity * $orderDetail->quantity;
             $po->unit_price = 0;
             $po->total_amount = 0;
             $po->save();

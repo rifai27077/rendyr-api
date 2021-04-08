@@ -18,6 +18,7 @@ class MenuXRoleSeeder extends Seeder
         MenuXRole::truncate();
 
         // ===================== Vendor =================
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 38,
             'role_id'=> 4
@@ -73,6 +74,7 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         // ===================== Owner ==================
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 1,
             'role_id'=> 1
@@ -82,11 +84,6 @@ class MenuXRoleSeeder extends Seeder
             'menu_id' => 2,
             'role_id'=> 1
         ]);
-
-        // DB::table('menu_x_role')->insert([
-        //     'menu_id' => 3,
-        //     'role_id'=> 1
-        // ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 4,
@@ -216,6 +213,11 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
+            'menu_id' => 46,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
             'menu_id' => 47,
             'role_id'=> 1
         ]);
@@ -242,25 +244,128 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 52,
-            'role_id'=> 2
+            'role_id'=> 1
         ]);
-
-        // ================== Kasir =============
 
         DB::table('menu_x_role')->insert([
-            'menu_id' => 1,
-            'role_id'=> 2
+            'menu_id' => 53,
+            'role_id'=> 1
         ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 54,
+            'role_id'=> 1
+        ]);
+
+        // ===================== Staf Admin ==================
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 2,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 4,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 5,
+            'role_id'=> 6
+        ]);
+        // Menu Buka Tutup Outlet
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 45,
+            'role_id'=> 6
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 6,
+            'role_id'=> 6
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 7,
+            'role_id'=> 6
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 8,
+            'role_id'=> 6
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 9,
+            'role_id'=> 6
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 11,
+            'role_id'=> 6
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 13,
+            'role_id'=> 6
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 16,
+            'role_id'=> 6
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 36,
+            'role_id'=> 6
+        ]);
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 37,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 46,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 47,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 48,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 49,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 50,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 51,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 52,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 53,
+            'role_id'=> 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 54,
+            'role_id'=> 6
+        ]);
+
+        // ================== Staf Kasir =============
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 2,
             'role_id'=> 2
         ]);
-
-        // DB::table('menu_x_role')->insert([
-        //     'menu_id' => 3,
-        //     'role_id'=> 2
-        // ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 4,
@@ -273,141 +378,46 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
-            'menu_id' => 47,
-            'role_id'=> 2
-        ]);
-
-        // Menu Buka Tutup Outlet
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 45,
-            'role_id'=> 2
-        ]);
-
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 6,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 7,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 8,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
             'menu_id' => 9,
             'role_id'=> 2
         ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 10,
-            'role_id'=> 2
-        ]);
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 11,
             'role_id'=> 2
         ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 12,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 13,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 14,
-            'role_id'=> 2
-        ]);
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 16,
             'role_id'=> 2
         ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 17,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 18,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 20,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 22,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 26,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 27,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 28,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 31,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 32,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 33,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 34,
-            'role_id'=> 2
-        ]);
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 36,
             'role_id'=> 2
         ]);
+
         DB::table('menu_x_role')->insert([
             'menu_id' => 37,
             'role_id'=> 2
         ]);
+
         DB::table('menu_x_role')->insert([
-            'menu_id' => 38,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 48,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 49,
-            'role_id'=> 2
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 50,
+            'menu_id' => 46,
             'role_id'=> 2
         ]);
 
         DB::table('menu_x_role')->insert([
-            'menu_id' => 51,
+            'menu_id' => 53,
             'role_id'=> 2
         ]);
 
         DB::table('menu_x_role')->insert([
-            'menu_id' => 52,
-            'role_id'=> 1
+            'menu_id' => 54,
+            'role_id'=> 2
         ]);
 
-        // ============= pengantar =================
-
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 5,
-            'role_id'=> 3
-        ]);
+        // ============= Staf Umum =================
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 16,
@@ -420,17 +430,7 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
-            'menu_id' => 33,
-            'role_id'=> 3
-        ]);
-
-        DB::table('menu_x_role')->insert([
             'menu_id' => 36,
-            'role_id'=> 3
-        ]);
-
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 22,
             'role_id'=> 3
         ]);
 
@@ -442,6 +442,28 @@ class MenuXRoleSeeder extends Seeder
         DB::table('menu_x_role')->insert([
             'menu_id' => 46,
             'role_id'=> 3
+        ]);
+
+        // ============= Staf Umum =================
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 16,
+            'role_id'=> 5
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 49,
+            'role_id'=> 5
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 36,
+            'role_id'=> 5
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 37,
+            'role_id'=> 5
         ]);
 
     }
