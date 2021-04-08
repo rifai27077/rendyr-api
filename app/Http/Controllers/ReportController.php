@@ -26,7 +26,7 @@ class ReportController extends Controller
             if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay();
-                
+
                 $data = Order::selectRaw('
                       sum(order_details.total_amount) as total_amount')
                     ->join('order_details','order_details.order_id','=','orders.id')
@@ -114,7 +114,7 @@ class ReportController extends Controller
                 return response()->json($data);
             }
 
-            // Return JSON            
+            // Return JSON
 
         } catch (\Exception $e) {
 
@@ -132,18 +132,18 @@ class ReportController extends Controller
             if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay();
-                
-                $data = DB::select("SELECT 
-                   
+
+                $data = DB::select("SELECT
+
                     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-                    
+
 
                   FROM order_details as o
                   LEFT JOIN products as p ON o.product_id = p.id
                   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-                  LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                  LEFT JOIN suppliers as s ON s.id = po.supplier_id
                   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
                   ");
                 return response()->json($data);
@@ -154,17 +154,17 @@ class ReportController extends Controller
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
                 // $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)
                 //     ->sum("total_amount");
-                $data = DB::select("SELECT 
-                   
+                $data = DB::select("SELECT
+
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-                
+
 
               FROM order_details as o
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               ");
                 return response()->json($data);
@@ -174,17 +174,17 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT 
-                   
+                $data = DB::select("SELECT
+
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-                
+
 
               FROM order_details as o
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               ");
 
@@ -195,17 +195,17 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT 
-                   
+                $data = DB::select("SELECT
+
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-                
+
 
               FROM order_details as o
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               ");
 
@@ -216,17 +216,17 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT 
-                   
+                $data = DB::select("SELECT
+
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-                
+
 
               FROM order_details as o
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               ");
                 return response()->json($data);
@@ -240,23 +240,23 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
 
-                    $data = DB::select("SELECT 
-                   
+                    $data = DB::select("SELECT
+
                     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-                    
+
 
                   FROM order_details as o
                   LEFT JOIN products as p ON o.product_id = p.id
                   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-                  LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                  LEFT JOIN suppliers as s ON s.id = po.supplier_id
                   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
                   ");
                 return response()->json($data);
             }
 
-            // Return JSON            
+            // Return JSON
 
         } catch (\Exception $e) {
 
@@ -285,7 +285,7 @@ class ReportController extends Controller
                     ->toDateTimeString();
 
                     $data = Order::selectRaw('
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
@@ -332,7 +332,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
@@ -348,7 +348,7 @@ class ReportController extends Controller
                     ->groupBy('product_name')
                     ->get();
 
-                
+
                     return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
@@ -379,7 +379,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
@@ -395,7 +395,7 @@ class ReportController extends Controller
                     ->groupBy('product_name')
                     ->get();
 
-                
+
                     return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
@@ -427,7 +427,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
@@ -443,7 +443,7 @@ class ReportController extends Controller
                     ->groupBy('product_name')
                     ->get();
 
-                
+
                     return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
@@ -475,7 +475,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
@@ -491,7 +491,7 @@ class ReportController extends Controller
                     ->groupBy('product_name')
                     ->get();
 
-                
+
                     return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
@@ -523,7 +523,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
@@ -588,7 +588,7 @@ class ReportController extends Controller
                     ->toDateTimeString();
 
                     $data = Order::selectRaw('
-                orders.transaction_date     as created_at, 
+                orders.transaction_date     as created_at,
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
@@ -632,7 +632,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                orders.transaction_date     as created_at, 
+                orders.transaction_date     as created_at,
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
@@ -675,7 +675,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                orders.transaction_date     as created_at, 
+                orders.transaction_date     as created_at,
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
@@ -719,7 +719,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                orders.transaction_date     as created_at, 
+                orders.transaction_date     as created_at,
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
@@ -763,7 +763,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                orders.transaction_date     as created_at, 
+                orders.transaction_date     as created_at,
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
@@ -807,8 +807,8 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                
-                orders.transaction_date     as created_at, 
+
+                orders.transaction_date     as created_at,
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
@@ -841,7 +841,7 @@ class ReportController extends Controller
                     })
                     ->addColumn('total_amount', function ($data) {
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
-                        return $dataAmount; 
+                        return $dataAmount;
                     })
                     // ->removeColumn('id')
                     ->make(true);
@@ -870,22 +870,22 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
 
-                    $data = DB::select("SELECT 
-                    o.product_name,pc.name as kategori, 
-                    IFNULL(po.unit_price,0) as harga_beli, 
-                    IFNULL(p.sales_price,0) as harga_jual, 
-                    SUM(IFNULL(o.quantity,0)) as terjual, 
+                    $data = DB::select("SELECT
+                    o.product_name,pc.name as kategori,
+                    IFNULL(po.unit_price,0) as harga_beli,
+                    IFNULL(p.sales_price,0) as harga_jual,
+                    SUM(IFNULL(o.quantity,0)) as terjual,
                     (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
-                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset, 
+                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                    s.name as supplier 
+                    s.name as supplier
 
                   FROM order_details as o
                   LEFT JOIN products as p ON o.product_id = p.id
                   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-                  LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                  LEFT JOIN suppliers as s ON s.id = po.supplier_id
                   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
                   GROUP BY o.product_id");
 
@@ -905,7 +905,7 @@ class ReportController extends Controller
                         return $unit_price;
                     })
                     ->addColumn('sales_price', function ($data) {
-                        
+
                         $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
                         return $sales_price;
                     })
@@ -932,22 +932,22 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT 
-                o.product_name,pc.name as kategori, 
-                IFNULL(po.unit_price,0) as harga_beli, 
-                IFNULL(p.sales_price,0) as harga_jual, 
-                SUM(IFNULL(o.quantity,0)) as terjual, 
+                $data = DB::select("SELECT
+                o.product_name,pc.name as kategori,
+                IFNULL(po.unit_price,0) as harga_beli,
+                IFNULL(p.sales_price,0) as harga_jual,
+                SUM(IFNULL(o.quantity,0)) as terjual,
                 (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset, 
+                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                s.name as supplier 
+                s.name as supplier
 
               FROM order_details as o
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               GROUP BY o.product_id");
 
@@ -967,7 +967,7 @@ class ReportController extends Controller
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
-                  
+
                   $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
                   return $sales_price;
               })
@@ -993,22 +993,22 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT 
-                o.product_name,pc.name as kategori, 
-                IFNULL(po.unit_price,0) as harga_beli, 
-                IFNULL(p.sales_price,0) as harga_jual, 
-                SUM(IFNULL(o.quantity,0)) as terjual, 
+                $data = DB::select("SELECT
+                o.product_name,pc.name as kategori,
+                IFNULL(po.unit_price,0) as harga_beli,
+                IFNULL(p.sales_price,0) as harga_jual,
+                SUM(IFNULL(o.quantity,0)) as terjual,
                 (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset, 
+                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                s.name as supplier 
+                s.name as supplier
 
               FROM order_details as o
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               GROUP BY o.product_id");
 
@@ -1028,7 +1028,7 @@ class ReportController extends Controller
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
-                  
+
                   $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
                   return $sales_price;
               })
@@ -1055,22 +1055,22 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT 
-                o.product_name,pc.name as kategori, 
-                IFNULL(po.unit_price,0) as harga_beli, 
-                IFNULL(p.sales_price,0) as harga_jual, 
-                SUM(IFNULL(o.quantity,0)) as terjual, 
+                $data = DB::select("SELECT
+                o.product_name,pc.name as kategori,
+                IFNULL(po.unit_price,0) as harga_beli,
+                IFNULL(p.sales_price,0) as harga_jual,
+                SUM(IFNULL(o.quantity,0)) as terjual,
                 (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset, 
+                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                s.name as supplier 
+                s.name as supplier
 
               FROM order_details as o
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               GROUP BY o.product_id");
 
@@ -1090,7 +1090,7 @@ class ReportController extends Controller
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
-                  
+
                   $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
                   return $sales_price;
               })
@@ -1117,22 +1117,22 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT 
-                    o.product_name,pc.name as kategori, 
-                    IFNULL(po.unit_price,0) as harga_beli, 
-                    IFNULL(p.sales_price,0) as harga_jual, 
-                    SUM(IFNULL(o.quantity,0)) as terjual, 
+                $data = DB::select("SELECT
+                    o.product_name,pc.name as kategori,
+                    IFNULL(po.unit_price,0) as harga_beli,
+                    IFNULL(p.sales_price,0) as harga_jual,
+                    SUM(IFNULL(o.quantity,0)) as terjual,
                     (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
-                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset, 
+                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                    s.name as supplier 
+                    s.name as supplier
 
                   FROM order_details as o
                   LEFT JOIN products as p ON o.product_id = p.id
                   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-                  LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                  LEFT JOIN suppliers as s ON s.id = po.supplier_id
                   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
                   GROUP BY o.product_id");
 
@@ -1152,7 +1152,7 @@ class ReportController extends Controller
                         return $unit_price;
                     })
                     ->addColumn('sales_price', function ($data) {
-                        
+
                         $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
                         return $sales_price;
                     })
@@ -1179,22 +1179,22 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT 
-                o.product_name,pc.name as kategori, 
-                IFNULL(po.unit_price,0) as harga_beli, 
-                IFNULL(p.sales_price,0) as harga_jual, 
-                SUM(IFNULL(o.quantity,0)) as terjual, 
+                $data = DB::select("SELECT
+                o.product_name,pc.name as kategori,
+                IFNULL(po.unit_price,0) as harga_beli,
+                IFNULL(p.sales_price,0) as harga_jual,
+                SUM(IFNULL(o.quantity,0)) as terjual,
                 (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset, 
+                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                s.name as supplier 
+                s.name as supplier
 
               FROM order_details as o
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id 
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id 
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id 
+              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               GROUP BY o.product_id");
 
@@ -1214,7 +1214,7 @@ class ReportController extends Controller
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
-                  
+
                   $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
                   return $sales_price;
               })
@@ -1264,7 +1264,7 @@ class ReportController extends Controller
 
                     $data = Order::selectRaw('
                     orders.id                   as nameDetail,
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     orders.id                   as order_id,
                     orders.customer_name        as name,
@@ -1320,7 +1320,7 @@ class ReportController extends Controller
 
                 $data = Order::selectRaw('
                     orders.id                   as nameDetail,
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     orders.id                   as order_id,
                     orders.customer_name        as name,
@@ -1376,7 +1376,7 @@ class ReportController extends Controller
 
                 $data = Order::selectRaw('
                     orders.id                   as nameDetail,
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     orders.id                   as order_id,
                     orders.customer_name        as name,
@@ -1432,7 +1432,7 @@ class ReportController extends Controller
 
                 $data = Order::selectRaw('
                     orders.id                   as nameDetail,
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     orders.id                   as order_id,
                     orders.customer_name        as name,
@@ -1488,7 +1488,7 @@ class ReportController extends Controller
 
                 $data = Order::selectRaw('
                     orders.id                   as nameDetail,
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     orders.id                   as order_id,
                     orders.customer_name        as name,
@@ -1544,7 +1544,7 @@ class ReportController extends Controller
 
                 $data = Order::selectRaw('
                     orders.id                   as nameDetail,
-                    orders.transaction_date     as created_at, 
+                    orders.transaction_date     as created_at,
                     orders.order_type_name      as order_type_name,
                     orders.id                   as order_id,
                     orders.customer_name        as name,
@@ -1865,7 +1865,7 @@ class ReportController extends Controller
                     ->toDateTimeString();
 
                     $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,                  
+                    orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
@@ -1903,7 +1903,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,                  
+                    orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
@@ -1941,7 +1941,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,                  
+                    orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
@@ -1979,7 +1979,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,                  
+                    orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
@@ -2017,7 +2017,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,                  
+                    orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
@@ -2055,7 +2055,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,                  
+                    orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
@@ -2959,56 +2959,56 @@ class ReportController extends Controller
 
     public function detailOrder(Request $req){
         try{
-        
+
                     if ($req->date_type == "custom") {
 
 
                         $dateStart = Carbon::parse($req->dateStart)
                             ->startOfDay()
                             ->toDateTimeString();
-        
+
                         $dateEnd = Carbon::parse($req->dateEnd)
                             ->endOfDay()
                             ->toDateTimeString();
-        
-                            
+
+
                     }
                     // Where this day
                     else if ($req->date_type == "thisDay") {
                         $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                         $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-        
-                        
+
+
                     }
                     // Where last 7 days
                     else if ($req->date_type == "days") {
                         $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                         $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-        
-                        
+
+
                     }
                     // Where This Month
                     else if ($req->date_type == "thisMonth") {
                         $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                         $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-        
-                        
+
+
                     }
                     // where last month
                     else if ($req->date_type == "lastMonth") {
                         $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                         $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-        
-                        
+
+
                     }
                     // where this year
                     else if ($req->date_type == "year") {
                         $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                         $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-        
-                    
+
+
                     }
-               
+
                     $data = Order::selectRaw('
 
                     payments.payment_code          as code,
@@ -3058,42 +3058,42 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
 
-                    
+
             }
             // Where this day
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-                
+
             }
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                
+
             }
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                
+
             }
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-                
+
             }
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            
+
             }
             $data = Order::selectRaw('
             payments.payment_code          as code,
@@ -3145,42 +3145,42 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
 
-                    
+
             }
             // Where this day
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-                
+
             }
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                
+
             }
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                
+
             }
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-                
+
             }
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            
+
             }
 
             $data = Order::selectRaw('
@@ -3197,7 +3197,7 @@ class ReportController extends Controller
             ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
             ->where('product_categories.id',$req->id)
             ->get();
-            
+
             return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('code', function ($data) {
@@ -3235,42 +3235,42 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
 
-                    
+
             }
             // Where this day
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-                
+
             }
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                
+
             }
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                
+
             }
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-                
+
             }
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            
+
             }
             $data = Order::selectRaw('
                     payments.payment_code          as code,
@@ -3283,8 +3283,8 @@ class ReportController extends Controller
                     ->where('orders.outlet_id',$req->outlet_id)
                     ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
                     ->where('payments.payment_method_id',$req->id)
-                    ->get(); 
-            
+                    ->get();
+
             return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('code', function ($data) {
@@ -3308,14 +3308,14 @@ class ReportController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
 }
 
 
 // backup product selling
 
 // $data = Order::selectRaw('
-// orders.transaction_date     as created_at, 
+// orders.transaction_date     as created_at,
 // orders.order_type_name      as order_type_name,
 // order_details.product_name  as product_name,
 // order_details.total_amount  as total_amount,

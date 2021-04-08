@@ -24,7 +24,7 @@ class SellingReportHelper
         //     return $item;
         // });
 
-        return OrderDetail::where('outlet_id', $outlet_id)->has('product')->whereHas('order', function(Builder $query) {
+        return OrderDetail::where('outlet_id', $outlet_id)->has('product')->whereHas('order', function (Builder $query) {
             $query->where([
                 ['workstate_id', 2],
                 ['transaction_date', date('Y-m-d')]
@@ -42,27 +42,22 @@ class SellingReportHelper
 
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
         } else if ($dateType == 'thisDay') { // Sum this Day
 
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
         } else if ($dateType == 'thisMonth') { // Sum this month
 
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
         } else if ($dateType == 'lastMonth') { // Sum last month
 
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
         } else if ($dateType == 'year') { // Sum this year
 
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
         } else if ($dateType == 'custom') { // Sum custom date
 
             $dateStart = Carbon::parse($dateStart)
@@ -71,24 +66,34 @@ class SellingReportHelper
             $dateEnd = Carbon::parse($dateEnd)
                 ->endOfDay()
                 ->toDateTimeString();
-
         }
 
-        $order = $order->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
+        $order = $order->whereBetween('created_at', [$dateStart, $dateEnd])->where([
+            ['outlet_id', $outlet_id],
+            ['is_void', 0]
+        ]);
         $top = $top->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
         $bottom = $bottom->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
 
-        $top = $top->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->limit(1)->first();
+        $top = $top->whereHas('order', function (Builder $query) {
+            $query->where('workstate_id', 2);
+        })->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->limit(1)->first();
         if (isset($top->product_id)) {
-            $topCount = OrderDetail::where('product_id', $top->product_id)->count();
+            $topCount = OrderDetail::where('product_id', $top->product_id)->whereHas('order', function (Builder $query) {
+                $query->where('workstate_id', 2);
+            })->count();
             $topCountAmount = $top->product->sales_price * $topCount;
         } else {
             $topCount = 0;
         }
 
-        $bottom = $bottom->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
+        $bottom = $bottom->whereHas('order', function (Builder $query) {
+            $query->where('workstate_id', 2);
+        })->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
         if (isset($bottom->product_id)) {
-            $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->count();
+            $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->whereHas('order', function (Builder $query) {
+                $query->where('workstate_id', 2);
+            })->count();
             $bottomCountAmount = $bottom->product->sales_price * $bottomCount;
         } else {
             $bottomCount = 0;
@@ -106,5 +111,4 @@ class SellingReportHelper
         ];
         return $result;
     }
-
 }
