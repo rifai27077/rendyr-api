@@ -85,4 +85,9 @@ class Order extends Model
         return $this->hasOne(Payment::class);
     }
 
+    public function stockJournals()
+    {
+        return $this->hasMany(StockJournal::class);
+    }
+
 }

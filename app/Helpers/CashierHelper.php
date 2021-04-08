@@ -17,6 +17,7 @@ use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
 use App\Models\Customer;
 use App\Models\Membership;
+use App\Models\Po;
 use Illuminate\Support\Facades\DB;
 
 class CashierHelper
@@ -217,6 +218,24 @@ class CashierHelper
     }
 
 
+    // Void Order Stok Re-count
+    public static function restoreStock($orderDetail)
+    {
+        $datas = ProductXProductMaterial::where('product_id', $orderDetail->product_id)->get();
+        foreach ($datas as $data) {
+            $po = new Po;
+            $po->outlet_id = $orderDetail->outlet_id;
+            $po->product_material_id = $data->product_material_id;
+            $po->po_date = date('Y-m-d H:i:s');
+            $po->quantity = $data->quantity;
+            $po->unit_price = 0;
+            $po->total_amount = 0;
+            $po->save();
+            StockJournalHelper::storeFromPo($po);
+        }
+    }
+
+
     // Store Data to `order_details` Table
     public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId)
     {
@@ -238,8 +257,11 @@ class CashierHelper
             $orderDetail->save();
             $sumQuantity += $item['quantity'];
             $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
-            if ($countStock && $purpose == 'checkout') {
-                CashierHelper::countStock($item);
+            if ($purpose == 'checkout') {
+                if ($countStock) {
+                    CashierHelper::countStock($item);
+                }
+                StockJournalHelper::storeFromOrderDetail($orderDetail);
             }
         }
         if ($pointReward && $customerId != 1) {

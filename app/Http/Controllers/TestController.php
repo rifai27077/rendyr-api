@@ -36,7 +36,7 @@ class TestController extends Controller
             // $dateStart = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
             // $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
 
-            dd($dateStart,$dateEnd);
+            // dd($dateStart,$dateEnd);
             // return response()->json($data);
 
         } catch (\Exception $e) {

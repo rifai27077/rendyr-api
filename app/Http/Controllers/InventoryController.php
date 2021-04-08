@@ -4,8 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory;
 use App\Models\Product;
-use App\Models\OrderDetail;
-use App\Models\Po;
+use App\Models\StockJournal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -79,7 +78,7 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = Inventory::whereId($id)->has('productMaterial')->with('productMaterial')->first();
+            $data = Inventory::whereId($id)->has('productMaterial')->with('productMaterial')->with('productMaterial.uom')->first();
 
             // Return JSON
             return response()->json($data);
@@ -113,34 +112,41 @@ class InventoryController extends Controller
     }
 
 
-    // Product Transaction Histories Table - Detail Page
-    public function productHistory($product_id)
+    // Material History
+    public function materialHistory(Request $req, $product_material_id)
     {
         try {
-
             // Query Data
-            $purchase = collect(Po::where('product_id', $product_id)->get())->map(function($item) {
-                $item['status'] = 'Barang Masuk';
-                return $item;
-            });
-            $order = collect(OrderDetail::where('product_id', $product_id)->get())->map(function($item) {
-                $item['status'] = 'Barang Keluar';
-                return $item;
-            });
-            $data = $purchase->merge($order);
+            $data = StockJournal::where([
+                ['outlet_id', $req->outlet_id],
+                ['product_material_id', $product_material_id]
+            ])->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('created_at', function($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
+                ->editColumn('quantity', function($data) {
+                    return $data->quantity . ' ' . $data->productMaterial->uom->name;
+                })
+                ->addColumn('product_material_name', function($data) {
+                    return $data->productMaterial->name ?? '';
+                })
+                ->addColumn('source_name', function($data) {
+                    if ($data->source_ref == 0) return 'Pembelian Stok';
+                    else if ($data->source_ref == 1) return 'Pengeluaran Stok';
+                    else if ($data->source_ref == 2) return 'Kasir';
+                    else return '';
+                })
+                ->addColumn('status', function($data) {
+                    return $data->in_out == 0 ? 'Masuk' : 'Keluar';
+                })
                 ->removeColumn('id')
                 ->make(true);
 
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 

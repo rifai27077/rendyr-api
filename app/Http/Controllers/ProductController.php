@@ -149,7 +149,7 @@ class ProductController extends Controller
                     ]);
             }
 
-            $data = $data->with('promo:id,amount,is_percent,end_date')->orderBy('created_at', 'DESC')->get();
+            $data = $data->with('promo:id,amount,is_percent,end_date')->with('productXProductVariances')->orderBy('created_at', 'ASC')->get();
 
             $data->transform(function ($item) {
                 $arr = [];
@@ -636,9 +636,9 @@ class ProductController extends Controller
             ->editColumn('additional_price', function ($data) {
                 return 'Rp ' . number_format($data->additional_price, null, null, '.');
             })
-            ->addColumn('action', function ($data) use ($product_id) {
+            ->addColumn('action', function ($data) use ($product_id, $req) {
                 $productId = $product_id;
-                $purpose = 'display';
+                $req->has('purpose') && $req->purpose == 'cashier' ? $purpose = 'cashier' : $purpose = 'display';
                 return view('component.product_varian_action_column', compact('data', 'productId', 'purpose'))->render();
             })
             ->make(true);
@@ -708,6 +708,26 @@ class ProductController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!'
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function deleteProductVarian(Request $req)
+    {
+        try {
+            // Delete Data
+            ProductXProductVariance::where([
+                ['product_id', $req->product_id],
+                ['product_variance_id', $req->product_variance_id]
+            ])->delete();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
             // Return Exception Message

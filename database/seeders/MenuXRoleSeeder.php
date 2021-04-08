@@ -235,6 +235,16 @@ class MenuXRoleSeeder extends Seeder
             'role_id'=> 1
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 51,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 52,
+            'role_id'=> 2
+        ]);
+
         // ================== Kasir =============
 
         DB::table('menu_x_role')->insert([
@@ -380,6 +390,16 @@ class MenuXRoleSeeder extends Seeder
         DB::table('menu_x_role')->insert([
             'menu_id' => 50,
             'role_id'=> 2
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 51,
+            'role_id'=> 2
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 52,
+            'role_id'=> 1
         ]);
 
         // ============= pengantar =================

@@ -285,7 +285,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/inventory/products/all', 'InventoryController@fetchProduct');
     // Detail Page
     $router->get('/inventory/{id}', 'InventoryController@get');
-    $router->get('/inventory/product-history/{product_id}', 'InventoryController@productHistory');
+    $router->get('/inventory/material-history/{product_material_id}', 'InventoryController@materialHistory');
 
 
     /**
@@ -408,6 +408,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/mark-delivery-done/{id}', 'OrderController@markDeliveryDone');
     // Get Service Order
     $router->get('/order/get-service-order', 'OrderController@getServiceOrder');
+    // Void Order
+    $router->put('/order/void-order/{id}', 'OrderController@void');
 
 
     /**
@@ -566,6 +568,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/select-product-varian', 'ProductController@selectProductVarian');
     $router->post('/store-product-varian-relation', 'ProductController@storeProductVarian');
     $router->put('/change-product-varian-additinal-price', 'ProductController@changeProductVarianAdditionalPrice');
+    $router->delete('/delete-product-varian-relation', 'ProductController@deleteProductVarian');
 
     /**
      * Product Status
@@ -744,7 +747,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/selling-order-type-chart', 'ReportController@OrderTypeChart');
     // selling payment chart
     $router->get('/selling-payment-chart', 'ReportController@paymentChart');
-    
+
     // Selling Report variance
     // get all selling data
     $router->get('/selling-variance', 'ReportVarianceController@sellingIndex');
@@ -825,6 +828,17 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Get All Role Data
     $router->get('/roles/fetch', 'RoleController@fetch');
+
+
+    /**
+     * Sale Order Route
+     */
+
+    $router->get('/sale-orders', 'SaleOrderController@index');
+    $router->get('/sale-order/{id}', 'SaleOrderController@get');
+    $router->post('/sale-order', 'SaleOrderController@store');
+    $router->put('/sale-order/{id}', 'SaleOrderController@update');
+    $router->delete('/sale-order/{id}', 'SaleOrderController@delete');
 
 
     /**

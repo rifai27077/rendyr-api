@@ -54,4 +54,14 @@ class ProductMaterial extends Model
         return $this->hasOne(ProductXProductMaterial::class);
     }
 
+    public function saleOrders()
+    {
+        return $this->hasMany(SaleOrder::class);
+    }
+
+    public function stockJournals()
+    {
+        return $this->hasMany(StockJournal::class);
+    }
+
 }

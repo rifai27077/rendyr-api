@@ -21,7 +21,7 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('order_id');
             $table->integer('product_id');
             $table->integer('product_status_id');
-            $table->integer('product_variance_id');
+            $table->integer('product_variance_id')->default(0);
 
             //
             $table->string('product_name');

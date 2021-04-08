@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\StockJournalHelper;
 use App\Models\Inventory;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ProductXProductMaterial;
+use App\Models\StockJournal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -48,7 +50,7 @@ class PoController extends Controller
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
                 ->addColumn('material_name', function ($data) {
-                    return $data->productMaterial->name;
+                    return $data->productMaterial->name ?? '';
                 })
                 ->addColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->unit_price);
@@ -57,7 +59,7 @@ class PoController extends Controller
                     return date('d-m-Y', strtotime($data->po_date));
                 })
                 ->editColumn('quantity', function ($data) {
-                    return $data->quantity . ' ' . $data->productMaterial->uom->name;
+                    return $data->quantity . ' ' . $data->productMaterial->uom->name ?? 'Pcs';
                 })
                 ->editColumn('total_amount', function ($data) {
                     return 'Rp ' . number_format($data->total_amount);
@@ -153,6 +155,7 @@ class PoController extends Controller
             $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $po->total_amount = ($po->unit_price * $req->quantity);
             $po->save();
+            StockJournalHelper::storeFromPo($po);
 
             if ($req->unit_price != 0) {
                 // Query Update Inventory unit_price field

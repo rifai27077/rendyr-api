@@ -104,7 +104,11 @@ class ProductMaterialController extends Controller
             // Query Data
             $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price')->whereId($id)->get();
             $data = $data->map(function ($item) {
-                $item['is_retail'] = $item->productXProductMaterial->product->is_retail;
+                if ($item->productXProductMaterial) {
+                    $item['is_retail'] = $item->productXProductMaterial->product->is_retail;
+                } else {
+                    $item['is_retail'] = 0;
+                }
                 return $item;
             })[0];
 

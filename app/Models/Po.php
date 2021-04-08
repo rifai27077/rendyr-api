@@ -39,7 +39,7 @@ class Po extends Model
 
     public function productMaterial()
     {
-        return $this->belongsTo(ProductMaterial::class);
+        return $this->belongsTo(ProductMaterial::class)->withTrashed();
     }
 
     public function expenseCategory()
@@ -47,7 +47,10 @@ class Po extends Model
         return $this->belongsTo(ExpenseCategory::class);
     }
 
-
     // Has
+    public function stockJournals()
+    {
+        return $this->hasMany(StockJournal::class);
+    }
 
 }

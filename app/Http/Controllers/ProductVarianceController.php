@@ -9,7 +9,7 @@ use Yajra\DataTables\Facades\DataTables;
 
 class ProductVarianceController extends Controller
 {
-    
+
     // Validation
     public function validation($req)
     {
@@ -27,7 +27,7 @@ class ProductVarianceController extends Controller
         try {
 
             // Query Data
-            $data = ProductVariance::all();
+            $data = ProductVariance::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($data) use($req) {
@@ -113,7 +113,7 @@ class ProductVarianceController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -147,7 +147,7 @@ class ProductVarianceController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -173,7 +173,7 @@ class ProductVarianceController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

@@ -19,7 +19,7 @@ class CreatePaymentMethodsTable extends Migration
             // Foreign
             $table->integer('outlet_id');
 
-            // 
+            //
             $table->string('name');
             $table->string('is_e_wallet');
             $table->string('image')->nullable();
