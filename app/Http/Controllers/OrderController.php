@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\CashierHelper;
 use App\Models\Order;
 use App\Models\OrderDelivery;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
 use App\Models\OrderService;
 use App\Models\OrderTable;
+use App\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
@@ -26,7 +28,7 @@ class OrderController extends Controller
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
 
-        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
+        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->removeColumn('id')
             ->editColumn('customer_name', function ($data) {
@@ -253,24 +255,30 @@ class OrderController extends Controller
     }
 
 
-    // Delete Data
-    public function delete($id)
+    // Void Order
+    public function void(Request $req, $id)
     {
         try {
 
-            // Delete Data
-            DB::transaction(function () use ($id) {
-                Order::whereId($id)->delete();
-                OrderDetail::where('order_id', $id)->delete();
-                OrderTable::where('order_id', $id)->delete();
-                OrderService::where('order_id', $id)->delete();
-                OrderDelivery::where('order_id', $id)->delete();
-            });
+            // Void Order
+            $order = Order::find($id);
+            $order->workstate_id = 15;
+            $order->workstate_name = 'Batal';
+            if ($req->notes != '') $order->description = $req->notes;
+            $order->save();
+            if ($req->has('workstate_id') && $req->workstate_id == '2') {
+                foreach ($order->orderDetails as $orderDetail) {
+                    CashierHelper::restoreStock($orderDetail);
+                }
+                $payment = Payment::where('order_id', $order->id)->first();
+                $payment->is_void = 1;
+                $payment->save();
+            }
 
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menghapus Order!'
+                'message' => 'Berhasil Membatalkan Order!'
             ]);
 
         } catch (\Exception $e) {

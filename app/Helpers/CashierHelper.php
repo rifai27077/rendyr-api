@@ -17,6 +17,7 @@ use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
 use App\Models\Customer;
 use App\Models\Membership;
+use App\Models\Po;
 use Illuminate\Support\Facades\DB;
 
 class CashierHelper
@@ -213,6 +214,24 @@ class CashierHelper
             $availableStock = $data->productMaterial->inventory->quantity;
             $availableStock = $availableStock - ($data->quantity * $item['quantity']);
             Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+        }
+    }
+
+
+    // Void Order Stok Re-count
+    public static function restoreStock($orderDetail)
+    {
+        $datas = ProductXProductMaterial::where('product_id', $orderDetail->product_id)->get();
+        foreach ($datas as $data) {
+            $po = new Po;
+            $po->outlet_id = $orderDetail->outlet_id;
+            $po->product_material_id = $data->product_material_id;
+            $po->po_date = date('Y-m-d H:i:s');
+            $po->quantity = $data->quantity;
+            $po->unit_price = 0;
+            $po->total_amount = 0;
+            $po->save();
+            StockJournalHelper::storeFromPo($po);
         }
     }
 
