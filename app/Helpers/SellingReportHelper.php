@@ -39,7 +39,6 @@ class SellingReportHelper
         $order = new Payment;
 
         if ($dateType == 'days') { // Sum last 7 days
-
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
         } else if ($dateType == 'thisDay') { // Sum this Day
@@ -72,12 +71,15 @@ class SellingReportHelper
             ['outlet_id', $outlet_id],
             ['is_void', 0]
         ]);
-        $top = $top->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-        $bottom = $bottom->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
 
+        $top = $top->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
+        $bottom = $bottom->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
+
+        $topCountAmount = 0;
         $top = $top->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
         })->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->limit(1)->first();
+
         if (isset($top->product_id)) {
             $topCount = OrderDetail::where('product_id', $top->product_id)->whereHas('order', function (Builder $query) {
                 $query->where('workstate_id', 2);
@@ -87,6 +89,7 @@ class SellingReportHelper
             $topCount = 0;
         }
 
+        $bottomCountAmount = 0;
         $bottom = $bottom->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
         })->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
@@ -107,7 +110,7 @@ class SellingReportHelper
             'bottomCount' => $bottomCount,
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
-            'bottom' => $bottom
+            'bottom' => $bottom,
         ];
         return $result;
     }
