@@ -269,7 +269,9 @@ class OrderController extends Controller
                 $order->save();
                 if ($req->has('workstate_id') && $req->workstate_id == '2') {
                     foreach ($order->orderDetails as $orderDetail) {
-                        CashierHelper::restoreStock($orderDetail);
+                        if ($orderDetail->product->maintain_stock == 1) {
+                            CashierHelper::restoreStock($orderDetail);
+                        }
                     }
                     $payment = Payment::where('order_id', $order->id)->first();
                     $payment->is_void = 1;

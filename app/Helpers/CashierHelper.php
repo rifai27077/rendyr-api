@@ -260,8 +260,8 @@ class CashierHelper
             if ($purpose == 'checkout') {
                 if ($countStock) {
                     CashierHelper::countStock($item);
+                    StockJournalHelper::storeFromOrderDetail($orderDetail);
                 }
-                StockJournalHelper::storeFromOrderDetail($orderDetail);
             }
         }
         if ($pointReward && $customerId != 1) {
