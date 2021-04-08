@@ -303,9 +303,14 @@ class ReportVarianceController extends Controller
                     ->groupBy('product_names')
                     ->get();
 
+            
                     for($a = 0; $a < count($data) ; $a++){
-                    $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                    $data[$a]["variance"] = $variance[0]["name"];
+                        if($data[$a]["variance"] == 0){
+                            $data[$a]["variance"] = $data[$a]["variance"];
+                        }else{
+                            $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                            $data[$a]["varianceName"] = $variance[0]["name"];
+                        }
                     }
 
                 return DataTables::of($data)
@@ -314,9 +319,15 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        $dataName = explode("#",$data->product_names);
-                        $name = $dataName[0] ." (". $data->variance.")";
-                        return $name ;
+                        if($data->variance == 0){
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0];
+                            return $name ;
+                        }else{
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0] ." (". $data->varianceName.")";
+                            return $name ;    
+                        }
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -359,19 +370,29 @@ class ReportVarianceController extends Controller
                     ->get();
 
                     for($a = 0; $a < count($data) ; $a++){
-                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                        $data[$a]["variance"] = $variance[0]["name"];
+                        if($data[$a]["variance"] == 0){
+                            $data[$a]["variance"] = $data[$a]["variance"];
+                        }else{
+                            $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                            $data[$a]["varianceName"] = $variance[0]["name"];
+                        }
                     }
-                
+                    
                     return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        $dataName = explode("#",$data->product_names);
-                        $name = $dataName[0] ." (". $data->variance.")";
-                        return $name ;
+                        if($data->variance == 0){
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0];
+                            return $name ;
+                        }else{
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0] ." (". $data->varianceName.")";
+                            return $name ;    
+                        }
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -413,19 +434,30 @@ class ReportVarianceController extends Controller
                     ->get();
 
                     for($a = 0; $a < count($data) ; $a++){
-                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                        $data[$a]["variance"] = $variance[0]["name"];
+                        if($data[$a]["variance"] == 0){
+                            $data[$a]["variance"] = $data[$a]["variance"];
+                        }else{
+                            $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                            $data[$a]["varianceName"] = $variance[0]["name"];
                         }
+                    }
                 
+                    
                     return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        $dataName = explode("#",$data->product_names);
-                        $name = $dataName[0] ." (". $data->variance.")";
-                        return $name ;
+                        if($data->variance == 0){
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0];
+                            return $name ;
+                        }else{
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0] ." (". $data->varianceName.")";
+                            return $name ;    
+                        }
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -468,9 +500,13 @@ class ReportVarianceController extends Controller
                     ->get();
 
                     for($a = 0; $a < count($data) ; $a++){
-                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                        $data[$a]["variance"] = $variance[0]["name"];
+                        if($data[$a]["variance"] == 0){
+                            $data[$a]["variance"] = $data[$a]["variance"];
+                        }else{
+                            $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                            $data[$a]["varianceName"] = $variance[0]["name"];
                         }
+                    }
                 
                     return DataTables::of($data)
                     ->addIndexColumn()
@@ -478,9 +514,15 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        $dataName = explode("#",$data->product_names);
-                        $name = $dataName[0] ." (". $data->variance.")";
-                        return $name ;
+                        if($data->variance == 0){
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0];
+                            return $name ;
+                        }else{
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0] ." (". $data->varianceName.")";
+                            return $name ;    
+                        }
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -523,9 +565,13 @@ class ReportVarianceController extends Controller
                     ->get();
 
                     for($a = 0; $a < count($data) ; $a++){
-                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                        $data[$a]["variance"] = $variance[0]["name"];
+                        if($data[$a]["variance"] == 0){
+                            $data[$a]["variance"] = $data[$a]["variance"];
+                        }else{
+                            $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                            $data[$a]["varianceName"] = $variance[0]["name"];
                         }
+                    }
                 
                     return DataTables::of($data)
                     ->addIndexColumn()
@@ -533,9 +579,15 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        $dataName = explode("#",$data->product_names);
-                        $name = $dataName[0] ." (". $data->variance.")";
-                        return $name ;
+                        if($data->variance == 0){
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0];
+                            return $name ;
+                        }else{
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0] ." (". $data->varianceName.")";
+                            return $name ;    
+                        }
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -578,19 +630,28 @@ class ReportVarianceController extends Controller
                     ->get();
 
                     for($a = 0; $a < count($data) ; $a++){
-                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                        $data[$a]["variance"] = $variance[0]["name"];
+                        if($data[$a]["variance"] == 0){
+                            $data[$a]["variance"] = $data[$a]["variance"];
+                        }else{
+                            $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                            $data[$a]["varianceName"] = $variance[0]["name"];
                         }
-
+                    }
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        $dataName = explode("#",$data->product_names);
-                        $name = $dataName[0] ." (". $data->variance.")";
-                        return $name ;
+                        if($data->variance == 0){
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0];
+                            return $name ;
+                        }else{
+                            $dataName = explode("#",$data->product_names);
+                            $name = $dataName[0] ." (". $data->varianceName.")";
+                            return $name ;    
+                        }
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -649,8 +710,12 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
-                    $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                    $data[$a]["variance"] = $variance[0]["name"];
+                    if($data[$a]["variance"] != 0){
+                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    }else{
+                        $data[$a]["variance"] =$data[$a]["variance"];
+                    }
                 }
 
                 return DataTables::of($data)
@@ -662,8 +727,8 @@ class ReportVarianceController extends Controller
                         return $data->product_name;
                     })
                     ->addColumn('product_category_name', function ($data) {
-                        if($data->variance != null || $data->variance != ""){
-                            return $data->product_name ." (". $data->variance.")";
+                        if($data->variance != 0 ){
+                            return $data->product_name ." (". $data->varianceName.")";
                         }else{
                             return $data->product_name ;
                         }
@@ -703,8 +768,12 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
-                    $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                    $data[$a]["variance"] = $variance[0]["name"];
+                    if($data[$a]["variance"] != 0){
+                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    }else{
+                        $data[$a]["variance"] =$data[$a]["variance"];
+                    }
                 }
 
                 return DataTables::of($data)
@@ -713,8 +782,8 @@ class ReportVarianceController extends Controller
                         return date('H:i d-m-Y ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if($data->variance != null || $data->variance != ""){
-                            return $data->product_name ." (". $data->variance.")";
+                        if($data->variance != 0){
+                            return $data->product_name ." (". $data->varianceName.")";
                         }else{
                             return $data->product_name ;
                         }
@@ -756,9 +825,14 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
-                    $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                    $data[$a]["variance"] = $variance[0]["name"];
+                    if($data[$a]["variance"] != 0){
+                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    }else{
+                        $data[$a]["variance"] =$data[$a]["variance"];
+                    }
                 }
+
 
                 return DataTables::of($data)
                     ->addIndexColumn()
@@ -766,8 +840,8 @@ class ReportVarianceController extends Controller
                         return date('H:i d-m-Y ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if($data->variance != null || $data->variance != ""){
-                            return $data->product_name ." (". $data->variance.")";
+                        if($data->variance != 0){
+                            return $data->product_name ." (". $data->varianceName.")";
                         }else{
                             return $data->product_name ;
                         }
@@ -810,9 +884,14 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
-                    $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                    $data[$a]["variance"] = $variance[0]["name"];
+                    if($data[$a]["variance"] != 0){
+                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    }else{
+                        $data[$a]["variance"] =$data[$a]["variance"];
+                    }
                 }
+
 
                 return DataTables::of($data)
                     ->addIndexColumn()
@@ -820,8 +899,8 @@ class ReportVarianceController extends Controller
                         return date('H:i d-m-Y ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if($data->variance != null || $data->variance != ""){
-                            return $data->product_name ." (". $data->variance.")";
+                        if($data->variance != 0){
+                            return $data->product_name ." (". $data->varianceName.")";
                         }else{
                             return $data->product_name ;
                         }
@@ -864,9 +943,14 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
-                    $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                    $data[$a]["variance"] = $variance[0]["name"];
+                    if($data[$a]["variance"] != 0){
+                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    }else{
+                        $data[$a]["variance"] =$data[$a]["variance"];
+                    }
                 }
+
 
                 return DataTables::of($data)
                     ->addIndexColumn()
@@ -874,8 +958,8 @@ class ReportVarianceController extends Controller
                         return date('H:i d-m-Y ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if($data->variance != null || $data->variance != ""){
-                            return $data->product_name ." (". $data->variance.")";
+                        if($data->variance != 0){
+                            return $data->product_name ." (". $data->varianceName.")";
                         }else{
                             return $data->product_name ;
                         }
@@ -919,8 +1003,12 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
-                    $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
-                    $data[$a]["variance"] = $variance[0]["name"];
+                    if($data[$a]["variance"] != 0){
+                        $variance = ProductVariance::where('id',$data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    }else{
+                        $data[$a]["variance"] =$data[$a]["variance"];
+                    }
                 }
 
                 return DataTables::of($data)
@@ -929,8 +1017,8 @@ class ReportVarianceController extends Controller
                         return date('H:i d-m-Y ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                         if($data->variance != null || $data->variance != ""){
-                            return $data->product_name ." (". $data->variance.")";
+                         if($data->variance != 0){
+                            return $data->product_name ." (". $data->varianceName.")";
                         }else{
                             return $data->product_name ;
                         }
@@ -2487,9 +2575,14 @@ class ReportVarianceController extends Controller
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
                 ->get();
             for($a = 0; $a< count($data);$a++){
-                $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
-                $productName = explode("#",$data[$a]['product_names']);
-                $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                if($data[$a]['product_variance_id'] != 0){
+                    $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
+                    $productName = explode("#",$data[$a]['product_names']);
+                    $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                }else{
+                    $productName = explode("#",$data[$a]['product_names']);
+                    $data[$a]['product_name'] =  $productName[0];
+                }
             }
         } else if ($req->date_type == "thisDay") {
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
@@ -2501,10 +2594,14 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
-
-                    $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
-                    $productName = explode("#",$data[$a]['product_names']);
-                    $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    if($data[$a]['product_variance_id'] != 0){
+                        $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    }else{
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0];
+                    }
                 }
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
@@ -2516,10 +2613,14 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
-
-                    $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
-                    $productName = explode("#",$data[$a]['product_names']);
-                    $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    if($data[$a]['product_variance_id'] != 0){
+                        $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    }else{
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0];
+                    }
                 }
         } else if ($req->date_type == "lastMonth") {
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
@@ -2531,10 +2632,14 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
-
-                    $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
-                    $productName = explode("#",$data[$a]['product_names']);
-                    $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    if($data[$a]['product_variance_id'] != 0){
+                        $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    }else{
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0];
+                    }
                 }
         } else if ($req->date_type == "year") {
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
@@ -2546,10 +2651,14 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
-
-                    $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
-                    $productName = explode("#",$data[$a]['product_names']);
-                    $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    if($data[$a]['product_variance_id'] != 0){
+                        $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    }else{
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0];
+                    }
                 }
         } else if ($req->date_type == "custom") {
             $dateStart = $req->start;
@@ -2561,10 +2670,14 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
-
-                    $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
-                    $productName = explode("#",$data[$a]['product_names']);
-                    $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    if($data[$a]['product_variance_id'] != 0){
+                        $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    }else{
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0];
+                    }
                 }
         } else {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
@@ -2576,10 +2689,14 @@ class ReportVarianceController extends Controller
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
-
-                    $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
-                    $productName = explode("#",$data[$a]['product_names']);
-                    $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    if($data[$a]['product_variance_id'] != 0){
+                        $dataVariance = ProductVariance::where('id',$data[$a]['product_variance_id'])->get('name');
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0]."(".$dataVariance[0]['name'].")";
+                    }else{
+                        $productName = explode("#",$data[$a]['product_names']);
+                        $data[$a]['product_name'] =  $productName[0];
+                    }
                 }
         }
 
