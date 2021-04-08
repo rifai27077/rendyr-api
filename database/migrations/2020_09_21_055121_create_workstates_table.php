@@ -15,11 +15,11 @@ class CreateWorkstatesTable extends Migration
     {
         Schema::create('workstates', function (Blueprint $table) {
             $table->id();
-            
+
             // Foreign
             $table->integer('workstate_type_id');
 
-            // 
+            //
             $table->string('name');
             $table->text('description')->default('');
             $table->softDeletes();

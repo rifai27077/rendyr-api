@@ -18,7 +18,7 @@ class Bank extends Model
     // Definisikan Table
     protected $table = 'banks';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 

@@ -1,8 +1,9 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
 
-class StockTrigger extends Migration
+class AddStockTrigger extends Migration
 {
     /**
      * Run the migrations.
@@ -29,6 +30,6 @@ class StockTrigger extends Migration
      */
     public function down()
     {
-        DB:unprepared("DROP TRIGGER `add_stock_trigger`");
+        DB::unprepared("DROP TRIGGER `add_stock_trigger`");
     }
 }

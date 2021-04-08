@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateStockJournalsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('stock_journals', function (Blueprint $table) {
+            $table->id();
+
+            // Foreign
+            $table->integer('outlet_id');
+            $table->integer('product_material_id');
+            $table->integer('source_ref');
+            $table->integer('reference_id');
+
+            //
+            $table->integer('quantity');
+            $table->decimal('unit_price', 19, 2);
+            $table->integer('in_out');
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('stock_journals');
+    }
+}

@@ -53,4 +53,9 @@ class Customer extends Model
         return $this->hasOne(Payment::class);
     }
 
+    public function saleOrders()
+    {
+        return $this->hasMany(SaleOrder::class);
+    }
+
 }

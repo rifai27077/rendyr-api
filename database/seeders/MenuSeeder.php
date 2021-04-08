@@ -442,6 +442,14 @@ class MenuSeeder extends Seeder
             'order' => 9
         ]);
 
+        DB::table('menus')->insert([
+            'name' => 'Pengeluaran Stok',
+            'menu_type_id' => 2,
+            'navigation_to' => '/sale-order/',
+            'icon_url' => 'fa-box-tissue',
+            'order' => 11
+        ]);
+
     }
 }
 

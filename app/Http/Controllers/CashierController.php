@@ -268,7 +268,7 @@ class CashierController extends Controller
                 'paymentAmount' => $order->payment->payment_amount,
                 'voucherName' => $order->coupon_name,
                 'paymentMethodName' => $order->payment->payment_method_name,
-                'totalAfterDiscount' => ($order->payment->total_amount - $order->payment->coupon_amount)
+                'totalAfterDiscount' => $order->payment->payment_amount
             ]);
 
         } catch (\Exception $e) {
@@ -353,7 +353,7 @@ class CashierController extends Controller
                 'paymentAmount' => $order->payment->payment_amount,
                 'voucherName' => $order->coupon_name,
                 'paymentMethodName' => $order->payment->payment_method_name,
-                'totalAfterDiscount' => ($order->payment->total_amount - $order->payment->coupon_amount)
+                'totalAfterDiscount' => $order->payment->payment_amount
             ]);
         } catch (\Exception $e) {
 

@@ -285,7 +285,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/inventory/products/all', 'InventoryController@fetchProduct');
     // Detail Page
     $router->get('/inventory/{id}', 'InventoryController@get');
-    $router->get('/inventory/product-history/{product_id}', 'InventoryController@productHistory');
+    $router->get('/inventory/material-history/{product_material_id}', 'InventoryController@materialHistory');
 
 
     /**
@@ -828,6 +828,17 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Get All Role Data
     $router->get('/roles/fetch', 'RoleController@fetch');
+
+
+    /**
+     * Sale Order Route
+     */
+
+    $router->get('/sale-orders', 'SaleOrderController@index');
+    $router->get('/sale-order/{id}', 'SaleOrderController@get');
+    $router->post('/sale-order', 'SaleOrderController@store');
+    $router->put('/sale-order/{id}', 'SaleOrderController@update');
+    $router->delete('/sale-order/{id}', 'SaleOrderController@delete');
 
 
     /**

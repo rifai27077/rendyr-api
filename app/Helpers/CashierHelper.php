@@ -238,8 +238,11 @@ class CashierHelper
             $orderDetail->save();
             $sumQuantity += $item['quantity'];
             $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
-            if ($countStock && $purpose == 'checkout') {
-                CashierHelper::countStock($item);
+            if ($purpose == 'checkout') {
+                if ($countStock) {
+                    CashierHelper::countStock($item);
+                }
+                StockJournalHelper::storeFromOrderDetail($orderDetail);
             }
         }
         if ($pointReward && $customerId != 1) {
