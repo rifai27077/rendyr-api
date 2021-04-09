@@ -18,7 +18,7 @@ class OutletPin implements Rule
      */
     public function __construct($outletId)
     {
-      $this->outletId = $outletId;    
+      $this->outletId = $outletId;
     }
 
     /**

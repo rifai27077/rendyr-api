@@ -316,7 +316,7 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::has('inventory')->with('uom')->where([
+            $data = ProductMaterial::has('inventory')->with('uom')->with('inventory')->where([
                 ['outlet_id', $req->outlet_id],
             ])->get();
 

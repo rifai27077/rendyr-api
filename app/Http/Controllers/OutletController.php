@@ -385,6 +385,26 @@ class OutletController extends Controller
     }
 
 
+    // Validate Pin
+    public function validatePin(Request $req, $id)
+    {
+        try {
+            $message = false;
+            $outlet = Outlet::find($id);
+            if ($outlet && Crypt::decrypt($outlet->outlet_pin) == $req->pin) {
+                $message = true;
+            }
+            // Return Success Message
+            return response()->json([
+                'message' => $message
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
     // Delete Data
     public function delete($id)
     {

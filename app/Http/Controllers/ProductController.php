@@ -407,7 +407,7 @@ class ProductController extends Controller
             }
 
             if (!isset($req->is_retail)) {
-                $req->is_retail = 0;
+                $req->is_retail = 1;
             }
 
             $req->is_sales == null ? $req->is_sales = 0 : false;
@@ -525,6 +525,12 @@ class ProductController extends Controller
                 $req->promo_id = 1;
             }
 
+            if (!isset($req->is_retail)) {
+                $req->is_retail = 1;
+            } else if (isset($req->is_retail) && $req->is_retail == 1) {
+                $req->is_retail = 0;
+            }
+
             // Update Product
             $product = Product::findOrFail($id);
             $product->outlet_id = $req->outlet_id;
@@ -534,6 +540,7 @@ class ProductController extends Controller
             $product->name = $req->name;
             $product->image = $imageName;
             $product->is_sales = $req->is_sales;
+            $product->is_retail = $req->is_retail;
             $product->maintain_stock = $req->maintain_stock;
             $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
             $product->description = $req->description;
