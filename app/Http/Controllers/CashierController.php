@@ -231,7 +231,7 @@ class CashierController extends Controller
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;
-            $order->description = '';
+            $order->description = $req->notes;
             $order->save();
 
             $pointReward = false;
@@ -268,7 +268,8 @@ class CashierController extends Controller
                 'paymentAmount' => $order->payment->payment_amount,
                 'voucherName' => $order->coupon_name,
                 'paymentMethodName' => $order->payment->payment_method_name,
-                'totalAfterDiscount' => $order->payment->payment_amount
+                'totalAfterDiscount' => $order->final_amount,
+                'notes' => $order->description
             ]);
 
         } catch (\Exception $e) {
@@ -315,7 +316,7 @@ class CashierController extends Controller
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;
-            $order->description = '';
+            $order->description = $req->notes;
             $order->save();
 
             $pointReward = false;
@@ -350,10 +351,13 @@ class CashierController extends Controller
                 'structDate' => date('d-m-Y H:i', strtotime($order->payment->created_at)),
                 'structNumber' => $order->payment->payment_code,
                 'changeAmount' => $order->payment->change_amount,
+                'couponAmount' => $order->coupon_amount,
+                'taxAmount' => $order->tax_amount,
                 'paymentAmount' => $order->payment->payment_amount,
                 'voucherName' => $order->coupon_name,
                 'paymentMethodName' => $order->payment->payment_method_name,
-                'totalAfterDiscount' => $order->payment->payment_amount
+                'totalAfterDiscount' => $order->final_amount,
+                'notes' => $order->description
             ]);
         } catch (\Exception $e) {
 

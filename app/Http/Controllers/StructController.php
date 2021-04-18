@@ -93,7 +93,13 @@ class StructController extends Controller
             } else if ($req->paymentMethodName == 'Lainnya') {
                 $otherPaymentName = PaymentMethod::whereId($req->other_payment_method)->first()->name;
             }
-            return view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName', 'otherPaymentName', 'draft'));
+            return response()->json([
+                'view' => view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName', 'otherPaymentName', 'draft'))->render(),
+                'data' => $request->all(),
+                'bankName' => $bankName,
+                'eWalletName' => $eWalletName,
+                'otherPaymentName' => $otherPaymentName,
+            ]);
         } catch (\Exception $e) {
 
             // Return Exception Message
@@ -113,7 +119,14 @@ class StructController extends Controller
             $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
             $request = $orderDetail;
             $purpose = 'PESANAN PRODUKSI DAPUR';
-            return view('struct.draft', compact('request', 'structDate', 'structNumber', 'purpose'));
+            return response()->json([
+                'view' => view('struct.draft', compact('request', 'structDate', 'structNumber', 'purpose'))->render(),
+                'order' => $order,
+                'items' => $orderDetail,
+                'structDate' => $structDate,
+                'structNumber' => $structNumber,
+                'purpose' => $purpose
+            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -132,7 +145,14 @@ class StructController extends Controller
             $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
             $request = $orderDetail;
             $purpose = 'PESANAN PRODUKSI BAR';
-            return view('struct.draft', compact('request', 'structDate', 'structNumber', 'purpose'));
+            return response()->json([
+                'view' => view('struct.draft', compact('request', 'structDate', 'structNumber', 'purpose'))->render(),
+                'order' => $order,
+                'items' => $orderDetail,
+                'structDate' => $structDate,
+                'structNumber' => $structNumber,
+                'purpose' => $purpose
+            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -148,7 +168,13 @@ class StructController extends Controller
             $structNumber = $order->code ?? '';
             $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
             $request = $orderDetail;
-            return view('struct.draft', compact('request', 'structDate', 'structNumber'));
+            return response()->json([
+                'view' => view('struct.draft', compact('request', 'structDate', 'structNumber'))->render(),
+                'order' => $order,
+                'items' => $orderDetail,
+                'structDate' => $structDate,
+                'structNumber' => $structNumber,
+            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);

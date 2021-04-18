@@ -166,6 +166,9 @@
                             </div>
                         </div>
                     @endforeach
+                    @if (!$draft)
+                        <div>*Notes: {{ $request->notes }}</div>
+                    @endif
                 @endif
             </div>
 

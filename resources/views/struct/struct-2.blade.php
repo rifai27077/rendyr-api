@@ -55,7 +55,7 @@
                 @endif
             </div>
 
-            <div class="my-1 struct-devider" style="border-top: 2px solid #00f"></div>
+            <div class='my-1' style='border-top: 2px dashed #00f'></div>
 
             <div class="struct-info">
                 <div class='d-flex justify-content-between align-items-center'>
@@ -76,7 +76,7 @@
                 </div>
             </div>
 
-            <div class="my-1 struct-devider" style="border-top: 2px solid #00f"></div>
+            <div class='my-1' style='border-top: 2px dashed #00f'></div>
 
             @php
             isset($request) ? $request->couponIsPercent == '1' ? $displayCoupon = ($request->couponAmount * 100) . "%" :
@@ -121,7 +121,7 @@
                     @endif
                 </div>
 
-            <div class="my-1 struct-devider" style="border-top: 2px solid #00f"></div>
+            <div class='my-1' style='border-top: 2px dashed #00f'></div>
 
             <div class="struct-item">
                 @if (!isset($request))
@@ -164,10 +164,13 @@
                             </div>
                         </div>
                     @endforeach
+                    @if (!$draft)
+                        <div>*Notes: {{ $request->notes }}</div>
+                    @endif
                 @endif
             </div>
 
-            <div class="my-1 struct-devider" style="border-top: 2px solid #00f"></div>
+            <div class='my-1' style='border-top: 2px dashed #00f'></div>
 
             <div class="struct-summary">
                 <div class='d-flex justify-content-between align-items-center'>

@@ -26,7 +26,7 @@ class MessageController extends Controller
         ]);
     }
 
-    // get all user where 
+    // get all user where
     public function getUserVendor($id)
     {
         try {
@@ -40,7 +40,7 @@ class MessageController extends Controller
         }
     }
 
-    // get all user where 
+    // get all user where
     public function getUsername($id)
     {
         try {
@@ -53,7 +53,7 @@ class MessageController extends Controller
         }
     }
 
-    // get all user where 
+    // get all user where
     public function getUserOutlet($id)
     {
         try {
