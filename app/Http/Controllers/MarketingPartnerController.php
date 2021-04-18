@@ -61,9 +61,7 @@ class MarketingPartnerController extends Controller
     public function get($id)
     {
         try {
-            // Query Data
             $data = MarketingPartner::whereId($id)->first();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
