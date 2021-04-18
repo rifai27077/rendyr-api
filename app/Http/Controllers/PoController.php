@@ -7,7 +7,6 @@ use App\Models\Inventory;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ProductXProductMaterial;
-use App\Models\StockJournal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
