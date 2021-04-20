@@ -301,6 +301,12 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
     /**
+     * Marketing Partner
+     */
+    $router->get('/marketing-partners', 'MarketingPartnerController@index');
+
+
+    /**
      * ManageOutlet Route
      */
 
