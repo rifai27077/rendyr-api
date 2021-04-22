@@ -304,6 +304,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Marketing Partner
      */
     $router->get('/marketing-partners', 'MarketingPartnerController@index');
+    $router->get('/marketing-partner/{id}', 'MarketingPartnerController@get');
+    $router->post('/marketing-partner', 'MarketingPartnerController@store');
+    $router->put('/marketing-partner/{id}', 'MarketingPartnerController@update');
+    $router->delete('/marketing-partner/{id}', 'MarketingPartnerController@delete');
 
 
     /**

@@ -34,7 +34,7 @@ class MarketingPartnerController extends Controller
     public function index(Request $req)
     {
         try {
-            $data = MarketingPartner::where('outlet_id', $req->outlet_id);
+            $data = MarketingPartner::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('profile_image', function($data) use($req) {
@@ -89,6 +89,7 @@ class MarketingPartnerController extends Controller
             $data->outlet_id = $req->outlet_id;
             $data->name = $req->name;
             $data->email = $req->email;
+            $data->phone = $req->phone;
             $data->description = $req->description;
             $data->save();
 
@@ -131,6 +132,7 @@ class MarketingPartnerController extends Controller
             $data->outlet_id = $req->outlet_id;
             $data->name = $req->name;
             $data->email = $req->email;
+            $data->phone = $req->phone;
             $data->description = $req->description;
             $data->save();
 
