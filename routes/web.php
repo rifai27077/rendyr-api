@@ -304,10 +304,21 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Marketing Partner
      */
     $router->get('/marketing-partners', 'MarketingPartnerController@index');
+    $router->get('/marketing-partners/fetch', 'MarketingPartnerController@fetch');
     $router->get('/marketing-partner/{id}', 'MarketingPartnerController@get');
     $router->post('/marketing-partner', 'MarketingPartnerController@store');
     $router->put('/marketing-partner/{id}', 'MarketingPartnerController@update');
     $router->delete('/marketing-partner/{id}', 'MarketingPartnerController@delete');
+
+    /**
+     * Marketing Referal Code
+     */
+    $router->get('/referal-codes', 'ReferalCodeController@index');
+    $router->get('/referal-codes/fetch', 'ReferalCodeController@fetch');
+    $router->get('/referal-code/{id}', 'ReferalCodeController@get');
+    $router->post('/referal-code', 'ReferalCodeController@store');
+    $router->put('/referal-code/{id}', 'ReferalCodeController@update');
+    $router->delete('/referal-code/{id}', 'ReferalCodeController@delete');
 
 
     /**

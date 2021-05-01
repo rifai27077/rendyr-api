@@ -57,6 +57,19 @@ class MarketingPartnerController extends Controller
         }
     }
 
+    // Get All
+    public function fetch(Request $req)
+    {
+        try {
+            $data = MarketingPartner::where('outlet_id', $req->outlet_id)->get();
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Get
     public function get($id)
     {

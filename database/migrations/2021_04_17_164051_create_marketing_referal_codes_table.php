@@ -26,7 +26,8 @@ class CreateMarketingReferalCodesTable extends Migration
             $table->decimal('customer_discount', 19, 2);
             $table->decimal('marketing_cashback', 19, 2);
             $table->decimal('marketing_fee_saldo', 19, 2);
-            $table->integer('marketing_cashback_type');
+            $table->integer('marketing_cashback_type'); // 1 = percentage, 2 = nominal
+            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });
