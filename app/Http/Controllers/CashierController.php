@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Helpers\CashierHelper;
 use App\Models\Membership;
+use App\Models\ReferalCode;
 
 class CashierController extends Controller
 {
@@ -67,7 +68,7 @@ class CashierController extends Controller
                             if ($data->promo->is_percent == 1 && $data->promo->amount != 0) {
                                 $promoAmount = 'Diskon ' . ($data->promo->amount * 100) . '%';
                             } else {
-                                $promoAmount = 'Diskon ' . number_format($data->promo->amount, null, null, '.');
+                                $promoAmount = 'Diskon ' . number_format($data->promo->amount, 0, null, '.');
                             }
                         } else {
                             $promoAmount = '';
@@ -76,7 +77,7 @@ class CashierController extends Controller
                     return $promoAmount;
                 })
                 ->editColumn('sales_price', function ($data) {
-                    return number_format($data->sales_price, null, null, '.');
+                    return number_format($data->sales_price, 0, null, '.');
                 })
                 ->addColumn('is_percent', function ($data) {
                     return $data->promo->is_percent;
@@ -143,6 +144,8 @@ class CashierController extends Controller
         $validator = Validator::make($req->all(), [
             'code' => 'required',
             'total' => 'required'
+        ], [
+            'required' => 'Harap input kode kupon'
         ]);
 
         // Gagal
@@ -154,7 +157,10 @@ class CashierController extends Controller
         try {
 
             // Check Coupon Name
-            $coupon = Coupon::where('name', $req->code);
+            $coupon = Coupon::where([
+                ['name', $req->code],
+                ['outlet_id', $req->outlet_id]
+            ]);
 
             if (empty($coupon->first())) {
                 return response()->json([
@@ -194,6 +200,55 @@ class CashierController extends Controller
     }
 
 
+    // Use Referal Code
+    public function useReferalCode(Request $req)
+    {
+        // Validasi Data
+        $validator = Validator::make($req->all(), [
+            'code' => 'required',
+            'total' => 'required'
+        ], [
+            'required' => 'Harap input kode referal'
+        ]);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Check Referal Code
+            $referalCode = ReferalCode::where([
+                ['referal_code', $req->code],
+                ['outlet_id', $req->outlet_id]
+            ]);
+
+            if (empty($referalCode->first())) {
+                return response()->json([
+                    'code' => 'Kode Tidak Terdaftar',
+                ], 422);
+            }
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Kode Referal Digunakan',
+                'id' => $referalCode->first()->id,
+                'is_percent' => 1,
+                'name' => $referalCode->first()->referal_code,
+                'amount' => $referalCode->first()->customer_discount / 100,
+                'max_amount' => 0
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
     // Checkout Order
     public function checkout(Request $req)
     {
@@ -208,6 +263,7 @@ class CashierController extends Controller
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
             $workstate = Workstate::whereId(2)->first();
+            $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
 
             // Query Insert Data To `orders` Table
             $order = new Order;
@@ -227,12 +283,14 @@ class CashierController extends Controller
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
-            $order->coupon_amount = $req->coupon_amount;
+            $order->coupon_amount = $finalCoupon;
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;
             $order->description = $req->notes;
             $order->save();
+
+            CashierHelper::storeReferalCodeHistory($order, $req);
 
             $pointReward = false;
             if (Membership::where('customer_id', $req->customer_id)->first() != null) {
@@ -294,6 +352,7 @@ class CashierController extends Controller
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
             $workstate = Workstate::whereId(2)->first();
+            $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
 
             // Query Update Data To `orders` Table
             $order = Order::findOrFail($req->orderId);
@@ -307,7 +366,7 @@ class CashierController extends Controller
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $req->coupon_name;
-            $order->coupon_amount = $req->coupon_amount;
+            $order->coupon_amount = $finalCoupon;
             $order->total_amount = $req->total;
             $order->final_amount = $req->final_total_after_tax;
             $order->total_promo_amount = $req->total_promo_amount;
@@ -318,6 +377,10 @@ class CashierController extends Controller
             $order->order_type_description = $req->order_type_description;
             $order->description = $req->notes;
             $order->save();
+
+            if ($req->referal_code != '' && $req->referal_code_discount != 0) {
+                CashierHelper::storeReferalCodeHistory($order, $req);
+            }
 
             $pointReward = false;
             if (Membership::where('customer_id', $req->customer_id)->first() != null) {
@@ -380,6 +443,7 @@ class CashierController extends Controller
 
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $workstate = Workstate::whereId(1)->first();
+            $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
 
             // Query Insert Data To `orders` Table
             $order = new Order;
@@ -399,7 +463,7 @@ class CashierController extends Controller
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
-            $order->coupon_amount = $req->coupon_amount;
+            $order->coupon_amount = $finalCoupon;
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->order_type_description;

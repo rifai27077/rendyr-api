@@ -16,8 +16,10 @@ use App\Models\Order;
 use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
 use App\Models\Customer;
+use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
 use App\Models\Po;
+use App\Models\ReferalCode;
 use Illuminate\Support\Facades\DB;
 
 class CashierHelper
@@ -311,4 +313,28 @@ class CashierHelper
         $payment->description = $req->description;
         $payment->save();
     }
+
+
+    // Referal Code History
+    public static function storeReferalCodeHistory($order, $req)
+    {
+        $referalCode = ReferalCode::where('referal_code', $req->referal_code)->first();
+        $marketingCashback = $referalCode->marketing_cashback_type == 1 ? ($order->final_amount * $referalCode->marketing_cashback / 100) : $referalCode->marketing_cashback;
+        $saldoBefore = MarketingFeeHistory::where('outlet_id', $order->outlet_id)->orderBy('id', 'DESC')->first()->saldo ?? 0;
+        $feeHistory = new MarketingFeeHistory();
+        $feeHistory->outlet_id = $order->outlet_id;
+        $feeHistory->marketing_partner_id = $referalCode->marketing_partner_id ?? 0;
+        $feeHistory->marketing_partner_name = $referalCode->marketing_partner_name ?? '';
+        $feeHistory->date = $order->transaction_date;
+        $feeHistory->claim_amount = 0;
+        $feeHistory->fee_amount = $marketingCashback;
+        $feeHistory->saldo = $saldoBefore + $marketingCashback;
+        $feeHistory->notes = '';
+        $feeHistory->save();
+
+        $referalCode = $referalCode->first();
+        $referalCode->marketing_fee_saldo = $feeHistory->saldo;
+        $referalCode->save();
+    }
+
 }

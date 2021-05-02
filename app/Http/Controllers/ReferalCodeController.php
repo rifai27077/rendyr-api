@@ -110,7 +110,7 @@ class ReferalCodeController extends Controller
             $data->marketing_partner_name = $marketingPartner->name;
             $data->referal_code = $req->referal_code;
             $data->customer_discount = $req->customer_discount;
-            $data->marketing_cashback = $req->marketing_cashback;
+            $data->marketing_cashback = str_replace(['.', ','], ['', ''], $req->marketing_cashback);
             $data->marketing_fee_saldo = 0;
             $data->marketing_cashback_type = $req->marketing_cashback_type;
             $data->description = $req->description;
@@ -143,7 +143,7 @@ class ReferalCodeController extends Controller
             $data->marketing_partner_name = $marketingPartner->name;
             $data->referal_code = $req->referal_code;
             $data->customer_discount = $req->customer_discount;
-            $data->marketing_cashback = $req->marketing_cashback;
+            $data->marketing_cashback = str_replace(['.', ','], ['', ''], $req->marketing_cashback);
             $data->marketing_fee_saldo = 0;
             $data->marketing_cashback_type = $req->marketing_cashback_type;
             $data->description = $req->description;

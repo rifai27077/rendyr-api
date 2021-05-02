@@ -210,7 +210,7 @@ class ProductController extends Controller
                     return view('component.other_transaction_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
                 })
                 ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price, null, null, '.');
+                    return 'Rp ' . number_format($data->sales_price, 0, null, '.');
                 })
                 ->addColumn('stock', function ($data) {
                     return $data->productXProductMaterials[0]->productMaterial->inventory->quantity . ' ' . $data->productXProductMaterials[0]->productMaterial->uom->name;

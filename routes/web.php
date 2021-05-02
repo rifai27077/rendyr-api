@@ -120,6 +120,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/cashier/get-product-table-mode', 'CashierController@getProductTableMode');
     // Use Coupon
     $router->post('/cashier/use-coupon', 'CashierController@useCoupon');
+    // Use Referal Code
+    $router->post('/cashier/use-referal-code', 'CashierController@useReferalCode');
     // Store / Save Order Data
     $router->post('/cashier', 'CashierController@store');
     // Update Previously Saved Order Data
@@ -310,6 +312,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/marketing-partner/{id}', 'MarketingPartnerController@update');
     $router->delete('/marketing-partner/{id}', 'MarketingPartnerController@delete');
 
+
     /**
      * Marketing Referal Code
      */
@@ -319,6 +322,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/referal-code', 'ReferalCodeController@store');
     $router->put('/referal-code/{id}', 'ReferalCodeController@update');
     $router->delete('/referal-code/{id}', 'ReferalCodeController@delete');
+
+
+    /**
+     * Marketing Fee History
+     */
+    $router->get('/marketing-fee-histories/{marketing_partner_id}', 'MarketingFeeHistoryController@index');
+    $router->post('/marketing-fee-history/claim-profit/{marketing_partner_id}', 'MarketingFeeHistoryController@claimProfit');
 
 
     /**

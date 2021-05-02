@@ -26,7 +26,8 @@ class CreateMarketingFeeHistoriesTable extends Migration
             $table->decimal('fee_amount', 19, 2);
             $table->decimal('claim_amount', 19, 2);
             $table->decimal('saldo', 19, 2);
-            $table->text('notes');
+            $table->text('notes')->default('');
+            $table->softDeletes();
             $table->timestamps();
         });
     }
