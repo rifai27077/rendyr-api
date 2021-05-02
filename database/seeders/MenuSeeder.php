@@ -466,6 +466,23 @@ class MenuSeeder extends Seeder
             'order' => 11
         ]);
 
+        // Master Referal Code
+        DB::table('menus')->insert([
+            'name' => 'Kode Referal Pemasaran',
+            'menu_type_id' => 2,
+            'navigation_to' => '/referal-code/',
+            'icon_url' => 'fa-ad',
+            'order' => 20
+        ]);
+
+        // Master Marketing Partner
+        DB::table('menus')->insert([
+            'name' => 'Mitra Pemasaran',
+            'menu_type_id' => 2,
+            'navigation_to' => '/marketing-partner/',
+            'icon_url' => 'fa-handshake',
+            'order' => 20
+        ]);
 
         // // Truncate Table
         // Menu::truncate();
