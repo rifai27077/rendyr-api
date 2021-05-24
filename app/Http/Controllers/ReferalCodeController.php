@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MarketingFeeHistory;
 use App\Models\MarketingPartner;
 use App\Models\ReferalCode;
 use Illuminate\Http\Request;
@@ -57,7 +58,8 @@ class ReferalCodeController extends Controller
                 }
             })
             ->editColumn('marketing_fee_saldo', function($data) {
-                return 'Rp ' . number_format($data->marketing_fee_saldo, 0, '.', '.');
+                $lastSaldo = MarketingFeeHistory::where('marketing_partner_id', $data->marketing_partner_id)->first()->saldo ?? 0;
+                return 'Rp ' . number_format($lastSaldo, 0, '.', '.');
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));

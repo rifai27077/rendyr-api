@@ -141,7 +141,7 @@
             data-finish-time="{{ date('H:i', strtotime($data->orderService->finish_time)) }}"
             data-service-description="{{ $data->orderService->description }}"
     @endif
-    >Kirim Struk</button>
+    ><i class="fas fa-fw fa-paper-plane"></i> Struk</button>
 
     @php $arr = []; @endphp
     @foreach ($data->orderDetails as $orderDetails)
@@ -153,10 +153,10 @@
     @endforeach
 
     @if (in_array(1, $arr))
-        <button class=" btn my-1 btn-sm btn-teal shadow-sm btn-print-production-kitchen" data-id="{{ $data->id }}">Cetak Ke Dapur</button>
+        <button class=" btn my-1 btn-sm btn-teal shadow-sm btn-print-production-kitchen" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> Dapur</button>
     @endif
     @if (in_array(2, $arr))
-        <button class=" btn my-1 btn-sm btn-teal shadow-sm btn-print-production-bar" data-id="{{ $data->id }}">Cetak Ke Bar</button>
+        <button class=" btn my-1 btn-sm btn-teal shadow-sm btn-print-production-bar" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> Bar</button>
     @endif
 
 @endif

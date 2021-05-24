@@ -35,11 +35,15 @@ class OrderController extends Controller
                 return $data->customer_name;
             })
             ->editColumn('final_amount', function ($data) {
-                return 'Rp ' .  number_format($data->final_amount, null, null, '.');
+                return 'Rp ' .  number_format($data->final_amount, 0, null, '.');
             })
             ->editColumn('customer_email', function ($data) {
                 $data->customer_id == 1 ? $email = '-' : $email = $data->customer->email;
                 return $email;
+            })
+            ->editColumn('customer_phone', function ($data) {
+                $data->customer_id == 1 ? $phone = '-' : $phone = $data->customer->phone ?? '-';
+                return $phone;
             })
             ->addColumn('order_type_name', function ($data) {
                 return $data->order_type_name;
