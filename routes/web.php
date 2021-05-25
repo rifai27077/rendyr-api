@@ -53,7 +53,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
     $router->post('/absence/{id}', 'AbsenceController@store');
     $router->put('/absence/{id}', 'AbsenceController@update');
-    $router->delete('/outlet/{id}', 'OutletController@delete');
     $router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile');
     $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
@@ -489,6 +488,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/outlet', 'OutletController@store');
     // Update Outlet
     $router->put('/outlet/{id}', 'OutletController@update');
+    $router->put('/outlet/set-printer-name/{id}', 'OutletController@setPrinterName');
     // Delete outlet
     $router->delete('/outlet/{id}', 'OutletController@delete');
     // Change Outlet Status (Open / Close)

@@ -209,6 +209,39 @@ class OutletController extends Controller
     }
 
 
+    // Set Printer Name
+    public function setPrinterName(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'printer_name' => 'required'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->printer_name = $req->printer_name;
+            $outlet->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menyimpan Printer!',
+                'outlet_id' => $outlet->id,
+                'outlet_name' => $outlet->name,
+                'tax' => $outlet->enable_tax,
+                'tax_amount' => $outlet->tax_amount,
+                'membership_discount' => $outlet->membership_discount
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
     // Update Data
     public function update(Request $req, $id)
     {
