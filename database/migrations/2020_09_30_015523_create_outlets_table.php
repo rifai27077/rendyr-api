@@ -27,6 +27,7 @@ class CreateOutletsTable extends Migration
             //Field
             $table->string('name');
             $table->string('store_type');
+            $table->string('printer_name')->nullable();
             $table->string('code', 5);
             $table->string('phone');
             $table->string('tax_name')->default('');
