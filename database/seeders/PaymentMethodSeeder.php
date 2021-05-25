@@ -81,5 +81,21 @@ class PaymentMethodSeeder extends Seeder
         $data->description = 'Transfer';
         $data->save();
 
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
+        $data->name = 'Shopee Pay';
+        $data->is_e_wallet = '1';
+        $data->image = 'shopeepay.png';
+        $data->description = 'Bayar dengan Shopee Pay';
+        $data->save();
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
+        $data->name = 'QRIS';
+        $data->is_e_wallet = '1';
+        $data->image = 'qris.png';
+        $data->description = 'Bayar dengan QRIS';
+        $data->save();
+
     }
 }
