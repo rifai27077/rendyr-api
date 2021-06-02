@@ -592,7 +592,7 @@ class ProductController extends Controller
                 }
             }
 
-            // Delete Data on Product Table
+            // Find Data on Product Table
             $product = Product::whereId($id)->first();
 
             $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
