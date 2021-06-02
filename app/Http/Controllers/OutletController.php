@@ -209,6 +209,49 @@ class OutletController extends Controller
     }
 
 
+    // Set Printer
+    public function setPrinter(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'cashier_printer_name' => 'nullable',
+            'cashier_printer_type' => 'nullable',
+            'cashier_printer_address' => 'nullable',
+            'first_printer_name' => 'nullable',
+            'first_printer_type' => 'nullable',
+            'first_printer_address' => 'nullable',
+            'second_printer_name' => 'nullable',
+            'second_printer_type' => 'nullable',
+            'second_printer_address' => 'nullable'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->cashier_printer_name = $req->cashier_printer_name;
+            $outlet->cashier_printer_type = $req->cashier_printer_type;
+            $outlet->cashier_printer_address = $req->cashier_printer_address;
+            $outlet->first_printer_name = $req->first_printer_name;
+            $outlet->first_printer_type = $req->first_printer_type;
+            $outlet->first_printer_address = $req->first_printer_address;
+            $outlet->second_printer_name = $req->second_printer_name;
+            $outlet->second_printer_type = $req->second_printer_type;
+            $outlet->second_printer_address = $req->second_printer_address;
+            $outlet->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menyimpan Pengaturan Printer!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
     // Set Printer Name
     public function setPrinterName(Request $req, $id)
     {
@@ -224,6 +267,7 @@ class OutletController extends Controller
         try {
             $outlet = Outlet::find($id);
             $outlet->cashier_printer_name = $req->printer_name;
+            $outlet->cashier_printer_name = $req->printer_name;
             $outlet->cashier_printer_address = $req->printer_address;
             $outlet->save();
 
@@ -231,11 +275,6 @@ class OutletController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menyimpan Printer!',
-                'outlet_id' => $outlet->id,
-                'outlet_name' => $outlet->name,
-                'tax' => $outlet->enable_tax,
-                'tax_amount' => $outlet->tax_amount,
-                'membership_discount' => $outlet->membership_discount
             ]);
         } catch (\Exception $e) {
             // Return Exception Message

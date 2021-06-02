@@ -28,10 +28,13 @@ class CreateOutletsTable extends Migration
             $table->string('name');
             $table->string('store_type');
             $table->string('cashier_printer_name')->default('Kasir')->nullable();
+            $table->integer('cashier_printer_type')->default(1);
             $table->string('cashier_printer_address')->nullable();
             $table->string('first_printer_name')->default('Dapur')->nullable();
+            $table->integer('first_printer_type')->default(1);
             $table->string('first_printer_address')->nullable();
             $table->string('second_printer_name')->default('Bar')->nullable();
+            $table->integer('second_printer_type')->default(1);
             $table->string('second_printer_address')->nullable();
             $table->string('code', 5);
             $table->string('phone');

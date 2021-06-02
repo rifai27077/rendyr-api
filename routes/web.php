@@ -488,9 +488,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/outlet', 'OutletController@store');
     // Update Outlet
     $router->put('/outlet/{id}', 'OutletController@update');
-    $router->put('/outlet/set-printer-name/{id}', 'OutletController@setPrinterName');
-    $router->put('/outlet/set-first-printer-name/{id}', 'OutletController@setFirstPrinterName');
-    $router->put('/outlet/set-second-printer-name/{id}', 'OutletController@setSecondPrinterName');
+    $router->put('/outlet/set-printer/{id}', 'OutletController@setPrinter');
+    // $router->put('/outlet/set-printer-name/{id}', 'OutletController@setPrinterName');
+    // $router->put('/outlet/set-first-printer-name/{id}', 'OutletController@setFirstPrinterName');
+    // $router->put('/outlet/set-second-printer-name/{id}', 'OutletController@setSecondPrinterName');
     // Delete outlet
     $router->delete('/outlet/{id}', 'OutletController@delete');
     // Change Outlet Status (Open / Close)
