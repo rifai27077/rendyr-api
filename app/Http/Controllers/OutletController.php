@@ -213,7 +213,8 @@ class OutletController extends Controller
     public function setPrinterName(Request $req, $id)
     {
         $validator = Validator::make($req->all(), [
-            'printer_name' => 'required'
+            'printer_name' => 'required',
+            'printer_address' => 'required'
         ]);
 
         if ($validator->fails()) {
@@ -222,13 +223,84 @@ class OutletController extends Controller
 
         try {
             $outlet = Outlet::find($id);
-            $outlet->printer_name = $req->printer_name;
+            $outlet->cashier_printer_name = $req->printer_name;
+            $outlet->cashier_printer_address = $req->printer_address;
             $outlet->save();
 
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menyimpan Printer!',
+                'outlet_id' => $outlet->id,
+                'outlet_name' => $outlet->name,
+                'tax' => $outlet->enable_tax,
+                'tax_amount' => $outlet->tax_amount,
+                'membership_discount' => $outlet->membership_discount
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Set First Printer Name
+    public function setFirstPrinterName(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'printer_name' => 'required',
+            'printer_address' => 'required'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->first_printer_name = $req->printer_name;
+            $outlet->first_printer_address = $req->printer_address;
+            $outlet->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menyimpan Printer Ruang 1!',
+                'outlet_id' => $outlet->id,
+                'outlet_name' => $outlet->name,
+                'tax' => $outlet->enable_tax,
+                'tax_amount' => $outlet->tax_amount,
+                'membership_discount' => $outlet->membership_discount
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Set Second Printer Name
+    public function setSecondPrinterName(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'printer_name' => 'required',
+            'printer_address' => 'required'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->second_printer_name = $req->printer_name;
+            $outlet->second_printer_address = $req->printer_address;
+            $outlet->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menyimpan Printer Ruang 2!',
                 'outlet_id' => $outlet->id,
                 'outlet_name' => $outlet->name,
                 'tax' => $outlet->enable_tax,
@@ -356,8 +428,6 @@ class OutletController extends Controller
                 'message' => 'Berhasil Mengubah Pin Outlet!',
                 'id' => $outlet->id
             ]);
-
-
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -387,7 +457,7 @@ class OutletController extends Controller
             if ($outlet->is_open == 1) {
                 $message = 'Outlet Berhasil Di Buka';
             } else {
-                if ($req->send_report == 1 ) {
+                if ($req->send_report == 1) {
                     $order = SellingReportHelper::getTodaySelling($outlet->id);
                     $data = [
                         'outlet_name' => $outlet->name,
