@@ -34,7 +34,6 @@
         <div class="px-1">
 
             <div class="struct-header text-center">
-
                 <div class="d-flex justify-content-center align-items-center image-container">
                     <div style='height: 80px; width: 80px; position: relative'>
                         <img src="{{ $imgDir . '/default-store.png' }}" alt="" class="img-product struct-image image text-center">

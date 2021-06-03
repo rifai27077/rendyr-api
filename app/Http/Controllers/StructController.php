@@ -10,24 +10,36 @@ use App\Models\Outlet;
 use App\Models\PaymentMethod;
 use App\Models\Struct;
 use Illuminate\Database\Eloquent\Builder;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class StructController extends Controller
 {
 
+    public function newGetStruct(Request $req)
+    {
+        try {
+            return Struct::all()->transform(function (Struct $item) use ($req) {
+                $outletStruct = Outlet::whereId($req->outlet_id)->first();
+                $item['used_struct'] = $outletStruct->struct_id ?? 0;
+                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('Make me a QrCode!'));
+                return $item;
+            });
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     public function getStruct(Request $req)
     {
         try {
-
             $structs = Struct::all();
             $structUsedByOutlet = Outlet::whereId($req->outlet_id)->first()->struct_id;
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $outletImage = $outlet->image;
-
             $arr = [
                 'data' => [],
             ];
             $draft = null;
-
             $imgDir = $req->img_dir;
             foreach ($structs as $struct) {
                 $data['name'] = $struct->name;
@@ -36,10 +48,8 @@ class StructController extends Controller
                 array_push($arr['data'], $data);
             }
             $arr['usedStruct'] = $structUsedByOutlet;
-
             return response()->json($arr);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -49,7 +59,6 @@ class StructController extends Controller
     public function changeStruct(Request $req)
     {
         try {
-
             $data = Outlet::whereId($req->outlet_id)->first();
             $data->struct_id = $req->struct_id;
             $data->save();
@@ -61,7 +70,6 @@ class StructController extends Controller
                 'id' => $data->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -101,7 +109,6 @@ class StructController extends Controller
                 'otherPaymentName' => $otherPaymentName,
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -112,7 +119,7 @@ class StructController extends Controller
         try {
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $order = Order::whereId($req->order_id)->first();
-            $orderDetail = OrderDetail::whereHas('product', function(Builder $query) {
+            $orderDetail = OrderDetail::whereHas('product', function (Builder $query) {
                 $query->where('room_type', 1);
             })->where('order_id', $req->order_id)->get();
             $structNumber = $order->code ?? '';
@@ -138,7 +145,7 @@ class StructController extends Controller
         try {
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $order = Order::whereId($req->order_id)->first();
-            $orderDetail = OrderDetail::whereHas('product', function(Builder $query) {
+            $orderDetail = OrderDetail::whereHas('product', function (Builder $query) {
                 $query->where('room_type', 2);
             })->where('order_id', $req->order_id)->get();
             $structNumber = $order->code ?? '';

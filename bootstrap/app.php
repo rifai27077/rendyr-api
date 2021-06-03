@@ -104,6 +104,9 @@ $app->register(Geocoder\Laravel\Providers\GeocoderService::class);
 $app->register(Laravel\Passport\PassportServiceProvider::class);
 $app->register(Dusterio\LumenPassport\PassportServiceProvider::class);
 
+// Load simple-qrcode
+$app->register(SimpleSoftwareIO\QrCode\QrCodeServiceProvider::class);
+
 Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'oauth']);
 
 // Register MailServiceProvider
@@ -118,6 +121,8 @@ $app->alias('mail.manager', Illuminate\Contracts\Mail\Factory::class);
 $app->alias('mailer', Illuminate\Mail\Mailer::class);
 $app->alias('mailer', Illuminate\Contracts\Mail\Mailer::class);
 $app->alias('mailer', Illuminate\Contracts\Mail\MailQueue::class);
+
+$app->alias('QrCode', SimpleSoftwareIO\QrCode\Facades\QrCode::class);
 
 
 // Load Yajra DataTables
