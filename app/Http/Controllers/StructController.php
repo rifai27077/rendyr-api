@@ -84,7 +84,7 @@ class StructController extends Controller
             $outlet = Outlet::find($req->outlet_id);
             $selectedStructId = Outlet::whereId($req->outlet_id)->first()->struct_id ?? 0;
             $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) use ($outlet, $req) {
-                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($req->url . '/cashier?order_id=' . $req->order_id . '&code=' . $req->structNumber));
+                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('http://kasair.id/app/cashier?order_id=' . $req->order_id . '&code=' . $req->structNumber));
                 $item['custom_qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($outlet->qr_code_url ?? 'http://kasair.id'));
                 return $item;
             })[0];
