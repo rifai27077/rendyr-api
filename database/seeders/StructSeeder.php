@@ -38,12 +38,12 @@ class StructSeeder extends Seeder
         $db->save();
 
         $db = new Struct;
-        $db->name = 'Preset 5';
+        $db->name = 'Kode QR Kustom 1';
         $db->description = 'Preset Kelima';
         $db->save();
 
         $db = new Struct;
-        $db->name = 'Preset 6';
+        $db->name = 'Kode QR Kustom 2';
         $db->description = 'Preset Keenam';
         $db->save();
 

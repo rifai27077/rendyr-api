@@ -19,9 +19,10 @@ class StructController extends Controller
     {
         try {
             return Struct::all()->transform(function (Struct $item) use ($req) {
-                $outletStruct = Outlet::whereId($req->outlet_id)->first();
-                $item['used_struct'] = $outletStruct->struct_id ?? 0;
+                $outlet = Outlet::whereId($req->outlet_id)->first();
+                $item['used_struct'] = $outlet->struct_id ?? 0;
                 $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('Make me a QrCode!'));
+                $item['custom_qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($outlet->qr_code_url ?? 'http://kasair.id'));
                 return $item;
             });
         } catch (\Exception $e) {
