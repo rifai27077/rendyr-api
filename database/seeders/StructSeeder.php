@@ -18,23 +18,33 @@ class StructSeeder extends Seeder
         Struct::truncate();
 
         $db = new Struct;
-        $db->name = 'Struk 1';
-        $db->description = 'Struct Pertama';
+        $db->name = 'Preset 1';
+        $db->description = 'Preset Pertama';
         $db->save();
 
         $db = new Struct;
-        $db->name = 'Struk 2';
-        $db->description = 'Struct Kedua';
+        $db->name = 'Preset 2';
+        $db->description = 'Preset Kedua';
         $db->save();
 
         $db = new Struct;
-        $db->name = 'Struk 3';
-        $db->description = 'Struct Kedua';
+        $db->name = 'Preset 3';
+        $db->description = 'Preset Ketiga';
         $db->save();
 
         $db = new Struct;
-        $db->name = 'Struk 4';
-        $db->description = 'Struct Kedua';
+        $db->name = 'Preset 4';
+        $db->description = 'Preset Keempat';
+        $db->save();
+
+        $db = new Struct;
+        $db->name = 'Preset 5';
+        $db->description = 'Preset Kelima';
+        $db->save();
+
+        $db = new Struct;
+        $db->name = 'Preset 6';
+        $db->description = 'Preset Keenam';
         $db->save();
 
     }

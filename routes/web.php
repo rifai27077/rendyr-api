@@ -482,6 +482,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Outlet Info
     $router->get('/info-outlet', 'OutletController@index');
+    $router->get('/outlet/get-qr-code/{id}', 'OutletController@getQrCode');
+    $router->put('/outlet/set-qr-code/{id}', 'OutletController@setQrCode');
     // Get Outlet
     $router->get('/outlet/{id}', 'OutletController@get');
     // Create OUtlet

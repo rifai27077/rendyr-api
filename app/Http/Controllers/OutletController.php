@@ -16,6 +16,7 @@ use App\Helpers\SellingReportHelper;
 use Illuminate\Validation\Rule;
 use App\Mail\SuccessActivationEmail;
 use App\Models\User;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class OutletController extends Controller
 {
@@ -74,6 +75,49 @@ class OutletController extends Controller
         } catch (\Exception $e) {
 
             // return error
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Get QR Code
+    public function getQrCode(Request $req, $id)
+    {
+        try {
+            $outletQrUrl = Outlet::find($id)->qr_code_url ?? 'http://kasair.id';
+            $qrCode = base64_encode(QrCode::format('png')->size(230)->generate($outletQrUrl));
+            return response()->json([
+                'qr_code' => $qrCode
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Set QR Code
+    public function setQrCode(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'url' => 'required'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->qr_code_url = $req->url;
+            $outlet->save();
+            $qrCode = base64_encode(QrCode::format('png')->size(230)->generate($outlet->qr_code_url));
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Pengaturan berhasil, silakan mencoba scan kode QR!',
+                'qr_code' => $qrCode
+            ]);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }

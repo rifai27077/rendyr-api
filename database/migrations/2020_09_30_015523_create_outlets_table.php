@@ -36,6 +36,7 @@ class CreateOutletsTable extends Migration
             $table->string('second_printer_name')->default('Bar')->nullable();
             $table->integer('second_printer_type')->default(1);
             $table->string('second_printer_address')->nullable();
+            $table->string('qr_code_url')->nullable();
             $table->string('code', 5);
             $table->string('phone');
             $table->string('tax_name')->default('');
