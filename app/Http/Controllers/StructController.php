@@ -76,6 +76,40 @@ class StructController extends Controller
     }
 
 
+    public function newPrintStruct(Request $req)
+    {
+        try {
+            $req->changeAmount == 'Tidak Cukup' ? $req->changeAmount = 0 : false;
+            $outlet = Outlet::find($req->outlet_id);
+            $selectedStructId = Outlet::whereId($req->outlet_id)->first()->struct_id ?? 0;
+            $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) use ($req) {
+                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('Make me a QrCode!'));
+                return $item;
+            })[0];
+            $paymentMethodName = $req->paymentMethodName;
+            if ($req->paymentMethodName == 'EDC') {
+                $paymentMethodName = Bank::whereId($req->bank_id)->first()->name ?? '';
+            }
+            else if ($req->paymentMethodName == 'E-Wallet') {
+                $paymentMethodName = PaymentMethod::where([
+                    ['is_e_wallet', 1],
+                    ['id', $req->e_wallet_id],
+                ])->first()->name ?? '';
+            } else if ($req->paymentMethodName == 'Lainnya') {
+                $paymentMethodName = Bank::whereId($req->bank_id)->first()->name ?? '';
+            }
+            return response()->json([
+                'data' => $req->all(),
+                'struct' => $struct,
+                'outlet_image' => $outlet->image ?? 'default-store.png',
+                'payment_method_name' => $paymentMethodName
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
     public function printStruct(Request $req)
     {
         try {

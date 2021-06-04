@@ -290,7 +290,9 @@ class CashierController extends Controller
             $order->description = $req->notes;
             $order->save();
 
-            CashierHelper::storeReferalCodeHistory($order, $req);
+            if ($req->referal_code != '' && $req->referal_code_discount != 0) {
+                CashierHelper::storeReferalCodeHistory($order, $req);
+            }
 
             $pointReward = false;
             if (Membership::where('customer_id', $req->customer_id)->first() != null) {
