@@ -15,7 +15,7 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 class StructController extends Controller
 {
 
-    public function newGetStruct(Request $req)
+    public function getStruct(Request $req)
     {
         try {
             return Struct::all()->transform(function (Struct $item) use ($req) {
@@ -29,7 +29,7 @@ class StructController extends Controller
         }
     }
 
-    public function getStruct(Request $req)
+    public function oldGetStruct(Request $req)
     {
         try {
             $structs = Struct::all();
@@ -76,14 +76,14 @@ class StructController extends Controller
     }
 
 
-    public function newPrintStruct(Request $req)
+    public function printStruct(Request $req)
     {
         try {
             $req->changeAmount == 'Tidak Cukup' ? $req->changeAmount = 0 : false;
             $outlet = Outlet::find($req->outlet_id);
             $selectedStructId = Outlet::whereId($req->outlet_id)->first()->struct_id ?? 0;
-            $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) use ($req) {
-                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('Make me a QrCode!'));
+            $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) {
+                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('http://kasair.id'));
                 return $item;
             })[0];
             $paymentMethodName = $req->paymentMethodName;
@@ -110,7 +110,7 @@ class StructController extends Controller
     }
 
 
-    public function printStruct(Request $req)
+    public function oldPrintStruct(Request $req)
     {
         try {
             if ($req->changeAmount == 'Tidak Cukup') {
@@ -199,6 +199,27 @@ class StructController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+
+    // public function printDraftProductStatus(Request $req)
+    // {
+    //     try {
+    //         $outlet = Outlet::find($req->outlet_id);
+    //         $selectedStructId = Outlet::whereId($req->outlet_id)->first()->struct_id ?? 0;
+    //         $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) {
+    //             $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('http://kasair.id'));
+    //             return $item;
+    //         })[0];
+    //         return response()->json([
+    //             'data' => $req->all(),
+    //             'struct' => $struct,
+    //             'outlet_image' => $outlet->image ?? 'default-store.png',
+    //         ], 200);
+    //     } catch (\Exception $e) {
+    //         return response()->json($e->getMessage(), 500);
+    //     }
+    // }
+
 
     public function printDraftProductStatus(Request $req)
     {

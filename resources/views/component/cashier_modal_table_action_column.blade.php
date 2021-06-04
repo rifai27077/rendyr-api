@@ -81,7 +81,7 @@
     >Pilih</button>
 
 @if ($data->workstate_id == 1)
-    <button class="btn my-1 btn-sm btn-teal shadow-sm btn-send-receipt "
+    <button class="btn my-1 btn-sm btn-teal shadow-sm btn-send-receipt"
         {{-- General Order Data --}}
         data-is-percent={{ $data->coupon->is_percent }} data-id={{ $data->id }}
         data-workstate-id="{{ $data->workstate_id }}" data-coupon-id={{ $data->coupon_id }}
@@ -97,11 +97,11 @@
         data-order-date="{{ date('d-m-Y', strtotime($data->created_at)) }}"
         data-outlet-name="{{ $data->outlet->name }}"
         data-outlet-address="{{ $data->outlet->address }}"
+        data-struct-number="{{ $data->code }}"
 
         {{-- Paid Order Data (Struct) --}}
         @if ($data->workstate_id == '2')
             data-struct-date="{{ date('d-m-Y H:i', strtotime($data->payment->created_at)) }}"
-            data-struct-number="{{ $data->payment->payment_code }}"
             data-change-amount="{{ $data->payment->change_amount }}"
             data-payment-amount="{{ $data->payment->payment_amount }}"
             data-voucher-name="{{ $data->coupon_name }}"
