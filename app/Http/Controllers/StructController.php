@@ -83,8 +83,9 @@ class StructController extends Controller
             $req->changeAmount == 'Tidak Cukup' ? $req->changeAmount = 0 : false;
             $outlet = Outlet::find($req->outlet_id);
             $selectedStructId = Outlet::whereId($req->outlet_id)->first()->struct_id ?? 0;
-            $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) {
+            $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) use ($outlet) {
                 $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('http://kasair.id'));
+                $item['custom_qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($outlet->qr_code_url ?? 'http://kasair.id'));
                 return $item;
             })[0];
             $paymentMethodName = $req->paymentMethodName;
