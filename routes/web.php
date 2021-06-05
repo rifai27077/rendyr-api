@@ -482,6 +482,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Outlet Info
     $router->get('/info-outlet', 'OutletController@index');
+    // Outlet Qr Code
     $router->get('/outlet/get-qr-code/{id}', 'OutletController@getQrCode');
     $router->put('/outlet/set-qr-code/{id}', 'OutletController@setQrCode');
     // Get Outlet
@@ -490,6 +491,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/outlet', 'OutletController@store');
     // Update Outlet
     $router->put('/outlet/{id}', 'OutletController@update');
+    // Outlet Printer
     $router->put('/outlet/set-printer/{id}', 'OutletController@setPrinter');
     $router->put('/outlet/set-cashier-printer/{id}', 'OutletController@setCashierPrinter');
     $router->put('/outlet/set-first-printer/{id}', 'OutletController@setFirstPrinter');
