@@ -155,6 +155,27 @@ class StructController extends Controller
     public function printDraftProductKitchen(Request $req)
     {
         try {
+            $order = Order::find($req->order_id);
+            $orderDetail = OrderDetail::whereHas('product', function (Builder $query) {
+                $query->where('room_type', 1);
+            })->where('order_id', $req->order_id)->get();
+            $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
+            $purpose = 'PESANAN PRODUKSI DAPUR';
+            return response()->json([
+                'data' => $req->all(),
+                'order' => $order,
+                'items' => $orderDetail,
+                'struct_date' => $structDate,
+                'purpose' => $purpose
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function oldPrintDraftProductKitchen(Request $req)
+    {
+        try {
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $order = Order::whereId($req->order_id)->first();
             $orderDetail = OrderDetail::whereHas('product', function (Builder $query) {
