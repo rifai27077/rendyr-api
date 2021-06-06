@@ -105,6 +105,8 @@ class StructController extends Controller
             return response()->json([
                 'data' => $req->all(),
                 'struct' => $struct,
+                'printer_name' => $outlet->cashier_printer_name,
+                'printer_address' => $outlet->cashier_printer_address,
                 'outlet_image' => $outlet->image ?? 'default-store.png',
                 'payment_method_name' => $paymentMethodName
             ], 200);
@@ -156,6 +158,7 @@ class StructController extends Controller
     {
         try {
             $order = Order::find($req->order_id);
+            $outlet = Outlet::find($req->outlet_id);
             $orderDetail = OrderDetail::whereHas('product', function (Builder $query) {
                 $query->where('room_type', 1);
             })->where('order_id', $req->order_id)->get();
@@ -165,6 +168,8 @@ class StructController extends Controller
                 'data' => $req->all(),
                 'order' => $order,
                 'items' => $orderDetail,
+                'printer_name' => $outlet->first_printer_name ?? '',
+                'printer_address' => $outlet->first_printer_address ?? '',
                 'struct_date' => $structDate,
                 'purpose' => $purpose
             ]);
@@ -202,6 +207,30 @@ class StructController extends Controller
     public function printDraftProductBar(Request $req)
     {
         try {
+            $order = Order::find($req->order_id);
+            $outlet = Outlet::find($req->outlet_id);
+            $orderDetail = OrderDetail::whereHas('product', function (Builder $query) {
+                $query->where('room_type', 2);
+            })->where('order_id', $req->order_id)->get();
+            $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
+            $purpose = 'PESANAN PRODUKSI BAR';
+            return response()->json([
+                'data' => $req->all(),
+                'order' => $order,
+                'items' => $orderDetail,
+                'printer_name' => $outlet->second_printer_name ?? '',
+                'printer_address' => $outlet->second_printer_address ?? '',
+                'struct_date' => $structDate,
+                'purpose' => $purpose
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function oldPrintDraftProductBar(Request $req)
+    {
+        try {
             $outlet = Outlet::whereId($req->outlet_id)->first();
             $order = Order::whereId($req->order_id)->first();
             $orderDetail = OrderDetail::whereHas('product', function (Builder $query) {
@@ -225,28 +254,29 @@ class StructController extends Controller
         }
     }
 
-
-    // public function printDraftProductStatus(Request $req)
-    // {
-    //     try {
-    //         $outlet = Outlet::find($req->outlet_id);
-    //         $selectedStructId = Outlet::whereId($req->outlet_id)->first()->struct_id ?? 0;
-    //         $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) {
-    //             $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('http://kasair.id'));
-    //             return $item;
-    //         })[0];
-    //         return response()->json([
-    //             'data' => $req->all(),
-    //             'struct' => $struct,
-    //             'outlet_image' => $outlet->image ?? 'default-store.png',
-    //         ], 200);
-    //     } catch (\Exception $e) {
-    //         return response()->json($e->getMessage(), 500);
-    //     }
-    // }
-
-
     public function printDraftProductStatus(Request $req)
+    {
+        try {
+            $order = Order::find($req->order_id);
+            $outlet = Outlet::find($req->outlet_id);
+            $orderDetail = OrderDetail::where('order_id', $req->order_id)->get();
+            $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
+            $purpose = 'PESANAN PRODUKSI BAR';
+            return response()->json([
+                'data' => $req->all(),
+                'order' => $order,
+                'items' => $orderDetail,
+                'printer_name' => $outlet->cashier_printer_name ?? '',
+                'printer_address' => $outlet->cashier_printer_address ?? '',
+                'struct_date' => $structDate,
+                'purpose' => $purpose
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function oldPrintDraftProductStatus(Request $req)
     {
         try {
             $outlet = Outlet::whereId($req->outlet_id)->first();
