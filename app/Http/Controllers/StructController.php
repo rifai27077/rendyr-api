@@ -262,12 +262,21 @@ class StructController extends Controller
             $orderDetail = OrderDetail::where('order_id', $req->order_id)->get();
             $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
             $purpose = 'PESANAN PRODUKSI BAR';
+            $printerName = $outlet->first_printer_name;
+            $printerAddress = $outlet->first_printer_address;
+            if ($req->room_type == 'kitchen') {
+                $printerName = $outlet->first_printer_name;
+                $printerAddress = $outlet->first_printer_type;
+            } else if ($req->room_type == 'bar') {
+                $printerName = $outlet->second_printer_name;
+                $printerAddress = $outlet->second_printer_type;
+            }
             return response()->json([
                 'data' => $req->all(),
                 'order' => $order,
                 'items' => $orderDetail,
-                'printer_name' => $outlet->cashier_printer_name ?? '',
-                'printer_address' => $outlet->cashier_printer_address ?? '',
+                'printer_name' => $printerName,
+                'printer_address' => $printerAddress,
                 'struct_date' => $structDate,
                 'purpose' => $purpose
             ]);
