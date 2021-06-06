@@ -105,7 +105,7 @@ class StructController extends Controller
             return response()->json([
                 'data' => $req->all(),
                 'struct' => $struct,
-                'printer_name' => $outlet->cashier_printer_name,
+                'printer_type' => $outlet->cashier_printer_type,
                 'printer_address' => $outlet->cashier_printer_address,
                 'outlet_image' => $outlet->image ?? 'default-store.png',
                 'payment_method_name' => $paymentMethodName
