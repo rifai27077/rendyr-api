@@ -168,7 +168,7 @@ class StructController extends Controller
                 'data' => $req->all(),
                 'order' => $order,
                 'items' => $orderDetail,
-                'printer_name' => $outlet->first_printer_name ?? '',
+                'printer_type' => $outlet->first_printer_type ?? 1,
                 'printer_address' => $outlet->first_printer_address ?? '',
                 'struct_date' => $structDate,
                 'purpose' => $purpose
@@ -218,7 +218,7 @@ class StructController extends Controller
                 'data' => $req->all(),
                 'order' => $order,
                 'items' => $orderDetail,
-                'printer_name' => $outlet->second_printer_name ?? '',
+                'printer_type' => $outlet->second_printer_type ?? 1,
                 'printer_address' => $outlet->second_printer_address ?? '',
                 'struct_date' => $structDate,
                 'purpose' => $purpose
@@ -262,20 +262,20 @@ class StructController extends Controller
             $orderDetail = OrderDetail::where('order_id', $req->order_id)->get();
             $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
             $purpose = 'PESANAN PRODUKSI BAR';
-            $printerName = $outlet->first_printer_name;
+            $printerType = $outlet->first_printer_type;
             $printerAddress = $outlet->first_printer_address;
             if ($req->room_type == 'kitchen') {
-                $printerName = $outlet->first_printer_name;
+                $printerType = $outlet->first_printer_type;
                 $printerAddress = $outlet->first_printer_type;
             } else if ($req->room_type == 'bar') {
-                $printerName = $outlet->second_printer_name;
+                $printerType = $outlet->second_printer_type;
                 $printerAddress = $outlet->second_printer_type;
             }
             return response()->json([
                 'data' => $req->all(),
                 'order' => $order,
                 'items' => $orderDetail,
-                'printer_name' => $printerName,
+                'printer_type' => $printerType,
                 'printer_address' => $printerAddress,
                 'struct_date' => $structDate,
                 'purpose' => $purpose
