@@ -33,4 +33,10 @@ class MarketingPartner extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    // Has
+    public function feeHistory()
+    {
+        return $this->hasMany(MarketingFeeHistory::class);
+    }
+
 }

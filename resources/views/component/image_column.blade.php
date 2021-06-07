@@ -19,7 +19,7 @@
 </style>
 
 <div class="d-flex justify-content-center align-items-center image-container">
-    <div style='height: 110px; width: 110px; position: relative'>
+    <div style='height: 80px; width: 80px; position: relative'>
         <img src="{{ $image }}" class="image" alt="" srcset="">
     </div>
 </div>

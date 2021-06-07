@@ -319,7 +319,6 @@ class CashierHelper
     public static function storeReferalCodeHistory($order, $req)
     {
         $referalCode = ReferalCode::where('referal_code', $req->referal_code)->first();
-        dd($referalCode);
         $marketingCashback = $referalCode->marketing_cashback_type == 1 ? ($order->final_amount * $referalCode->marketing_cashback / 100) : $referalCode->marketing_cashback;
         $saldoBefore = MarketingFeeHistory::where('outlet_id', $order->outlet_id)->orderBy('id', 'DESC')->first()->saldo ?? 0;
         $feeHistory = new MarketingFeeHistory();

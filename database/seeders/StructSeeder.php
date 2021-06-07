@@ -28,22 +28,22 @@ class StructSeeder extends Seeder
         $db->save();
 
         $db = new Struct;
-        $db->name = 'Preset 3';
+        $db->name = 'Preset 3 QR link order';
         $db->description = 'Preset Ketiga';
         $db->save();
 
         $db = new Struct;
-        $db->name = 'Preset 4';
+        $db->name = 'Preset 4 QR link order';
         $db->description = 'Preset Keempat';
         $db->save();
 
         $db = new Struct;
-        $db->name = 'Kode QR Kustom 1';
+        $db->name = 'Preset 5 QR sosmed / website';
         $db->description = 'Preset Kelima';
         $db->save();
 
         $db = new Struct;
-        $db->name = 'Kode QR Kustom 2';
+        $db->name = 'Preset 6 QR sosmed / website';
         $db->description = 'Preset Keenam';
         $db->save();
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MarketingFeeHistory;
 use App\Models\MarketingPartner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -45,6 +46,10 @@ class MarketingPartnerController extends Controller
                 $url = 'marketing-partner';
                 $outlet_id = $req->outlet_id;
                 return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+            })
+            ->addColumn('balance', function($data) {
+                $lastSaldo = MarketingFeeHistory::where('marketing_partner_id', $data->id)->first()->saldo ?? 0;
+                return 'Rp ' . number_format($lastSaldo, 0, '.', '.');
             })
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
