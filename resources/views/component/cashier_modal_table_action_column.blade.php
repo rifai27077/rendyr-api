@@ -152,10 +152,10 @@
         @endif
     @endforeach
 
-    @if (in_array(1, $arr))
+    @if (in_array(1, $arr) && $data->outlet->first_printer_is_disabled != 1)
         <button class=" btn my-1 btn-sm btn-teal shadow-sm btn-print-production-kitchen" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->first_printer_name ?? 'Dapur' }}</button>
     @endif
-    @if (in_array(2, $arr))
+    @if (in_array(2, $arr) && $data->outlet->second_printer_is_disabled != 1)
         <button class=" btn my-1 btn-sm btn-teal shadow-sm btn-print-production-bar" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->second_printer_name ?? 'Bar' }}</button>
     @endif
 
