@@ -12,6 +12,7 @@
         "php": "^7.3",
         "dusterio/lumen-passport": "^0.3.1",
         "illuminate/mail": "^8.16",
+        "intervention/image": "^2.5",
         "laravel/lumen-framework": "^8.0",
         "laravel/passport": "^10.0",
         "lcobucci/jwt": "3.3.3",

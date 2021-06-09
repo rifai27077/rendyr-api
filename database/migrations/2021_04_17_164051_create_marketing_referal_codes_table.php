@@ -22,7 +22,7 @@ class CreateMarketingReferalCodesTable extends Migration
 
             //
             $table->string('marketing_partner_name')->default('');
-            $table->integer('referal_code');
+            $table->string('referal_code');
             $table->decimal('customer_discount', 19, 2);
             $table->decimal('marketing_cashback', 19, 2);
             $table->decimal('marketing_fee_saldo', 19, 2);

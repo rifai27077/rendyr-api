@@ -48,6 +48,7 @@ class CreateOutletsTable extends Migration
             $table->text('address')->default('');
             $table->string('longitude')->default('');
             $table->string('latitude')->default('');
+            $table->string('struct_image')->default('logo-placeholder.png');
             $table->string('image')->default('dummy-img.png');
             $table->string('splash_screen')->default('');
             $table->integer('is_open')->default(1);

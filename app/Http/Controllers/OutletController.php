@@ -277,12 +277,18 @@ class OutletController extends Controller
             $outlet->cashier_printer_name = $req->cashier_printer_name;
             $outlet->cashier_printer_type = $req->cashier_printer_type;
             $outlet->cashier_printer_address = $req->cashier_printer_address;
-            $outlet->first_printer_name = $req->first_printer_name;
-            $outlet->first_printer_type = $req->first_printer_type;
-            $outlet->first_printer_address = $req->first_printer_address;
-            $outlet->second_printer_name = $req->second_printer_name;
-            $outlet->second_printer_type = $req->second_printer_type;
-            $outlet->second_printer_address = $req->second_printer_address;
+            $outlet->first_printer_is_disabled = $req->first_printer_is_disabled ?? 1;
+            if ($outlet->first_printer_is_disabled == 0) {
+                $outlet->first_printer_name = $req->first_printer_name;
+                $outlet->first_printer_type = $req->first_printer_type;
+                $outlet->first_printer_address = $req->first_printer_address;
+            }
+            $outlet->second_printer_is_disabled = $req->second_printer_is_disabled ?? 1;
+            if ($outlet->second_printer_is_disabled == 0) {
+                $outlet->second_printer_name = $req->second_printer_name;
+                $outlet->second_printer_type = $req->second_printer_type;
+                $outlet->second_printer_address = $req->second_printer_address;
+            }
             $outlet->save();
 
             // Return Success Message

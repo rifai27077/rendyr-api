@@ -112,6 +112,9 @@ Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'oauth']
 // Register MailServiceProvider
 $app->register(Illuminate\Mail\MailServiceProvider::class);
 
+// Register Intervention Image
+$app->register(\Intervention\Image\ImageServiceProvider::class);
+
 // Configure MailServiceProvider
 $app->configure('mail');
 
@@ -122,6 +125,8 @@ $app->alias('mailer', Illuminate\Mail\Mailer::class);
 $app->alias('mailer', Illuminate\Contracts\Mail\Mailer::class);
 $app->alias('mailer', Illuminate\Contracts\Mail\MailQueue::class);
 
+$app->alias('Image', \Intervention\Image\Facades\Image::class);
+
 $app->alias('QrCode', SimpleSoftwareIO\QrCode\Facades\QrCode::class);
 
 
@@ -129,8 +134,6 @@ $app->alias('QrCode', SimpleSoftwareIO\QrCode\Facades\QrCode::class);
 class_alias('Yajra\DataTables\DataTables', 'DataTables');
 $app->configure('datatables');
 $app->register('Yajra\DataTables\DataTablesServiceProvider');
-
-// $app->register(Fruitcake\Cors\CorsServiceProvider::class);
 
 $app->make('queue');
 
