@@ -10,7 +10,10 @@ use App\Models\Outlet;
 use App\Models\PaymentMethod;
 use App\Models\Struct;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Validator;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Intervention\Image\ImageManagerStatic as Image;
+use Ramsey\Uuid\Uuid;
 
 class StructController extends Controller
 {
@@ -21,37 +24,12 @@ class StructController extends Controller
             return Struct::all()->transform(function (Struct $item) use ($req) {
                 $outlet = Outlet::whereId($req->outlet_id)->first();
                 $item['used_struct'] = $outlet->struct_id ?? 0;
+                $item['logo'] = $outlet->struct_image ?? 'logo-placeholder.png';
                 $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('Make me a QrCode!'));
                 $item['custom_qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($outlet->qr_code_url ?? 'http://kasair.id'));
                 return $item;
             });
         } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function oldGetStruct(Request $req)
-    {
-        try {
-            $structs = Struct::all();
-            $structUsedByOutlet = Outlet::whereId($req->outlet_id)->first()->struct_id;
-            $outlet = Outlet::whereId($req->outlet_id)->first();
-            $outletImage = $outlet->image;
-            $arr = [
-                'data' => [],
-            ];
-            $draft = null;
-            $imgDir = $req->img_dir;
-            foreach ($structs as $struct) {
-                $data['name'] = $struct->name;
-                $data['id'] = $struct->id;
-                $data['dom'] = view('struct.' . $struct->name, compact('outletImage', 'imgDir', 'draft'))->render();
-                array_push($arr['data'], $data);
-            }
-            $arr['usedStruct'] = $structUsedByOutlet;
-            return response()->json($arr);
-        } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -72,6 +50,48 @@ class StructController extends Controller
             ]);
         } catch (\Exception $e) {
             // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    public function setLogo(Request $req, $outlet_id)
+    {
+        $validator = Validator::make($req->all(), [
+            'struct_image' => 'required|file|mimes:png,jpg,jpeg,svg|max:1024'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            $outlet = Outlet::find($outlet_id);
+            $result = false;
+            if ($req->hasFile('struct_image')) {
+                // Delete Old Image
+                if ($outlet->struct_image != 'logo-placeholder.png') {
+                    unlink(public_path('/image/resources/' . $outlet->struct_image));
+                }
+                // Upload New Image
+                $uuid = Uuid::uuid4();
+                $structImage = $req->file('struct_image');
+                $imageName = $uuid->toString() . '_' . $structImage->getClientOriginalName();
+                $resizedImage = Image::make($structImage->getRealPath());
+                $resizedImage->resize(null, 211, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                });
+                $resizedImage->save(public_path('image/resources/' . $imageName));
+                $outlet->struct_image = $imageName;
+                $result = true;
+            }
+            $outlet->save();
+            return response()->json([
+                'title' => $result ? 'success' : 'error',
+                'message' => $result ? 'Logo Berhasil Diterapkan' : 'Gagal Menerapkan Logo',
+            ]);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -108,48 +128,10 @@ class StructController extends Controller
                 'printer_type' => $outlet->cashier_printer_type,
                 'printer_address' => $outlet->cashier_printer_address,
                 'outlet_image' => $outlet->image ?? 'default-store.png',
+                'struct_image' => $outlet->struct_image ?? 'logo-placeholder.png',
                 'payment_method_name' => $paymentMethodName
             ], 200);
         } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    public function oldPrintStruct(Request $req)
-    {
-        try {
-            if ($req->changeAmount == 'Tidak Cukup') {
-                $req->changeAmount = 0;
-            }
-            $outlet = Outlet::whereId($req->outlet_id)->first();
-            $structName = $outlet->struct->name;
-            $outletImage = $outlet->image;
-            $request = $req;
-            $draft = $req->draft;
-            $imgDir = $req->img_dir;
-            $bankName = '';
-            $eWalletName = '';
-            $otherPaymentName = '';
-            if ($req->paymentMethodName == 'EDC') {
-                $bankName = Bank::whereId($req->bank_id)->first()->name;
-            } else if ($req->paymentMethodName == 'E-Wallet') {
-                $eWalletName = PaymentMethod::where([
-                    ['is_e_wallet', 1],
-                    ['id', $req->e_wallet_id],
-                ])->first()->name;
-            } else if ($req->paymentMethodName == 'Lainnya') {
-                $otherPaymentName = PaymentMethod::whereId($req->other_payment_method)->first()->name;
-            }
-            return response()->json([
-                'view' => view('struct.' . $structName, compact('request', 'outletImage', 'imgDir', 'bankName', 'eWalletName', 'otherPaymentName', 'draft'))->render(),
-                'data' => $request->all(),
-                'bankName' => $bankName,
-                'eWalletName' => $eWalletName,
-                'otherPaymentName' => $otherPaymentName,
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -178,32 +160,6 @@ class StructController extends Controller
         }
     }
 
-    public function oldPrintDraftProductKitchen(Request $req)
-    {
-        try {
-            $outlet = Outlet::whereId($req->outlet_id)->first();
-            $order = Order::whereId($req->order_id)->first();
-            $orderDetail = OrderDetail::whereHas('product', function (Builder $query) {
-                $query->where('room_type', 1);
-            })->where('order_id', $req->order_id)->get();
-            $structNumber = $order->code ?? '';
-            $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
-            $request = $orderDetail;
-            $purpose = 'PESANAN PRODUKSI DAPUR';
-            return response()->json([
-                'view' => view('struct.draft', compact('request', 'structDate', 'structNumber', 'purpose'))->render(),
-                'order' => $order,
-                'items' => $orderDetail,
-                'structDate' => $structDate,
-                'structNumber' => $structNumber,
-                'purpose' => $purpose
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
     public function printDraftProductBar(Request $req)
     {
         try {
@@ -224,32 +180,6 @@ class StructController extends Controller
                 'purpose' => $purpose
             ]);
         } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function oldPrintDraftProductBar(Request $req)
-    {
-        try {
-            $outlet = Outlet::whereId($req->outlet_id)->first();
-            $order = Order::whereId($req->order_id)->first();
-            $orderDetail = OrderDetail::whereHas('product', function (Builder $query) {
-                $query->where('room_type', 2);
-            })->where('order_id', $req->order_id)->get();
-            $structNumber = $order->code ?? '';
-            $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
-            $request = $orderDetail;
-            $purpose = 'PESANAN PRODUKSI BAR';
-            return response()->json([
-                'view' => view('struct.draft', compact('request', 'structDate', 'structNumber', 'purpose'))->render(),
-                'order' => $order,
-                'items' => $orderDetail,
-                'structDate' => $structDate,
-                'structNumber' => $structNumber,
-                'purpose' => $purpose
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -281,28 +211,6 @@ class StructController extends Controller
                 'purpose' => $purpose
             ]);
         } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function oldPrintDraftProductStatus(Request $req)
-    {
-        try {
-            $outlet = Outlet::whereId($req->outlet_id)->first();
-            $order = Order::whereId($req->order_id)->first();
-            $orderDetail = OrderDetail::where('order_id', $req->order_id)->get();
-            $structNumber = $order->code ?? '';
-            $structDate = $order->created_at ? date('H:i', strtotime($order->created_at)) : '';
-            $request = $orderDetail;
-            return response()->json([
-                'view' => view('struct.draft', compact('request', 'structDate', 'structNumber'))->render(),
-                'order' => $order,
-                'items' => $orderDetail,
-                'structDate' => $structDate,
-                'structNumber' => $structNumber,
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

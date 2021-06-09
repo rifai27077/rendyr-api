@@ -53,7 +53,7 @@ class ProfileController extends Controller
 
                 // Delete Old Image
                 $oldImageName = User::findOrFail($id)->profile_image;
-                if (!$oldImageName == 'dummy-img.png') {
+                if (!$oldImageName == 'default-profile.svg') {
                     unlink(public_path('image/profile/' . $oldImageName));
                 }
 

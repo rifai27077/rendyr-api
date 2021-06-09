@@ -903,6 +903,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/print-struct', 'StructController@printStruct');
     $router->get('/get-struct', 'StructController@oldGetStruct');
     $router->get('/struct/get-struct', 'StructController@getStruct');
+    $router->put('/struct/set-logo/{outlet_id}', 'StructController@setLogo');
     $router->post('/change-struct', 'StructController@changeStruct');
     $router->post('/print-draft-product-bar', 'StructController@printDraftProductBar');
     $router->post('/print-draft-product-kitchen', 'StructController@printDraftProductKitchen');

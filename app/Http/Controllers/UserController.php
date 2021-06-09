@@ -176,7 +176,7 @@ class UserController extends Controller
             if ($req->hasFile('profile_image')) {
                 // Delete Old Image
                 $oldImageName = User::findOrFail($id)->profile_image;
-                if (!$oldImageName == 'dummy-img.png') {
+                if (!$oldImageName == 'default-profile.svg') {
                     if (file_exists(public_path('image/profile/' . $oldImageName))) {
                         unlink(public_path('image/profile/' . $oldImageName));
                     }

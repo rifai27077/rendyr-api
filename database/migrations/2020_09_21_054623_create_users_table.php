@@ -22,7 +22,7 @@ class CreateUsersTable extends Migration
             //
             $table->integer('is_owner')->default(0);
             $table->string('name');
-            $table->string('profile_image')->default('dummy-img.png');
+            $table->string('profile_image')->default('default-profile.svg');
             $table->string('email');
             $table->string('phone');
             $table->string('password');
