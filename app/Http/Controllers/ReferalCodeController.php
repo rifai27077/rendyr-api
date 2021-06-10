@@ -19,7 +19,7 @@ class ReferalCodeController extends Controller
         $this->rules = [
             'outlet_id' => 'required|exists:outlets,id',
             'marketing_partner_id' => 'required|exists:marketing_partners,id',
-            'referal_code' => 'required|numeric|digits:6|unique:marketing_referal_codes,referal_code',
+            'referal_code' => 'required|digits:6|unique:marketing_referal_codes,referal_code',
             'customer_discount' => 'required|numeric',
             'marketing_cashback' => 'required|numeric',
             'marketing_cashback_type' => 'required'
@@ -30,7 +30,7 @@ class ReferalCodeController extends Controller
     public function validation($req)
     {
         if ($req->marketing_cashback_type == 1) {
-            $this->rules['marketing_cashback'] = 'required|numeric|digits_between:1,2';
+            $this->rules['marketing_cashback'] = 'required|digits_between:1,2';
         }
         return Validator::make($req->all(), $this->rules);
     }

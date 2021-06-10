@@ -129,7 +129,6 @@ $app->alias('Image', \Intervention\Image\Facades\Image::class);
 
 $app->alias('QrCode', SimpleSoftwareIO\QrCode\Facades\QrCode::class);
 
-
 // Load Yajra DataTables
 class_alias('Yajra\DataTables\DataTables', 'DataTables');
 $app->configure('datatables');
