@@ -58,7 +58,7 @@ class StructController extends Controller
     public function setLogo(Request $req, $outlet_id)
     {
         $validator = Validator::make($req->all(), [
-            'struct_image' => 'required|file|mimes:png,jpg,jpeg,svg|max:1024'
+            'struct_image' => 'required|file|mimes:png,jpg,jpeg,svg|max:512'
         ]);
 
         if ($validator->fails()) {

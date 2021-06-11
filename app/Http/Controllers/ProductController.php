@@ -30,7 +30,7 @@ class ProductController extends Controller
             'promo_id' => 'nullable|exists:App\Models\Promo,id',
             'selling_type_id' => 'required|exists:App\Models\SellingType,id',
             'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
-            'product_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
+            'product_image' => 'nullable|mimes:jpeg,jpg,png|max:512',
             'name' => 'required|min:3',
             'expired_date' => 'nullable',
             'is_sales' => 'nullable',
@@ -641,7 +641,7 @@ class ProductController extends Controller
                 return $data->productVariance->name ?? '';
             })
             ->editColumn('additional_price', function ($data) {
-                return 'Rp ' . number_format($data->additional_price, null, null, '.');
+                return 'Rp ' . number_format($data->additional_price, 0, null, '.');
             })
             ->addColumn('action', function ($data) use ($product_id, $req) {
                 $productId = $product_id;

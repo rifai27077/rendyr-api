@@ -41,7 +41,7 @@ class ProductRoomController extends Controller
 
         }
     }
-    
+
     public function bar(Request $req)
     {
         try {
@@ -138,14 +138,14 @@ class ProductRoomController extends Controller
 
         // Berhasil
         try {
-           
+
             for($a = 0;$a < count($req->dataId);$a++)
             {
                 $data = Product::whereId($req->dataId[$a])->first();
                 $data->room_type = 2;
                 $data->update();
-                
-                if($a == count($req->dataId)){
+
+                if($a+1 == count($req->dataId)){
                     return response()->json([
                         'title' => 'success',
                         'message' => 'Berhasil Mengubah Data!',
@@ -153,6 +153,8 @@ class ProductRoomController extends Controller
                     ]);
                 }
             }
+
+            return response()->json(['id' => $data->id], 200);
 
         } catch (\Exception $e) {
 
@@ -161,21 +163,21 @@ class ProductRoomController extends Controller
 
         }
     }
-    
+
     // Update Data
     public function updateBar(Request $req)
     {
 
         // Berhasil
         try {
-           
+
             for($a = 0;$a < count($req->dataId);$a++)
             {
                 $data = Product::whereId($req->dataId[$a])->first();
                 $data->room_type = 1;
                 $data->update();
 
-                if($a == count($req->dataId)){
+                if($a+1 == count($req->dataId)){
                     return response()->json([
                         'title' => 'success',
                         'message' => 'Berhasil Mengubah Data!',
@@ -183,6 +185,8 @@ class ProductRoomController extends Controller
                     ]);
                 }
             }
+
+            return response()->json(['id' => $data->id], 200);
 
         } catch (\Exception $e) {
 

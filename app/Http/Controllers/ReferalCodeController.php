@@ -19,7 +19,7 @@ class ReferalCodeController extends Controller
         $this->rules = [
             'outlet_id' => 'required|exists:outlets,id',
             'marketing_partner_id' => 'required|exists:marketing_partners,id',
-            'referal_code' => 'required|digits:6|unique:marketing_referal_codes,referal_code',
+            'referal_code' => 'required|digits:24|unique:marketing_referal_codes,referal_code',
             'customer_discount' => 'required|numeric',
             'marketing_cashback' => 'required|numeric',
             'marketing_cashback_type' => 'required'
