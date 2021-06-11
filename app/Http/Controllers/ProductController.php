@@ -386,31 +386,17 @@ class ProductController extends Controller
 
         try {
 
-            if (!isset($req->maintain_stock)) {
-                $req->maintain_stock = 0;
-            }
+            if (!isset($req->maintain_stock)) $req->maintain_stock = 0;
 
-            if ($req->unit_price == "") {
-                $req->unit_price = $req->sales_price;
-            }
+            if ($req->unit_price == "") $req->unit_price = $req->sales_price;
 
-            if ($req->promo_id == 0) {
-                $req->promo_id = 1;
-            }
+            if ($req->promo_id == 0) $req->promo_id = 1;
 
-            if (!isset($req->selling_type_id)) {
-                $req->selling_type_id = 1;
-            }
+            if (!isset($req->selling_type_id)) $req->selling_type_id = 1;
 
-            if ($req->selling_type_id == 2) {
-                $req->promo_id = 1;
-            }
+            if ($req->selling_type_id == 2) $req->promo_id = 1;
 
-            if (!isset($req->is_retail)) {
-                $req->is_retail = 1;
-            }
-
-            if ($req->is_retail == 1) $req->is_retail = 0;
+            if (!isset($req->is_retail)) $req->is_retail = 1;
 
             $req->is_sales == null ? $req->is_sales = 0 : false;
             $req->sales_price == null ? $req->sales_price = 0 : false;
