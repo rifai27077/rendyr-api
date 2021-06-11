@@ -513,11 +513,7 @@ class ProductController extends Controller
                 $req->promo_id = 1;
             }
 
-            if (!isset($req->is_retail)) {
-                $req->is_retail = 1;
-            } else if (isset($req->is_retail) && $req->is_retail == 1) {
-                $req->is_retail = 0;
-            }
+            if (!isset($req->is_retail)) $req->is_retail = 1;
 
             // Update Product
             $product = Product::findOrFail($id);
