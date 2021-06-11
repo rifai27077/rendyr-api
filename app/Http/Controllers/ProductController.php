@@ -28,7 +28,7 @@ class ProductController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
             'promo_id' => 'nullable|exists:App\Models\Promo,id',
-            'selling_type_id' => 'required|exists:App\Models\SellingType,id',
+            // 'selling_type_id' => 'required|exists:App\Models\SellingType,id',
             'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:512',
             'name' => 'required|min:3',
@@ -377,7 +377,7 @@ class ProductController extends Controller
     // Store Data
     public function store(Request $req)
     {
-        $this->rules['selling_type_id'] = [Rule::requiredIf($req->type == 0), 'exists:App\Models\SellingType,id'];
+        // $this->rules['selling_type_id'] = [Rule::requiredIf($req->type == 0), 'exists:App\Models\SellingType,id'];
         $validator = $this->validation($req);
 
         if ($validator->fails()) {
@@ -410,6 +410,8 @@ class ProductController extends Controller
                 $req->is_retail = 1;
             }
 
+            if ($req->is_retail == 1) $req->is_retail = 0;
+
             $req->is_sales == null ? $req->is_sales = 0 : false;
             $req->sales_price == null ? $req->sales_price = 0 : false;
 
@@ -425,7 +427,7 @@ class ProductController extends Controller
             $product = new Product;
             $product->outlet_id = $req->outlet_id;
             $product->product_category_id = $req->product_category_id;
-            $product->selling_type_id = $req->selling_type_id;
+            $product->selling_type_id = 1;
             $product->promo_id = $req->promo_id;
             $product->is_service = $req->type;
             $product->code = $req->code;

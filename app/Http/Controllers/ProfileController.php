@@ -26,7 +26,7 @@ class ProfileController extends Controller
 				'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
 				'profile_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
 				'name' => 'required|min:3',
-				'email' => 'required|email:rfc,dns|unique:users,email,' . $id,
+				'email' => 'required|email:rfc,dns|unique:users,email,' . $id . ',id,deleted_at,NULL'
 			]);
 		}
     }

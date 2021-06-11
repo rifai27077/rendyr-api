@@ -71,7 +71,7 @@ class StructController extends Controller
             if ($req->hasFile('struct_image')) {
                 // Delete Old Image
                 if ($outlet->struct_image != 'logo-placeholder.png') {
-                    unlink(public_path('/image/resources/' . $outlet->struct_image));
+                    unlink(public_path('/image/struct-logo/' . $outlet->struct_image));
                 }
                 // Upload New Image
                 $uuid = Uuid::uuid4();
@@ -82,7 +82,7 @@ class StructController extends Controller
                     $constraint->aspectRatio();
                     $constraint->upsize();
                 });
-                $resizedImage->save(public_path('image/resources/' . $imageName));
+                $resizedImage->save(public_path('image/struct-logo/' . $imageName));
                 $outlet->struct_image = $imageName;
                 $result = true;
             }
