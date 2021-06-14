@@ -19,8 +19,9 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 1;
-        $db->image = 'galon.png';
+        $db->image = 'default-product.svg';
         $db->promo_id = 1;
+        $db->is_bundle = 0;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);
         $db->name = 'Air Galon';
@@ -32,8 +33,9 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 1;
-        $db->image = 'martabak telor biasa.jpeg';
+        $db->image = 'default-product.svg';
         $db->promo_id = 1;
+        $db->is_bundle = 0;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);
         $db->name = 'Martabak Telor Biasa';
@@ -45,7 +47,7 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 1;
-        $db->image = 'martabak telor spesial.png';
+        $db->image = 'default-product.svg';
         $db->promo_id = 2;
         $db->selling_type_id = 1;
         $db->code = Str::random(8);
@@ -58,8 +60,9 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 2;
-        $db->image = 'dummy-img.png';
+        $db->image = 'default-product.svg';
         $db->promo_id = 1;
+        $db->is_bundle = 0;
         $db->selling_type_id = 2;
         $db->code = Str::random(8);
         $db->name = 'Gayung';
@@ -72,8 +75,9 @@ class ProductSeeder extends Seeder
         $db = new Product;
         $db->outlet_id = 2;
         $db->product_category_id = 2;
-        $db->image = 'dummy-img.png';
+        $db->image = 'default-product.svg';
         $db->promo_id = 1;
+        $db->is_bundle = 0;
         $db->selling_type_id = 2;
         $db->code = Str::random(8);
         $db->name = 'Power Bank';

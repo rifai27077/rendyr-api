@@ -595,6 +595,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Delete Data
     $router->delete('/product/{id}', 'ProductController@delete');
     // Other
+    $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
     $router->get('/products/all', 'ProductController@all');
     $router->get('/products/fetch', 'ProductController@fetch');
     $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');

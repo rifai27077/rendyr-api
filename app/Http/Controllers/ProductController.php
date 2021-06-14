@@ -82,7 +82,7 @@ class ProductController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
+                    return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -402,7 +402,7 @@ class ProductController extends Controller
             $req->sales_price == null ? $req->sales_price = 0 : false;
 
             // Upload Image
-            $imageName = 'dummy-img.png';
+            $imageName = 'default-product.svg';
             if ($req->hasFile('product_image')) {
                 $image = $req->file('product_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
@@ -485,44 +485,33 @@ class ProductController extends Controller
         }
 
         try {
+
+            if ($req->promo_id == 0) $req->promo_id = 1;
+            if (!isset($req->maintain_stock)) $req->maintain_stock = 0;
+            if ($req->selling_type_id == 2) $req->promo_id = 1;
+            if (!isset($req->is_retail)) $req->is_retail = 1;
+
+            $product = Product::findOrFail($id);
+
             // Update Image
-            $imageName = Product::findOrFail($id)->image;
             if ($req->hasFile('product_image')) {
-
                 // Delete Old Image
-                $oldImageName = Product::findOrFail($id)->image;
-                if (!$oldImageName == 'dummy-img.png') {
-                    unlink(public_path('image/product/' . $oldImageName));
+                if ($product->image !== 'default-product.svg') {
+                    unlink(public_path('image/product/' . $product->image));
                 }
-
                 // Upload Image
                 $image = $req->file('product_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/product'), $imageName);
+                $product->image = $imageName;
             }
-
-            if ($req->promo_id == 0) {
-                $req->promo_id = 1;
-            }
-
-            if (!isset($req->maintain_stock)) {
-                $req->maintain_stock = 0;
-            }
-
-            if ($req->selling_type_id == 2) {
-                $req->promo_id = 1;
-            }
-
-            if (!isset($req->is_retail)) $req->is_retail = 1;
 
             // Update Product
-            $product = Product::findOrFail($id);
             $product->outlet_id = $req->outlet_id;
             $product->product_category_id = $req->product_category_id;
             $product->promo_id = $req->promo_id;
             $product->code = $req->code;
             $product->name = $req->name;
-            $product->image = $imageName;
             $product->is_sales = $req->is_sales;
             $product->is_retail = $req->is_retail;
             $product->maintain_stock = $req->maintain_stock;
@@ -556,8 +545,6 @@ class ProductController extends Controller
                 'id' => $product->id,
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -570,7 +557,7 @@ class ProductController extends Controller
 
             // Delete Old Image
             $oldImageName = Product::findOrFail($id)->image;
-            if ($oldImageName != 'dummy-img.png') {
+            if ($oldImageName != 'default-product.svg') {
                 if (file_exists(public_path('image/product/' . $oldImageName))) {
                     unlink(public_path('image/product/' . $oldImageName));
                 }
@@ -722,6 +709,27 @@ class ProductController extends Controller
             ]);
         } catch (\Exception $e) {
             // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getUnbundledDataTable(Request $req)
+    {
+        try {
+            $data = Product::where([
+                ['is_bundle', 0],
+                ['outlet_id', $req->outlet_id]
+            ])->whereNotIn('id', json_decode($req->selected_id));
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+                ->addIndexColumn()
+                ->addColumn('category_name', function ($data) {
+                    return $data->productCategory->name ?? '';
+                })
+                ->editColumn('sales_price', function ($data) {
+                    return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
+                })
+                ->make(true);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
