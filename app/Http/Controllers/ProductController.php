@@ -561,45 +561,34 @@ class ProductController extends Controller
     public function delete($id)
     {
         try {
-
-            // Delete Old Image
-            $oldImageName = Product::findOrFail($id)->image;
-            if ($oldImageName != 'default-product.svg') {
-                if (file_exists(public_path('image/product/' . $oldImageName))) {
-                    unlink(public_path('image/product/' . $oldImageName));
-                }
-            }
-
-            // Find Data on Product Table
-            $product = Product::whereId($id)->first();
-
+            $product = Product::find($id);
             $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
-
-            // Delete Product Material if retail
+            // Delete Old Image
+            if ($product->image != 'default-product.svg') {
+                unlink(public_path('image/product/' . $product->image));
+            }
+            // Delete Product Material
             if ($product->is_retail == 1) {
-                $material = $productXProductMaterial->first();
-                if (!empty($material)) {
-                    $materialId = $productXProductMaterial->first()->product_material_id;
-                    ProductMaterial::whereId($materialId)->delete();
+                if (!empty($productXProductMaterial->first())) {
+                    ProductMaterial::whereId($productXProductMaterial->first()->product_material_id)->delete();
                 }
             }
-
-            // Delete ProductXProductMaterial Data
-            if ($productXProductMaterial->count() != 0) {
-                $productXProductMaterial->delete();
+            // Delete ProductXBundle
+            if ($product->is_bundle == 1) {
+                ProductXBundle::where('parent_product_id', $product->id)->forceDelete();
             }
-
+            // Delete ProductXProductMaterial
+            if ($productXProductMaterial->count() != 0) {
+                $productXProductMaterial->forceDelete();
+            }
             // Delete Product Data
             $product->delete();
-
-            // Return Success Message
+            // Return Response
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
+                'message' => 'Berhasil Menghapus Produk'
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
