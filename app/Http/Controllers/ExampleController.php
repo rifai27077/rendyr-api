@@ -95,7 +95,9 @@ class ExampleController extends Controller
     public function get(Request $req, $id)
     {
         try {
-            $data = Product::whereId($id)->get()->transform(function (Product $item) {
+            $data = Product::find($id);
+            if (!$data) return response()->json([], 201);
+            $data = $data->get()->transform(function (Product $item) {
                 $selectedProductId = [];
                 $selectedBundle = [];
                 foreach ($item->parentProductBundle as $index => $value) {
@@ -110,8 +112,8 @@ class ExampleController extends Controller
                 $item['unit_price'] = $item->productXProductMaterials->first()->productMaterial->inventory->unit_price ?? 0;
                 $item['product_category_name'] = $item->productCategory->name ?? '';
                 return $item;
-            })[0];
-            return response()->json($data);
+            });
+            return response()->json($data[0], 200);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
