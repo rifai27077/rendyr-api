@@ -70,7 +70,6 @@ class CustomerController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
 

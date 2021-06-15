@@ -20,10 +20,11 @@ class CreateProductXBundleTable extends Migration
             $table->integer('outlet_id');
             $table->integer('parent_product_id');
             $table->integer('content_product_id');
+            $table->string('content_product_name');
 
             //
-            $table->decimal('quantity', 19, 2);
-            $table->decimal('total_unit_price', 19, 2);
+            $table->integer('quantity');
+            // $table->decimal('total_unit_price', 19, 2);
             $table->softDeletes();
             $table->timestamps();
         });

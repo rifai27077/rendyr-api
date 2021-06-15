@@ -54,6 +54,16 @@ class Product extends Model
 
 
     // Has
+    public function parentProductBundle()
+    {
+        return $this->hasMany(ProductXBundle::class, 'parent_product_id');
+    }
+
+    public function contentProductBundle()
+    {
+        return $this->hasOne(ProductXBundle::class, 'content_product_id');
+    }
+
     public function orderDetail()
     {
         return $this->hasOne(OrderDetail::class);

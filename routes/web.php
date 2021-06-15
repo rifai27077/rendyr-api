@@ -589,9 +589,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Index Page
     $router->get('/products', 'ProductController@index');
     // Create Page
-    $router->post('/product', 'ProductController@store');
+    // $router->post('/product', 'ProductController@store');
+    $router->post('/product', 'ExampleController@store');
     // Update Page
-    $router->put('/product/{id}', 'ProductController@update');
+    // $router->put('/product/{id}', 'ProductController@update');
+    $router->put('/product/{id}', 'ExampleController@update');
     // Delete Data
     $router->delete('/product/{id}', 'ProductController@delete');
     // Other
@@ -602,7 +604,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/other-products', 'ProductController@otherProductDataTable');
     // Detail Page
     $router->get('/product/{id}', 'ProductController@get');
-    $router->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
+    // $router->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
+    $router->get('/product/get-for-master/{id}', 'ExampleController@get');
     $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
     // Sementara
     $router->get('/product-varian/get-product-varian/{product_id}', 'ProductController@getProductVarian');

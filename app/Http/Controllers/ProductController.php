@@ -485,7 +485,6 @@ class ProductController extends Controller
         }
 
         try {
-
             if ($req->promo_id == 0) $req->promo_id = 1;
             if (!isset($req->maintain_stock)) $req->maintain_stock = 0;
             if ($req->selling_type_id == 2) $req->promo_id = 1;
