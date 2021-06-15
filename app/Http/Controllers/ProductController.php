@@ -8,43 +8,51 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\ProductMaterial;
 use App\Models\Inventory;
 use App\Models\ProductVariance;
+use App\Models\ProductXBundle;
 use App\Models\ProductXProductMaterial;
 use App\Models\ProductXProductVariance;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
 
-    private $rules;
-
-    // Construktor
-    public function __construct(Request $req)
-    {
-        $this->rules = [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'product_category_id' => 'required|numeric|exists:App\Models\ProductCategory,id',
-            'promo_id' => 'nullable|exists:App\Models\Promo,id',
-            // 'selling_type_id' => 'required|exists:App\Models\SellingType,id',
-            'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
-            'product_image' => 'nullable|mimes:jpeg,jpg,png|max:512',
-            'name' => 'required|min:3',
-            'expired_date' => 'nullable',
-            'is_sales' => 'nullable',
-            'is_retail' => 'nullable',
-            'sales_price' => Rule::requiredIf($req->is_sales == 1),
-            'unit_price' => 'nullable',
-            'description' => 'nullable',
-        ];
-    }
+    private $rules, $messages, $attributes;
 
     // Validation
-    public function validation($req)
+    public function validation(Request $req, $id = null)
     {
-        return Validator::make($req->all(), $this->rules);
+        $this->rules = [
+            'outlet_id' => 'required|exists:App\Models\Outlet,id',
+            'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
+            'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
+            'product_image' => 'nullable|mimes:jpeg,jpg,png|max:512',
+            'name' => 'required|max:255',
+            'sales_price' => 'required',
+            'unit_price' => 'nullable',
+            'expired_date' => 'nullable',
+            'description' => 'nullable',
+        ];
+        $this->messages = [
+            '*.required' => 'Kolom :attribute tidak boleh kosong',
+            'product_image.mimes' => ':attribute harus berformat JPEG, JPG, PNG',
+            'product_image.max' => ':Ukuran maksimal :attribute 512Kb',
+        ];
+        $this->attributes = [
+            'outlet_id' => 'Outlet',
+            'name' => 'Nama',
+            'product_category_id' => 'Kategori',
+            'code' => 'Kode Barcode',
+            'product_image' => 'Gambar',
+            'sales_price' => 'Harga Jual',
+        ];
+        if ($id) {
+            $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,deleted_at,NULL';
+        }
+        return Validator::make($req->all(), $this->rules, $this->messages, $this->attributes);
     }
 
 
@@ -52,15 +60,7 @@ class ProductController extends Controller
     public function index(Request $req)
     {
         try {
-
             $data = Product::has('productCategory')->where('outlet_id', $req->outlet_id);
-
-            // Filter Selling Type
-            if ($req->sellingTypeId) {
-                $data->where('selling_type_id', $req->sellingTypeId);
-            }
-
-            // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
@@ -87,8 +87,6 @@ class ProductController extends Controller
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -288,21 +286,31 @@ class ProductController extends Controller
         }
     }
 
-
-    // Get 1 Row Data - Master Data
+    // Get
     public function getForMaster(Request $req, $id)
     {
         try {
-            // Query Data
-            $data = Product::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory', 'productXProductMaterials.productMaterial')->first();
-            // Return JSON
-            return response()->json($data);
+            $data = Product::find($id);
+            if (!$data) return response()->json([], 201);
+            $data = Product::whereId($id)->get()->transform(function (Product $item) {
+                $selectedProductId = [];
+                $selectedBundle = [];
+                foreach ($item->parentProductBundle as $index => $value) {
+                    array_push($selectedProductId, $value->id);
+                    array_push($selectedBundle, [
+                        $index + 1, $value->content_product_name, $value->quantity . " Pcs", null, $value->id
+                    ]);
+                }
+                $item['selected_product_id'] = $selectedProductId;
+                $item['selected_bundle'] = $selectedBundle;
+                $item['expired_date'] = $item->productXProductMaterials->first()->productMaterial->expired_date ?? date('Y-m-d');
+                $item['unit_price'] = $item->productXProductMaterials->first()->productMaterial->inventory->unit_price ?? 0;
+                $item['product_category_name'] = $item->productCategory->name ?? '';
+                $item['promo_name'] = $item->promo->name ?? '';
+                return $item;
+            });
+            return response()->json($data[0], 200);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -377,97 +385,79 @@ class ProductController extends Controller
     // Store Data
     public function store(Request $req)
     {
-        // $this->rules['selling_type_id'] = [Rule::requiredIf($req->type == 0), 'exists:App\Models\SellingType,id'];
         $validator = $this->validation($req);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
-            if (!isset($req->maintain_stock)) $req->maintain_stock = 0;
-
-            if ($req->unit_price == "") $req->unit_price = $req->sales_price;
-
-            if ($req->promo_id == 0) $req->promo_id = 1;
-
-            if (!isset($req->selling_type_id)) $req->selling_type_id = 1;
-
-            if ($req->selling_type_id == 2) $req->promo_id = 1;
-
-            if (!isset($req->is_retail)) $req->is_retail = 1;
-
-            $req->is_sales == null ? $req->is_sales = 0 : false;
-            $req->sales_price == null ? $req->sales_price = 0 : false;
-
-            // Upload Image
-            $imageName = 'default-product.svg';
-            if ($req->hasFile('product_image')) {
-                $image = $req->file('product_image');
-                $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/product'), $imageName);
-            }
-
-            // Insert Product
-            $product = new Product;
-            $product->outlet_id = $req->outlet_id;
-            $product->product_category_id = $req->product_category_id;
-            $product->selling_type_id = 1;
-            $product->promo_id = $req->promo_id;
-            $product->is_service = $req->type;
-            $product->code = $req->code;
-            $product->image = $imageName;
-            $product->name = $req->name;
-            $product->is_sales = $req->is_sales;
-            $product->is_retail = $req->is_retail;
-            $product->maintain_stock = $req->maintain_stock;
-            $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-            $product->description = $req->description;
-            $product->save();
-
-            if ($req->is_retail == 1) {
-                // Insert ProductMaterial
-                $material = new ProductMaterial;
-                $material->outlet_id = $req->outlet_id;
-                $material->uom_id = 4;
-                $material->name = $req->name;
-                $material->description = $req->description;
-                if ($req->expired_date != null) {
-                    $material->expired_date = $req->expired_date;
+            $product = DB::transaction(function () use ($req) {
+                $product = new Product();
+                // Upload Image
+                $imageName = 'default-product.svg';
+                if ($req->hasFile('product_image')) {
+                    $image = $req->file('product_image');
+                    $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('image/product'), $imageName);
                 }
-                $material->save();
-
-                // Insert Inventory
-                $inventory = new Inventory;
-                $inventory->outlet_id = $req->outlet_id;
-                $inventory->uom_id = 4;
-                $inventory->product_material_id = $material->id;
-                if ($req->type == 1) {
-                    $req->unit_price = $product->sales_price;
+                $product->outlet_id = $req->outlet_id;
+                $product->is_service = $req->type;
+                $product->selling_type_id = 1;
+                $product->product_category_id = $req->product_category_id;
+                $product->code = $req->code;
+                $product->name = $req->name;
+                $product->image = $imageName;
+                $product->is_sales = 1;
+                $product->is_bundle = $req->is_bundle ?? 0;
+                $product->is_retail = 1;
+                $product->maintain_stock = $req->maintain_stock ?? 0;
+                $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
+                $product->description = $req->description;
+                $product->save();
+                if ($product->is_retail == 1) {
+                    // Insert ProductMaterial
+                    $material = new ProductMaterial();
+                    $material->outlet_id = $req->outlet_id;
+                    $material->uom_id = 4;
+                    $material->name = $req->name;
+                    $material->description = $req->description;
+                    $material->expired_date = $req->expired_date ?? date('Y-m-d');
+                    $material->save();
+                    // Insert Inventory
+                    $inventory = new Inventory();
+                    $inventory->outlet_id = $req->outlet_id;
+                    $inventory->uom_id = 4;
+                    $inventory->product_material_id = $material->id;
+                    $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
+                    $inventory->save();
+                    // Insert ProductXProductMaterial
+                    $productXProductMaterial = new ProductXProductMaterial();
+                    $productXProductMaterial->outlet_id = $req->outlet_id;
+                    $productXProductMaterial->product_id = $product->id;
+                    $productXProductMaterial->product_material_id = $material->id;
+                    $productXProductMaterial->quantity = 1;
+                    $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
+                    $productXProductMaterial->save();
                 }
-                $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-                $inventory->save();
-
-                // Insert ProductXProductMaterial
-                $productXProductMaterial = new ProductXProductMaterial;
-                $productXProductMaterial->outlet_id = $req->outlet_id;
-                $productXProductMaterial->product_id = $product->id;
-                $productXProductMaterial->product_material_id = $material->id;
-                $productXProductMaterial->quantity = 1;
-                $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
-                $productXProductMaterial->save();
-            }
-
+                if ($product->is_bundle == 1) {
+                    // Insert ProductXBundle
+                    $bundleData = json_decode($req->bundle_data);
+                    foreach ($bundleData as $data) {
+                        $productXBundle = new ProductXBundle();
+                        $productXBundle->outlet_id = $req->outlet_id;
+                        $productXBundle->parent_product_id = $product->id;
+                        $productXBundle->content_product_id = $data[4];
+                        $productXBundle->content_product_name = $data[1];
+                        $productXBundle->quantity = explode(" ", $data[2])[0];
+                        $productXBundle->save();
+                    }
+                }
+                return $product;
+            });
             // Return Response
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
+                'message' => 'Berhasil Menambah Produk!',
                 'id' => $product->id
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -476,72 +466,90 @@ class ProductController extends Controller
     // Update Data
     public function update(Request $req, $id)
     {
-        $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,deleted_at,NULL';
-        $this->rules['selling_type_id'] = 'nullable';
-        $validator = $this->validation($req);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
+        $validator = $this->validation($req, $id);
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            if ($req->promo_id == 0) $req->promo_id = 1;
-            if (!isset($req->maintain_stock)) $req->maintain_stock = 0;
-            if ($req->selling_type_id == 2) $req->promo_id = 1;
-            if (!isset($req->is_retail)) $req->is_retail = 1;
-
-            $product = Product::findOrFail($id);
-
-            // Update Image
-            if ($req->hasFile('product_image')) {
-                // Delete Old Image
-                if ($product->image !== 'default-product.svg') {
-                    unlink(public_path('image/product/' . $product->image));
-                }
+            $product = DB::transaction(function () use ($req, $id) {
+                $product = Product::find($id);
                 // Upload Image
-                $image = $req->file('product_image');
-                $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/product'), $imageName);
-                $product->image = $imageName;
-            }
-
-            // Update Product
-            $product->outlet_id = $req->outlet_id;
-            $product->product_category_id = $req->product_category_id;
-            $product->promo_id = $req->promo_id;
-            $product->code = $req->code;
-            $product->name = $req->name;
-            $product->is_sales = $req->is_sales;
-            $product->is_retail = $req->is_retail;
-            $product->maintain_stock = $req->maintain_stock;
-            $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-            $product->description = $req->description;
-            $product->save();
-
-            if ($product->is_retail == 1) {
-                // Update Product Material
-                $material = ProductXProductMaterial::where('product_id', $product->id)->first();
-                if (!empty($material)) {
-                    $materialId = $material->product_material_id;
-                    $material = ProductMaterial::whereId($materialId)->first();
-                    $material->name = $product->name;
-                    if ($req->expired_date != '') {
-                        $material->expired_date = $req->expired_date;
+                if ($req->hasFile('product_image')) {
+                    // Delete Old Image
+                    if ($product->image !== 'default-product.svg') {
+                        unlink(public_path('image/product/' . $product->image));
                     }
-                    $material->save();
-
-                    // Update Inventory
-                    $inventory = Inventory::where('product_material_id', $materialId)->first();
-                    $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-                    $inventory->save();
+                    // Upload Image
+                    $image = $req->file('product_image');
+                    $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('image/product'), $imageName);
+                    $product->image = $imageName;
                 }
-            }
-
+                $product->outlet_id = $req->outlet_id;
+                $product->is_service = $req->type;
+                $product->selling_type_id = 1;
+                $product->product_category_id = $req->product_category_id;
+                $product->code = $req->code;
+                $product->name = $req->name;
+                $product->is_sales = 1;
+                $product->is_bundle = $req->is_bundle ?? 0;
+                $product->is_retail = 1;
+                $product->maintain_stock = $req->maintain_stock ?? 0;
+                $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
+                $product->description = $req->description;
+                $product->save();
+                if ($product->is_retail == 1) {
+                    $productXProductMaterial = ProductXProductMaterial::where('product_id', $product->id)->first();
+                    // Delete Old ProductMaterial
+                    ProductMaterial::whereId($productXProductMaterial->product_material_id)->forceDelete();
+                    // Insert ProductMaterial
+                    $material = new ProductMaterial();
+                    $material->outlet_id = $req->outlet_id;
+                    $material->uom_id = 4;
+                    $material->name = $req->name;
+                    $material->description = $req->description;
+                    $material->expired_date = $req->expired_date ?? date('Y-m-d');
+                    $material->save();
+                    // Delete Old Inventory
+                    Inventory::where('product_material_id', $productXProductMaterial->product_material_id)->forceDelete();
+                    // Insert Inventory
+                    $inventory = new Inventory();
+                    $inventory->outlet_id = $req->outlet_id;
+                    $inventory->uom_id = 4;
+                    $inventory->product_material_id = $material->id;
+                    $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
+                    $inventory->save();
+                    // Delete Old ProductXProductMaterial
+                    $productXProductMaterial->forceDelete();
+                    // Insert ProductXProductMaterial
+                    $productXProductMaterial = new ProductXProductMaterial();
+                    $productXProductMaterial->outlet_id = $req->outlet_id;
+                    $productXProductMaterial->product_id = $product->id;
+                    $productXProductMaterial->product_material_id = $material->id;
+                    $productXProductMaterial->quantity = 1;
+                    $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
+                    $productXProductMaterial->save();
+                }
+                if ($product->is_bundle == 1) {
+                    // Delete Old ProductXBundle
+                    ProductXBundle::where('parent_product_id', $id)->forceDelete();
+                    // Insert ProductXBundle
+                    $bundleData = json_decode($req->bundle_data);
+                    foreach ($bundleData as $data) {
+                        $productXBundle = new ProductXBundle();
+                        $productXBundle->outlet_id = $req->outlet_id;
+                        $productXBundle->parent_product_id = $product->id;
+                        $productXBundle->content_product_id = $data[4];
+                        $productXBundle->content_product_name = $data[1];
+                        $productXBundle->quantity = explode(" ", $data[2])[0];
+                        $productXBundle->save();
+                    }
+                }
+                return $product;
+            });
             // Return Response
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!',
-                'id' => $product->id,
+                'message' => 'Berhasil Mengubah Produk!',
+                'id' => $product->id
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -606,19 +614,19 @@ class ProductController extends Controller
                 ['outlet_id', $req->outlet_id]
             ])->get();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('name', function($data) {
-                return $data->productVariance->name ?? '';
-            })
-            ->editColumn('additional_price', function ($data) {
-                return 'Rp ' . number_format($data->additional_price, 0, null, '.');
-            })
-            ->addColumn('action', function ($data) use ($product_id, $req) {
-                $productId = $product_id;
-                $req->has('purpose') && $req->purpose == 'cashier' ? $purpose = 'cashier' : $purpose = 'display';
-                return view('component.product_varian_action_column', compact('data', 'productId', 'purpose'))->render();
-            })
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('name', function ($data) {
+                    return $data->productVariance->name ?? '';
+                })
+                // ->editColumn('additional_price', function ($data) {
+                //     return 'Rp ' . number_format($data->additional_price, 0, null, '.');
+                // })
+                ->addColumn('action', function ($data) use ($product_id, $req) {
+                    $productId = $product_id;
+                    $req->has('purpose') && $req->purpose == 'cashier' ? $purpose = 'cashier' : $purpose = 'display';
+                    return view('component.product_varian_action_column', compact('data', 'productId', 'purpose'))->render();
+                })
+                ->make(true);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -628,7 +636,7 @@ class ProductController extends Controller
     public function selectProductVarian(Request $req)
     {
         try {
-            $data = ProductVariance::where('outlet_id', $req->outlet_id)->whereDoesntHave('productXProductVariance', function(Builder $query) use ($req) {
+            $data = ProductVariance::where('outlet_id', $req->outlet_id)->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
                 $query->where([
                     ['product_id', $req->id],
                     ['outlet_id', $req->outlet_id]
@@ -732,5 +740,4 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
