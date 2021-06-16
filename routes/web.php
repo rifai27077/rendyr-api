@@ -594,6 +594,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/product/{id}', 'ProductController@update');
     // Delete Data
     $router->delete('/product/{id}', 'ProductController@delete');
+    $router->get('/products/get-no-promo/{promo_id}', 'ProductController@getNoPromo');
     // Other
     $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
     $router->get('/products/all', 'ProductController@all');
@@ -706,14 +707,17 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/promos', 'PromoController@index');
     // Create Page
     $router->post('/promo', 'PromoController@store');
+    // Add Product
+    $router->post('/promo/add-product/{id}', 'PromoController@addProduct');
     // Update Page
     $router->put('/promo/{id}', 'PromoController@update');
+    $router->put('/promo/remove-product/{id}', 'PromoController@removeProduct');
     // Delete Data
     $router->delete('/promo/{id}', 'PromoController@delete');
     // Other
     $router->get('/promos/fetch', 'PromoController@fetch');
     // Detail Page
-    $router->get('/promo/detail/{id}', 'PromoController@detail');
+    $router->get('/promo/get-products/{id}', 'PromoController@detail');
     $router->get('/promo/{id}', 'PromoController@get');
 
 

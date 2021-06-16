@@ -119,18 +119,15 @@ class ProductController extends Controller
     public function fetch(Request $req)
     {
         try {
-            // Query Data
             $data = Product::has('productXProductMaterials')->has('productCategory')->where([
                 ['outlet_id', $req->outlet_id],
                 ['selling_type_id', 1],
                 ['is_sales', 1]
             ]);
-
             // Filter Category
             if ($req->categoryId != null && $req->categoryId != 'all') {
                 $data->where('product_category_id', $req->categoryId);
             }
-
             // Search
             if ($req->search != null) {
                 $data->where([
@@ -138,17 +135,14 @@ class ProductController extends Controller
                     ['is_sales', 1],
                     ['selling_type_id', 1],
                     ['name', 'like', "%$req->search%"]
-                ])
-                    ->orWhere([
-                        ['outlet_id', $req->outlet_id],
-                        ['is_sales', 1],
-                        ['selling_type_id', 1],
-                        ['code', 'like', "%$req->search%"]
-                    ]);
+                ])->orWhere([
+                    ['outlet_id', $req->outlet_id],
+                    ['is_sales', 1],
+                    ['selling_type_id', 1],
+                    ['code', 'like', "%$req->search%"]
+                ]);
             }
-
-            $data = $data->with('promo:id,amount,is_percent,end_date')->with('productXProductVariances')->orderBy('created_at', 'ASC')->get();
-
+            $data = $data->with('productXProductVariances')->orderBy('created_at', 'ASC')->get();
             $data->transform(function ($item) {
                 $arr = [];
                 $isExpired = false;
@@ -163,12 +157,14 @@ class ProductController extends Controller
                         $isExpired = true;
                     }
                 }
-                if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
-                    $promoExpired = true;
-                    $item->promo->amount = 0;
-                } else {
-                    $promoExpired = false;
-                }
+                if ($item->promo) {
+                    if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
+                        $promoExpired = true;
+                        $item->promo->amount = 0;
+                    } else {
+                        $promoExpired = false;
+                    }
+                } else $promoExpired = false;
                 $item['is_promo_expired'] = $promoExpired;
                 $item['is_expired'] = $isExpired;
                 $item['manage_stock'] = $manageStock;
@@ -178,12 +174,8 @@ class ProductController extends Controller
                 }
                 return $item;
             });
-
-            // Return JSON
-            return response()->json($data);
+            return response()->json($data, 200);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -729,4 +721,27 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // Get Product With No Promo
+    public function getNoPromo(Request $req, $promo_id)
+    {
+        try {
+            $data = Product::has('productCategory')->where('promo_id', null);
+            return DataTables::of($data->get())
+                ->addIndexColumn()
+                ->editColumn('sales_price', function($data) {
+                    return 'Rp ' . number_format($data->sales_price);
+                })
+                ->addColumn('category_name', function($data) {
+                    return $data->productCategory->name;
+                })
+                ->addColumn('category_name', function($data) {
+                    return $data->productCategory->name;
+                })
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 }

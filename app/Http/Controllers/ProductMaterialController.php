@@ -382,7 +382,6 @@ class ProductMaterialController extends Controller
             $isRetail = Product::whereId($id)->first()->is_retail;
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->removeColumn('id')
                 ->editColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->productMaterial->inventory->unit_price, null, null, '.');
                 })
@@ -392,8 +391,8 @@ class ProductMaterialController extends Controller
                 ->addColumn('name', function ($data) {
                     return $data->productMaterial->name;
                 })
-                ->editColumn('quantity', function ($data) {
-                    return $data->quantity . ' ' . $data->productMaterial->uom->name;
+                ->addColumn('display_quantity', function ($data) {
+                    return round($data->quantity) . ' ' . $data->productMaterial->uom->name;
                 })
                 ->addColumn('available_stock', function ($data) {
                     return $data->productMaterial->inventory->quantity . ' ' . $data->productMaterial->uom->name;
@@ -484,7 +483,7 @@ class ProductMaterialController extends Controller
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Data!'
+                'message' => 'Berhasil Mengubah Jumlah!'
             ]);
         } catch (\Exception $e) {
 
