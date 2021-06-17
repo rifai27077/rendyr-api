@@ -13,25 +13,23 @@ use App\Rules\EmailUnique;
 class CustomerController extends Controller
 {
 
-    private $rules;
+    private $rules, $messages, $attributes;
 
-    // Construktor
-    public function __construct()
+    // Validation
+    public function validation($req, $id = null)
     {
         $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'customer_type_id' => 'nullable|exists:App\Models\CustomerType,id',
             'name' => 'required|min:3',
-            'email' => 'nullable|email:rfc,dns|unique:customers,email',
+            'email' => 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL',
             'description' => 'nullable',
             'address' => 'nullable',
             'phone' => 'required|numeric|min:10'
         ];
-    }
-
-    // Validation
-    public function validation($req)
-    {
+        if ($id) {
+            $this->rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,' . $id . ',id,deleted_at,NULL';
+        }
         return Validator::make($req->all(), $this->rules);
     }
 
@@ -72,12 +70,10 @@ class CustomerController extends Controller
                 })
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -96,12 +92,10 @@ class CustomerController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -119,12 +113,10 @@ class CustomerController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -155,12 +147,10 @@ class CustomerController extends Controller
                     return view('component.customer_order_history_action_column', compact('data'))->render();
                 })
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -188,12 +178,10 @@ class CustomerController extends Controller
                     return 'Rp ' . number_format($data->total_amount);
                 })
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -234,12 +222,10 @@ class CustomerController extends Controller
                 'name' => $customer->name,
                 'id' => $customer->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -248,8 +234,7 @@ class CustomerController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $this->rules['email'] = 'email:rfc,dns|unique:customers,email,' . $id;
-        $validator = $this->validation($req);
+        $validator = $this->validation($req, $id);
 
         // Gagal
         if ($validator->fails()) {
@@ -275,12 +260,10 @@ class CustomerController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $customer->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -298,13 +281,10 @@ class CustomerController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }
