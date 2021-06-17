@@ -47,6 +47,9 @@ class SaleOrderController extends Controller
                 ->addColumn('material_name', function ($data) {
                     return $data->productMaterial->name ?? '';
                 })
+                ->addColumn('type', function ($data) {
+                    return $data->productMaterial->productXProductMaterial->product->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
+                })
                 ->addColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->unit_price);
                 })
@@ -62,7 +65,6 @@ class SaleOrderController extends Controller
                 ->addColumn('customer_name', function ($data) {
                     return $data->customer->name ?? '';
                 })
-                ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {

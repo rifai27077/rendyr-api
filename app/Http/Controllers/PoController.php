@@ -48,6 +48,9 @@ class PoController extends Controller
                     $outlet_id = $req->outlet_id;
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
+                ->addColumn('type', function ($data) {
+                    return $data->productMaterial->productXProductMaterial->product->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
+                })
                 ->addColumn('material_name', function ($data) {
                     return $data->productMaterial->name ?? '';
                 })
@@ -64,13 +67,8 @@ class PoController extends Controller
                     return 'Rp ' . number_format($data->total_amount);
                 })
                 ->addColumn('supplier_name', function ($data) {
-                    if ($data->supplier) {
-                        return $data->supplier->name;
-                    } else {
-                        return '';
-                    }
+                    return $data->supplier->name ?? '';
                 })
-                ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
