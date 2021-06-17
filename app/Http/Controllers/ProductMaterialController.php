@@ -337,6 +337,9 @@ class ProductMaterialController extends Controller
                         return '0 ' . $data->uom->name;
                     }
                 })
+                ->addColumn('quantity', function ($data) {
+                    return $data->inventory->quantity ?? 0;
+                })
                 ->addColumn('action', function ($data) use ($req) {
                     $purpose = 'select';
                     $productId = $req->id;
