@@ -34,7 +34,10 @@ class ProductMaterialController extends Controller
     {
         try {
 
-            $data = ProductMaterial::has('inventory')->where('outlet_id', $req->outlet_id);
+            $data = ProductMaterial::has('inventory')->where([
+                ['outlet_id', $req->outlet_id],
+                ['is_bundle', 0]
+            ]);
 
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
@@ -176,6 +179,7 @@ class ProductMaterialController extends Controller
             $material = new ProductMaterial;
             $material->outlet_id = $req->outlet_id;
             $material->uom_id = $req->uom_id;
+            $material->is_bundle = 0;
             $material->name = $req->name;
             $material->min_stock = $req->min_stock;
             if ($req->expired_date != '') {
@@ -319,10 +323,12 @@ class ProductMaterialController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::where('outlet_id', $req->outlet_id)->whereDoesntHave('productXProductMaterial', function (Builder $query) use ($req) {
+            $data = ProductMaterial::where([
+                ['outlet_id', $req->outlet_id],
+                ['is_bundle', 0]
+            ])->whereDoesntHave('productXProductMaterial', function (Builder $query) use ($req) {
                 $query->where([
                     ['product_id', $req->id],
-                    ['outlet_id', $req->outlet_id]
                 ]);
             })->get();
             return DataTables::of($data)

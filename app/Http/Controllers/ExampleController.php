@@ -11,7 +11,7 @@ class ExampleController extends Controller
     public function fetch(Request $req)
     {
         try {
-            $data = Product::has('productXProductMaterials')->has('productCategory')->where([
+            $data = Product::has('productCategory')->where([
                 ['outlet_id', $req->outlet_id],
                 ['selling_type_id', 1],
                 ['is_sales', 1]

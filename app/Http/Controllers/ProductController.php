@@ -290,7 +290,7 @@ class ProductController extends Controller
                 foreach ($item->parentProductBundle as $index => $value) {
                     array_push($selectedProductId, $value->id);
                     array_push($selectedBundle, [
-                        $index + 1, $value->content_product_name, $value->quantity . " Pcs", null, $value->id
+                        $index + 1, $value->contentProduct->image, $value->content_product_name, $value->quantity . " Pcs", null, $value->id
                     ]);
                 }
                 $item['selected_product_id'] = $selectedProductId;
@@ -324,7 +324,6 @@ class ProductController extends Controller
                     array_push($arr, $stock);
                 }
                 $item['stock'] = min($arr);
-                $item
                 return $item;
             });
 
@@ -409,6 +408,7 @@ class ProductController extends Controller
                     $material = new ProductMaterial();
                     $material->outlet_id = $req->outlet_id;
                     $material->uom_id = 4;
+                    $material->is_bundle = $product->is_bundle;
                     $material->name = $req->name;
                     $material->description = $req->description;
                     $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
@@ -497,6 +497,7 @@ class ProductController extends Controller
                     $material = new ProductMaterial();
                     $material->outlet_id = $req->outlet_id;
                     $material->uom_id = 4;
+                    $material->is_bundle = $product->is_bundle;
                     $material->name = $req->name;
                     $material->description = $req->description;
                     $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
@@ -824,5 +825,4 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
