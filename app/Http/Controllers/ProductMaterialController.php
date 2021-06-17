@@ -42,17 +42,6 @@ class ProductMaterialController extends Controller
 
             $data = $data->orderBy('created_at', 'DESC')->get();
 
-            // // Filter From Bahan Baku Retail
-            // $newData = $data->transform(function($item) {
-            //     if ($item->productXProductMaterial->product->is_retail == 0) {
-            //         return $item;
-            //     }
-            // });
-
-            // $newData = $newData->filter(function($item) {
-            //     return !is_null($item);
-            // });
-
             // Query Data
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -61,7 +50,7 @@ class ProductMaterialController extends Controller
                     $outlet_id = $req->outlet_id;
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
-                ->addColumn('supplier_name', function($data) use ($req) {
+                ->addColumn('supplier_name', function ($data) use ($req) {
                     if ($data->supplier) {
                         return $data->supplier->name;
                     } else {
@@ -77,6 +66,9 @@ class ProductMaterialController extends Controller
                     } else {
                         return '-';
                     }
+                })
+                ->addColumn('stock', function ($data) {
+                    return $data->inventory->quantity ?? 0;
                 })
                 ->addColumn('is_expired', function ($data) {
                     if ($data->expired_date != null) {
@@ -100,23 +92,14 @@ class ProductMaterialController extends Controller
     public function get(Request $req, $id)
     {
         try {
-
             // Query Data
-            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price')->whereId($id)->get();
-            $data = $data->map(function ($item) {
-                if ($item->productXProductMaterial) {
-                    $item['is_retail'] = $item->productXProductMaterial->product->is_retail;
-                } else {
-                    $item['is_retail'] = 0;
-                }
+            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price,quantity')->whereId($id)->get()->transform(function ($item) {
+                $item['is_retail'] = $item->productXProductMaterial->product->is_retail ?? 0;
                 return $item;
             })[0];
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -126,7 +109,7 @@ class ProductMaterialController extends Controller
     {
         try {
             // Get Data
-            $data = Product::whereHas('productXProductMaterials', function(Builder $query) use($id) {
+            $data = Product::whereHas('productXProductMaterials', function (Builder $query) use ($id) {
                 $query->where('product_material_id', $id);
             })->get();
 

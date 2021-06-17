@@ -410,7 +410,7 @@ class ProductController extends Controller
                     $material->uom_id = 4;
                     $material->name = $req->name;
                     $material->description = $req->description;
-                    $material->expired_date = $req->expired_date ?? date('Y-m-d');
+                    $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
                     $material->save();
                     // Insert Inventory
                     $inventory = new Inventory();
@@ -498,7 +498,7 @@ class ProductController extends Controller
                     $material->uom_id = 4;
                     $material->name = $req->name;
                     $material->description = $req->description;
-                    $material->expired_date = $req->expired_date ?? date('Y-m-d');
+                    $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
                     $material->save();
                     // Delete Old Inventory
                     Inventory::where('product_material_id', $productXProductMaterial->product_material_id)->forceDelete();
@@ -726,19 +726,81 @@ class ProductController extends Controller
     public function getNoPromo(Request $req, $promo_id)
     {
         try {
-            $data = Product::has('productCategory')->where('promo_id', null);
+            $data = Product::has('productCategory')->where([
+                ['promo_id', null],
+                ['outlet_id', $req->outlet_id]
+            ]);
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->editColumn('sales_price', function($data) {
+                ->editColumn('sales_price', function ($data) {
                     return 'Rp ' . number_format($data->sales_price);
                 })
-                ->addColumn('category_name', function($data) {
-                    return $data->productCategory->name;
-                })
-                ->addColumn('category_name', function($data) {
+                ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
                 })
                 ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getProductHasProductMaterial(Request $req)
+    {
+        try {
+            $data = Product::has('productCategory')->where([
+                ['is_retail', 0],
+                ['outlet_id', $req->outlet_id]
+            ]);
+            return DataTables::of($data->get())
+                ->addIndexColumn()
+                ->editColumn('sales_price', function ($data) {
+                    return 'Rp ' . number_format($data->sales_price);
+                })
+                ->addColumn('category_name', function ($data) {
+                    return $data->productCategory->name;
+                })
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getNoProductMaterial(Request $req)
+    {
+        try {
+            $data = Product::has('productCategory')->where([
+                ['is_retail', 1],
+                ['is_bundle', 0],
+                ['outlet_id', $req->outlet_id]
+            ]);
+            return DataTables::of($data->get())
+                ->addIndexColumn()
+                ->editColumn('sales_price', function ($data) {
+                    return 'Rp ' . number_format($data->sales_price);
+                })
+                ->addColumn('category_name', function ($data) {
+                    return $data->productCategory->name;
+                })
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function updateIsRetail(Request $req)
+    {
+        try {
+            $products = json_decode($req->products_id, true);
+            foreach ($products as $value) {
+                $product = Product::find($value['id']);
+                $product->is_retail = 0;
+                $product->save();
+            }
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Produk!'
+            ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }

@@ -591,11 +591,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Create Page
     $router->post('/product', 'ProductController@store');
     // Update Page
+    $router->put('/product/update-is-retail', 'ProductController@updateIsRetail');
     $router->put('/product/{id}', 'ProductController@update');
     // Delete Data
     $router->delete('/product/{id}', 'ProductController@delete');
     $router->get('/products/get-no-promo/{promo_id}', 'ProductController@getNoPromo');
     // Other
+    $router->get('/products/get-product-has-product-material', 'ProductController@getProductHasProductMaterial');
+    $router->get('/products/get-no-product-material', 'ProductController@getNoProductMaterial');
     $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
     $router->get('/products/all', 'ProductController@all');
     $router->get('/products/fetch', 'ProductController@fetch');
