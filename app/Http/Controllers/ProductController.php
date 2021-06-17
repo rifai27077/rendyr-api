@@ -324,6 +324,7 @@ class ProductController extends Controller
                     array_push($arr, $stock);
                 }
                 $item['stock'] = min($arr);
+                $item
                 return $item;
             });
 
