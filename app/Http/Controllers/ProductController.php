@@ -787,7 +787,7 @@ class ProductController extends Controller
         }
     }
 
-    public function updateIsRetail(Request $req)
+    public function activateRecipe(Request $req)
     {
         try {
             $products = json_decode($req->products_id, true);
@@ -800,6 +800,24 @@ class ProductController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Produk!'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function nonActivateRecipe(Request $req, $id)
+    {
+        try {
+            $product = Product::find($id);
+            $product->is_retail = 1;
+            $product->save();
+            $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
+            $productXProductMaterial->forceDelete();
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menonaktifkan Resep!'
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);

@@ -591,7 +591,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Create Page
     $router->post('/product', 'ProductController@store');
     // Update Page
-    $router->put('/product/update-is-retail', 'ProductController@updateIsRetail');
+    $router->put('/product/activate-recipe', 'ProductController@activateRecipe');
+    $router->put('/product/non-activate-recipe/{id}', 'ProductController@nonActivateRecipe');
     $router->put('/product/{id}', 'ProductController@update');
     // Delete Data
     $router->delete('/product/{id}', 'ProductController@delete');
