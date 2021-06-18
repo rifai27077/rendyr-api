@@ -19,7 +19,7 @@ class ReferalCodeController extends Controller
         $this->rules = [
             'outlet_id' => 'required|exists:outlets,id',
             'marketing_partner_id' => 'required|exists:marketing_partners,id',
-            'referal_code' => 'required|digits:24|unique:marketing_referal_codes,referal_code',
+            'referal_code' => 'required|unique:marketing_referal_codes,referal_code',
             'customer_discount' => 'required|numeric',
             'marketing_cashback' => 'required|numeric',
             'marketing_cashback_type' => 'required'
@@ -64,7 +64,6 @@ class ReferalCodeController extends Controller
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
-            ->removeColumn('id')
             ->rawColumns(['action'])
             ->make(true);
         } catch (\Exception $e) {
@@ -132,7 +131,7 @@ class ReferalCodeController extends Controller
     // Update
     public function update(Request $req, $id)
     {
-        $this->rules['referal_code'] = 'required|numeric|digits:6|unique:marketing_referal_codes,referal_code,' . $id;
+        $this->rules['referal_code'] = 'required|numeric|unique:marketing_referal_codes,referal_code,' . $id;
         $validator = $this->validation($req);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
