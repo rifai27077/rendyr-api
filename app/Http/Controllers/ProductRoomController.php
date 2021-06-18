@@ -14,13 +14,13 @@ class ProductRoomController extends Controller
     public function kitchen(Request $req)
     {
         try {
-            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type',1)->get();
+            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type', 1)->get();
 
             // dd($data);
             // Query Data
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function($data) use($req) {
+                ->addColumn('action', function ($data) use ($req) {
                     $url = 'product-room';
                     $outlet_id = $req->outlet_id;
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
@@ -33,25 +33,23 @@ class ProductRoomController extends Controller
                 })
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
     public function bar(Request $req)
     {
         try {
-            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type',2)->get();
+            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type', 2)->get();
 
             // dd($data);
             // Query Data
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function($data) use($req) {
+                ->addColumn('action', function ($data) use ($req) {
                     $url = 'product-room';
                     $outlet_id = $req->outlet_id;
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
@@ -67,12 +65,10 @@ class ProductRoomController extends Controller
                 })
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -81,14 +77,13 @@ class ProductRoomController extends Controller
         try {
 
             // Query Data
-            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type',1)->get();
+            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type', 1)->get();
 
             return response()->json($data);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -97,38 +92,35 @@ class ProductRoomController extends Controller
         try {
 
             // Query Data
-            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type',2)->get();
+            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type', 2)->get();
 
             return response()->json($data);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
 
-     // Get 1 Data
-     public function get(Request $req, $id)
-     {
-         try {
+    // Get 1 Data
+    public function get(Request $req, $id)
+    {
+        try {
 
-             // Query Data
-             $data = Product::where([
-                 ['outlet_id', $req->outlet_id],
-                 ['id', $id]
-             ])->first();
+            // Query Data
+            $data = Product::where([
+                ['outlet_id', $req->outlet_id],
+                ['id', $id]
+            ])->first();
 
-             // Return JSON
-             return response()->json($data);
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
 
-         } catch (\Exception $e) {
-
-             // Return Exception Message
-             return response()->json($e->getMessage(), 500);
-
-         }
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
     }
 
 
@@ -138,29 +130,17 @@ class ProductRoomController extends Controller
 
         // Berhasil
         try {
-
-            for($a = 0;$a < count($req->dataId);$a++)
-            {
-                $data = Product::whereId($req->dataId[$a])->first();
+            foreach (json_decode($req->dataId, true) as $value) {
+                $data = Product::whereId($value['id'])->first();
                 $data->room_type = 2;
                 $data->update();
-
-                if($a+1 == count($req->dataId)){
-                    return response()->json([
-                        'title' => 'success',
-                        'message' => 'Berhasil Mengubah Data!',
-                        'id' => $data->id
-                    ]);
-                }
             }
 
             return response()->json(['id' => $data->id], 200);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -170,33 +150,18 @@ class ProductRoomController extends Controller
 
         // Berhasil
         try {
-
-            for($a = 0;$a < count($req->dataId);$a++)
-            {
-                $data = Product::whereId($req->dataId[$a])->first();
+            foreach (json_decode($req->dataId, true) as $value) {
+                $data = Product::whereId($value['id'])->first();
                 $data->room_type = 1;
                 $data->update();
-
-                if($a+1 == count($req->dataId)){
-                    return response()->json([
-                        'title' => 'success',
-                        'message' => 'Berhasil Mengubah Data!',
-                        'id' => $data->id
-                    ]);
-                }
             }
 
             return response()->json(['id' => $data->id], 200);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
-
-
 
 }

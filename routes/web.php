@@ -958,6 +958,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/table-data', 'TablesController@list');
     // index all data
     $router->get('/table', 'TablesController@index');
+    $router->get('/table/get-card-mode', 'TablesController@getCardMode');
     // get
     $router->get('/table/{id}', 'TablesController@get');
     //store
