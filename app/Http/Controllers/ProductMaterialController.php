@@ -30,21 +30,19 @@ class ProductMaterialController extends Controller
 
 
     // Index Page Table
-    public function index(Request $req)
+    public function getRecipeDataTable(Request $req)
     {
         try {
-
             $data = ProductMaterial::has('inventory')->where([
                 ['outlet_id', $req->outlet_id],
                 ['is_bundle', 0]
-            ]);
-
+            ])->whereHas('productThroughProductXProductMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            });
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-
             $data = $data->orderBy('created_at', 'DESC')->get();
-
             // Query Data
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -80,12 +78,61 @@ class ProductMaterialController extends Controller
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
+    public function getMaterialDataTable(Request $req)
+    {
+        try {
+            $data = ProductMaterial::has('inventory')->where([
+                ['outlet_id', $req->outlet_id],
+                ['is_bundle', 0]
+            ])->whereHas('productThroughProductXProductMaterial', function (Builder $query) {
+                $query->where('is_retail', 1);
+            });
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+            }
+            $data = $data->orderBy('created_at', 'DESC')->get();
+            // Query Data
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'product-material';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('unit_price', function ($data) {
+                    return 'Rp ' . number_format($data->inventory->unit_price, 0, null, '.');
+                })
+                ->addColumn('minimal_stock', function($data) {
+                    return $data->min_stock . ' ' . $data->uom->name;
+                })
+                ->editColumn('expired_date', function ($data) {
+                    if ($data->expired_date) {
+                        return date('d-m-Y', strtotime($data->expired_date));
+                    } else {
+                        return '-';
+                    }
+                })
+                ->addColumn('stock', function ($data) {
+                    return $data->inventory->quantity ?? 0;
+                })
+                ->addColumn('is_expired', function ($data) {
+                    if ($data->expired_date != null) {
+                        date('Y-m-d', strtotime($data->expired_date)) <= date('Y-m-d') ? $isExpired = true : $isExpired = false;
+                        return $isExpired;
+                    } else {
+                        return false;
+                    }
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
     // Get 1 Data
     public function get(Request $req, $id)

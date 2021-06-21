@@ -652,7 +652,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     // Index Page
-    $router->get('/product-materials', 'ProductMaterialController@index');
+    $router->get('/product-materials/get-product-recipe', 'ProductMaterialController@getRecipeDataTable');
+    $router->get('/product-materials/get-product-material', 'ProductMaterialController@getMaterialDataTable');
     // Create Page
     $router->post('/product-material', 'ProductMaterialController@store');
     // Update Page
