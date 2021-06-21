@@ -7,6 +7,7 @@ use App\Models\Inventory;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ProductXProductMaterial;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -29,17 +30,15 @@ class PoController extends Controller
     }
 
 
-    // Get All Data
-    public function index(Request $req)
+    public function getRecipeDataTable(Request $req)
     {
         try {
-
-            $data = Po::where('outlet_id', $req->outlet_id)->has('productMaterial');
-
+            $data = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            });
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
             }
-
             // Query Data
             return DataTables::of($data->get())
                 ->addIndexColumn()
@@ -72,8 +71,51 @@ class PoController extends Controller
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
-            // Return Exception Message
+    public function getMaterialDataTable(Request $req)
+    {
+        try {
+            $data = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                $query->where('is_retail', 1);
+            });
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+            }
+            // Query Data
+            return DataTables::of($data->get())
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'po';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('type', function ($data) {
+                    return $data->productMaterial->productXProductMaterial->product->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
+                })
+                ->addColumn('material_name', function ($data) {
+                    return $data->productMaterial->name ?? '';
+                })
+                ->addColumn('unit_price', function ($data) {
+                    return 'Rp ' . number_format($data->unit_price);
+                })
+                ->editColumn('po_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->po_date));
+                })
+                ->editColumn('quantity', function ($data) {
+                    return $data->quantity . ' ' . $data->productMaterial->uom->name ?? 'Pcs';
+                })
+                ->editColumn('total_amount', function ($data) {
+                    return 'Rp ' . number_format($data->total_amount);
+                })
+                ->addColumn('supplier_name', function ($data) {
+                    return $data->supplier->name ?? '';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }

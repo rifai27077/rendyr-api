@@ -744,7 +744,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
     // Purchase Order Route
-    $router->get('/po', 'PoController@index');
+    $router->get('/purchase-order-recipe', 'PoController@getRecipeDataTable');
+    $router->get('/purchase-order-material', 'PoController@getMaterialDataTable');
     $router->get('/po/{id}', 'PoController@get');
     $router->get('/po/products/all', 'PoController@fetchProduct');
     $router->post('/po', 'PoController@store');
@@ -883,7 +884,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Sale Order Route
      */
 
-    $router->get('/sale-orders', 'SaleOrderController@index');
+    $router->get('/sale-orders', 'SaleOrderController@getRecipeDataTable');
+    $router->get('/sale-orders/get-material-datatable', 'SaleOrderController@getMaterialDataTable');
     $router->get('/sale-order/{id}', 'SaleOrderController@get');
     $router->post('/sale-order', 'SaleOrderController@store');
     $router->put('/sale-order/{id}', 'SaleOrderController@update');

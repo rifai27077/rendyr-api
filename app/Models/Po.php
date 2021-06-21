@@ -29,7 +29,7 @@ class Po extends Model
     // Belongs
     public function supplier()
     {
-        return $this->belongsTo(Supplier::class);
+        return $this->belongsTo(Supplier::class)->withTrashed();
     }
 
     public function outlet()
