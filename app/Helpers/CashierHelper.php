@@ -19,6 +19,7 @@ use App\Models\Customer;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
 use App\Models\Po;
+use App\Models\Product;
 use App\Models\ReferalCode;
 use Illuminate\Support\Facades\DB;
 
@@ -211,11 +212,23 @@ class CashierHelper
     // Mengurangi Stock di Inventori
     public static function countStock($item)
     {
-        $datas = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
-        foreach ($datas as $data) {
-            $availableStock = $data->productMaterial->inventory->quantity;
-            $availableStock = $availableStock - ($data->quantity * $item['quantity']);
-            Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+        if ($item['is_bundle'] == 0) {
+            $datas = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
+            foreach ($datas as $data) {
+                $availableStock = $data->productMaterial->inventory->quantity;
+                $availableStock = $availableStock - ($data->quantity * $item['quantity']);
+                Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+            }
+        } else if ($item['is_bundle'] == 1) {
+            $product = Product::find($item['product_id']);
+            foreach ($product->parentProductBundle as $value) {
+                $datas = ProductXProductMaterial::where('product_id', $value->content_product_id)->get();
+                foreach ($datas as $data) {
+                    $availableStock = $data->productMaterial->inventory->quantity;
+                    $availableStock = $availableStock - (($data->quantity * $value->quantity) * $item['quantity']);
+                    Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                }
+            }
         }
     }
 

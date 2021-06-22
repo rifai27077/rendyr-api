@@ -51,33 +51,27 @@ class CashierController extends Controller
         ], [
             'required' => 'Harap input kode kupon'
         ]);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
             // Check Coupon Name
             $coupon = Coupon::where([
                 ['name', $req->code],
                 ['outlet_id', $req->outlet_id]
             ]);
-
             if (empty($coupon->first())) {
                 return response()->json([
                     'code' => 'Kupon Tidak Terdaftar',
                 ], 422);
             }
-
             if ($coupon->first()->is_percent == '0' && $coupon->first()->amount >= $req->total) {
                 return response()->json([
                     'code' => 'Total Belanja Minimal Rp ' . number_format($coupon->first()->amount, 0, '.', '.'),
                 ], 422);
             }
-
             // Check Coupon Expired
             $coupon->whereDate('start_date', '<=', date('Y-m-d H:i:s'))->whereDate('end_date', '>=', date('Y-m-d H:i:s'));
             if (empty($coupon->first())) {
@@ -85,7 +79,6 @@ class CashierController extends Controller
                     'code' => 'Kupon Kadaluarsa',
                 ], 422);
             }
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -97,7 +90,6 @@ class CashierController extends Controller
                 'max_amount' => $coupon->first()->max_amount
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -114,27 +106,22 @@ class CashierController extends Controller
         ], [
             'required' => 'Harap input kode referal'
         ]);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
             // Check Referal Code
             $referalCode = ReferalCode::where([
                 ['referal_code', $req->code],
                 ['outlet_id', $req->outlet_id]
             ]);
-
             if (empty($referalCode->first())) {
                 return response()->json([
                     'code' => 'Kode Tidak Terdaftar',
                 ], 422);
             }
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -146,7 +133,6 @@ class CashierController extends Controller
                 'max_amount' => 0
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -157,18 +143,14 @@ class CashierController extends Controller
     public function checkout(Request $req)
     {
         $validator = $this->validation($req);
-
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         try {
-
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
             $workstate = Workstate::whereId(2)->first();
             $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
-
             // Query Insert Data To `orders` Table
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
@@ -193,19 +175,15 @@ class CashierController extends Controller
             $order->order_type_description = $req->order_type_description;
             $order->description = $req->notes;
             $order->save();
-
             if ($req->referal_code != '' && $req->referal_code_discount != 0) {
                 CashierHelper::storeReferalCodeHistory($order, $req);
             }
-
             $pointReward = false;
             if (Membership::where('customer_id', $req->customer_id)->first() != null) {
                 $pointReward = true;
             }
-
             // Query Insert Data To `payments` Table
             CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
-
             // Query Insert Data To `order_types` Table
             if ($req->order_type_id == '1') {
                 CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkout');
@@ -214,10 +192,8 @@ class CashierController extends Controller
             } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                 CashierHelper::storeOrderService($req, $req->order_service, $order->id);
             }
-
             // Query Insert Data To `order_details` Table
             CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -236,7 +212,6 @@ class CashierController extends Controller
                 'notes' => $order->description
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -247,18 +222,14 @@ class CashierController extends Controller
     public function checkoutSavedOrder(Request $req)
     {
         $validator = $this->validation($req);
-
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         try {
-
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
             $workstate = Workstate::whereId(2)->first();
             $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
-
             // Query Update Data To `orders` Table
             $order = Order::findOrFail($req->orderId);
             $order->outlet_id = $req->outlet_id;
@@ -282,16 +253,13 @@ class CashierController extends Controller
             $order->order_type_description = $req->order_type_description;
             $order->description = $req->notes;
             $order->save();
-
             if ($req->referal_code != '' && $req->referal_code_discount != 0) {
                 CashierHelper::storeReferalCodeHistory($order, $req);
             }
-
             $pointReward = false;
             if (Membership::where('customer_id', $req->customer_id)->first() != null) {
                 $pointReward = true;
             }
-
             // Query Insert Data To `order_types` Table
             if ($req->order_type_id == '1') {
                 CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkoutSavedOrder');
@@ -300,16 +268,12 @@ class CashierController extends Controller
             } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                 CashierHelper::storeOrderService($req, $req->order_service, $order->id);
             }
-
             // Query Insert Data To `payments` Table
             CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
-
             // Delete Old `order_details` Data
             OrderDetail::where('order_id', $req->order_id)->delete();
-
             // Query Insert Data To `order_details` Table
             CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -328,7 +292,6 @@ class CashierController extends Controller
                 'notes' => $order->description
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

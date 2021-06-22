@@ -8,6 +8,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderReservation;
 use App\Models\OrderService;
 use App\Models\OrderTable;
+use App\Models\ProductXBundle;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -27,6 +28,7 @@ class DatabaseSeeder extends Seeder
         OrderDetail::truncate();
         OrderReservation::truncate();
         Billing::truncate();
+        ProductXBundle::truncate();
 
         // Master Configuration
         $this->call(StructSeeder::class);

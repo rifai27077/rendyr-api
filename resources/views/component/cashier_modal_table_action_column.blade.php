@@ -1,5 +1,3 @@
-<center>
-
 {{-- For Customer Modal --}}
 @if ($modal == 'customer')
 
@@ -162,4 +160,3 @@
 @endif
 
 @endif
-</center>
