@@ -141,6 +141,7 @@ class ProductMaterialController extends Controller
             // Query Data
             $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price,quantity')->whereId($id)->get()->transform(function ($item) {
                 $item['is_retail'] = $item->productXProductMaterial->product->is_retail ?? 0;
+                $item['image'] = $item->productXProductMaterial->product->image ?? 'default-product.svg';
                 return $item;
             })[0];
             // Return JSON

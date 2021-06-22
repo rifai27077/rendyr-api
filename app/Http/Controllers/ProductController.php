@@ -435,7 +435,7 @@ class ProductController extends Controller
                 }
                 $item['selected_product_id'] = $selectedProductId;
                 $item['selected_bundle'] = $selectedBundle;
-                $item['expired_date'] = $item->productXProductMaterials->first()->productMaterial->expired_date ?? date('Y-m-d');
+                $item['expired_date'] = $item->productXProductMaterials->first()->productMaterial->expired_date ?? null;
                 $item['unit_price'] = $item->productXProductMaterials->first()->productMaterial->inventory->unit_price ?? 0;
                 $item['product_category_name'] = $item->productCategory->name ?? '';
                 $item['promo_name'] = $item->promo->name ?? '';
@@ -602,7 +602,7 @@ class ProductController extends Controller
         $validator = $this->validation($req, $id);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            $product = DB::transaction(function () use ($req, $id) {
+            $query = DB::transaction(function () use ($req, $id) {
                 $product = Product::find($id);
                 // Upload Image
                 if ($req->hasFile('product_image')) {
@@ -631,40 +631,21 @@ class ProductController extends Controller
                 $product->save();
                 if ($product->is_retail == 1) {
                     $productXProductMaterial = ProductXProductMaterial::where('product_id', $product->id)->first();
-                    // Delete Old ProductMaterial
-                    ProductMaterial::whereId($productXProductMaterial->product_material_id)->forceDelete();
-                    // Insert ProductMaterial
-                    $material = new ProductMaterial();
-                    $material->outlet_id = $req->outlet_id;
-                    $material->uom_id = 4;
+                    // Update ProductMaterial
+                    $material = ProductMaterial::find($productXProductMaterial->product_material_id);
                     $material->is_bundle = $product->is_bundle;
                     $material->name = $req->name;
                     $material->description = $req->description;
                     $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
                     $material->save();
-                    // Delete Old Inventory
-                    Inventory::where('product_material_id', $productXProductMaterial->product_material_id)->forceDelete();
-                    // Insert Inventory
-                    $inventory = new Inventory();
-                    $inventory->outlet_id = $req->outlet_id;
-                    $inventory->uom_id = 4;
-                    $inventory->product_material_id = $material->id;
+                    // Update Inventory
+                    $inventory = Inventory::where('product_material_id', $material->id)->first();
                     $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
                     $inventory->save();
-                    // Delete Old ProductXProductMaterial
-                    $productXProductMaterial->forceDelete();
-                    // Insert ProductXProductMaterial
-                    $productXProductMaterial = new ProductXProductMaterial();
-                    $productXProductMaterial->outlet_id = $req->outlet_id;
-                    $productXProductMaterial->product_id = $product->id;
-                    $productXProductMaterial->product_material_id = $material->id;
-                    $productXProductMaterial->quantity = 1;
-                    $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
-                    $productXProductMaterial->save();
                 }
+                // Delete Old ProductXBundle
+                ProductXBundle::where('parent_product_id', $id)->forceDelete();
                 if ($product->is_bundle == 1) {
-                    // Delete Old ProductXBundle
-                    ProductXBundle::where('parent_product_id', $id)->forceDelete();
                     // Insert ProductXBundle
                     $bundleData = json_decode($req->bundle_data);
                     foreach ($bundleData as $data) {
@@ -683,7 +664,7 @@ class ProductController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Produk!',
-                'id' => $product->id
+                'id' => $query->id
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
