@@ -15,7 +15,7 @@
 {{-- For Order Modal --}}
 @elseif ($modal == 'order')
 
-    <button class="btn my-1 btn-sm btn-teal shadow-sm btn-check-order"
+    <button class="btn my-1 btn-sm btn-success shadow-sm btn-check-order"
         {{-- General OrderData --}}
         data-is-percent={{ $data->coupon->is_percent }} data-id={{ $data->id }}
         data-workstate-id="{{ $data->workstate_id }}" data-coupon-id={{ $data->coupon_id }}
@@ -81,7 +81,7 @@
     >Pilih</button>
 
 @if ($data->workstate_id == 1)
-    <button class="btn my-1 btn-sm btn-teal shadow-sm btn-send-receipt"
+    <button class="btn my-1 btn-sm btn-info shadow-sm btn-send-receipt"
         {{-- General Order Data --}}
         data-is-percent={{ $data->coupon->is_percent }} data-id={{ $data->id }}
         data-workstate-id="{{ $data->workstate_id }}" data-coupon-id={{ $data->coupon_id }}
@@ -153,10 +153,10 @@
     @endforeach
 
     @if (in_array(1, $arr) && $data->outlet->first_printer_is_disabled != 1)
-        <button class=" btn my-1 btn-sm btn-teal shadow-sm btn-print-production-kitchen" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->first_printer_name ?? 'Dapur' }}</button>
+        <button class=" btn my-1 btn-sm btn-primary shadow-sm btn-print-production-kitchen" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->first_printer_name ?? 'Dapur' }}</button>
     @endif
     @if (in_array(2, $arr) && $data->outlet->second_printer_is_disabled != 1)
-        <button class=" btn my-1 btn-sm btn-teal shadow-sm btn-print-production-bar" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->second_printer_name ?? 'Bar' }}</button>
+        <button class=" btn my-1 btn-sm btn-primary shadow-sm btn-print-production-bar" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->second_printer_name ?? 'Bar' }}</button>
     @endif
 
 @endif

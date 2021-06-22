@@ -30,7 +30,6 @@ class OrderController extends Controller
 
         return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-
             ->editColumn('customer_name', function ($data) {
                 return $data->customer_name;
             })
@@ -41,19 +40,28 @@ class OrderController extends Controller
                 $data->customer_id == 1 ? $email = '-' : $email = $data->customer->email;
                 return $email;
             })
-            ->editColumn('customer_phone', function ($data) {
-                $data->customer_id == 1 ? $phone = '-' : $phone = $data->customer->phone ?? '-';
-                return $phone;
+            ->editColumn('workstate_name', function ($data) {
+                return $data->workstate->name ?? '';
+            })
+            ->editColumn('transaction_date', function ($data) {
+                return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
             ->addColumn('order_type_name', function ($data) {
                 return $data->order_type_name;
             })
+            ->addColumn('order_items', function ($data) {
+                $str = "";
+                foreach ($data->orderDetails as $index => $value) {
+                    $str .= $value->product_name;
+                    if (count($data->orderDetails) > $index + 1 ) {
+                        $str .= ', ';
+                    }
+                }
+                return $str;
+            })
             ->addColumn('action', function ($data) {
                 $modal = 'order';
                 return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
-            })
-            ->editColumn('transaction_date', function ($data) {
-                return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
             ->make(true);
     }
@@ -70,7 +78,7 @@ class OrderController extends Controller
         }
 
         if ($req->view_as == 'courir') {
-            $data->whereHas('orderDelivery', function(Builder $query) use($req) {
+            $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
                 $query->where('agent_id', $req->user_id);
             });
         }
@@ -99,7 +107,7 @@ class OrderController extends Controller
             ->addColumn('payment_status', function ($data) {
                 return $data->workstate_name;
             })
-            ->addColumn('action', function ($data) use($req) {
+            ->addColumn('action', function ($data) use ($req) {
                 if ($req->view_as == 'courir') {
                     $purpose = 'courir';
                 } else {
@@ -119,18 +127,16 @@ class OrderController extends Controller
     {
         try {
 
-            $data = Order::whereId($id)->whereHas('orderDelivery', function(Builder $query) use($req) {
+            $data = Order::whereId($id)->whereHas('orderDelivery', function (Builder $query) use ($req) {
                 $query->where([
                     ['agent_id', $req->user_id]
                 ]);
             })->with('orderDelivery', 'orderDetails')->first();
 
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -151,11 +157,9 @@ class OrderController extends Controller
                 'title' => 'success',
                 'message' => 'Pengiriman Selesai!',
             ]);
-
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -235,11 +239,14 @@ class OrderController extends Controller
                     $isExpired = true;
                 }
             }
-            if (date('Y-m-d') > date('Y-m-d', strtotime($item->product->promo->end_date))) {
-                $promoExpired = true;
-            } else {
-                $promoExpired = false;
-            }
+            if ($item->promo) {
+                if (date('Y-m-d') > date('Y-m-d', strtotime($item->product->promo->end_date))) {
+                    $promoExpired = true;
+                    $item->promo->amount = 0;
+                } else {
+                    $promoExpired = false;
+                }
+            } else $promoExpired = false;
             $item['is_promo_expired'] = $promoExpired;
             $item['is_expired'] = $isExpired;
             $item['manage_stock'] = $manageStock;
@@ -288,13 +295,10 @@ class OrderController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Membatalkan Order!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

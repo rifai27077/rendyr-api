@@ -116,7 +116,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     // Get Product Table Mode
-    $router->get('/cashier/get-product-table-mode', 'CashierController@getProductTableMode');
+    $router->get('/cashier/get-product-table-mode', 'ProductController@getProductTableMode');
     // Use Coupon
     $router->post('/cashier/use-coupon', 'CashierController@useCoupon');
     // Use Referal Code

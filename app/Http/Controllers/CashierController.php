@@ -41,102 +41,6 @@ class CashierController extends Controller
     }
 
 
-    // Get Product View Mode Table
-    public function getProductTableMode(Request $req)
-    {
-        try {
-
-            $product = Product::has('productXProductMaterials')->has('productCategory')->with('productXProductVariances')->where([
-                ['outlet_id', $req->outlet_id],
-                ['selling_type_id', 1],
-                ['is_sales', 1]
-            ]);
-
-            // Filter Category
-            if ($req->categoryId != null && $req->categoryId != 'all') {
-                $product->where('product_category_id', $req->categoryId);
-            }
-
-            // Query Data
-            return DataTables::of($product->get())
-                ->addIndexColumn()
-                ->addColumn('discount', function ($data) {
-                    if (date('Y-m-d') > date('Y-m-d', strtotime($data->promo->end_date))) {
-                        $promoAmount = '-';
-                    } else {
-                        if ($data->promo->amount != 0) {
-                            if ($data->promo->is_percent == 1 && $data->promo->amount != 0) {
-                                $promoAmount = 'Diskon ' . ($data->promo->amount * 100) . '%';
-                            } else {
-                                $promoAmount = 'Diskon ' . number_format($data->promo->amount, 0, null, '.');
-                            }
-                        } else {
-                            $promoAmount = '';
-                        }
-                    }
-                    return $promoAmount;
-                })
-                ->editColumn('sales_price', function ($data) {
-                    return number_format($data->sales_price, 0, null, '.');
-                })
-                ->addColumn('is_percent', function ($data) {
-                    return $data->promo->is_percent;
-                })
-                ->addColumn('raw_sales_price', function ($data) {
-                    return $data->sales_price;
-                })
-                ->addColumn('promo_amount', function ($data) {
-                    return $data->promo->amount;
-                })
-                ->addColumn('expired_date', function ($data) {
-                    $expiredDate = null;
-                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
-                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                        if ($currentExpiredDate != null) {
-                            $expiredDate = round((strtotime(date('Y-m-d', strtotime($currentExpiredDate))) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
-                        } else {
-                            $expiredDate = '';
-                        }
-                    }
-                    return $expiredDate;
-                })
-                ->addColumn('is_expired', function($data) {
-                    $isExpired = false;
-                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
-                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                        if ($currentExpiredDate != null) {
-                            $isExpired = true;
-                        }
-                    }
-                    return $isExpired;
-                })
-                ->addColumn('stock', function ($data) {
-                    $arr = [];
-                    $manageStock = $data->maintain_stock;
-                    foreach ($data->productXProductMaterials as $productXProductMaterial) {
-                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                        array_push($arr, $stock);
-                    }
-                    if ($manageStock) {
-                        return min($arr);
-                    } else {
-                        return 'Tanpa Stok';
-                    }
-                })
-                ->addColumn('manage_stock', function ($data) {
-                    return $data->manage_stock;
-                })
-                ->make(true);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
-
     // Use Coupon
     public function useCoupon(Request $req)
     {
@@ -331,7 +235,6 @@ class CashierController extends Controller
                 'totalAfterDiscount' => $order->final_amount,
                 'notes' => $order->description
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
@@ -490,12 +393,10 @@ class CashierController extends Controller
                 'message' => 'Berhasil Menyimpan Data Order!',
                 'id' => $order->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -559,13 +460,10 @@ class CashierController extends Controller
                 'message' => 'Berhasil Menyimpan Data!',
                 'id' => $order->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }
