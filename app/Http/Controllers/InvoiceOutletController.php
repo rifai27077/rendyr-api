@@ -34,19 +34,19 @@ class InvoiceOutletController extends Controller
             ->editColumn('end_date', function($data) {
                 return date('d-m-Y', strtotime($data->end_date));
             })
-            ->removeColumn('id')
+
             ->rawColumns(['action'])
             ->make(true);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
         }
     }
 
-    
+
     // Get 1 Row Data
     public function get($id)
     {
@@ -62,15 +62,15 @@ class InvoiceOutletController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
-    }    
-    
+    }
+
 
     // Send Invoice
     public function sendInvoice(Request $req)
     {
-        
+
     }
 
 }

@@ -130,7 +130,7 @@ class CustomerController extends Controller
             $data = Payment::has('paymentMethod')->where('customer_id', $customer_id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->removeColumn('id')
+
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
@@ -164,7 +164,7 @@ class CustomerController extends Controller
             $data = OrderDetail::where('order_id', $req->order_id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->removeColumn('id')
+
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })

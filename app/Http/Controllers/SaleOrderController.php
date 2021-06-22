@@ -127,7 +127,7 @@ class SaleOrderController extends Controller
             $data = SaleOrder::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
-            ])->with('productMaterial', 'productMaterial.uom', 'customer')->first();
+            ])->with('productMaterial', 'productMaterial.uom', 'customer', 'productMaterial.productThroughProductXProductMaterial')->first();
 
             // Return JSON
             return response()->json($data);

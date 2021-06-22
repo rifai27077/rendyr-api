@@ -208,7 +208,7 @@ class ProductController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->removeColumn('id')
+
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
@@ -349,7 +349,7 @@ class ProductController extends Controller
             ])->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->removeColumn('id')
+
                 ->addColumn('order_code', function ($data) {
                     return $data->order->code;
                 })

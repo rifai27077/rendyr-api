@@ -78,7 +78,7 @@ class ProductStatusController extends Controller
                 return $data->productStatus->name ?? '';
             })
 
-            ->removeColumn('id')
+
             ->rawColumns(['action'])
             ->make(true);
 

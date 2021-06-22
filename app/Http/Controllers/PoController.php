@@ -130,7 +130,7 @@ class PoController extends Controller
             $data = Po::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
-            ])->with('productMaterial', 'productMaterial.uom', 'supplier')->first();
+            ])->with('productMaterial', 'productMaterial.uom', 'supplier', 'productMaterial.productThroughProductXProductMaterial:image')->first();
 
             // Return JSON
             return response()->json($data);

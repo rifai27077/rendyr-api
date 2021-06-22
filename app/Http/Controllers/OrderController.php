@@ -30,7 +30,7 @@ class OrderController extends Controller
 
         return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-            ->removeColumn('id')
+
             ->editColumn('customer_name', function ($data) {
                 return $data->customer_name;
             })
@@ -77,7 +77,7 @@ class OrderController extends Controller
 
         return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-            ->removeColumn('id')
+
             ->editColumn('customer_name', function ($data) {
                 return $data->orderDelivery->recipient_name;
             })
@@ -172,7 +172,7 @@ class OrderController extends Controller
 
         return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-            ->removeColumn('id')
+
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name;
             })

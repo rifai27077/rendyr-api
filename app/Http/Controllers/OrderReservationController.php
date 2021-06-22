@@ -54,7 +54,7 @@ class OrderReservationController extends Controller
                 return view('component.reservation_action_column', compact('data'))->render();
             })
             ->removeColumn('workstate_name')
-            ->removeColumn('id')
+
             ->make(true);
 
         } catch (\Exception $e) {

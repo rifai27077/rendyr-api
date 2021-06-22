@@ -45,7 +45,7 @@ class SubscriptionPackageController extends Controller
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
-            ->removeColumn('id')
+
             ->rawColumns(['action'])
             ->make(true);
 
@@ -73,7 +73,7 @@ class SubscriptionPackageController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -93,7 +93,7 @@ class SubscriptionPackageController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 
@@ -124,7 +124,7 @@ class SubscriptionPackageController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -158,12 +158,12 @@ class SubscriptionPackageController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
         }
-    }    
+    }
 
 
     // Delete Data
@@ -184,8 +184,8 @@ class SubscriptionPackageController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
-    }   
+    }
 
 }

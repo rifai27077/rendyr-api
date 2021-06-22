@@ -60,7 +60,7 @@ class ExpenseReportHelper
                 $dataAmount = "Rp " . $data->amount;
                 return $dataAmount;
             })
-            ->removeColumn('id')
+
             ->make(true);
     }
 
@@ -161,5 +161,4 @@ class ExpenseReportHelper
         $data = $data->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
         return $data;
     }
-
 }

@@ -34,7 +34,7 @@ class TablesController extends Controller
                     $outlet_id = $req->outlet_id;
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
-                ->removeColumn('id')
+
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
