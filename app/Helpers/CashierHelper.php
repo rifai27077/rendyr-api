@@ -269,6 +269,9 @@ class CashierHelper
             $orderDetail->total_amount = $item['subtotal'];
             $orderDetail->final_amount = ($item['subtotal'] - $orderDetail->promo_amount);
             $orderDetail->item_notes = $item['notes'];
+            if ($purpose == 'checkout') {
+                $orderDetail->product_status_id = 3;
+            }
             $orderDetail->save();
             $sumQuantity += $item['quantity'];
             $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
