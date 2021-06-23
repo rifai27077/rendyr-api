@@ -25,7 +25,8 @@ class PoController extends Controller
             'po_date' => 'required|date',
             'po_number' => 'nullable',
             'quantity' => 'required|numeric',
-            'unit_price' => 'nullable'
+            'unit_price' => 'nullable',
+            'total_price' => 'nullable'
         ]);
     }
 
@@ -165,41 +166,28 @@ class PoController extends Controller
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
-            if ($req->unit_price == "") {
-                $req->unit_price = 0;
-            }
-
-            if (!isset($req->is_consignment)) {
-                $req->is_consignment = 0;
-            }
-
             // Query Insert Data
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
             $po->supplier_id = $req->supplier_id;
             $po->product_material_id = $req->product_material_id;
-            $po->is_consignment = $req->is_consignment;
+            $po->is_consignment = $req->is_consignment ?? 0;
             $po->po_date = $req->po_date;
             $po->po_number = $req->po_number;
             $po->quantity = $req->quantity;
-            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-            $po->total_amount = ($po->unit_price * $req->quantity);
+            $po->total_amount = $req->total_price == "" ? 0 : str_replace(['.', ','], ['', ''], $req->total_price);
+            $po->unit_price = ($po->total_amount / $po->quantity);
             $po->save();
             StockJournalHelper::storeFromPo($po);
-
             if ($req->unit_price != 0) {
                 // Query Update Inventory unit_price field
                 Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
-
                 // Update ProductXProductMaterial total_unit_price
                 $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
                 if ($ProductXProductMaterial->count() != 0) {
@@ -208,7 +196,6 @@ class PoController extends Controller
                     $data->save();
                 }
             }
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -216,7 +203,6 @@ class PoController extends Controller
                 'id' => $po->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
