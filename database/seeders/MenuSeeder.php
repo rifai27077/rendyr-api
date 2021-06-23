@@ -550,8 +550,8 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Atur Pin Outlet',
             'menu_type_id' => 2,
-            'navigation_to' => '/printer-setting/',
-            'icon_url' => 'fa-print',
+            'navigation_to' => '/outlet-pin/',
+            'icon_url' => 'fa-lock',
             'order' => 45
         ]);
 
