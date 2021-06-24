@@ -287,7 +287,6 @@ class OrderController extends Controller
     public function void(Request $req, $id)
     {
         try {
-
             // Void Order
             DB::transaction(function () use ($req, $id) {
                 $order = Order::find($id);
@@ -306,16 +305,60 @@ class OrderController extends Controller
                     $payment->save();
                 }
             });
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Membatalkan Order!'
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // Split Order
+    public function splitOrder(Request $req, $id)
+    {
+        try {
+            $originOrder = Order::find($id);
+            $order = new Order;
+            $order->outlet_id = $originOrder->outlet_id;
+            $order->customer_type_id = 1;
+            $order->customer_id = 1;
+            $order->coupon_id = 1;
+            $order->workstate_id = 1;
+            $order->order_type_id = $originOrder->order_type_id;
+            $order->code = CashierHelper::generateCode($req);
+            $order->transaction_date = date("Y-m-d H:i:s");
+            $order->customer_type_name = $originOrder->customer_type_name;
+            $order->customer_name = $originOrder->customer_name;
+            $order->coupon_name = 'Tanpa Kupon';
+            $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
+            $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
+            $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
+            $order->membership_discount_amount = 0;
+            $order->tax_amount = 0;
+            $order->coupon_amount = 0;
+            $order->workstate_name = $originOrder->workstate_name;
+            $order->order_type_name = $originOrder->order_type_name;
+            $order->order_type_description = $originOrder->order_type_description;
+            $order->description = $originOrder->description;
+            $order->save();
+            // Query Insert Data To `order_details` Table
+            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
+            // Delete Old `order_details` Data
+            OrderDetail::where('order_id', $originOrder->id)->forceDelete();
+            $req['request'] = $req->origin_order_items;
+            // Query Insert Data To `order_details` Table
+            CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id);
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Memisah Order!'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 }

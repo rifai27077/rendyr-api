@@ -412,7 +412,7 @@ class CashierController extends Controller
             }
 
             // Delete Old `order_details` Data
-            OrderDetail::where('order_id', $req->order_id)->delete();
+            OrderDetail::where('order_id', $req->order_id)->forceDelete();
 
             // Query Insert Data To `order_details` Table
             CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);

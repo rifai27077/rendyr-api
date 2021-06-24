@@ -440,6 +440,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/get-service-order', 'OrderController@getServiceOrder');
     // Void Order
     $router->put('/order/void-order/{id}', 'OrderController@void');
+    // Split Order
+    $router->post('/order/split-order/{id}', 'OrderController@splitOrder');
 
 
     /**
