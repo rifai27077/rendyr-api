@@ -252,7 +252,7 @@ class CashierHelper
 
 
     // Store Data to `order_details` Table
-    public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId)
+    public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId, $command = '')
     {
         $countStock = null;
         $sumQuantity = 1;
@@ -263,7 +263,11 @@ class CashierHelper
             $orderDetail->product_status_id = 1;
             $orderDetail->product_id = $item['product_id'];
             $orderDetail->product_name = $item['product_name'];
-            $orderDetail->quantity = $item['quantity'];
+            if ($command == 'divide_order') {
+                $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
+            } else {
+                $orderDetail->quantity = $item['quantity'];
+            }
             $orderDetail->amount = $item['product_price'];
             $orderDetail->promo_amount = $item['product_promo'];
             $orderDetail->total_amount = $item['subtotal'];
