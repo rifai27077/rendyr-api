@@ -264,6 +264,11 @@ class CashierHelper
             $orderDetail->product_id = $item['product_id'];
             $orderDetail->product_name = $item['product_name'];
             if ($command == 'divide_order') {
+                // Delete Old `order_details` Data
+                OrderDetail::where([
+                    ['product_id', $item['product_id']],
+                    ['order_id', $order->id]
+                ])->forceDelete();
                 $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
             } else {
                 $orderDetail->quantity = $item['quantity'];

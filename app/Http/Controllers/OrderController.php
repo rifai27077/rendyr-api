@@ -49,14 +49,20 @@ class OrderController extends Controller
                 return $data->order_type_name;
             })
             ->addColumn('order_items', function ($data) {
-                $str = "";
+                // $str = "";
+                // foreach ($data->orderDetails as $index => $value) {
+                //     $str .= $value->product_name;
+                //     if (count($data->orderDetails) > $index + 1) {
+                //         $str .= ', ';
+                //     }
+                // }
+                // return $str;
+                $arr = [];
                 foreach ($data->orderDetails as $index => $value) {
-                    $str .= $value->product_name;
-                    if (count($data->orderDetails) > $index + 1) {
-                        $str .= ', ';
-                    }
+                    array_push($arr, "$value->quantity x $value->product_name");
                 }
-                return $str;
+                // return json_encode($arr);
+                return $arr;
             })
             ->addColumn('action', function ($data) {
                 $modal = 'order';
@@ -399,8 +405,6 @@ class OrderController extends Controller
             $order->save();
             // Query Insert Data To `order_details` Table
             CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
-            // Delete Old `order_details` Data
-            OrderDetail::where('order_id', $originOrder->id)->forceDelete();
             // Query Insert Data To `order_details` Table
             CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'divide_order');
             // Return Success Message
