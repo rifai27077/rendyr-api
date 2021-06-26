@@ -25,8 +25,8 @@ class WorkstateSeeder extends Seeder
 
         $db = new Workstate;
         $db->workstate_type_id = 1;
-        $db->name = 'Bayar';
-        $db->description = 'Bayar';
+        $db->name = 'Lunas';
+        $db->description = 'Lunas';
         $db->save();
 
 

@@ -60,31 +60,23 @@ class UserController extends Controller
 
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use ($req) {
-                $url = 'user';
-                $outlet_id = $req->outlet_id;
-                return view('component.user_management_action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->addColumn('profile_image', function($data) use($req) {
-                $image = $req->getSchemeAndHttpHost() . '/image/profile/' . $data->profile_image;
-                return view('component.image_column', compact('image'));
-            })
-            ->addColumn('user_role_name', function($data) {
-                return $data->userXRole->role->name;
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'user';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.user_management_action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('user_role_name', function ($data) {
+                    return $data->userXRole->role->name;
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -142,14 +134,11 @@ class UserController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $user->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
-
     }
 
 
@@ -214,14 +203,11 @@ class UserController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $user->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
-
     }
 
 
@@ -235,12 +221,10 @@ class UserController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -251,22 +235,20 @@ class UserController extends Controller
         try {
 
             // Get User
-            $data = User::where('outlet_id', $req->outlet_id)->whereHas('userXRole', function(Builder $query) {
+            $data = User::where('outlet_id', $req->outlet_id)->whereHas('userXRole', function (Builder $query) {
                 // Where Role Is Not Owner
                 $query->where('role_id', '!=', 1);
-            })->whereDoesntHave('payroll', function(Builder $query) use($req) {
+            })->whereDoesntHave('payroll', function (Builder $query) use ($req) {
                 $query->whereMonth('period', date('m', strtotime($req->period)))
-                ->whereYear('period', date('Y', strtotime($req->period)));
+                    ->whereYear('period', date('Y', strtotime($req->period)));
             })->select('name', 'id')->with('userXRole.role:id,name')->get();
 
             // Return Response JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -281,12 +263,10 @@ class UserController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -302,13 +282,10 @@ class UserController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

@@ -18,7 +18,6 @@ class MenuXRoleSeeder extends Seeder
         MenuXRole::truncate();
 
         // ===================== Vendor =================
-
         DB::table('menu_x_role')->insert([
             'menu_id' => 38,
             'role_id'=> 4
@@ -39,7 +38,7 @@ class MenuXRoleSeeder extends Seeder
 
         // setting vendor
         DB::table('menu_x_role')->insert([
-            'menu_id' => 42,
+            'menu_id' => 41,
             'role_id'=> 4
         ]);
 
@@ -213,6 +212,16 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
+            'menu_id' => 35,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 44,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
             'menu_id' => 46,
             'role_id'=> 1
         ]);
@@ -264,6 +273,56 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 56,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 57,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 58,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 59,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 60,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 61,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 62,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 63,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 64,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 65,
+            'role_id'=> 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 66,
             'role_id'=> 1
         ]);
 

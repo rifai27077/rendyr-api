@@ -318,7 +318,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "2") {
 
@@ -337,7 +337,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->total_amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "3") {
 
@@ -362,7 +362,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if (
                     $req->category == "4" ||
@@ -389,7 +389,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "semua") {
 
@@ -436,7 +436,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "2") {
 
@@ -455,7 +455,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->total_amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "3") {
 
@@ -480,7 +480,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if (
                     $req->category == "4" ||
@@ -507,7 +507,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "semua") {
 
@@ -554,7 +554,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "2") {
 
@@ -573,7 +573,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->total_amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "3") {
 
@@ -598,7 +598,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if (
                     $req->category == "4" ||
@@ -625,7 +625,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "semua") {
 
@@ -672,7 +672,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "2") {
 
@@ -691,7 +691,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->total_amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "3") {
 
@@ -716,7 +716,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if (
                     $req->category == "4" ||
@@ -743,7 +743,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "semua") {
 
@@ -790,7 +790,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "2") {
 
@@ -809,7 +809,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->total_amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "3") {
 
@@ -834,7 +834,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if (
                     $req->category == "4" ||
@@ -861,7 +861,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "semua") {
 
@@ -907,7 +907,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "2") {
 
@@ -926,7 +926,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->total_amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "3") {
 
@@ -951,7 +951,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if (
                     $req->category == "4" ||
@@ -978,7 +978,7 @@ class ExpenseReportController extends Controller
                             $dataAmount = "Rp " . number_format($data->amount);
                             return $dataAmount;
                         })
-                        ->removeColumn('id')
+
                         ->make(true);
                 } else if ($req->category == "semua") {
 

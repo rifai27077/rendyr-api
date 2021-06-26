@@ -112,7 +112,7 @@ class MembershipController extends Controller
         try {
 
             // Query Data
-            $data = Membership::with('membershipType')->whereId($id)->first();
+            $data = Membership::with('membershipType', 'customer')->whereId($id)->first();
 
             // Return JSON
             return response()->json($data);

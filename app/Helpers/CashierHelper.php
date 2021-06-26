@@ -19,6 +19,7 @@ use App\Models\Customer;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
 use App\Models\Po;
+use App\Models\Product;
 use App\Models\ReferalCode;
 use Illuminate\Support\Facades\DB;
 
@@ -211,11 +212,23 @@ class CashierHelper
     // Mengurangi Stock di Inventori
     public static function countStock($item)
     {
-        $datas = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
-        foreach ($datas as $data) {
-            $availableStock = $data->productMaterial->inventory->quantity;
-            $availableStock = $availableStock - ($data->quantity * $item['quantity']);
-            Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+        if ($item['is_bundle'] == 0) {
+            $datas = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
+            foreach ($datas as $data) {
+                $availableStock = $data->productMaterial->inventory->quantity;
+                $availableStock = $availableStock - ($data->quantity * $item['quantity']);
+                Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+            }
+        } else if ($item['is_bundle'] == 1) {
+            $product = Product::find($item['product_id']);
+            foreach ($product->parentProductBundle as $value) {
+                $datas = ProductXProductMaterial::where('product_id', $value->content_product_id)->get();
+                foreach ($datas as $data) {
+                    $availableStock = $data->productMaterial->inventory->quantity;
+                    $availableStock = $availableStock - (($data->quantity * $value->quantity) * $item['quantity']);
+                    Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                }
+            }
         }
     }
 
@@ -239,7 +252,7 @@ class CashierHelper
 
 
     // Store Data to `order_details` Table
-    public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId)
+    public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId, $command = '')
     {
         $countStock = null;
         $sumQuantity = 1;
@@ -250,12 +263,24 @@ class CashierHelper
             $orderDetail->product_status_id = 1;
             $orderDetail->product_id = $item['product_id'];
             $orderDetail->product_name = $item['product_name'];
-            $orderDetail->quantity = $item['quantity'];
+            if ($command == 'divide_order') {
+                // Delete Old `order_details` Data
+                OrderDetail::where([
+                    ['product_id', $item['product_id']],
+                    ['order_id', $order->id]
+                ])->forceDelete();
+                $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
+            } else {
+                $orderDetail->quantity = $item['quantity'];
+            }
             $orderDetail->amount = $item['product_price'];
             $orderDetail->promo_amount = $item['product_promo'];
             $orderDetail->total_amount = $item['subtotal'];
             $orderDetail->final_amount = ($item['subtotal'] - $orderDetail->promo_amount);
             $orderDetail->item_notes = $item['notes'];
+            if ($purpose == 'checkout') {
+                $orderDetail->product_status_id = 3;
+            }
             $orderDetail->save();
             $sumQuantity += $item['quantity'];
             $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;

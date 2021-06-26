@@ -38,10 +38,6 @@ class MarketingPartnerController extends Controller
             $data = MarketingPartner::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn('profile_image', function($data) use($req) {
-                $image = $req->getSchemeAndHttpHost() . '/image/marketing-partner/' . $data->profile_image;
-                return view('component.image_column', compact('image'));
-            })
             ->addColumn('action', function($data) use ($req) {
                 $url = 'marketing-partner';
                 $outlet_id = $req->outlet_id;
@@ -54,7 +50,6 @@ class MarketingPartnerController extends Controller
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
-            ->removeColumn('id')
             ->rawColumns(['action'])
             ->make(true);
         } catch (\Exception $e) {

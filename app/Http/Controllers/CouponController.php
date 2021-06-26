@@ -58,10 +58,9 @@ class CouponController extends Controller
                 })
                 ->editColumn('amount', function ($data) {
                     $coupon = ($data->amount * 100) . '%';
-                    $data->is_percent != 1 ? $coupon = 'Rp ' . number_format($data->amount, null, null, '.') : false;
+                    $data->is_percent != 1 ? $coupon = 'Rp ' . number_format($data->amount, 0, null, '.') : false;
                     return $coupon;
                 })
-                ->removeColumn('id')
                 ->rawColumns(['action'])
                 ->make(true);
 

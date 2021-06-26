@@ -7,7 +7,6 @@ use App\Models\Order;
 use App\Models\OrderDelivery;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
-use App\Models\OrderService;
 use App\Models\OrderTable;
 use App\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,7 +29,6 @@ class OrderController extends Controller
 
         return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-            ->removeColumn('id')
             ->editColumn('customer_name', function ($data) {
                 return $data->customer_name;
             })
@@ -41,19 +39,34 @@ class OrderController extends Controller
                 $data->customer_id == 1 ? $email = '-' : $email = $data->customer->email;
                 return $email;
             })
-            ->editColumn('customer_phone', function ($data) {
-                $data->customer_id == 1 ? $phone = '-' : $phone = $data->customer->phone ?? '-';
-                return $phone;
+            ->editColumn('workstate_name', function ($data) {
+                return $data->workstate->name ?? '';
+            })
+            ->editColumn('transaction_date', function ($data) {
+                return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
             ->addColumn('order_type_name', function ($data) {
                 return $data->order_type_name;
             })
+            ->addColumn('order_items', function ($data) {
+                // $str = "";
+                // foreach ($data->orderDetails as $index => $value) {
+                //     $str .= $value->product_name;
+                //     if (count($data->orderDetails) > $index + 1) {
+                //         $str .= ', ';
+                //     }
+                // }
+                // return $str;
+                $arr = [];
+                foreach ($data->orderDetails as $index => $value) {
+                    array_push($arr, "$value->quantity x $value->product_name");
+                }
+                // return json_encode($arr);
+                return $arr;
+            })
             ->addColumn('action', function ($data) {
                 $modal = 'order';
                 return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
-            })
-            ->editColumn('transaction_date', function ($data) {
-                return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
             ->make(true);
     }
@@ -70,14 +83,14 @@ class OrderController extends Controller
         }
 
         if ($req->view_as == 'courir') {
-            $data->whereHas('orderDelivery', function(Builder $query) use($req) {
+            $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
                 $query->where('agent_id', $req->user_id);
             });
         }
 
         return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-            ->removeColumn('id')
+
             ->editColumn('customer_name', function ($data) {
                 return $data->orderDelivery->recipient_name;
             })
@@ -99,7 +112,7 @@ class OrderController extends Controller
             ->addColumn('payment_status', function ($data) {
                 return $data->workstate_name;
             })
-            ->addColumn('action', function ($data) use($req) {
+            ->addColumn('action', function ($data) use ($req) {
                 if ($req->view_as == 'courir') {
                     $purpose = 'courir';
                 } else {
@@ -119,18 +132,16 @@ class OrderController extends Controller
     {
         try {
 
-            $data = Order::whereId($id)->whereHas('orderDelivery', function(Builder $query) use($req) {
+            $data = Order::whereId($id)->whereHas('orderDelivery', function (Builder $query) use ($req) {
                 $query->where([
                     ['agent_id', $req->user_id]
                 ]);
             })->with('orderDelivery', 'orderDetails')->first();
 
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -151,11 +162,9 @@ class OrderController extends Controller
                 'title' => 'success',
                 'message' => 'Pengiriman Selesai!',
             ]);
-
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -172,7 +181,7 @@ class OrderController extends Controller
 
         return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-            ->removeColumn('id')
+
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name;
             })
@@ -223,26 +232,47 @@ class OrderController extends Controller
             $isExpired = false;
             $expiredDate = null;
             $manageStock = 0;
-            foreach ($item->product->productXProductMaterials as $productXProductMaterial) {
-                if ($productXProductMaterial->product->maintain_stock == 1) {
-                    $manageStock = 1;
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                    array_push($arr, $stock);
+            if ($item->product->is_bundle == 0) {
+                foreach ($item->product->productXProductMaterials as $productXProductMaterial) {
+                    if ($productXProductMaterial->product->maintain_stock == 1) {
+                        $manageStock = 1;
+                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                        array_push($arr, $stock);
+                    }
+                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                    if ($currentExpiredDate != null) {
+                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                        $isExpired = true;
+                    }
                 }
-                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                if ($currentExpiredDate != null) {
-                    $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
-                    $isExpired = true;
+            } else if ($item->product->is_bundle == 1) {
+                foreach ($item->product->parentProductBundle as $value) {
+                    foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
+                        if ($productXProductMaterial->product->maintain_stock == 1) {
+                            $manageStock = 1;
+                            $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                            array_push($arr, ($stock / $value->quantity));
+                        }
+                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                        if ($currentExpiredDate != null) {
+                            $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                            $isExpired = true;
+                        }
+                    }
                 }
             }
-            if (date('Y-m-d') > date('Y-m-d', strtotime($item->product->promo->end_date))) {
-                $promoExpired = true;
-            } else {
-                $promoExpired = false;
-            }
+            if ($item->promo) {
+                if (date('Y-m-d') > date('Y-m-d', strtotime($item->product->promo->end_date))) {
+                    $promoExpired = true;
+                    $item->promo->amount = 0;
+                } else {
+                    $promoExpired = false;
+                }
+            } else $promoExpired = false;
             $item['is_promo_expired'] = $promoExpired;
             $item['is_expired'] = $isExpired;
             $item['manage_stock'] = $manageStock;
+            $item['is_bundle'] = $item->product->is_bundle;
             $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
             if ($manageStock) {
                 $item['stock'] = min($arr);
@@ -263,7 +293,6 @@ class OrderController extends Controller
     public function void(Request $req, $id)
     {
         try {
-
             // Void Order
             DB::transaction(function () use ($req, $id) {
                 $order = Order::find($id);
@@ -282,18 +311,109 @@ class OrderController extends Controller
                     $payment->save();
                 }
             });
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Membatalkan Order!'
             ]);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
+        }
+    }
 
+    // Split Order
+    public function splitOrder(Request $req, $id)
+    {
+        try {
+            $originOrder = Order::find($id);
+            $originOrder->total_amount = str_replace(['.', ','], ['', ''], $req->origin_total);
+            $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
+            $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
+            $originOrder->save();
+            $order = new Order;
+            $order->outlet_id = $originOrder->outlet_id;
+            $order->customer_type_id = 1;
+            $order->customer_id = 1;
+            $order->coupon_id = 1;
+            $order->workstate_id = 1;
+            $order->order_type_id = $originOrder->order_type_id;
+            $order->code = CashierHelper::generateCode($req);
+            $order->transaction_date = date("Y-m-d H:i:s");
+            $order->customer_type_name = $originOrder->customer_type_name;
+            $order->customer_name = $originOrder->customer_name;
+            $order->coupon_name = 'Tanpa Kupon';
+            $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
+            $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
+            $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
+            $order->membership_discount_amount = 0;
+            $order->tax_amount = 0;
+            $order->coupon_amount = 0;
+            $order->workstate_name = $originOrder->workstate_name;
+            $order->order_type_name = $originOrder->order_type_name;
+            $order->order_type_description = $originOrder->order_type_description;
+            $order->description = $originOrder->description;
+            $order->save();
+            // Query Insert Data To `order_details` Table
+            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
+            // Delete Old `order_details` Data
+            OrderDetail::where('order_id', $originOrder->id)->forceDelete();
+            $req['request'] = $req->origin_order_items;
+            // Query Insert Data To `order_details` Table
+            CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id);
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Memisah Order!'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Divide Order
+    public function divideOrder(Request $req, $id)
+    {
+        try {
+            $originOrder = Order::find($id);
+            $originOrder->total_amount = str_replace(['.', ','], ['', ''], $req->origin_total);
+            $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
+            $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
+            $originOrder->save();
+            $order = new Order;
+            $order->outlet_id = $originOrder->outlet_id;
+            $order->customer_type_id = 1;
+            $order->customer_id = 1;
+            $order->coupon_id = 1;
+            $order->workstate_id = 1;
+            $order->order_type_id = $originOrder->order_type_id;
+            $order->code = CashierHelper::generateCode($req);
+            $order->transaction_date = date("Y-m-d H:i:s");
+            $order->customer_type_name = $originOrder->customer_type_name;
+            $order->customer_name = $originOrder->customer_name;
+            $order->coupon_name = 'Tanpa Kupon';
+            $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
+            $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
+            $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
+            $order->membership_discount_amount = 0;
+            $order->tax_amount = 0;
+            $order->coupon_amount = 0;
+            $order->workstate_name = $originOrder->workstate_name;
+            $order->order_type_name = $originOrder->order_type_name;
+            $order->order_type_description = $originOrder->order_type_description;
+            $order->description = $originOrder->description;
+            $order->save();
+            // Query Insert Data To `order_details` Table
+            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
+            // Query Insert Data To `order_details` Table
+            CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'divide_order');
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Memecah Order!'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
     }
 

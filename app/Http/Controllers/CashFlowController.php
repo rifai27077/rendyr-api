@@ -96,7 +96,6 @@ class CashFlowController extends Controller
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
-            ->removeColumn('id')->removeColumn('amount')
             ->rawColumns(['action'])
             ->make(true);
 

@@ -52,7 +52,6 @@ class ExpenseController extends Controller
             ->editColumn('amount', function($data) {
                 return 'Rp ' . number_format($data->amount, null, null, '.');
             })
-            ->removeColumn('id')
             ->rawColumns(['action'])
             ->make(true);
     }

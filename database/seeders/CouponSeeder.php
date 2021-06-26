@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Coupon;
 use DateTime;
-use Faker\Factory as Faker;
 use Illuminate\Database\Seeder;
 
 class CouponSeeder extends Seeder
@@ -13,15 +12,13 @@ class CouponSeeder extends Seeder
     public function run()
     {
 
-        $faker = Faker::create('id_ID');
-
         // Truncate Table
         Coupon::truncate();
         $dateTime = new DateTime('tomorrow');
 
         // Seed Table
         $db = new Coupon;
-        $db->outlet_id = 2;
+        $db->outlet_id = 0;
         $db->name = 'Tanpa Kupon';
         $db->is_percent = 1;
         $db->description = 'Tanpa Kupon';

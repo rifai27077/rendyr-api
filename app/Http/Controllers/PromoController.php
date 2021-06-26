@@ -44,44 +44,41 @@ class PromoController extends Controller
 
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'promo';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->addColumn('promo_type_name', function($data) {
-                if ($data->promoType) {
-                    return $data->promoType->name;
-                } else {
-                    return '';
-                }
-            })
-            ->editColumn('amount', function($data) {
-                if ($data->is_percent == 1) {
-                    return ($data->amount * 100) . '%';
-                } else {
-                    return 'Rp ' . number_format($data->amount, null, null, '.');
-                }
-            })
-            ->editColumn('start_date', function($data) {
-                return date('d-m-Y', strtotime($data->start_date));
-            })
-            ->editColumn('end_date', function($data) {
-                return date('d-m-Y', strtotime($data->end_date));
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'promo';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('promo_type_name', function ($data) {
+                    if ($data->promoType) {
+                        return $data->promoType->name;
+                    } else {
+                        return '';
+                    }
+                })
+                ->editColumn('amount', function ($data) {
+                    if ($data->is_percent == 1) {
+                        return ($data->amount * 100) . '%';
+                    } else {
+                        return 'Rp ' . number_format($data->amount, 0, null, '.');
+                    }
+                })
+                ->editColumn('start_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->start_date));
+                })
+                ->editColumn('end_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->end_date));
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -96,12 +93,10 @@ class PromoController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -119,12 +114,10 @@ class PromoController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -133,32 +126,26 @@ class PromoController extends Controller
     public function detail(Request $req, $id)
     {
         try {
-
             // Query Data
             $data = Product::has('productCategory')->where('promo_id', $id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->editColumn('sales_price', function($data) {
+                ->editColumn('sales_price', function ($data) {
                     return 'Rp ' . number_format($data->sales_price);
                 })
-                ->addColumn('category_name', function($data) {
+                ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
                 })
-                ->addColumn('product_image', function($data) use ($req) {
+                ->addColumn('product_image', function ($data) use ($req) {
                     $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
                     return view('component.image_column', compact('data', 'image'));
                 })
-                ->addColumn('category_name', function($data) {
+                ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
                 })
-                ->removeColumn('id')
                 ->make(true);
-
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -200,12 +187,10 @@ class PromoController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $promo->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -246,12 +231,10 @@ class PromoController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $promo->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -278,7 +261,43 @@ class PromoController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
+        }
+    }
 
+    // Add Product to Promo
+    public function addProduct(Request $req, $id)
+    {
+        try {
+            $products = json_decode($req->products_id, true);
+            foreach ($products as $value) {
+                $product = Product::find($value['id']);
+                $product->promo_id = $id;
+                $product->save();
+            }
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Produk!'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Remove Product from Promo
+    public function removeProduct(Request $req, $id)
+    {
+        try {
+            $product = Product::find($req->product_id);
+            $product->promo_id = null;
+            $product->save();
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Produk!'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
         }
     }
 

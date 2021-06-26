@@ -323,7 +323,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             // Where this days
@@ -371,7 +371,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             else if ($req->date_type == "days") {
@@ -418,7 +418,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             // Where This Month
@@ -466,7 +466,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             // where last month
@@ -514,7 +514,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             // where this year
@@ -560,7 +560,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
         } catch (\Exception $e) {
@@ -623,7 +623,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             // Where this days
@@ -667,7 +667,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             else if ($req->date_type == "days") {
@@ -710,7 +710,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             // Where This Month
@@ -754,7 +754,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             // where last month
@@ -798,7 +798,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
             // where this year
@@ -843,7 +843,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
             }
         } catch (\Exception $e) {
@@ -924,7 +924,7 @@ class ReportController extends Controller
                         $laba =  "Rp " . number_format($data->laba, null, null, '.');
                         return $laba;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where this days
@@ -986,7 +986,7 @@ class ReportController extends Controller
                   $laba =  "Rp " . number_format($data->laba, null, null, '.');
                   return $laba;
               })
-              ->removeColumn('id')
+
               ->make(true);
             }
             else if ($req->date_type == "days") {
@@ -1047,7 +1047,7 @@ class ReportController extends Controller
                   $laba =  "Rp " . number_format($data->laba, null, null, '.');
                   return $laba;
               })
-              ->removeColumn('id')
+
               ->make(true);
             }
             // Where This Month
@@ -1109,7 +1109,7 @@ class ReportController extends Controller
                   $laba =  "Rp " . number_format($data->laba, null, null, '.');
                   return $laba;
               })
-              ->removeColumn('id')
+
               ->make(true);
             }
             // where last month
@@ -1171,7 +1171,7 @@ class ReportController extends Controller
                         $laba =  "Rp " . number_format($data->laba, null, null, '.');
                         return $laba;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // where this year
@@ -1233,7 +1233,7 @@ class ReportController extends Controller
                   $laba =  "Rp " . number_format($data->laba, null, null, '.');
                   return $laba;
               })
-              ->removeColumn('id')
+
               ->make(true);
             }
         } catch (\Exception $e) {
@@ -1310,7 +1310,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where this day
@@ -1366,7 +1366,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where last 7 days
@@ -1422,7 +1422,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where This Month
@@ -1478,7 +1478,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // where last month
@@ -1534,7 +1534,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // where this year
@@ -1590,7 +1590,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
         } catch (\Exception $e) {
@@ -1894,7 +1894,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where this day
@@ -1932,7 +1932,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where last 7 days
@@ -1970,7 +1970,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where This Month
@@ -2008,7 +2008,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // where last month
@@ -2046,7 +2046,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // where this year
@@ -2084,7 +2084,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
         } catch (\Exception $e) {
@@ -2145,7 +2145,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where this day
@@ -2186,7 +2186,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where last 7 days
@@ -2227,7 +2227,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // Where This Month
@@ -2268,7 +2268,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // where last month
@@ -2309,7 +2309,7 @@ class ReportController extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
             }
             // where this year
@@ -2350,7 +2350,7 @@ class ReportController extends Controller
                     $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                     return $dataAmount;
                 })
-                ->removeColumn('id')
+
                 ->make(true);
             }
         } catch (\Exception $e) {
@@ -3036,7 +3036,7 @@ class ReportController extends Controller
                                 $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
                                 return $dataAmount;
                             })
-                            // ->removeColumn('id')
+                            //
                             ->make(true);
         }catch (\Exception $e) {
 
@@ -3123,7 +3123,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
         }catch (\Exception $e) {
 
@@ -3213,7 +3213,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
         }catch (\Exception $e) {
 
@@ -3300,7 +3300,7 @@ class ReportController extends Controller
                         $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
                         return $dataAmount;
                     })
-                    // ->removeColumn('id')
+                    //
                     ->make(true);
         }catch (\Exception $e) {
 

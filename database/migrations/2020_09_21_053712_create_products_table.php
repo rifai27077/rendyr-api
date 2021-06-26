@@ -19,8 +19,9 @@ class CreateProductsTable extends Migration
             // Foreign
             $table->integer('outlet_id');
             $table->integer('product_category_id');
-            $table->integer('promo_id');
+            $table->integer('promo_id')->nullable();
             $table->integer('selling_type_id');
+            $table->integer('is_bundle');
 
             //
             $table->string('code');

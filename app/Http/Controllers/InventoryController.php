@@ -59,7 +59,7 @@ class InventoryController extends Controller
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
-            ->removeColumn('id')
+
             ->rawColumns(['action'])
             ->make(true);
 
@@ -141,7 +141,7 @@ class InventoryController extends Controller
                 ->addColumn('status', function($data) {
                     return $data->in_out == 0 ? 'Masuk' : 'Keluar';
                 })
-                ->removeColumn('id')
+
                 ->make(true);
 
         } catch (\Exception $e) {

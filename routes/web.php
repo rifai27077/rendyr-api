@@ -116,7 +116,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     // Get Product Table Mode
-    $router->get('/cashier/get-product-table-mode', 'CashierController@getProductTableMode');
+    $router->get('/cashier/get-product-table-mode', 'ProductController@getProductTableMode');
     // Use Coupon
     $router->post('/cashier/use-coupon', 'CashierController@useCoupon');
     // Use Referal Code
@@ -440,6 +440,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/get-service-order', 'OrderController@getServiceOrder');
     // Void Order
     $router->put('/order/void-order/{id}', 'OrderController@void');
+    // Split Order
+    $router->post('/order/split-order/{id}', 'OrderController@splitOrder');
+    // Divide Order
+    $router->post('/order/divide-order/{id}', 'OrderController@divideOrder');
 
 
     /**
@@ -591,10 +595,16 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Create Page
     $router->post('/product', 'ProductController@store');
     // Update Page
+    $router->put('/product/activate-recipe', 'ProductController@activateRecipe');
+    $router->put('/product/non-activate-recipe/{id}', 'ProductController@nonActivateRecipe');
     $router->put('/product/{id}', 'ProductController@update');
     // Delete Data
     $router->delete('/product/{id}', 'ProductController@delete');
+    $router->get('/products/get-no-promo/{promo_id}', 'ProductController@getNoPromo');
     // Other
+    $router->get('/products/get-product-has-product-material', 'ProductController@getProductHasProductMaterial');
+    $router->get('/products/get-no-product-material', 'ProductController@getNoProductMaterial');
+    $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
     $router->get('/products/all', 'ProductController@all');
     $router->get('/products/fetch', 'ProductController@fetch');
     $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
@@ -646,7 +656,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     // Index Page
-    $router->get('/product-materials', 'ProductMaterialController@index');
+    $router->get('/product-materials/get-product-recipe', 'ProductMaterialController@getRecipeDataTable');
+    $router->get('/product-materials/get-product-material', 'ProductMaterialController@getMaterialDataTable');
     // Create Page
     $router->post('/product-material', 'ProductMaterialController@store');
     // Update Page
@@ -705,14 +716,17 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/promos', 'PromoController@index');
     // Create Page
     $router->post('/promo', 'PromoController@store');
+    // Add Product
+    $router->post('/promo/add-product/{id}', 'PromoController@addProduct');
     // Update Page
     $router->put('/promo/{id}', 'PromoController@update');
+    $router->put('/promo/remove-product/{id}', 'PromoController@removeProduct');
     // Delete Data
     $router->delete('/promo/{id}', 'PromoController@delete');
     // Other
     $router->get('/promos/fetch', 'PromoController@fetch');
     // Detail Page
-    $router->get('/promo/detail/{id}', 'PromoController@detail');
+    $router->get('/promo/get-products/{id}', 'PromoController@detail');
     $router->get('/promo/{id}', 'PromoController@get');
 
 
@@ -735,7 +749,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
     // Purchase Order Route
-    $router->get('/po', 'PoController@index');
+    $router->get('/purchase-order-recipe', 'PoController@getRecipeDataTable');
+    $router->get('/purchase-order-material', 'PoController@getMaterialDataTable');
     $router->get('/po/{id}', 'PoController@get');
     $router->get('/po/products/all', 'PoController@fetchProduct');
     $router->post('/po', 'PoController@store');
@@ -874,7 +889,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Sale Order Route
      */
 
-    $router->get('/sale-orders', 'SaleOrderController@index');
+    $router->get('/sale-orders', 'SaleOrderController@getRecipeDataTable');
+    $router->get('/sale-orders/get-material-datatable', 'SaleOrderController@getMaterialDataTable');
     $router->get('/sale-order/{id}', 'SaleOrderController@get');
     $router->post('/sale-order', 'SaleOrderController@store');
     $router->put('/sale-order/{id}', 'SaleOrderController@update');
@@ -949,6 +965,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/table-data', 'TablesController@list');
     // index all data
     $router->get('/table', 'TablesController@index');
+    $router->get('/table/get-card-mode', 'TablesController@getCardMode');
     // get
     $router->get('/table/{id}', 'TablesController@get');
     //store

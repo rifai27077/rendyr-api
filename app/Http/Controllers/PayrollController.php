@@ -29,64 +29,56 @@ class PayrollController extends Controller
     {
         try {
 
-            if($req->date_type == "days"){
+            if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-                
-            }else if($req->date_type == "thisMonth"){
+            } else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-                
-            }else if($req->date_type == "lastMonth"){
+            } else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
-    
-            }else if($req->date_type == "year"){
+            } else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
-    
-            }else if($req->date_type == "custom"){
+            } else if ($req->date_type == "custom") {
                 $dateStart =  $req->startDate;
                 $dateEnd = $req->endDate;
-             
             }
             // Query Data
             $data = Payroll::where('outlet_id', $req->outlet_id)
-            ->whereBetween('payroll_date', [$dateStart, $dateEnd]);
+                ->whereBetween('payroll_date', [$dateStart, $dateEnd]);
 
             // if ($req->startDate && $req->endDate) {
             //     $data->whereBetween('payroll_date', [$dateStart, $dateEnd]);
             // }
 
             return DataTables::of($data->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use ($req) {
-                $url = 'payroll';
-                $outlet_id = $req->outlet_id;
-                $role_id = $req->role_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-            })
-            ->addColumn('user_name', function($data) {
-                return $data->user->name;
-            })
-            ->editColumn('payroll_date', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->editColumn('period', function($data) {
-                return date('F', strtotime($data->created_at));
-            })
-            ->editColumn('amount', function($data) {
-                return 'Rp ' . number_format($data->amount, null, null, '.');
-            })
-            ->removeColumn('id')
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'payroll';
+                    $outlet_id = $req->outlet_id;
+                    $role_id = $req->role_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
+                })
+                ->addColumn('user_name', function ($data) {
+                    return $data->user->name;
+                })
+                ->editColumn('payroll_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('period', function ($data) {
+                    return date('F', strtotime($data->created_at));
+                })
+                ->editColumn('amount', function ($data) {
+                    return 'Rp ' . number_format($data->amount, 0, null, '.');
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -123,12 +115,10 @@ class PayrollController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $payroll->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -143,14 +133,12 @@ class PayrollController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
         }
-    }    
+    }
 
 
     // Update Data
@@ -177,14 +165,12 @@ class PayrollController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $payroll->id
             ]);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
-    }    
+    }
 
 
     // Delete Data
@@ -200,13 +186,10 @@ class PayrollController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
         }
-    }    
-
+    }
 }

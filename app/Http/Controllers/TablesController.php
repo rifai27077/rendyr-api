@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Tables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Yajra\DataTables\DataTables;
 
 class TablesController extends Controller
@@ -33,7 +34,7 @@ class TablesController extends Controller
                     $outlet_id = $req->outlet_id;
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
-                ->removeColumn('id')
+
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
@@ -47,7 +48,24 @@ class TablesController extends Controller
     {
         try {
             $data = Tables::where('outlet_id', $req->outlet_id)->paginate(8);
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
+    // Get Tables Card Mode
+    public function getCardMode(Request $req)
+    {
+        try {
+            $data = Tables::where('outlet_id', $req->outlet_id);
+            if (isset($req->search) && $req->search != '') {
+                $data->where('name', 'LIKE', "%$req->search%");
+            }
+            $data = $data->get()->transform(function (Tables $item) {
+                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($item->name));
+                return $item;
+            });
             return response()->json($data);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);

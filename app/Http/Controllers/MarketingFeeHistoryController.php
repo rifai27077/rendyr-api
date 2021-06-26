@@ -44,7 +44,7 @@ class MarketingFeeHistoryController extends Controller
             ->editColumn('date', function($data) {
                 return date('d-m-Y', strtotime($data->date));
             })
-            ->removeColumn('id')
+
             ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);

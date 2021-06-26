@@ -9,7 +9,7 @@ use Yajra\DataTables\Facades\DataTables;
 
 class SellingTypeController extends Controller
 {
-    
+
     // Validation
     public function validation($req)
     {
@@ -38,7 +38,7 @@ class SellingTypeController extends Controller
             ->editColumn('created_at', function($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
-            ->removeColumn('id')
+
             ->rawColumns(['action'])
             ->make(true);
 
@@ -116,7 +116,7 @@ class SellingTypeController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -150,7 +150,7 @@ class SellingTypeController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
 
@@ -176,7 +176,7 @@ class SellingTypeController extends Controller
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-            
+
         }
     }
 

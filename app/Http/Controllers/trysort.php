@@ -25,7 +25,7 @@ class trysort extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                orders.transaction_date     as created_at, 
+                orders.transaction_date     as created_at,
                 orders.order_type_name      as order_type_name,
                 orders.id                   as order_id,
                 orders.customer_name        as name,
@@ -62,7 +62,7 @@ class trysort extends Controller
                         $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
                         return $dataAmount;
                     })
-                    ->removeColumn('id')
+
                     ->make(true);
 
         } catch (\Exception $e) {
@@ -74,6 +74,6 @@ class trysort extends Controller
     }
 
 
-    
+
 
 }
