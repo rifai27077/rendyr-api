@@ -40,6 +40,13 @@ $router->get('/email-activation/check-token', 'EmailActivationController@checkTo
 // Activate Account
 $router->post('/email-activation', 'EmailActivationController@activate');
 
+// Self Service Route
+$router->get('/no-auth/fetch-products', 'SelfServiceController@fetchProduct');
+$router->get('/no-auth/fetch-product-categories', 'ProductCategoryController@fetch');
+$router->get('/no-auth/get-outlet/', 'OutletController@index');
+$router->post('/no-auth/make-order/', 'SelfServiceController@makeOrder');
+$router->get('/no-auth/get-product-variant/{product_id}', 'SelfServiceController@getProductVarian');
+
 
 /**
  * Middleware
