@@ -263,6 +263,7 @@ class CashierHelper
                 $orderDetail->order_id = $order->id;
                 $orderDetail->product_status_id = 1;
                 $orderDetail->product_id = $item['product_id'];
+                $orderDetail->product_variance_id = $item['product_varian_id'];
                 $orderDetail->product_name = $item['product_name'];
                 if ($command == 'divide_order') {
                     // Delete Old `order_details` Data
