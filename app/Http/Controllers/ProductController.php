@@ -722,13 +722,16 @@ class ProductController extends Controller
                 ->addColumn('name', function ($data) {
                     return $data->productVariance->name ?? '';
                 })
-                // ->editColumn('additional_price', function ($data) {
-                //     return 'Rp ' . number_format($data->additional_price, 0, null, '.');
-                // })
                 ->addColumn('action', function ($data) use ($product_id, $req) {
                     $productId = $product_id;
                     $req->has('purpose') && $req->purpose == 'cashier' ? $purpose = 'cashier' : $purpose = 'display';
                     return view('component.product_varian_action_column', compact('data', 'productId', 'purpose'))->render();
+                })
+                ->addColumn('product_image', function (ProductXProductVariance $data) use ($req) {
+                    return $data->product->image ?? 'default-product.svg';
+                })
+                ->addColumn('product_name', function ($data) use ($req) {
+                    return $data->product->name ?? '';
                 })
                 ->make(true);
         } catch (\Exception $e) {
@@ -741,10 +744,7 @@ class ProductController extends Controller
     {
         try {
             $data = ProductVariance::where('outlet_id', $req->outlet_id)->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
-                $query->where([
-                    ['product_id', $req->id],
-                    ['outlet_id', $req->outlet_id]
-                ]);
+                $query->where('product_id', $req->id);
             })->get();
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -838,6 +838,9 @@ class ProductController extends Controller
                 })
                 ->editColumn('sales_price', function ($data) {
                     return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
+                })
+                ->addColumn('has_varian', function ($data) {
+                    return json_encode($data->productXProductVariances);
                 })
                 ->make(true);
         } catch (\Exception $e) {
