@@ -558,7 +558,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Atur Fitur Outlet',
             'menu_type_id' => 2,
-            'navigation_to' => '/vehicle/',
+            'navigation_to' => '/outlet-features/',
             'icon_url' => 'fa-cogs',
             'order' => 47
         ]);
