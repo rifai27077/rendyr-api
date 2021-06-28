@@ -17,6 +17,7 @@ use Illuminate\Validation\Rule;
 use App\Mail\SuccessActivationEmail;
 use App\Models\User;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class OutletController extends Controller
 {
@@ -587,6 +588,86 @@ class OutletController extends Controller
             ]);
         } catch (\Exception $e) {
             // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Get Website Image
+    public function getWebsiteImage(Request $req, $id)
+    {
+        try {
+            $data = Outlet::whereId($id)->select('website_image', 'marque')->first();
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Set Website Marque
+    public function setWebsiteMarque(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'marque' => 'required|max:255',
+        ], [
+            'marque.required' => 'Kolom ini harus diisi',
+            'marque.max' => 'Maksimal 255 Karakter'
+        ]);
+        if ($validator->fails())  return response()->json($validator->errors(), 422);
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->marque = $req->marque;
+            $outlet->save();
+            // Return Response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menerapkan Teks Berjalan!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Change Website Image
+    public function changeWebsiteImage(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'image' => 'required|mimes:jpeg,jpg,png|max:4096',
+        ], [
+            'image.required' => 'Harap pilih gambar',
+            'image.max' => 'Ukuran maksimal 4Mb',
+            'image.mimes' => 'Gambar harus berformat JPEG, JPG, PNG'
+        ]);
+        if ($validator->fails())  return response()->json($validator->errors(), 422);
+        try {
+            $outlet = Outlet::find($id);
+            $oldArray = json_decode($outlet->website_image, true);
+            if ($req->hasFile('image')) {
+                // Delete Old Image
+                if ($oldArray[$req->image_index] != 'default-slider.svg') {
+                    unlink(public_path('image/outlet-website/' . $oldArray[$req->image_index]));
+                }
+                // Upload Image
+                $image = $req->file('image');
+                $imageName = time() . '.' . $image->getClientOriginalExtension();
+                $resizedImage = Image::make($image->getRealPath());
+                $resizedImage->resize(1280, 720, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                });
+                $resizedImage->save(public_path('image/outlet-website/' . $imageName));
+                $oldArray[$req->image_index] = $imageName;
+                $outlet->website_image = json_encode($oldArray);
+            }
+            $outlet->save();
+            // Return Response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Upload Gambar Berhasil!',
+            ]);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }

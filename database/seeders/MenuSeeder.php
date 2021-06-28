@@ -524,7 +524,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Template Form Order',
+            'name' => 'Website Self Service',
             'menu_type_id' => 2,
             'navigation_to' => '/form-template/',
             'icon_url' => 'fa-pager',

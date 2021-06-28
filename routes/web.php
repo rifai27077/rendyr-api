@@ -496,6 +496,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Outlet Qr Code
     $router->get('/outlet/get-qr-code/{id}', 'OutletController@getQrCode');
     $router->put('/outlet/set-qr-code/{id}', 'OutletController@setQrCode');
+    // Get Outlet Website Image
+    $router->get('/outlet/get-website-image/{id}', 'OutletController@getWebsiteImage');
+    $router->put('/outlet/set-website-marque/{id}', 'OutletController@setWebsiteMarque');
     // Get Outlet
     $router->get('/outlet/{id}', 'OutletController@get');
     // Create OUtlet
@@ -515,6 +518,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/outlet/change-pin/{id}', 'OutletController@changePin');
     // Validate Outlet Pin
     $router->post('/outlet/validate-pin/{id}', 'OutletController@validatePin');
+    $router->put('/outlet/change-website-image/{id}', 'OutletController@changeWebsiteImage');
 
 
     /**
