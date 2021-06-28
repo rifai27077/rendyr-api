@@ -62,8 +62,8 @@ class TablesController extends Controller
             if (isset($req->search) && $req->search != '') {
                 $data->where('name', 'LIKE', "%$req->search%");
             }
-            $data = $data->get()->transform(function (Tables $item) {
-                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($item->name));
+            $data = $data->get()->transform(function (Tables $item) use ($req) {
+                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($req->host . '/self-service?outlet=' . $req->outlet_id));
                 return $item;
             });
             return response()->json($data);

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\OrderDetail;
 use App\Models\OrderTable;
 use App\Models\Payment;
+use App\Models\ProductXProductVariance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
@@ -227,7 +228,7 @@ class OrderController extends Controller
     {
         return OrderDetail::whereHas('order', function (Builder $query) use ($orderId) {
             $query->where('id', $orderId);
-        })->has('product.productXProductMaterials')->get()->map(function ($item) {
+        })->has('product.productXProductMaterials')->get()->map(function (OrderDetail $item) {
             $arr = [];
             $isExpired = false;
             $expiredDate = null;
@@ -273,6 +274,10 @@ class OrderController extends Controller
             $item['is_expired'] = $isExpired;
             $item['manage_stock'] = $manageStock;
             $item['is_bundle'] = $item->product->is_bundle;
+            $item['product_x_variance_id'] = ProductXProductVariance::where([
+                ['product_id', $item['product_id']],
+                ['product_variance_id', $item['product_variance_id']]
+            ])->first()->id ?? '';
             $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
             if ($manageStock) {
                 $item['stock'] = min($arr);
