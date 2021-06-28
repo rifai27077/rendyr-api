@@ -217,7 +217,9 @@ class CashierHelper
             foreach ($datas as $data) {
                 $availableStock = $data->productMaterial->inventory->quantity;
                 $availableStock = $availableStock - ($data->quantity * $item['quantity']);
-                Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                if ($data->product->maintain_stock == 1) {
+                    Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                }
             }
         } else if ($item['is_bundle'] == 1) {
             $product = Product::find($item['product_id']);
@@ -226,7 +228,9 @@ class CashierHelper
                 foreach ($datas as $data) {
                     $availableStock = $data->productMaterial->inventory->quantity;
                     $availableStock = $availableStock - (($data->quantity * $value->quantity) * $item['quantity']);
-                    Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                    if ($data->product->maintain_stock == 1) {
+                        Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                    }
                 }
             }
         }
