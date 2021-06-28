@@ -162,7 +162,9 @@ class ProductController extends Controller
                     foreach ($item->parentProductBundle as $value) {
                         foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                             $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                            array_push($arr, ($stock / $value->quantity));
+                            if ($productXProductMaterial->product->maintain_stock == 1) {
+                                array_push($arr, ($stock / $value->quantity));
+                            }
                             $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                             if ($currentExpiredDate != null) {
                                 $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
@@ -300,7 +302,9 @@ class ProductController extends Controller
                         foreach ($data->parentProductBundle as $value) {
                             foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                                array_push($arr, ($stock / $value->quantity));
+                                if ($productXProductMaterial->product->maintain_stock == 1) {
+                                    array_push($arr, ($stock / $value->quantity));
+                                }
                             }
                         }
                     }
@@ -539,7 +543,18 @@ class ProductController extends Controller
                 $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
                 $product->is_retail = 1;
-                $product->maintain_stock = $req->maintain_stock ?? 0;
+                $maintain_stock = $req->maintain_stock ?? 0;
+                if ($product->is_bundle == 1) {
+                    $bundleData = json_decode($req->bundle_data);
+                    foreach ($bundleData as $key => $value) {
+                        $contentProduct = Product::find($value[5]);
+                        if ($contentProduct->maintain_stock == 1) {
+                            $maintain_stock = 1;
+                            break;
+                        }
+                    }
+                }
+                $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
                 $product->description = $req->description;
                 $product->save();
@@ -625,7 +640,18 @@ class ProductController extends Controller
                 $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
                 $product->is_retail = 1;
-                $product->maintain_stock = $req->maintain_stock ?? 0;
+                $maintain_stock = $req->maintain_stock ?? 0;
+                if ($product->is_bundle == 1) {
+                    $bundleData = json_decode($req->bundle_data);
+                    foreach ($bundleData as $key => $value) {
+                        $contentProduct = Product::find($value[5]);
+                        if ($contentProduct->maintain_stock == 1) {
+                            $maintain_stock = 1;
+                            break;
+                        }
+                    }
+                }
+                $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
                 $product->description = $req->description;
                 $product->save();
