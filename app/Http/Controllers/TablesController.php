@@ -63,10 +63,20 @@ class TablesController extends Controller
                 $data->where('name', 'LIKE', "%$req->search%");
             }
             $data = $data->get()->transform(function (Tables $item) use ($req) {
-                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($req->host . '/self-service?outlet=' . $req->outlet_id));
+                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($req->host . '/self-service?outlet=' . $req->outlet_id . '&table=' . $item->id));
                 return $item;
             });
             return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    function downloadQrCode(Request $req, $id)
+    {
+        try {
+            $data['qr_code'] = base64_encode(QrCode::format('png')->size(600)->generate($req->host . '/self-service?outlet=' . $req->outlet_id . '&table=' . $id));
+            return response()->json($data, 200);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
@@ -109,7 +119,7 @@ class TablesController extends Controller
                 for ($i = 1; $i <= $req->table_amount; $i++) {
                     $table = new Tables;
                     $table->outlet_id = $req->outlet_id;
-                    $table->name = $req->name.' '.$i;
+                    $table->name = $req->name . ' ' . $i;
                     $table->floor = $req->floor;
                     $table->save();
                 }
@@ -117,8 +127,8 @@ class TablesController extends Controller
                 for ($i = 1; $i <= $req->table_amount; $i++) {
                     $table = new Tables;
                     $table->outlet_id = $req->outlet_id;
-                    $table->name = $req->name.' '.$i;
-                    $table->floor= "Lantai Utama";
+                    $table->name = $req->name . ' ' . $i;
+                    $table->floor = "Lantai Utama";
                     $table->save();
                 }
             }

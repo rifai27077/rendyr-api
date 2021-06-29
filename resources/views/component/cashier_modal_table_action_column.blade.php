@@ -157,7 +157,7 @@
     @endif
 
     {{-- Button Split Billing --}}
-    <button class="btn btn-sm btn-primary btn-split-order" data-toggle="modal" data-target="#modalSplitOrder" data-id="{{ $data->id }}" data-total-promo-amount="{{ $data->total_promo_amount }}">Pisah Item</button>
+    <button class="btn btn-sm btn-primary btn-split-order" data-toggle="modal" data-target="#modalSplitOrder" data-id="{{ $data->id }}" data-total-promo-amount="{{ $data->total_promo_amount }}">Pecah Tagihan</button>
 
 @endif
 

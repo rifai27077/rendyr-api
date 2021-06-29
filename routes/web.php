@@ -977,6 +977,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // index all data
     $router->get('/table', 'TablesController@index');
     $router->get('/table/get-card-mode', 'TablesController@getCardMode');
+    $router->get('/table/download-qr-code/{id}', 'TablesController@downloadQrCode');
     // get
     $router->get('/table/{id}', 'TablesController@get');
     //store
