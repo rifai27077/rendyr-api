@@ -27,7 +27,7 @@ class EmailActivationHelper
 
         $websiteImage = [];
         $a = 1;
-        while ($a <= 10) {
+        while ($a <= 8) {
             array_push($websiteImage, 'default-slider.svg');
             $a++;
         }
