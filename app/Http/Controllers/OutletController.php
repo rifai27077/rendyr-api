@@ -254,6 +254,30 @@ class OutletController extends Controller
     }
 
 
+    // Get Printer
+    public function getPrinterPreference(Request $req, $id)
+    {
+        try {
+            $data = Outlet::select(
+                'cashier_printer_name',
+                'cashier_printer_type',
+                'cashier_printer_address',
+                'first_printer_name',
+                'first_printer_type',
+                'first_printer_address',
+                'first_printer_is_disabled',
+                'second_printer_name',
+                'second_printer_type',
+                'second_printer_address',
+                'second_printer_is_disabled'
+                )->whereId($id)->first();
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
     // Set Printer
     public function setPrinter(Request $req, $id)
     {

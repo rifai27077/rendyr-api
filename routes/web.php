@@ -510,6 +510,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/outlet/set-cashier-printer/{id}', 'OutletController@setCashierPrinter');
     $router->put('/outlet/set-first-printer/{id}', 'OutletController@setFirstPrinter');
     $router->put('/outlet/set-second-printer/{id}', 'OutletController@setSecondPrinter');
+    $router->get('/outlet/get-printer-preference/{id}', 'OutletController@getPrinterPreference');
     // Delete outlet
     $router->delete('/outlet/{id}', 'OutletController@delete');
     // Change Outlet Status (Open / Close)
@@ -932,6 +933,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/struct/get-struct', 'StructController@getStruct');
     $router->put('/struct/set-logo/{outlet_id}', 'StructController@setLogo');
     $router->post('/change-struct', 'StructController@changeStruct');
+    $router->post('/print-draft-struct', 'StructController@printDraftStruct');
     $router->post('/print-draft-product-bar', 'StructController@printDraftProductBar');
     $router->post('/print-draft-product-kitchen', 'StructController@printDraftProductKitchen');
     $router->post('/print-draft-product-status', 'StructController@printDraftProductStatus');
