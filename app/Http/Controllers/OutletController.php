@@ -183,6 +183,11 @@ class OutletController extends Controller
         // Berhasil
         try {
 
+            $a = 1;
+            while ($a <= 8) {
+                array_push($websiteImage, 'default-slider.svg');
+                $a++;
+            }
             // Query Insert Data
             $image_name = 'dummy-img.png';
             if ($req->hasFile('image')) {
@@ -229,6 +234,7 @@ class OutletController extends Controller
             $outlet->image = $image_name;
             $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
             $outlet->splash_screen = $image_name;
+            $outlet->website_image = json_encode($websiteImage);
             $outlet->description = $req->description;
             $outlet->end_date = $endDate;
             $outlet->save();
@@ -270,7 +276,7 @@ class OutletController extends Controller
                 'second_printer_type',
                 'second_printer_address',
                 'second_printer_is_disabled'
-                )->whereId($id)->first();
+            )->whereId($id)->first();
             return response()->json($data, 200);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
