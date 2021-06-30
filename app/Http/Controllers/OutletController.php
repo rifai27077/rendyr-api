@@ -183,6 +183,7 @@ class OutletController extends Controller
         // Berhasil
         try {
 
+            $websiteImage = [];
             $a = 1;
             while ($a <= 8) {
                 array_push($websiteImage, 'default-slider.svg');
@@ -228,6 +229,8 @@ class OutletController extends Controller
             $outlet->name = $req->name;
             $outlet->code = $newCode;
             $outlet->address = $req->address;
+            $outlet->latitude = $req->latitude;
+            $outlet->longitude = $req->longitude;
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
             $outlet->enable_tax = $req->enable_tax;
