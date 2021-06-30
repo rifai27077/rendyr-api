@@ -227,6 +227,7 @@ class OutletController extends Controller
             $outlet->store_type = $req->store_type;
             $outlet->company_id = $req->company_id;
             $outlet->name = $req->name;
+            $outlet->marque = $outlet->name;
             $outlet->code = $newCode;
             $outlet->address = $req->address;
             $outlet->latitude = $req->latitude;
