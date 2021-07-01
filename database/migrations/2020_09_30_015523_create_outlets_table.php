@@ -55,6 +55,7 @@ class CreateOutletsTable extends Migration
             $table->string('outlet_pin')->default(Crypt::encrypt('112233'));
             $table->string('marque');
             $table->longText('website_image');
+            $table->longText('feature_setting');
             $table->integer('is_suspended')->default(0);
             $table->date('start_date')->default($dateStart);
             $table->date('end_date')->default($dateEnd);

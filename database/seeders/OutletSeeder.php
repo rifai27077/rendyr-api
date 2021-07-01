@@ -21,6 +21,13 @@ class OutletSeeder extends Seeder
             $a++;
         }
 
+        $featureSetting = [];
+        $a = 1;
+        while ($a <= 8) {
+            array_push($featureSetting, 1);
+            $a++;
+        }
+
         // Seed Table
         $data = new Outlet;
         $data->company_id = 1;
@@ -42,6 +49,7 @@ class OutletSeeder extends Seeder
         $data->description = 'Outlet Ahong Cabang Pasar Lama, Tangerang';
         $data->marque = $data->name;
         $data->website_image = json_encode($websiteImage);
+        $data->feature_setting = json_encode($featureSetting);
         $data->save();
 
         $data = new Outlet;
@@ -57,6 +65,7 @@ class OutletSeeder extends Seeder
         $data->description = 'Outlet Afuk Cabang Pasar Baru, Tangerang';
         $data->marque = $data->name;
         $data->website_image = json_encode($websiteImage);
+        $data->feature_setting = json_encode($featureSetting);
         $data->save();
     }
 }

@@ -154,7 +154,8 @@ class AuthController extends Controller
                         'is_open' => $user->outlet->is_open,
                         'end_date' => $user->outlet->end_date,
                         'company_id' => $user->outlet->company_id,
-                        'expired' => $expired
+                        'expired' => $expired,
+                        'feature_setting' => $user->outlet->feature_setting
                     ]);
                 }
                 return response()->json([

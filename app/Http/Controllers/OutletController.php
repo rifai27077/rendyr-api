@@ -189,6 +189,12 @@ class OutletController extends Controller
                 array_push($websiteImage, 'default-slider.svg');
                 $a++;
             }
+            $featureSetting = [];
+            $a = 1;
+            while ($a <= 8) {
+                array_push($featureSetting, 1);
+                $a++;
+            }
             // Query Insert Data
             $image_name = 'dummy-img.png';
             if ($req->hasFile('image')) {
@@ -239,6 +245,7 @@ class OutletController extends Controller
             $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
             $outlet->splash_screen = $image_name;
             $outlet->website_image = json_encode($websiteImage);
+            $outlet->feature_setting = json_encode($featureSetting);
             $outlet->description = $req->description;
             $outlet->end_date = $endDate;
             $outlet->save();
@@ -721,6 +728,21 @@ class OutletController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Gambar!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function setFeature(Request $req, $id)
+    {
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->feature_setting = json_encode($req->checked);
+            $outlet->save();
+            // Return Response
+            return response()->json([
+                'feature_setting' => $outlet->feature_setting
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);

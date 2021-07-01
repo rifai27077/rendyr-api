@@ -31,6 +31,12 @@ class EmailActivationHelper
             array_push($websiteImage, 'default-slider.svg');
             $a++;
         }
+        $featureSetting = [];
+        $a = 1;
+        while ($a <= 8) {
+            array_push($featureSetting, 1);
+            $a++;
+        }
 
         // Create Outlet
         $outlet = new Outlet;
@@ -53,6 +59,7 @@ class EmailActivationHelper
         $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
         $outlet->marque = $outlet->name;
         $outlet->website_image = json_encode($websiteImage);
+        $outlet->feature_setting = json_encode($featureSetting);
         $outlet->save();
 
         // Create Owner Account
