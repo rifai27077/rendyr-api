@@ -706,6 +706,26 @@ class OutletController extends Controller
         }
     }
 
+    public function deleteWebsiteImage(Request $req, $id)
+    {
+        try {
+            $outlet = Outlet::find($id);
+            $imageArr = json_decode($outlet->website_image, true);
+            if ($imageArr[$req->image_index] != 'default-slider.svg') {
+                unlink(public_path('image/outlet-website/' . $imageArr[$req->image_index]));
+            }
+            $imageArr[$req->image_index] = 'default-slider.svg';
+            $outlet->website_image = json_encode($imageArr);
+            $outlet->save();
+            // Return Response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Gambar!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
     // Delete Data
     public function delete($id)

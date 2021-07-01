@@ -520,6 +520,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Validate Outlet Pin
     $router->post('/outlet/validate-pin/{id}', 'OutletController@validatePin');
     $router->put('/outlet/change-website-image/{id}', 'OutletController@changeWebsiteImage');
+    $router->put('/outlet/delete-website-image/{id}', 'OutletController@deleteWebsiteImage');
 
 
     /**
