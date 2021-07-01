@@ -27,13 +27,15 @@ class CashierHelper
 {
 
     // Store Order Table
-    public static function storeOrderTable($data, $orderId, $purpose)
+    public static function storeOrderTable($data, $orderId, $purpose, $selfService = false)
     {
         if (empty($data)) {
             $db = new OrderTable;
             $db->order_id = $orderId;
             $db->save();
-            Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
+            if (!$selfService) {
+                Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
+            }
         } else {
             if ($purpose == 'update') {
                 OrderTable::where('order_id', $orderId)->delete();

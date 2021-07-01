@@ -20,8 +20,8 @@ class CreateOrderTablesTable extends Migration
             $table->integer('order_id');
             $table->integer('table_id')->nullable();
             $table->integer('people_number')->nullable();
-            
-            // 
+
+            //
             $table->softDeletes();
             $table->timestamps();
         });
