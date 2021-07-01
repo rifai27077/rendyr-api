@@ -8,7 +8,6 @@ use App\Models\Product;
 use App\Models\ProductXProductVariance;
 use App\Models\Tables;
 use Illuminate\Http\Request;
-use stdClass;
 
 class SelfServiceController extends Controller
 {
