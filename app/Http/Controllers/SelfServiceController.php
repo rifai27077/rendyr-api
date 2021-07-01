@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductXProductVariance;
 use App\Models\Tables;
 use Illuminate\Http\Request;
+use stdClass;
 
 class SelfServiceController extends Controller
 {
@@ -118,10 +119,9 @@ class SelfServiceController extends Controller
             $order->description = '';
             $order->save();
             $table = Tables::find($req->table_id);
-            $selectedTable = [
-                'capacity' => 1, 'max_capacity' => $table->capacity, 'table_id' => $req->table_id, 'table_name' => $table->name ?? 'Meja' . $req->table_id
-            ];
-            CashierHelper::storeOrderTable($selectedTable, $order->id, 'save', true);
+            $selectedTable = array('capacity' => 1, 'max_capacity' => $table->capacity, 'table_id' => $req->table_id, 'table_name' => $table->name ?? 'Meja' . $req->table_id);
+            $tableArr[] = $selectedTable;
+            CashierHelper::storeOrderTable($tableArr, $order->id, 'save', true);
             CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
             // Return Success Message
             return response()->json([
