@@ -236,8 +236,6 @@ class OutletController extends Controller
             $outlet->marque = $outlet->name;
             $outlet->code = $newCode;
             $outlet->address = $req->address;
-            $outlet->latitude = $req->latitude;
-            $outlet->longitude = $req->longitude;
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
             $outlet->enable_tax = $req->enable_tax;
@@ -439,6 +437,23 @@ class OutletController extends Controller
         }
     }
 
+    public function setLocation(Request $req, $id)
+    {
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->latitude = $req->latitude ?? '';
+            $outlet->longitude = $req->longitude ?? '';
+            $outlet->save();
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Setel Lokasi!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // Update Data
     public function update(Request $req, $id)
@@ -500,8 +515,6 @@ class OutletController extends Controller
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
             $outlet->enable_tax = $req->enable_tax;
-            $outlet->longitude = $req->longitude;
-            $outlet->latitude = $req->latitude;
             $outlet->image = $image_name;
             $outlet->splash_screen = $image_name;
             $outlet->description = $req->description;

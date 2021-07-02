@@ -522,6 +522,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/outlet/change-website-image/{id}', 'OutletController@changeWebsiteImage');
     $router->put('/outlet/set-feature/{id}', 'OutletController@setFeature');
     $router->put('/outlet/delete-website-image/{id}', 'OutletController@deleteWebsiteImage');
+    // Set Latitude & longitude
+    $router->put('/outlet/set-location/{id}', 'OutletController@setLocation');
 
 
     /**

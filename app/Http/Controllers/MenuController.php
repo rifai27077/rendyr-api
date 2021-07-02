@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
-use App\Models\Outlet;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
