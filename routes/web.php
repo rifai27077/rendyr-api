@@ -379,6 +379,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menu-vendor', 'MenuController@get_vendor');
     // get Vendor Setting aside
     $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
+    $router->get('/menus/get-shortcut-menu', 'MenuController@getShortcutMenu');
+
     // Check User Access
     // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
     $router->get('/get-absence', 'AbsenceReportController@getPresence');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Menu;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
@@ -95,6 +96,17 @@ class MenuController extends Controller
         } catch (\Exception $e) {
 
             // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getShortcutMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereIn('order', [11, 12, 13, 14, 15, 16])->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
