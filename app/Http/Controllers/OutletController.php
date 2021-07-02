@@ -448,6 +448,7 @@ class OutletController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Setel Lokasi!',
+                'id' => $id
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
