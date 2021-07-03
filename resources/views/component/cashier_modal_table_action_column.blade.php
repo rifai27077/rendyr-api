@@ -162,3 +162,5 @@
 @endif
 
 @endif
+
+<button class="btn btn-sm btn-purple btn-detail-order" data-id="{{ $data->id }}">Detail</button>

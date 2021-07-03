@@ -15,6 +15,8 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Intervention\Image\ImageManagerStatic as Image;
 use Ramsey\Uuid\Uuid;
 
+use function PHPUnit\Framework\returnSelf;
+
 class StructController extends Controller
 {
 
@@ -164,48 +166,54 @@ class StructController extends Controller
         try {
             $outlet = Outlet::find($req->outlet_id);
             $order = Order::find($req->order_id);
-            $orderDetail = OrderDetail::where('order_id', $req->order_id)->get()->transform(function($item) {
-                $item['product_price'] = $item['amount'];
-                return $item;
-            });
-            $selectedStructId = Outlet::whereId($req->outlet_id)->first()->struct_id ?? 0;
-            $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) use ($outlet, $req) {
-                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('http://kasair.id/app/cashier?order_id=' . $req->order_id . '&code=' . $req->structNumber));
-                $item['mobile_qr_code'] = 'http://kasair.id/app/cashier?order_id=' . $req->order_id . '&code=' . $req->structNumber;
-                $item['custom_mobile_qr_code'] = $outlet->qr_code_url ?? 'http://kasair.id';
-                $item['custom_qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($outlet->qr_code_url ?? 'http://kasair.id'));
-                return $item;
-            })[0];
-            $data = [
-                'couponIsPercent' => $order->coupon->is_percent ?? 1,
-                'couponAmount' => 0,
-                'draft' => true,
-                'outletName' => $outlet->name ?? '',
-                'outletPhone' => $outlet->phone ?? '',
-                'outletAddress' => $outlet->address ?? '',
-                'structNumber' => $order->code ?? '',
-                'structDate' => date('d-m-Y', strtotime($order->created_at)) ?? '',
-                'cashierName' => $req->cashierName,
-                'voucherName' => $order->coupon_name ?? '',
-                'notes' => $order->description ?? '',
-                'total' => $order->total_amount,
-                'total_promo' => $order->total_promo_amount,
-                'tax' => $order->tax_amount,
-                'totalAfterDiscount' => $order->final_amount,
-                'paymentAmount' => 0,
-                'changeAmount' => 0,
-                'items' => $orderDetail,
-            ];
-            return response()->json([
-                'data' => $data,
-                'order' => $order,
-                'struct' => $struct,
-                'printer_type' => $outlet->cashier_printer_type,
-                'printer_address' => $outlet->cashier_printer_address,
-                'outlet_image' => $outlet->image ?? 'default-store.png',
-                'struct_image' => $outlet->struct_image ?? 'logo-placeholder.png',
-                'payment_method_name' => 'Belum Lunas'
-            ]);
+            if ($order != null) {
+                $orderDetail = OrderDetail::where('order_id', $req->order_id)->get()->transform(function ($item) {
+                    $item['product_price'] = $item['amount'];
+                    return $item;
+                });
+                $selectedStructId = Outlet::whereId($req->outlet_id)->first()->struct_id ?? 0;
+                $struct = Struct::whereId($selectedStructId)->get()->transform(function (Struct $item) use ($outlet, $req) {
+                    $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($req->url . '/cashier?id=' . $req->order_id . '&code=' . $item->code));
+                    $item['mobile_qr_code'] = $req->url . '/cashier?id=' . $req->order_id . '&code=' . $item->code;
+                    $item['custom_mobile_qr_code'] = $outlet->qr_code_url ?? 'http://kasair.id';
+                    $item['custom_qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($outlet->qr_code_url ?? 'http://kasair.id'));
+                    return $item;
+                })[0];
+                $data = [
+                    'couponIsPercent' => $order->coupon->is_percent ?? 1,
+                    'couponAmount' => 0,
+                    'draft' => true,
+                    'outletName' => $outlet->name ?? '',
+                    'outletPhone' => $outlet->phone ?? '',
+                    'outletAddress' => $outlet->address ?? '',
+                    'structNumber' => $order->code ?? '',
+                    'structDate' => date('d-m-Y', strtotime($order->created_at)) ?? '',
+                    'cashierName' => $req->cashierName,
+                    'voucherName' => $order->coupon_name ?? '',
+                    'notes' => $order->description ?? '',
+                    'total' => $order->total_amount,
+                    'total_promo' => $order->total_promo_amount,
+                    'tax' => $order->tax_amount,
+                    'totalAfterDiscount' => $order->final_amount,
+                    'paymentAmount' => 0,
+                    'changeAmount' => 0,
+                    'items' => $orderDetail,
+                ];
+                return response()->json([
+                    'data' => $data,
+                    'order' => $order,
+                    'struct' => $struct,
+                    'printer_type' => $outlet->cashier_printer_type,
+                    'printer_address' => $outlet->cashier_printer_address,
+                    'outlet_image' => $outlet->image ?? 'default-store.png',
+                    'struct_image' => $outlet->struct_image ?? 'logo-placeholder.png',
+                    'test' => $req->url . '/cashier?id=' . $req->order_id . '&code=' . $req->structNumber,
+                    'qr_code' => base64_encode(QrCode::format('png')->size(300)->generate($req->url . '/cashier?id=' . $req->order_id . '&code=' . $order->code)),
+                    'payment_method_name' => 'Belum Lunas'
+                ]);
+            } else {
+                return response()->json([], 200);
+            }
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
