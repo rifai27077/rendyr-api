@@ -12,6 +12,8 @@ use App\Models\Payment;
 use App\Models\ProductXProductVariance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 
 class OrderController extends Controller
@@ -417,6 +419,24 @@ class OrderController extends Controller
 
     public function updateOrderService(Request $req, $id)
     {
+        // Validate
+        $validator = Validator::make($req->all(), [
+            'customer_id' => 'nullable|numeric',
+            'workstate_id' => 'required|exists:App\Models\Workstate,id',
+            'customer_name' => 'required',
+            'receive_date' => 'required|date',
+            'receive_time' => 'required',
+            'taker_name' => 'nullable',
+            'finish_date' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8), 'date'],
+            'finish_time' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8)],
+            'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
+            'take_time' => [Rule::requiredIf($req->workstate_id == 8)],
+        ]);
+
+        if ($validator->fails()) {  // Fails
+            return response()->json($validator->errors(), 422);
+        }
+
         try {
             CashierHelper::storeOrderService($req, $req, $id, 'update');
             // Return Success Message
@@ -428,5 +448,4 @@ class OrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
