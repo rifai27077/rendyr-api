@@ -3,14 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\Product;
 use App\Models\Coupon;
 use App\Models\OrderDetail;
 use App\Models\PaymentMethod;
 use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Yajra\DataTables\Facades\DataTables;
 use App\Helpers\CashierHelper;
 use App\Models\Membership;
 use App\Models\ReferalCode;

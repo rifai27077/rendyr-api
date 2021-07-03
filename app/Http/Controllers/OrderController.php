@@ -186,6 +186,13 @@ class OrderController extends Controller
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name;
             })
+            ->addColumn('items', function ($data) {
+                $arr = [];
+                foreach ($data->orderDetails as $index => $value) {
+                    array_push($arr, "$value->quantity x $value->product_name");
+                }
+                return $arr;
+            })
             ->addColumn('taker_name', function ($data) {
                 return $data->orderService->taker_name;
             })
@@ -193,18 +200,10 @@ class OrderController extends Controller
                 return date('d-m-Y H:i', strtotime($data->orderService->receive_time));
             })
             ->addColumn('take_time', function ($data) {
-                if ($data->orderService->take_time == "0000-00-00 00:00:00") {
-                    return '-';
-                } else {
-                    return date('d-m-Y H:i', strtotime($data->orderService->take_time));
-                }
+                return $data->orderService->take_time ?? null;
             })
             ->addColumn('finish_time', function ($data) {
-                if ($data->orderService->finish_time == "0000-00-00 00:00:00") {
-                    return '-';
-                } else {
-                    return date('d-m-Y H:i', strtotime($data->orderService->finish_time));
-                }
+                return $data->orderService->finish_time ?? null;
             })
             ->editColumn('workstate_name', function ($data) {
                 return $data->orderService->workstate_name;
@@ -390,8 +389,8 @@ class OrderController extends Controller
             $order->customer_type_id = 1;
             $order->customer_id = 1;
             $order->coupon_id = 1;
-            $order->workstate_id = 1;
-            $order->order_type_id = $originOrder->order_type_id;
+            $order->workstate_id = $originOrder->workstate_id;
+            $order->order_type_id = 1;
             $order->code = CashierHelper::generateCode($req);
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->customer_type_name = $originOrder->customer_type_name;
