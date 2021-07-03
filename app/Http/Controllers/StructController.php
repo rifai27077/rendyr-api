@@ -165,7 +165,10 @@ class StructController extends Controller
     {
         try {
             $outlet = Outlet::find($req->outlet_id);
-            $order = Order::find($req->order_id);
+            $order = Order::where([
+                ['id', $req->order_id],
+                ['outlet_id', $req->outlet_id]
+            ])->first();
             if ($order != null) {
                 $orderDetail = OrderDetail::where('order_id', $req->order_id)->get()->transform(function ($item) {
                     $item['product_price'] = $item['amount'];

@@ -455,6 +455,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/order/divide-order/{id}', 'OrderController@divideOrder');
     // update Order Service
     $router->put('/order/update-order-service/{id}', 'OrderController@updateOrderService');
+    // Get Detail Order Service
+    $router->get('/order/get-order-service-detail/{orderId}', 'OrderController@getOrderService');
+    // Get Detail Order Delivery
+    $router->get('/order/get-order-delivery-detail/{orderId}', 'OrderController@getOrderDelivery');
 
 
     /**

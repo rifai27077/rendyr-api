@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderDelivery;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
+use App\Models\OrderService;
 use App\Models\OrderTable;
 use App\Models\Payment;
 use App\Models\ProductXProductVariance;
@@ -448,4 +449,23 @@ class OrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    public function getOrderService(Request $req, $orderId)
+    {
+        $data = OrderService::where([
+            ['order_id', $orderId],
+            ['outlet_id', $req->outlet_id]
+        ])->first();
+        return response()->json($data, 200);
+    }
+
+    public function getOrderDelivery(Request $req, $orderId)
+    {
+        $data = OrderDelivery::where([
+            ['order_id', $orderId],
+            ['outlet_id', $req->outlet_id]
+        ])->first();
+        return response()->json($data, 200);
+    }
+
 }
