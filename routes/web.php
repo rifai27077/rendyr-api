@@ -855,7 +855,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
     // productMaterial report
-    $router->get('/product-report', 'ProductMaterialReportController@index');
+    $router->get('/product-material-report', 'ProductMaterialReportController@index');
+    
+    $router->get('/product-report', 'ProductMaterialReportController@product');
 
     // Profit and Defisit report
     $router->get('/profit-defisit-report', 'ProfitDefisitReportController@index');
