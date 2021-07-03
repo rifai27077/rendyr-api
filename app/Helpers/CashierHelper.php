@@ -27,18 +27,20 @@ class CashierHelper
 {
 
     // Store Order Table
-    public static function storeOrderTable($data, $orderId, $purpose)
+    public static function storeOrderTable($data, $orderId, $purpose, $selfService = false)
     {
         if (empty($data)) {
             $db = new OrderTable;
             $db->order_id = $orderId;
             $db->save();
-            Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
+            if (!$selfService) {
+                Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
+            }
         } else {
             if ($purpose == 'update') {
                 OrderTable::where('order_id', $orderId)->delete();
                 DB::table('tables')->update(['is_available' => 1]);
-            } else if  ($purpose == 'checkoutSavedOrder') {
+            } else if ($purpose == 'checkoutSavedOrder') {
                 OrderTable::where('order_id', $orderId)->delete();
             }
             foreach ($data as $table) {
@@ -197,7 +199,7 @@ class CashierHelper
             if (date('Y-m-d', strtotime($payment->created_at)) != date('Y-m-d')) {
                 $resultCode = '00001';
             } else {
-                $latestPaymentcode = intVal(substr($payment->code, - 6));
+                $latestPaymentcode = intVal(substr($payment->code, -6));
                 $latestPaymentcode += 1;
                 $resultCode = str_pad($latestPaymentcode, 6, 0, STR_PAD_LEFT);
                 if (strlen($resultCode) > 6) {
@@ -217,7 +219,9 @@ class CashierHelper
             foreach ($datas as $data) {
                 $availableStock = $data->productMaterial->inventory->quantity;
                 $availableStock = $availableStock - ($data->quantity * $item['quantity']);
-                Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                if ($data->product->maintain_stock == 1) {
+                    Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                }
             }
         } else if ($item['is_bundle'] == 1) {
             $product = Product::find($item['product_id']);
@@ -226,7 +230,9 @@ class CashierHelper
                 foreach ($datas as $data) {
                     $availableStock = $data->productMaterial->inventory->quantity;
                     $availableStock = $availableStock - (($data->quantity * $value->quantity) * $item['quantity']);
-                    Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                    if ($data->product->maintain_stock == 1) {
+                        Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
+                    }
                 }
             }
         }
@@ -257,37 +263,40 @@ class CashierHelper
         $countStock = null;
         $sumQuantity = 1;
         foreach ($req['request'] as $item) {
-            $orderDetail = new OrderDetail;
-            $orderDetail->outlet_id = $req->outlet_id;
-            $orderDetail->order_id = $order->id;
-            $orderDetail->product_status_id = 1;
-            $orderDetail->product_id = $item['product_id'];
-            $orderDetail->product_name = $item['product_name'];
-            if ($command == 'divide_order') {
-                // Delete Old `order_details` Data
-                OrderDetail::where([
-                    ['product_id', $item['product_id']],
-                    ['order_id', $order->id]
-                ])->forceDelete();
-                $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
-            } else {
-                $orderDetail->quantity = $item['quantity'];
-            }
-            $orderDetail->amount = $item['product_price'];
-            $orderDetail->promo_amount = $item['product_promo'];
-            $orderDetail->total_amount = $item['subtotal'];
-            $orderDetail->final_amount = ($item['subtotal'] - $orderDetail->promo_amount);
-            $orderDetail->item_notes = $item['notes'];
-            if ($purpose == 'checkout') {
-                $orderDetail->product_status_id = 3;
-            }
-            $orderDetail->save();
-            $sumQuantity += $item['quantity'];
-            $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
-            if ($purpose == 'checkout') {
-                if ($countStock) {
-                    CashierHelper::countStock($item);
-                    StockJournalHelper::storeFromOrderDetail($orderDetail);
+            if ($item['quantity'] != 0) {
+                $orderDetail = new OrderDetail;
+                $orderDetail->outlet_id = $req->outlet_id;
+                $orderDetail->order_id = $order->id;
+                $orderDetail->product_status_id = 1;
+                $orderDetail->product_id = $item['product_id'];
+                $orderDetail->product_variance_id = $item['product_varian_id'];
+                $orderDetail->product_name = $item['product_name'];
+                if ($command == 'divide_order') {
+                    // Delete Old `order_details` Data
+                    OrderDetail::where([
+                        ['product_id', $item['product_id']],
+                        ['order_id', $order->id]
+                    ])->forceDelete();
+                    $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
+                } else {
+                    $orderDetail->quantity = $item['quantity'];
+                }
+                $orderDetail->amount = $item['product_price'];
+                $orderDetail->promo_amount = $item['product_promo'];
+                $orderDetail->total_amount = $item['subtotal'];
+                $orderDetail->final_amount = ($item['subtotal'] - $orderDetail->promo_amount);
+                $orderDetail->item_notes = $item['notes'];
+                if ($purpose == 'checkout') {
+                    $orderDetail->product_status_id = 3;
+                }
+                $orderDetail->save();
+                $sumQuantity += $item['quantity'];
+                $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
+                if ($purpose == 'checkout') {
+                    if ($countStock) {
+                        CashierHelper::countStock($item);
+                        StockJournalHelper::storeFromOrderDetail($orderDetail);
+                    }
                 }
             }
         }
@@ -298,6 +307,7 @@ class CashierHelper
             $membership->save();
         }
     }
+
 
 
     // Store Data to `payments` Table
@@ -361,5 +371,4 @@ class CashierHelper
         $referalCode->marketing_fee_saldo = $feeHistory->saldo;
         $referalCode->save();
     }
-
 }

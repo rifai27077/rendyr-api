@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\OrderDetail;
 use App\Models\OrderTable;
 use App\Models\Payment;
+use App\Models\ProductXProductVariance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
@@ -185,6 +186,13 @@ class OrderController extends Controller
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name;
             })
+            ->addColumn('items', function ($data) {
+                $arr = [];
+                foreach ($data->orderDetails as $index => $value) {
+                    array_push($arr, "$value->quantity x $value->product_name");
+                }
+                return $arr;
+            })
             ->addColumn('taker_name', function ($data) {
                 return $data->orderService->taker_name;
             })
@@ -192,18 +200,10 @@ class OrderController extends Controller
                 return date('d-m-Y H:i', strtotime($data->orderService->receive_time));
             })
             ->addColumn('take_time', function ($data) {
-                if ($data->orderService->take_time == "0000-00-00 00:00:00") {
-                    return '-';
-                } else {
-                    return date('d-m-Y H:i', strtotime($data->orderService->take_time));
-                }
+                return $data->orderService->take_time ?? null;
             })
             ->addColumn('finish_time', function ($data) {
-                if ($data->orderService->finish_time == "0000-00-00 00:00:00") {
-                    return '-';
-                } else {
-                    return date('d-m-Y H:i', strtotime($data->orderService->finish_time));
-                }
+                return $data->orderService->finish_time ?? null;
             })
             ->editColumn('workstate_name', function ($data) {
                 return $data->orderService->workstate_name;
@@ -227,7 +227,7 @@ class OrderController extends Controller
     {
         return OrderDetail::whereHas('order', function (Builder $query) use ($orderId) {
             $query->where('id', $orderId);
-        })->has('product.productXProductMaterials')->get()->map(function ($item) {
+        })->has('product.productXProductMaterials')->get()->map(function (OrderDetail $item) {
             $arr = [];
             $isExpired = false;
             $expiredDate = null;
@@ -273,6 +273,10 @@ class OrderController extends Controller
             $item['is_expired'] = $isExpired;
             $item['manage_stock'] = $manageStock;
             $item['is_bundle'] = $item->product->is_bundle;
+            $item['product_x_variance_id'] = ProductXProductVariance::where([
+                ['product_id', $item['product_id']],
+                ['product_variance_id', $item['product_variance_id']]
+            ])->first()->id ?? '';
             $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
             if ($manageStock) {
                 $item['stock'] = min($arr);
@@ -385,8 +389,8 @@ class OrderController extends Controller
             $order->customer_type_id = 1;
             $order->customer_id = 1;
             $order->coupon_id = 1;
-            $order->workstate_id = 1;
-            $order->order_type_id = $originOrder->order_type_id;
+            $order->workstate_id = $originOrder->workstate_id;
+            $order->order_type_id = 1;
             $order->code = CashierHelper::generateCode($req);
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->customer_type_name = $originOrder->customer_type_name;

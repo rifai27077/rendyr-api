@@ -25,17 +25,30 @@ class EmailActivationHelper
         $dateStart = date('Y-m-d');
         $dateEnd = date('Y-m-d', strtotime($dateStart . ' + 14 days'));
 
+        $websiteImage = [];
+        $a = 1;
+        while ($a <= 8) {
+            array_push($websiteImage, 'default-slider.svg');
+            $a++;
+        }
+        $featureSetting = [];
+        $a = 1;
+        while ($a <= 8) {
+            array_push($featureSetting, 1);
+            $a++;
+        }
+
         // Create Outlet
         $outlet = new Outlet;
         $outlet->company_id = $company->id;
         $outlet->struct_id = 1;
         if ($req->store_type == 'else') {
-            $outlet->name = 'Toko ' . explode(' ', $req->company_name )[0];
-            $outlet->description = 'Toko ' . $req->company_name ;
+            $outlet->name = 'Toko ' . explode(' ', $req->company_name)[0];
+            $outlet->description = 'Toko ' . $req->company_name;
             $outlet->store_type = 'Lainnya';
         } else {
-            $outlet->name = $req->store_type . ' ' . $req->company_name ;
-            $outlet->description = $req->store_type . ' ' . $req->company_name ;
+            $outlet->name = $req->store_type . ' ' . $req->company_name;
+            $outlet->description = $req->store_type . ' ' . $req->company_name;
             $outlet->store_type = $req->store_type;
         }
         $outlet->code = '00001';
@@ -44,6 +57,9 @@ class EmailActivationHelper
         $outlet->start_date = $dateStart;
         $outlet->end_date = $dateEnd;
         $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
+        $outlet->marque = $outlet->name;
+        $outlet->website_image = json_encode($websiteImage);
+        $outlet->feature_setting = json_encode($featureSetting);
         $outlet->save();
 
         // Create Owner Account

@@ -17,6 +17,7 @@ use Illuminate\Validation\Rule;
 use App\Mail\SuccessActivationEmail;
 use App\Models\User;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class OutletController extends Controller
 {
@@ -182,6 +183,18 @@ class OutletController extends Controller
         // Berhasil
         try {
 
+            $websiteImage = [];
+            $a = 1;
+            while ($a <= 8) {
+                array_push($websiteImage, 'default-slider.svg');
+                $a++;
+            }
+            $featureSetting = [];
+            $a = 1;
+            while ($a <= 8) {
+                array_push($featureSetting, 1);
+                $a++;
+            }
             // Query Insert Data
             $image_name = 'dummy-img.png';
             if ($req->hasFile('image')) {
@@ -220,6 +233,7 @@ class OutletController extends Controller
             $outlet->store_type = $req->store_type;
             $outlet->company_id = $req->company_id;
             $outlet->name = $req->name;
+            $outlet->marque = $outlet->name;
             $outlet->code = $newCode;
             $outlet->address = $req->address;
             $outlet->tax_name = $req->tax_name;
@@ -228,6 +242,8 @@ class OutletController extends Controller
             $outlet->image = $image_name;
             $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
             $outlet->splash_screen = $image_name;
+            $outlet->website_image = json_encode($websiteImage);
+            $outlet->feature_setting = json_encode($featureSetting);
             $outlet->description = $req->description;
             $outlet->end_date = $endDate;
             $outlet->save();
@@ -248,6 +264,30 @@ class OutletController extends Controller
         } catch (\Exception $e) {
 
             // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Get Printer
+    public function getPrinterPreference(Request $req, $id)
+    {
+        try {
+            $data = Outlet::select(
+                'cashier_printer_name',
+                'cashier_printer_type',
+                'cashier_printer_address',
+                'first_printer_name',
+                'first_printer_type',
+                'first_printer_address',
+                'first_printer_is_disabled',
+                'second_printer_name',
+                'second_printer_type',
+                'second_printer_address',
+                'second_printer_is_disabled'
+            )->whereId($id)->first();
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -397,6 +437,24 @@ class OutletController extends Controller
         }
     }
 
+    public function setLocation(Request $req, $id)
+    {
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->latitude = $req->latitude ?? '';
+            $outlet->longitude = $req->longitude ?? '';
+            $outlet->save();
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Setel Lokasi!',
+                'id' => $id
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // Update Data
     public function update(Request $req, $id)
@@ -458,8 +516,6 @@ class OutletController extends Controller
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
             $outlet->enable_tax = $req->enable_tax;
-            $outlet->longitude = $req->longitude;
-            $outlet->latitude = $req->latitude;
             $outlet->image = $image_name;
             $outlet->splash_screen = $image_name;
             $outlet->description = $req->description;
@@ -591,6 +647,121 @@ class OutletController extends Controller
         }
     }
 
+
+    // Get Website Image
+    public function getWebsiteImage(Request $req, $id)
+    {
+        try {
+            $data = Outlet::whereId($id)->select('website_image', 'marque')->first();
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Set Website Marque
+    public function setWebsiteMarque(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'marque' => 'required|max:255',
+        ], [
+            'marque.required' => 'Kolom ini harus diisi',
+            'marque.max' => 'Maksimal 255 Karakter'
+        ]);
+        if ($validator->fails())  return response()->json($validator->errors(), 422);
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->marque = $req->marque;
+            $outlet->save();
+            // Return Response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menerapkan Teks Berjalan!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Change Website Image
+    public function changeWebsiteImage(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'image' => 'required|mimes:jpeg,jpg,png|max:4096',
+        ], [
+            'image.required' => 'Harap pilih gambar',
+            'image.max' => 'Ukuran maksimal 4Mb',
+            'image.mimes' => 'Gambar harus berformat JPEG, JPG, PNG'
+        ]);
+        if ($validator->fails())  return response()->json($validator->errors(), 422);
+        try {
+            $outlet = Outlet::find($id);
+            $oldArray = json_decode($outlet->website_image, true);
+            if ($req->hasFile('image')) {
+                // Delete Old Image
+                if ($oldArray[$req->image_index] != 'default-slider.svg') {
+                    unlink(public_path('image/outlet-website/' . $oldArray[$req->image_index]));
+                }
+                // Upload Image
+                $image = $req->file('image');
+                $imageName = time() . '.' . $image->getClientOriginalExtension();
+                $resizedImage = Image::make($image->getRealPath());
+                $resizedImage->resize(1280, 720, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                });
+                $resizedImage->save(public_path('image/outlet-website/' . $imageName));
+                $oldArray[$req->image_index] = $imageName;
+                $outlet->website_image = json_encode($oldArray);
+            }
+            $outlet->save();
+            // Return Response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Upload Gambar Berhasil!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function deleteWebsiteImage(Request $req, $id)
+    {
+        try {
+            $outlet = Outlet::find($id);
+            $imageArr = json_decode($outlet->website_image, true);
+            if ($imageArr[$req->image_index] != 'default-slider.svg') {
+                unlink(public_path('image/outlet-website/' . $imageArr[$req->image_index]));
+            }
+            $imageArr[$req->image_index] = 'default-slider.svg';
+            $outlet->website_image = json_encode($imageArr);
+            $outlet->save();
+            // Return Response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Gambar!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function setFeature(Request $req, $id)
+    {
+        try {
+            $outlet = Outlet::find($id);
+            $outlet->feature_setting = json_encode($req->checked);
+            $outlet->save();
+            // Return Response
+            return response()->json([
+                'feature_setting' => $outlet->feature_setting
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
     // Delete Data
     public function delete($id)

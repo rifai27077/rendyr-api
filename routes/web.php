@@ -40,6 +40,13 @@ $router->get('/email-activation/check-token', 'EmailActivationController@checkTo
 // Activate Account
 $router->post('/email-activation', 'EmailActivationController@activate');
 
+// Self Service Route
+$router->get('/no-auth/fetch-products', 'SelfServiceController@fetchProduct');
+$router->get('/no-auth/fetch-product-categories', 'ProductCategoryController@fetch');
+$router->get('/no-auth/get-outlet/', 'OutletController@index');
+$router->post('/no-auth/make-order/', 'SelfServiceController@makeOrder');
+$router->get('/no-auth/get-product-variant/{product_id}', 'SelfServiceController@getProductVarian');
+
 
 /**
  * Middleware
@@ -372,6 +379,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menu-vendor', 'MenuController@get_vendor');
     // get Vendor Setting aside
     $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
+    $router->get('/menus/get-shortcut-menu', 'MenuController@getShortcutMenu');
+
     // Check User Access
     // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
     $router->get('/get-absence', 'AbsenceReportController@getPresence');
@@ -489,6 +498,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Outlet Qr Code
     $router->get('/outlet/get-qr-code/{id}', 'OutletController@getQrCode');
     $router->put('/outlet/set-qr-code/{id}', 'OutletController@setQrCode');
+    // Get Outlet Website Image
+    $router->get('/outlet/get-website-image/{id}', 'OutletController@getWebsiteImage');
+    $router->put('/outlet/set-website-marque/{id}', 'OutletController@setWebsiteMarque');
     // Get Outlet
     $router->get('/outlet/{id}', 'OutletController@get');
     // Create OUtlet
@@ -500,6 +512,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/outlet/set-cashier-printer/{id}', 'OutletController@setCashierPrinter');
     $router->put('/outlet/set-first-printer/{id}', 'OutletController@setFirstPrinter');
     $router->put('/outlet/set-second-printer/{id}', 'OutletController@setSecondPrinter');
+    $router->get('/outlet/get-printer-preference/{id}', 'OutletController@getPrinterPreference');
     // Delete outlet
     $router->delete('/outlet/{id}', 'OutletController@delete');
     // Change Outlet Status (Open / Close)
@@ -508,6 +521,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/outlet/change-pin/{id}', 'OutletController@changePin');
     // Validate Outlet Pin
     $router->post('/outlet/validate-pin/{id}', 'OutletController@validatePin');
+    $router->put('/outlet/change-website-image/{id}', 'OutletController@changeWebsiteImage');
+    $router->put('/outlet/set-feature/{id}', 'OutletController@setFeature');
+    $router->put('/outlet/delete-website-image/{id}', 'OutletController@deleteWebsiteImage');
+    // Set Latitude & longitude
+    $router->put('/outlet/set-location/{id}', 'OutletController@setLocation');
 
 
     /**
@@ -923,6 +941,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/struct/get-struct', 'StructController@getStruct');
     $router->put('/struct/set-logo/{outlet_id}', 'StructController@setLogo');
     $router->post('/change-struct', 'StructController@changeStruct');
+    $router->post('/print-draft-struct', 'StructController@printDraftStruct');
     $router->post('/print-draft-product-bar', 'StructController@printDraftProductBar');
     $router->post('/print-draft-product-kitchen', 'StructController@printDraftProductKitchen');
     $router->post('/print-draft-product-status', 'StructController@printDraftProductStatus');
@@ -968,6 +987,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // index all data
     $router->get('/table', 'TablesController@index');
     $router->get('/table/get-card-mode', 'TablesController@getCardMode');
+    $router->get('/table/download-qr-code/{id}', 'TablesController@downloadQrCode');
     // get
     $router->get('/table/{id}', 'TablesController@get');
     //store

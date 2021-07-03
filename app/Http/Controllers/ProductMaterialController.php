@@ -109,6 +109,9 @@ class ProductMaterialController extends Controller
                 ->addColumn('minimal_stock', function($data) {
                     return $data->min_stock . ' ' . $data->uom->name;
                 })
+                ->addColumn('maintain_stock', function($data) {
+                    return $data->productXProductMaterial->product->maintain_stock ?? 0;
+                })
                 ->editColumn('expired_date', function ($data) {
                     if ($data->expired_date) {
                         return date('d-m-Y', strtotime($data->expired_date));

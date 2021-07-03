@@ -532,7 +532,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Template Form Order',
+            'name' => 'Website Self Service',
             'menu_type_id' => 2,
             'navigation_to' => '/form-template/',
             'icon_url' => 'fa-pager',
@@ -566,7 +566,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Atur Fitur Outlet',
             'menu_type_id' => 2,
-            'navigation_to' => '/vehicle/',
+            'navigation_to' => '/outlet-features/',
             'icon_url' => 'fa-cogs',
             'order' => 47
         ]);

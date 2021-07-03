@@ -1,7 +1,7 @@
 {{-- For Customer Modal --}}
 @if ($modal == 'customer')
 
-    <button class="btn my-1 btn-sm btn-teal shadow-sm btn-check-customer"
+    <button class="btn my-1 btn-sm btn-teal btn-check-customer"
         data-customer-id={{ $data->id }}
         data-membership="{{ $data->membership ? $data->membership->id : 'false' }}"
         data-customer-phone="{{ $data->phone }}" data-customer-address="{{ $data->address }}"
@@ -12,7 +12,7 @@
 {{-- For Order Modal --}}
 @elseif ($modal == 'order')
 
-    <button class="btn my-1 btn-sm btn-success shadow-sm btn-check-order"
+    <button class="btn my-1 btn-sm btn-success btn-check-order"
         {{-- General OrderData --}}
         data-is-percent={{ $data->coupon->is_percent }} data-id={{ $data->id }}
         data-workstate-id="{{ $data->workstate_id }}" data-coupon-id={{ $data->coupon_id }}
@@ -150,14 +150,14 @@
     @endforeach
 
     @if (in_array(1, $arr) && $data->outlet->first_printer_is_disabled != 1)
-        <button class="btn my-1 btn-sm btn-primary shadow-sm btn-print-production-kitchen" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->first_printer_name ?? 'Dapur' }}</button>
+        <button class="btn my-1 btn-sm btn-primary btn-print-production-kitchen" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->first_printer_name ?? 'Dapur' }}</button>
     @endif
     @if (in_array(2, $arr) && $data->outlet->second_printer_is_disabled != 1)
-        <button class="btn my-1 btn-sm btn-primary shadow-sm btn-print-production-bar" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->second_printer_name ?? 'Bar' }}</button>
+        <button class="btn my-1 btn-sm btn-primary btn-print-production-bar" data-id="{{ $data->id }}"><i class="fas fa-fw fa-print"></i> {{ $data->outlet->second_printer_name ?? 'Bar' }}</button>
     @endif
 
     {{-- Button Split Billing --}}
-    <button class="btn btn-sm btn-primary btn-split-order" data-toggle="modal" data-target="#modalSplitOrder" data-id="{{ $data->id }}" data-total-promo-amount="{{ $data->total_promo_amount }}">Pisah Item</button>
+    <button class="btn my-1 btn-sm btn-primary btn-split-order" data-toggle="modal" data-target="#modalSplitOrder" data-id="{{ $data->id }}" data-total-promo-amount="{{ $data->total_promo_amount }}">Pecah Tagihan</button>
 
 @endif
 

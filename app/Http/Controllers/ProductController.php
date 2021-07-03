@@ -162,7 +162,9 @@ class ProductController extends Controller
                     foreach ($item->parentProductBundle as $value) {
                         foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                             $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                            array_push($arr, ($stock / $value->quantity));
+                            if ($productXProductMaterial->product->maintain_stock == 1) {
+                                array_push($arr, ($stock / $value->quantity));
+                            }
                             $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                             if ($currentExpiredDate != null) {
                                 $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
@@ -300,7 +302,9 @@ class ProductController extends Controller
                         foreach ($data->parentProductBundle as $value) {
                             foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                                array_push($arr, ($stock / $value->quantity));
+                                if ($productXProductMaterial->product->maintain_stock == 1) {
+                                    array_push($arr, ($stock / $value->quantity));
+                                }
                             }
                         }
                     }
@@ -539,7 +543,18 @@ class ProductController extends Controller
                 $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
                 $product->is_retail = 1;
-                $product->maintain_stock = $req->maintain_stock ?? 0;
+                $maintain_stock = $req->maintain_stock ?? 0;
+                if ($product->is_bundle == 1) {
+                    $bundleData = json_decode($req->bundle_data);
+                    foreach ($bundleData as $key => $value) {
+                        $contentProduct = Product::find($value[5]);
+                        if ($contentProduct->maintain_stock == 1) {
+                            $maintain_stock = 1;
+                            break;
+                        }
+                    }
+                }
+                $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
                 $product->description = $req->description;
                 $product->save();
@@ -625,7 +640,18 @@ class ProductController extends Controller
                 $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
                 $product->is_retail = 1;
-                $product->maintain_stock = $req->maintain_stock ?? 0;
+                $maintain_stock = $req->maintain_stock ?? 0;
+                if ($product->is_bundle == 1) {
+                    $bundleData = json_decode($req->bundle_data);
+                    foreach ($bundleData as $key => $value) {
+                        $contentProduct = Product::find($value[5]);
+                        if ($contentProduct->maintain_stock == 1) {
+                            $maintain_stock = 1;
+                            break;
+                        }
+                    }
+                }
+                $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
                 $product->description = $req->description;
                 $product->save();
@@ -722,13 +748,16 @@ class ProductController extends Controller
                 ->addColumn('name', function ($data) {
                     return $data->productVariance->name ?? '';
                 })
-                // ->editColumn('additional_price', function ($data) {
-                //     return 'Rp ' . number_format($data->additional_price, 0, null, '.');
-                // })
                 ->addColumn('action', function ($data) use ($product_id, $req) {
                     $productId = $product_id;
                     $req->has('purpose') && $req->purpose == 'cashier' ? $purpose = 'cashier' : $purpose = 'display';
                     return view('component.product_varian_action_column', compact('data', 'productId', 'purpose'))->render();
+                })
+                ->addColumn('product_image', function (ProductXProductVariance $data) use ($req) {
+                    return $data->product->image ?? 'default-product.svg';
+                })
+                ->addColumn('product_name', function ($data) use ($req) {
+                    return $data->product->name ?? '';
                 })
                 ->make(true);
         } catch (\Exception $e) {
@@ -741,10 +770,7 @@ class ProductController extends Controller
     {
         try {
             $data = ProductVariance::where('outlet_id', $req->outlet_id)->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
-                $query->where([
-                    ['product_id', $req->id],
-                    ['outlet_id', $req->outlet_id]
-                ]);
+                $query->where('product_id', $req->id);
             })->get();
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -838,6 +864,9 @@ class ProductController extends Controller
                 })
                 ->editColumn('sales_price', function ($data) {
                     return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
+                })
+                ->addColumn('has_varian', function ($data) {
+                    return json_encode($data->productXProductVariances);
                 })
                 ->make(true);
         } catch (\Exception $e) {
