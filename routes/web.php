@@ -453,6 +453,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/order/split-order/{id}', 'OrderController@splitOrder');
     // Divide Order
     $router->post('/order/divide-order/{id}', 'OrderController@divideOrder');
+    // update Order Service
+    $router->put('/order/update-order-service/{id}', 'OrderController@updateOrderService');
 
 
     /**

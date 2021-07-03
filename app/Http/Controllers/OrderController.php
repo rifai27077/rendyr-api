@@ -415,4 +415,18 @@ class OrderController extends Controller
         }
     }
 
+    public function updateOrderService(Request $req, $id)
+    {
+        try {
+            CashierHelper::storeOrderService($req, $req, $id, 'update');
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menyimpan Data!'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 }
