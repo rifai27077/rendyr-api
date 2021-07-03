@@ -49,20 +49,14 @@ class OrderController extends Controller
             ->addColumn('order_type_name', function ($data) {
                 return $data->order_type_name;
             })
+            ->addColumn('order_services', function ($data) {
+                return $data->orderService;
+            })
             ->addColumn('order_items', function ($data) {
-                // $str = "";
-                // foreach ($data->orderDetails as $index => $value) {
-                //     $str .= $value->product_name;
-                //     if (count($data->orderDetails) > $index + 1) {
-                //         $str .= ', ';
-                //     }
-                // }
-                // return $str;
                 $arr = [];
                 foreach ($data->orderDetails as $index => $value) {
                     array_push($arr, "$value->quantity x $value->product_name");
                 }
-                // return json_encode($arr);
                 return $arr;
             })
             ->addColumn('action', function ($data) {
