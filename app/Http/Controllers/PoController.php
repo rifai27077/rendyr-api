@@ -84,7 +84,7 @@ class PoController extends Controller
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
             }
-            // $data->get();
+            
 
             return response()->json($data->get());
            
