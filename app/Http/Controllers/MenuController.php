@@ -100,10 +100,82 @@ class MenuController extends Controller
         }
     }
 
-    public function getShortcutMenu(Request $req)
+    public function getProductMenu(Request $req)
     {
         try {
-            $data = Menu::whereIn('order', [11, 12, 13, 14, 15, 16])->get();
+            $data = Menu::whereIn('order', [11, 12, 13, 14, 15, 16])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getInventoryMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereIn('order', [17, 18, 19, 20, 21])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getMembershipMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereIn('order', [22, 23, 24])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getSplitPrinterMenu()
+    {
+        try {
+            $data = Menu::whereIn('order', [25, 26])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getFinanceMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [27, 28, 29])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getSelfServiceMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [30, 31])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getReportMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [32, 33, 34, 35, 36])->orderBy('order', 'ASC')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {

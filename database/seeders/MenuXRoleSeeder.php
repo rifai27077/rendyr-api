@@ -68,7 +68,7 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
-            'menu_id' => 30,
+            'menu_id' => 29,
             'role_id'=> 4
         ]);
 
@@ -183,19 +183,11 @@ class MenuXRoleSeeder extends Seeder
             'role_id'=> 1
         ]);
         DB::table('menu_x_role')->insert([
-            'menu_id' => 27,
-            'role_id'=> 1
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 28,
+            'menu_id' => 30,
             'role_id'=> 1
         ]);
         DB::table('menu_x_role')->insert([
             'menu_id' => 31,
-            'role_id'=> 1
-        ]);
-        DB::table('menu_x_role')->insert([
-            'menu_id' => 32,
             'role_id'=> 1
         ]);
         DB::table('menu_x_role')->insert([
