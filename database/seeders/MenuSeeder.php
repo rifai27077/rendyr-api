@@ -163,6 +163,14 @@ class MenuSeeder extends Seeder
         // ]);
 
         DB::table('menus')->insert([
+            'name' => 'Laporan Laba Penjualan',
+            'menu_type_id' => 2,
+            'navigation_to' => '/reporting/cogs-report.php',
+            'icon_url' => 'fa-file',
+            'order' => 33
+        ]);
+
+        DB::table('menus')->insert([
             'name' => 'Laporan Pengeluaran',
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/expense-report.php',
