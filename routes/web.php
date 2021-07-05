@@ -386,6 +386,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menus/get-finance-menu', 'MenuController@getFinanceMenu');
     $router->get('/menus/get-self-service-menu', 'MenuController@getSelfServiceMenu');
     $router->get('/menus/get-report-menu', 'MenuController@getReportMenu');
+    $router->get('/menus/get-outlet-menu', 'MenuController@getOutletMenu');
+    $router->get('/menus/get-setting-menu', 'MenuController@getSettingMenu');
 
     // Check User Access
     // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
@@ -887,7 +889,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // productMaterial report
     $router->get('/product-material-report', 'ProductMaterialReportController@index');
-    
+
     $router->get('/product-report', 'ProductMaterialReportController@product');
 
     // Profit and Defisit report

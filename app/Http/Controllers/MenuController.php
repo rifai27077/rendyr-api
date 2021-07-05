@@ -183,6 +183,32 @@ class MenuController extends Controller
         }
     }
 
+    public function getOutletMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [37, 38, 39, 40])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getSettingMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [41, 42, 43, 44, 45, 46 , 47])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // Check User Access
     // public function checkUserAccess(Request $req)
