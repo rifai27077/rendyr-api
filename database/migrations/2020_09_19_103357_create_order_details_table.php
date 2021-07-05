@@ -26,6 +26,7 @@ class CreateOrderDetailsTable extends Migration
             //
             $table->string('product_name');
             $table->integer('quantity');
+            $table->decimal('unit_amount', 19, 2);
             $table->decimal('amount', 19, 2);
             $table->integer('product_variance_amount');
             $table->decimal('promo_amount', 19, 2)->default(0);

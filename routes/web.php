@@ -379,7 +379,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menu-vendor', 'MenuController@get_vendor');
     // get Vendor Setting aside
     $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
-    $router->get('/menus/get-shortcut-menu', 'MenuController@getShortcutMenu');
+    $router->get('/menus/get-product-menu', 'MenuController@getProductMenu');
+    $router->get('/menus/get-inventory-menu', 'MenuController@getInventoryMenu');
+    $router->get('/menus/get-membership-menu', 'MenuController@getMembershipMenu');
+    $router->get('/menus/get-split-printer-menu', 'MenuController@getSplitPrinterMenu');
+    $router->get('/menus/get-finance-menu', 'MenuController@getFinanceMenu');
+    $router->get('/menus/get-self-service-menu', 'MenuController@getSelfServiceMenu');
+    $router->get('/menus/get-report-menu', 'MenuController@getReportMenu');
 
     // Check User Access
     // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');

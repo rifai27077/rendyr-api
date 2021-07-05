@@ -36,6 +36,6 @@ class CreateProductXProductMaterialTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('products_x__product_materials');
+        Schema::dropIfExists('products_x_product_materials');
     }
 }
