@@ -780,6 +780,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Purchase Order Route
     $router->get('/purchase-order-recipe', 'PoController@getRecipeDataTable');
+    $router->get('/sum-purchase-order-recipe', 'PoController@getSumRecipe');
     $router->get('/purchase-order-material', 'PoController@getMaterialDataTable');
     $router->get('/po/{id}', 'PoController@get');
     $router->get('/po/products/all', 'PoController@fetchProduct');

@@ -875,7 +875,7 @@ class ReportController extends Controller
                     IFNULL(po.unit_price,0) as harga_beli,
                     IFNULL(p.sales_price,0) as harga_jual,
                     SUM(IFNULL(o.quantity,0)) as terjual,
-                    (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
+                    IFNULL(o.unit_amount,0) as modal,
                     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
                     s.name as supplier
@@ -937,7 +937,7 @@ class ReportController extends Controller
                 IFNULL(po.unit_price,0) as harga_beli,
                 IFNULL(p.sales_price,0) as harga_jual,
                 SUM(IFNULL(o.quantity,0)) as terjual,
-                (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
+                IFNULL(o.unit_amount,0) as modal,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
                 s.name as supplier
@@ -998,7 +998,7 @@ class ReportController extends Controller
                 IFNULL(po.unit_price,0) as harga_beli,
                 IFNULL(p.sales_price,0) as harga_jual,
                 SUM(IFNULL(o.quantity,0)) as terjual,
-                (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
+                 IFNULL(o.unit_amount,0) as modal,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
                 s.name as supplier
@@ -1060,7 +1060,7 @@ class ReportController extends Controller
                 IFNULL(po.unit_price,0) as harga_beli,
                 IFNULL(p.sales_price,0) as harga_jual,
                 SUM(IFNULL(o.quantity,0)) as terjual,
-                (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
+                 IFNULL(o.unit_amount,0) as modal,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
                 s.name as supplier
@@ -1122,7 +1122,7 @@ class ReportController extends Controller
                     IFNULL(po.unit_price,0) as harga_beli,
                     IFNULL(p.sales_price,0) as harga_jual,
                     SUM(IFNULL(o.quantity,0)) as terjual,
-                    (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
+                     IFNULL(o.unit_amount,0) as modal,
                     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
                     s.name as supplier
@@ -1184,7 +1184,7 @@ class ReportController extends Controller
                 IFNULL(po.unit_price,0) as harga_beli,
                 IFNULL(p.sales_price,0) as harga_jual,
                 SUM(IFNULL(o.quantity,0)) as terjual,
-                (IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as modal,
+                 IFNULL(o.unit_amount,0) as modal,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
                 (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
                 s.name as supplier

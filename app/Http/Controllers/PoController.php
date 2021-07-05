@@ -75,6 +75,20 @@ class PoController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+    public function getSumRecipe(Request $req)
+    {
+        
+            $data = Po::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            });
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+            }
+            // $data->get();
+
+            return response()->json($data->get());
+           
+    }
 
     public function getMaterialDataTable(Request $req)
     {
