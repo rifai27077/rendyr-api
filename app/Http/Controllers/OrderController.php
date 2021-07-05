@@ -7,11 +7,14 @@ use App\Models\Order;
 use App\Models\OrderDelivery;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
+use App\Models\OrderService;
 use App\Models\OrderTable;
 use App\Models\Payment;
 use App\Models\ProductXProductVariance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 
 class OrderController extends Controller
@@ -49,20 +52,14 @@ class OrderController extends Controller
             ->addColumn('order_type_name', function ($data) {
                 return $data->order_type_name;
             })
+            ->addColumn('order_services', function ($data) {
+                return $data->orderService;
+            })
             ->addColumn('order_items', function ($data) {
-                // $str = "";
-                // foreach ($data->orderDetails as $index => $value) {
-                //     $str .= $value->product_name;
-                //     if (count($data->orderDetails) > $index + 1) {
-                //         $str .= ', ';
-                //     }
-                // }
-                // return $str;
                 $arr = [];
                 foreach ($data->orderDetails as $index => $value) {
                     array_push($arr, "$value->quantity x $value->product_name");
                 }
-                // return json_encode($arr);
                 return $arr;
             })
             ->addColumn('action', function ($data) {
@@ -419,6 +416,56 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    public function updateOrderService(Request $req, $id)
+    {
+        // Validate
+        $validator = Validator::make($req->all(), [
+            'customer_id' => 'nullable|numeric',
+            'workstate_id' => 'required|exists:App\Models\Workstate,id',
+            'customer_name' => 'required',
+            'receive_date' => 'required|date',
+            'receive_time' => 'required',
+            'taker_name' => 'nullable',
+            'finish_date' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8), 'date'],
+            'finish_time' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8)],
+            'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
+            'take_time' => [Rule::requiredIf($req->workstate_id == 8)],
+        ]);
+
+        if ($validator->fails()) {  // Fails
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            CashierHelper::storeOrderService($req, $req, $id, 'update');
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menyimpan Data!'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getOrderService(Request $req, $orderId)
+    {
+        $data = OrderService::where([
+            ['order_id', $orderId],
+            ['outlet_id', $req->outlet_id]
+        ])->first();
+        return response()->json($data, 200);
+    }
+
+    public function getOrderDelivery(Request $req, $orderId)
+    {
+        $data = OrderDelivery::where([
+            ['order_id', $orderId],
+            ['outlet_id', $req->outlet_id]
+        ])->first();
+        return response()->json($data, 200);
     }
 
 }

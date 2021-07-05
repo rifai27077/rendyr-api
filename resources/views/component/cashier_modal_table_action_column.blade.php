@@ -64,14 +64,14 @@
         @elseif ($data->order_type_id == 5)
             data-service-workstate-id="{{ $data->orderService->workstate_id }}"
             data-taker-name="{{ $data->orderService->taker_name }}"
-            data-take-date="{{ date('Y-m-d', strtotime($data->orderService->take_time)) }}"
-            data-take-time="{{ date('H:i', strtotime($data->orderService->take_time)) }}"
+            data-take-date="{{ $data->orderService->take_time != null ? date('Y-m-d', strtotime($data->orderService->take_time)) : null }}"
+            data-take-time="{{ $data->orderService->take_time != null ? date('H:i', strtotime($data->orderService->take_time)) : null }}"
             data-receiver-name="{{ $data->orderService->receiver_name }}"
-            data-receive-date="{{ date('Y-m-d', strtotime($data->orderService->receive_time)) }}"
-            data-receive-time="{{ date('H:i', strtotime($data->orderService->receive_time)) }}"
-            data-finish-date="{{ date('Y-m-d', strtotime($data->orderService->finish_time)) }}"
-            data-finish-time="{{ date('H:i', strtotime($data->orderService->finish_time)) }}"
-            data-service-description="{{ $data->orderService->description }}"
+            data-receive-date="{{ $data->orderService->receive_time != null ? date('Y-m-d', strtotime($data->orderService->receive_time)) : null }}"
+            data-receive-time="{{ $data->orderService->receive_time != null ? date('H:i', strtotime($data->orderService->receive_time)) : null }}"
+            data-finish-date="{{ $data->orderService->finish_time != null ? date('Y-m-d', strtotime($data->orderService->finish_time)) : null }}"
+            data-finish-time="{{ $data->orderService->finish_time != null ? date('H:i', strtotime($data->orderService->finish_time)) : null }}"
+            data-service-description="{{ $data->orderService->description ?? '' }}"
 
         @endif
 
@@ -162,3 +162,5 @@
 @endif
 
 @endif
+
+<button class="btn btn-sm btn-purple btn-detail-order" data-id="{{ $data->id }}">Detail</button>
