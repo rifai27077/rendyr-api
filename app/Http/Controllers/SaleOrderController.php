@@ -73,6 +73,17 @@ class SaleOrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+    public function getSumRecipe(Request $req)
+    {
+        
+            $data = SaleOrder::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            });
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+            }
+            return response()->json($data->get());
+    }
 
     public function getMaterialDataTable(Request $req)
     {
@@ -117,6 +128,18 @@ class SaleOrderController extends Controller
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
+    }
+    public function getSumMaterial(Request $req)
+    {
+        
+            $data = SaleOrder::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                $query->where('is_retail', 1);
+            });
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+            }
+           
+            return response()->json($data->get());
     }
 
     // Get 1 Data

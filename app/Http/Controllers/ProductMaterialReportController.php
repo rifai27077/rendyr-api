@@ -55,54 +55,37 @@ class ProductMaterialReportController extends Controller
         //     ->where('inventories.outlet_id',$req->id)
         //     ->whereBetween('inventories.updated_at',[$dateStart,$dateEnd])
         //     ->get();
-        $data = SaleOrder::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        $data = Po::where('outlet_id', $req->id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
             $query->where('is_retail', 0);
         });
         
         
-            $data->whereBetween('so_date', [$dateStart,$dateEnd]);
-        
+            $data->whereBetween('po_date', [$dateStart,$dateEnd]);
 
-            return DataTables::of($data)
-            ->addColumn('name', function ($data) {
-                return $data->productMaterial->name ?? '';
-            })
-            ->addColumn('unit_price', function ($data) {
-                return 'Rp ' . number_format($data->unit_price);
-            })
-            ->editColumn('date', function ($data) {
-                return date('d-m-Y', strtotime($data->so_date));
-            })
-            ->editColumn('quantity', function ($data) {
-                return $data->quantity . ' ' . $data->productMaterial->uom->name;
-            })
-            ->editColumn('total_amount', function ($data) {
-                return 'Rp ' . number_format($data->total_amount);
-            })
-            ->addColumn('customer_name', function ($data) {
-                return $data->customer->name ?? '';
-            })
-            
-            ->make(true);
-                    
-            // return DataTables::of($data)
-            //          ->addIndexColumn()
-            //          ->editColumn('date', function($data) {
-            //              return date('d-m-Y', strtotime($data->updated_at));
-            //          })
-            //          ->addColumn('id', function($data) {
-            //              return $data->id;
-            //          })
-            //          ->addColumn('name', function($data) {
-            //              return $data->name;
-            //          })
-            //          ->addColumn('quantity', function($data) {
-            //              return intval($data->quantity);
-            //          })
-            //          ->addColumn('unit_price', function($data) {
-            //              return 'Rp ' . number_format(intval($data->unit_price));
-            //          })
-            //          ->make(true);
+            // dd($data);
+         
+            return DataTables::of($data->get())
+                     ->addIndexColumn()
+                     ->editColumn('date', function($data) {
+                         return date('d-m-Y', strtotime($data->po_date));
+                     })
+                     ->addColumn('id', function($data) {
+                         return $data->id;
+                     })
+                     ->addColumn('name', function($data) {
+                        return $data->productMaterial->name ?? '';
+                     })
+                     ->addColumn('quantity', function($data) {
+                         return intval($data->quantity);
+                     })
+                     ->addColumn('unit_price', function($data) {
+                         return 'Rp ' . number_format(intval($data->unit_price));
+                     })
+                     ->addColumn('total_amount', function($data) {
+                         $amount = intval($data->quantity)*intval($data->unit_price);
+                         return 'Rp ' . number_format($amount);
+                     })
+                     ->make(true);
         
     }
 
@@ -140,32 +123,35 @@ class ProductMaterialReportController extends Controller
         //     ->where('inventories.outlet_id',$req->id)
         //     ->whereBetween('inventories.updated_at',[$dateStart,$dateEnd])
         //     ->get();
-        $data = SaleOrder::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        $data = Po::where('outlet_id', $req->id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
             $query->where('is_retail', 1);
         });
-        $data->whereBetween('so_date', [$dateStart,$dateEnd]);
+        $data->whereBetween('po_date', [$dateStart,$dateEnd]);
+
+        // dd($data);
         
-        return DataTables::of($data)
-        ->addColumn('name', function ($data) {
-            return $data->productMaterial->name ?? '';
+        return DataTables::of($data->get())
+         ->addIndexColumn()
+         ->editColumn('date', function($data) {
+             return date('d-m-Y', strtotime($data->po_date));
+         })
+         ->addColumn('id', function($data) {
+             return $data->id;
+         })
+         ->addColumn('name', function($data) {
+             return $data->productMaterial->name ?? '';
+         })
+         ->addColumn('quantity', function($data) {
+             return intval($data->quantity);
+         })
+         ->addColumn('unit_price', function($data) {
+             return 'Rp ' . number_format(intval($data->unit_price));
+         })
+         ->addColumn('total_amount', function($data) {
+            $amount = intval($data->quantity)*intval($data->unit_price);
+            return 'Rp ' . number_format($amount);
         })
-        ->addColumn('unit_price', function ($data) {
-            return 'Rp ' . number_format($data->unit_price);
-        })
-        ->editColumn('date', function ($data) {
-            return date('d-m-Y', strtotime($data->so_date));
-        })
-        ->editColumn('quantity', function ($data) {
-            return $data->quantity . ' ' . $data->productMaterial->uom->name;
-        })
-        ->editColumn('total_amount', function ($data) {
-            return 'Rp ' . number_format($data->total_amount);
-        })
-        ->addColumn('customer_name', function ($data) {
-            return $data->customer->name ?? '';
-        })
-        
-        ->make(true);
+         ->make(true);
         
     }
 
