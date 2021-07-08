@@ -133,10 +133,12 @@ class MenuController extends Controller
         }
     }
 
-    public function getSplitPrinterMenu()
+    public function getSplitPrinterMenu(Request $req)
     {
         try {
-            $data = Menu::whereIn('order', [25, 26])->orderBy('order', 'ASC')->get();
+            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [25, 26])->orderBy('order', 'ASC')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
