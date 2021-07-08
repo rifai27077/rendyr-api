@@ -388,6 +388,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menus/get-report-menu', 'MenuController@getReportMenu');
     $router->get('/menus/get-outlet-menu', 'MenuController@getOutletMenu');
     $router->get('/menus/get-setting-menu', 'MenuController@getSettingMenu');
+    $router->get('/menus/get-business-menu', 'MenuController@getBusinessMenu');
 
     // Check User Access
     // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');

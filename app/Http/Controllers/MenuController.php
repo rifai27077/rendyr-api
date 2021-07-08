@@ -209,6 +209,19 @@ class MenuController extends Controller
         }
     }
 
+    public function getBusinessMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [2, 3, 4, 5, 6, 7, 8, 10])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // Check User Access
     // public function checkUserAccess(Request $req)

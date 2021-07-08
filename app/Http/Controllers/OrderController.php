@@ -72,46 +72,47 @@ class OrderController extends Controller
 
     public function getDeliveryOrder(Request $req)
     {
-        $data = Order::has('workstate')->where('order_type_id', 3)->whereHas('orderDetails.product', function (Builder $query) {
-            $query->where('selling_type_id', 1)->orderBy('workstate_id', 'DESC');
-        });
+        $data = Order::where([
+            ['outlet_id', $req->outlet_id],
+            ['order_type_id', 3]
+        ]);
 
         if ($req->startDate && $req->endDate) {
-            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+            $data = $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+            // $data = $data->where('transaction_date', '>=', $req->startDate)->where('transaction_date', '<=', $req->endDate);
         }
 
-        if ($req->view_as == 'courir') {
-            $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
+        if ($req->role_id == 3) {
+            $data = $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
                 $query->where('agent_id', $req->user_id);
             });
         }
 
-        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
+        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-
             ->editColumn('customer_name', function ($data) {
                 return $data->orderDelivery->recipient_name;
             })
             ->addColumn('phone', function ($data) {
-                return $data->orderDelivery->phone;
+                return $data->orderDelivery->phone ?? '';
             })
             ->addColumn('address', function ($data) {
-                return $data->orderDelivery->address;
+                return $data->orderDelivery->address ?? '';
             })
             ->addColumn('agent_name', function ($data) {
-                return $data->orderDelivery->agent_name;
+                return $data->orderDelivery->agent_name ?? '';
             })
             ->addColumn('vehicle_name', function ($data) {
-                return $data->orderDelivery->vehicle_name;
+                return $data->orderDelivery->vehicle_name ?? '';
             })
             ->editColumn('workstate_name', function ($data) {
-                return $data->orderDelivery->workstate_name;
+                return $data->orderDelivery->workstate_name ?? '';
             })
             ->addColumn('payment_status', function ($data) {
-                return $data->workstate_name;
+                return $data->workstate_name ?? '';
             })
             ->addColumn('action', function ($data) use ($req) {
-                if ($req->view_as == 'courir') {
+                if ($req->role_id == 3) {
                     $purpose = 'courir';
                 } else {
                     $purpose = 'cashier';
@@ -123,7 +124,6 @@ class OrderController extends Controller
             })
             ->make(true);
     }
-
 
     // Get Delivery Order Detail
     public function getDeliveryOrderDetail(Request $req, $id)
@@ -467,5 +467,4 @@ class OrderController extends Controller
         ])->first();
         return response()->json($data, 200);
     }
-
 }

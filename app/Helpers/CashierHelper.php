@@ -67,7 +67,6 @@ class CashierHelper
     // Store Order Service
     public static function storeOrderService($req, $data, $orderId, $purpose = '')
     {
-
         $workstate = Workstate::whereId($data['workstate_id'])->first();
 
         $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
