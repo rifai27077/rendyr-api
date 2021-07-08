@@ -325,7 +325,7 @@ class CashierController extends Controller
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $req->coupon_name;
             $order->total_amount = $req->total;
-            $order->final_amount = $req->final_total_after_tax;
+            $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
@@ -389,7 +389,7 @@ class CashierController extends Controller
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $req->coupon_name;
             $order->total_amount = $req->total;
-            $order->final_amount = $req->final_total_after_tax;
+            $order->final_amount = $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
