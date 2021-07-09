@@ -69,6 +69,7 @@ class EmailActivationHelper
         $user->name = $req->name;
         $user->email = $req->email;
         $user->phone = $req->phone;
+        $user->profile_image = 'default-profile.svg';
         $user->password = Hash::make($req->password);
         $user->description = 'Akun ' . $req->name;
         $user->save();

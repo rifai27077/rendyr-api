@@ -96,6 +96,7 @@ class UserController extends Controller
             $user = new User;
 
             // Check Image
+            $user->profile_image = 'default-profile.svg';
             if ($req->hasFile('profile_image')) {
                 $image = $req->file('profile_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
