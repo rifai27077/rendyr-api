@@ -60,6 +60,7 @@ class CreateOutletsTable extends Migration
             $table->date('start_date')->default($dateStart);
             $table->date('end_date')->default($dateEnd);
             $table->text('description')->default('');
+            $table->integer('feature_preset');
             $table->softDeletes();
             $table->timestamps();
         });
