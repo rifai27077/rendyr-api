@@ -60,6 +60,7 @@ class EmailActivationHelper
         $outlet->marque = $outlet->name;
         $outlet->website_image = json_encode($websiteImage);
         $outlet->feature_setting = json_encode($featureSetting);
+        $outlet->feature_preset = 1;
         $outlet->save();
 
         // Create Owner Account

@@ -246,6 +246,7 @@ class OutletController extends Controller
             $outlet->feature_setting = json_encode($featureSetting);
             $outlet->description = $req->description;
             $outlet->end_date = $endDate;
+            $outlet->feature_preset = 1;
             $outlet->save();
 
             // Send E-mail
