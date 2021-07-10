@@ -547,7 +547,7 @@ class ProductController extends Controller
                 if ($product->is_bundle == 1) {
                     $bundleData = json_decode($req->bundle_data);
                     foreach ($bundleData as $key => $value) {
-                        $contentProduct = Product::find($value[5]);
+                        $contentProduct = Product::find($value[3]);
                         if ($contentProduct->maintain_stock == 1) {
                             $maintain_stock = 1;
                             break;
@@ -591,9 +591,9 @@ class ProductController extends Controller
                         $productXBundle = new ProductXBundle();
                         $productXBundle->outlet_id = $req->outlet_id;
                         $productXBundle->parent_product_id = $product->id;
-                        $productXBundle->content_product_id = $data[5];
-                        $productXBundle->content_product_name = $data[2];
-                        $productXBundle->quantity = explode(" ", $data[3])[0];
+                        $productXBundle->content_product_id = $data[3];
+                        $productXBundle->content_product_name = $data[1];
+                        $productXBundle->quantity = explode(" ", $data[2])[0];
                         $productXBundle->save();
                     }
                 }
@@ -644,7 +644,7 @@ class ProductController extends Controller
                 if ($product->is_bundle == 1) {
                     $bundleData = json_decode($req->bundle_data);
                     foreach ($bundleData as $key => $value) {
-                        $contentProduct = Product::find($value[5]);
+                        $contentProduct = Product::find($value[3]);
                         if ($contentProduct->maintain_stock == 1) {
                             $maintain_stock = 1;
                             break;
@@ -678,9 +678,9 @@ class ProductController extends Controller
                         $productXBundle = new ProductXBundle();
                         $productXBundle->outlet_id = $req->outlet_id;
                         $productXBundle->parent_product_id = $product->id;
-                        $productXBundle->content_product_id = $data[5];
-                        $productXBundle->content_product_name = $data[2];
-                        $productXBundle->quantity = explode(" ", $data[3])[0];
+                        $productXBundle->content_product_id = $data[3];
+                        $productXBundle->content_product_name = $data[1];
+                        $productXBundle->quantity = explode(" ", $data[2])[0];
                         $productXBundle->save();
                     }
                 }
