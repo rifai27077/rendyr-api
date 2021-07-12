@@ -14,41 +14,29 @@ class OrderTypeController extends Controller
     public function fetchGeneral()
     {
         try {
-
             // Query Data
             $data = OrderType::all();
-
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 
     // Get All Data (Kasair)
     public function fetchKasair()
     {
         try {
-
             // Query Data
             $data = OrderType::where('is_kasair', 1)->get();
-
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 
     // Delivery Validation
     public function deliveryValidation(Request $req)
@@ -57,7 +45,7 @@ class OrderTypeController extends Controller
         $validator = Validator::make($req->all(), [
             'customer_id' => 'required|numeric',
             'customer_name' => 'required',
-            'customer_phone' => 'required|numeric|digits:12',
+            'customer_phone' => 'required|numeric',
             'customer_email' => 'nullable',
             'customer_address' => 'required|min:5',
             'agent_id' => 'required|exists:App\Models\User,id',

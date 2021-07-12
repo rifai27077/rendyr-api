@@ -138,7 +138,7 @@
             data-finish-time="{{ date('H:i', strtotime($data->orderService->finish_time)) }}"
             data-service-description="{{ $data->orderService->description }}"
     @endif
-    ><i class="fas fa-fw fa-paper-plane"></i> Struk</button>
+    ><i class="fas fa-fw fa-paper-plane"></i> List</button>
 
     @php $arr = []; @endphp
     @foreach ($data->orderDetails as $orderDetails)
