@@ -88,6 +88,7 @@ class ProfitDefisitReportController extends Controller
                     AND AA.workstate_id = 2 #sudah bayar
                     AND CC.selling_type_id = 2 #filter by official product
                     AND AA.transaction_date BETWEEN '$dateStart' AND '$dateEnd'
+                    AND BB.deleted_at = NULL #data belum di hapus
                ) AS 'PendapatanLainnya',  # pendapatan lainnya (ambil data pertama)
                
                
@@ -110,6 +111,7 @@ class ProfitDefisitReportController extends Controller
                     A.outlet_id = $req->id
                     AND A.workstate_id = 2 #sudah bayar
                     AND C.selling_type_id = 1 #filter by official product
+                    -- AND B.deleted_at = NULL
                     AND A.transaction_date BETWEEN '$dateStart' AND '$dateEnd'
             ");
 
