@@ -78,12 +78,12 @@ class SellingReportHelper
         $topCountAmount = 0;
         $top = $top->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->limit(1)->first();
+        })->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->where('deleted_at',null)->limit(1)->first();
 
         if (isset($top->product_id)) {
             $topCount = OrderDetail::where('product_id', $top->product_id)->whereHas('order', function (Builder $query) {
                 $query->where('workstate_id', 2);
-            })->count();
+            })->where('deleted_at',null)->count();
             $topCountAmount = $top->product->sales_price * $topCount;
         } else {
             $topCount = 0;
@@ -96,7 +96,7 @@ class SellingReportHelper
         if (isset($bottom->product_id)) {
             $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->whereHas('order', function (Builder $query) {
                 $query->where('workstate_id', 2);
-            })->count();
+            })->where('deleted_at',null)->count();
             $bottomCountAmount = $bottom->product->sales_price * $bottomCount;
         } else {
             $bottomCount = 0;

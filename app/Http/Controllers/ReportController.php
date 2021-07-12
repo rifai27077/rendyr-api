@@ -32,6 +32,7 @@ class ReportController extends Controller
                     ->join('order_details','order_details.order_id','=','orders.id')
                     ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
                     ->where('orders.workstate_id',2)
+                    ->where('order_details.deleted_at',null)
                     ->where('order_details.outlet_id',$req->outlet_id)
                     ->get();
                 return response()->json($data);
@@ -47,6 +48,7 @@ class ReportController extends Controller
                     ->join('order_details','order_details.order_id','=','orders.id')
                     ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
                     ->where('orders.workstate_id',2)
+                    ->where('order_details.deleted_at',null)
                     ->where('order_details.outlet_id',$req->outlet_id)
                     ->get();
                 return response()->json($data);
@@ -61,6 +63,7 @@ class ReportController extends Controller
               ->join('order_details','order_details.order_id','=','orders.id')
               ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
               ->where('orders.workstate_id',2)
+              ->where('order_details.deleted_at',null)
               ->where('order_details.outlet_id',$req->outlet_id)
               ->get();
 
@@ -76,6 +79,7 @@ class ReportController extends Controller
               ->join('order_details','order_details.order_id','=','orders.id')
               ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
               ->where('orders.workstate_id',2)
+              ->where('order_details.deleted_at',null)
               ->where('order_details.outlet_id',$req->outlet_id)
               ->get();
 
@@ -91,6 +95,7 @@ class ReportController extends Controller
               ->join('order_details','order_details.order_id','=','orders.id')
               ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
               ->where('orders.workstate_id',2)
+              ->where('order_details.deleted_at',null)
               ->where('order_details.outlet_id',$req->outlet_id)
               ->get();
                 return response()->json($data);
@@ -109,6 +114,7 @@ class ReportController extends Controller
                   ->join('order_details','order_details.order_id','=','orders.id')
                   ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
                   ->where('orders.workstate_id',2)
+                  ->where('order_details.deleted_at',null)
                   ->where('order_details.outlet_id',$req->outlet_id)
                   ->get();
                 return response()->json($data);
@@ -144,7 +150,7 @@ class ReportController extends Controller
                   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
                   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
                   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
+                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL 
                   ");
                 return response()->json($data);
             }
@@ -164,8 +170,8 @@ class ReportController extends Controller
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_i
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL 
               ");
                 return response()->json($data);
             }
@@ -184,8 +190,8 @@ class ReportController extends Controller
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_i
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL 
               ");
 
                 return response()->json($data);
@@ -205,8 +211,8 @@ class ReportController extends Controller
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_i
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL 
               ");
 
                 return response()->json($data);
@@ -226,8 +232,8 @@ class ReportController extends Controller
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
+              LEFT JOIN suppliers as s ON s.id = po.supplier_i
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL 
               ");
                 return response()->json($data);
             } else if ($req->date_type == "custom") {
@@ -251,7 +257,7 @@ class ReportController extends Controller
                   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
                   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
                   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
+                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL 
                   ");
                 return response()->json($data);
             }
@@ -297,6 +303,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_name')
                     ->get();
@@ -344,6 +351,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_name')
                     ->get();
@@ -391,6 +399,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_name')
                     ->get();
@@ -439,6 +448,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_name')
                     ->get();
@@ -487,6 +497,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_name')
                     ->get();
@@ -535,6 +546,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_name')
                     ->get();
@@ -599,6 +611,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
@@ -643,6 +656,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
@@ -686,6 +700,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
@@ -730,6 +745,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
@@ -774,6 +790,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
@@ -819,6 +836,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
@@ -1278,6 +1296,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
@@ -1334,6 +1353,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
@@ -1390,6 +1410,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
@@ -1446,6 +1467,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
@@ -1502,6 +1524,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
@@ -1558,6 +1581,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
@@ -1629,6 +1653,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
@@ -1667,6 +1692,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
@@ -1705,6 +1731,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
@@ -1743,6 +1770,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -1781,6 +1809,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
@@ -1819,6 +1848,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -1875,6 +1905,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
@@ -1913,6 +1944,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
@@ -1951,6 +1983,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
@@ -1989,6 +2022,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
@@ -2027,6 +2061,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
@@ -2065,6 +2100,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
@@ -2125,6 +2161,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2166,6 +2203,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2207,6 +2245,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2248,6 +2287,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2289,6 +2329,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2330,6 +2371,7 @@ class ReportController extends Controller
                 ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('payment_methods.name')
                 ->orderBy('orders.id','ASC')
@@ -2379,6 +2421,7 @@ class ReportController extends Controller
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
+                ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
                 ->get();
         } else if ($req->date_type == "thisDay") {
@@ -2387,6 +2430,7 @@ class ReportController extends Controller
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
+                ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
                 ->get();
         } else if ($req->date_type == "thisMonth") {
@@ -2395,6 +2439,7 @@ class ReportController extends Controller
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
+                ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
                 ->get();
         } else if ($req->date_type == "lastMonth") {
@@ -2403,6 +2448,7 @@ class ReportController extends Controller
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
+                ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
                 ->get();
         } else if ($req->date_type == "year") {
@@ -2411,6 +2457,7 @@ class ReportController extends Controller
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
+                ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
                 ->get();
         } else if ($req->date_type == "custom") {
@@ -2419,6 +2466,7 @@ class ReportController extends Controller
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
+                ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
                 ->get();
         } else {
@@ -2427,6 +2475,7 @@ class ReportController extends Controller
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
                 ->groupBy('product_id')
+                ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
                 ->get();
         }
@@ -2458,6 +2507,7 @@ class ReportController extends Controller
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('orders.order_type_name')
                 ->get();
@@ -2471,6 +2521,7 @@ class ReportController extends Controller
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('orders.order_type_name')
                 ->get();
@@ -2484,6 +2535,7 @@ class ReportController extends Controller
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('orders.order_type_name')
                 ->get();
@@ -2497,6 +2549,7 @@ class ReportController extends Controller
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('orders.order_type_name')
                 ->get();
@@ -2510,6 +2563,7 @@ class ReportController extends Controller
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('orders.order_type_name')
                 ->get();
@@ -2523,6 +2577,7 @@ class ReportController extends Controller
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('orders.order_type_name')
                 ->get();
@@ -2536,6 +2591,7 @@ class ReportController extends Controller
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('orders.order_type_name')
                 ->get();
@@ -2571,6 +2627,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -2586,6 +2643,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -2601,6 +2659,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -2617,6 +2676,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -2633,6 +2693,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -2649,6 +2710,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -2665,6 +2727,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -2693,6 +2756,7 @@ class ReportController extends Controller
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2706,6 +2770,7 @@ class ReportController extends Controller
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2719,6 +2784,7 @@ class ReportController extends Controller
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2732,6 +2798,7 @@ class ReportController extends Controller
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2745,6 +2812,7 @@ class ReportController extends Controller
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2758,6 +2826,7 @@ class ReportController extends Controller
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2771,6 +2840,7 @@ class ReportController extends Controller
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->where('order_details.deleted_at',null)
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2805,6 +2875,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', 2)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2825,6 +2896,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', 2)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2845,6 +2917,7 @@ class ReportController extends Controller
             ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
             ->where('orders.workstate_id', 2)
             ->where('orders.outlet_id', 2)
+            ->where('order_details.deleted_at',null)
             ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
             ->groupBy('payment_methods.name')
             ->orderBy('orders.id','ASC')
@@ -2865,6 +2938,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', 2)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2885,6 +2959,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', 2)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2905,6 +2980,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', 2)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -2925,6 +3001,7 @@ class ReportController extends Controller
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', 2)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
@@ -3018,6 +3095,7 @@ class ReportController extends Controller
                     ->join('order_details','order_details.order_id','=','orders.id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->where('orders.outlet_id',$req->outlet_id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
                     ->where('orders.id',$req->id)->get();
 
@@ -3104,6 +3182,7 @@ class ReportController extends Controller
             ->join('payments','payments.order_id','=','orders.id')
             ->where('orders.workstate_id',2)
             ->where('orders.outlet_id',$req->outlet_id)
+            ->where('order_details.deleted_at',null)
             ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
             ->where('orders.order_type_id',$req->id)
             ->get();
@@ -3194,6 +3273,7 @@ class ReportController extends Controller
             ->join('product_categories','product_categories.id','=','products.product_category_id')
             ->where('orders.workstate_id',2)
             ->where('orders.outlet_id',$req->outlet_id)
+            ->where('order_details.deleted_at',null)
             ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
             ->where('product_categories.id',$req->id)
             ->get();
@@ -3281,6 +3361,7 @@ class ReportController extends Controller
                     ->join('payments','payments.order_id','=','orders.id')
                     ->where('orders.workstate_id',2)
                     ->where('orders.outlet_id',$req->outlet_id)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
                     ->where('payments.payment_method_id',$req->id)
                     ->get();
