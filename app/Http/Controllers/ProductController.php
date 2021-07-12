@@ -443,6 +443,7 @@ class ProductController extends Controller
                 $item['unit_price'] = $item->productXProductMaterials->first()->productMaterial->inventory->unit_price ?? 0;
                 $item['product_category_name'] = $item->productCategory->name ?? '';
                 $item['promo_name'] = $item->promo->name ?? '';
+                $item['is_bundle_content'] = $item->contentProductBundle;
                 return $item;
             });
             return response()->json($data[0], 200);
