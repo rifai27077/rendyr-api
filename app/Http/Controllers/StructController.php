@@ -15,8 +15,6 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Intervention\Image\ImageManagerStatic as Image;
 use Ramsey\Uuid\Uuid;
 
-use function PHPUnit\Framework\returnSelf;
-
 class StructController extends Controller
 {
 
@@ -36,7 +34,6 @@ class StructController extends Controller
         }
     }
 
-
     public function changeStruct(Request $req)
     {
         try {
@@ -55,7 +52,6 @@ class StructController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     public function setLogo(Request $req, $outlet_id)
     {
@@ -98,7 +94,6 @@ class StructController extends Controller
         }
     }
 
-
     public function printStruct(Request $req)
     {
         try {
@@ -121,7 +116,7 @@ class StructController extends Controller
                     ['id', $req->e_wallet_id],
                 ])->first()->name ?? '';
             } else if ($req->paymentMethodName == 'Lainnya') {
-                $paymentMethodName = Bank::whereId($req->bank_id)->first()->name ?? '';
+                $paymentMethodName = PaymentMethod::find($req->payment_method_id)->name ?? '';
             }
             return response()->json([
                 'data' => $req->all(),
@@ -276,4 +271,5 @@ class StructController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
