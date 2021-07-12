@@ -143,6 +143,8 @@ class CashierController extends Controller
                 $coupon = Coupon::whereId($req->coupon_id)->first();
                 if ($req->payment_method_id == 4) {
                     $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
+                } else {
+                    $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
                 }
                 $workstate = Workstate::whereId(2)->first();
                 $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
@@ -226,6 +228,8 @@ class CashierController extends Controller
                 $coupon = Coupon::whereId($req->coupon_id)->first();
                 if ($req->payment_method_id == 4) {
                     $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
+                } else {
+                    $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
                 }
                 $workstate = Workstate::whereId(2)->first();
                 $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
