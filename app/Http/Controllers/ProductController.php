@@ -434,7 +434,7 @@ class ProductController extends Controller
                 foreach ($item->parentProductBundle as $index => $value) {
                     array_push($selectedProductId, $value->id);
                     array_push($selectedBundle, [
-                        $index + 1, $value->contentProduct->image, $value->content_product_name, $value->quantity . " Pcs", null, $value->id
+                        $index + 1, $value->contentProduct->image, $value->content_product_name, $value->quantity . " Pcs", null, $value->content_product_id
                     ]);
                 }
                 $item['selected_product_id'] = $selectedProductId;
@@ -463,11 +463,49 @@ class ProductController extends Controller
             ])->with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->get();
             $data->transform(function ($item) {
                 $arr = [];
-                foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                    array_push($arr, $stock);
+                $isExpired = false;
+                $expiredDate = null;
+                $manageStock = $item->maintain_stock;
+                if ($item->is_bundle == 0) {
+                    foreach ($item->productXProductMaterials as $productXProductMaterial) {
+                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                        array_push($arr, $stock);
+                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                        if ($currentExpiredDate != null) {
+                            $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                            $isExpired = true;
+                        }
+                    }
+                } else if ($item->is_bundle == 1) {
+                    foreach ($item->parentProductBundle as $value) {
+                        foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
+                            $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                            if ($productXProductMaterial->product->maintain_stock == 1) {
+                                array_push($arr, ($stock . ' ' . $value->quantity));
+                            }
+                            $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                            if ($currentExpiredDate != null) {
+                                $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                                $isExpired = true;
+                            }
+                        }
+                    }
                 }
-                $item['stock'] = min($arr);
+                if ($item->promo) {
+                    if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
+                        $promoExpired = true;
+                        $item->promo->amount = 0;
+                    } else {
+                        $promoExpired = false;
+                    }
+                } else $promoExpired = false;
+                $item['is_promo_expired'] = $promoExpired;
+                $item['is_expired'] = $isExpired;
+                $item['manage_stock'] = $manageStock;
+                $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+                if ($manageStock) {
+                    $item['stock'] = min($arr);
+                }
                 return $item;
             });
 
@@ -668,6 +706,14 @@ class ProductController extends Controller
                     $inventory = Inventory::where('product_material_id', $material->id)->first();
                     $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
                     $inventory->save();
+                }
+                // Update Parent Product Bundle
+                if ($product->contentProductBundle) {
+                    $parentProduct = Product::find($product->contentProductBundle->parentProduct->id);
+                    if ($parentProduct->maintain_stock == 0) {
+                        $parentProduct->maintain_stock = $product->maintain_stock;
+                    }
+                    $parentProduct->save();
                 }
                 // Delete Old ProductXBundle
                 ProductXBundle::where('parent_product_id', $id)->forceDelete();
