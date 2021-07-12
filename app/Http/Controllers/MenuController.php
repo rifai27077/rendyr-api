@@ -133,10 +133,12 @@ class MenuController extends Controller
         }
     }
 
-    public function getSplitPrinterMenu()
+    public function getSplitPrinterMenu(Request $req)
     {
         try {
-            $data = Menu::whereIn('order', [25, 26])->orderBy('order', 'ASC')->get();
+            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [25, 26])->orderBy('order', 'ASC')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -202,6 +204,19 @@ class MenuController extends Controller
             $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
                 $query->where('role_id', $req->role_id);
             })->whereIn('order', [41, 42, 43, 44, 45, 46 , 47])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getBusinessMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [2, 3, 4, 5, 6, 7, 8, 10])->orderBy('order', 'ASC')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {

@@ -407,11 +407,16 @@ class MenuSeeder extends Seeder
 
         // Master Supplier
         DB::table('menus')->insert([
-            'name' => 'Supplier',
+            // 'name' => 'Supplier',
+            // 'menu_type_id' => 2,
+            // 'navigation_to' => '/supplier/',
+            // 'icon_url' => 'fa-people-carry',
+            // 'order' => 16
+            'name' => 'Riwayat Pengeluaran Stok Produk',
             'menu_type_id' => 2,
-            'navigation_to' => '/supplier/',
-            'icon_url' => 'fa-people-carry',
-            'order' => 21
+            'navigation_to' => '/sale-order-material/',
+            'icon_url' => 'fa-clipboard-list',
+            'order' => 16
         ]);
 
         // Master Membership
@@ -508,10 +513,15 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Riwayat Pengeluaran Stok Produk',
+            // 'name' => 'Riwayat Pengeluaran Stok Produk',
+            // 'menu_type_id' => 2,
+            // 'navigation_to' => '/sale-order-material/',
+            // 'icon_url' => 'fa-clipboard-list',
+            // 'order' => 16
+            'name' => 'Supplier',
             'menu_type_id' => 2,
-            'navigation_to' => '/sale-order-material/',
-            'icon_url' => 'fa-clipboard-list',
+            'navigation_to' => '/supplier/',
+            'icon_url' => 'fa-people-carry',
             'order' => 16
         ]);
 

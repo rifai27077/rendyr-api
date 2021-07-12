@@ -20,17 +20,15 @@ use Yajra\DataTables\Facades\DataTables;
 class OrderController extends Controller
 {
 
-    // Get Previously Saved Orders List - Cashier Page
+    // Get Saved Order
     public function getSavedOrder(Request $req)
     {
         $data = Order::has('workstate')->whereHas('orderDetails.product', function (Builder $query) {
             $query->where('selling_type_id', 1);
         });
-
         if ($req->startDate && $req->endDate) {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
-
         return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->editColumn('customer_name', function ($data) {
@@ -69,49 +67,46 @@ class OrderController extends Controller
             ->make(true);
     }
 
-
+    // Get Order Delivery
     public function getDeliveryOrder(Request $req)
     {
-        $data = Order::has('workstate')->where('order_type_id', 3)->whereHas('orderDetails.product', function (Builder $query) {
-            $query->where('selling_type_id', 1)->orderBy('workstate_id', 'DESC');
-        });
-
+        $data = Order::where([
+            ['outlet_id', $req->outlet_id],
+            ['order_type_id', 3]
+        ]);
         if ($req->startDate && $req->endDate) {
-            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+            $data = $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
-
-        if ($req->view_as == 'courir') {
-            $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
+        if ($req->role_id == 3) {
+            $data = $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
                 $query->where('agent_id', $req->user_id);
             });
         }
-
-        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
+        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-
             ->editColumn('customer_name', function ($data) {
                 return $data->orderDelivery->recipient_name;
             })
             ->addColumn('phone', function ($data) {
-                return $data->orderDelivery->phone;
+                return $data->orderDelivery->phone ?? '';
             })
             ->addColumn('address', function ($data) {
-                return $data->orderDelivery->address;
+                return $data->orderDelivery->address ?? '';
             })
             ->addColumn('agent_name', function ($data) {
-                return $data->orderDelivery->agent_name;
+                return $data->orderDelivery->agent_name ?? '';
             })
             ->addColumn('vehicle_name', function ($data) {
-                return $data->orderDelivery->vehicle_name;
+                return $data->orderDelivery->vehicle_name ?? '';
             })
             ->editColumn('workstate_name', function ($data) {
-                return $data->orderDelivery->workstate_name;
+                return $data->orderDelivery->workstate_name ?? '';
             })
             ->addColumn('payment_status', function ($data) {
-                return $data->workstate_name;
+                return $data->workstate_name ?? '';
             })
             ->addColumn('action', function ($data) use ($req) {
-                if ($req->view_as == 'courir') {
+                if ($req->role_id == 3) {
                     $purpose = 'courir';
                 } else {
                     $purpose = 'cashier';
@@ -124,62 +119,51 @@ class OrderController extends Controller
             ->make(true);
     }
 
-
     // Get Delivery Order Detail
     public function getDeliveryOrderDetail(Request $req, $id)
     {
         try {
-
             $data = Order::whereId($id)->whereHas('orderDelivery', function (Builder $query) use ($req) {
                 $query->where([
                     ['agent_id', $req->user_id]
                 ]);
             })->with('orderDelivery', 'orderDetails')->first();
-
             return response()->json($data);
         } catch (\Exception $e) {
-
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Mark Delivery Done
     public function markDeliveryDone(Request $req, $id)
     {
         try {
-
             // Set Order Delivery Workstate Id
             OrderDelivery::where('order_id', $id)->update([
                 'workstate_id' => '4',
                 'workstate_name' => 'Selesai'
             ]);
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Pengiriman Selesai!',
             ]);
         } catch (\Exception $e) {
-
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
+    // Get Service Order
     public function getServiceOrder(Request $req)
     {
         $data = Order::has('workstate')->where('order_type_id', 5)->whereHas('orderDetails.product', function (Builder $query) {
             $query->where('selling_type_id', 1);
         });
-
         if ($req->startDate && $req->endDate) {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
-
         return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name;
             })
@@ -218,8 +202,7 @@ class OrderController extends Controller
             ->make(true);
     }
 
-
-    // Get Previously Saved Order Details
+    // Get Saved Order Details
     public function getSavedOrderDetail($orderId)
     {
         return OrderDetail::whereHas('order', function (Builder $query) use ($orderId) {
@@ -282,13 +265,11 @@ class OrderController extends Controller
         });
     }
 
-
     // Get Order Table Data
     public function getOrderTableData($id)
     {
         return OrderTable::where('order_id', $id)->with('table')->get();
     }
-
 
     // Void Order
     public function void(Request $req, $id)
@@ -327,41 +308,43 @@ class OrderController extends Controller
     public function splitOrder(Request $req, $id)
     {
         try {
-            $originOrder = Order::find($id);
-            $originOrder->total_amount = str_replace(['.', ','], ['', ''], $req->origin_total);
-            $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
-            $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
-            $originOrder->save();
-            $order = new Order;
-            $order->outlet_id = $originOrder->outlet_id;
-            $order->customer_type_id = 1;
-            $order->customer_id = 1;
-            $order->coupon_id = 1;
-            $order->workstate_id = 1;
-            $order->order_type_id = $originOrder->order_type_id;
-            $order->code = CashierHelper::generateCode($req);
-            $order->transaction_date = date("Y-m-d H:i:s");
-            $order->customer_type_name = $originOrder->customer_type_name;
-            $order->customer_name = $originOrder->customer_name;
-            $order->coupon_name = 'Tanpa Kupon';
-            $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
-            $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
-            $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
-            $order->membership_discount_amount = 0;
-            $order->tax_amount = 0;
-            $order->coupon_amount = 0;
-            $order->workstate_name = $originOrder->workstate_name;
-            $order->order_type_name = $originOrder->order_type_name;
-            $order->order_type_description = $originOrder->order_type_description;
-            $order->description = $originOrder->description;
-            $order->save();
-            // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
-            // Delete Old `order_details` Data
-            OrderDetail::where('order_id', $originOrder->id)->forceDelete();
-            $req['request'] = $req->origin_order_items;
-            // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id);
+            DB::transaction(function () use ($req, $id) {
+                $originOrder = Order::find($id);
+                $originOrder->total_amount = str_replace(['.', ','], ['', ''], $req->origin_total);
+                $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
+                $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
+                $originOrder->save();
+                $order = new Order;
+                $order->outlet_id = $originOrder->outlet_id;
+                $order->customer_type_id = 1;
+                $order->customer_id = 1;
+                $order->coupon_id = 1;
+                $order->workstate_id = 1;
+                $order->order_type_id = $originOrder->order_type_id;
+                $order->code = CashierHelper::generateCode($req);
+                $order->transaction_date = date("Y-m-d H:i:s");
+                $order->customer_type_name = $originOrder->customer_type_name;
+                $order->customer_name = $originOrder->customer_name;
+                $order->coupon_name = 'Tanpa Kupon';
+                $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
+                $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
+                $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
+                $order->membership_discount_amount = 0;
+                $order->tax_amount = 0;
+                $order->coupon_amount = 0;
+                $order->workstate_name = $originOrder->workstate_name;
+                $order->order_type_name = $originOrder->order_type_name;
+                $order->order_type_description = $originOrder->order_type_description;
+                $order->description = $originOrder->description;
+                $order->save();
+                // Query Insert Data To `order_details` Table
+                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
+                // Delete Old `order_details` Data
+                OrderDetail::where('order_id', $originOrder->id)->forceDelete();
+                $req['request'] = $req->origin_order_items;
+                // Query Insert Data To `order_details` Table
+                CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id);
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -376,38 +359,40 @@ class OrderController extends Controller
     public function divideOrder(Request $req, $id)
     {
         try {
-            $originOrder = Order::find($id);
-            $originOrder->total_amount = str_replace(['.', ','], ['', ''], $req->origin_total);
-            $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
-            $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
-            $originOrder->save();
-            $order = new Order;
-            $order->outlet_id = $originOrder->outlet_id;
-            $order->customer_type_id = 1;
-            $order->customer_id = 1;
-            $order->coupon_id = 1;
-            $order->workstate_id = $originOrder->workstate_id;
-            $order->order_type_id = 1;
-            $order->code = CashierHelper::generateCode($req);
-            $order->transaction_date = date("Y-m-d H:i:s");
-            $order->customer_type_name = $originOrder->customer_type_name;
-            $order->customer_name = $originOrder->customer_name;
-            $order->coupon_name = 'Tanpa Kupon';
-            $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
-            $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
-            $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
-            $order->membership_discount_amount = 0;
-            $order->tax_amount = 0;
-            $order->coupon_amount = 0;
-            $order->workstate_name = $originOrder->workstate_name;
-            $order->order_type_name = $originOrder->order_type_name;
-            $order->order_type_description = $originOrder->order_type_description;
-            $order->description = $originOrder->description;
-            $order->save();
-            // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
-            // Query Insert Data To `order_details` Table
-            CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'divide_order');
+            DB::transaction(function () use ($req, $id) {
+                $originOrder = Order::find($id);
+                $originOrder->total_amount = str_replace(['.', ','], ['', ''], $req->origin_total);
+                $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
+                $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
+                $originOrder->save();
+                $order = new Order;
+                $order->outlet_id = $originOrder->outlet_id;
+                $order->customer_type_id = 1;
+                $order->customer_id = 1;
+                $order->coupon_id = 1;
+                $order->workstate_id = $originOrder->workstate_id;
+                $order->order_type_id = 1;
+                $order->code = CashierHelper::generateCode($req);
+                $order->transaction_date = date("Y-m-d H:i:s");
+                $order->customer_type_name = $originOrder->customer_type_name;
+                $order->customer_name = $originOrder->customer_name;
+                $order->coupon_name = 'Tanpa Kupon';
+                $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
+                $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
+                $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
+                $order->membership_discount_amount = 0;
+                $order->tax_amount = 0;
+                $order->coupon_amount = 0;
+                $order->workstate_name = $originOrder->workstate_name;
+                $order->order_type_name = $originOrder->order_type_name;
+                $order->order_type_description = $originOrder->order_type_description;
+                $order->description = $originOrder->description;
+                $order->save();
+                // Query Insert Data To `order_details` Table
+                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
+                // Query Insert Data To `order_details` Table
+                CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'divide_order');
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -418,6 +403,7 @@ class OrderController extends Controller
         }
     }
 
+    // Update Order Service
     public function updateOrderService(Request $req, $id)
     {
         // Validate
@@ -433,11 +419,9 @@ class OrderController extends Controller
             'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
             'take_time' => [Rule::requiredIf($req->workstate_id == 8)],
         ]);
-
-        if ($validator->fails()) {  // Fails
+        if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         try {
             CashierHelper::storeOrderService($req, $req, $id, 'update');
             // Return Success Message
@@ -450,6 +434,7 @@ class OrderController extends Controller
         }
     }
 
+    // Get Order Service Detail
     public function getOrderService(Request $req, $orderId)
     {
         $data = OrderService::where([
@@ -459,6 +444,7 @@ class OrderController extends Controller
         return response()->json($data, 200);
     }
 
+    // Get Order Delivery Detail
     public function getOrderDelivery(Request $req, $orderId)
     {
         $data = OrderDelivery::where([

@@ -246,6 +246,7 @@ class OutletController extends Controller
             $outlet->feature_setting = json_encode($featureSetting);
             $outlet->description = $req->description;
             $outlet->end_date = $endDate;
+            $outlet->feature_preset = 1;
             $outlet->save();
 
             // Send E-mail
@@ -753,10 +754,12 @@ class OutletController extends Controller
         try {
             $outlet = Outlet::find($id);
             $outlet->feature_setting = json_encode($req->checked);
+            $outlet->feature_preset = $req->feature_preset;
             $outlet->save();
             // Return Response
             return response()->json([
-                'feature_setting' => $outlet->feature_setting
+                'feature_setting' => $outlet->feature_setting,
+                'feature_preset' => $outlet->feature_preset
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
