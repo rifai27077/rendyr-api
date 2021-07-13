@@ -144,10 +144,12 @@ class CashierHelper
         }
         $delivery->outlet_id = $req->outlet_id;
         $delivery->order_id = $orderId;
-        $delivery->agent_id = $agent->id;
+        if ($agent) {
+            $delivery->agent_id = $agent->id;
+            $delivery->agent_name = $agent->name;
+        }
         $delivery->vehicle_id = $vehicle->id;
         $delivery->workstate_id = $workstate->id;
-        $delivery->agent_name = $agent->name;
         $delivery->vehicle_name = $vehicle->name;
         $delivery->workstate_name = $workstate->name;
         $delivery->delivery_date = date('Y-m-d H:i:s');
