@@ -42,6 +42,28 @@ class UserController extends Controller
         return Validator::make($req->all(), $this->rules);
     }
 
+    // Get Agent DataTable
+    public function getDeliveryAgentDataTable(Request $req)
+    {
+        try {
+            $data = User::where([
+                ['outlet_id', $req->outlet_id],
+                ['is_owner', 0]
+            ])->whereHas('userXRole', function (Builder $query) {
+                $query->where('role_id', 3);
+            });
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+                ->addIndexColumn()
+                ->addColumn('user_role_name', function ($data) {
+                    return $data->userXRole->role->name ?? '';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // Index Page
     public function index(Request $req)

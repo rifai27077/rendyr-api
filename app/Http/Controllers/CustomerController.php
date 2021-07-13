@@ -68,6 +68,9 @@ class CustomerController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
+                ->addColumn('customer_type_name', function ($data) {
+                    return $data->customerType->name ?? '';
+                })
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {

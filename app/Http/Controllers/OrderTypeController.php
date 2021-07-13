@@ -48,7 +48,7 @@ class OrderTypeController extends Controller
             'customer_phone' => 'required|numeric',
             'customer_email' => 'nullable',
             'customer_address' => 'required|min:5',
-            'agent_id' => 'required|exists:App\Models\User,id',
+            'agent_id' => 'nullable|exists:App\Models\User,id',
             'vehicle_id' => 'nullable',
             'postal_fee' => 'nullable|numeric',
             'city' => 'required',

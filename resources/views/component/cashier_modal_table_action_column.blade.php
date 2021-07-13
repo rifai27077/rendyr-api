@@ -1,11 +1,11 @@
 {{-- For Customer Modal --}}
 @if ($modal == 'customer')
 
-    <button class="btn my-1 btn-sm btn-teal btn-check-customer"
+    <button class="btn my-1 btn-sm btn-info btn-check-customer"
         data-customer-id={{ $data->id }}
         data-membership="{{ $data->membership ? $data->membership->id : 'false' }}"
         data-customer-phone="{{ $data->phone }}" data-customer-address="{{ $data->address }}"
-        data-customer-name="{{ $data->name }}" data-customer-type-id={{ $data->customerType ? $data->customerType->id : '' }}
+        data-customer-name="{{ $data->name }}" data-customer-type-id={{ $data->customerType ? $data->customerType->id : '' }}"
         data-customer-type-name="{{ $data->customerType ? $data->customerType->name : '' }}"
     >Pilih</button>
 
@@ -22,6 +22,7 @@
         data-customer-phone="{{ $data->customer->phone }}" data-customer-address="{{ $data->customer->address }}"
         data-membership="{{ $data->customer->membership ? $data->customer->membership->id : 'false' }}"
         data-agent-id="{{ isset($data->orderDelivery->agent_id) ? $data->orderDelivery->agent_id : '' }}"
+        data-agent-name="{{ $data->orderDelivery->agent_name ?? '' }}"
         data-order-type-id="{{ $data->order_type_id }}" data-order-type-name="{{ $data->order_type_name }}"
         data-order-type-description="{{ $data->order_type_description }}"
         data-total-after-discount="{{ $data->final_amount }}" data-tax-amount="{{ $data->tax_amount }}"
@@ -45,6 +46,7 @@
         {{-- Order Type Delivery --}}
         @if ($data->order_type_id == 3)
             data-agent-id="{{ $data->orderDelivery->agent_id }}"
+            data-vehicle-id="{{ $data->orderDelivery->vehicle_id }}"
             data-vehicle-name="{{ $data->orderDelivery->vehicle_name }}"
             data-workstate-name="{{ $data->orderDelivery->workstate_name }}"
             data-delivery-date="{{ $data->orderDelivery->delivery_date }}"
