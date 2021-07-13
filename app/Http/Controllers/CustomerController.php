@@ -42,15 +42,12 @@ class CustomerController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['id', '!=', 1]
             ]);
-
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-
             if ($req->purpose == 'select') {
                 $data->doesntHave('membership');
             }
-
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
@@ -68,13 +65,15 @@ class CustomerController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
+                ->addColumn('is_membership', function ($data) {
+                    return $data->membership ? true : false;
+                })
                 ->addColumn('customer_type_name', function ($data) {
                     return $data->customerType->name ?? '';
                 })
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
