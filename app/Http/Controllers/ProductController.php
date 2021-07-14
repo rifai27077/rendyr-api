@@ -163,7 +163,7 @@ class ProductController extends Controller
                         foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                             $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                             if ($productXProductMaterial->product->maintain_stock == 1) {
-                                array_push($arr, ($stock / $value->quantity));
+                                array_push($arr, floor($stock / $value->quantity));
                             }
                             $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                             if ($currentExpiredDate != null) {
@@ -303,7 +303,7 @@ class ProductController extends Controller
                             foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                                 $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                                 if ($productXProductMaterial->product->maintain_stock == 1) {
-                                    array_push($arr, ($stock / $value->quantity));
+                                    array_push($arr, floor($stock / $value->quantity));
                                 }
                             }
                         }

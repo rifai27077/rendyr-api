@@ -87,6 +87,13 @@ class OrderController extends Controller
             ->editColumn('customer_name', function ($data) {
                 return $data->orderDelivery->recipient_name;
             })
+            ->addColumn('items', function ($data) {
+                $arr = [];
+                foreach ($data->orderDetails as $index => $value) {
+                    array_push($arr, "$value->quantity x $value->product_name");
+                }
+                return $arr;
+            })
             ->addColumn('phone', function ($data) {
                 return $data->orderDelivery->phone ?? '';
             })
@@ -98,6 +105,9 @@ class OrderController extends Controller
             })
             ->addColumn('vehicle_name', function ($data) {
                 return $data->orderDelivery->vehicle_name ?? '';
+            })
+            ->addColumn('delivery_status', function ($data) {
+                return $data->orderDelivery->workstate_id ?? '';
             })
             ->editColumn('workstate_name', function ($data) {
                 return $data->orderDelivery->workstate_name ?? '';
@@ -453,5 +463,4 @@ class OrderController extends Controller
         ])->first();
         return response()->json($data, 200);
     }
-
 }

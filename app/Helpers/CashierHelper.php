@@ -130,7 +130,6 @@ class CashierHelper
         }
     }
 
-
     // Store Order Delivery
     public static function storeOrderDelivery($req, $data, $orderId, $purpose = '')
     {
@@ -145,10 +144,12 @@ class CashierHelper
         }
         $delivery->outlet_id = $req->outlet_id;
         $delivery->order_id = $orderId;
-        $delivery->agent_id = $agent->id;
+        if ($agent) {
+            $delivery->agent_id = $agent->id;
+            $delivery->agent_name = $agent->name;
+        }
         $delivery->vehicle_id = $vehicle->id;
         $delivery->workstate_id = $workstate->id;
-        $delivery->agent_name = $agent->name;
         $delivery->vehicle_name = $vehicle->name;
         $delivery->workstate_name = $workstate->name;
         $delivery->delivery_date = date('Y-m-d H:i:s');
@@ -184,7 +185,6 @@ class CashierHelper
         }
     }
 
-
     // Generate Payment Transaction Code
     public static function generateCode($req)
     {
@@ -208,7 +208,6 @@ class CashierHelper
         }
         return '#' . $outlet->code .  $dateCode . $resultCode;
     }
-
 
     // Mengurangi Stock di Inventori
     public static function countStock($item)
@@ -237,7 +236,6 @@ class CashierHelper
         }
     }
 
-
     // Void Order Stok Re-count
     public static function restoreStock($orderDetail)
     {
@@ -254,7 +252,6 @@ class CashierHelper
             StockJournalHelper::storeFromPo($po);
         }
     }
-
 
     // Store Data to `order_details` Table
     public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId, $command = '')
@@ -309,8 +306,6 @@ class CashierHelper
             $membership->save();
         }
     }
-
-
 
     // Store Data to `payments` Table
     public static function storePayment($req, $order, $coupon, $paymentMethod)
