@@ -41,7 +41,7 @@ class AuthController extends Controller
         ];
         return Validator::make($req->all(), [
             'name' => 'required',
-            'password' => 'required',
+            // 'password' => 'required',
             'phone' => 'required|min:10',
             'email' => ['required', 'email:rfc,dns', new EmailIsActive($req->email)],
             'store_type' => 'required',
