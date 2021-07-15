@@ -29,6 +29,7 @@ $router->post('/logout/{user_id}', 'AuthController@logout');
 
 // SplashScreen Route
 $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
+$router->get('/splash-screen/get-selected-image-register-page', 'LoginSplashScreenController@getSelectedImageRegisterPage');
 
 
 /**

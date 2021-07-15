@@ -18,7 +18,8 @@ class LoginSplashScreenSeeder extends Seeder
         $db = new LoginSplashScreen;
         $db->name = 'poster-login-kasair-utama.png';
         $db->is_selected = 1;
+        $db->is_selected_register_page = 1;
         $db->save();
-        
+
     }
 }
