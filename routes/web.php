@@ -471,6 +471,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/get-order-service-detail/{orderId}', 'OrderController@getOrderService');
     // Get Detail Order Delivery
     $router->get('/order/get-order-delivery-detail/{orderId}', 'OrderController@getOrderDelivery');
+    // Check New Order
+    $router->get('/order/check-new-order', 'OrderController@checkNewOrder');
 
 
     /**
