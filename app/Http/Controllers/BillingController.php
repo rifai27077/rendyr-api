@@ -58,7 +58,10 @@ class BillingController extends Controller
                     return view('component.billing_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
                 })
                 ->addColumn('package_name', function ($data) {
-                    return $data->subscriptionPackage->name;
+                    return $data->subscriptionPackage->name ?? '';
+                })
+                ->addColumn('code', function ($data) {
+                    return '#' . strtotime($data->created_at);
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
