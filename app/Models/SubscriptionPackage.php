@@ -18,7 +18,7 @@ class SubscriptionPackage extends Model
     // Definisikan Table
     protected $table = 'subscription_packages';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 

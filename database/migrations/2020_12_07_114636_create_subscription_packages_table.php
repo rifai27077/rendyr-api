@@ -19,11 +19,13 @@ class CreateSubscriptionPackagesTable extends Migration
             //  Foreign
             $table->integer('uom_id')->default('6');
 
-            // 
+            //
             $table->string('name');
-            $table->integer('price');
+            $table->decimal('price', 19, 2);
+            $table->decimal('price_before', 19, 2);
             $table->integer('duration');
-            $table->string('description');
+            $table->longtext('feature');
+            $table->text('description');
             $table->timestamps();
             $table->softDeletes();
         });

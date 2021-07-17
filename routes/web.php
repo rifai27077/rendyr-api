@@ -979,6 +979,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/subscription-packages', 'SubscriptionPackageController@index');
     // Fetch Data
     $router->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
+    // Fetch Hardware
+    $router->get('/subscription-packages/fetch-hardware', 'SubscriptionPackageController@fetchHardware');
+    // Fetch More Option
+    $router->get('/subscription-packages/fetch-more-option', 'SubscriptionPackageController@fetchMoreOption');
     // Store Data
     $router->post('/subscription-package', 'SubscriptionPackageController@store');
     // Update Data
