@@ -97,5 +97,19 @@ class PaymentMethodSeeder extends Seeder
         $data->description = 'Bayar dengan QRIS';
         $data->save();
 
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
+        $data->name = 'GrabFood';
+        $data->is_e_wallet = '2';
+        $data->description = 'GrabFood';
+        $data->save();
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 1;
+        $data->name = 'GoFood';
+        $data->is_e_wallet = '2';
+        $data->description = 'GoFood';
+        $data->save();
+
     }
 }
