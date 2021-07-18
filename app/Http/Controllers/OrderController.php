@@ -26,7 +26,11 @@ class OrderController extends Controller
         $data = Order::has('workstate')->whereHas('orderDetails.product', function (Builder $query) {
             $query->where('selling_type_id', 1);
         });
-        $count = $data->count();
+        $count = Order::where([
+            ['outlet_id', $req->outlet_id],
+            ['order_type_id', 1],
+            ['order_type_name', 'Self Service']
+        ])->count();
         if ($req->startDate && $req->endDate) {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
@@ -472,7 +476,11 @@ class OrderController extends Controller
     public function checkNewOrder(Request $req)
     {
         try {
-            $order = Order::where('outlet_id', $req->outlet_id)->count();
+            $order = Order::where([
+                ['outlet_id', $req->outlet_id],
+                ['order_type_id', 1],
+                ['order_type_name', 'Self Service']
+            ])->count();
             if ($order > $req->count) {
                 return response()->json('1', 200);
             }
