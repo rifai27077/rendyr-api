@@ -9,14 +9,19 @@ use App\Models\Membership;
 
 class MembershipController extends Controller
 {
+
     // Validation
-    public function validation($req)
+    private function validation($req)
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'customer_id' => 'required|exists:App\Models\Customer,id',
             'membership_type_id' => 'required|exists:membership_types,id',
             'registration_date' => 'required',
+        ], [
+            'customer_id.required' => 'Harap pilih pelanggan',
+            'membership_type_id' => 'Harap pilih tipe member',
+            'registration_date' => 'Kolom tanggal daftar tidak boleh kosong'
         ]);
     }
 
@@ -116,12 +121,10 @@ class MembershipController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -138,12 +141,10 @@ class MembershipController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Member!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 

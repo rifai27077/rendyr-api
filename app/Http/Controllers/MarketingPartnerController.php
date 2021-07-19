@@ -12,23 +12,31 @@ use Illuminate\Support\Str;
 class MarketingPartnerController extends Controller
 {
 
-    private $rules;
-
-    public function __construct(Request $req)
+    // Validation
+    public function validation($req, $id = null)
     {
-        $this->rules = [
+        $rules = [
             'outlet_id' => 'required|exists:outlets,id',
             'profile_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
-            'email' => 'required|email:rfc,dns|unique:marketing_partners,email',
+            'email' => 'required|email:rfc,dns|unique:marketing_partners,email,NULL,id,deleted_at,NULL',
             'name' => 'required|string',
-            'phone' => 'required|numeric|min:10',
+            'phone' => 'required|numeric',
         ];
-    }
-
-    // Validation
-    public function validation($req)
-    {
-        return Validator::make($req->all(), $this->rules);
+        if ($id) {
+            $rules['email'] = 'required|email:rfc,dns|unique:marketing_partners,email,' . $id . ',id,deleted_at,NULL';
+        }
+        return Validator::make($req->all(), $rules, [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'email' => 'Email tidak valid',
+            'unique' => 'Email sudah terdaftar',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'mimes' => ':attribute harus berformat JPEG, JPG, PNG',
+            'profile_image.max' => 'Ukuran maksimal :attribute 3Mb'
+        ], [
+            'profile_image' => 'foto profil',
+            'name' => 'nama',
+            'phone' => 'telepon'
+        ]);
     }
 
     // DataTable
@@ -37,21 +45,21 @@ class MarketingPartnerController extends Controller
         try {
             $data = MarketingPartner::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use ($req) {
-                $url = 'marketing-partner';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->addColumn('balance', function($data) {
-                $lastSaldo = MarketingFeeHistory::where('marketing_partner_id', $data->id)->first()->saldo ?? 0;
-                return 'Rp ' . number_format($lastSaldo, 0, '.', '.');
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'marketing-partner';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('balance', function ($data) {
+                    $lastSaldo = MarketingFeeHistory::where('marketing_partner_id', $data->id)->first()->saldo ?? 0;
+                    return 'Rp ' . number_format($lastSaldo, 0, '.', '.');
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
@@ -120,8 +128,7 @@ class MarketingPartnerController extends Controller
     // Update
     public function update(Request $req, $id)
     {
-        $this->rules['email'] = 'email:rfc,dns|unique:marketing_partners,email,' . $id;
-        $validator = $this->validation($req);
+        $validator = $this->validation($req, $id);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
@@ -176,5 +183,4 @@ class MarketingPartnerController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

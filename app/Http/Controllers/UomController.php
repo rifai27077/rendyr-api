@@ -54,7 +54,7 @@ class UomController extends Controller
         try {
 
             // Query Data
-            $data = Uom::all();
+            $data = Uom::where('id', '!=', 6)->get();
 
             // Return JSON
             return response()->json($data);

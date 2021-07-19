@@ -26,6 +26,15 @@ class ProductMaterialController extends Controller
             'min_stock' => 'required|numeric|min:1',
             'unit_price' => 'required',
             'description' => 'nullable'
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+        ], [
+            'uom_id' => 'satuan',
+            'name' => 'nama',
+            'min_stock' => 'stok minimal',
+            'unit_price' => 'harga satuan'
         ]);
     }
 
@@ -193,7 +202,7 @@ class ProductMaterialController extends Controller
     {
         try {
             // Query Data
-            $data = Uom::all();
+            $data = Uom::where('id', '!=', 6)->get();
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -510,4 +519,5 @@ class ProductMaterialController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
