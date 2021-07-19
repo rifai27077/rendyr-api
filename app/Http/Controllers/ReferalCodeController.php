@@ -12,27 +12,33 @@ use Yajra\DataTables\Facades\DataTables;
 class ReferalCodeController extends Controller
 {
 
-    private $rules;
-
-    public function __construct(Request $req)
+    // Validation
+    private function validation($req, $id = null)
     {
-        $this->rules = [
+        $rules = [
             'outlet_id' => 'required|exists:outlets,id',
             'marketing_partner_id' => 'required|exists:marketing_partners,id',
-            'referal_code' => 'required|unique:marketing_referal_codes,referal_code',
+            'referal_code' => 'required|unique:marketing_referal_codes,referal_code,NULL,id,deleted_at,NULL',
             'customer_discount' => 'required|numeric',
             'marketing_cashback' => 'required|numeric',
             'marketing_cashback_type' => 'required'
         ];
-    }
-
-    // Validation
-    public function validation($req)
-    {
         if ($req->marketing_cashback_type == 1) {
-            $this->rules['marketing_cashback'] = 'required|digits_between:1,2';
+            $rules['marketing_cashback'] = 'required|digits_between:1,2';
         }
-        return Validator::make($req->all(), $this->rules);
+        if ($id) {
+            $rules['referal_code'] = 'required|unique:marketing_referal_codes,referal_code,' . $id . ',id,deleted_at,NULL';
+        }
+        return Validator::make($req->all(), $rules, [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'unique'  => ':attribute sudah terpakai',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+        ], [
+            'marketing_partner_id' => 'partner marketing',
+            'referal_code' => 'kode referal',
+            'customer_discount' => 'diskon pelanggan',
+            'marketing_cashback' => 'profit share',
+        ]);
     }
 
     // DataTable
@@ -41,31 +47,31 @@ class ReferalCodeController extends Controller
         try {
             $data = ReferalCode::where('outlet_id', $req->outlet_id)->get();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use ($req) {
-                $url = 'referal-code';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->editColumn('customer_discount', function($data) {
-                return round($data->customer_discount) . '%';
-            })
-            ->editColumn('marketing_cashback', function($data) {
-                if ($data->marketing_cashback_type == 1) {
-                    return round($data->marketing_cashback) . '%';
-                } else {
-                    return 'Rp ' . number_format($data->marketing_cashback, 0, '.', '.');
-                }
-            })
-            ->editColumn('marketing_fee_saldo', function($data) {
-                $lastSaldo = MarketingFeeHistory::where('marketing_partner_id', $data->marketing_partner_id)->first()->saldo ?? 0;
-                return 'Rp ' . number_format($lastSaldo, 0, '.', '.');
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'referal-code';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('customer_discount', function ($data) {
+                    return round($data->customer_discount) . '%';
+                })
+                ->editColumn('marketing_cashback', function ($data) {
+                    if ($data->marketing_cashback_type == 1) {
+                        return round($data->marketing_cashback) . '%';
+                    } else {
+                        return 'Rp ' . number_format($data->marketing_cashback, 0, '.', '.');
+                    }
+                })
+                ->editColumn('marketing_fee_saldo', function ($data) {
+                    $lastSaldo = MarketingFeeHistory::where('marketing_partner_id', $data->marketing_partner_id)->first()->saldo ?? 0;
+                    return 'Rp ' . number_format($lastSaldo, 0, '.', '.');
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
@@ -131,8 +137,7 @@ class ReferalCodeController extends Controller
     // Update
     public function update(Request $req, $id)
     {
-        $this->rules['referal_code'] = 'required|numeric|unique:marketing_referal_codes,referal_code,' . $id;
-        $validator = $this->validation($req);
+        $validator = $this->validation($req, $id);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
