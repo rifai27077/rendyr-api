@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductXProductMaterial;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -16,7 +17,7 @@ class PoController extends Controller
 {
 
     // Validation
-    public function validation($req)
+    private function validation($req)
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -27,6 +28,13 @@ class PoController extends Controller
             'quantity' => 'required|numeric',
             'unit_price' => 'nullable',
             'total_price' => 'nullable'
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+        ], [
+            'product_material_id' => 'produk',
+            'po_date' => 'tanggal',
+            'quantity' => 'jumlah'
         ]);
     }
 
@@ -75,21 +83,20 @@ class PoController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // Sum Recipe
     public function getSumRecipe(Request $req)
     {
-        
-            $data = Po::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 0);
-            });
-            if ($req->startDate && $req->endDate) {
-                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
-            }
-            
-
-            return response()->json($data->get());
-           
+        $data = Po::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            $query->where('is_retail', 0);
+        });
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+        }
+        return response()->json($data->get());
     }
 
+    // Get Datatable
     public function getMaterialDataTable(Request $req)
     {
         try {
@@ -134,58 +141,49 @@ class PoController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // Sum Material
     public function getSumMaterial(Request $req)
     {
-        
-            $data = Po::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 1);
-            });
-            if ($req->startDate && $req->endDate) {
-                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
-            }
-            
-            return response()->json($data->get());
+        $data = Po::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            $query->where('is_retail', 1);
+        });
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+        }
+        return response()->json($data->get());
     }
-
 
     // Get 1 Data
     public function get(Request $req, $id)
     {
         try {
-
             // Query Data
             $data = Po::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->with('productMaterial', 'productMaterial.uom', 'supplier', 'productMaterial.productThroughProductXProductMaterial:image')->first();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Get All Product for Select Option - Update Page
     public function fetchProduct()
     {
         try {
-
             // Query Data
             $data = Product::has('inventory')->get();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Store Data
     public function store(Request $req)
@@ -198,30 +196,33 @@ class PoController extends Controller
         }
         // Berhasil
         try {
-            // Query Insert Data
-            $po = new Po;
-            $po->outlet_id = $req->outlet_id;
-            $po->supplier_id = $req->supplier_id;
-            $po->product_material_id = $req->product_material_id;
-            $po->is_consignment = $req->is_consignment ?? 0;
-            $po->po_date = $req->po_date;
-            $po->po_number = $req->po_number;
-            $po->quantity = $req->quantity;
-            $po->total_amount = $req->total_price == "" ? 0 : str_replace(['.', ','], ['', ''], $req->total_price);
-            $po->unit_price = ($po->total_amount / $po->quantity);
-            $po->save();
-            StockJournalHelper::storeFromPo($po);
-            if ($req->unit_price != 0) {
-                // Query Update Inventory unit_price field
-                Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
-                // Update ProductXProductMaterial total_unit_price
-                $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
-                if ($ProductXProductMaterial->count() != 0) {
-                    $data = $ProductXProductMaterial->first();
-                    $data->total_unit_price = ($data->quantity * $po->unit_price);
-                    $data->save();
+            $po = DB::transaction(function () use ($req) {
+                // Query Insert Data
+                $po = new Po;
+                $po->outlet_id = $req->outlet_id;
+                $po->supplier_id = $req->supplier_id;
+                $po->product_material_id = $req->product_material_id;
+                $po->is_consignment = $req->is_consignment ?? 0;
+                $po->po_date = $req->po_date;
+                $po->po_number = $req->po_number;
+                $po->quantity = $req->quantity;
+                $po->total_amount = $req->total_price == "" ? 0 : str_replace(['.', ','], ['', ''], $req->total_price);
+                $po->unit_price = ($po->total_amount / $po->quantity);
+                $po->save();
+                StockJournalHelper::storeFromPo($po);
+                if ($req->unit_price != 0) {
+                    // Query Update Inventory unit_price field
+                    Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
+                    // Update ProductXProductMaterial total_unit_price
+                    $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
+                    if ($ProductXProductMaterial->count() != 0) {
+                        $data = $ProductXProductMaterial->first();
+                        $data->total_unit_price = ($data->quantity * $po->unit_price);
+                        $data->save();
+                    }
                 }
-            }
+                return $po;
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -234,49 +235,44 @@ class PoController extends Controller
         }
     }
 
-
     // Update Data
     public function update(Request $req, $id)
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         try {
-
             if ($req->unit_price == "") {
                 $req->unit_price = 0;
             }
-
             if (!isset($req->is_consignment)) {
                 $req->is_consignment = 0;
             }
-
-            // Update Po
-            $po = Po::findOrFail($id);
-            $po->outlet_id = $req->outlet_id;
-            $po->supplier_id = $req->supplier_id;
-            $po->product_material_id = $req->product_material_id;
-            $po->is_consignment = $req->is_consignment;
-            $po->po_date = $req->po_date;
-            $po->po_number = $req->po_number;
-            $po->quantity = $req->quantity;
-            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-            $po->total_amount = ($req->unit_price * $req->quantity);
-            $po->save();
-
-            // Update Inventory
-            $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();
-            $inventory->quantity = ($inventory->quantity - $inventory->quantity + $req->quantity);
-            if ($req->unit_price != 0) {
-                $inventory->unit_price = $po->unit_price;
-            }
-            $inventory->save();
-
+            $po = DB::transaction(function () use ($req, $id) {
+                // Update Po
+                $po = Po::findOrFail($id);
+                $po->outlet_id = $req->outlet_id;
+                $po->supplier_id = $req->supplier_id;
+                $po->product_material_id = $req->product_material_id;
+                $po->is_consignment = $req->is_consignment;
+                $po->po_date = $req->po_date;
+                $po->po_number = $req->po_number;
+                $po->quantity = $req->quantity;
+                $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+                $po->total_amount = ($req->unit_price * $req->quantity);
+                $po->save();
+                // Update Inventory
+                $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();
+                $inventory->quantity = ($inventory->quantity - $inventory->quantity + $req->quantity);
+                if ($req->unit_price != 0) {
+                    $inventory->unit_price = $po->unit_price;
+                }
+                $inventory->save();
+                return $po;
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -284,38 +280,34 @@ class PoController extends Controller
                 'id' => $po->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
     // Delete Data
     public function delete($id)
     {
         try {
-
-            // Get Po By Id
-            $po = Po::whereId($id)->first();
-
-            // Undo Inventory Quantity
-            $inventory = Inventory::where('product_material_id', $po->product_material_id)->first();
-            $inventory->quantity = ($inventory->quantity - $po->quantity);
-            $inventory->save();
-
-            // Delete Po
-            $po->delete();
-
+            DB::transaction(function () use ($id) {
+                // Get Po By Id
+                $po = Po::whereId($id)->first();
+                // Undo Inventory Quantity
+                $inventory = Inventory::where('product_material_id', $po->product_material_id)->first();
+                $inventory->quantity = ($inventory->quantity - $po->quantity);
+                $inventory->save();
+                // Delete Po
+                $po->delete();
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

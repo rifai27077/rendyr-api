@@ -15,7 +15,7 @@ class SaleOrderController extends Controller
 {
 
     // Validation
-    public function validation($req)
+    private function validation($req)
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -24,6 +24,13 @@ class SaleOrderController extends Controller
             'so_date' => 'required|date',
             'so_number' => 'nullable',
             'quantity' => 'required|numeric',
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+        ], [
+            'product_material_id' => 'produk',
+            'so_date' => 'tanggal',
+            'quantity' => 'jumlah'
         ]);
     }
 
@@ -73,16 +80,17 @@ class SaleOrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
     public function getSumRecipe(Request $req)
     {
-        
-            $data = SaleOrder::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 0);
-            });
-            if ($req->startDate && $req->endDate) {
-                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
-            }
-            return response()->json($data->get());
+
+        $data = SaleOrder::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            $query->where('is_retail', 0);
+        });
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+        }
+        return response()->json($data->get());
     }
 
     public function getMaterialDataTable(Request $req)
@@ -129,17 +137,16 @@ class SaleOrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
     public function getSumMaterial(Request $req)
     {
-        
-            $data = SaleOrder::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 1);
-            });
-            if ($req->startDate && $req->endDate) {
-                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
-            }
-           
-            return response()->json($data->get());
+        $data = SaleOrder::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            $query->where('is_retail', 1);
+        });
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+        }
+        return response()->json($data->get());
     }
 
     // Get 1 Data
@@ -165,11 +172,9 @@ class SaleOrderController extends Controller
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         try {
             if ($req->unit_price == "") {
                 $req->unit_price = 0;
@@ -204,11 +209,9 @@ class SaleOrderController extends Controller
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         try {
             if ($req->unit_price == "") {
                 $req->unit_price = 0;

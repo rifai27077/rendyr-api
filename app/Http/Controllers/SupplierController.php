@@ -9,6 +9,33 @@ use Yajra\DataTables\Facades\DataTables;
 
 class SupplierController extends Controller
 {
+
+    // Validation
+    private function validation(Request $req, $id = null)
+    {
+        $rules = [
+            'outlet_id' => 'required|exists:outlets,id',
+            'name' => 'required',
+            'email' => 'nullable|email:rfc,dns|unique:suppliers,email,NULL,id,deleted_at,NULL',
+            'telephone' => 'nullable|numeric',
+            'phone' => 'required|numeric',
+            'address' => 'nullable',
+            'description' => 'nullable'
+        ];
+        if ($id) {
+            $rules['email'] = 'nullable|email:rfc,dns|unique:suppliers,email,' . $id . ',id,deleted_at,NULL';
+        }
+        return Validator::make($req->all(), $rules, [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'email' => 'Email tidak valid',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+        ], [
+            'name' => 'nama',
+            'telephone' => 'telepon',
+            'phone' => 'handphone',
+        ]);
+    }
+
     // DataTable
     public function dataTable(Request $req)
     {
@@ -44,7 +71,6 @@ class SupplierController extends Controller
                 ['id', $id],
                 ['outlet_id', $req->outlet_id]
             ])->first();
-
             // Return Response
             return response()->json($supplier);
         } catch (\Exception $e) {
@@ -61,7 +87,6 @@ class SupplierController extends Controller
             $data = Supplier::where([
                 ['outlet_id', $req->outlet_id]
             ])->get();
-
             // Return Response
             return response()->json($data);
         } catch (\Exception $e) {
@@ -73,20 +98,10 @@ class SupplierController extends Controller
     // Store
     public function store(Request $req)
     {
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|exists:outlets,id',
-            'name' => 'required',
-            'email' => 'nullable|email:rfc,dns',
-            'telephone' => 'nullable|numeric|min:10',
-            'phone' => 'required|numeric|min:10',
-            'address' => 'nullable',
-            'description' => 'nullable'
-        ]);
-
+        $validator = $this->validation($req);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         try {
             // Insert Data
             $supplier = new Supplier;
@@ -115,20 +130,10 @@ class SupplierController extends Controller
     // Update
     public function update(Request $req, $id)
     {
-        $validator = Validator::make($req->all(), [
-            'outlet_id' => 'required|exists:outlets,id',
-            'name' => 'required',
-            'email' => 'nullable|email:rfc,dns',
-            'telephone' => 'nullable|numeric|min:10',
-            'phone' => 'required|numeric|min:10',
-            'address' => 'nullable',
-            'description' => 'nullable'
-        ]);
-
+        $validator = $this->validation($req, $id);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         try {
             // Update Data
             $supplier = Supplier::whereId($id)->first();
@@ -159,7 +164,6 @@ class SupplierController extends Controller
         try {
             // Delete Data
             Supplier::whereId($id)->delete();
-
             // Return Response
             return response()->json([
                 'title' => 'success',
@@ -171,4 +175,5 @@ class SupplierController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

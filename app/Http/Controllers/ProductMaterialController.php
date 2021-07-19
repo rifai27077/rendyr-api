@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\ProductXProductMaterial;
 use App\Models\Uom;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Validator;
 
@@ -16,7 +17,7 @@ class ProductMaterialController extends Controller
 {
 
     // Validation
-    public function validation($req)
+    private function validation($req)
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -27,7 +28,6 @@ class ProductMaterialController extends Controller
             'description' => 'nullable'
         ]);
     }
-
 
     // Index Page Table
     public function getRecipeDataTable(Request $req)
@@ -54,7 +54,7 @@ class ProductMaterialController extends Controller
                 ->editColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->inventory->unit_price, 0, null, '.');
                 })
-                ->addColumn('minimal_stock', function($data) {
+                ->addColumn('minimal_stock', function ($data) {
                     return $data->min_stock . ' ' . $data->uom->name;
                 })
                 ->editColumn('expired_date', function ($data) {
@@ -106,10 +106,10 @@ class ProductMaterialController extends Controller
                 ->editColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->inventory->unit_price, 0, null, '.');
                 })
-                ->addColumn('minimal_stock', function($data) {
+                ->addColumn('minimal_stock', function ($data) {
                     return $data->min_stock . ' ' . $data->uom->name;
                 })
-                ->addColumn('maintain_stock', function($data) {
+                ->addColumn('maintain_stock', function ($data) {
                     return $data->productXProductMaterial->product->maintain_stock ?? 0;
                 })
                 ->editColumn('expired_date', function ($data) {
@@ -162,7 +162,6 @@ class ProductMaterialController extends Controller
             $data = Product::whereHas('productXProductMaterials', function (Builder $query) use ($id) {
                 $query->where('product_material_id', $id);
             })->get();
-
             // Return DataTable
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -189,60 +188,53 @@ class ProductMaterialController extends Controller
         }
     }
 
-
     // Get All Unit of Measures List
     public function getUom(Request $req)
     {
         try {
-
             // Query Data
             $data = Uom::all();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Store Data
     public function store(Request $req)
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
-            // Query Insert Data
-            $material = new ProductMaterial;
-            $material->outlet_id = $req->outlet_id;
-            $material->uom_id = $req->uom_id;
-            $material->is_bundle = 0;
-            $material->name = $req->name;
-            $material->min_stock = $req->min_stock;
-            if ($req->expired_date != '') {
-                $material->expired_date = $req->expired_date;
-            }
-            $material->description = $req->description;
-            $material->save();
-
-            // Query Insert Inventory
-            $inventory = new Inventory;
-            $inventory->outlet_id = $req->outlet_id;
-            $inventory->uom_id = $req->uom_id;
-            $inventory->product_material_id = $material->id;
-            $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-            $inventory->save();
-
+            $material = DB::transaction(function () use ($req) {
+                // Query Insert Data
+                $material = new ProductMaterial;
+                $material->outlet_id = $req->outlet_id;
+                $material->uom_id = $req->uom_id;
+                $material->is_bundle = 0;
+                $material->name = $req->name;
+                $material->min_stock = $req->min_stock;
+                if ($req->expired_date != '') {
+                    $material->expired_date = $req->expired_date;
+                }
+                $material->description = $req->description;
+                $material->save();
+                // Query Insert Inventory
+                $inventory = new Inventory;
+                $inventory->outlet_id = $req->outlet_id;
+                $inventory->uom_id = $req->uom_id;
+                $inventory->product_material_id = $material->id;
+                $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+                $inventory->save();
+                return $material;
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -250,46 +242,42 @@ class ProductMaterialController extends Controller
                 'id' => $material->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Update Data
     public function update(Request $req, $id)
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
-            // Query Update Data
-            $material = ProductMaterial::whereId($id)->first();
-            $material->name = $req->name;
-            $material->uom_id = $req->uom_id;
-            $material->min_stock = $req->min_stock;
-            if ($req->expired_date == '') {
-                $material->expired_date = null;
-            } else {
-                $material->expired_date = $req->expired_date;
-            }
-            $material->description = $req->description;
-            $material->save();
-
-            // Update Inventory Table
-            $inventory = Inventory::where('product_material_id', $id)->first();
-            $inventory->uom_id = $req->uom_id;
-            $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-            $inventory->save();
-
+            $material = DB::transaction(function () use ($req, $id) {
+                // Query Update Data
+                $material = ProductMaterial::whereId($id)->first();
+                $material->name = $req->name;
+                $material->uom_id = $req->uom_id;
+                $material->min_stock = $req->min_stock;
+                if ($req->expired_date == '') {
+                    $material->expired_date = null;
+                } else {
+                    $material->expired_date = $req->expired_date;
+                }
+                $material->description = $req->description;
+                $material->save();
+                // Update Inventory Table
+                $inventory = Inventory::where('product_material_id', $id)->first();
+                $inventory->uom_id = $req->uom_id;
+                $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+                $inventory->save();
+                return $material;
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -297,12 +285,10 @@ class ProductMaterialController extends Controller
                 'id' => $material->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Delete Data
     public function delete($id)
@@ -321,48 +307,40 @@ class ProductMaterialController extends Controller
                     ]);
                 }
             }
-
-            // Delete ProductMaterial
-            ProductMaterial::whereId($id)->delete();
-
-            // Delete ProductXProductMaterial
-            ProductXProductMaterial::where('product_material_id', $id)->delete($id);
-
-            // Delete Inventory
-            Inventory::where('product_material_id', $id)->delete($id);
-
+            DB::transaction(function () use ($id) {
+                // Delete ProductMaterial
+                ProductMaterial::whereId($id)->delete();
+                // Delete ProductXProductMaterial
+                ProductXProductMaterial::where('product_material_id', $id)->delete($id);
+                // Delete Inventory
+                Inventory::where('product_material_id', $id)->delete($id);
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Get All For Sale Official Products Which Has Stock
     public function fetch(Request $req)
     {
         try {
-
             // Query Data
             $data = ProductMaterial::has('inventory')->with('uom')->with('inventory')->where([
                 ['outlet_id', $req->outlet_id],
             ])->get();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Select Product Material Pop Up
     public function selectProductMaterial(Request $req)
@@ -401,18 +379,15 @@ class ProductMaterialController extends Controller
                 })
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
     // Get Product Material of Product
     public function getProductMaterial(Request $req, $id)
     {
         try {
-
             // Query Data
             $data = ProductXProductMaterial::where([
                 ['product_id', $id],
@@ -422,10 +397,10 @@ class ProductMaterialController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('unit_price', function ($data) {
-                    return 'Rp ' . number_format($data->productMaterial->inventory->unit_price, null, null, '.');
+                    return 'Rp ' . number_format($data->productMaterial->inventory->unit_price, 0, null, '.');
                 })
                 ->editColumn('total_unit_price', function ($data) {
-                    return 'Rp ' . number_format($data->total_unit_price, null, null, '.');
+                    return 'Rp ' . number_format($data->total_unit_price, 0, null, '.');
                 })
                 ->addColumn('name', function ($data) {
                     return $data->productMaterial->name;
@@ -446,42 +421,34 @@ class ProductMaterialController extends Controller
                 })
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Get Start Price Of Product
     public function getProductStartPrice(Request $req, $product_id)
     {
         try {
-
             // Sum Data
             $data = ProductXProductMaterial::where([
                 ['product_id', $product_id],
                 ['outlet_id', $req->outlet_id]
             ])->sum('total_unit_price');
-
             // Return Response JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
     // Store Product Material to `product_x_product_material` Table
     public function storeProductMaterial(Request $req)
     {
         try {
-
             // Get Product Material UnitPrice
             $unitPrice = Inventory::where('product_material_id', $req->product_material_id)->first()->unit_price;
-
             // Store Data
             $data = new ProductXProductMaterial;
             $data->outlet_id = $req->outlet_id;
@@ -490,47 +457,39 @@ class ProductMaterialController extends Controller
             $data->total_unit_price = ($unitPrice * $req->quantity);
             $data->product_material_id = $req->product_material_id;
             $data->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!'
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
     // Change Product Material Quantity for Product
     public function changeProductMaterialQuantity(Request $req)
     {
         try {
-
             // Change Stock Data
             $data = ProductXProductMaterial::where([
                 ['product_id', $req->product_id],
                 ['product_material_id', $req->product_material_id]
             ])->first();
-
             $data->quantity = $req->quantity;
             $data->total_unit_price = ($req->quantity * $data->productMaterial->inventory->unit_price);
             $data->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Jumlah!'
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Delete Product Material in `product_x_product_material` Table
     public function deleteProductMaterial(Request $req)
@@ -541,14 +500,12 @@ class ProductMaterialController extends Controller
                 ['product_id', $req->product_id],
                 ['product_material_id', $req->product_material_id]
             ])->delete();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
