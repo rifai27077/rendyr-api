@@ -19,6 +19,7 @@ class CreateLoginSplashScreensTable extends Migration
             //
             $table->string('name');
             $table->integer('is_selected')->default(0);
+            $table->integer('is_selected_register_page')->default(0);
             $table->string('description')->default('');
             $table->softDeletes();
             $table->timestamps();

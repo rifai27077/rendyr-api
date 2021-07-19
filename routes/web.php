@@ -29,6 +29,7 @@ $router->post('/logout/{user_id}', 'AuthController@logout');
 
 // SplashScreen Route
 $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
+$router->get('/splash-screen/get-selected-image-register-page', 'LoginSplashScreenController@getSelectedImageRegisterPage');
 
 
 /**
@@ -39,6 +40,8 @@ $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@g
 $router->get('/email-activation/check-token', 'EmailActivationController@checkToken');
 // Activate Account
 $router->post('/email-activation', 'EmailActivationController@activate');
+$router->post('/email-activation/code-validation', 'EmailActivationController@codeValidation');
+$router->post('/email-activation/password-validation', 'EmailActivationController@passwordValidation');
 
 // Self Service Route
 $router->get('/no-auth/fetch-products', 'SelfServiceController@fetchProduct');
@@ -468,6 +471,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/get-order-service-detail/{orderId}', 'OrderController@getOrderService');
     // Get Detail Order Delivery
     $router->get('/order/get-order-delivery-detail/{orderId}', 'OrderController@getOrderDelivery');
+    // Check New Order
+    $router->get('/order/check-new-order', 'OrderController@checkNewOrder');
 
 
     /**
@@ -974,6 +979,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/subscription-packages', 'SubscriptionPackageController@index');
     // Fetch Data
     $router->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
+    // Fetch Hardware
+    $router->get('/subscription-packages/fetch-hardware', 'SubscriptionPackageController@fetchHardware');
+    // Fetch More Option
+    $router->get('/subscription-packages/fetch-more-option', 'SubscriptionPackageController@fetchMoreOption');
     // Store Data
     $router->post('/subscription-package', 'SubscriptionPackageController@store');
     // Update Data

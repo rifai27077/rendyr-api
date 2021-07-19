@@ -12,7 +12,7 @@ class CouponController extends Controller
 {
 
     // Validation
-    public function validation($req)
+    private function validation($req)
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -22,7 +22,19 @@ class CouponController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
             'amount' => 'required',
-            'max_amount' => Rule::requiredIf($req->is_sales == 1)
+            'max_amount' => Rule::requiredIf($req->is_percent == 1)
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'after' => 'Kolom :attriubute harus sesudah tanggal berlaku'
+        ], [
+            'name' => 'nama',
+            'amount' => 'jumlah potongan',
+            'is_percent' => 'tipe potongan',
+            'start_date' => 'tanggal berlaku',
+            'end_date' => 'tanggal kadaluarsa',
+            'max_amount' => 'maksimal potongan'
         ]);
     }
 
@@ -31,14 +43,11 @@ class CouponController extends Controller
     public function index(Request $req)
     {
         try {
-
             $data = Coupon::where('id', '!=', 1)->where('outlet_id', $req->outlet_id);
-
             // Filter start_date & end_date
             if ($req->startDate && $req->endDate) {
                 $data = Coupon::where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate)->get();
             }
-
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
@@ -63,12 +72,9 @@ class CouponController extends Controller
                 })
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -77,18 +83,13 @@ class CouponController extends Controller
     public function fetch()
     {
         try {
-
             // Query Data
             $data = Coupon::all();
-
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -97,22 +98,17 @@ class CouponController extends Controller
     public function get(Request $req, $id)
     {
         try {
-
             // Query Data
             $data = Coupon::findOrFail($id);
             $data = Coupon::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->first();
-
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -122,15 +118,12 @@ class CouponController extends Controller
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
             // Query Insert Data
             $coupon = new Coupon;
             $coupon->outlet_id = $req->outlet_id;
@@ -147,19 +140,15 @@ class CouponController extends Controller
             $coupon->amount = $couponAmount;
             $coupon->description = $req->description;
             $coupon->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $coupon->id
             ]);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -169,15 +158,12 @@ class CouponController extends Controller
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
             // Query Update Data
             $coupon = Coupon::findOrFail($id);
             $coupon->outlet_id = $req->outlet_id;
@@ -194,19 +180,15 @@ class CouponController extends Controller
             $coupon->amount = $couponAmount;
             $coupon->description = $req->description;
             $coupon->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $coupon->id
             ]);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -215,21 +197,16 @@ class CouponController extends Controller
     public function delete($id)
     {
         try {
-
             // Delete Data
             Coupon::whereId($id)->delete();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 

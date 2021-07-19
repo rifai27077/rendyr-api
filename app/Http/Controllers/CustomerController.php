@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Membership;
 use App\Models\OrderDetail;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Rules\EmailUnique;
+use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
 {
@@ -16,7 +18,7 @@ class CustomerController extends Controller
     private $rules, $messages, $attributes;
 
     // Validation
-    public function validation($req, $id = null)
+    private function validation($req, $id = null)
     {
         $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -25,16 +27,25 @@ class CustomerController extends Controller
             'email' => 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL',
             'description' => 'nullable',
             'address' => 'nullable',
-            'phone' => 'required|numeric|min:10'
+            'phone' => 'required|numeric'
         ];
         if ($id) {
             $this->rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,' . $id . ',id,deleted_at,NULL';
         }
-        return Validator::make($req->all(), $this->rules);
+        return Validator::make($req->all(), $this->rules, [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'numeric' => 'Kolom :attibute harus berupa angka',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'email' => 'Kolom :attribute harus berupa email',
+            'unique' => 'Email sudah terdaftar'
+        ], [
+            'customer_type_id' => 'tipe pelanggan',
+            'name' => 'nama',
+            'phone' => 'telepon',
+        ]);
     }
 
-
-    // Index Page - for Main DataTable Listing
+    // DataTable Index Page
     public function index(Request $req)
     {
         try {
@@ -79,8 +90,7 @@ class CustomerController extends Controller
         }
     }
 
-
-    // Get Data
+    // Fetch
     public function fetch(Request $req)
     {
         try {
@@ -101,38 +111,31 @@ class CustomerController extends Controller
         }
     }
 
-
-    // Detail Page - for Detail Data
+    // Detail
     public function get(Request $req, $id)
     {
         try {
-
             // Query Data
             $data = Customer::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->with('customerType:id,name', 'membership', 'membership.membershipType')->first();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Detail Page - for Order History DataTable
+    // Order History DataTable
     public function orderHistory($customer_id)
     {
         try {
-
             // Query Data
             $data = Payment::has('paymentMethod')->where('customer_id', $customer_id)->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
@@ -150,18 +153,15 @@ class CustomerController extends Controller
                 })
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
     // Detail Page - for Order Detail History Modal
     public function orderDetailHistory(Request $req, $order_id)
     {
         try {
-
             // Query Data
             $data = OrderDetail::where('order_id', $req->order_id)->get();
             return DataTables::of($data)
@@ -181,12 +181,10 @@ class CustomerController extends Controller
                 })
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Create Page - for Store Data
     public function store(Request $req)
@@ -194,15 +192,12 @@ class CustomerController extends Controller
         // Validasi Data
         $this->rules['email'] = ['email:rfc,dns', new EmailUnique($req->outlet_id)];
         $validator = $this->validation($req);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
             if (!isset($req->customer_type_id)) {
                 $req->customer_type_id = 1;
             }
@@ -216,7 +211,6 @@ class CustomerController extends Controller
             $customer->address = $req->has('address') ? $req->address : '';
             $customer->description = $req->has('description') ? $req->description : '';
             $customer->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -225,27 +219,22 @@ class CustomerController extends Controller
                 'id' => $customer->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Update Page - for Update Data
     public function update(Request $req, $id)
     {
         // Validasi Data
         $validator = $this->validation($req, $id);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
             // Query Update Data
             $customer = Customer::whereId($id)->first();
             $customer->customer_type_id = $req->customer_type_id;
@@ -255,7 +244,6 @@ class CustomerController extends Controller
             $customer->address = $req->address;
             $customer->description = $req->description;
             $customer->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -263,28 +251,26 @@ class CustomerController extends Controller
                 'id' => $customer->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
     // Delete Data
     public function delete($id)
     {
         try {
-
             // Delete Data
-            Customer::whereId($id)->delete();
-
+            DB::transaction(function () use ($id) {
+                Customer::whereId($id)->delete();
+                Membership::where('customer_id', $id)->delete();
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

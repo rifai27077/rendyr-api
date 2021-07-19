@@ -29,31 +29,29 @@ class SubscriptionPackageController extends Controller
             // Query Data
             $data = SubscriptionPackage::all();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use ($req) {
-                $url = 'subscription-package';
-                $outlet_id = $req->outlet_id;
-                $role_id = $req->role_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-            })
-            ->editColumn('price', function($data) {
-                return 'Rp ' . number_format($data->price, null, null, '.');
-            })
-            ->editColumn('duration', function($data) {
-                return $data->duration . ' Hari';
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'subscription-package';
+                    $outlet_id = $req->outlet_id;
+                    $role_id = $req->role_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
+                })
+                ->editColumn('price', function ($data) {
+                    return 'Rp ' . number_format($data->price, 0, null, '.');
+                })
+                ->editColumn('duration', function ($data) {
+                    return $data->duration . ' Hari';
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
 
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -62,18 +60,45 @@ class SubscriptionPackageController extends Controller
     public function fetch()
     {
         try {
-
             // Query Data
-            $data = SubscriptionPackage::all();
-
+            $data = SubscriptionPackage::whereIn('id', [1, 4, 7])->get();
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
+        }
+    }
 
+
+    // Get All Data
+    public function fetchHardware()
+    {
+        try {
+            // Query Data
+            $data = SubscriptionPackage::whereIn('id', [10, 11, 12])->get();
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Fetch More Outlet Option
+    public function fetchMoreOption()
+    {
+        try {
+            $arr = [];
+            array_push($arr, SubscriptionPackage::whereIn('id', [1, 2, 3])->get());
+            array_push($arr, SubscriptionPackage::whereIn('id', [4, 5, 6])->get());
+            array_push($arr, SubscriptionPackage::whereIn('id', [7, 8, 9])->get());
+            // Return JSON
+            return response()->json($arr);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
         }
     }
 
@@ -88,12 +113,10 @@ class SubscriptionPackageController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -122,12 +145,10 @@ class SubscriptionPackageController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $subscriptionPackage->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -156,12 +177,10 @@ class SubscriptionPackageController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $subscriptionPackage->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -179,13 +198,10 @@ class SubscriptionPackageController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

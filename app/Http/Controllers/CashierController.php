@@ -157,7 +157,12 @@ class CashierController extends Controller
                 $order->workstate_id = $workstate->id;
                 $order->order_type_id = $req->order_type_id;
                 $order->code = CashierHelper::generateCode($req);
-                $order->transaction_date = date("Y-m-d H:i:s");
+                if ($req->custom_date != '') {
+                    $time = date('H:i:s');
+                    $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
+                } else {
+                    $order->transaction_date = date("Y-m-d H:i:s");
+                }
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
                 $order->coupon_name = $coupon->name;
@@ -241,7 +246,12 @@ class CashierController extends Controller
                 $order->coupon_id = $coupon->id;
                 $order->workstate_id = $workstate->id;
                 $order->order_type_id = $req->order_type_id;
-                $order->transaction_date = date("Y-m-d H:i:s");
+                if ($req->custom_date != '') {
+                    $time = date('H:i:s');
+                    $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
+                } else {
+                    $order->transaction_date = date("Y-m-d H:i:s");
+                }
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
                 $order->coupon_name = $req->coupon_name;

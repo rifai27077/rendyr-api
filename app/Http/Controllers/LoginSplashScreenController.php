@@ -23,10 +23,10 @@ class LoginSplashScreenController extends Controller
     }
 
 
-	// Get All Image Available
-	public function fetch(Request $req)
-	{
-		try {
+    // Get All Image Available
+    public function fetch(Request $req)
+    {
+        try {
 
             // Get Data
             $data = LoginSplashScreen::paginate(8);
@@ -34,34 +34,47 @@ class LoginSplashScreenController extends Controller
                 $data = LoginSplashScreen::where('name', 'like', "%$req->data%")->paginate(8);
             }
 
-			// Return JSON
-			return response()->json($data);
-
-		} catch (\Exception $e) {
-
-			// Return Exception Message
-			return response()->json($e->getMessage(), 500);
-
-		}
-	}
-
-
-	// Get Selected Image To Display
-	public function getSelectedImage()
-	{
-		try {
-
-			// Get Data
-            $data = LoginSplashScreen::where('is_selected' , 1)->first();
-
-			// Return JSON
-			return response()->json($data);
-
+            // Return JSON
+            return response()->json($data);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
+        }
+    }
 
+
+    // Get Selected Image To Display
+    public function getSelectedImage()
+    {
+        try {
+
+            // Get Data
+            $data = LoginSplashScreen::where('is_selected', 1)->first();
+
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    public function getSelectedImageRegisterPage()
+    {
+        try {
+
+            // Get Data
+            $data = LoginSplashScreen::where('is_selected_register_page', 1)->first();
+
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
         }
     }
 
@@ -72,11 +85,15 @@ class LoginSplashScreenController extends Controller
         try {
 
             // Set All Unselected
-            DB::table('login_splash_screens')->update(['is_selected' => 0]);
+            $arrEdit = [];
+            if ($req->login_page == 'true') $arrEdit['is_selected'] = 0;
+            if ($req->register_page == 'true') $arrEdit['is_selected_register_page'] = 0;
+            DB::table('login_splash_screens')->update($arrEdit);
 
             // Set New Image Selected
             $data = LoginSplashScreen::whereId($id)->first();
-            $data->is_selected = 1;
+            if ($req->login_page == 'true') $data->is_selected = 1;
+            if ($req->register_page == 'true') $data->is_selected_register_page = 1;
             $data->save();
 
             // Return Success Message
@@ -85,12 +102,10 @@ class LoginSplashScreenController extends Controller
                 'message' => 'Berhasil Menerapkan Gambar!',
                 'id' => $data->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -98,7 +113,6 @@ class LoginSplashScreenController extends Controller
     // Search Image
     public function search(Request $req)
     {
-
     }
 
 
@@ -135,12 +149,10 @@ class LoginSplashScreenController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $data->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -162,13 +174,10 @@ class LoginSplashScreenController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
-           // Return Exception Message
-           return response()->json($e->getMessage(), 500);
-
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
         }
     }
-
 }

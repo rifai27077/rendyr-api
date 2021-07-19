@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Promo;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -12,7 +13,7 @@ class PromoController extends Controller
 {
 
     // Validation
-    public function validation($req)
+    private function validation($req)
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -23,6 +24,18 @@ class PromoController extends Controller
             'amount' => 'required|numeric',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date'
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'after' => 'Kolom :attriubute harus sesudah tanggal berlaku'
+        ], [
+            'promo_type_id' => 'tipe promo',
+            'name' => 'nama',
+            'amount' => 'jumlah potongan',
+            'is_percent' => 'tipe potongan',
+            'start_date' => 'tanggal berlaku',
+            'end_date' => 'tanggal kadaluarsa'
         ]);
     }
 
@@ -31,17 +44,14 @@ class PromoController extends Controller
     public function index(Request $req)
     {
         try {
-
             $data = Promo::where([
                 ['id', '!=', 1],
                 ['outlet_id', $req->outlet_id]
             ]);
-
             // Filter start_date & end_date
             if ($req->startDate && $req->endDate) {
                 $data->where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate);
             }
-
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
@@ -76,7 +86,6 @@ class PromoController extends Controller
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -87,14 +96,11 @@ class PromoController extends Controller
     public function fetch(Request $req)
     {
         try {
-
             // Query Data
             $data = Promo::where('outlet_id', $req->outlet_id)->get();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -105,17 +111,14 @@ class PromoController extends Controller
     public function get(Request $req, $id)
     {
         try {
-
             // Query Data
             $data = Promo::where([
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->with('promoType')->first();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -155,15 +158,12 @@ class PromoController extends Controller
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
-
             // Query Insert Data
             $promo = new Promo;
             $promo->outlet_id = $req->outlet_id;
@@ -180,7 +180,6 @@ class PromoController extends Controller
             $promo->start_date = $req->start_date;
             $promo->end_date = $req->end_date;
             $promo->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -188,7 +187,6 @@ class PromoController extends Controller
                 'id' => $promo->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -200,12 +198,10 @@ class PromoController extends Controller
     {
         // Validasi Data
         $validator = $this->validation($req);
-
         // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         // Berhasil
         try {
             // Query Update Data
@@ -224,7 +220,6 @@ class PromoController extends Controller
             $promo->start_date = $req->start_date;
             $promo->end_date = $req->end_date;
             $promo->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -232,7 +227,6 @@ class PromoController extends Controller
                 'id' => $promo->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -243,22 +237,20 @@ class PromoController extends Controller
     public function delete($id)
     {
         try {
-
-            // Delete Data
-            Promo::whereId($id)->delete();
-
-            // Update Product with this promo_id
-            Product::where('promo_id', $id)->update([
-                'promo_id' => 1
-            ]);
-
+            DB::transaction(function () use ($id) {
+                // Delete Data
+                Promo::whereId($id)->delete();
+                // Update Product with this promo_id
+                Product::where('promo_id', $id)->update([
+                    'promo_id' => 1
+                ]);
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
