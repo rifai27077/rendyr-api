@@ -618,7 +618,7 @@ class ReportController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         return $data->product_name;
@@ -663,7 +663,7 @@ class ReportController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         return $data->product_name;
@@ -707,7 +707,7 @@ class ReportController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         return $data->product_name;
@@ -752,7 +752,7 @@ class ReportController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         return $data->product_name;
@@ -797,7 +797,7 @@ class ReportController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         return $data->product_name;
@@ -843,7 +843,7 @@ class ReportController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         return $data->product_name;
@@ -1653,7 +1653,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
-                    ->where('deleted_at',null)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
@@ -1692,7 +1692,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
-                    ->where('deleted_at',null)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
@@ -1731,7 +1731,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
-                    ->where('deleted_at',null)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
@@ -1770,7 +1770,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
-                ->where('deleted_at',null)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
@@ -1809,7 +1809,7 @@ class ReportController extends Controller
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                     ->where('orders.workstate_id', 2)
                     ->where('orders.outlet_id', $req->id)
-                    ->where('deleted_at',null)
+                    ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
@@ -1848,7 +1848,7 @@ class ReportController extends Controller
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
-                ->where('deleted_at',null)
+                ->where('order_details.deleted_at',null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();

@@ -721,7 +721,7 @@ class ReportVarianceController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         return $data->product_name;
@@ -779,7 +779,7 @@ class ReportVarianceController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         if($data->variance != 0){
@@ -837,7 +837,7 @@ class ReportVarianceController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         if($data->variance != 0){
@@ -896,7 +896,7 @@ class ReportVarianceController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         if($data->variance != 0){
@@ -955,7 +955,7 @@ class ReportVarianceController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                         if($data->variance != 0){
@@ -1014,7 +1014,7 @@ class ReportVarianceController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
-                        return date('H:i d-m-Y ', strtotime($data->created_at));
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
                          if($data->variance != 0){
