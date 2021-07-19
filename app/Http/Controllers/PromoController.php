@@ -12,7 +12,7 @@ class PromoController extends Controller
 {
 
     // Validation
-    public function validation($req)
+    private function validation($req)
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -23,6 +23,18 @@ class PromoController extends Controller
             'amount' => 'required|numeric',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date'
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'after' => 'Kolom :attriubute harus sesudah tanggal berlaku'
+        ], [
+            'promo_type_id' => 'tipe promo',
+            'name' => 'nama',
+            'amount' => 'jumlah potongan',
+            'is_percent' => 'tipe potongan',
+            'start_date' => 'tanggal berlaku',
+            'end_date' => 'tanggal kadaluarsa'
         ]);
     }
 
