@@ -21,13 +21,22 @@ class ExpenseController extends Controller
             'expense_category_id' => 'required|exists:App\Models\ExpenseCategory,id',
             'expense_date' => 'required|date',
             'description' => 'nullable',
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka'
+        ], [
+            'explanation' => 'keterangan',
+            'expense_date' => 'tanggal',
+            'expense_category_id' => 'kategori',
+            'amount' => 'jumlah'
         ]);
     }
 
     // Index Page
     public function index(Request $req)
     {
-        $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function(Builder $query) {
+        $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function (Builder $query) {
             $query->where('is_general', 1);
         });
 
@@ -38,19 +47,19 @@ class ExpenseController extends Controller
         // Return DataTable
         return DataTables::of($data->orderBy('expense_date', 'DESC')->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
+            ->addColumn('action', function ($data) use ($req) {
                 $url = 'expense';
                 $outlet_id = $req->outlet_id;
                 return view('component.expense_action_column', compact('data', 'url', 'outlet_id'))->render();
             })
-            ->addColumn('expense_category', function($data) {
+            ->addColumn('expense_category', function ($data) {
                 return $data->expenseCategory->name;
             })
-            ->editColumn('expense_date', function($data) {
+            ->editColumn('expense_date', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
-            ->editColumn('amount', function($data) {
-                return 'Rp ' . number_format($data->amount, null, null, '.');
+            ->editColumn('amount', function ($data) {
+                return 'Rp ' . number_format($data->amount, 0, null, '.');
             })
             ->rawColumns(['action'])
             ->make(true);
@@ -67,12 +76,10 @@ class ExpenseController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -87,12 +94,10 @@ class ExpenseController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -127,12 +132,10 @@ class ExpenseController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $expense->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -167,12 +170,10 @@ class ExpenseController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $expense->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -190,12 +191,10 @@ class ExpenseController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 

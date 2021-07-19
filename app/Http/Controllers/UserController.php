@@ -16,30 +16,45 @@ use Illuminate\Validation\Rule;
 class UserController extends Controller
 {
 
-    private $rules, $pengantarRoleId = 3;
+    private $pengantarRoleId = 3;
 
-    // Construktor
-    public function __construct(Request $req)
+    // Validation
+    private function validation($req, $id = null)
     {
-        $this->rules = [
+        $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'role_id' => 'required|exists:App\Models\Role,id',
             'profile_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
             'name' => 'required|min:3',
-            'email' => 'required|email:rfc,dns|unique:users,email',
+            'email' => 'required|email:rfc,dns|unique:users,email,NULL,id,deleted_at,NULL',
             'password' => 'required|min:3',
             'absence_pin' => 'required|digits:6',
             'salary' => Rule::requiredIf($req->role_id != 1),
-            'phone' => 'required|numeric|min:10',
+            'phone' => 'required|numeric',
             'description' => 'nullable'
         ];
-    }
-
-
-    // Validation
-    public function validation($req)
-    {
-        return Validator::make($req->all(), $this->rules);
+        if ($id) {
+            $rules['email'] = 'required|email:rfc,dns|unique:users,email,' . $id . ',id,deleted_at,NULL';
+            $rules['password'] = 'nullable';
+            $rules['absence_pin'] = 'nullable';
+        }
+        return Validator::make($req->all(), $rules, [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'email' => 'Email tidak valid',
+            'unique' => 'Email sudah terdaftar',
+            'digits' => 'Kolom :attribute harus 6 digit',
+            'mimes' => ':attribute harus berformat JPEG, JPG, PNG',
+            'profile_image.max' => 'Ukuran maksimal :attribute 3Mb'
+        ], [
+            'name' => 'nama',
+            'role_id' => 'peran',
+            'profile_image' => 'foto profil',
+            'absence_pin' => 'pin absensi',
+            'salary' => 'gaji',
+            'phone' => 'telepon'
+        ]);
     }
 
     // Get Agent DataTable
@@ -169,10 +184,7 @@ class UserController extends Controller
     public function update(Request $req, $id)
     {
         // Validasi Data
-        $this->rules['email'] = 'email:rfc,dns|unique:users,email,' . $id;
-        $this->rules['password'] = 'nullable';
-        $this->rules['absence_pin'] = 'nullable';
-        $validator = $this->validation($req);
+        $validator = $this->validation($req, $id);
 
         // Fail
         if ($validator->fails()) {

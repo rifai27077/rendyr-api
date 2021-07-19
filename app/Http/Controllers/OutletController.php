@@ -163,16 +163,27 @@ class OutletController extends Controller
     // Store Data
     public function store(Request $req)
     {
-
         // Validasi Data
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
             'store_type' => 'required',
-            'phone' => 'required|min:10',
+            'phone' => 'required|numeric',
             'address' => 'required|min:3',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
             'description' => 'nullable',
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'mimes' => 'gambar harus berformat JPEG, JPG, PNG',
+            'image.max' => 'Ukuran maksimal gambar 6Mb'
+        ], [
+            'name' => 'nama',
+            'phone' => 'telepon',
+            'address' => 'alamat',
+            'store_type' => 'jenis usaha',
+            'image' => 'gambar'
         ]);
 
         // Gagal
@@ -464,7 +475,7 @@ class OutletController extends Controller
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
-            'phone' => 'required|numeric|min:10',
+            'phone' => 'required|numeric',
             'address' => 'required|min:3',
             'enable_tax' => 'nullable',
             'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
@@ -472,6 +483,20 @@ class OutletController extends Controller
             'membership_discount' => 'required',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
             'description' => 'nullable',
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'mimes' => 'gambar harus berformat JPEG, JPG, PNG',
+            'image.max' => 'Ukuran maksimal gambar 6Mb'
+        ], [
+            'name' => 'nama',
+            'phone' => 'telepon',
+            'address' => 'alamat',
+            'tax_name' => 'nama pajak',
+            'tax_amount' => 'besar pajak',
+            'membership_discount' => 'diskon member',
+            'image' => 'gambar'
         ]);
 
         // Gagal

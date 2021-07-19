@@ -21,6 +21,17 @@ class CashFlowController extends Controller
             'amount' => 'required|numeric',
             'transaction_date' => 'required|date',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:3072'
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'mimes' => 'Gambar harus berformat JPEG, JPG, PNG',
+            'image.max' => 'Ukuran maksimal gambar 3Mb'
+        ], [
+            'name' => 'nama',
+            'is_debit' => 'Tipe Keterangan',
+            'amount' => 'jumlah',
+            'transaction_date' => 'tanggal'
         ]);
     }
 
@@ -30,17 +41,17 @@ class CashFlowController extends Controller
     {
         // Query Data
         $kredit = collect(CashFlow::where([
-                ['is_debit', 0],
-                ['outlet_id', $outlet_id]
-            ])->get())->map(function($item) {
+            ['is_debit', 0],
+            ['outlet_id', $outlet_id]
+        ])->get())->map(function ($item) {
             $item['kredit'] = $item->amount;
             $item['debit'] = 0;
             return $item;
         });
         $debit = collect(CashFlow::where([
-                ['is_debit', 1],
-                ['outlet_id', $outlet_id]
-            ])->get())->map(function($item) {
+            ['is_debit', 1],
+            ['outlet_id', $outlet_id]
+        ])->get())->map(function ($item) {
             $item['debit'] = $item->amount;
             $item['kredit'] = 0;
             return $item;
@@ -62,7 +73,7 @@ class CashFlowController extends Controller
                 $kredit = collect(CashFlow::where([
                     ['is_debit', 1],
                     ['outlet_id', $req->outlet_id]
-                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function ($item) {
                     $item['kredit'] = $item->amount;
                     $item['debit'] = 0;
                     return $item;
@@ -70,7 +81,7 @@ class CashFlowController extends Controller
                 $debit = collect(CashFlow::where([
                     ['is_debit', 1],
                     ['outlet_id', $req->outlet_id]
-                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function($item) {
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function ($item) {
                     $item['debit'] = $item->amount;
                     $item['kredit'] = 0;
                     return $item;
@@ -78,35 +89,33 @@ class CashFlowController extends Controller
                 $data = $kredit->merge($debit)->orderBy('created_at', 'DESC');
             }
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'cashflow';
-                $outlet_id = $req->outlet_id;
-                return view('component.cashflow_action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->editColumn('account_balance', function($data) {
-                return 'Rp ' . number_format($data->account_balance);
-            })
-            ->editColumn('debit', function($data) {
-                return 'Rp ' . number_format($data->debit);
-            })
-            ->editColumn('kredit', function($data) {
-                return 'Rp ' . number_format($data->kredit);
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->rawColumns(['action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'cashflow';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.cashflow_action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('account_balance', function ($data) {
+                    return 'Rp ' . number_format($data->account_balance);
+                })
+                ->editColumn('debit', function ($data) {
+                    return 'Rp ' . number_format($data->debit);
+                })
+                ->editColumn('kredit', function ($data) {
+                    return 'Rp ' . number_format($data->kredit);
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->rawColumns(['action'])
+                ->make(true);
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -121,12 +130,10 @@ class CashFlowController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -148,8 +155,8 @@ class CashFlowController extends Controller
             $image_name = 'dummy-img.png';
             if ($req->hasFile('image')) {
                 $image = $req->file('image');
-                $image_name = time().'-'.Str::slug($req->name).'.'.$image->getClientOriginalExtension();
-                $image->move(public_path('image/cashflow'),$image_name);
+                $image_name = time() . '-' . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('image/cashflow'), $image_name);
             }
 
             $oldAccountBalance = Cashflow::where('outlet_id', $req->outlet_id)->orderBy('id', 'desc');
@@ -177,12 +184,10 @@ class CashFlowController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -268,12 +273,10 @@ class CashFlowController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -291,12 +294,10 @@ class CashFlowController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
