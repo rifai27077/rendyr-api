@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 class CustomerController extends Controller
 {
 
-    private $rules, $messages, $attributes;
+    private $rules;
 
     // Validation
     private function validation($req, $id = null)

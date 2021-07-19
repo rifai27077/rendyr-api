@@ -18,6 +18,12 @@ class TablesController extends Controller
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
             'table_amount' => 'required'
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit'
+        ], [
+            'name' => 'nama',
+            'table_amount' => 'jumlah meja'
         ]);
     }
 
@@ -173,4 +179,5 @@ class TablesController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

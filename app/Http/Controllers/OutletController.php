@@ -572,7 +572,14 @@ class OutletController extends Controller
         // Validasi Data
         $validator = Validator::make($req->all(), [
             'old_password' => ['required', new OutletPin($id)],
-            'new_password' => 'required|min:4|different:old|confirmed',
+            'new_password' => 'required|min:4|different:old_password|confirmed',
+        ], [
+            'required' => ':attribute tidak boleh kosong',
+            'different' => 'pin baru tidak boleh sama dengan pin lama',
+            'confirmed' => 'konfirmasi pin baru tidak sesuai'
+        ], [
+            'old_password' => 'pin lama',
+            'new_password' => 'pin baru'
         ]);
 
         // Gagal

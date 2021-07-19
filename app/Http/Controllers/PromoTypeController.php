@@ -15,7 +15,9 @@ class PromoTypeController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|unique:promo_types'
+            'name' => 'required'
+        ], [
+            'name.required' => 'Kolom nama tidak boleh kosong'
         ]);
     }
 

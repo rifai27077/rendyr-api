@@ -18,6 +18,12 @@ class VehicleController extends Controller
             'vehicle_type_id' => 'required|numeric|exists:App\Models\VehicleType,id',
             'name' => 'required|min:3',
             'description' => 'nullable'
+        ], [
+            'required' => ':attribute tidak boleh kosong',
+            'min' => ':attribute minimal 3 digit'
+        ], [
+            'vehicle_type_id' => 'tipe kendaraan',
+            'name' => 'nama'
         ]);
     }
 
@@ -30,26 +36,24 @@ class VehicleController extends Controller
             // Query Data
             $data = Vehicle::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'vehicle';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->addColumn('vehicle_type_name', function($data) {
-                return $data->vehicleType->name;
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'vehicle';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('vehicle_type_name', function ($data) {
+                    return $data->vehicleType->name;
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -64,12 +68,10 @@ class VehicleController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -87,12 +89,10 @@ class VehicleController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -120,12 +120,10 @@ class VehicleController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $vehicle->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -154,12 +152,10 @@ class VehicleController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $vehicle->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -177,13 +173,10 @@ class VehicleController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }
