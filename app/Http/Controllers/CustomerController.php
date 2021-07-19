@@ -18,7 +18,7 @@ class CustomerController extends Controller
     private $rules, $messages, $attributes;
 
     // Validation
-    public function validation($req, $id = null)
+    private function validation($req, $id = null)
     {
         $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -27,12 +27,22 @@ class CustomerController extends Controller
             'email' => 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL',
             'description' => 'nullable',
             'address' => 'nullable',
-            'phone' => 'required|numeric|min:10'
+            'phone' => 'required|numeric'
         ];
         if ($id) {
             $this->rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,' . $id . ',id,deleted_at,NULL';
         }
-        return Validator::make($req->all(), $this->rules);
+        return Validator::make($req->all(), $this->rules, [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'numeric' => 'Kolom :attibute harus berupa angka',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'email' => 'Kolom :attribute harus berupa email',
+            'unique' => 'Email sudah terdaftar'
+        ], [
+            'customer_type_id' => 'tipe pelanggan',
+            'name' => 'nama',
+            'phone' => 'telepon',
+        ]);
     }
 
     // DataTable Index Page
@@ -265,5 +275,4 @@ class CustomerController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
