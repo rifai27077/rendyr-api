@@ -6,6 +6,7 @@ use App\Models\OrderReservation;
 use App\Models\Workstate;
 use App\Models\Customer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -15,7 +16,7 @@ class OrderReservationController extends Controller
     // Validation
     public function validation($req)
     {
-        return Validator::make($req->all(), [
+        $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             // 'workstate_id' => 'required|numeric|exists:App\Models\Workstate,id',
             'customer_id' => 'required|numeric',
@@ -23,8 +24,22 @@ class OrderReservationController extends Controller
             'time_begin' => 'required',
             'time_end' => 'required',
             'customer_name' => 'required',
-            'phone' => 'required|digits:12',
+            'phone' => 'required|numeric',
             'email' => 'nullable'
+        ];
+        if ($req->save_customer == 1) {
+            $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
+        }
+        return Validator::make($req->all(), $rules, [
+            'required' => ':attribute tidak boleh kosong',
+            'numeric' => ':attribute harus berupa angka',
+            'after' => ':attribute tidak boleh kemarin',
+        ], [
+            'reservation_date' => 'Tgl reservasi',
+            'time_begin' => 'Waktu mulai',
+            'time_end' => 'Waktu selesai',
+            'customer_name' => 'Nama pelanggan',
+            'phone' => 'Telepon'
         ]);
     }
 
@@ -43,25 +58,23 @@ class OrderReservationController extends Controller
 
             // DataTable
             return DataTables::of($data->get())
-            ->addIndexColumn()
-            ->addColumn('reservation_time', function($data) {
-                return date('H:i', strtotime($data->time_begin)) . ' s/d ' . date('H:i', strtotime($data->time_end));
-            })
-            ->editColumn('reservation_date', function($data) {
-                return date('D, d-m-Y', strtotime($data->reservation_date));
-            })
-            ->addColumn('action', function($data) {
-                return view('component.reservation_action_column', compact('data'))->render();
-            })
-            ->removeColumn('workstate_name')
+                ->addIndexColumn()
+                ->addColumn('reservation_time', function ($data) {
+                    return date('H:i', strtotime($data->time_begin)) . ' s/d ' . date('H:i', strtotime($data->time_end));
+                })
+                ->editColumn('reservation_date', function ($data) {
+                    return date('D, d-m-Y', strtotime($data->reservation_date));
+                })
+                ->addColumn('action', function ($data) {
+                    return view('component.reservation_action_column', compact('data'))->render();
+                })
+                ->removeColumn('workstate_name')
 
-            ->make(true);
-
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -82,30 +95,33 @@ class OrderReservationController extends Controller
 
             $workstate = Workstate::whereId(9)->first();
 
-            // Query Insert Data
-            $reservation = new OrderReservation;
-            $reservation->outlet_id = $req->outlet_id;
-            $reservation->workstate_id = $workstate->id;
-            $reservation->workstate_name = $workstate->name;
-            $reservation->reservation_date = $req->reservation_date;
-            $reservation->time_begin = $req->time_begin;
-            $reservation->time_end = $req->time_end;
-            $reservation->customer_name = $req->customer_name;
-            $reservation->phone = $req->phone;
-            $reservation->email = $req->email;
-            $reservation->description = $req->description;
-            $reservation->save();
+            $reservation = DB::transaction(function () use ($req, $workstate) {
+                // Query Insert Data
+                $reservation = new OrderReservation;
+                $reservation->outlet_id = $req->outlet_id;
+                $reservation->workstate_id = $workstate->id;
+                $reservation->workstate_name = $workstate->name;
+                $reservation->reservation_date = $req->reservation_date;
+                $reservation->time_begin = $req->time_begin;
+                $reservation->time_end = $req->time_end;
+                $reservation->customer_name = $req->customer_name;
+                $reservation->phone = $req->phone;
+                $reservation->email = $req->email;
+                $reservation->description = $req->description;
+                $reservation->save();
 
-            if ($req->save_customer == 1) {
-                $customer = new Customer;
-                $customer->outlet_id = $req->outlet_id;
-                $customer->customer_type_id = 1;
-                $customer->name = $req->customer_name;
-                $customer->email = $req->email;
-                $customer->phone = $req->phone;
-                // $customer->description = '';
-                $customer->save();
-            }
+                if ($req->save_customer == 1) {
+                    $customer = new Customer;
+                    $customer->outlet_id = $req->outlet_id;
+                    $customer->customer_type_id = 1;
+                    $customer->name = $req->customer_name;
+                    $customer->email = $req->email;
+                    $customer->phone = $req->phone;
+                    // $customer->description = '';
+                    $customer->save();
+                }
+                return $reservation;
+            });
 
             // Return Success Message
             return response()->json([
@@ -113,12 +129,10 @@ class OrderReservationController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $reservation->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -142,12 +156,10 @@ class OrderReservationController extends Controller
                 'message' => 'Berhasil Mengubah Status!',
                 'id' => $reservation->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 

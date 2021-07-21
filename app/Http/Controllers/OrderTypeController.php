@@ -42,7 +42,7 @@ class OrderTypeController extends Controller
     public function deliveryValidation(Request $req)
     {
         // Validate
-        $validator = Validator::make($req->all(), [
+        $rules = [
             'customer_id' => 'required|numeric',
             'customer_name' => 'required',
             'customer_phone' => 'required|numeric',
@@ -54,7 +54,11 @@ class OrderTypeController extends Controller
             'city' => 'required',
             'description' => 'nullable',
             'no_shipping' => 'numeric'
-        ], [
+        ];
+        if ($req->save_customer == 1) {
+            $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
+        }
+        $validator = Validator::make($req->all(), $rules, [
             'required' => ':attribute tidak boleh kosong',
             'numeric' => ':attribute harus berupa angka',
             'email' => 'Format email tidak valid',
