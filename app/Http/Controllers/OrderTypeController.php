@@ -46,7 +46,6 @@ class OrderTypeController extends Controller
             'customer_id' => 'required|numeric',
             'customer_name' => 'required',
             'customer_phone' => 'required|numeric',
-            'customer_email' => 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL',
             'customer_address' => 'required|min:5',
             'agent_id' => 'nullable|exists:App\Models\User,id',
             'vehicle_id' => 'nullable',
@@ -56,7 +55,9 @@ class OrderTypeController extends Controller
             'no_shipping' => 'numeric'
         ];
         if ($req->save_customer == 1) {
-            $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
+            $rules['customer_email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
+        } else {
+            $rules['customer_email'] = 'nullable';
         }
         $validator = Validator::make($req->all(), $rules, [
             'required' => ':attribute tidak boleh kosong',

@@ -29,6 +29,8 @@ class OrderReservationController extends Controller
         ];
         if ($req->save_customer == 1) {
             $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
+        } else {
+            $rules['email'] = 'nullable';
         }
         return Validator::make($req->all(), $rules, [
             'required' => ':attribute tidak boleh kosong',
