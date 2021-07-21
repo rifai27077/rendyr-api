@@ -46,7 +46,7 @@ class OrderTypeController extends Controller
             'customer_id' => 'required|numeric',
             'customer_name' => 'required',
             'customer_phone' => 'required|numeric',
-            'customer_email' => 'nullable',
+            'customer_email' => 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL',
             'customer_address' => 'required|min:5',
             'agent_id' => 'nullable|exists:App\Models\User,id',
             'vehicle_id' => 'nullable',
@@ -54,6 +54,20 @@ class OrderTypeController extends Controller
             'city' => 'required',
             'description' => 'nullable',
             'no_shipping' => 'numeric'
+        ], [
+            'required' => ':attribute tidak boleh kosong',
+            'email' => 'Format email tidak valid',
+            'unique' => 'Email sudah dipakai',
+            'numeric' => ':attribute harus berupa angka',
+        ], [
+            'customer_name' => 'Nama penerima',
+            'customer_phone' => 'Telepon',
+            'customer_email' => 'Email penerima',
+            'customer_address' => 'Alamat',
+            'agent_id' => 'Agen pengirim',
+            'postal_fee' => 'Ongkos kirim',
+            'city' => 'Kota',
+            'no_shipping' => 'Nomor pengiriman'
         ]);
 
         if ($validator->fails()) {  // Fails
