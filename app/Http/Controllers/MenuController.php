@@ -136,7 +136,7 @@ class MenuController extends Controller
     public function getSplitPrinterMenu(Request $req)
     {
         try {
-            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
             })->whereIn('order', [25, 26])->orderBy('order', 'ASC')->get();
             // return JSON
@@ -149,7 +149,7 @@ class MenuController extends Controller
     public function getFinanceMenu(Request $req)
     {
         try {
-            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
             })->whereIn('order', [27, 28, 29])->orderBy('order', 'ASC')->get();
             // return JSON
@@ -162,7 +162,7 @@ class MenuController extends Controller
     public function getSelfServiceMenu(Request $req)
     {
         try {
-            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
             })->whereIn('order', [30, 31])->orderBy('order', 'ASC')->get();
             // return JSON
@@ -175,7 +175,7 @@ class MenuController extends Controller
     public function getReportMenu(Request $req)
     {
         try {
-            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
             })->whereIn('order', [32, 33, 34, 35, 36])->orderBy('order', 'ASC')->get();
             // return JSON
@@ -188,7 +188,7 @@ class MenuController extends Controller
     public function getOutletMenu(Request $req)
     {
         try {
-            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
             })->whereIn('order', [37, 38, 39, 40])->orderBy('order', 'ASC')->get();
             // return JSON
@@ -201,9 +201,9 @@ class MenuController extends Controller
     public function getSettingMenu(Request $req)
     {
         try {
-            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [41, 42, 43, 44, 45, 46 , 47])->orderBy('order', 'ASC')->get();
+            })->whereIn('order', [41, 42, 43, 44, 45, 46, 47])->orderBy('order', 'ASC')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -214,7 +214,7 @@ class MenuController extends Controller
     public function getBusinessMenu(Request $req)
     {
         try {
-            $data = Menu::whereHas('menuXRole', function(Builder $query) use($req) {
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
             })->whereIn('order', [2, 3, 4, 5, 6, 7, 8, 10])->orderBy('order', 'ASC')->get();
             // return JSON
@@ -222,6 +222,13 @@ class MenuController extends Controller
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    // Get hint
+    public function getHint($id)
+    {
+        $text = Menu::find($id)->description ?? 'Belum ada Info';
+        return response()->json($text, 200);
     }
 
 
