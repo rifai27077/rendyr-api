@@ -56,9 +56,9 @@ class OrderTypeController extends Controller
             'no_shipping' => 'numeric'
         ], [
             'required' => ':attribute tidak boleh kosong',
+            'numeric' => ':attribute harus berupa angka',
             'email' => 'Format email tidak valid',
             'unique' => 'Email sudah dipakai',
-            'numeric' => ':attribute harus berupa angka',
         ], [
             'customer_name' => 'Nama penerima',
             'customer_phone' => 'Telepon',
@@ -92,6 +92,18 @@ class OrderTypeController extends Controller
             'finish_time' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8)],
             'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
             'take_time' => [Rule::requiredIf($req->workstate_id == 8)],
+        ], [
+            'required' => ':attribute tidak boleh kosong',
+            'numeric' => ':attribute harus berupa angka',
+        ], [
+            'workstate_id' => 'Status',
+            'customer_name' => 'Penerima',
+            'receive_date' => 'Tgl diterima',
+            'receive_time' => 'Waktu diterima',
+            'finish_date' => 'Tgl selesai',
+            'finish_time' => 'Waktu selesai',
+            'take_date' => 'Tgl diambil',
+            'take_time' => 'Waktu diambil'
         ]);
 
         if ($validator->fails()) {  // Fails
