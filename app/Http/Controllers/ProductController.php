@@ -55,7 +55,6 @@ class ProductController extends Controller
         return Validator::make($req->all(), $this->rules, $this->messages, $this->attributes);
     }
 
-
     // Index Page Table
     public function index(Request $req)
     {
@@ -63,11 +62,6 @@ class ProductController extends Controller
             $data = Product::has('productCategory')->where('outlet_id', $req->outlet_id);
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'product';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
                 ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
                 })
@@ -91,12 +85,10 @@ class ProductController extends Controller
         }
     }
 
-
     // Get All For Sale Products Which Has Stock
     public function all(Request $req)
     {
         try {
-
             // Query Data
             $data = Product::whereHas('inventory', function (Builder $query) {
                 $query->where('quantity', '!=', 0);
@@ -104,16 +96,13 @@ class ProductController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['is_sales', 1]
             ])->with('productCategory', 'inventory', 'promo')->get();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Fetch for cashier card mode
     public function fetch(Request $req)
@@ -195,7 +184,6 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Fetch for cashier table mode
     public function getProductTableMode(Request $req)
@@ -324,11 +312,9 @@ class ProductController extends Controller
         }
     }
 
-
     public function otherProductDataTable(Request $req)
     {
         try {
-
             // Query Data
             $data = Product::where([
                 ['outlet_id', $req->outlet_id],
@@ -352,34 +338,28 @@ class ProductController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
     // Get All For Sale Other Products Which Has Stock - Other Transaction Page
     public function fetchOtherProduct(Request $req)
     {
         try {
-
             $where = [
                 ['outlet_id', $req->outlet_id],
                 ['is_sales', 1],
                 ['selling_type_id', 2],
                 ['name', 'like', "%$req->search%"],
             ];
-
             // If Filter Category
             if ($req->product_category_id != null) {
                 array_push($where, ['product_category_id', $req->product_category_id]);
             }
-
             // Query Data
             $data = Product::where($where)->with('productCategory', 'promo')->get();
             $data->transform(function ($item) {
@@ -412,11 +392,9 @@ class ProductController extends Controller
                 }
                 return $item;
             });
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -451,7 +429,6 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Get 1 Row Data - General Use
     public function get(Request $req, $id)
@@ -509,22 +486,18 @@ class ProductController extends Controller
                 }
                 return $item;
             });
-
             // Return JSON
             return response()->json($data[0]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
     // Get All Order Histories - Detail Page
     public function orderHistory(Request $req, $id)
     {
         try {
-
             // Query Data
             $data = OrderDetail::with('order')->where([
                 ['outlet_id', $req->outlet_id],
@@ -532,7 +505,6 @@ class ProductController extends Controller
             ])->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-
                 ->addColumn('order_code', function ($data) {
                     return $data->order->code;
                 })
@@ -550,12 +522,10 @@ class ProductController extends Controller
                 })
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Store Data
     public function store(Request $req)
@@ -648,7 +618,6 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Update Data
     public function update(Request $req, $id)
@@ -744,7 +713,6 @@ class ProductController extends Controller
         }
     }
 
-
     // Delete Data
     public function delete($id)
     {
@@ -781,8 +749,7 @@ class ProductController extends Controller
         }
     }
 
-
-    // Sementara
+    // get Product Varian
     public function getProductVarian(Request $req, $product_id)
     {
         try {
@@ -813,6 +780,7 @@ class ProductController extends Controller
         }
     }
 
+    // Select Product Varian
     public function selectProductVarian(Request $req)
     {
         try {
@@ -833,6 +801,7 @@ class ProductController extends Controller
         }
     }
 
+    // Store Product Varian
     public function storeProductVarian(Request $req)
     {
         try {
@@ -843,7 +812,6 @@ class ProductController extends Controller
             $data->product_variance_id = $req->product_variance_id;
             $data->additional_price = $req->additional_price;
             $data->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -1022,4 +990,5 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

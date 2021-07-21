@@ -74,7 +74,6 @@ class OrderTypeController extends Controller
             'city' => 'Kota',
             'no_shipping' => 'Nomor pengiriman'
         ]);
-
         if ($validator->fails()) {  // Fails
             return response()->json($validator->errors(), 422);
         } else {    // Succeed
@@ -110,7 +109,6 @@ class OrderTypeController extends Controller
             'take_date' => 'Tgl diambil',
             'take_time' => 'Waktu diambil'
         ]);
-
         if ($validator->fails()) {  // Fails
             return response()->json($validator->errors(), 422);
         } else {    // Succeed

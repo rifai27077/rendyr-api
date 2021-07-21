@@ -36,7 +36,18 @@ class CashierController extends Controller
         } else if ($req->payment_method_id == '4') {
             $rules['other_payment_method'] = 'required';
         }
-        return Validator::make($req->all(), $rules);
+        return Validator::make($req->all(), $rules, [
+            'required' => ':attribute harus diisi',
+            'numeric' => ':attribute harus berupa angka',
+        ], [
+            'customer_id' => 'Pelanggan',
+            'product_id' => 'Produk',
+            'bank_id' => 'Bank',
+            'edc_struct' => 'No struk',
+            'card_type' => 'Jenis kartu',
+            'card_number' => 'No kartu',
+            'other_payment_method' => 'Metode pembayaran'
+        ]);
     }
 
     // Use Coupon
@@ -198,13 +209,14 @@ class CashierController extends Controller
                 CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
                 return $order;
             });
+            $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Transaksi Berhasil',
                 'outletName' => $order->outlet->name,
                 'outletAddress' => $order->outlet->address,
-                'structDate' => date('d-m-Y H:i', strtotime($order->payment->created_at)),
+                'structDate' => $structDate,
                 'structNumber' => $order->payment->payment_code,
                 'changeAmount' => $order->payment->change_amount,
                 'couponAmount' => $order->coupon_amount,
@@ -290,12 +302,13 @@ class CashierController extends Controller
                 return $order;
             });
             // Return Success Message
+            $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
             return response()->json([
                 'title' => 'success',
                 'message' => 'Transaksi Berhasil!',
                 'outletName' => $order->outlet->name,
                 'outletAddress' => $order->outlet->address,
-                'structDate' => date('d-m-Y H:i', strtotime($order->payment->created_at)),
+                'structDate' => $structDate,
                 'structNumber' => $order->payment->payment_code,
                 'changeAmount' => $order->payment->change_amount,
                 'couponAmount' => $order->coupon_amount,
