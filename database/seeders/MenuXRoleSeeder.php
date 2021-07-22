@@ -613,6 +613,11 @@ class MenuXRoleSeeder extends Seeder
             'role_id' => 2
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 63,
+            'role_id' => 2
+        ]);
+
         // ============= Staf Umum =================
 
         DB::table('menu_x_role')->insert([

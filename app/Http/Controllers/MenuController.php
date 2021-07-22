@@ -103,7 +103,9 @@ class MenuController extends Controller
     public function getProductMenu(Request $req)
     {
         try {
-            $data = Menu::whereIn('order', [11, 12, 13, 14, 15, 16])->orderBy('order', 'ASC')->get();
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('order', [11, 12, 13, 14, 15, 16])->orderBy('order', 'ASC')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
