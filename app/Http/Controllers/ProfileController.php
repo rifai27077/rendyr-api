@@ -15,20 +15,40 @@ class ProfileController extends Controller
     // Validation
     public function validation($req, $id, $password = null)
     {
-		if ($password == 'password') {
-			return Validator::make($req->all(), [
-				'old_password' => ['required', new Password($id)],
-				'new_password' => 'required|min:4|different:old|confirmed',
-				'absence_pin' => 'min:6',
-			]);
-		} else {
-			return Validator::make($req->all(), [
-				'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-				'profile_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
-				'name' => 'required|min:3',
-				'email' => 'required|email:rfc,dns|unique:users,email,' . $id . ',id,deleted_at,NULL'
-			]);
-		}
+        if ($password) {
+            return Validator::make($req->all(), [
+                'old_password' => ['required', new Password($id)],
+                'new_password' => 'required|min:4|different:old_password|confirmed',
+                'absence_pin' => 'digits:6',
+            ], [
+                'required' => ':attribute tidak boleh kosong',
+                'new_password.min' => ':attribute minimal 4 digit',
+                'absence_pin.digits' => ':attribute harus 6 digit',
+                'different' => 'Password baru tidak boleh sama dengan password lama',
+                'confirmed' => 'Konfirmasi password tidak sesuai'
+            ], [
+                'absence_pin' => 'Pin absensi',
+                'old_password' => 'Password lama',
+                'new_password' => 'Password baru'
+            ]);
+        } else {
+            return Validator::make($req->all(), [
+                'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+                'profile_image' => 'nullable|mimes:jpeg,jpg,png|max:3072',
+                'name' => 'required|min:4',
+                'email' => 'required|email:rfc,dns|unique:users,email,' . $id . ',id,deleted_at,NULL'
+            ], [
+                'required' => ':attribute tidak boleh kosong',
+                'name.min' => ':attribute minimal 4 digit',
+                'mimes' => ':attribute harus berformat JPEG, JPG, PNG',
+                'max' => 'Ukuran maksimal gambar 3Mb',
+                'unique' => 'Email sudah terdaftar',
+                'email' => 'Email tidak valid'
+            ]. [
+                'name' => 'Nama',
+                'profile_image' => 'Foto profil'
+            ]);
+        }
     }
 
 
@@ -62,7 +82,6 @@ class ProfileController extends Controller
                 $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/profile'), $imageName);
                 $user->profile_image = $imageName;
-
             }
 
             // Update User Data
@@ -77,20 +96,18 @@ class ProfileController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $user->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
-	}
+    }
 
 
-	// Change Password
-	public function changePassword(Request $req, $id)
-	{
-		// Validasi Data
+    // Change Password
+    public function changePassword(Request $req, $id)
+    {
+        // Validasi Data
         $validator = $this->validation($req, $id, 'password');
 
         // Fail
@@ -101,7 +118,7 @@ class ProfileController extends Controller
         // Berhasil
         try {
 
-			$user = User::findOrFail($id);
+            $user = User::findOrFail($id);
 
             // Update User Data
             $user->password = Hash::make($req->new_password);
@@ -116,13 +133,11 @@ class ProfileController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $user->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
-	}
+    }
 
 }
