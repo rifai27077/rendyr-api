@@ -70,6 +70,6 @@ class OrderSeeder extends Seeder
         $data->workstate_name = Workstate::whereId(2)->first()->name;
         $data->order_type_name = OrderType::whereId(2)->first()->name;
         $data->save();
-            
+
     }
 }

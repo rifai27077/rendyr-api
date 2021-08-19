@@ -376,6 +376,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menu-master/{id}', 'MenuController@get_master');
     // Get Sidebar Menu
     $router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
+    // Get Sidebar Menu
+    $router->get('/menu-android/{id}', 'MenuController@getSidebarAndroid');
     // Get sidebar laporan/report
     $router->get('/menu-report/{id}', 'MenuController@get_report');
     // Get Vendor Menu
@@ -447,6 +449,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Order Route
      */
 
+    // for general device (Android)
+    $router->get('/order/fetch-saved-orders', 'OrderController@fetchSavedOrder');
+    $router->get('/order/fetch-service-order', 'OrderController@fetchServiceOrder');
+    $router->get('/order/fetch-delivery-order', 'OrderController@fetchDeliveryOrder');
     // Get Previously Saved Orders
     $router->get('/order/get-saved-orders', 'OrderController@getSavedOrder');
     // Get Previously Saved Orders Details
@@ -504,6 +510,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Get All Data for DataTable
     $router->get('/order-reservations', 'OrderReservationController@index');
+    $router->get('/order-reservations/fetch', 'OrderReservationController@fetch');
     // Store Reservation Data
     $router->post('/order-reservation', 'OrderReservationController@store');
     // Change Reservation Status

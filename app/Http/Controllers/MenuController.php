@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\MenuHelper;
 use App\Models\Menu;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -57,6 +58,23 @@ class MenuController extends Controller
             })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
             // Return JSON
             return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getSidebarAndroid($id)
+    {
+        try {
+            // Query Data
+            $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
+                $role->where('role_id', $id);
+            })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
+            $arr = MenuHelper::transformAndroid($data, $id);
+            // Return JSON
+            return response()->json($arr);
         } catch (\Exception $e) {
 
             // Return Exception Message

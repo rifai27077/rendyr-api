@@ -94,18 +94,20 @@ class CustomerController extends Controller
     public function fetch(Request $req)
     {
         try {
-
             // Query Data
             $data = Customer::where([
                 ['id', '!=', 1],
                 ['name', 'like', "%$req->search%"],
                 ['outlet_id', $req->outlet_id]
-            ])->with('customerType:id,name')->get();
-
+            ])->with('customerType:id,name');
+            if ($req->has('paginate') && $req->paginate == "true") {
+                $data = collect($data->get())->forPage($req->page, $req->limit)->values()->all();
+            } else {
+                $data = $data->get();
+            }
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

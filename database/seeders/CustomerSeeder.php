@@ -12,7 +12,7 @@ class CustomerSeeder extends Seeder
     {
 
         // Truncate Table
-        Customer::truncate();
+        // Customer::truncate();
         $i = 1;
 
         // Seed Table

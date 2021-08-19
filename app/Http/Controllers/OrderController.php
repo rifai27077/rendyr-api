@@ -20,21 +20,25 @@ use Yajra\DataTables\Facades\DataTables;
 class OrderController extends Controller
 {
 
-    // Get Saved Order
+    // Website Use Return DataTables JSON
     public function getSavedOrder(Request $req)
     {
-        $data = Order::has('workstate')->whereHas('orderDetails.product', function (Builder $query) {
+        $data = Order::has('workstate')->where([
+            ['outlet_id', $req->outlet_id],
+        ])->whereHas('orderDetails.product', function (Builder $query) {
             $query->where('selling_type_id', 1);
         });
+        if ($req->workstate_id) {
+            $data = $data->where('workstate_id', $req->workstate_id);
+        }
         $count = Order::where([
-            ['outlet_id', $req->outlet_id],
             ['order_type_id', 1],
             ['order_type_name', 'Self Service']
         ])->count();
         if ($req->startDate && $req->endDate) {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
-        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
+        return DataTables::of($data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->editColumn('customer_name', function ($data) {
                 return $data->customer_name;
@@ -65,7 +69,7 @@ class OrderController extends Controller
                 }
                 return $arr;
             })
-            ->addColumn('count', function() use ($count) {
+            ->addColumn('count', function () use ($count) {
                 return $count;
             })
             ->addColumn('action', function ($data) {
@@ -73,6 +77,42 @@ class OrderController extends Controller
                 return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
             })
             ->make(true);
+    }
+
+    // General Use return JSON
+    public function fetchSavedOrder(Request $req)
+    {
+        $data = Order::has('workstate')->where('outlet_id', $req->outlet_id)->whereHas('orderDetails.product', function (Builder $query) {
+            $query->where('selling_type_id', 1);
+        });
+        // filter date
+        if ($req->startDate) {
+            $data->whereDate('transaction_date', '>=', $req->startDate);
+        }
+        if ($req->endDate) {
+            $data->whereDate('transaction_date', '<=', $req->endDate);
+        }
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        }
+        $data = $data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get();
+        $data->transform(function ($item) {
+            $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
+            $orderItems = [];
+            foreach ($item->orderDetails as $value) {
+                array_push($orderItems, "$value->quantity x $value->product_name");
+            }
+            $item['order_items'] = $orderItems;
+            return $item;
+        });
+        // remove unused data
+        $data = $data->map(function ($item) {
+            return collect($item)->forget('order_details');
+        });
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $data = collect($data)->forPage($req->page, $req->limit)->values()->all();
+        }
+        return response()->json($data, 200);
     }
 
     // Get Order Delivery
@@ -135,6 +175,56 @@ class OrderController extends Controller
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
             ->make(true);
+    }
+
+    // General Use return JSON
+    public function fetchDeliveryOrder(Request $req)
+    {
+        $data = Order::where([
+            ['outlet_id', $req->outlet_id],
+            ['order_type_id', 3]
+        ]);
+        // filter date
+        if ($req->startDate) {
+            $data->whereDate('transaction_date', '>=', $req->startDate);
+        }
+        if ($req->endDate) {
+            $data->whereDate('transaction_date', '<=', $req->endDate);
+        }
+        if ($req->startDate && $req->endDate) {
+            $data = $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        }
+        // check role
+        if ($req->role_id == 3) {
+            $data = $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
+                $query->where('agent_id', $req->user_id);
+            });
+        }
+        $data = $data->orderBy('created_at', 'DESC')->get();
+        $data->transform(function ($item) {
+            $orderItems = [];
+            foreach ($item->orderDetails as $value) {
+                array_push($orderItems, "$value->quantity x $value->product_name");
+            }
+            $item['order_items'] = $orderItems;
+            $item['customer_name'] = $item->orderDelivery->recipient_name ?? '';
+            $item['phone'] = $item->orderDelivery->phone ?? '';
+            $item['address'] = $item->orderDelivery->address ?? '';
+            $item['agent_name'] = $item->orderDelivery->agent_name ?? '';
+            $item['vehicle_name'] = $item->orderDelivery->vehicle_name ?? '';
+            $item['delivery_status'] = $item->orderDelivery->workstate_id ?? '';
+            $item['workstate_name'] = $item->orderDelivery->workstate_name ?? '';
+            $item['payment_status'] = $item->workstate_name;
+            return $item;
+        });
+        // remove unused data
+        $data = $data->map(function ($item) {
+            return collect($item)->forget('order_delivery')->forget('order_details');
+        });
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $data = collect($data)->forPage($req->page, $req->limit)->values()->all();
+        }
+        return response()->json($data, 200);
     }
 
     // Get Delivery Order Detail
@@ -218,6 +308,60 @@ class OrderController extends Controller
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
             ->make(true);
+    }
+
+    // General Use return JSON
+    public function fetchServiceOrder(Request $req)
+    {
+        $data = Order::has('workstate')->where([
+            ['order_type_id', 5],
+            ['outlet_id', $req->outlet_id]
+        ])->has('orderService')->whereHas('orderDetails.product', function (Builder $query) {
+            $query->where('selling_type_id', 1);
+        });
+        // filter date
+        if ($req->startDate) {
+            $data->whereDate('transaction_date', '>=', $req->startDate);
+        }
+        if ($req->endDate) {
+            $data->whereDate('transaction_date', '<=', $req->endDate);
+        }
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        } // filter date
+        if ($req->startDate) {
+            $data->whereDate('transaction_date', '>=', $req->startDate);
+        }
+        if ($req->endDate) {
+            $data->whereDate('transaction_date', '<=', $req->endDate);
+        }
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        }
+        $data = $data->orderBy('created_at', 'DESC')->get();
+        $data->map(function ($item) {
+            $orderItems = [];
+            foreach ($item->orderDetails as $index => $value) {
+                array_push($orderItems, "$value->quantity x $value->product_name");
+            }
+            $item['order_items'] = $orderItems;
+            $item['taker_name'] = $item->orderService->taker_name ?? '';
+            $item['receiver_name'] = $item->orderService->receiver_name ?? '';
+            $item['receive_time'] = $item->orderService->receive_time;
+            $item['take_time'] = $item->orderService->take_time;
+            $item['finish_time'] = $item->orderService->finish_time;
+            $item['payment_status'] = $item['workstate_name'];
+            $item['workstate_name'] = $item->orderService->workstate_name;
+            return $item;
+        });
+        // remove unused data
+        $data = $data->map(function ($item) {
+            return collect($item)->forget('order_details')->forget('order_service');
+        });
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $data = $data->forPage($req->page, $req->limit)->values()->all();
+        }
+        return response()->json($data, 200);
     }
 
     // Get Saved Order Details
@@ -489,5 +633,4 @@ class OrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

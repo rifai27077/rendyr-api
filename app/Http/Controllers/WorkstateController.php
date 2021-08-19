@@ -12,18 +12,16 @@ class WorkstateController extends Controller
     public function fetchOrderWorkstate()
     {
         try {
-            
+
             // Query Data
             $data = Workstate::where('workstate_type_id', 1)->get();
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -32,18 +30,16 @@ class WorkstateController extends Controller
     public function fetchDeliveryWorkstate()
     {
         try {
-            
+
             // Query Data
             $data = Workstate::where('workstate_type_id', 2)->get();
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -52,18 +48,16 @@ class WorkstateController extends Controller
     public function fetchServiceWorkstate()
     {
         try {
-            
+
             // Query Data
             $data = Workstate::where('workstate_type_id', 3)->get();
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -71,9 +65,9 @@ class WorkstateController extends Controller
     public function fetchReservationWorkstate()
     {
         try {
-            
+
             // Query Data
-            $data = Workstate::where('workstate_type_id', 4)->get()->map(function($item) {
+            $data = Workstate::where('workstate_type_id', 4)->get()->map(function ($item) {
                 $arr = [];
                 $fill = (object) [
                     'key' => $item->id,
@@ -85,12 +79,10 @@ class WorkstateController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-            
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 

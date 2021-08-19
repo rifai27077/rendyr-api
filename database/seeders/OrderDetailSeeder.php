@@ -13,7 +13,7 @@ class OrderDetailSeeder extends Seeder
     {
 
         // Truncate Table
-        // OrderDetail::truncate();
+        OrderDetail::truncate();
 
         // Seed Table
         $product = Product::whereId(1)->first();

@@ -74,6 +74,35 @@ class OrderReservationController extends Controller
         }
     }
 
+    public function fetch(Request $req)
+    {
+        try {
+            $data = OrderReservation::where('outlet_id', $req->outlet_id)
+                ->where("customer_name", "LIKE", "%$req->search%")
+                ->orderBy('reservation_date');
+            // Filter reservation_date
+            if ($req->startDate) {
+                $data = $data->whereDate('reservation_date', '>=', $req->startDate);
+            }
+            if ($req->endDate) {
+                $data = $data->whereDate('reservation_date', '<=', $req->endDate);
+            }
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('reservation_date', [$req->startDate, $req->endDate])->get();
+            }
+            // paginate
+            if ($req->has('paginate') && $req->paginate == "true") {
+                $data = collect($data->get())->forPage($req->page, $req->limit)->values()->all();
+            } else {
+                $data = $data->get();
+            }
+            // Return JSON
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Store Order Reservation Data
     public function store(Request $req)
     {
@@ -146,5 +175,4 @@ class OrderReservationController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
