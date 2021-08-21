@@ -18,7 +18,7 @@ class OrderReservation extends Model
     // Definisikan Table
     protected $table = 'order_reservations';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
@@ -31,6 +31,11 @@ class OrderReservation extends Model
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
+    }
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
     }
 
 }

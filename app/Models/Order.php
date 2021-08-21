@@ -70,6 +70,11 @@ class Order extends Model
         return $this->hasOne(OrderService::class);
     }
 
+    public function orderReservation()
+    {
+        return $this->hasOne(OrderReservation::class);
+    }
+
     public function orderDetails()
     {
         return $this->hasMany(OrderDetail::class);

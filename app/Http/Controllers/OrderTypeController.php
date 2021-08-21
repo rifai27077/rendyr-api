@@ -81,7 +81,7 @@ class OrderTypeController extends Controller
         }
     }
 
-    // Delivery Validation
+    // Service Validation
     public function serviceValidation(Request $req)
     {
         // Validate
@@ -116,4 +116,38 @@ class OrderTypeController extends Controller
         }
     }
 
+    public function reservationValidation(Request $req)
+    {
+        $rules = [
+            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'customer_id' => 'nullable',
+            'reservation_date' => 'required|date|after:yesterday',
+            'time_begin' => 'required',
+            'time_end' => 'required',
+            'customer_name' => 'required',
+            'phone' => 'required|numeric',
+            'email' => 'nullable'
+        ];
+        if ($req->save_customer == 1) {
+            $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
+        } else {
+            $rules['email'] = 'nullable';
+        }
+        $validator = Validator::make($req->all(), $rules, [
+            'required' => ':attribute tidak boleh kosong',
+            'numeric' => ':attribute harus berupa angka',
+            'after' => ':attribute tidak boleh kemarin',
+        ], [
+            'reservation_date' => 'Tgl reservasi',
+            'time_begin' => 'Waktu mulai',
+            'time_end' => 'Waktu selesai',
+            'customer_name' => 'Nama pelanggan',
+            'phone' => 'Telepon'
+        ]);
+        if ($validator->fails()) {  // Fails
+            return response()->json($validator->errors(), 422);
+        } else {    // Succeed
+            return response()->json('validated');
+        }
+    }
 }

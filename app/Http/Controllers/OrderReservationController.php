@@ -57,11 +57,11 @@ class OrderReservationController extends Controller
             // DataTable
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('reservation_time', function ($data) {
-                    return date('H:i', strtotime($data->time_begin)) . ' s/d ' . date('H:i', strtotime($data->time_end));
+                ->editColumn('time_begin', function ($data) {
+                    return date('H:i', strtotime($data->time_begin));
                 })
-                ->editColumn('reservation_date', function ($data) {
-                    return date('D, d-m-Y', strtotime($data->reservation_date));
+                ->editColumn('time_end', function ($data) {
+                    return date('H:i', strtotime($data->time_end));
                 })
                 ->addColumn('action', function ($data) {
                     return view('component.reservation_action_column', compact('data'))->render();

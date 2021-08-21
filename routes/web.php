@@ -498,6 +498,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/order-type/delivery-validation', 'OrderTypeController@deliveryValidation');
     // Order Type Service Validation
     $router->post('/order-type/service-validation', 'OrderTypeController@serviceValidation');
+    // Order Type Reservation Validation
+    $router->post('/order-type/reservation-validation', 'OrderTypeController@reservationValidation');
     // Get Order Types for General POS APP
     $router->get('/order-types/fetch-general', 'OrderTypeController@fetchGeneral');
     // Get Order Types for Kasair APP

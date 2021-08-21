@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Workstate;
-use stdClass;
+use Illuminate\Http\Request;
 
 class WorkstateController extends Controller
 {
@@ -62,20 +62,25 @@ class WorkstateController extends Controller
     }
 
     // Get Reservation Workstate Type Data
-    public function fetchReservationWorkstate()
+    public function fetchReservationWorkstate(Request $req)
     {
         try {
 
-            // Query Data
-            $data = Workstate::where('workstate_type_id', 4)->get()->map(function ($item) {
-                $arr = [];
-                $fill = (object) [
-                    'key' => $item->id,
-                    'value' => $item->name
-                ];
-                array_push($arr, $fill);
-                return $arr;
-            });
+            if ($req->modal_order == "true") {
+                // Query Data
+                $data = Workstate::where('workstate_type_id', 4)->get();
+            } else {
+                // Query Data
+                $data = Workstate::where('workstate_type_id', 4)->get()->map(function ($item) {
+                    $arr = [];
+                    $fill = (object) [
+                        'key' => $item->id,
+                        'value' => $item->name
+                    ];
+                    array_push($arr, $fill);
+                    return $arr;
+                });
+            }
 
             // Return JSON
             return response()->json($data);

@@ -122,6 +122,9 @@ class OrderController extends Controller
             ['outlet_id', $req->outlet_id],
             ['order_type_id', 3]
         ]);
+        if ($req->workstate_id) {
+            $data = $data->where('workstate_id', $req->workstate_id);
+        }
         if ($req->startDate && $req->endDate) {
             $data = $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
@@ -267,6 +270,9 @@ class OrderController extends Controller
         $data = Order::has('workstate')->where('order_type_id', 5)->whereHas('orderDetails.product', function (Builder $query) {
             $query->where('selling_type_id', 1);
         });
+        if ($req->workstate_id) {
+            $data = $data->where('workstate_id', $req->workstate_id);
+        }
         if ($req->startDate && $req->endDate) {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
