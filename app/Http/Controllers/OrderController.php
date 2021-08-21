@@ -626,9 +626,15 @@ class OrderController extends Controller
                 ['order_type_name', 'Self Service']
             ])->count();
             if ($order > $req->count) {
-                return response()->json('1', 200);
+                return response()->json([
+                    'result' => '1',
+                    'count' => $order
+                ], 200);
             }
-            return response()->json('0', 200);
+            return response()->json([
+                'result' => '0',
+                'count' => $order
+            ], 200);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
