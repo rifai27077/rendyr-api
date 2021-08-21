@@ -18,6 +18,7 @@ use App\Models\Tables;
 use App\Models\Customer;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
+use App\Models\OrderReservation;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ReferalCode;
@@ -183,6 +184,46 @@ class CashierHelper
             $order->customer_name = $customer->name;
             $order->save();
         }
+    }
+
+    // Store Order Reservation
+    public static function storeOrderReservation($req, $data, $orderId, $purpose = '')
+    {
+        $workstate = Workstate::whereId(9)->first();
+        DB::transaction(function () use ($req, $workstate, $data, $orderId, $purpose) {
+            $reservation = new OrderReservation;
+            $reservation->outlet_id = $req->outlet_id;
+            $reservation->order_id = $orderId;
+            $reservation->workstate_id = $workstate->id;
+            $reservation->workstate_name = $workstate->name;
+            $reservation->reservation_date = $data['reservation_date'];
+            $reservation->time_begin = $data['time_begin'];
+            $reservation->time_end = $data['time_end'];
+            $reservation->customer_name = $data['customer_name'];
+            $reservation->phone = $data['phone'];
+            $reservation->email = $data['email'];
+            $reservation->description = $data['description'];
+            $reservation->save();
+            // Save Customer
+            if (isset($data['save_customer'])) {
+                if ($purpose == 'update') {
+                    $customer = Customer::whereId($req->customer_id)->first();
+                } else {
+                    $customer = new Customer;
+                }
+                $customer->outlet_id = $req->outlet_id;
+                $customer->customer_type_id = 1;
+                $customer->name = $data['customer_name'];
+                $customer->email = $data['customer_email'];
+                $customer->phone = $data['customer_phone'];
+                $customer->save();
+
+                $order = Order::whereId($orderId)->first();
+                $order->customer_id = $customer->id;
+                $order->customer_name = $customer->name;
+                $order->save();
+            }
+        });
     }
 
     // Generate Payment Transaction Code

@@ -204,6 +204,8 @@ class CashierController extends Controller
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
                 } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                     CashierHelper::storeOrderService($req, $req->order_service, $order->id);
+                } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
+                    CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
                 }
                 // Query Insert Data To `order_details` Table
                 CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
@@ -292,6 +294,8 @@ class CashierController extends Controller
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
                 } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                     CashierHelper::storeOrderService($req, $req->order_service, $order->id);
+                } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
+                    CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
                 }
                 // Query Insert Data To `payments` Table
                 CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
@@ -368,6 +372,8 @@ class CashierController extends Controller
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
                 } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                     CashierHelper::storeOrderService($req, $req->order_service, $order->id);
+                } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
+                    CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
                 }
                 // Query Insert Data To `order_details` Table
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
@@ -426,6 +432,8 @@ class CashierController extends Controller
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id, 'update');
                 } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                     CashierHelper::storeOrderService($req, $req->order_service, $order->id, 'update');
+                } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
+                    CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
                 }
                 // Delete Old `order_details` Data
                 OrderDetail::where('order_id', $req->order_id)->forceDelete();
