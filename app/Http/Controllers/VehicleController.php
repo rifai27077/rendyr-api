@@ -62,14 +62,25 @@ class VehicleController extends Controller
     public function fetch(Request $req)
     {
         try {
-
             // Query Data
-            $data = Vehicle::where('outlet_id', $req->outlet_id)->get();
-
+            $data = Vehicle::where([
+                ['outlet_id', $req->outlet_id],
+                ['name', 'LIKE', "%$req->search%"]
+            ])->get();
+            $data->transform(function ($item) {
+                $item['vehicle_type_name'] = $item->vehicleType->name ?? '';
+                return $item;
+            });
+            // remove unused data
+            $data = $data->map(function ($item) {
+                return collect($item)->forget('vehicle_type');
+            });
+            if ($req->has('paginate') && $req->paginate == "true") {
+                $data = collect($data)->forPage($req->page, $req->limit)->values()->all();
+            }
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

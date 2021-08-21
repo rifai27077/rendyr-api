@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use App\Models\EmailActivationCode;
 use App\Models\UserXRole;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use App\Models\Outlet;
 use Illuminate\Support\Facades\DB;
@@ -72,8 +71,7 @@ class EmailActivationHelper
             $user->email = $req->email;
             $user->phone = $req->phone;
             $user->profile_image = 'default-profile.svg';
-            // $user->password = Hash::make($req->password);
-            $user->password = '';
+            $user->password = "";
             $user->description = 'Akun ' . $req->name;
             $user->save();
 

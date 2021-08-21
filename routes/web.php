@@ -1086,7 +1086,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/user-data/{id}', 'UserController@get');
     // Get User With `Pengantar` Role
     $router->get('/user/get-delivery-agent', 'UserController@getDeliveryAgentDataTable');
-    $router->get('/user/get-user-pengantar', 'UserController@getUserPengantar');
+    $router->get('/user/fetch-delivery-agent', 'UserController@fetchDeliveryAgent');
     // Get User Who is not Paid Yet This Month
     $router->get('/user/get-user-to-paid', 'UserController@getUserToPaid');
 
