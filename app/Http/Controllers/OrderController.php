@@ -85,6 +85,10 @@ class OrderController extends Controller
         $data = Order::has('workstate')->where('outlet_id', $req->outlet_id)->whereHas('orderDetails.product', function (Builder $query) {
             $query->where('selling_type_id', 1);
         });
+        // filter workstate
+        if ($req->workstate_id) {
+            $data->where('workstate_id', $req->workstate_id);
+        }
         // filter date
         if ($req->startDate) {
             $data->whereDate('transaction_date', '>=', $req->startDate);
@@ -325,6 +329,10 @@ class OrderController extends Controller
         ])->has('orderService')->whereHas('orderDetails.product', function (Builder $query) {
             $query->where('selling_type_id', 1);
         });
+        // filter workstate
+        if ($req->workstate_id) {
+            $data->where('workstate_id', $req->workstate_id);
+        }
         // filter date
         if ($req->startDate) {
             $data->whereDate('transaction_date', '>=', $req->startDate);
@@ -373,7 +381,7 @@ class OrderController extends Controller
     // Get Saved Order Details
     public function getSavedOrderDetail($orderId)
     {
-        return OrderDetail::whereHas('order', function (Builder $query) use ($orderId) {
+        $data = OrderDetail::whereHas('order', function (Builder $query) use ($orderId) {
             $query->where('id', $orderId);
         })->has('product.productXProductMaterials')->get()->map(function (OrderDetail $item) {
             $arr = [];
@@ -431,6 +439,11 @@ class OrderController extends Controller
             }
             return $item;
         });
+        // remove unused data
+        $data = $data->map(function ($item) {
+            return collect($item)->forget('product');
+        });
+        return $data;
     }
 
     // Get Order Table Data

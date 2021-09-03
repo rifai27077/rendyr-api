@@ -88,14 +88,14 @@ class CashierController extends Controller
             }
             // Return Success Message
             return response()->json([
-                'title' => 'success',
-                'message' => 'Kupon Digunakan',
-                'id' => $coupon->first()->id,
-                'is_percent' => $coupon->first()->is_percent,
-                'name' => $coupon->first()->name,
-                'amount' => $coupon->first()->amount,
-                'max_amount' => $coupon->first()->max_amount
-            ]);
+                "title" => "success",
+                "message" => "Kupon Digunakan",
+                "id" => $coupon->first()->id,
+                "is_percent" => $coupon->first()->is_percent,
+                "name" => $coupon->first()->name,
+                "amount" => $coupon->first()->amount,
+                "max_amount" => $coupon->first()->max_amount
+            ], 200);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -452,5 +452,4 @@ class CashierController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
