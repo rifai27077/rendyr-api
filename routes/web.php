@@ -50,6 +50,8 @@ $router->get('/no-auth/get-outlet/', 'OutletController@index');
 $router->post('/no-auth/make-order/', 'SelfServiceController@makeOrder');
 $router->get('/no-auth/get-product-variant/{product_id}', 'SelfServiceController@getProductVarian');
 
+// subscription package
+$router->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
 
 /**
  * Middleware
