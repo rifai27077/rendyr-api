@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\StockJournalHelper;
 use App\Models\Inventory;
 use App\Models\Po;
+use App\Models\SaleOrder;
 use App\Models\Product;
 use App\Models\ProductXProductMaterial;
 use Illuminate\Database\Eloquent\Builder;
@@ -100,12 +101,65 @@ class PoController extends Controller
     public function getMaterialDataTable(Request $req)
     {
         try {
-            $data = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 1);
-            });
-            if ($req->startDate && $req->endDate) {
-                $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+            // $data = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            //     $query->where('is_retail', 1);
+            // });
+
+            if($req->status == 1){
+                $po = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })->selectRaw('id,po.product_material_id ,supplier_id , Null as customer_id,po.quantity,po.unit_price,po.total_amount,po.created_at as dates,Null as so_number');
+    
+                $data = SaleOrder::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })->selectRaw('id,sale_orders.product_material_id,Null as suplier_id,customer_id as customer_id,sale_orders.quantity,sale_orders.unit_price,sale_orders.total_amount,so_date as dates,so_number');
+
+                if ($req->startDate && $req->endDate) {
+                    $po->whereBetween('created_at', [$req->startDate, $req->endDate]);
+                    $data->WhereBetween('so_date', [$req->startDate, $req->endDate]);
+                }
+
+                $data->unionAll($po);
+            }else if($req->status == 2){
+                
+                $data = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })->selectRaw('id,po.product_material_id ,supplier_id , Null as customer_id,po.quantity,po.unit_price,po.total_amount,po.created_at as dates,Null as so_number');
+
+                if ($req->startDate && $req->endDate) {
+                    $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
+                }
+            }else if($req->status == 3){
+                
+                $data = SaleOrder::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })->selectRaw('id,sale_orders.product_material_id,Null as suplier_id,customer_id as customer_id,sale_orders.quantity,sale_orders.unit_price,sale_orders.total_amount,so_date as dates,so_number');
+
+                if ($req->startDate && $req->endDate) {
+                    $data->WhereBetween('so_date', [$req->startDate, $req->endDate]);
+                }
+            }else{
+                $po = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })->selectRaw('id,po.product_material_id ,supplier_id , Null as customer_id,po.quantity,po.unit_price,po.total_amount,po.created_at as dates,Null as so_number');
+    
+                $data = SaleOrder::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })->selectRaw('id,sale_orders.product_material_id,Null as suplier_id,customer_id as customer_id,sale_orders.quantity,sale_orders.unit_price,sale_orders.total_amount,so_date as dates,so_number');
+
+                if ($req->startDate && $req->endDate) {
+                    $po->whereBetween('created_at', [$req->startDate, $req->endDate]);
+                    $data->WhereBetween('so_date', [$req->startDate, $req->endDate]);
+                }
+
+                $data->unionAll($po);
             }
+            
+            // if ($req->startDate && $req->endDate) {
+            //     $po->whereBetween('created_at', [$req->startDate, $req->endDate]);
+            //     $data->WhereBetween('so_date', [$req->startDate, $req->endDate]);
+            // }
+            // dd($data->get());
             // Query Data
             return DataTables::of($data->get())
                 ->addIndexColumn()
@@ -123,8 +177,8 @@ class PoController extends Controller
                 ->addColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->unit_price);
                 })
-                ->editColumn('po_date', function ($data) {
-                    return date('d-m-Y', strtotime($data->po_date));
+                ->editColumn('dates', function ($data) {
+                    return date('d-m-Y', strtotime($data->dates));
                 })
                 ->editColumn('quantity', function ($data) {
                     return $data->quantity . ' ' . $data->productMaterial->uom->name ?? 'Pcs';
@@ -135,23 +189,90 @@ class PoController extends Controller
                 ->addColumn('supplier_name', function ($data) {
                     return $data->supplier->name ?? '';
                 })
+                ->addColumn('customer_name', function ($data) {
+                    return $data->customer->name ?? '';
+                })
+                ->addColumn('types', function ($data) {
+                    if( $data->customer_id == Null && $data->so_number == Null){
+                        return "In";
+                    }else{
+                        return "Out";
+                    }
+                   
+                })
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
+    // public function getMaterialDataTable(Request $req)
+    // {
+    //     try {
+    //         $data = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+    //             $query->where('is_retail', 1);
+    //         });
+    //         if ($req->startDate && $req->endDate) {
+    //             $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
+    //         }
+    //         // Query Data
+    //         return DataTables::of($data->get())
+    //             ->addIndexColumn()
+    //             ->addColumn('action', function ($data) use ($req) {
+    //                 $url = 'po';
+    //                 $outlet_id = $req->outlet_id;
+    //                 return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+    //             })
+    //             ->addColumn('type', function ($data) {
+    //                 return $data->productMaterial->productXProductMaterial->product->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
+    //             })
+    //             ->addColumn('material_name', function ($data) {
+    //                 return $data->productMaterial->name ?? '';
+    //             })
+    //             ->addColumn('unit_price', function ($data) {
+    //                 return 'Rp ' . number_format($data->unit_price);
+    //             })
+    //             ->editColumn('po_date', function ($data) {
+    //                 return date('d-m-Y', strtotime($data->po_date));
+    //             })
+    //             ->editColumn('quantity', function ($data) {
+    //                 return $data->quantity . ' ' . $data->productMaterial->uom->name ?? 'Pcs';
+    //             })
+    //             ->editColumn('total_amount', function ($data) {
+    //                 return 'Rp ' . number_format($data->total_amount);
+    //             })
+    //             ->addColumn('supplier_name', function ($data) {
+    //                 return $data->supplier->name ?? '';
+    //             })
+    //             ->rawColumns(['action'])
+    //             ->make(true);
+    //     } catch (\Exception $e) {
+    //         return response()->json($e->getMessage(), 500);
+    //     }
+    // }
 
     // Sum Material
     public function getSumMaterial(Request $req)
     {
-        $data = Po::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        // $data = Po::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        //     $query->where('is_retail', 1);
+        // });
+
+        $data = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
             $query->where('is_retail', 1);
-        });
-        if ($req->startDate && $req->endDate) {
-            $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
-        }
-        return response()->json($data->get());
+        })->selectRaw('id,po.product_material_id ,supplier_id , Null as customer_id,po.quantity,po.unit_price,SUM(total_amount) as total_amount,po.created_at as dates,Null as so_number')->get();
+
+        // $data = SaleOrder::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        //     $query->where('is_retail', 1);
+        // })->selectRaw('id,sale_orders.product_material_id,Null as suplier_id,customer_id as customer_id,sale_orders.quantity,sale_orders.unit_price,SUM(total_amount) as total_amount,so_date as dates,so_number')->get();
+        
+        // if ($req->startDate && $req->endDate) {
+        //     $po->whereBetween('created_at', [$req->startDate, $req->endDate]);
+        //     $data->WhereBetween('so_date', [$req->startDate, $req->endDate]);
+        // }
+        // $data["0"]["total_amount"] = $po[0]["total_amount"]+$data[0]["total_amount"];
+        // dd();
+        return response()->json($data);
     }
 
     // Get 1 Data

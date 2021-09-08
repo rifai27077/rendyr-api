@@ -664,6 +664,12 @@ class OutletController extends Controller
     // Validate Pin
     public function validatePin(Request $req, $id)
     {
+        $validator = Validator::make($req->all(), [
+            'pin' => 'required'
+        ], [
+            'pin.required' => 'pin outlet tidak boleh kosong'
+        ]);
+        if ($validator->fails())  return response()->json($validator->errors(), 422);
         try {
             $message = false;
             $outlet = Outlet::find($id);

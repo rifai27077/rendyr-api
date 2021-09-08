@@ -71,12 +71,14 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 1;
         $data->name = 'BCA Barcode';
         $data->is_e_wallet = '2';
+        $data->image = 'bank-bca.png';
         $data->description = 'BCA Barcode';
         $data->save();
 
         $data = new PaymentMethod;
         $data->outlet_id = 1;
         $data->name = 'Transfer';
+        $data->image = 'transfer.png';
         $data->is_e_wallet = '2';
         $data->description = 'Transfer';
         $data->save();
@@ -100,6 +102,7 @@ class PaymentMethodSeeder extends Seeder
         $data = new PaymentMethod;
         $data->outlet_id = 1;
         $data->name = 'GrabFood';
+        $data->image = 'grab-food.png';
         $data->is_e_wallet = '2';
         $data->description = 'GrabFood';
         $data->save();
@@ -107,6 +110,7 @@ class PaymentMethodSeeder extends Seeder
         $data = new PaymentMethod;
         $data->outlet_id = 1;
         $data->name = 'GoFood';
+        $data->image = 'go-food.png';
         $data->is_e_wallet = '2';
         $data->description = 'GoFood';
         $data->save();

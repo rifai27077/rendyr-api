@@ -17,11 +17,13 @@ class BankSeeder extends Seeder
         // Seed Table
         $db = new Bank;
         $db->name = 'BCA';
+        $db->image = 'bank-bca.png';
         $db->description = 'Bank BCA';
         $db->save();
 
         $db = new Bank;
         $db->name = 'BRI';
+        $db->image = 'bank-bri.png';
         $db->description = 'Bank BRI';
         $db->save();
 
