@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ProductVariance;
 use App\Models\ProductXProductVariance;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -77,6 +78,25 @@ class ProductVarianceController extends Controller
         }
     }
 
+
+    // fetch by product
+    public function fetchByProduct(Request $req, $productId)
+    {
+        $data = ProductVariance::whereHas("productXProductVariance", function (Builder $query) use ($productId) {
+            $query->where('product_id', $productId);
+        })->get()->transform(function (ProductVariance $item) {
+            $item['additional_price'] = $item->productXProductVariance->additional_price ?? 0;
+            return $item;
+        });
+        // remove unused data
+        $data = $data->map(function ($item) {
+            return collect($item)->forget('product_x_product_variance');
+        });
+        // return JSON
+        return response()->json($data, 200);
+    }
+
+
     // Store Data
     public function store(Request $req)
     {
@@ -147,5 +167,4 @@ class ProductVarianceController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

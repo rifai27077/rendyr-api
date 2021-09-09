@@ -737,6 +737,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product-variances', 'ProductVarianceController@index');
     // fetch
     $router->get('/product-variances/fetch', 'ProductVarianceController@fetch');
+    // fetch by product
+    $router->get('/product-variances/fetch-by-product/{productId}', 'ProductVarianceController@fetchByProduct');
     // get
     $router->get('/product-variance/{id}', 'ProductVarianceController@get');
     // store

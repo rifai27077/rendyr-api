@@ -179,6 +179,10 @@ class ProductController extends Controller
                 }
                 return $item;
             });
+            // remove unused data
+            $data = $data->map(function ($item) {
+                return collect($item)->forget('product_x_product_materials');
+            });
             return response()->json($data, 200);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -641,13 +645,10 @@ class ProductController extends Controller
                 }
                 $product->outlet_id = $req->outlet_id;
                 $product->is_service = $req->type;
-                $product->selling_type_id = 1;
                 $product->product_category_id = $req->product_category_id;
                 $product->code = $req->code;
                 $product->name = $req->name;
-                $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
-                $product->is_retail = 1;
                 $maintain_stock = $req->maintain_stock ?? 0;
                 if ($product->is_bundle == 1) {
                     $bundleData = json_decode($req->bundle_data);

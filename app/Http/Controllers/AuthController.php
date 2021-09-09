@@ -91,12 +91,10 @@ class AuthController extends Controller
                 'tax_amount' => 0,
                 'is_open' => 1
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -121,7 +119,7 @@ class AuthController extends Controller
             if (!empty($user)) {
                 $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
                 $dayDiff = $subscriptionStatus['day_diff'];
-                if($user->is_active == 0) {
+                if ($user->is_active == 0) {
                     return response()->json([
                         'title' => 'error',
                         'message' => 'Akun Belum Diaktivasi',
@@ -207,7 +205,7 @@ class AuthController extends Controller
                         'message' => 'Kode Sudah Kadaluarsa',
                     ], 422);
                 } else {
-                   // Update User Password
+                    // Update User Password
                     User::whereId($activate->user_id)->update([
                         'password' => Hash::make($req->password)
                     ]);
@@ -229,12 +227,10 @@ class AuthController extends Controller
                     'message' => 'Kode Tidak Valid',
                 ], 422);
             }
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -254,48 +250,55 @@ class AuthController extends Controller
     {
         // Validate
         $validator = Validator::make($req->all(), [
-            'email' => 'required|email:rfc,dns'
+            'email' => 'required|email:rfc,dns|exists:users,email'
+        ], [
+            'required' => 'Kolom harus diisi',
+            'email' => 'Email tidak valid',
+            'exists' => 'Email tidak terdaftar'
         ]);
-
-        // Fails
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
-        // Success
         try {
-
-            $user = User::where('email', $req->email)->first();
-
-            // Insert Activation Code
-            $time = date('Y-m-d H:i');
-            $expiredAt = date('Y-m-d H:i', strtotime($time .  ' + 20 minutes'));
-            $activation = new EmailActivationCode;
-            $activation->email = $req->email;
-            $activation->user_id = $user->id;
-            $activation->expired_at = $expiredAt;
-            $activation->token = Str::random(12);
-            $activation->code = Str::random(6);
-            $activation->save();
-
-            // Send Reset Password Code Via Email
-            $data = [
-                'name' => $user->name,
-                'code' => $activation->code
-            ];
-            Mail::to($req->email)->send(new ResetPasswordEmail($data));
-
+            $user = User::where([
+                ['email', $req->email],
+                ['is_active', 1]
+            ]);
+            if ($user->count() != 0) {
+                $user = $user->first();
+                // Insert Activation Code
+                $time = date('Y-m-d H:i');
+                $expiredAt = date('Y-m-d H:i', strtotime($time .  ' + 20 minutes'));
+                $activation = new EmailActivationCode;
+                $activation->email = $req->email;
+                $activation->user_id = $user->id;
+                $activation->expired_at = $expiredAt;
+                $activation->token = Str::random(12);
+                $activation->code = Str::random(6);
+                $activation->save();
+                // Send Reset Password Code Via Email
+                $data = [
+                    'name' => $user->name,
+                    'code' => $activation->code
+                ];
+                Mail::to($req->email)->send(new ResetPasswordEmail($data));
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Kode Verifikasi Sudah Dikirim, Harap Check E-mail Anda',
+                ]);
+            } else {
+                return response()->json([
+                    'title' => 'failed',
+                    'message' => 'Akun dengan email tidak terdaftar atau belum di aktivasi',
+                ], 422);
+            }
             return response()->json([
                 'title' => 'success',
                 'message' => 'Kode Verifikasi Sudah Dikirim, Harap Check E-mail Anda',
             ]);
-
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }

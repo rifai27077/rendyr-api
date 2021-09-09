@@ -102,6 +102,8 @@ class OrderController extends Controller
         $data = $data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
+            $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
+            $item['customer_address'] = $item->customer_id == 1 ? '-' : $item->customer->address ?? '';
             $orderItems = [];
             foreach ($item->orderDetails as $value) {
                 array_push($orderItems, "$value->quantity x $value->product_name");
