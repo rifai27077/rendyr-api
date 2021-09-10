@@ -183,6 +183,10 @@ class AuthController extends Controller
             'verification_code' => 'required',
             'password' => 'required|min:4',
             'confirm_password' => 'required|same:password'
+        ], [
+            'required' => 'Kolom harus diisi',
+            'min' => 'Password minimal 4 digit',
+            'same' => 'Password harus sesuai dengan konfirmasi password'
         ]);
 
         // Fails
@@ -192,13 +196,11 @@ class AuthController extends Controller
 
         // Success
         try {
-
             $activate = EmailActivationCode::where('code', $req->verification_code)->first();
             if ($activate != null) {
                 if (date('Y-m-d') > $activate->expired_at) {
                     // Delete Code
                     $activate->delete();
-
                     return response()->json([
                         'expired' => true,
                         'title' => 'error',
@@ -209,10 +211,8 @@ class AuthController extends Controller
                     User::whereId($activate->user_id)->update([
                         'password' => Hash::make($req->password)
                     ]);
-
                     // Delete Code
                     $activate->delete();
-
                     // Return Success Message
                     return response()->json([
                         'title' => 'success',
@@ -279,7 +279,8 @@ class AuthController extends Controller
                 // Send Reset Password Code Via Email
                 $data = [
                     'name' => $user->name,
-                    'code' => $activation->code
+                    'code' => $activation->code,
+                    'url' => $req->url
                 ];
                 Mail::to($req->email)->send(new ResetPasswordEmail($data));
                 return response()->json([
