@@ -69,7 +69,6 @@ class CashierHelper
     public static function storeOrderService($req, $data, $orderId, $purpose = '')
     {
         $workstate = Workstate::whereId($data['workstate_id'])->first();
-
         $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
         $finalReceiveTime = date('Y-m-d H:i:s', strtotime("$concatedReceiveTime"));
 
@@ -88,7 +87,12 @@ class CashierHelper
         }
 
         if ($purpose == 'update') {
-            $service = OrderService::where('order_id', $orderId)->first();
+            $service = OrderService::where('order_id', $orderId);
+            if ($service->count() == 0) {
+                $service = new OrderService;
+            } else {
+                $service = $service->first();
+            }
         } else {
             $service = new OrderService;
         }
@@ -139,7 +143,12 @@ class CashierHelper
         $vehicle = Vehicle::whereId($data['vehicle_id'])->first();
 
         if ($purpose == 'update') {
-            $delivery = OrderDelivery::where('order_id', $orderId)->first();
+            $delivery = OrderDelivery::where('order_id', $orderId);
+            if ($delivery->count() == 0) {
+                $delivery = new OrderDelivery;
+            } else {
+                $delivery = $delivery->first();
+            }
         } else {
             $delivery = new OrderDelivery;
         }
@@ -201,20 +210,25 @@ class CashierHelper
             $reservation->time_end = $data['time_end'];
             $reservation->customer_name = $data['customer_name'];
             $reservation->phone = $data['phone'];
-            $reservation->email = $data['email'];
+            $reservation->email = $data['customer_email'];
             $reservation->description = $data['description'];
             $reservation->save();
             // Save Customer
             if (isset($data['save_customer'])) {
                 if ($purpose == 'update') {
-                    $customer = Customer::whereId($req->customer_id)->first();
+                    $customer = Customer::whereId($req->customer_id);
+                    if ($customer->count() == 0) {
+                        $customer = new Customer;
+                    } else {
+                        $customer = $customer->first();
+                    }
                 } else {
                     $customer = new Customer;
                 }
                 $customer->outlet_id = $req->outlet_id;
                 $customer->customer_type_id = 1;
                 $customer->name = $data['customer_name'];
-                $customer->email = $data['customer_email'];
+                $customer->email = $data['email'];
                 $customer->phone = $data['customer_phone'];
                 $customer->save();
 

@@ -112,6 +112,26 @@ class OrderController extends Controller
         if ($req->endDate) {
             $data->whereDate('transaction_date', '<=', $req->endDate);
         }
+        if ($req->typeAll != "true") {
+            // type order
+            if ($req->type_order == "true")
+                $data->where('order_type_id', 1);
+            // type bungkus
+            if ($req->type_bungkus == "true")
+                $data->where('order_type_id', 2);
+            // type ojek
+            if ($req->type_ojek == "true")
+                $data->where('order_type_id', 4);
+            // type service
+            if ($req->type_service == "true")
+                $data->where('order_type_id', 5);
+            // type delivery
+            if ($req->type_delivery == "true")
+                $data->where('order_type_id', 3);
+            // type reservation
+            if ($req->type_reservation == "true")
+                $data->where('order_type_id', 6);
+        }
         // filter workstate
         if ($req->workstate_id) {
             $data->where('workstate_id', $req->workstate_id);

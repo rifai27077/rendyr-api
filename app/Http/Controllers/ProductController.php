@@ -577,6 +577,7 @@ class ProductController extends Controller
                     $material->outlet_id = $req->outlet_id;
                     $material->uom_id = 4;
                     $material->is_bundle = $product->is_bundle;
+                    $material->is_retail = $product->is_retail;
                     $material->name = $req->name;
                     $material->description = $req->description;
                     $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
@@ -669,6 +670,7 @@ class ProductController extends Controller
                     // Update ProductMaterial
                     $material = ProductMaterial::find($productXProductMaterial->product_material_id);
                     $material->is_bundle = $product->is_bundle;
+                    $material->is_retail = $product->is_retail;
                     $material->name = $req->name;
                     $material->description = $req->description;
                     $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
@@ -991,5 +993,4 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

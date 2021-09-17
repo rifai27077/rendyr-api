@@ -42,16 +42,16 @@ class ProductMaterialController extends Controller
     public function getRecipeDataTable(Request $req)
     {
         try {
-            $data = ProductMaterial::has('inventory')->where([
-                ['outlet_id', $req->outlet_id],
-                ['is_bundle', 0]
-            ])->whereHas('productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 0);
-            });
+            $data = ProductMaterial::has('inventory')
+                ->where('outlet_id', $req->outlet_id);
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-            $data = $data->orderBy('created_at', 'DESC')->get();
+            $data = $data->where([
+                ['is_retail', 0],
+                ['is_bundle', 0]
+            ])->orderBy('created_at', 'DESC')
+                ->get();
             // Query Data
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -94,16 +94,16 @@ class ProductMaterialController extends Controller
     public function getMaterialDataTable(Request $req)
     {
         try {
-            $data = ProductMaterial::has('inventory')->where([
-                ['outlet_id', $req->outlet_id],
-                ['is_bundle', 0]
-            ])->whereHas('productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 1);
-            });
+            $data = ProductMaterial::has('inventory')
+                ->where('outlet_id', $req->outlet_id);
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-            $data = $data->orderBy('created_at', 'DESC')->get();
+            $data = $data->where([
+                ['is_bundle', 0],
+                ['is_retail', 0]
+            ])->orderBy('created_at', 'DESC')
+                ->get();
             // Query Data
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -228,6 +228,7 @@ class ProductMaterialController extends Controller
                 $material->outlet_id = $req->outlet_id;
                 $material->uom_id = $req->uom_id;
                 $material->is_bundle = 0;
+                $material->is_retail = 0;
                 $material->name = $req->name;
                 $material->min_stock = $req->min_stock;
                 if ($req->expired_date != '') {
@@ -519,5 +520,4 @@ class ProductMaterialController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
