@@ -656,6 +656,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/products/get-no-product-material', 'ProductController@getNoProductMaterial');
     $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
     $router->get('/products/all', 'ProductController@all');
+    
     $router->get('/products/fetch', 'ProductController@fetch');
     $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
     $router->get('/other-products', 'ProductController@otherProductDataTable');
@@ -663,6 +664,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product/{id}', 'ProductController@get');
     $router->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
     $router->get('/product/order-history/{id}', 'ProductController@orderHistory');
+    $router->get('/product/graphic-history/{id}', 'ProductController@graphicHistory');
     // Sementara
     $router->get('/product-varian/get-product-varian/{product_id}', 'ProductController@getProductVarian');
     $router->get('/select-product-varian', 'ProductController@selectProductVarian');
@@ -708,6 +710,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Index Page
     $router->get('/product-materials/get-product-recipe', 'ProductMaterialController@getRecipeDataTable');
     $router->get('/product-materials/get-product-material', 'ProductMaterialController@getMaterialDataTable');
+    $router->get('/product-materials/get-all', 'ProductMaterialController@getAll');
     // Create Page
     $router->post('/product-material', 'ProductMaterialController@store');
     // Update Page

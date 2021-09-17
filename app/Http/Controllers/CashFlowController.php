@@ -119,6 +119,46 @@ class CashFlowController extends Controller
         }
     }
 
+    // Get Summary
+    public function summary(Request $req)
+    {
+        try {
+
+            $data = $this->checkData($req->outlet_id);
+
+            // Filter start_date & end_date
+            $cashflow = Cashflow::where('outlet_id', $req->outlet_id);
+            
+            if ($req->startDate && $req->endDate) {
+                $kredit = collect(CashFlow::where([
+                    ['is_debit', 1],
+                    ['outlet_id', $req->outlet_id]
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function ($item) {
+                    $item['kredit'] = $item->amount;
+                    $item['debit'] = 0;
+                    return $item;
+                });
+                $debit = collect(CashFlow::where([
+                    ['is_debit', 1],
+                    ['outlet_id', $req->outlet_id]
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function ($item) {
+                    $item['debit'] = $item->amount;
+                    $item['kredit'] = 0;
+                    return $item;
+                });
+                $data = $kredit->merge($debit)->orderBy('created_at', 'DESC');
+            }
+           
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+
 
     // Get 1 Data
     public function get($id)

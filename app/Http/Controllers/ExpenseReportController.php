@@ -315,7 +315,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -334,7 +334,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total_amount);
+                            $dataAmount =  number_format($data->total_amount);
                             return $dataAmount;
                         })
 
@@ -359,7 +359,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -386,7 +386,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -405,7 +405,7 @@ class ExpenseReportController extends Controller
                             return $data->category;
                         })
                         ->addColumn('total', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total);
+                            $dataAmount =  number_format($data->total);
                             return $dataAmount;
                         })
                         ->make(true);
@@ -433,7 +433,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -452,7 +452,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total_amount);
+                            $dataAmount =  number_format($data->total_amount);
                             return $dataAmount;
                         })
 
@@ -477,7 +477,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -504,7 +504,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -523,7 +523,7 @@ class ExpenseReportController extends Controller
                             return $data->category;
                         })
                         ->addColumn('total', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total);
+                            $dataAmount =  number_format($data->total);
                             return $dataAmount;
                         })
                         ->make(true);
@@ -551,7 +551,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -570,7 +570,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total_amount);
+                            $dataAmount =  number_format($data->total_amount);
                             return $dataAmount;
                         })
 
@@ -595,7 +595,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -622,7 +622,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -641,7 +641,7 @@ class ExpenseReportController extends Controller
                             return $data->category;
                         })
                         ->addColumn('total', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total);
+                            $dataAmount =  number_format($data->total);
                             return $dataAmount;
                         })
                         ->make(true);
@@ -669,7 +669,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -688,7 +688,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total_amount);
+                            $dataAmount =  number_format($data->total_amount);
                             return $dataAmount;
                         })
 
@@ -713,7 +713,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -740,7 +740,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -759,7 +759,7 @@ class ExpenseReportController extends Controller
                             return $data->category;
                         })
                         ->addColumn('total', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total);
+                            $dataAmount =  number_format($data->total);
                             return $dataAmount;
                         })
                         ->make(true);
@@ -787,7 +787,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -806,7 +806,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total_amount);
+                            $dataAmount =  number_format($data->total_amount);
                             return $dataAmount;
                         })
 
@@ -831,7 +831,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -858,7 +858,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -877,7 +877,7 @@ class ExpenseReportController extends Controller
                             return $data->category;
                         })
                         ->addColumn('total', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total);
+                            $dataAmount =  number_format($data->total);
                             return $dataAmount;
                         })
                         ->make(true);
@@ -904,7 +904,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -923,7 +923,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total_amount);
+                            $dataAmount =  number_format($data->total_amount);
                             return $dataAmount;
                         })
 
@@ -948,7 +948,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -975,7 +975,7 @@ class ExpenseReportController extends Controller
                             return $data->expenseCategory->name;
                         })
                         ->addColumn('total_amount', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->amount);
+                            $dataAmount =  number_format($data->amount);
                             return $dataAmount;
                         })
 
@@ -994,7 +994,7 @@ class ExpenseReportController extends Controller
                             return $data->category;
                         })
                         ->addColumn('total', function ($data) {
-                            $dataAmount = "Rp " . number_format($data->total);
+                            $dataAmount =  number_format($data->total);
                             return $dataAmount;
                         })
                         ->make(true);

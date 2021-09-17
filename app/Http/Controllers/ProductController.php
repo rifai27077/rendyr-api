@@ -103,6 +103,7 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+    
 
     // Fetch for cashier card mode
     public function fetch(Request $req)
@@ -525,6 +526,23 @@ class ProductController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->make(true);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get All Order Histories - Detail Page graphic
+    public function graphicHistory(Request $req, $id)
+    {
+        try {
+            // Query Data
+            $data = OrderDetail::with('order')->where([
+                ['outlet_id', $req->outlet_id],
+                ['product_id', $id]
+            ])->selectRaw('DAY(created_at) as date,SUM(final_amount) as final_amount,SUM(quantity) as quantity')->groupBy('date')->get();
+            
+            return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);

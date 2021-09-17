@@ -163,6 +163,25 @@ class ProductMaterialController extends Controller
         }
     }
 
+    // get all product name
+    public function getAll(Request $req)
+    {
+        try {
+            // Query Data
+            $data =ProductMaterial::has('inventory')->where([
+                ['outlet_id', $req->outlet_id],
+                ['is_bundle', 0]
+            ])->whereHas('productThroughProductXProductMaterial', function (Builder $query) {
+                $query->where('is_retail', 1);
+            })->get();
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Get Product of Product Material DataTable
     public function getProductOfProductMaterialDataTable(Request $req, $id)
     {

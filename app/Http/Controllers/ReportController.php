@@ -320,14 +320,14 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -369,14 +369,14 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -417,14 +417,14 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -466,14 +466,14 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -515,14 +515,14 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -569,7 +569,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -633,7 +633,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -678,7 +678,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -722,7 +722,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -767,7 +767,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -812,7 +812,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -858,7 +858,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -899,12 +899,12 @@ class ReportController extends Controller
                     s.name as supplier
 
                   FROM order_details as o
+                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
                   LEFT JOIN products as p ON o.product_id = p.id
                   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
                   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
                   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
                   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
                   GROUP BY o.product_id");
 
                 return DataTables::of($data)
@@ -919,27 +919,27 @@ class ReportController extends Controller
                         return $data->supplier;
                     })
                     ->addColumn('unit_price', function ($data) {
-                        $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                        $unit_price =  number_format($data->harga_beli);
                         return $unit_price;
                     })
                     ->addColumn('sales_price', function ($data) {
 
-                        $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                        $sales_price =   number_format($data->harga_jual);
                         return $sales_price;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->terjual;
                     })
                     ->addColumn('capital', function ($data) {
-                        $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                        $modal =   number_format($data->modal);
                         return $modal;
                     })
                     ->addColumn('income', function ($data) {
-                        $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                        $omset =   number_format($data->omset);
                         return $omset;
                     })
                     ->addColumn('profit', function ($data) {
-                        $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                        $laba =   number_format($data->laba);
                         return $laba;
                     })
 
@@ -981,27 +981,27 @@ class ReportController extends Controller
                   return $data->supplier;
               })
               ->addColumn('unit_price', function ($data) {
-                  $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                  $unit_price =  number_format($data->harga_beli);
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
 
-                  $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                  $sales_price =   number_format($data->harga_jual);
                   return $sales_price;
               })
               ->addColumn('quantity', function ($data) {
                   return $data->terjual;
               })
               ->addColumn('capital', function ($data) {
-                  $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                  $modal =   number_format($data->modal);
                   return $modal;
               })
               ->addColumn('income', function ($data) {
-                  $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                  $omset =   number_format($data->omset);
                   return $omset;
               })
               ->addColumn('profit', function ($data) {
-                  $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                  $laba =   number_format($data->laba);
                   return $laba;
               })
 
@@ -1042,27 +1042,27 @@ class ReportController extends Controller
                   return $data->supplier;
               })
               ->addColumn('unit_price', function ($data) {
-                  $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                  $unit_price =  number_format($data->harga_beli);
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
 
-                  $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                  $sales_price =   number_format($data->harga_jual);
                   return $sales_price;
               })
               ->addColumn('quantity', function ($data) {
                   return $data->terjual;
               })
               ->addColumn('capital', function ($data) {
-                  $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                  $modal =   number_format($data->modal);
                   return $modal;
               })
               ->addColumn('income', function ($data) {
-                  $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                  $omset =   number_format($data->omset);
                   return $omset;
               })
               ->addColumn('profit', function ($data) {
-                  $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                  $laba =   number_format($data->laba);
                   return $laba;
               })
 
@@ -1104,27 +1104,27 @@ class ReportController extends Controller
                   return $data->supplier;
               })
               ->addColumn('unit_price', function ($data) {
-                  $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                  $unit_price =  number_format($data->harga_beli);
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
 
-                  $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                  $sales_price =   number_format($data->harga_jual);
                   return $sales_price;
               })
               ->addColumn('quantity', function ($data) {
                   return $data->terjual;
               })
               ->addColumn('capital', function ($data) {
-                  $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                  $modal =   number_format($data->modal);
                   return $modal;
               })
               ->addColumn('income', function ($data) {
-                  $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                  $omset =   number_format($data->omset);
                   return $omset;
               })
               ->addColumn('profit', function ($data) {
-                  $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                  $laba =   number_format($data->laba);
                   return $laba;
               })
 
@@ -1166,27 +1166,27 @@ class ReportController extends Controller
                         return $data->supplier;
                     })
                     ->addColumn('unit_price', function ($data) {
-                        $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                        $unit_price =  number_format($data->harga_beli);
                         return $unit_price;
                     })
                     ->addColumn('sales_price', function ($data) {
 
-                        $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                        $sales_price =   number_format($data->harga_jual);
                         return $sales_price;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->terjual;
                     })
                     ->addColumn('capital', function ($data) {
-                        $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                        $modal =   number_format($data->modal);
                         return $modal;
                     })
                     ->addColumn('income', function ($data) {
-                        $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                        $omset =   number_format($data->omset);
                         return $omset;
                     })
                     ->addColumn('profit', function ($data) {
-                        $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                        $laba =   number_format($data->laba);
                         return $laba;
                     })
 
@@ -1228,27 +1228,27 @@ class ReportController extends Controller
                   return $data->supplier;
               })
               ->addColumn('unit_price', function ($data) {
-                  $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                  $unit_price =  number_format($data->harga_beli);
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
 
-                  $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                  $sales_price =   number_format($data->harga_jual);
                   return $sales_price;
               })
               ->addColumn('quantity', function ($data) {
                   return $data->terjual;
               })
               ->addColumn('capital', function ($data) {
-                  $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                  $modal =   number_format($data->modal);
                   return $modal;
               })
               ->addColumn('income', function ($data) {
-                  $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                  $omset =   number_format($data->omset);
                   return $omset;
               })
               ->addColumn('profit', function ($data) {
-                  $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                  $laba =   number_format($data->laba);
                   return $laba;
               })
 
@@ -1326,7 +1326,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1383,7 +1383,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1440,7 +1440,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1497,7 +1497,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1554,7 +1554,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1611,7 +1611,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1670,7 +1670,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -1709,7 +1709,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -1748,7 +1748,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -1787,7 +1787,7 @@ class ReportController extends Controller
                     return $data->product_category_name;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                    $dataAmount =  number_format($data->total_amount);
                     return $dataAmount;
                 })
                 ->make(true);
@@ -1826,7 +1826,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -1865,7 +1865,7 @@ class ReportController extends Controller
                     return $data->product_category_name;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                    $dataAmount =  number_format($data->total_amount);
                     return $dataAmount;
                 })
                 ->make(true);
@@ -1922,7 +1922,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1961,7 +1961,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2000,7 +2000,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2039,7 +2039,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2078,7 +2078,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2117,7 +2117,7 @@ class ReportController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2179,7 +2179,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2221,7 +2221,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2263,7 +2263,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2305,7 +2305,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2347,7 +2347,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2389,7 +2389,7 @@ class ReportController extends Controller
                     return $data->quantity;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                    $dataAmount =  number_format($data->total_amount);
                     return $dataAmount;
                 })
 
@@ -3111,7 +3111,7 @@ class ReportController extends Controller
                                 return $data->quantity;
                             })
                             ->addColumn('amount', function ($data) {
-                                $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
+                                $dataAmount =   number_format($data->amount);
                                 return $dataAmount;
                             })
                             //
@@ -3199,7 +3199,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
+                        $dataAmount =   number_format($data->amount);
                         return $dataAmount;
                     })
                     //
@@ -3290,7 +3290,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
+                        $dataAmount =   number_format($data->amount);
                         return $dataAmount;
                     })
                     //
@@ -3378,7 +3378,7 @@ class ReportController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
+                        $dataAmount =   number_format($data->amount);
                         return $dataAmount;
                     })
                     //
