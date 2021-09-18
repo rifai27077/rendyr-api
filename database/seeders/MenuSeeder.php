@@ -638,5 +638,13 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_cogs_solid',
             'order' => 47
         ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Interaksi',
+            'menu_type_id' => 1,
+            'navigation_to' => '/interaction/',
+            'icon_url' => 'fa-headset',
+            'order' => 2
+        ]);
     }
 }

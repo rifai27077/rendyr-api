@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Message;
 use App\Models\Outlet;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -20,9 +21,27 @@ class ManageOutletController extends Controller
             // Query Data
             $data = Outlet::where('id', '!=', 1);
 
+            
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('end_date', [$req->startDate, $req->endDate]);
             }
+            
+            if($req->active){
+                $data = $data->where('is_suspended', $req->active);
+            }
+
+            // if($req->active == 0){
+            //     $data = $data->where('is_suspended', 0);
+            // }
+            
+            if($req->is_approach){
+                $data = $data->has('interactions');
+            }
+
+            if($req->expire_this_week){
+                $data = $data->where('end_date', '<', Carbon::now()->addDays(7));
+            }
+
 
             return DataTables::of($data->orderBy('end_date')->get())
             ->addIndexColumn()
@@ -37,6 +56,10 @@ class ManageOutletController extends Controller
                 $data->is_suspended == 1 ? $status = 'Diblokir' : $status = 'Aktif';
                 return $status;
             })
+            ->addColumn('total_interaction', function($data) {
+                $data = $data->interactions->count();
+                return $data;
+            })
             ->editColumn('start_date', function($data) {
                 return date('d-m-Y', strtotime($data->start_date));
             })
@@ -49,6 +72,14 @@ class ManageOutletController extends Controller
             })
             ->editColumn('end_date', function($data) {
                 return date('d-m-Y', strtotime($data->end_date));
+            })
+            ->editColumn('phone', function($data) {
+                // $item->competenceStandard->code ?? '' && $item->competenceStandard->name ?? '' ? $item->competenceStandard->code . ' ' . $item->competenceStandard->name : '',
+                $ownerEmail = User::where([
+                    ['is_owner', 1],
+                    ['outlet_id', $data->id]
+                ])->first();
+                return $ownerEmail->email ?? '' ? $ownerEmail->email . ' - ' . $data->phone : $data->phone ;
             })
             ->rawColumns(['action'])
             ->make(true);
