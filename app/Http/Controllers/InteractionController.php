@@ -108,18 +108,18 @@ class InteractionController extends Controller
                 return $data->interactionCategory->name ?? '';
             })
             ->addColumn('status_display', function ($data) {
-                $data->status_display = "Baru";
+                $status_display = "";
                 if($data->status == 1){
-                    $data->status_display = "Baru";
+                    $status_display = "Baru";
                 }else if($data->status == 2){
-                    $data->status_display = "Sedang ditangani";
+                    $status_display = "Sedang ditangani";
                 }else if($data->status == 3){
-                    $data->status_display = "Selesai";
+                    $status_display = "Selesai";
                 }else if($data->status == 4){
-                    $data->status_display = "Batal";
+                    $status_display = "Batal";
                 }
 
-                return $data->statu_display;
+                return $status_display;
             })
             ->editColumn('date', function ($data) {
                 return date('d-m-Y', strtotime($data->date));
@@ -157,6 +157,18 @@ class InteractionController extends Controller
             if ($outlet) {
                 $data->outlet_name = $outlet->name;
             }
+            $data->interaction_category_name = $data->interactionCategory->name ?? '';
+            $status_display = '';
+            if($data->status == 1){
+                $status_display = "Baru";
+            }else if($data->status == 2){
+                $status_display = "Sedang ditangani";
+            }else if($data->status == 3){
+                $status_display = "Selesai";
+            }else if($data->status == 4){
+                $status_display = "Batal";
+            }
+            $data->status_display = $status_display;
 
             // Return JSON
             return response()->json($data);

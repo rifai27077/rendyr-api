@@ -79,5 +79,6 @@ class DatabaseSeeder extends Seeder
         $this->call(CashFlowSeeder::class);
         $this->call(ProductStatusSeeder::class);
         $this->call(ProductVarianceSeeder::class);
+        $this->call(InteractionCategorySeeder::class);
     }
 }
