@@ -210,7 +210,7 @@ class CashierHelper
             $reservation->time_end = $data['time_end'];
             $reservation->customer_name = $data['customer_name'];
             $reservation->phone = $data['phone'];
-            $reservation->email = $data['customer_email'];
+            $reservation->email = $data['email'];
             $reservation->description = $data['description'];
             $reservation->save();
             // Save Customer

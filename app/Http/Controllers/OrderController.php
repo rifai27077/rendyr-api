@@ -151,10 +151,6 @@ class OrderController extends Controller
                 array_push($orderItems, "$value->quantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
-            return $item;
-        });
-        // remove unused data
-        $data = $data->map(function ($item) {
             return collect($item)->forget('order_details')
                 ->forget('customer');
         });

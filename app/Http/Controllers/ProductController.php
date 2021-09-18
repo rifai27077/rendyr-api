@@ -177,10 +177,6 @@ class ProductController extends Controller
                 if ($manageStock) {
                     $item['stock'] = min($arr);
                 }
-                return $item;
-            });
-            // remove unused data
-            $data = $data->map(function ($item) {
                 return collect($item)->forget('product_x_product_materials');
             });
             return response()->json($data, 200);
