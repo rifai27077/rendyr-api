@@ -321,6 +321,7 @@ class CashierHelper
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
                 $orderDetail->product_status_id = 1;
+                $orderDetail->promo_id = $item['promo_id'];
                 $orderDetail->product_id = $item['product_id'];
                 $orderDetail->product_variance_id = $item['product_varian_id'];
                 $orderDetail->product_name = $item['product_name'];

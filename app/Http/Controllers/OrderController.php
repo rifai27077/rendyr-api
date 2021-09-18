@@ -112,6 +112,11 @@ class OrderController extends Controller
         if ($req->endDate) {
             $data->whereDate('transaction_date', '<=', $req->endDate);
         }
+        // filter customer name
+        if ($req->search_customer) {
+            $data->where('customer_name', 'LIKE', "%$req->search_customer%");
+        }
+        // filter type
         if ($req->typeAll != "true") {
             // type order
             if ($req->type_order == "true")
@@ -248,6 +253,10 @@ class OrderController extends Controller
         if ($req->endDate) {
             $data->whereDate('transaction_date', '<=', $req->endDate);
         }
+        // filter customer name
+        if ($req->search_customer) {
+            $data->where('customer_name', 'LIKE', "%$req->search_customer%");
+        }
         // filter workstate
         if ($req->workstate_id) {
             $data->where('workstate_id', $req->workstate_id);
@@ -279,10 +288,6 @@ class OrderController extends Controller
                 array_push($orderItems, "$value->quantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
-            return $item;
-        });
-        // remove unused data
-        $data = $data->map(function ($item) {
             return collect($item)->forget('order_delivery')->forget('order_details');
         });
         return response()->json($data, 200);
@@ -405,6 +410,10 @@ class OrderController extends Controller
         if ($req->endDate) {
             $data->whereDate('transaction_date', '<=', $req->endDate);
         }
+        // filter customer name
+        if ($req->search_customer) {
+            $data->where('customer_name', 'LIKE', "%$req->search_customer%");
+        }
         // filter workstate
         if ($req->workstate_id) {
             $data->where('workstate_id', $req->workstate_id);
@@ -429,10 +438,6 @@ class OrderController extends Controller
                 array_push($orderItems, "$value->quantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
-            return $item;
-        });
-        // remove unused data
-        $data = $data->map(function ($item) {
             return collect($item)->forget('order_details')->forget('order_service');
         });
         return response()->json($data, 200);
@@ -497,10 +502,6 @@ class OrderController extends Controller
             if ($manageStock) {
                 $item['stock'] = min($arr);
             }
-            return $item;
-        });
-        // remove unused data
-        $data = $data->map(function ($item) {
             return collect($item)->forget('product');
         });
         return $data;
