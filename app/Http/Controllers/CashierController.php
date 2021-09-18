@@ -28,7 +28,7 @@ class CashierController extends Controller
         ];
         if ($req->payment_method_id == '2') {
             $rules['bank_id'] = 'required|exists:\App\Models\Bank,id';
-            $rules['edc_struct'] = 'required';
+            $rules['struct_edc'] = 'required';
             $rules['card_type'] = 'required';
             $rules['card_number'] = 'required|numeric';
         } else if ($req->payment_method_id == '3') {
@@ -43,7 +43,8 @@ class CashierController extends Controller
             'customer_id' => 'Pelanggan',
             'product_id' => 'Produk',
             'bank_id' => 'Bank',
-            'edc_struct' => 'No struk',
+            'e_wallet_id' => 'E-wallet',
+            'struct_edc' => 'No struk',
             'card_type' => 'Jenis kartu',
             'card_number' => 'No kartu',
             'other_payment_method' => 'Metode pembayaran'

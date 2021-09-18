@@ -20,6 +20,7 @@ class CreateMenusTable extends Migration
             $table->integer('menu_type_id');
             $table->string('navigation_to');
             $table->string('icon_url');
+            $table->string('android_icon');
             $table->integer('order');
             $table->softDeletes();
             $table->timestamps();

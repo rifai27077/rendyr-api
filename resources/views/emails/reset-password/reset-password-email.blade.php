@@ -19,20 +19,25 @@
         <div class="card shadow-sm">
             <div class="card-body text-dark">
                 <h4>Hai {{ $data['name'] }}</h4>
-                <div>Ikuti Langkah-langkah dibawah ini untuk reset password akun <span class="font-weight-bold">Kasair</span>
-                    anda</div>
+                <div>
+                    Ikuti Langkah-langkah dibawah ini untuk reset password akun <span class="font-weight-bold">Kasair</span>
+                    anda
+                </div>
                 <table class="table-borderless">
                     <tr>
                         <td style="padding: 0px; margin: 0px">1. </td>
-                        <td>Salin Kode Verifikasi Ini : <span style="font-weight: 800">{{ $data['code'] }}</span>, </td>
+                        <td>Salin Kode Verifikasi Ini : <span style="font-weight: 800">{{ $data['code'] }}</span></td>
                     </tr>
                     <tr>
                         <td style="padding: 0px; margin: 0px">2. </td>
-                        <td>Tempelkan Kode Diatas ke Halaman Reset Password
+                        <td>
+                            Tempelkan Kode Diatas ke Halaman
+                            <a href="{{ $data['url'] }}">Reset Password</a>
+                        </td>
                     </tr>
                     <tr>
                         <td style="padding: 0px; margin: 0px">3. </td>
-                        <td>Lalu, Tekan <span style="font-weight: 8000">Tombol Verifikasi</span>
+                        <td>Lalu, Tekan <span style="font-weight: 8000">Tombol Verifikasi</span></td>
                     </tr>
                 </table>
                 <div style="margin-top: 10px">

@@ -43,11 +43,11 @@ class EmailActivationHelper
             $outlet->company_id = $company->id;
             $outlet->struct_id = 1;
             if ($req->store_type == 'else') {
-                $outlet->name = 'Toko ' . explode(' ', $req->company_name)[0];
-                $outlet->description = 'Toko ' . $req->company_name;
+                $outlet->name = $req->company_name;
+                $outlet->description = $req->company_name;
                 $outlet->store_type = 'Lainnya';
             } else {
-                $outlet->name = $req->store_type . ' ' . $req->company_name;
+                $outlet->name = $req->company_name;
                 $outlet->description = $req->store_type . ' ' . $req->company_name;
                 $outlet->store_type = $req->store_type;
             }

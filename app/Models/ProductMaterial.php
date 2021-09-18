@@ -59,6 +59,11 @@ class ProductMaterial extends Model
         return $this->hasOneThrough(Product::class, ProductXProductMaterial::class, 'product_material_id', 'id', 'id', 'product_id');
     }
 
+    public function productThroughProductXProductMaterialRetail()
+    {
+        return $this->hasOneThrough(Product::class, ProductXProductMaterial::class, 'product_material_id', 'id', 'id', 'product_id')->where('');
+    }
+
     public function saleOrders()
     {
         return $this->hasMany(SaleOrder::class);

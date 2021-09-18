@@ -177,7 +177,7 @@ class ProductController extends Controller
                 if ($manageStock) {
                     $item['stock'] = min($arr);
                 }
-                return $item;
+                return collect($item)->forget('product_x_product_materials');
             });
             return response()->json($data, 200);
         } catch (\Exception $e) {
@@ -573,6 +573,7 @@ class ProductController extends Controller
                     $material->outlet_id = $req->outlet_id;
                     $material->uom_id = 4;
                     $material->is_bundle = $product->is_bundle;
+                    $material->is_retail = $product->is_retail;
                     $material->name = $req->name;
                     $material->description = $req->description;
                     $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
@@ -641,13 +642,10 @@ class ProductController extends Controller
                 }
                 $product->outlet_id = $req->outlet_id;
                 $product->is_service = $req->type;
-                $product->selling_type_id = 1;
                 $product->product_category_id = $req->product_category_id;
                 $product->code = $req->code;
                 $product->name = $req->name;
-                $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
-                $product->is_retail = 1;
                 $maintain_stock = $req->maintain_stock ?? 0;
                 if ($product->is_bundle == 1) {
                     $bundleData = json_decode($req->bundle_data);
@@ -668,6 +666,7 @@ class ProductController extends Controller
                     // Update ProductMaterial
                     $material = ProductMaterial::find($productXProductMaterial->product_material_id);
                     $material->is_bundle = $product->is_bundle;
+                    $material->is_retail = $product->is_retail;
                     $material->name = $req->name;
                     $material->description = $req->description;
                     $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
@@ -990,5 +989,4 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

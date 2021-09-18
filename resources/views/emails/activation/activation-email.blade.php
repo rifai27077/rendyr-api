@@ -25,7 +25,7 @@
                 <table class="table-borderless">
                     <tr>
                         <td style="padding: 0px; margin: 0px">1. </td>
-                        <td>Salin Kode Pendaftaran Ini : <span style="font-weight: 800">{{ $data['code'] }}</span>, </td>
+                        <td>Salin Kode Pendaftaran Ini : <span style="font-weight: 800">{{ $data['code'] }}</span></td>
                     </tr>
                     <tr>
                         <td style="padding: 0px; margin: 0px">2. </td>

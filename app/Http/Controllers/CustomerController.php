@@ -97,11 +97,12 @@ class CustomerController extends Controller
             // Query Data
             $data = Customer::where([
                 ['id', '!=', 1],
+                ['outlet_id', $req->outlet_id],
                 ['name', 'like', "%$req->search%"],
-                ['outlet_id', $req->outlet_id]
             ])->with('customerType:id,name');
             if ($req->has('paginate') && $req->paginate == "true") {
-                $data = collect($data->get())->forPage($req->page, $req->limit)->values()->all();
+                $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+                $data = $data->skip($skip)->take($req->page)->get();
             } else {
                 $data = $data->get();
             }

@@ -38,6 +38,11 @@ class OrderDetail extends Model
         return $this->belongsTo(Order::class);
     }
 
+    public function promo()
+    {
+        return $this->belongsTo(Promo::class);
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class)->withTrashed();
