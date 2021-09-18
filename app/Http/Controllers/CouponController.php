@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Coupon;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class CouponController extends Controller
 {
@@ -106,6 +108,45 @@ class CouponController extends Controller
             ])->first();
             // Return JSON
             return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get Chart
+    public function getChartCount(Request $req, $outletId)
+    {
+        try {
+            // Query Data
+            $coupon = Coupon::where('outlet_id', $outletId)->pluck('id')->toArray();
+
+            $order = Order::selectRaw('count(*) as count_id, coupon_id, coupon_name',)
+                     ->whereIn('coupon_id', $coupon)
+                     ->groupBy('coupon_id')
+                     ->get();
+            
+            $data = ['data' => $order->pluck('count_id'), 'categories' => $order->pluck('coupon_name')];
+            return $data;
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    // Get Chart
+    public function getChartPrice(Request $req, $outletId)
+    {
+        try {
+            // Query Data
+            $coupon = Coupon::where('outlet_id', $outletId)->pluck('id')->toArray();
+
+            $order = Order::selectRaw('SUM(coupon_amount) as total_amount, coupon_name')
+                     ->whereIn('coupon_id', $coupon)
+                     ->groupBy('coupon_id')
+                     ->get();
+            
+            $data = ['data' => $order->pluck('total_amount'), 'categories' => $order->pluck('coupon_name')];
+            return $data;
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);

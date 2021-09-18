@@ -204,6 +204,11 @@ class Outlet extends Model
         return $this->hasMany(SaleOrder::class);
     }
 
+    public function interactions()
+    {
+        return $this->hasMany(Interaction::class);
+    }
+
     public function stockJournals()
     {
         return $this->hasMany(StockJournal::class);

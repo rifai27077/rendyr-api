@@ -159,6 +159,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/coupon/{id}', 'CouponController@delete');
     // Detail Page
     $router->get('/coupon/{id}', 'CouponController@get');
+    // Chart
+    $router->get('/coupons/chart/{outletId}/total-order', 'CouponController@getChartCount');
+    $router->get('/coupons/chart/{outletId}/total-price', 'CouponController@getChartPrice');
 
 
     /**
@@ -1143,6 +1146,41 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
     // Get Reservation Workstate Data
     $router->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
+
+    /**
+     * Interaction Route
+     */
+
+    // Index Page
+    $router->get('/interactions', 'InteractionController@index');
+    // Detail Page
+    $router->get('/interaction/{id}', 'InteractionController@get');
+    $router->get('/interactions/outlet/{outletId}', 'InteractionController@getByOutlet');
+    // Create Page
+    $router->post('/interaction', 'InteractionController@store');
+    // Update Page
+    $router->put('/interaction/{id}', 'InteractionController@update');
+    // Delete Data
+    $router->delete('/interaction/{id}', 'InteractionController@delete');
+    // Other
+    $router->get('/interactions/fetch', 'InteractionController@fetch');
+
+    /**
+     * Interaction Category Route
+     */
+
+    // Index Page
+    // $router->get('/interactions', 'InteractionController@index');
+    // Detail Page
+    // $router->get('/interaction/{id}', 'InteractionController@get');
+    // Create Page
+    // $router->post('/interaction', 'InteractionController@store');
+    // Update Page
+    // $router->put('/interaction/{id}', 'InteractionController@update');
+    // Delete Data
+    // $router->delete('/interaction/{id}', 'InteractionController@delete');
+    // Other
+    $router->get('/interaction-category/fetch', 'InteractionCategoryController@fetch');
 });
 
 // Test Route
