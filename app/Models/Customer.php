@@ -19,7 +19,7 @@ class Customer extends Model
     protected $table = 'customers';
 
     // Mass Assignment
-    protected $guarded = [];    
+    protected $guarded = [];
 
     /**
      * Eloquent Relation
