@@ -20,7 +20,7 @@ class CreateQuotationDetailsTable extends Migration
             $table->integer('outlet_id');
             $table->integer('quotation_id');
             $table->integer('product_id');
-            $table->integer('product_status_id');            
+            $table->integer('product_status_id');
             $table->integer('product_variance_id')->default(0);
 
             //
@@ -29,10 +29,10 @@ class CreateQuotationDetailsTable extends Migration
             $table->decimal('unit_amount', 19, 2);
             $table->decimal('amount', 19, 2);
             $table->integer('product_variance_amount');
-            $table->integer('discount_amount', 19, 2)->default(0);
+            $table->decimal('discount_amount', 19, 2)->default(0);
             $table->decimal('total_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);
-            $table->string('item_notes');               
+            $table->string('item_notes');
             $table->integer('discount_percentage');
             $table->softDeletes();
             $table->timestamps();

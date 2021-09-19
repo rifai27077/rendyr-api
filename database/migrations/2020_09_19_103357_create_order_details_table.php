@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use PhpParser\Node\Expr\Cast\Double;
 
 class CreateOrderDetailsTable extends Migration
 {
@@ -35,7 +36,6 @@ class CreateOrderDetailsTable extends Migration
             $table->decimal('final_amount', 19, 2);
             $table->string('item_notes');
             // for sales order & quotation
-            $table->decimal('unit_amount', 19, 2);
             $table->integer('discount_percentage');
             $table->decimal('discount_amount', 19, 2)->default(0);
             $table->softDeletes();
