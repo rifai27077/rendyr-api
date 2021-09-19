@@ -21,6 +21,7 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('order_id');
             $table->integer('product_id');
             $table->integer('product_status_id');
+            $table->integer('promo_id');
             $table->integer('product_variance_id')->default(0);
 
             //
@@ -33,6 +34,10 @@ class CreateOrderDetailsTable extends Migration
             $table->decimal('total_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);
             $table->string('item_notes');
+            // for sales order & quotation
+            $table->decimal('unit_amount', 19, 2);
+            $table->integer('discount_percentage');
+            $table->decimal('discount_amount', 19, 2)->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

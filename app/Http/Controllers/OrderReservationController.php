@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Constant;
 use App\Models\OrderReservation;
 use App\Models\Workstate;
 use App\Models\Customer;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -77,25 +79,46 @@ class OrderReservationController extends Controller
     public function fetch(Request $req)
     {
         try {
-            $data = OrderReservation::where('outlet_id', $req->outlet_id)
-                ->where("customer_name", "LIKE", "%$req->search%")
-                ->orderBy('reservation_date');
-            // Filter reservation_date
+            $data = OrderReservation::where('outlet_id', $req->outlet_id);
+            // filter time
+            if ($req->time_filter_id && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+                $timeFilter = $req->time_filter_id;
+                if ($timeFilter == Constant::$ORDER_TODAY) {
+                    $data->whereDate('reservation_date', date('Y-m-d'));
+                } else if ($timeFilter == Constant::$ORDER_YESTERDAY) {
+                    $data->whereDate('reservation_date', date('Y-m-d', strtotime('-1 days')));
+                } else if ($timeFilter == Constant::$ORDER_THIS_WEEK) {
+                    $data->whereDate('reservation_date', '>=', date('Y-m-d', strtotime('-7 days')))
+                        ->whereDate('reservation_date', '<=', date('Y-m-d'));
+                } else if ($timeFilter == Constant::$ORDER_THIS_MONTH) {
+                    $data->whereDate('reservation_date', '>=', Carbon::now()->firstOfMonth()->format('Y-m-d'))
+                        ->whereDate('reservation_date', '<=', date('Y-m-d'));
+                }
+            }
+            // filter custom date
             if ($req->startDate) {
-                $data = $data->whereDate('reservation_date', '>=', $req->startDate);
+                $data->whereDate('reservation_date', '>=', $req->startDate);
             }
             if ($req->endDate) {
-                $data = $data->whereDate('reservation_date', '<=', $req->endDate);
+                $data->whereDate('reservation_date', '<=', $req->endDate);
             }
-            if ($req->startDate && $req->endDate) {
-                $data->whereBetween('reservation_date', [$req->startDate, $req->endDate])->get();
+            // filter customer name
+            if ($req->search_customer) {
+                $data = $data->where("customer_name", "LIKE", "%$req->search_customer%");
             }
-            // paginate
-            if ($req->has('paginate') && $req->paginate == "true") {
-                $data = collect($data->get())->forPage($req->page, $req->limit)->values()->all();
-            } else {
-                $data = $data->get();
-            }
+            $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+            $data = $data->orderBy('reservation_date')
+                ->skip($skip)
+                ->take($req->limit)
+                ->get();
+            $data->transform(function ($item) {
+                $orderItems = [];
+                foreach ($item->order->orderDetails as $value) {
+                    array_push($orderItems, "$value->quantity x $value->product_name");
+                }
+                $item['order_items'] = $orderItems;
+                return collect($item)->forget('order');
+            });
             // Return JSON
             return response()->json($data, 200);
         } catch (\Exception $e) {

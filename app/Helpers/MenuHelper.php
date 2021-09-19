@@ -14,11 +14,17 @@ class MenuHelper
         $i = 0;
         $group = "Dashboard";
         if ($id == 1) {
-            array_unshift($menus, "Central Dashboard");
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
+            array_unshift($menus, [
+                "menu_name" => "Central Dashboard",
+                "menu_icon" => "@drawable/ic_home"
+            ]);
             array_push($arr, [
                 "group" => $group,
-                "menu" => $menus
+                "menu" => $menus,
             ]);
         }
         $menus = [];
@@ -26,19 +32,25 @@ class MenuHelper
         $group = "Bisnis & Kasir";
         $i = 1;
         while ($i <= 7) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
             "group" => $group,
-            "menu" => $menus
+            "menu" => $menus,
         ]);
         $menus = [];
         // produk
         $group = "Produk";
         $i = 8;
         while ($i <= 14) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
@@ -50,7 +62,10 @@ class MenuHelper
         $group = "Bahan Baku & Resep";
         $i = 15;
         while ($i <= 18) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
@@ -62,7 +77,10 @@ class MenuHelper
         $group = "Keanggotaan & Pemasaran";
         $i = 19;
         while ($i <= 21) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
@@ -74,7 +92,10 @@ class MenuHelper
         $group = "Produksi & Split Printer";
         $i = 22;
         while ($i <= 23) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
@@ -86,7 +107,10 @@ class MenuHelper
         $group = "Keuangan";
         $i = 24;
         while ($i <= 26) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
@@ -98,7 +122,10 @@ class MenuHelper
         $group = "Self Service Order";
         $i = 27;
         while ($i <= 29) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
@@ -110,7 +137,10 @@ class MenuHelper
         $group = "Laporan";
         $i = 30;
         while ($i <= 35) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
@@ -122,7 +152,10 @@ class MenuHelper
         $group = "Outlet";
         $i = 36;
         while ($i <= 39) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
@@ -134,7 +167,10 @@ class MenuHelper
         $group = "pengaturan";
         $i = 40;
         while ($i <= 45) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [
@@ -146,7 +182,10 @@ class MenuHelper
         $group = "Lainnya";
         $i = 46;
         while ($i <= 47) {
-            array_push($menus, $data[$i]['name']);
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon']
+            ]);
             $i++;
         }
         array_push($arr, [

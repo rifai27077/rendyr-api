@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Coupon;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class CouponController extends Controller
 {
@@ -112,6 +114,45 @@ class CouponController extends Controller
         }
     }
 
+    // Get Chart
+    public function getChartCount(Request $req, $outletId)
+    {
+        try {
+            // Query Data
+            $coupon = Coupon::where('outlet_id', $outletId)->get();
+
+            $order = Order::selectRaw('count(*) as count_id, coupon_id, coupon_name',)
+                ->whereIn('coupon_id', $coupon->pluck('id'))
+                ->groupBy('coupon_id')
+                ->get();
+
+            $data = ['value' => [],'data' => $order->pluck('count_id', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];
+            return $data;
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    // Get Chart
+    public function getChartPrice(Request $req, $outletId)
+    {
+        try {
+            // Query Data
+            $coupon = Coupon::where('outlet_id', $outletId)->get();
+
+            $order = Order::selectRaw('SUM(coupon_amount) as total_amount, coupon_name, coupon_id')
+                ->whereIn('coupon_id', $coupon->pluck('id'))
+                ->groupBy('coupon_id')
+                ->get();
+
+            $data = ['value' => [], 'data' => $order->pluck('total_amount', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];
+            return $data;
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // Store Data
     public function store(Request $req)
@@ -209,5 +250,4 @@ class CouponController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

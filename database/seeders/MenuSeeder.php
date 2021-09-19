@@ -21,6 +21,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/dashboard/',
             'icon_url' => 'fa-tachometer-alt',
+            'android_icon' => '@drawable/ic_tachometer',
             'order' => 1
         ]);
 
@@ -29,6 +30,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/cashier/',
             'icon_url' => 'fa-cash-register',
+            'android_icon' => '@drawable/ic_cash_register_solid',
             'order' => 2
         ]);
 
@@ -37,6 +39,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/other-transaction/',
             'icon_url' => 'fa-shopping-cart',
+            'android_icon' => '@drawable/ic_cash_register_solid',
             'order' => 3
         ]);
 
@@ -45,6 +48,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/customer/',
             'icon_url' => 'fa-users',
+            'android_icon' => '@drawable/ic_users_solid',
             'order' => 3
         ]);
 
@@ -53,6 +57,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/message/',
             'icon_url' => 'fa-envelope',
+            'android_icon' => '',
             'order' => 6
         ]);
 
@@ -61,6 +66,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/product/',
             'icon_url' => 'fa-shopping-basket',
+            'android_icon' => '@drawable/ic_shopping_basket_solid',
             'order' => 11
         ]);
 
@@ -69,6 +75,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/product-material/',
             'icon_url' => 'fa-archive',
+            'android_icon' => '@drawable/ic_archive_solid',
             'order' => 17
         ]);
 
@@ -85,6 +92,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/promo/',
             'icon_url' => 'fa-tags',
+            'android_icon' => '@drawable/ic_tags_solid',
             'order' => 4
         ]);
 
@@ -94,6 +102,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/promo-type/',
             'icon_url' => 'fa-tag',
+            'android_icon' => '@drawable/ic_tag_solid',
             'order' => 44
         ]);
         // end hide
@@ -103,6 +112,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/coupon/',
             'icon_url' => 'fa-percent',
+            'android_icon' => '@drawable/ic_percent_solid',
             'order' => 5
         ]);
 
@@ -111,6 +121,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/cashflow/',
             'icon_url' => 'fa-money-bill-wave',
+            'android_icon' => '@drawable/ic_money_bill_wave_solid',
             'order' => 27
         ]);
 
@@ -119,6 +130,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/po/',
             'icon_url' => 'fa-box',
+            'android_icon' => '@drawable/ic_box_solid',
             'order' => 19
         ]);
 
@@ -127,6 +139,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/expense/',
             'icon_url' => 'fa-receipt',
+            'android_icon' => '@drawable/ic_receipt_solid',
             'order' => 28
         ]);
 
@@ -135,6 +148,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/payroll/',
             'icon_url' => 'fa-money-check-alt',
+            'android_icon' => '@drawable/ic_box_solid',
             'order' => 29
         ]);
 
@@ -143,6 +157,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/absence/',
             'icon_url' => 'fa-user-check',
+            'android_icon' => '@drawable/ic_user_check_solid',
             'order' => 8
         ]);
 
@@ -151,6 +166,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/selling-report-variance.php',
             'icon_url' => 'fa-file',
+            'android_icon' => '@drawable/ic_file_solid',
             'order' => 32
         ]);
 
@@ -167,6 +183,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/cogs-report.php',
             'icon_url' => 'fa-file',
+            'android_icon' => '@drawable/ic_file_solid',
             'order' => 33
         ]);
 
@@ -175,6 +192,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/expense-report.php',
             'icon_url' => 'fa-file',
+            'android_icon' => '@drawable/ic_file_solid',
             'order' => 33
         ]);
 
@@ -183,6 +201,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/profit-defisit-report.php',
             'icon_url' => 'fa-file',
+            'android_icon' => '@drawable/ic_file_solid',
             'order' => 35
         ]);
 
@@ -191,6 +210,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/product-material-report.php',
             'icon_url' => 'fa-file',
+            'android_icon' => '@drawable/ic_file_solid',
             'order' => 34
         ]);
 
@@ -199,6 +219,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/absence-report.php',
             'icon_url' => 'fa-file',
+            'android_icon' => '@drawable/ic_file_solid',
             'order' => 36
         ]);
 
@@ -207,6 +228,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/outlet/',
             'icon_url' => 'fa-store',
+            'android_icon' => '@drawable/ic_store_solid',
             'order' => 37
         ]);
 
@@ -215,6 +237,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/subscription-bill/',
             'icon_url' => 'fa-handshake',
+            'android_icon' => '@drawable/ic_handshake_solid',
             'order' => 39
         ]);
 
@@ -223,6 +246,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/billing/',
             'icon_url' => 'fa-receipt',
+            'android_icon' => '@drawable/ic_receipt_solid',
             'order' => 40
         ]);
 
@@ -231,6 +255,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/user-management/',
             'icon_url' => 'fa-users',
+            'android_icon' => '@drawable/ic_users_solid',
             'order' => 38
         ]);
 
@@ -239,6 +264,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/struct/',
             'icon_url' => 'fa-file-invoice',
+            'android_icon' => '@drawable/ic_file_invoice_solid',
             'order' => 42
         ]);
 
@@ -247,6 +273,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/table/',
             'icon_url' => 'fa-chair',
+            'android_icon' => '@drawable/ic_chair_solid',
             'order' => 41
         ]);
 
@@ -255,6 +282,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 1,
             'navigation_to' => '/unit-of-measurement/',
             'icon_url' => 'fa-balance-scale',
+            'android_icon' => '@drawable/ic_balance_scale_solid',
             'order' => 28
         ]);
 
@@ -263,6 +291,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 1,
             'navigation_to' => '/bank/',
             'icon_url' => 'fa-credit-card',
+            'android_icon' => '',
             'order' => 29
         ]);
 
@@ -271,6 +300,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 1,
             'navigation_to' => '/selling-type/',
             'icon_url' => 'fa-ticket-alt',
+            'android_icon' => '',
             'order' => 30
         ]);
 
@@ -279,6 +309,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/product-category/',
             'icon_url' => 'fa-clipboard-list',
+            'android_icon' => '@drawable/ic_clipboard_list_solid',
             'order' => 13
         ]);
 
@@ -287,6 +318,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/vehicle/',
             'icon_url' => 'fa-truck',
+            'android_icon' => '@drawable/ic_truck_solid',
             'order' => 46
         ]);
 
@@ -295,6 +327,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 1,
             'navigation_to' => '/vehicle-type/',
             'icon_url' => 'fa-truck',
+            'android_icon' => '',
             'order' => 33
         ]);
 
@@ -303,6 +336,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 1,
             'navigation_to' => '/customer-type/',
             'icon_url' => 'fa-users',
+            'android_icon' => '',
             'order' => 34
         ]);
 
@@ -311,6 +345,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 1,
             'navigation_to' => '/payment-method/',
             'icon_url' => 'fa-money-bill-wave',
+            'android_icon' => '',
             'order' => 35
         ]);
 
@@ -319,6 +354,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/profile-management/',
             'icon_url' => 'fa-user-tie',
+            'android_icon' => '@drawable/ic_user_tie_solid',
             'order' => 48
         ]);
 
@@ -327,6 +363,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/help/',
             'icon_url' => 'fa-question-circle',
+            'android_icon' => '@drawable/ic_question_circle_solid',
             'order' => 49
         ]);
 
@@ -394,6 +431,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/open-close-outlet/',
             'icon_url' => 'fa-store',
+            'android_icon' => '@drawable/ic_store_solid',
             'order' => 10
         ]);
 
@@ -402,6 +440,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/delivery-list/',
             'icon_url' => 'fa-shipping-fast',
+            'android_icon' => '@drawable/ic_shipping_fast_solid',
             'order' => 6
         ]);
 
@@ -416,6 +455,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/sale-order-material/',
             'icon_url' => 'fa-clipboard-list',
+            'android_icon' => '@drawable/ic_clipboard_list_solid',
             'order' => 16
         ]);
 
@@ -425,6 +465,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/membership/',
             'icon_url' => 'fa-id-card-alt',
+            'android_icon' => '@drawable/ic_id_card_alt_solid',
             'order' => 22
         ]);
 
@@ -434,6 +475,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/product-status/',
             'icon_url' => 'fa-tasks',
+            'android_icon' => '@drawable/ic_tasks_solid',
             'order' => 25
         ]);
 
@@ -443,6 +485,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/split-printer/',
             'icon_url' => 'fa-print',
+            'android_icon' => '@drawable/ic_baseline_print_24',
             'order' => 26
         ]);
 
@@ -451,6 +494,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/product-variance/',
             'icon_url' => 'fa-shopping-basket',
+            'android_icon' => '@drawable/ic_shopping_basket_solid',
             'order' => 12
         ]);
 
@@ -459,6 +503,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/sale-order/',
             'icon_url' => 'fa-box-tissue',
+            'android_icon' => '@drawable/ic_box_tissue_solid',
             'order' => 20
         ]);
 
@@ -466,6 +511,7 @@ class MenuSeeder extends Seeder
             'name' => 'Laporan Penjualan',
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/selling-report-variance.php',
+            'android_icon' => '@drawable/ic_file_solid',
             'icon_url' => 'fa-file',
             'order' => 9
         ]);
@@ -484,6 +530,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/referal-code/',
             'icon_url' => 'fa-ad',
+            'android_icon' => '@drawable/ic_ad_solid',
             'order' => 24
         ]);
 
@@ -493,6 +540,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/marketing-partner/',
             'icon_url' => 'fa-handshake',
+            'android_icon' => '@drawable/ic_handshake_solid',
             'order' => 23
         ]);
 
@@ -501,6 +549,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/product-stock/',
             'icon_url' => 'fa-boxes',
+            'android_icon' => '@drawable/ic_boxes_solid',
             'order' => 14
         ]);
 
@@ -509,6 +558,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/purchase-order-material/',
             'icon_url' => 'fa-clipboard-list',
+            'android_icon' => '@drawable/ic_clipboard_list_solid',
             'order' => 15
         ]);
 
@@ -522,6 +572,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/supplier/',
             'icon_url' => 'fa-people-carry',
+            'android_icon' => '@drawable/ic_people_carry_solid',
             'order' => 16
         ]);
 
@@ -530,6 +581,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/product-recipe/',
             'icon_url' => 'fa-clipboard-list',
+            'android_icon' => '@drawable/ic_clipboard_list_solid',
             'order' => 18
         ]);
 
@@ -538,6 +590,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/cashflow/',
             'icon_url' => 'fa-money-bill-wave',
+            'android_icon' => '@drawable/ic_money_bill_wave_solid',
             'order' => 7
         ]);
 
@@ -546,6 +599,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/form-template/',
             'icon_url' => 'fa-pager',
+            'android_icon' => '@drawable/ic_pager_solid',
             'order' => 30
         ]);
 
@@ -554,6 +608,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/print-qrcode/',
             'icon_url' => 'fa-qrcode',
+            'android_icon' => '@drawable/ic_qrcode_solid',
             'order' => 31
         ]);
 
@@ -562,6 +617,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/printer-setting/',
             'icon_url' => 'fa-print',
+            'android_icon' => '@drawable/ic_baseline_print_24',
             'order' => 43
         ]);
 
@@ -570,6 +626,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/outlet-pin/',
             'icon_url' => 'fa-lock',
+            'android_icon' => '@drawable/ic_lock_solid',
             'order' => 45
         ]);
 
@@ -578,8 +635,16 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/outlet-features/',
             'icon_url' => 'fa-cogs',
+            'android_icon' => '@drawable/ic_cogs_solid',
             'order' => 47
         ]);
 
+        DB::table('menus')->insert([
+            'name' => 'Interaksi',
+            'menu_type_id' => 1,
+            'navigation_to' => '/interaction/',
+            'icon_url' => 'fa-headset',
+            'order' => 2
+        ]);
     }
 }
