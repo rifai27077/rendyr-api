@@ -784,6 +784,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Detail Page
     $router->get('/promo/get-products/{id}', 'PromoController@detail');
     $router->get('/promo/{id}', 'PromoController@get');
+    // chart
+    $router->get('/promos/chart/{outletId}/total-order', 'PromoController@getChartOrder');
+    $router->get('/promos/chart/{outletId}/total-price', 'PromoController@getChartPrice');
 
 
     /**

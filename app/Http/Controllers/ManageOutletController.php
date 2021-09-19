@@ -34,8 +34,12 @@ class ManageOutletController extends Controller
             //     $data = $data->where('is_suspended', 0);
             // }
             
-            if($req->is_approach){
-                $data = $data->has('interactions');
+            if($req->is_approach && $req->is_approach != ''){
+                if($req->is_approach == 1){
+                    $data = $data->has('interactions');
+                }else{
+                    $data = $data->doesntHave('interactions');
+                }
             }
 
             if($req->expire_this_week){

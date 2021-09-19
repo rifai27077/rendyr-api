@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Promo;
+use App\Models\OrderDetail;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -148,6 +149,47 @@ class PromoController extends Controller
                 })
                 ->make(true);
         } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Get Chart
+    public function getChartOrder(Request $req, $outletId)
+    {
+        try {
+            // Query Data
+            $promo = Promo::where('outlet_id', $outletId)->where('name', '!=', 'Tidak Ada Promo')->get();
+
+            $order = OrderDetail::selectRaw('count(*) as count_id, promo_id')
+                    ->whereIn('promo_id', $promo->pluck('id'))
+                    ->groupBy('promo_id')
+                    ->get();
+
+            $data = ['value' => [],'data' => $order->pluck('count_id', 'promo_id'), 'categories' => $promo->pluck('name'), 'promo_id' => $promo->pluck('id')];
+            return $data;
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Get Chart
+    public function getChartPrice(Request $req, $outletId)
+    {
+        try {
+            // Query Data
+            $promo = Promo::where('outlet_id', $outletId)->where('name', '!=', 'Tidak Ada Promo')->get();
+            $order = OrderDetail::selectRaw('SUM(promo_amount) as total_amount, promo_id')
+                    ->whereIn('promo_id', $promo->pluck('id'))
+                    ->groupBy('promo_id')
+                    ->get();
+
+            $data = ['value' => [],'data' => $order->pluck('total_amount', 'promo_id'), 'categories' => $promo->pluck('name'), 'promo_id' => $promo->pluck('id')];
+            return $data;
+        } catch (\Exception $e) {
+            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
