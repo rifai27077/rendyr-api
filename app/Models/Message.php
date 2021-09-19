@@ -10,9 +10,7 @@ class Message extends Model
 {
 
     // Menggunakan Factory
-    use HasFactory;
-
-   
+    use HasFactory;       
 
     // Definisikan Table
     protected $table = 'messages';
