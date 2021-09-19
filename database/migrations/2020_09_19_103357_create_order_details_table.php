@@ -34,6 +34,10 @@ class CreateOrderDetailsTable extends Migration
             $table->decimal('total_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);
             $table->string('item_notes');
+            // for sales order & quotation
+            $table->decimal('unit_amount', 19, 2);
+            $table->integer('discount_percentage');
+            $table->decimal('discount_amount', 19, 2)->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

@@ -7,10 +7,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class OrderDetail extends Model
-{
+{    
 
-    // Menggunakan Factory
-    use HasFactory;
+    // Menggunakan Factory    
+    use HasFactory;    
 
     // Menggunakan Soft Deletes
     use SoftDeletes;
@@ -19,13 +19,11 @@ class OrderDetail extends Model
     protected $table = 'order_details';
 
     // Guarded Column
-    protected $guarded = [];
-
+    protected $guarded = [];    
 
     /**
      * Eloquent Relation
-     */
-
+     */     
 
     // Belongs
     public function outlet()
@@ -57,7 +55,5 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(ProductVariance::class);
     }
-
-    // Has
 
 }
