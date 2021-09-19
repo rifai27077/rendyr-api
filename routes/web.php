@@ -2,6 +2,8 @@
 
 /** @var \Laravel\Lumen\Routing\Router $router */
 
+use App\Http\Controllers\OrderTransactionController;
+
 /*
 |--------------------------------------------------------------------------
 | Application Routes
@@ -487,6 +489,17 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Check New Order
     $router->get('/order/check-new-order', 'OrderController@checkNewOrder');
 
+
+    /**
+     * Sales Order / Order Transaction Route
+     */
+
+    // index page
+    $router->get('/order-transactions', 'OrderTransactionController@index');
+    // store
+    $router->post('/order-transaction', 'OrderTransactionController@store');
+    // update
+    $router->put('/order-transaction/{id}', 'OrderTransactionController@update');
 
     /**
      * Other Transaction Route

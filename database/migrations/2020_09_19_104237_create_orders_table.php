@@ -23,6 +23,8 @@ class CreateOrdersTable extends Migration
             $table->integer('coupon_id');
             $table->integer('workstate_id');
             $table->integer('order_type_id');
+            // for sales order
+            $table->integer('quotation_id')->nullable();
 
             //
             $table->string('code');
@@ -40,10 +42,9 @@ class CreateOrdersTable extends Migration
             $table->string('order_type_name')->default('');
             $table->string('order_type_description')->default(''); // order type => ojek online dan bungkus
             // for sales order
+            $table->integer('source_input')->nullable();
             $table->decimal('surcharge_amount', 19, 2)->default(0);
             $table->decimal('total_discount_amount', 19, 2)->default(0);
-            $table->integer('quotation_id')->nullable();
-            $table->integer('source_input')->nullable();
 
             $table->text('description')->default('');
             $table->softDeletes();
