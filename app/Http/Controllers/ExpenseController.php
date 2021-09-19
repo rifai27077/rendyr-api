@@ -36,16 +36,18 @@ class ExpenseController extends Controller
     // Index Page
     public function index(Request $req)
     {
-        $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function (Builder $query) {
-            $query->where('is_general', 1);
-        });
+        $data = Expense::where('outlet_id', $req->outlet_id);
+        // $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function (Builder $query) {
+        //     $query->where('is_general', 1);
+        // });
 
         if ($req->endDate && $req->startDate) {
             $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
         }
 
         // Return DataTable
-        return DataTables::of($data->orderBy('expense_date', 'DESC')->get())
+        // return DataTables::of($data->orderBy('expense_date', 'DESC')->get())
+        return DataTables::of($data->get())
             ->addIndexColumn()
             ->addColumn('action', function ($data) use ($req) {
                 $url = 'expense';
@@ -63,6 +65,20 @@ class ExpenseController extends Controller
             })
             ->rawColumns(['action'])
             ->make(true);
+    }
+    public function summary(Request $req)
+    {
+        // dd($req->outlet_id);
+        $data = Expense::where('outlet_id', $req->outlet_id)->selectRaw('SUM(amount) as amount');
+        // $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function (Builder $query) {
+        //     $query->where('is_general', 1);
+        // })->selectRaw('SUM(amount) as amount');
+
+        if ($req->endDate && $req->startDate) {
+            $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
+        }
+
+        return response()->json($data->get());
     }
 
 

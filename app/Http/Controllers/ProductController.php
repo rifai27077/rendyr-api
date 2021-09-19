@@ -549,6 +549,23 @@ class ProductController extends Controller
         }
     }
 
+    // general product graphic
+    public function generalGraphic(Request $req)
+    {
+        try {
+            // Query Data
+            $data = OrderDetail::with('order')->where([
+                ['outlet_id', $req->outlet_id],
+                
+            ])->selectRaw('MONTH(created_at) as month,final_amount,product_id')->orderBy('month')->get();
+            
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Store Data
     public function store(Request $req)
     {

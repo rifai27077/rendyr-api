@@ -117,6 +117,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * CashFlow Route
      */
     $router->get('/cashflows', 'CashFlowController@index');
+    $router->get('/cashflows/summary', 'CashFlowController@summary');
     $router->get('/cashflow/{id}', 'CashFlowController@get');
     $router->post('/cashflow', 'CashFlowController@store');
     $router->put('/cashflow/{id}', 'CashFlowController@update');
@@ -260,6 +261,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Expense Index Page
     $router->get('/expenses', 'ExpenseController@index');
+    // summary
+    $router->get('/expense/summary', 'ExpenseController@summary');
     // Store Data
     $router->post('/expense', 'ExpenseController@store');
     // Update Data
@@ -658,6 +661,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
     $router->get('/products/all', 'ProductController@all');
     
+    // graphic
+    $router->get('/products/general-graphic', 'ProductController@generalGraphic');
+
+    
     $router->get('/products/fetch', 'ProductController@fetch');
     $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
     $router->get('/other-products', 'ProductController@otherProductDataTable');
@@ -711,7 +718,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Index Page
     $router->get('/product-materials/get-product-recipe', 'ProductMaterialController@getRecipeDataTable');
     $router->get('/product-materials/get-product-material', 'ProductMaterialController@getMaterialDataTable');
-    $router->get('/product-materials/get-all', 'ProductMaterialController@getAll');
+    $router->get('/product-materials/get-material', 'ProductMaterialController@getMaterial');
+    $router->get('/product-materials/get-receipe', 'ProductMaterialController@getReceipe');
     // Create Page
     $router->post('/product-material', 'ProductMaterialController@store');
     // Update Page

@@ -47,7 +47,7 @@ class PoController extends Controller
     public function getRecipeDataTable(Request $req)
     {
         try {
-            $data = StockJournal::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            $data = StockJournal::where('outlet_id', $req->outlet_id)->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
             });
             if($req->product){
@@ -88,7 +88,7 @@ class PoController extends Controller
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
                 ->addColumn('type', function ($data) {
-                    return $data->productMaterial->productXProductMaterial->product->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
+                    return $data->productMaterial->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
                 })
                 ->addColumn('material_name', function ($data) {
                     return $data->productMaterial->name ?? '';
@@ -179,80 +179,342 @@ class PoController extends Controller
     // Sum Recipe
     public function getSumRecipe(Request $req)
     {
-        $in = StockJournal::where('outlet_id', $req->outlet_id);
+        if($req->status == 2){
+    
+            $in = StockJournal::where('outlet_id', $req->outlet_id);
+  
+            if($req->product){
+                    $product = json_decode($req->product);
+                    $in = $in->whereIn('product_material_id',$product);
+                  
+            }
+
+            if ($req->startDate && $req->endDate) {
+                $in = $in->WhereDate('created_at','>=', $req->startDate);
+                $in = $in->WhereDate('created_at','<=', $req->endDate);
+                
+            }else{
+                $in = $in->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                
+            }
+
+              // check by product
+              if($req->product){
+                // dd($req->product);
+                    $product = json_decode($req->product);
+                    $in->whereIn('product_material_id',$product);
+                }
+            
+
+            $in = $in->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->selectRaw('SUM(unit_price*quantity) as total_amount_in,SUM(quantity) as quantity_in, product_material_id')->where('in_out',0)->get();
+            
+                $out = (object) [ 
+                    [
+                        "total_amount_out" => "0",
+                        "quantity_out" => "0",
+                        "product_material_id" => ""
+                    ]
+                
+                ];
+
+          
+            
+            //maxIn
+            $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
+        
+            if ($req->startDate && $req->endDate) {
+                $maxIn = $maxIn->WhereDate('created_at','>=', $req->startDate);
+                $maxIn = $maxIn->WhereDate('created_at','<=', $req->endDate);
+            
+            }else{
+                $maxIn = $maxIn->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+            
+            }
+
+            // check by product
+            if($req->product){
+                // dd($req->product);
+                    $product = json_decode($req->product);
+                    $maxIn->whereIn('product_material_id',$product);
+            }
+    
+            $maxIn = $maxIn->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->selectRaw('MAX(quantity) as max_quantity_in, product_material_id')->where('in_out',0)->first();
+    
+            if($maxIn['product_material_id'] != null){
+                $maxIn['product_material_id'] = $maxIn->productMaterial->name;
+                
+            }else{
+                $maxIn['product_material_id'] = "";
+            }
+
+            $maxOut = (array) [ 
+                    "max_quantity_out" => "0",
+                    "product_material_id" => ""
+            ];
+
+            
+
+            // minIn
+            $minIn = StockJournal::where('outlet_id', $req->outlet_id);
+            
+            if ($req->startDate && $req->endDate) {
+                $minIn = $minIn->WhereDate('created_at','>=', $req->startDate);
+                $minIn = $minIn->WhereDate('created_at','<=', $req->endDate);
+                
+            }else{
+                $minIn = $minIn->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $minIn = $minIn->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                
+            }
+
+             // check by product
+             if($req->product){
+                // dd($req->product);
+                    $product = json_decode($req->product);
+                    $minIn->whereIn('product_material_id',$product);
+            }
+        
+            $minIn = $minIn->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->selectRaw('MIN(quantity) as min_quantity_in, product_material_id')->where('in_out',0)->first();
+        
+        
+             if($minIn['product_material_id'] != null){
+                $minIn['product_material_id'] = $minIn->productMaterial->name;
+                
+                
+            }else{
+                $minIn['product_material_id'] = "";
+            }
+        
+            $minOut = (array) [ 
+                "min_quantity_out" => "0",
+                "product_material_id" => ""
+            ];
+        
+           
+
+        }else if($req->status == 3){
         
         $out = StockJournal::where('outlet_id', $req->outlet_id);
         
         if($req->product){
                 $product = json_decode($req->product);
-                $in = $in->whereIn('product_material_id',$product);
                 $out = $out->whereIn('product_material_id',$product);
                 // dd($product);
         }
         
         if ($req->startDate && $req->endDate) {
-            $in = $in->WhereDate('created_at','>=', $req->startDate);
-            $in = $in->WhereDate('created_at','<=', $req->endDate);
             $out = $out->WhereDate('created_at','>=', $req->startDate);
             $out = $out->WhereDate('created_at','<=', $req->endDate);
         }else{
-            $in = $in->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-            $in = $in->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             $out = $out->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
             $out = $out->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
         }
 
-        $in = $in->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-            $query->where('is_retail', 0);
-        })->selectRaw('SUM(unit_price*quantity) as total_amount_in,SUM(quantity) as quantity_in, product_material_id')->where('in_out',0)->get();
-
-        $out = $out->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        if($req->product){
+            // dd($req->product);
+                $product = json_decode($req->product);
+                $out->whereIn('product_material_id',$product);
+        }
+        
+        $out = $out->whereHas('productMaterial', function (Builder $query) {
             $query->where('is_retail', 0);
         })->selectRaw('SUM(unit_price*quantity) as total_amount_out,SUM(quantity) as quantity_out, product_material_id')->where('in_out',1)->get();
+        
+        $in = (object) [ 
+            [
+                "total_amount_in" => "0",
+                "quantity_in" => "0",
+                "product_material_id" => ""
+            ]
+        
+        ];
 
         
 
-        // max quantity
-        $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
-        
-        $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
+        // maxOut
+            $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
+           
+            if ($req->startDate && $req->endDate) {
+                
+                $maxOut = $maxOut->WhereDate('created_at','>=', $req->startDate);
+                $maxOut = $maxOut->WhereDate('created_at','<=', $req->endDate);
+            }else{
+                
+                $maxOut = $maxOut->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+            }
+
+              // check by product
+              if($req->product){
+                // dd($req->product);
+                    $product = json_decode($req->product);
+                    $maxOut->whereIn('product_material_id',$product);
+                }
+            
+    
+            $maxOut = $maxOut->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->selectRaw('MAX(quantity) as max_quantity_out, product_material_id')->where('in_out',1)->first();
+    
+            
+                
+            if($maxOut['product_material_id'] != null){
+                $maxOut['product_material_id'] = $maxOut->productMaterial->name;
+                
+            }else{
+                $maxOut['product_material_id'] ="";
+            }
+
+            $maxIn = (array) [ 
+                "max_quantity_in" => "0",
+                "product_material_id" => ""
+            ];
+
+        // minOut
        
+        
+        $minOut = StockJournal::where('outlet_id', $req->outlet_id);
+        
+
         if ($req->startDate && $req->endDate) {
-            $maxIn = $maxIn->WhereDate('created_at','>=', $req->startDate);
-            $maxIn = $maxIn->WhereDate('created_at','<=', $req->endDate);
-            $maxOut = $maxOut->WhereDate('created_at','>=', $req->startDate);
-            $maxOut = $maxOut->WhereDate('created_at','<=', $req->endDate);
+           
+            $minOut = $minOut->WhereDate('created_at','>=', $req->startDate);
+            $minOut = $minOut->WhereDate('created_at','<=', $req->endDate);
         }else{
-            $maxIn = $maxIn->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-            $maxIn = $maxIn->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
-            $maxOut = $maxOut->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-            $maxOut = $maxOut->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+            $minOut = $minOut->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+            $minOut = $minOut->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
         }
 
-        $maxIn = $maxIn->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-            $query->where('is_retail', 0);
-        })->selectRaw('MAX(quantity) as max_quantity_in, product_material_id')->where('in_out',0)->first();
+          // check by product
+          if($req->product){
+            // dd($req->product);
+                $product = json_decode($req->product);
+                $minOut->whereIn('product_material_id',$product);
+            }
+        
 
-        $maxOut = $maxOut->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        $minOut = $minOut->whereHas('productMaterial', function (Builder $query) {
             $query->where('is_retail', 0);
-        })->selectRaw('MAX(quantity) as max_quantity_out, product_material_id')->where('in_out',1)->first();
+        })->selectRaw('MIN(quantity) as min_quantity_out, product_material_id')->where('in_out',1)->first();
 
-        // dd($maxIn['product_material_id']);
-        if($maxIn['product_material_id'] != null){
-            $maxIn['product_material_id'] = $maxIn->productMaterial->name;
+
+        if($minOut['product_material_id'] != null){
+            $minOut['product_material_id'] = $minOut->productMaterial->name;
             
         }else{
-            $maxIn['product_material_id'] = "";
+            $minOut['product_material_id'] = "";
         }
 
-        if($maxOut['product_material_id'] != null){
-            $maxOut['product_material_id'] = $maxOut->productMaterial->name;
+        $minIn = (array) [ 
+            "min_quantity_in" => "0",
+            "product_material_id" => ""
+        ];
             
-        }else{
-            $maxOut['product_material_id'] ="";
-        }
 
-        // min quantity
+        }else{
+
+            // in out
+
+            $in = StockJournal::where('outlet_id', $req->outlet_id);
+        
+            $out = StockJournal::where('outlet_id', $req->outlet_id);
+            
+            if($req->product){
+                    $product = json_decode($req->product);
+                    $in = $in->whereIn('product_material_id',$product);
+                    $out = $out->whereIn('product_material_id',$product);
+                    // dd($product);
+            }
+            
+            if ($req->startDate && $req->endDate) {
+                $in = $in->WhereDate('created_at','>=', $req->startDate);
+                $in = $in->WhereDate('created_at','<=', $req->endDate);
+                $out = $out->WhereDate('created_at','>=', $req->startDate);
+                $out = $out->WhereDate('created_at','<=', $req->endDate);
+            }else{
+                $in = $in->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+            }
+    
+            // check by product
+            if($req->product){
+                // dd($req->product);
+                    $product = json_decode($req->product);
+                    $in->whereIn('product_material_id',$product);
+                    $out->whereIn('product_material_id',$product);
+                }
+
+            $in = $in->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->selectRaw('SUM(unit_price*quantity) as total_amount_in,SUM(quantity) as quantity_in, product_material_id')->where('in_out',0)->get();
+    
+            $out = $out->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->selectRaw('SUM(unit_price*quantity) as total_amount_out,SUM(quantity) as quantity_out, product_material_id')->where('in_out',1)->get();
+    
+            
+            
+            // max in out
+            $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
+        
+            $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
+           
+            if ($req->startDate && $req->endDate) {
+                $maxIn = $maxIn->WhereDate('created_at','>=', $req->startDate);
+                $maxIn = $maxIn->WhereDate('created_at','<=', $req->endDate);
+                $maxOut = $maxOut->WhereDate('created_at','>=', $req->startDate);
+                $maxOut = $maxOut->WhereDate('created_at','<=', $req->endDate);
+            }else{
+                $maxIn = $maxIn->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+            }
+
+              // check by product
+              if($req->product){
+                // dd($req->product);
+                    $product = json_decode($req->product);
+                    $maxIn->whereIn('product_material_id',$product);
+                    $maxOut->whereIn('product_material_id',$product);
+                }
+            
+    
+            $maxIn = $maxIn->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->selectRaw('MAX(quantity) as max_quantity_in, product_material_id')->where('in_out',0)->first();
+    
+            $maxOut = $maxOut->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->selectRaw('MAX(quantity) as max_quantity_out, product_material_id')->where('in_out',1)->first();
+    
+            // dd($maxIn['product_material_id']);
+            if($maxIn['product_material_id'] != null){
+                $maxIn['product_material_id'] = $maxIn->productMaterial->name;
+                
+            }else{
+                $maxIn['product_material_id'] = "";
+            }
+    
+            if($maxOut['product_material_id'] != null){
+                $maxOut['product_material_id'] = $maxOut->productMaterial->name;
+                
+            }else{
+                $maxOut['product_material_id'] ="";
+            }
+        
+            // min in out
+
         $minIn = StockJournal::where('outlet_id', $req->outlet_id);
         
         $minOut = StockJournal::where('outlet_id', $req->outlet_id);
@@ -270,11 +532,19 @@ class PoController extends Controller
             $minOut = $minOut->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
         }
 
-        $minIn = $minIn->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            // check by product
+            if($req->product){
+                // dd($req->product);
+                    $product = json_decode($req->product);
+                    $minIn->whereIn('product_material_id',$product);
+                    $minOut->whereIn('product_material_id',$product);
+                }
+
+        $minIn = $minIn->whereHas('productMaterial', function (Builder $query) {
             $query->where('is_retail', 0);
         })->selectRaw('MIN(quantity) as min_quantity_in, product_material_id')->where('in_out',0)->first();
 
-        $minOut = $minOut->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        $minOut = $minOut->whereHas('productMaterial', function (Builder $query) {
             $query->where('is_retail', 0);
         })->selectRaw('MIN(quantity) as min_quantity_out, product_material_id')->where('in_out',1)->first();
 
@@ -292,6 +562,93 @@ class PoController extends Controller
         }else{
             $minOut['product_material_id'] = "";
         }
+
+        }
+        
+
+        // max quantity
+        // check in or out selected
+            // $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
+        
+            // $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
+           
+            // if ($req->startDate && $req->endDate) {
+            //     $maxIn = $maxIn->WhereDate('created_at','>=', $req->startDate);
+            //     $maxIn = $maxIn->WhereDate('created_at','<=', $req->endDate);
+            //     $maxOut = $maxOut->WhereDate('created_at','>=', $req->startDate);
+            //     $maxOut = $maxOut->WhereDate('created_at','<=', $req->endDate);
+            // }else{
+            //     $maxIn = $maxIn->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+            //     $maxIn = $maxIn->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+            //     $maxOut = $maxOut->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+            //     $maxOut = $maxOut->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+            // }
+    
+            // $maxIn = $maxIn->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            //     $query->where('is_retail', 1);
+            // })->selectRaw('MAX(quantity) as max_quantity_in, product_material_id')->where('in_out',0)->first();
+    
+            // $maxOut = $maxOut->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            //     $query->where('is_retail', 1);
+            // })->selectRaw('MAX(quantity) as max_quantity_out, product_material_id')->where('in_out',1)->first();
+    
+            // // dd($maxIn['product_material_id']);
+            // if($maxIn['product_material_id'] != null){
+            //     $maxIn['product_material_id'] = $maxIn->productMaterial->name;
+                
+            // }else{
+            //     $maxIn['product_material_id'] = "";
+            // }
+    
+            // if($maxOut['product_material_id'] != null){
+            //     $maxOut['product_material_id'] = $maxOut->productMaterial->name;
+                
+            // }else{
+            //     $maxOut['product_material_id'] ="";
+            // }
+        
+       
+
+        // min quantity
+        // $minIn = StockJournal::where('outlet_id', $req->outlet_id);
+        
+        // $minOut = StockJournal::where('outlet_id', $req->outlet_id);
+        
+
+        // if ($req->startDate && $req->endDate) {
+        //     $minIn = $minIn->WhereDate('created_at','>=', $req->startDate);
+        //     $minIn = $minIn->WhereDate('created_at','<=', $req->endDate);
+        //     $minOut = $minOut->WhereDate('created_at','>=', $req->startDate);
+        //     $minOut = $minOut->WhereDate('created_at','<=', $req->endDate);
+        // }else{
+        //     $minIn = $minIn->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+        //     $minIn = $minIn->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+        //     $minOut = $minOut->WhereDate('created_at','>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+        //     $minOut = $minOut->WhereDate('created_at','<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+        // }
+
+        // $minIn = $minIn->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        //     $query->where('is_retail', 1);
+        // })->selectRaw('MIN(quantity) as min_quantity_in, product_material_id')->where('in_out',0)->first();
+
+        // $minOut = $minOut->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+        //     $query->where('is_retail', 1);
+        // })->selectRaw('MIN(quantity) as min_quantity_out, product_material_id')->where('in_out',1)->first();
+
+        //  if($minIn['product_material_id'] != null){
+        //     $minIn['product_material_id'] = $maxIn->productMaterial->name;
+            
+            
+        // }else{
+        //     $minIn['product_material_id'] = "";
+        // }
+
+        // if($maxOut['product_material_id'] != null){
+        //     $minOut['product_material_id'] = $maxOut->productMaterial->name;
+            
+        // }else{
+        //     $minOut['product_material_id'] = "";
+        // }
 
         $data = [];
         array_push($data,$in,$out,$maxIn,$minIn,$maxOut,$minOut);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CashFlow;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
@@ -43,7 +44,7 @@ class CashFlowController extends Controller
         $kredit = collect(CashFlow::where([
             ['is_debit', 0],
             ['outlet_id', $outlet_id]
-        ])->get())->map(function ($item) {
+        ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->get())->map(function ($item) {
             $item['kredit'] = $item->amount;
             $item['debit'] = 0;
             return $item;
@@ -51,12 +52,12 @@ class CashFlowController extends Controller
         $debit = collect(CashFlow::where([
             ['is_debit', 1],
             ['outlet_id', $outlet_id]
-        ])->get())->map(function ($item) {
+        ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->get())->map(function ($item) {
             $item['debit'] = $item->amount;
             $item['kredit'] = 0;
             return $item;
         });
-        return $kredit->merge($debit)->sortDesc();
+        return $kredit->merge($debit);
     }
 
 
@@ -86,7 +87,7 @@ class CashFlowController extends Controller
                     $item['kredit'] = 0;
                     return $item;
                 });
-                $data = $kredit->merge($debit)->orderBy('created_at', 'DESC');
+                $data = $kredit->merge($debit);
             }
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -123,30 +124,34 @@ class CashFlowController extends Controller
     public function summary(Request $req)
     {
         try {
-
-            $data = $this->checkData($req->outlet_id);
+            $data = [];
+            // $data = $this->checkData($req->outlet_id)
+            $kredit = CashFlow::where([
+                ['is_debit', 0],
+                ['outlet_id',$req->outlet_id]
+            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountKredit')->get();
+            $debit = CashFlow::where([
+                ['is_debit', 1],
+                ['outlet_id',$req->outlet_id]
+            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountDebit')->get();
+            array_push($data,$kredit[0],$debit[0]);
+            // $data = $kredit->merge($debit)->sortDesc();
 
             // Filter start_date & end_date
-            $cashflow = Cashflow::where('outlet_id', $req->outlet_id);
+            // $cashflow = Cashflow::where('outlet_id', $req->outlet_id);
             
             if ($req->startDate && $req->endDate) {
-                $kredit = collect(CashFlow::where([
+                $data = [];
+                $kredit = CashFlow::where([
+                    ['is_debit', 0],
+                    ['outlet_id',$req->outlet_id]
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->selectRaw('SUM(amount) as sumAmountKredit')->get();
+                $debit = CashFlow::where([
                     ['is_debit', 1],
-                    ['outlet_id', $req->outlet_id]
-                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function ($item) {
-                    $item['kredit'] = $item->amount;
-                    $item['debit'] = 0;
-                    return $item;
-                });
-                $debit = collect(CashFlow::where([
-                    ['is_debit', 1],
-                    ['outlet_id', $req->outlet_id]
-                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function ($item) {
-                    $item['debit'] = $item->amount;
-                    $item['kredit'] = 0;
-                    return $item;
-                });
-                $data = $kredit->merge($debit)->orderBy('created_at', 'DESC');
+                    ['outlet_id',$req->outlet_id]
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->selectRaw('SUM(amount) as sumAmountDebit')->get();
+                
+                array_push($data,$kredit[0],$debit[0]);
             }
            
             return response()->json($data);

@@ -40,9 +40,21 @@ class TestController extends Controller
 
             
 
-        $data = StockJournal::where('outlet_id', 2)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-            $query->where('is_retail', 1);
-        })->selectRaw('MIN(quantity) as min_quantity_out, product_material_id')->where('in_out',1)->where('quantity','min_quantity_out')->first();
+            $data = OrderDetail::with('order')->where([
+                ['outlet_id', 2],
+                
+            ])->selectRaw('MONTH(created_at) as month,SUM(final_amount) as final_amount,product_id')->groupBy(['product_id','month'])->orderBy('month')->get();
+
+            
+            // $debit = collect(CashFlow::where([
+            //     ['is_debit', 1],
+            //     ['outlet_id', 2]
+            // ])->get())->map(function ($item) {
+            //     $item['debit'] = $item->amount;
+            //     $item['kredit'] = 0;
+            //     return $item;
+            // });
+            // $data = $debit;
 
            
             // $data = OrderDetail::with('order')->where([
