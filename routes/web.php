@@ -950,6 +950,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product-get', 'ReportController@product');
     $router->get('/product-category-get/{id}', 'ReportController@productType');
 
+    /**
+     * Quotation
+     */
+    // all
+    $router->get('/quotations', 'QuotationController@index');
+    // store
+    $router->post('/quotations', 'QuotationController@store');
 
     /**
      * Role Route

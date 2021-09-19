@@ -30,6 +30,7 @@ use App\Models\SaleOrder;
 use App\Models\StockJournal;
 use Mockery\Undefined;
 use App\Models\ProductMaterial;
+use App\Models\Quotation;
 
 class TestController extends Controller
 {
@@ -40,12 +41,7 @@ class TestController extends Controller
 
             
 
-            $data = OrderDetail::with('order')->where([
-                ['outlet_id', 2],
-                
-            ])->selectRaw('MONTH(created_at) as month,SUM(final_amount) as final_amount,product_id')->groupBy(['product_id','month'])->orderBy('month')->get();
-
-            
+            $data = Quotation::where('outlet_id', 2)->get();            
             // $debit = collect(CashFlow::where([
             //     ['is_debit', 1],
             //     ['outlet_id', 2]

@@ -29,7 +29,7 @@ class CreateQuotationDetailsTable extends Migration
             $table->decimal('unit_amount', 19, 2);
             $table->decimal('amount', 19, 2);
             $table->integer('product_variance_amount');
-            $table->integer('discount_amount', 19, 2)->default(0);
+            $table->integer('discount_amount')->default(0);
             $table->decimal('total_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);
             $table->string('item_notes');               
