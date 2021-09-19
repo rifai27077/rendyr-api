@@ -8,10 +8,17 @@ use App\Models\OrderDetail;
 use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class OrderTransactionController extends Controller
 {
+
+    // validation
+    private function validation(Request $req)
+    {
+        return $validator = Validator::make($req->all(), [], []);
+    }
 
     // index page datatable
     public function index(Request $req)
@@ -41,6 +48,12 @@ class OrderTransactionController extends Controller
     // store
     public function store(Request $req)
     {
+        // validate form
+        $validator = $this->validation($req);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        // operation
         DB::transaction(function () use ($req) {
             $workstate = Workstate::whereId(1)->first();
             $order = new Order;
@@ -82,6 +95,12 @@ class OrderTransactionController extends Controller
     // update
     public function update(Request $req, $id)
     {
+        // validate form
+        $validator = $this->validation($req);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        // operation
         DB::transaction(function () use ($req, $id) {
             $workstate = Workstate::whereId(1)->first();
             $order = Order::find($id);
@@ -123,5 +142,4 @@ class OrderTransactionController extends Controller
             ], 200);
         });
     }
-
 }
