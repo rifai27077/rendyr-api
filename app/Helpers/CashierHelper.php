@@ -274,7 +274,7 @@ class CashierHelper
         } else {
             $resultCode = str_pad(($payment->count() + 1), 2, 0, STR_PAD_LEFT);
         }
-        return "SO-" . date('ymd') . $resultCode;
+        return "SO-" . date('Ymd') . $resultCode;
     }
 
     // Mengurangi Stock di Inventori

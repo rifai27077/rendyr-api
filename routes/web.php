@@ -676,11 +676,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/products/get-no-product-material', 'ProductController@getNoProductMaterial');
     $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
     $router->get('/products/all', 'ProductController@all');
-    
+
     // graphic
     $router->get('/products/general-graphic', 'ProductController@generalGraphic');
 
-    
+
     $router->get('/products/fetch', 'ProductController@fetch');
     $router->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
     $router->get('/other-products', 'ProductController@otherProductDataTable');

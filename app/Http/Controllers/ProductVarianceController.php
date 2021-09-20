@@ -86,10 +86,6 @@ class ProductVarianceController extends Controller
             $query->where('product_id', $productId);
         })->get()->transform(function (ProductVariance $item) {
             $item['additional_price'] = $item->productXProductVariance->additional_price ?? 0;
-            return $item;
-        });
-        // remove unused data
-        $data = $data->map(function ($item) {
             return collect($item)->forget('product_x_product_variance');
         });
         // return JSON

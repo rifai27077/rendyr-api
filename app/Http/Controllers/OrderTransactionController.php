@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
+use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Models\ProductXProductMaterial;
 use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +19,22 @@ class OrderTransactionController extends Controller
     // validation
     private function validation(Request $req)
     {
-        return $validator = Validator::make($req->all(), [], []);
+        return $validator = Validator::make($req->all(), [
+            'quotation_id' => 'nullable|exists:quotations,id',
+            'customer_id' => 'required|exists:customers,id',
+            'address' => 'required',
+            'surcharge' => 'nullable',
+            'shipping_fee' => 'required'
+        ], [
+            'required' => ':attribute harus diisi',
+            'exists' => 'data tidak valid',
+        ], [
+            'quotation_id' => 'Quotation',
+            'customer_id' => 'Pelanggan',
+            'address' => 'Alamat',
+            'surcharge' => 'Biaya tambahan',
+            'shipping_fee' => 'Ongkos kirim'
+        ]);
     }
 
     // index page datatable
@@ -54,10 +71,11 @@ class OrderTransactionController extends Controller
             return response()->json($validator->errors(), 422);
         }
         // operation
-        DB::transaction(function () use ($req) {
+        return DB::transaction(function () use ($req) {
             $workstate = Workstate::whereId(1)->first();
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
+            $order->quotation_id = $req->quotation_id;
             $order->workstate_id = 1;
             $order->workstate_name = $workstate->name ?? '';
             $order->order_type_id = 1;
@@ -73,16 +91,34 @@ class OrderTransactionController extends Controller
             $order->source_input = 1;
             $order->total_amount = $req->total_amount;
             $order->final_amount = $req->final_amount;
-            $order->surcharge_amount = $req->surcharge_amount;
+            $order->shipping_fee = $req->shipping_fee;
+            $order->surcharge_amount = str_replace('.', '', $req->surcharge);
             $order->total_discount_amount = $req->total_discount_amount;
-            $order->total_promo_amount = $req->total_promo_amount;
-            $order->membership_discount_amount = $req->membership_discount_amount;
+            $order->total_promo_amount = 0;
+            $order->membership_discount_amount = 0;
             $order->tax_amount = $req->tax_amount;
-            $order->order_type_description = $req->order_type_description;
+            $order->order_type_description = "";
             $order->description = $req->description ?? '';
             $order->save();
-            // insert order_details
-            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
+            foreach (json_decode($req->items) as $item) {
+                $productMaterial = ProductXProductMaterial::where('product_id', $item->product_id)->first();
+                $inventory = Inventory::where('product_material_id', $productMaterial->product_material_id)->first();
+                $orderDetail = new OrderDetail;
+                $orderDetail->outlet_id = $req->outlet_id;
+                $orderDetail->order_id = $order->id;
+                $orderDetail->product_status_id = 1;
+                $orderDetail->promo_id = 1;
+                $orderDetail->product_id = $item->product_id;
+                $orderDetail->product_variance_id = $item->product_variant_id;
+                $orderDetail->product_name = trim($item->product_name);
+                $orderDetail->amount = str_replace('.', '', $item->product_price);
+                $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item->quantity : 0;
+                $orderDetail->promo_amount = 0;
+                $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
+                $orderDetail->final_amount = $orderDetail->total_amount;
+                $orderDetail->item_notes = "";
+                $orderDetail->save();
+            }
             // response
             return response()->json([
                 'title' => 'success',
