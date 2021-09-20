@@ -77,21 +77,24 @@ class OrderController extends Controller
     // Website Use Return DataTables JSON
     public function getSavedOrder(Request $req)
     {
-        $data = Order::has('workstate')->where([
-            ['outlet_id', $req->outlet_id],
-        ])->whereHas('orderDetails.product', function (Builder $query) {
-            $query->where('selling_type_id', 1);
-        });
+        $data = Order::has('workstate')->where('outlet_id', $req->outlet_id)
+            ->whereNull('source_input')
+            ->whereHas('orderDetails.product', function (Builder $query) {
+                $query->where('selling_type_id', 1);
+            });
+        // filter
+        if ($req->startDate && $req->endDate) {
+            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        }
+        // filter workstate
         if ($req->workstate_id) {
             $data = $data->where('workstate_id', $req->workstate_id);
         }
+        // get count
         $count = Order::where([
             ['order_type_id', 1],
             ['order_type_name', 'Self Service']
         ])->count();
-        if ($req->startDate && $req->endDate) {
-            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
-        }
         return DataTables::of($data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->editColumn('customer_name', function ($data) {
@@ -137,6 +140,7 @@ class OrderController extends Controller
     public function fetchSavedOrder(Request $req)
     {
         $data = Order::where('outlet_id', $req->outlet_id)
+            ->whereNull('source_input')
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
@@ -219,13 +223,16 @@ class OrderController extends Controller
         $data = Order::where([
             ['outlet_id', $req->outlet_id],
             ['order_type_id', 3]
-        ]);
-        if ($req->workstate_id) {
-            $data = $data->where('workstate_id', $req->workstate_id);
-        }
+        ])->whereNull('source_input');
+        // filter date
         if ($req->startDate && $req->endDate) {
             $data = $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
+        // filter workstate
+        if ($req->workstate_id) {
+            $data = $data->where('workstate_id', $req->workstate_id);
+        }
+        // if role = agent delivery
         if ($req->role_id == 3) {
             $data = $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
                 $query->where('agent_id', $req->user_id);
@@ -281,7 +288,8 @@ class OrderController extends Controller
     // General Use return JSON
     public function fetchDeliveryOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->outlet_id);
+        $data = Order::where('outlet_id', $req->outlet_id)
+            ->whereNull('source_input');
         // filter time
         if ($req->time_filter_id && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
             $timeFilter = $req->time_filter_id;
@@ -348,11 +356,11 @@ class OrderController extends Controller
     public function getDeliveryOrderDetail(Request $req, $id)
     {
         try {
-            $data = Order::whereId($id)->whereHas('orderDelivery', function (Builder $query) use ($req) {
-                $query->where([
-                    ['agent_id', $req->user_id]
-                ]);
-            })->with('orderDelivery', 'orderDetails')->first();
+            $data = Order::whereId($id)
+                ->whereNull('source_input')
+                ->whereHas('orderDelivery', function (Builder $query) use ($req) {
+                    $query->where('agent_id', $req->user_id);
+                })->with('orderDelivery', 'orderDetails')->first();
             return response()->json($data);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -381,16 +389,20 @@ class OrderController extends Controller
     // Get Service Order
     public function getServiceOrder(Request $req)
     {
-        $data = Order::has('workstate')->where('order_type_id', 5)->whereHas('orderDetails.product', function (Builder $query) {
-            $query->where('selling_type_id', 1);
-        });
-        if ($req->workstate_id) {
-            $data = $data->where('workstate_id', $req->workstate_id);
-        }
+        $data = Order::has('workstate')->where('outlet_id', $req->outlet_id)
+            ->whereNull('source_input')
+            ->whereHas('orderDetails.product', function (Builder $query) {
+                $query->where('selling_type_id', 1);
+            });
+        // filter date
         if ($req->startDate && $req->endDate) {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
-        return DataTables::of($data->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get())
+        // filter workstate
+        if ($req->workstate_id) {
+            $data = $data->where('workstate_id', $req->workstate_id);
+        }
+        return DataTables::of($data->where('order_type_id', 5)->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name;
@@ -433,9 +445,9 @@ class OrderController extends Controller
     // fetch service order
     public function fetchServiceOrder(Request $req)
     {
-        $data = Order::has('workstate')
+        $data = Order::has('workstate')->has('orderService')
             ->where('outlet_id', $req->outlet_id)
-            ->has('orderService')
+            ->whereNull('source_input')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             });
@@ -767,7 +779,7 @@ class OrderController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['order_type_id', 1],
                 ['order_type_name', 'Self Service']
-            ])->count();
+            ])->whereNull('source_input')->count();
             if ($order > $req->count) {
                 return response()->json([
                     'result' => '1',
@@ -782,4 +794,5 @@ class OrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

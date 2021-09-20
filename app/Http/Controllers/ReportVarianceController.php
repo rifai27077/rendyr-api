@@ -30,10 +30,10 @@ class ReportVarianceController extends Controller
 
                 $data = Order::selectRaw('
                       sum(order_details.total_amount) as total_amount')
-                    ->join('order_details','order_details.order_id','=','orders.id')
-                    ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
-                    ->where('orders.workstate_id',2)
                     ->where('order_details.outlet_id',$req->outlet_id)
+                    ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
+                    ->join('order_details','order_details.order_id','=','orders.id')
+                    ->where('orders.workstate_id',2)
                     ->get();
                 return response()->json($data);
             }
@@ -45,10 +45,10 @@ class ReportVarianceController extends Controller
                 //     ->sum("total_amount");
                 $data = Order::selectRaw('
                       sum(order_details.total_amount) as total_amount')
-                    ->join('order_details','order_details.order_id','=','orders.id')
-                    ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
-                    ->where('orders.workstate_id',2)
                     ->where('order_details.outlet_id',$req->outlet_id)
+                    ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
+                    ->join('order_details','order_details.order_id','=','orders.id')
+                    ->where('orders.workstate_id',2)
                     ->get();
                 return response()->json($data);
             }
@@ -59,11 +59,11 @@ class ReportVarianceController extends Controller
 
                 $data = Order::selectRaw('
                 sum(order_details.total_amount) as total_amount')
-              ->join('order_details','order_details.order_id','=','orders.id')
-              ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
-              ->where('orders.workstate_id',2)
-              ->where('order_details.outlet_id',$req->outlet_id)
-              ->get();
+                ->where('order_details.outlet_id',$req->outlet_id)
+                ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
+                ->join('order_details','order_details.order_id','=','orders.id')
+                ->where('orders.workstate_id',2)
+                ->get();
 
                 return response()->json($data);
             }
@@ -74,11 +74,11 @@ class ReportVarianceController extends Controller
 
                 $data = Order::selectRaw('
                 sum(order_details.total_amount) as total_amount')
-              ->join('order_details','order_details.order_id','=','orders.id')
-              ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
-              ->where('orders.workstate_id',2)
-              ->where('order_details.outlet_id',$req->outlet_id)
-              ->get();
+                ->where('order_details.outlet_id',$req->outlet_id)
+                ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
+                ->join('order_details','order_details.order_id','=','orders.id')
+                ->where('orders.workstate_id',2)
+                ->get();
 
                 return response()->json($data);
             }
@@ -89,11 +89,11 @@ class ReportVarianceController extends Controller
 
                 $data = Order::selectRaw('
                 sum(order_details.total_amount) as total_amount')
-              ->join('order_details','order_details.order_id','=','orders.id')
-              ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
-              ->where('orders.workstate_id',2)
-              ->where('order_details.outlet_id',$req->outlet_id)
-              ->get();
+                ->where('order_details.outlet_id',$req->outlet_id)
+                ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
+                ->join('order_details','order_details.order_id','=','orders.id')
+                ->where('orders.workstate_id',2)
+                ->get();
                 return response()->json($data);
             } else if ($req->date_type == "custom") {
 
@@ -107,11 +107,11 @@ class ReportVarianceController extends Controller
 
                     $data = Order::selectRaw('
                     sum(order_details.total_amount) as total_amount')
-                  ->join('order_details','order_details.order_id','=','orders.id')
-                  ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
-                  ->where('orders.workstate_id',2)
-                  ->where('order_details.outlet_id',$req->outlet_id)
-                  ->get();
+                    ->where('order_details.outlet_id',$req->outlet_id)
+                    ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
+                    ->join('order_details','order_details.order_id','=','orders.id')
+                    ->where('orders.workstate_id',2)
+                    ->get();
                 return response()->json($data);
             }
 
@@ -140,12 +140,12 @@ class ReportVarianceController extends Controller
 
 
                   FROM order_details as o
+                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
                   LEFT JOIN products as p ON o.product_id = p.id
                   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
                   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
                   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
                   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
                   ");
                 return response()->json($data);
             }
@@ -161,12 +161,12 @@ class ReportVarianceController extends Controller
 
 
               FROM order_details as o
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
               LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               ");
                 return response()->json($data);
             }
@@ -181,12 +181,12 @@ class ReportVarianceController extends Controller
 
 
               FROM order_details as o
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
               LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               ");
 
                 return response()->json($data);
@@ -202,12 +202,12 @@ class ReportVarianceController extends Controller
 
 
               FROM order_details as o
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
               LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               ");
 
                 return response()->json($data);
@@ -223,12 +223,12 @@ class ReportVarianceController extends Controller
 
 
               FROM order_details as o
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
               LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
               ");
                 return response()->json($data);
             } else if ($req->date_type == "custom") {
@@ -247,12 +247,12 @@ class ReportVarianceController extends Controller
 
 
                   FROM order_details as o
+                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
                   LEFT JOIN products as p ON o.product_id = p.id
                   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
                   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
                   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
                   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id
                   ");
                 return response()->json($data);
             }
@@ -294,12 +294,12 @@ class ReportVarianceController extends Controller
                     product_categories.name     as product_category_name,
                     sum(order_details.total_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_names')
                     ->get();
 
@@ -333,14 +333,14 @@ class ReportVarianceController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -360,12 +360,12 @@ class ReportVarianceController extends Controller
                     product_categories.name     as product_category_name,
                     sum(order_details.total_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_names')
                     ->get();
 
@@ -398,14 +398,14 @@ class ReportVarianceController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -424,12 +424,12 @@ class ReportVarianceController extends Controller
                     product_categories.name     as product_category_name,
                     sum(order_details.total_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_names')
                     ->get();
 
@@ -463,14 +463,14 @@ class ReportVarianceController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -490,12 +490,12 @@ class ReportVarianceController extends Controller
                     product_categories.name     as product_category_name,
                     sum(order_details.total_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_names')
                     ->get();
 
@@ -528,14 +528,14 @@ class ReportVarianceController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -555,12 +555,12 @@ class ReportVarianceController extends Controller
                     product_categories.name     as product_category_name,
                     sum(order_details.total_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_names')
                     ->get();
 
@@ -593,14 +593,14 @@ class ReportVarianceController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('amount', function ($data) {
-                        $amount = "Rp " . number_format($data->amount);
+                        $amount =  number_format($data->amount);
                         return $amount;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =   number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -620,12 +620,12 @@ class ReportVarianceController extends Controller
                     product_categories.name     as product_category_name,
                     sum(order_details.total_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_names')
                     ->get();
 
@@ -663,7 +663,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -701,12 +701,12 @@ class ReportVarianceController extends Controller
                 order_details.product_variance_id   as variance,
                 order_details.total_amount as total_amount,
                 order_details.quantity as quantity')
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
@@ -740,7 +740,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -759,12 +759,12 @@ class ReportVarianceController extends Controller
                 order_details.product_variance_id   as variance,
                 order_details.total_amount as total_amount,
                 order_details.quantity as quantity')
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
@@ -798,7 +798,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -816,12 +816,12 @@ class ReportVarianceController extends Controller
                 order_details.product_variance_id   as variance,
                 order_details.total_amount as total_amount,
                 order_details.quantity as quantity')
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
@@ -856,7 +856,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -875,12 +875,12 @@ class ReportVarianceController extends Controller
                 order_details.product_variance_id   as variance,
                 order_details.total_amount as total_amount,
                 order_details.quantity as quantity')
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
@@ -915,7 +915,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -934,12 +934,12 @@ class ReportVarianceController extends Controller
                 order_details.product_variance_id   as variance,
                 order_details.total_amount as total_amount,
                 order_details.quantity as quantity')
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
@@ -974,7 +974,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -994,12 +994,12 @@ class ReportVarianceController extends Controller
                 order_details.product_variance_id   as variance,
                 order_details.total_amount as total_amount,
                 order_details.quantity as quantity')
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
                 for($a = 0; $a < count($data) ; $a++){
@@ -1033,7 +1033,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     //
@@ -1094,27 +1094,27 @@ class ReportVarianceController extends Controller
                         return $data->supplier;
                     })
                     ->addColumn('unit_price', function ($data) {
-                        $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                        $unit_price = number_format($data->harga_beli);
                         return $unit_price;
                     })
                     ->addColumn('sales_price', function ($data) {
 
-                        $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                        $sales_price =  number_format($data->harga_jual);
                         return $sales_price;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->terjual;
                     })
                     ->addColumn('capital', function ($data) {
-                        $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                        $modal =  number_format($data->modal);
                         return $modal;
                     })
                     ->addColumn('income', function ($data) {
-                        $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                        $omset =  number_format($data->omset);
                         return $omset;
                     })
                     ->addColumn('profit', function ($data) {
-                        $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                        $laba =  number_format($data->laba);
                         return $laba;
                     })
 
@@ -1136,12 +1136,12 @@ class ReportVarianceController extends Controller
                 s.name as supplier
 
               FROM order_details as o
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
               LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               GROUP BY o.product_id");
 
           return DataTables::of($data)
@@ -1156,27 +1156,27 @@ class ReportVarianceController extends Controller
                   return $data->supplier;
               })
               ->addColumn('unit_price', function ($data) {
-                  $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                  $unit_price = number_format($data->harga_beli);
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
 
-                  $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                  $sales_price =  number_format($data->harga_jual);
                   return $sales_price;
               })
               ->addColumn('quantity', function ($data) {
                   return $data->terjual;
               })
               ->addColumn('capital', function ($data) {
-                  $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                  $modal =  number_format($data->modal);
                   return $modal;
               })
               ->addColumn('income', function ($data) {
-                  $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                  $omset =  number_format($data->omset);
                   return $omset;
               })
               ->addColumn('profit', function ($data) {
-                  $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                  $laba =  number_format($data->laba);
                   return $laba;
               })
 
@@ -1197,12 +1197,12 @@ class ReportVarianceController extends Controller
                 s.name as supplier
 
               FROM order_details as o
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
               LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               GROUP BY o.product_id");
 
           return DataTables::of($data)
@@ -1217,27 +1217,27 @@ class ReportVarianceController extends Controller
                   return $data->supplier;
               })
               ->addColumn('unit_price', function ($data) {
-                  $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                  $unit_price = number_format($data->harga_beli);
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
 
-                  $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                  $sales_price =  number_format($data->harga_jual);
                   return $sales_price;
               })
               ->addColumn('quantity', function ($data) {
                   return $data->terjual;
               })
               ->addColumn('capital', function ($data) {
-                  $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                  $modal =  number_format($data->modal);
                   return $modal;
               })
               ->addColumn('income', function ($data) {
-                  $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                  $omset =  number_format($data->omset);
                   return $omset;
               })
               ->addColumn('profit', function ($data) {
-                  $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                  $laba =  number_format($data->laba);
                   return $laba;
               })
 
@@ -1259,12 +1259,12 @@ class ReportVarianceController extends Controller
                 s.name as supplier
 
               FROM order_details as o
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
               LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               GROUP BY o.product_id");
 
           return DataTables::of($data)
@@ -1279,27 +1279,27 @@ class ReportVarianceController extends Controller
                   return $data->supplier;
               })
               ->addColumn('unit_price', function ($data) {
-                  $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                  $unit_price =  number_format($data->harga_beli);
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
 
-                  $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                  $sales_price =   number_format($data->harga_jual);
                   return $sales_price;
               })
               ->addColumn('quantity', function ($data) {
                   return $data->terjual;
               })
               ->addColumn('capital', function ($data) {
-                  $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                  $modal =   number_format($data->modal);
                   return $modal;
               })
               ->addColumn('income', function ($data) {
-                  $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                  $omset =   number_format($data->omset);
                   return $omset;
               })
               ->addColumn('profit', function ($data) {
-                  $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                  $laba =   number_format($data->laba);
                   return $laba;
               })
 
@@ -1321,12 +1321,12 @@ class ReportVarianceController extends Controller
                     s.name as supplier
 
                   FROM order_details as o
+                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
                   LEFT JOIN products as p ON o.product_id = p.id
                   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
                   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
                   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
                   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
                   GROUP BY o.product_id");
 
                 return DataTables::of($data)
@@ -1341,27 +1341,27 @@ class ReportVarianceController extends Controller
                         return $data->supplier;
                     })
                     ->addColumn('unit_price', function ($data) {
-                        $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                        $unit_price =  number_format($data->harga_beli);
                         return $unit_price;
                     })
                     ->addColumn('sales_price', function ($data) {
 
-                        $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                        $sales_price =   number_format($data->harga_jual);
                         return $sales_price;
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->terjual;
                     })
                     ->addColumn('capital', function ($data) {
-                        $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                        $modal =   number_format($data->modal);
                         return $modal;
                     })
                     ->addColumn('income', function ($data) {
-                        $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                        $omset =   number_format($data->omset);
                         return $omset;
                     })
                     ->addColumn('profit', function ($data) {
-                        $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                        $laba =   number_format($data->laba);
                         return $laba;
                     })
 
@@ -1383,12 +1383,12 @@ class ReportVarianceController extends Controller
                 s.name as supplier
 
               FROM order_details as o
+              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               LEFT JOIN products as p ON o.product_id = p.id
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
               LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
               GROUP BY o.product_id");
 
           return DataTables::of($data)
@@ -1403,27 +1403,27 @@ class ReportVarianceController extends Controller
                   return $data->supplier;
               })
               ->addColumn('unit_price', function ($data) {
-                  $unit_price = "Rp " . number_format($data->harga_beli, null, null, '.');
+                  $unit_price =  number_format($data->harga_beli);
                   return $unit_price;
               })
               ->addColumn('sales_price', function ($data) {
 
-                  $sales_price =  "Rp " . number_format($data->harga_jual, null, null, '.');
+                  $sales_price =   number_format($data->harga_jual);
                   return $sales_price;
               })
               ->addColumn('quantity', function ($data) {
                   return $data->terjual;
               })
               ->addColumn('capital', function ($data) {
-                  $modal =  "Rp " . number_format($data->modal, null, null, '.');
+                  $modal =   number_format($data->modal);
                   return $modal;
               })
               ->addColumn('income', function ($data) {
-                  $omset =  "Rp " . number_format($data->omset, null, null, '.');
+                  $omset =   number_format($data->omset);
                   return $omset;
               })
               ->addColumn('profit', function ($data) {
-                  $laba =  "Rp " . number_format($data->laba, null, null, '.');
+                  $laba =   number_format($data->laba);
                   return $laba;
               })
 
@@ -1465,13 +1465,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name        as payment_method,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -1500,7 +1500,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1521,13 +1521,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name        as payment_method,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -1556,7 +1556,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1577,13 +1577,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name        as payment_method,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -1612,7 +1612,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1633,13 +1633,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name        as payment_method,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -1668,7 +1668,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1689,13 +1689,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name        as payment_method,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -1724,7 +1724,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1745,13 +1745,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name        as payment_method,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.id')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -1780,7 +1780,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -1817,12 +1817,12 @@ class ReportVarianceController extends Controller
                     product_categories.name         as product_category_name,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
 
@@ -1838,7 +1838,7 @@ class ReportVarianceController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -1855,12 +1855,12 @@ class ReportVarianceController extends Controller
                     product_categories.name         as product_category_name,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
 
@@ -1876,7 +1876,7 @@ class ReportVarianceController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -1893,12 +1893,12 @@ class ReportVarianceController extends Controller
                     product_categories.name         as product_category_name,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
 
@@ -1914,7 +1914,7 @@ class ReportVarianceController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -1931,12 +1931,12 @@ class ReportVarianceController extends Controller
                 product_categories.name         as product_category_name,
                 sum(order_details.total_amount) as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
 
@@ -1952,7 +1952,7 @@ class ReportVarianceController extends Controller
                     return $data->product_category_name;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                    $dataAmount =  number_format($data->total_amount);
                     return $dataAmount;
                 })
                 ->make(true);
@@ -1969,12 +1969,12 @@ class ReportVarianceController extends Controller
                     product_categories.name         as product_category_name,
                     sum(order_details.total_amount) as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('product_categories.name')
                     ->get();
 
@@ -1990,7 +1990,7 @@ class ReportVarianceController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -2007,12 +2007,12 @@ class ReportVarianceController extends Controller
                 product_categories.name         as product_category_name,
                 sum(order_details.total_amount) as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
 
@@ -2028,7 +2028,7 @@ class ReportVarianceController extends Controller
                     return $data->product_category_name;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                    $dataAmount =  number_format($data->total_amount);
                     return $dataAmount;
                 })
                 ->make(true);
@@ -2063,12 +2063,12 @@ class ReportVarianceController extends Controller
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
 
@@ -2084,7 +2084,7 @@ class ReportVarianceController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2101,12 +2101,12 @@ class ReportVarianceController extends Controller
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
 
@@ -2122,7 +2122,7 @@ class ReportVarianceController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2139,12 +2139,12 @@ class ReportVarianceController extends Controller
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
 
@@ -2160,7 +2160,7 @@ class ReportVarianceController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2177,12 +2177,12 @@ class ReportVarianceController extends Controller
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
 
@@ -2198,7 +2198,7 @@ class ReportVarianceController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2215,12 +2215,12 @@ class ReportVarianceController extends Controller
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
 
@@ -2236,7 +2236,7 @@ class ReportVarianceController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2253,12 +2253,12 @@ class ReportVarianceController extends Controller
                     orders.order_type_name              as order_type_name,
                     sum(order_details.total_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('orders.order_type_name')
                     ->get();
 
@@ -2274,7 +2274,7 @@ class ReportVarianceController extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2312,13 +2312,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name                as payment_method,
                     sum(order_details.total_amount)     as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -2335,7 +2335,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2353,13 +2353,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name                as payment_method,
                     sum(order_details.total_amount)     as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -2376,7 +2376,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2394,13 +2394,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name                as payment_method,
                     sum(order_details.total_amount)     as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -2417,7 +2417,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2435,13 +2435,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name                as payment_method,
                     sum(order_details.total_amount)     as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -2458,7 +2458,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2476,13 +2476,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name                as payment_method,
                     sum(order_details.total_amount)     as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -2499,7 +2499,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount =  number_format($data->total_amount);
                         return $dataAmount;
                     })
 
@@ -2517,13 +2517,13 @@ class ReportVarianceController extends Controller
                 payment_methods.name                as payment_method,
                 sum(order_details.total_amount)     as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->join('payments','payments.order_id','=','orders.id')
                 ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('payment_methods.name')
                 ->orderBy('orders.id','ASC')
                 ->get();
@@ -2540,7 +2540,7 @@ class ReportVarianceController extends Controller
                     return $data->quantity;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                    $dataAmount =  number_format($data->total_amount);
                     return $dataAmount;
                 })
 
@@ -2571,8 +2571,8 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(total_amount) as total,product_variance_id')
-                ->groupBy('product_names')
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+                ->groupBy('product_names')
                 ->get();
             for($a = 0; $a< count($data);$a++){
                 if($data[$a]['product_variance_id'] != 0){
@@ -2589,8 +2589,8 @@ class ReportVarianceController extends Controller
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(total_amount) as total,product_variance_id')
-                ->groupBy('product_names')
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+                ->groupBy('product_names')
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
@@ -2608,8 +2608,8 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(total_amount) as total,product_variance_id')
-                ->groupBy('product_names')
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+                ->groupBy('product_names')
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
@@ -2627,8 +2627,8 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(total_amount) as total,product_variance_id')
-                ->groupBy('product_names')
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+                ->groupBy('product_names')
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
@@ -2646,8 +2646,8 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(total_amount) as total,product_variance_id')
-                ->groupBy('product_names')
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+                ->groupBy('product_names')
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
@@ -2665,8 +2665,8 @@ class ReportVarianceController extends Controller
             $dateEnd = $req->end;
 
             $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(total_amount) as total,product_variance_id')
-                ->groupBy('product_names')
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+                ->groupBy('product_names')
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
@@ -2684,8 +2684,8 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total,product_variance_id')
-                ->groupBy('product_id')
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+                ->groupBy('product_id')
                 ->get();
 
                 for($a = 0; $a< count($data);$a++){
@@ -2724,10 +2724,10 @@ class ReportVarianceController extends Controller
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
             sum(order_details.total_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->groupBy('orders.order_type_name')
                 ->get();
         } else if ($req->date_type == "thisDay") {
@@ -2737,10 +2737,10 @@ class ReportVarianceController extends Controller
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
             sum(order_details.total_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->groupBy('orders.order_type_name')
                 ->get();
         } else if ($req->date_type == "thisMonth") {
@@ -2750,10 +2750,10 @@ class ReportVarianceController extends Controller
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
             sum(order_details.total_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->groupBy('orders.order_type_name')
                 ->get();
         } else if ($req->date_type == "lastMonth") {
@@ -2763,10 +2763,10 @@ class ReportVarianceController extends Controller
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
             sum(order_details.total_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->groupBy('orders.order_type_name')
                 ->get();
         } else if ($req->date_type == "year") {
@@ -2776,10 +2776,10 @@ class ReportVarianceController extends Controller
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
             sum(order_details.total_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->groupBy('orders.order_type_name')
                 ->get();
         } else if ($req->date_type == "custom") {
@@ -2789,10 +2789,10 @@ class ReportVarianceController extends Controller
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
             sum(order_details.total_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->groupBy('orders.order_type_name')
                 ->get();
         } else {
@@ -2802,10 +2802,10 @@ class ReportVarianceController extends Controller
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
             sum(order_details.total_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->groupBy('orders.order_type_name')
                 ->get();
         }
@@ -2835,12 +2835,12 @@ class ReportVarianceController extends Controller
             product_categories.name     as product_category_name,
             sum(order_details.total_amount) as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
         } else if ($req->date_type == "thisDay") {
@@ -2850,12 +2850,12 @@ class ReportVarianceController extends Controller
             product_categories.name     as product_category_name,
             sum(order_details.total_amount) as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
         } else if ($req->date_type == "thisMonth") {
@@ -2865,12 +2865,12 @@ class ReportVarianceController extends Controller
             product_categories.name     as product_category_name,
             sum(order_details.total_amount) as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
         } else if ($req->date_type == "lastMonth") {
@@ -2881,12 +2881,12 @@ class ReportVarianceController extends Controller
             product_categories.name     as product_category_name,
             sum(order_details.total_amount) as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
         } else if ($req->date_type == "year") {
@@ -2897,12 +2897,12 @@ class ReportVarianceController extends Controller
             product_categories.name     as product_category_name,
             sum(order_details.total_amount) as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
         } else if ($req->date_type == "custom") {
@@ -2913,12 +2913,12 @@ class ReportVarianceController extends Controller
             product_categories.name     as product_category_name,
             sum(order_details.total_amount) as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
         } else {
@@ -2929,12 +2929,12 @@ class ReportVarianceController extends Controller
             product_categories.name     as product_category_name,
             sum(order_details.total_amount) as total_amount')
 
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->groupBy('product_categories.name')
                 ->get();
         }
@@ -2959,9 +2959,9 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2972,9 +2972,9 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2985,9 +2985,9 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -2998,9 +2998,9 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -3011,9 +3011,9 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -3024,9 +3024,9 @@ class ReportVarianceController extends Controller
             $dateEnd = $req->end;
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -3037,9 +3037,9 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
+                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->groupBy(DB::raw('date(order_details.updated_at)'))
                 ->orderBy('order_details.updated_at', 'ASC')
                 ->get();
@@ -3068,13 +3068,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name              as payment_method,
                     sum(order_details.total_amount)   as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -3088,13 +3088,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name              as payment_method,
                     sum(order_details.total_amount)   as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -3108,13 +3108,13 @@ class ReportVarianceController extends Controller
             payment_methods.name              as payment_method,
             sum(order_details.total_amount)   as total_amount')
 
+            ->where('orders.outlet_id', $req->id)
+            ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            ->where('orders.workstate_id', 2)
             ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
             ->Join('products', 'products.id', '=', 'order_details.product_id')
             ->join('payments','payments.order_id','=','orders.id')
             ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-            ->where('orders.workstate_id', 2)
-            ->where('orders.outlet_id', 2)
-            ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
             ->groupBy('payment_methods.name')
             ->orderBy('orders.id','ASC')
             ->get();
@@ -3128,13 +3128,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name              as payment_method,
                     sum(order_details.total_amount)   as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -3148,13 +3148,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name              as payment_method,
                     sum(order_details.total_amount)   as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -3168,13 +3168,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name              as payment_method,
                     sum(order_details.total_amount)   as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -3188,13 +3188,13 @@ class ReportVarianceController extends Controller
                     payment_methods.name              as payment_method,
                     sum(order_details.total_amount)   as total_amount')
 
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
@@ -3284,10 +3284,10 @@ class ReportVarianceController extends Controller
                     order_details.product_name     as name,
                     order_details.quantity         as quantity,
                     order_details.total_amount     as amount')
-                    ->join('order_details','order_details.order_id','=','orders.id')
-                    ->join('payments','payments.order_id','=','orders.id')
                     ->where('orders.outlet_id',$req->outlet_id)
                     ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
+                    ->join('order_details','order_details.order_id','=','orders.id')
+                    ->join('payments','payments.order_id','=','orders.id')
                     ->where('orders.id',$req->id)->get();
 
                     return DataTables::of($data)
@@ -3302,7 +3302,7 @@ class ReportVarianceController extends Controller
                                 return $data->quantity;
                             })
                             ->addColumn('amount', function ($data) {
-                                $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
+                                $dataAmount =   number_format($data->amount);
                                 return $dataAmount;
                             })
                             //
@@ -3369,11 +3369,11 @@ class ReportVarianceController extends Controller
             order_details.product_name     as name,
             order_details.quantity         as quantity,
             order_details.total_amount     as amount')
+            ->where('orders.outlet_id',$req->outlet_id)
+            ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
             ->join('order_details','order_details.order_id','=','orders.id')
             ->join('payments','payments.order_id','=','orders.id')
             ->where('orders.workstate_id',2)
-            ->where('orders.outlet_id',$req->outlet_id)
-            ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
             ->where('orders.order_type_id',$req->id)
             ->get();
 
@@ -3389,7 +3389,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
+                        $dataAmount =   number_format($data->amount);
                         return $dataAmount;
                     })
                     //
@@ -3457,13 +3457,13 @@ class ReportVarianceController extends Controller
             order_details.product_name     as name,
             order_details.quantity         as quantity,
             order_details.total_amount     as amount')
+            ->where('orders.outlet_id',$req->outlet_id)
+            ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
+            ->where('orders.workstate_id',2)
             ->join('order_details','order_details.order_id','=','orders.id')
             ->join('payments','payments.order_id','=','orders.id')
             ->join('products','products.id','=','order_details.product_id')
             ->join('product_categories','product_categories.id','=','products.product_category_id')
-            ->where('orders.workstate_id',2)
-            ->where('orders.outlet_id',$req->outlet_id)
-            ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
             ->where('product_categories.id',$req->id)
             ->get();
 
@@ -3479,7 +3479,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
+                        $dataAmount =   number_format($data->amount);
                         return $dataAmount;
                     })
                     //
@@ -3546,11 +3546,11 @@ class ReportVarianceController extends Controller
                     order_details.product_name     as name,
                     order_details.quantity         as quantity,
                     order_details.total_amount     as amount')
-                    ->join('order_details','order_details.order_id','=','orders.id')
-                    ->join('payments','payments.order_id','=','orders.id')
-                    ->where('orders.workstate_id',2)
                     ->where('orders.outlet_id',$req->outlet_id)
                     ->whereBetween('orders.created_at',[$dateStart,$dateEnd])
+                    ->where('orders.workstate_id',2)
+                    ->join('order_details','order_details.order_id','=','orders.id')
+                    ->join('payments','payments.order_id','=','orders.id')
                     ->where('payments.payment_method_id',$req->id)
                     ->get();
 
@@ -3566,7 +3566,7 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     })
                     ->addColumn('amount', function ($data) {
-                        $dataAmount =  "Rp " . number_format($data->amount, null, null, '.');
+                        $dataAmount =   number_format($data->amount);
                         return $dataAmount;
                     })
                     //

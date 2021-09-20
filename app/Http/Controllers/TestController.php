@@ -27,7 +27,10 @@ use App\Models\Inventory;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\SaleOrder;
-
+use App\Models\StockJournal;
+use Mockery\Undefined;
+use App\Models\ProductMaterial;
+use App\Models\Quotation;
 
 class TestController extends Controller
 {
@@ -36,14 +39,36 @@ class TestController extends Controller
     {
         try {
 
-            $po = Po::where('outlet_id', 2)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 1);
-            })->selectRaw('po.product_material_id ,supplier_id , Null as customer_id,po.quantity,po.unit_price,po.total_amount,po.created_at as dates,Null as so_number');
+            
 
-            $data = SaleOrder::where('outlet_id', 2)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 1);
-            })->selectRaw('sale_orders.product_material_id,Null as suplier_id,customer_id as customer_id,sale_orders.quantity,sale_orders.unit_price,sale_orders.total_amount,so_date as dates,so_number')->unionAll($po)->get();
+            $data = Quotation::where('outlet_id', 2)->get();            
+            // $debit = collect(CashFlow::where([
+            //     ['is_debit', 1],
+            //     ['outlet_id', 2]
+            // ])->get())->map(function ($item) {
+            //     $item['debit'] = $item->amount;
+            //     $item['kredit'] = 0;
+            //     return $item;
+            // });
+            // $data = $debit;
 
+           
+            // $data = OrderDetail::with('order')->where([
+            //     ['outlet_id', 2],
+            //     ['product_id', 8]
+            // ])->selectRaw('DAY(created_at) as date,SUM(final_amount) as final_amount,SUM(quantity) as quantity')->groupBy('date')->get();
+            // // if($req->product){
+            //         // $product = json_decode($req->product);
+            //         $in->whereIn('product_material_id',[8]);
+            //         $out->whereIn('product_material_id',[8]);
+            // // }
+    
+            // // if ($req->startDate && $req->endDate) {
+            //     $in->WhereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d h:i:s'), Carbon::now()->endOfDay()->format('Y-m-d h:i:s')]);
+            //     $out->WhereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d h:i:s'), Carbon::now()->endOfDay()->format('Y-m-d h:i:s')]);
+            // // }
+            
+            // $data['product_material_id'] = $data->productMaterial->name;
             // $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             //     $dateEnd = Carbon::now()->endOfMonth()->format('Y-m-d H:i:s');
 

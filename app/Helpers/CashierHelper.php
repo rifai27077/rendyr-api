@@ -264,6 +264,19 @@ class CashierHelper
         return '#' . $outlet->code .  $dateCode . $resultCode;
     }
 
+    // generate sale order code
+    public static function generateSaleOrderCode($req)
+    {
+        $resultCode = '';
+        $payment = Order::whereDate('created_at', date('Y-m-d'));
+        if ($payment->count() == 999) {
+            $resultCode = "999";
+        } else {
+            $resultCode = str_pad(($payment->count() + 1), 2, 0, STR_PAD_LEFT);
+        }
+        return "SO-" . date('ymd') . $resultCode;
+    }
+
     // Mengurangi Stock di Inventori
     public static function countStock($item)
     {
