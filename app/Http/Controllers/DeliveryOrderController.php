@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\DeliveryOrder;
 use App\Models\Order;
+use App\Models\OrderDetail;
 use App\Models\Outlet;
 use App\Models\Promo;
 use Carbon\Carbon;
@@ -88,6 +89,9 @@ class DeliveryOrderController extends Controller
         try {
             // Query Data
             $data = DeliveryOrder::whereId($id)->first();
+            $order_details = OrderDetail::where('order_id', $data->order_id)->get();
+            // dd($order_details);
+            $data->order_item_list = $order_details;
 
             // Return JSON
             return response()->json($data);
