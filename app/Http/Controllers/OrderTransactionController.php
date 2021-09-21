@@ -56,6 +56,9 @@ class OrderTransactionController extends Controller
             ->editColumn('total_amount', function ($data) {
                 return number_format($data->total_amount, 0, null, '.');
             })
+            ->editColumn('final_amount', function ($data) {
+                return number_format($data->final_amount, 0, null, '.');
+            })
             ->editColumn('tax_amount', function ($data) {
                 return number_format($data->tax_amount, 0, null, '.');
             })
