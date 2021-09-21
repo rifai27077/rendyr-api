@@ -771,6 +771,17 @@ class OrderController extends Controller
         return response()->json($data, 200);
     }
 
+    // Get Order Detail
+    public function getOrderDetail(Request $req, $orderId)
+    {
+        $data = OrderDetail::where('order_id', $orderId);
+        // Return DataTable
+        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+            ->addIndexColumn()
+            ->rawColumns(['action'])
+            ->make(true);
+    }
+
     // Check New Order
     public function checkNewOrder(Request $req)
     {
@@ -794,5 +805,4 @@ class OrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

@@ -118,6 +118,7 @@ class CustomerController extends Controller
     public function get(Request $req, $id)
     {
         try {
+            // dd($id);
             // Query Data
             $data = Customer::where([
                 ['outlet_id', $req->outlet_id],

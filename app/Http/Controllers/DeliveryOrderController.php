@@ -29,8 +29,9 @@ class DeliveryOrderController extends Controller
             // 'invoice_number' => 'required',
             // 'invoice_date' => 'required',
             // 'customer_id' => 'required',
-            'store_staff' => 'required',
-            'delivery_staff' => 'required',
+            'store_staff' => 'nullable',
+            'delivery_staff' => 'nullable',
+            'customer_address' => 'nullable',
             'do_number' => 'nullable',
             'remarks' => 'nullable'
         ], [
@@ -102,6 +103,25 @@ class DeliveryOrderController extends Controller
         }
     }
 
+    // Get 1 Row Data
+    public function printCounter($id)
+    {
+        try {
+            // Query Data
+            $data = DeliveryOrder::whereId($id)->first();
+            if ($data) {
+                $data->printed_count = $data->printed_count + 1;
+                $data->save();
+            }
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // Store Data
     public function store(Request $req)
@@ -119,11 +139,11 @@ class DeliveryOrderController extends Controller
             $doNumber = "";
 
             $delivery_order = DeliveryOrder::whereDate('created_at', Carbon::today())->orderBy('created_at', 'DESC')->first();
-            if($delivery_order){
+            if ($delivery_order) {
                 $lastDoNumber = substr($delivery_order->do_number, -3);
-                $doNumber = "DO-".Carbon::now()->format('Y').Carbon::now()->format('m').Carbon::now()->format('d') . str_pad($lastDoNumber + 1,3,"0",STR_PAD_LEFT);
-            }else{
-                $doNumber = "DO-".Carbon::now()->format('Y').Carbon::now()->format('m').Carbon::now()->format('d') . str_pad(1,3,"0",STR_PAD_LEFT);
+                $doNumber = "DO-" . Carbon::now()->format('Y') . Carbon::now()->format('m') . Carbon::now()->format('d') . str_pad($lastDoNumber + 1, 3, "0", STR_PAD_LEFT);
+            } else {
+                $doNumber = "DO-" . Carbon::now()->format('Y') . Carbon::now()->format('m') . Carbon::now()->format('d') . str_pad(1, 3, "0", STR_PAD_LEFT);
             }
 
             // Query Insert Data
@@ -141,7 +161,7 @@ class DeliveryOrderController extends Controller
             $customer = Customer::find($order->customer_id);
             $item->customer_id = $order->customer_id;
             $item->customer_name = $customer->name;
-            $item->customer_address = $customer->address;
+            $item->customer_address = $req->customer_address;
             $item->store_staff = $req->store_staff;
             $item->delivery_staff = $req->delivery_staff;
             $item->outlet_id = $req->outlet_id;
@@ -193,7 +213,7 @@ class DeliveryOrderController extends Controller
             $customer = Customer::find($order->customer_id);
             $item->customer_id = $order->customer_id;
             $item->customer_name = $customer->name;
-            $item->customer_address = $customer->address;
+            $item->customer_address = $req->customer_address;
             $item->store_staff = $req->store_staff;
             $item->delivery_staff = $req->delivery_staff;
             $item->outlet_id = $req->outlet_id;
@@ -234,5 +254,20 @@ class DeliveryOrderController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    public function generateDoNumber()
+    {
+        $doNumber = "";
+        $delivery_order = DeliveryOrder::whereDate('created_at', Carbon::today())->orderBy('created_at', 'DESC')->first();
+        if ($delivery_order) {
+            $lastDoNumber = substr($delivery_order->do_number, -3);
+            $doNumber = "DO-" . Carbon::now()->format('Y') . Carbon::now()->format('m') . Carbon::now()->format('d') . str_pad($lastDoNumber + 1, 3, "0", STR_PAD_LEFT);
+        } else {
+            $doNumber = "DO-" . Carbon::now()->format('Y') . Carbon::now()->format('m') . Carbon::now()->format('d') . str_pad(1, 3, "0", STR_PAD_LEFT);
+        }
+
+        // return $doNumber;
+        return response()->json($doNumber);
     }
 }
