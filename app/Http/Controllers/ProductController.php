@@ -60,6 +60,9 @@ class ProductController extends Controller
     {
         try {
             $data = Product::has('productCategory')->where('outlet_id', $req->outlet_id);
+            if ($req->from_sales_order) {
+                $data = $data->with('productXProductVariances');
+            }
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('category_name', function ($data) {
@@ -76,7 +79,10 @@ class ProductController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
+                    return number_format($data->sales_price, 0, '.', '.');
+                })
+                ->addColumn('int_sales_price', function ($data) {
+                    return intval($data->sales_price);
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -103,7 +109,7 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
 
     // Fetch for cashier card mode
     public function fetch(Request $req)
@@ -537,7 +543,7 @@ class ProductController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['product_id', $id]
             ])->selectRaw('DAY(created_at) as date,SUM(final_amount) as final_amount,SUM(quantity) as quantity')->groupBy('date')->get();
-            
+
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
@@ -552,9 +558,9 @@ class ProductController extends Controller
             // Query Data
             $data = OrderDetail::with('order')->where([
                 ['outlet_id', $req->outlet_id],
-                
+
             ])->selectRaw('MONTH(created_at) as month,final_amount,product_id')->orderBy('month')->get();
-            
+
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message

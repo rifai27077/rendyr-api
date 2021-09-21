@@ -17,6 +17,8 @@ use App\Models\ProductVariance;
 use App\Models\ProductXBundle;
 use App\Models\ProductXProductMaterial;
 use App\Models\ProductXProductVariance;
+use App\Models\QuotationDetail;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class QuotationController extends Controller
@@ -29,27 +31,20 @@ class QuotationController extends Controller
     {
         $this->rules = [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
-            // 'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
-            // 'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
-            // 'product_image' => 'nullable|mimes:jpeg,jpg,png|max:512',
-            // 'name' => 'required|max:255',
-            // 'sales_price' => 'required',
-            // 'unit_price' => 'nullable',
-            // 'expired_date' => 'nullable',
-            'description' => 'nullable',
+            'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
+            'customer_id' => 'required|exists:App\Models\Customer,id',
+            'order_items' => 'required',          
         ];
         $this->messages = [
             '*.required' => 'Kolom :attribute tidak boleh kosong',
-            'product_image.mimes' => ':attribute harus berformat JPEG, JPG, PNG',
-            'product_image.max' => ':Ukuran maksimal :attribute 512Kb',
+            
         ];
         $this->attributes = [
             'outlet_id' => 'Outlet',
-            'name' => 'Nama',
-            'product_category_id' => 'Kategori',
-            'code' => 'Kode Barcode',
-            'product_image' => 'Gambar',
-            'sales_price' => 'Harga Jual',
+            'customer_id' => 'Pelanggan',
+            'code' => 'No.Quotation',
+            'order_items' => 'Item Order',
+          
         ];
         if ($id) {
             $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,deleted_at,NULL';
@@ -62,6 +57,11 @@ class QuotationController extends Controller
     {
         try {
             $data = Quotation::where('outlet_id', $req->outlet_id);
+            if ($req->startDate && $req->endDate) {
+                // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
+                $data->whereBetween('transaction_date', [$req->startDate.' 00:00:00',$req->endDate.' 23:59:59']);
+            
+            }
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('code', function ($data) {
@@ -85,6 +85,16 @@ class QuotationController extends Controller
                 ->editColumn('final_amount', function ($data) {
                     return 'Rp ' . number_format($data->final_amount, 0, '.', '.');
                 })
+                ->editColumn('status', function ($data) {
+                    if($data->status_id == 0){
+                        $status = "Baru";
+                    }else if($data->status_id == 1){
+                        $status = "Sudah Dikirim";
+                    }else{
+                        $status = "Selesai";
+                    }
+                    return $status;
+                })
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
@@ -92,12 +102,28 @@ class QuotationController extends Controller
         }
     }
 
+     // get 
+     public function get(Request $req, $id)
+     {
+         try {
+             $data = Quotation::where([
+                 ['id', $id],
+                 ['outlet_id', $req->outlet_id]
+             ])->first();
+             
+             return response()->json($data);
+         } catch (\Exception $e) {
+             // Return Exception Message
+             return response()->json($e->getMessage(), 500);
+         }
+     }
+
     // Store Data
     public function store(Request $req)
     {
-        dd($req);
-        // $validator = $this->validation($req);
-        // if ($validator->fails()) return response()->json($validator->errors(), 422);
+        // dd($req);
+        $validator = $this->validation($req);
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             
             
@@ -116,98 +142,86 @@ class QuotationController extends Controller
                 $quotation->customer_address = $customer->address;
                 
                 $quotation->code = $req->code;
-                $quotation->transaction_date = $req->transaction_date;
+
+                if($req->transaction_date == null){
+                    $dates = Carbon::now()->format('Y-m-d H:i:s');
+                }else{
+                    $dates = $req->transaction_date;
+                }
+
+                $quotation->transaction_date = $dates;
                 $quotation->total_amount = $req->total_amount;
                 $quotation->final_amount = $req->final_amount;
                 $quotation->tax_amount = $req->tax_amount;
                 $quotation->tax_percentage = $req->tax_percentage;
                 $quotation->surcharge_amount = $req->surcharge_amount;
                 $quotation->description = $req->description;
+                $quotation->shipping_payment = $req->shipping_payment;
+                $quotation->status_id = 0;
+
+                // status id 
+                /**
+                 * 0 = baru
+                 * 1 = sudah dikirim
+                 * 2 = selesai
+                 */
 
                 $quotation->save();
 
+                $items = json_decode($req->order_items,true) ;
+                // dd($items);
+
+                foreach ($items as $item ) {
+                    $detail = new QuotationDetail();
+                    $detail->outlet_id = $req->outlet_id;
+                    $detail->quotation_id = $quotation->id;
+                    $detail->product_id = $item[5];
+                    
+                    // get product data
+                    $productData = Product::find($detail->product_id);
+                    $detail->product_name = $productData->name;
+
+                    // product qty
+                    $qty = explode(" ",$item[3]);
+                    $detail->quantity = $qty[0];
+                    $detail->unit_amount = $productData->sales_price;
+                    $detail->amount = intVal($productData->sales_price)*$qty[0];
+
+                    // product variance
+
+                    if($item[6] != null){
+                        $detail->product_variance_id = intVal($item[6]);
+                        // get product variance data
+                        $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
+                        $detail->product_variance_amount = $variant->additional_price;
+                    }
+
+                    // discount
+                    $disc = explode("%",$item[2]);
+                    $detail->discount_percentage = intVal($disc[0]);
+                    $detail->discount_amount = ($detail->amount*intVal($disc[0]))/100 ;
+                    
+                    $detail->total_amount = intVal($productData->sales_price)*intVal($qty[0]);
+                    
+                    // final amount
+                    $final = explode(".",$item[4]);
+                    $finalAmount = "";
+                    foreach ($final as $finals) {
+                        $finalAmount = $finalAmount."".$finals; 
+                    }
+                    $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($qty[0]));
+                    $detail->item_notes = "";
+
+                    $detail->save();
+                }
+
 
             });
-            // $product = DB::transaction(function () use ($req) {
-            //     $product = new Product();
-            //     // Upload Image
-            //     $imageName = 'default-product.svg';
-            //     if ($req->hasFile('product_image')) {
-            //         $image = $req->file('product_image');
-            //         $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-            //         $image->move(public_path('image/product'), $imageName);
-            //     }
-            //     $product->outlet_id = $req->outlet_id;
-            //     $product->is_service = $req->type;
-            //     $product->selling_type_id = 1;
-            //     $product->product_category_id = $req->product_category_id;
-            //     $product->code = $req->code;
-            //     $product->name = $req->name;
-            //     $product->image = $imageName;
-            //     $product->is_sales = 1;
-            //     $product->is_bundle = $req->is_bundle ?? 0;
-            //     $product->is_retail = 1;
-            //     $maintain_stock = $req->maintain_stock ?? 0;
-            //     if ($product->is_bundle == 1) {
-            //         $bundleData = json_decode($req->bundle_data);
-            //         foreach ($bundleData as $key => $value) {
-            //             $contentProduct = Product::find($value[3]);
-            //             if ($contentProduct->maintain_stock == 1) {
-            //                 $maintain_stock = 1;
-            //                 break;
-            //             }
-            //         }
-            //     }
-            //     $product->maintain_stock = $maintain_stock;
-            //     $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-            //     $product->description = $req->description;
-            //     $product->save();
-            //     // if ($product->is_retail == 1) {
-            //     //     // Insert ProductMaterial
-            //     //     $material = new ProductMaterial();
-            //     //     $material->outlet_id = $req->outlet_id;
-            //     //     $material->uom_id = 4;
-            //     //     $material->is_bundle = $product->is_bundle;
-            //     //     $material->is_retail = $product->is_retail;
-            //     //     $material->name = $req->name;
-            //     //     $material->description = $req->description;
-            //     //     $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
-            //     //     $material->save();
-            //     //     // Insert Inventory
-            //     //     $inventory = new Inventory();
-            //     //     $inventory->outlet_id = $req->outlet_id;
-            //     //     $inventory->uom_id = 4;
-            //     //     $inventory->product_material_id = $material->id;
-            //     //     $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
-            //     //     $inventory->save();
-            //     //     // Insert ProductXProductMaterial
-            //     //     $productXProductMaterial = new ProductXProductMaterial();
-            //     //     $productXProductMaterial->outlet_id = $req->outlet_id;
-            //     //     $productXProductMaterial->product_id = $product->id;
-            //     //     $productXProductMaterial->product_material_id = $material->id;
-            //     //     $productXProductMaterial->quantity = 1;
-            //     //     $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
-            //     //     $productXProductMaterial->save();
-            //     // }
-            //     // if ($product->is_bundle == 1) {
-            //     //     // Insert ProductXBundle
-            //     //     $bundleData = json_decode($req->bundle_data);
-            //     //     foreach ($bundleData as $data) {
-            //     //         $productXBundle = new ProductXBundle();
-            //     //         $productXBundle->outlet_id = $req->outlet_id;
-            //     //         $productXBundle->parent_product_id = $product->id;
-            //     //         $productXBundle->content_product_id = $data[3];
-            //     //         $productXBundle->content_product_name = $data[1];
-            //     //         $productXBundle->quantity = explode(" ", $data[2])[0];
-            //     //         $productXBundle->save();
-            //     //     }
-            //     // }
-            //     return $product;
-            // });
+            
             // Return Response
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Produk!',
+                'message' => 'Berhasil Menambah Quotation!',
                 // 'id' => $quotation->id
             ]);
         } catch (\Exception $e) {
@@ -311,32 +325,32 @@ class QuotationController extends Controller
     public function delete($id)
     {
         try {
-            $product = Product::find($id);
-            $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
-            // Delete Old Image
-            if ($product->image != 'default-product.svg') {
-                unlink(public_path('image/product/' . $product->image));
-            }
-            // Delete Product Material
-            if ($product->is_retail == 1) {
-                if (!empty($productXProductMaterial->first())) {
-                    ProductMaterial::whereId($productXProductMaterial->first()->product_material_id)->delete();
-                }
-            }
-            // Delete ProductXBundle
-            if ($product->is_bundle == 1) {
-                ProductXBundle::where('parent_product_id', $product->id)->forceDelete();
-            }
-            // Delete ProductXProductMaterial
-            if ($productXProductMaterial->count() != 0) {
-                $productXProductMaterial->forceDelete();
-            }
+            $quotation = Quotation::find($id);
+            // $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
+            // // Delete Old Image
+            // if ($product->image != 'default-product.svg') {
+            //     unlink(public_path('image/product/' . $product->image));
+            // }
+            // // Delete Product Material
+            // if ($product->is_retail == 1) {
+            //     if (!empty($productXProductMaterial->first())) {
+            //         ProductMaterial::whereId($productXProductMaterial->first()->product_material_id)->delete();
+            //     }
+            // }
+            // // Delete ProductXBundle
+            // if ($product->is_bundle == 1) {
+            //     ProductXBundle::where('parent_product_id', $product->id)->forceDelete();
+            // }
+            // // Delete ProductXProductMaterial
+            // if ($productXProductMaterial->count() != 0) {
+            //     $productXProductMaterial->forceDelete();
+            // }
             // Delete Product Data
-            $product->delete();
+            $quotation->delete();
             // Return Response
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menghapus Produk'
+                'message' => 'Berhasil Menghapus Quotation'
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -580,6 +594,69 @@ class QuotationController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menonaktifkan Resep!'
             ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // quotation helper
+    // generate sale order code
+    public function generateSaleOrderCode()
+    {
+        $resultCode = '';
+        $payment = Quotation::whereDate('transaction_date', date('Y-m-d'));
+        if ($payment->count() == 999) {
+            $resultCode = "999";
+        } else {
+            $resultCode = str_pad(($payment->count() + 1), 2, 0, STR_PAD_LEFT);
+        }
+        return response()->json([
+            
+            'code' => "QO-" . Carbon::now()->format('Ymd') . $resultCode
+        ]); 
+    }
+
+
+    // Quotation Detail
+
+    // Index Page Table
+    public function indexDetail(Request $req,$id)
+    {
+        try {
+            $data = QuotationDetail::where('outlet_id', $req->outlet_id)->where('quotation_id',$id);
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+                ->addIndexColumn()
+                ->addColumn('product_name', function ($data) {
+                    return $data->product_name;
+                })
+                ->addColumn('quantity', function ($data) {
+                    return $data->quantity.' Pcs';
+                })
+                ->editColumn('unit_amount', function ($data) {
+                    return 'Rp ' . number_format($data->unit_amount, 0, '.', '.');
+                })
+                ->editColumn('product_variance', function ($data) {
+                    if($data->product_variance_id != null ||$data->product_variance_id != 0){
+                        return $data->productVariance->name;
+                    }else{
+                        return "-";
+                    }
+                })
+                ->editColumn('surcharge_variance', function ($data) {
+                    if($data->product_variance_id != null ||$data->product_variance_id != 0){
+                        return 'Rp ' . number_format($data->product_variance_amount, 0, '.', '.');
+                    }else{
+                        return 'Rp ' . 0;
+                    }
+                })
+                ->editColumn('discount', function ($data) {
+                    return $data->discount_percentage.'%';
+                })
+                ->editColumn('final_amount', function ($data) {
+                    return 'Rp ' . number_format($data->final_amount, 0, '.', '.');
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
