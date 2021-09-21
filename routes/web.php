@@ -987,6 +987,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
     // get by quotation id
     $router->get('/quotation-details/{id}', 'QuotationController@indexDetail');
+    // get by quotation id (not Datatable)
+    $router->get('/quotation-detail/get-by-quotation-id/{quotationId}', 'QuotationDetailController@getByQuotationId');
 
     /**
      * Role Route

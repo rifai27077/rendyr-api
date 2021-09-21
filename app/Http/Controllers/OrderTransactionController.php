@@ -68,7 +68,7 @@ class OrderTransactionController extends Controller
     // generate number
     public function generateNumber(Request $req)
     {
-        $number = CashierHelper::generateSaleOrderCode();
+        $number = CashierHelper::generateSaleOrderCode($req);
         return response()->json([
             'number' => $number
         ], 200);
@@ -98,7 +98,7 @@ class OrderTransactionController extends Controller
             $order->customer_name = $req->customer_name;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
-            $order->code = CashierHelper::generateSaleOrderCode();
+            $order->code = CashierHelper::generateSaleOrderCode($req);
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->source_input = 1;
             $order->total_amount = $req->total_amount;
@@ -124,10 +124,13 @@ class OrderTransactionController extends Controller
                 $orderDetail->product_variance_id = $item->product_variant_id ?? 0;
                 $orderDetail->product_name = trim($item->product_name);
                 $orderDetail->amount = str_replace('.', '', $item->product_price);
+                $orderDetail->quantity = $item->quantity;
                 $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item->quantity : 0;
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
                 $orderDetail->final_amount = $orderDetail->total_amount;
+                $orderDetail->discount_amount = $item->discount_amount;
+                $orderDetail->discount_percentage = $item->discount_percentage;
                 $orderDetail->item_notes = "";
                 $orderDetail->save();
             }
@@ -167,7 +170,7 @@ class OrderTransactionController extends Controller
             $order->customer_name = $req->customer_name;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
-            $order->code = CashierHelper::generateSaleOrderCode();
+            $order->code = CashierHelper::generateSaleOrderCode($req);
             $order->total_amount = $req->total_amount;
             $order->final_amount = $req->final_amount;
             $order->surcharge_amount = $req->surcharge_amount;

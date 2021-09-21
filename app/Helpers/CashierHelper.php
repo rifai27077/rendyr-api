@@ -245,7 +245,7 @@ class CashierHelper
     {
         $resultCode = '';
         $dateCode = date('ymd');
-        $payment = Order::orderByDesc('id')->first();
+        $payment = Order::where('outlet_id', $req->outlet_id)->orderByDesc('id')->first();
         $outlet = Outlet::whereId($req->outlet_id)->first();
         if (empty($payment)) {
             $resultCode = '000001';
@@ -265,10 +265,10 @@ class CashierHelper
     }
 
     // generate sale order code
-    public static function generateSaleOrderCode()
+    public static function generateSaleOrderCode($req)
     {
         $resultCode = '';
-        $payment = Order::whereDate('created_at', date('Y-m-d'));
+        $payment = Order::whereDate('created_at', date('Y-m-d'))->where('outlet_id', $req->outlet_id);
         if ($payment->count() == 999) {
             $resultCode = "999";
         } else {
