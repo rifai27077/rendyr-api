@@ -968,8 +968,21 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
     // all
     $router->get('/quotations', 'QuotationController@index');
+    // get by id
+    $router->get('/quotations/{id}', 'QuotationController@get');
     // store
     $router->post('/quotations', 'QuotationController@store');
+    // Delete
+    $router->delete('/quotations/{id}', 'QuotationController@delete');
+    // generate code
+    $router->get('/quotation-code', 'QuotationController@generateSaleOrderCode');
+
+
+    /**
+     * Quotaation Detail
+     */
+    // get by quotation id
+    $router->get('/quotation-details/{id}', 'QuotationController@indexDetail');
 
     /**
      * Role Route

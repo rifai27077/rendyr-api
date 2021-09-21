@@ -20,8 +20,8 @@ class CreateQuotationsTable extends Migration
             $table->integer('outlet_id');
             $table->integer('customer_type_id');
             $table->integer('customer_id');            
-            $table->integer('workstate_id');
-            $table->integer('order_type_id');
+            // $table->integer('workstate_id');
+            // $table->integer('order_type_id');
 
             //
             $table->string('code');
@@ -36,12 +36,14 @@ class CreateQuotationsTable extends Migration
             $table->decimal('freight', 19, 2)->default(0);
             $table->integer('tax_percentage');   
             $table->decimal('surcharge_amount', 19, 2)->default(0);
-            $table->decimal('membership_discount_amount', 19, 2)->default(0);
-            $table->string('workstate_name');
-            $table->string('order_type_name')->default('');
-            $table->string('order_type_description')->default(''); // order type => ojek online dan bungkus            
+            $table->decimal('shipping_payment', 19, 2)->default(0);
+            $table->integer('status_id')->default(0);
+            // $table->decimal('membership_discount_amount', 19, 2)->default(0);
+            // $table->string('workstate_name');
+            // $table->string('order_type_name')->default('');
+            // $table->string('order_type_description')->default(''); // order type => ojek online dan bungkus            
 
-            $table->text('description')->default('');
+            // $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });
