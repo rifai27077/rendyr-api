@@ -40,10 +40,7 @@ class OrderTransactionController extends Controller
     // index page datatable
     public function index(Request $req)
     {
-        $data = Order::where([
-            ['outlet_id', $req->outlet_id],
-            ['source_input', 1]
-        ]);
+        $data = Order::where('outlet_id', $req->outlet_id);
         // filter date
         if ($req->startDate && $req->endDate) {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
@@ -61,6 +58,9 @@ class OrderTransactionController extends Controller
             })
             ->editColumn('tax_amount', function ($data) {
                 return number_format($data->tax_amount, 0, null, '.');
+            })
+            ->addColumn('source_name', function ($data) {
+                return $data->source_input != null ? 'Back office' : 'Kasir';
             })
             ->make(true);
     }
@@ -112,7 +112,7 @@ class OrderTransactionController extends Controller
                 $orderDetail->product_status_id = 1;
                 $orderDetail->promo_id = 1;
                 $orderDetail->product_id = $item->product_id;
-                $orderDetail->product_variance_id = $item->product_variant_id;
+                $orderDetail->product_variance_id = $item->product_variant_id ?? 0;
                 $orderDetail->product_name = trim($item->product_name);
                 $orderDetail->amount = str_replace('.', '', $item->product_price);
                 $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item->quantity : 0;
