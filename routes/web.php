@@ -503,6 +503,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // index page
     $router->get('/order-transactions', 'OrderTransactionController@index');
+    // generate number
+    $router->get('/order-transaction/generate-number', 'OrderTransactionController@generateNumber');
     // store
     $router->post('/order-transaction', 'OrderTransactionController@store');
     // update

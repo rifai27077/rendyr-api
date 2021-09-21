@@ -265,14 +265,14 @@ class CashierHelper
     }
 
     // generate sale order code
-    public static function generateSaleOrderCode($req)
+    public static function generateSaleOrderCode()
     {
         $resultCode = '';
         $payment = Order::whereDate('created_at', date('Y-m-d'));
         if ($payment->count() == 999) {
             $resultCode = "999";
         } else {
-            $resultCode = str_pad(($payment->count() + 1), 2, 0, STR_PAD_LEFT);
+            $resultCode = str_pad(($payment->count() + 1), 3, 0, STR_PAD_LEFT);
         }
         return "SO-" . date('Ymd') . $resultCode;
     }
