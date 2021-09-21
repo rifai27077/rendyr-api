@@ -24,7 +24,7 @@ class OrderTransactionController extends Controller
             'customer_id' => 'required|exists:customers,id',
             'address' => 'required',
             'surcharge' => 'nullable',
-            'shipping_fee' => 'required'
+            'shipping_fee' => 'nullable'
         ], [
             'required' => ':attribute harus diisi',
             'exists' => 'data tidak valid',
@@ -65,6 +65,15 @@ class OrderTransactionController extends Controller
             ->make(true);
     }
 
+    // generate number
+    public function generateNumber(Request $req)
+    {
+        $number = CashierHelper::generateSaleOrderCode();
+        return response()->json([
+            'number' => $number
+        ], 200);
+    }
+
     // store
     public function store(Request $req)
     {
@@ -89,7 +98,7 @@ class OrderTransactionController extends Controller
             $order->customer_name = $req->customer_name;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
-            $order->code = CashierHelper::generateSaleOrderCode($req);
+            $order->code = CashierHelper::generateSaleOrderCode();
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->source_input = 1;
             $order->total_amount = $req->total_amount;
@@ -158,7 +167,7 @@ class OrderTransactionController extends Controller
             $order->customer_name = $req->customer_name;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
-            $order->code = CashierHelper::generateSaleOrderCode($req);
+            $order->code = CashierHelper::generateSaleOrderCode();
             $order->total_amount = $req->total_amount;
             $order->final_amount = $req->final_amount;
             $order->surcharge_amount = $req->surcharge_amount;
