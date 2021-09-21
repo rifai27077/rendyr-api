@@ -44,6 +44,7 @@ class CreateOrdersTable extends Migration
             // for sales order
             $table->integer('source_input')->nullable();
             $table->decimal('surcharge_amount', 19, 2)->default(0);
+            $table->decimal('shipping_fee', 19, 2)->default(0);
             $table->decimal('total_discount_amount', 19, 2)->default(0);
 
             $table->text('description')->default('');
