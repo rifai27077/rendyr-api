@@ -491,6 +491,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/get-order-delivery-detail/{orderId}', 'OrderController@getOrderDelivery');
     // Check New Order
     $router->get('/order/check-new-order', 'OrderController@checkNewOrder');
+    // Check New Order
+    $router->get('/order/look-up/outlet/{outletId}', 'OrderController@lookUp');
 
 
     /**
@@ -1218,6 +1220,24 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // $router->delete('/interaction/{id}', 'InteractionController@delete');
     // Other
     $router->get('/interaction-category/fetch', 'InteractionCategoryController@fetch');
+
+    /**
+     * Delivery Order Route
+     */
+
+    // Index Page
+    $router->get('/delivery-orders', 'DeliveryOrderController@index');
+    // Detail Page
+    $router->get('/delivery-order/{id}', 'DeliveryOrderController@get');
+    $router->get('/delivery-orders/outlet/{outletId}', 'DeliveryOrderController@getByOutlet');
+    // Create Page
+    $router->post('/delivery-order', 'DeliveryOrderController@store');
+    // Update Page
+    $router->put('/delivery-order/{id}', 'DeliveryOrderController@update');
+    // Delete Data
+    $router->delete('/delivery-order/{id}', 'DeliveryOrderController@delete');
+    // Other
+    $router->get('/delivery-orders/fetch', 'DeliveryOrderController@fetch');
 });
 
 // Test Route

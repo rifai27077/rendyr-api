@@ -48,6 +48,10 @@ class InteractionController extends Controller
             // $data->whereDate('date', [$req->startDate, $req->endDate]);
         }
 
+        if($req->status){
+            $data = $data->where('status', $req->status);
+        }
+
         // Return DataTable
         return DataTables::of($data->orderBy('date', 'DESC')->get())
             ->addIndexColumn()
