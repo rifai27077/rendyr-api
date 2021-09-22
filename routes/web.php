@@ -295,7 +295,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Inventory Route
      */
 
-    //  Index Page
+    // Index Page
     $router->get('/inventories', 'InventoryController@index');
     // Create Page
     $router->post('/inventory', 'InventoryController@store');
@@ -307,6 +307,16 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Detail Page
     $router->get('/inventory/{id}', 'InventoryController@get');
     $router->get('/inventory/material-history/{product_material_id}', 'InventoryController@materialHistory');
+
+
+    /**
+     * Invoice Route
+     */
+
+    // index page datatable
+    $router->get('/invoices', 'InvoiceController@index');
+    $router->post('/invoice', 'InvoiceController@store');
+    $router->get('/invoice/generate-number', 'InvoiceController@generateNumber');
 
 
     /**
