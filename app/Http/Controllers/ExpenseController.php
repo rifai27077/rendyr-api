@@ -21,7 +21,7 @@ class ExpenseController extends Controller
         return Validator::make($req->all(), [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'explanation' => 'required|min:3',
-            'amount' => 'required|numeric',
+            'amount' => 'required',
             'expense_category_id' => 'required|exists:App\Models\ExpenseCategory,id',
             'expense_date' => 'required|date',
             'description' => 'nullable',

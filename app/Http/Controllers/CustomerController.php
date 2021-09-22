@@ -279,4 +279,5 @@ class CustomerController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

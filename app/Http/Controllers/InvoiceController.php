@@ -58,10 +58,33 @@ class InvoiceController extends Controller
                     return 'Belum lunas';
                 }
             })
+            ->editColumn('delivery_status', function ($data) {
+                if ($data->delivery_status == Constant::$INVOICE_SENT) {
+                    return 'Terkirim';
+                } else if ($data->delivery_status == Constant::$INVOICE_NOT_SENT) {
+                    return 'Belum Dikirim';
+                }
+            })
             ->editColumn('total_amount', function ($data) {
                 return number_format($data->total_amount, 0, '.', '.');
             })
             ->make(true);
+    }
+
+    // get
+    public function get(Request $req, $id)
+    {
+        $data = Invoice::find($id);
+        $data->status = $data->status == Constant::$INVOICE_UNPAID ? 'Belum lunas' : 'Lunas';
+        if (!$data) {
+            // data not found response
+            return response()->json([
+                'title' => 'not found',
+                'message' => 'data tidak ditemukan',
+                'id' => $id
+            ], 204);
+        }
+        return response()->json($data, 200);
     }
 
     // generate number
@@ -91,11 +114,44 @@ class InvoiceController extends Controller
         }
         $invoice->total_amount = str_replace('.', '', $req->total);
         $invoice->status = Constant::$INVOICE_UNPAID;
+        $invoice->delivery_status = Constant::$INVOICE_NOT_SENT;
         $invoice->save();
         // response
         return response()->json([
             'title' => 'success',
             'message' => 'Berhasil Membuat Invoice!',
+            'id' => $invoice->id
+        ], 200);
+    }
+
+    // update
+    public function update(Request $req, $id)
+    {
+        // validate form
+        $validator = $this->validation($req);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        $invoice = Invoice::find($id);
+        if (!$invoice) {
+            // data not found response
+            return response()->json([
+                'title' => 'not found',
+                'message' => 'data tidak ditemukan',
+                'id' => $id
+            ], 204);
+        }
+        $invoice->invoice_date = $req->invoice_date;
+        if ($req->due_date != '') {
+            $invoice->due_date = $req->due_date;
+        } else {
+            $invoice->due_date = null;
+        }
+        $invoice->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Invoice!',
             'id' => $invoice->id
         ], 200);
     }
