@@ -58,6 +58,13 @@ class InvoiceController extends Controller
                     return 'Belum lunas';
                 }
             })
+            ->editColumn('delivery_status', function ($data) {
+                if ($data->delivery_status == Constant::$INVOICE_SENT) {
+                    return 'Terkirim';
+                } else if ($data->delivery_status == Constant::$INVOICE_NOT_SENT) {
+                    return 'Belum Dikirim';
+                }
+            })
             ->editColumn('total_amount', function ($data) {
                 return number_format($data->total_amount, 0, '.', '.');
             })
