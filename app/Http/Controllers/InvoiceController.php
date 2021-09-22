@@ -107,6 +107,7 @@ class InvoiceController extends Controller
         }
         $invoice->total_amount = str_replace('.', '', $req->total);
         $invoice->status = Constant::$INVOICE_UNPAID;
+        $invoice->delivery_status = Constant::$INVOICE_NOT_SENT;
         $invoice->save();
         // response
         return response()->json([

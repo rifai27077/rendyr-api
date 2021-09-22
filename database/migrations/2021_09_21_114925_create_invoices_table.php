@@ -26,6 +26,7 @@ class CreateInvoicesTable extends Migration
             $table->date('due_date')->nullable();
             $table->decimal('total_amount', 19, 2);
             $table->integer('status');
+            $table->integer('delivery_status');
 
             $table->softDeletes();
             $table->timestamps();

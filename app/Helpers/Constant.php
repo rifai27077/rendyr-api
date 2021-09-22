@@ -11,7 +11,10 @@ class Constant
     public static $ORDER_THIS_MONTH = 4;
     public static $ORDER_CUSTOM_CALENDAR = 5;
 
+    // table invoices status & delivery_status
     public static $INVOICE_UNPAID = 0;
     public static $INVOICE_PAID = 1;
+    public static $INVOICE_NOT_SENT = 0;
+    public static $INVOICE_SENT = 1;
 
 }
