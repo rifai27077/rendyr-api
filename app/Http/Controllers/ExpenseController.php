@@ -181,7 +181,6 @@ class ExpenseController extends Controller
 
             if ($req->time_series == 'lastweek') {
                 $categories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
-                $newCategories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
                 for($a = 0; $a < count($categories); $a++){
@@ -189,16 +188,21 @@ class ExpenseController extends Controller
                 }
 
                 $expense = $expense->where('expense_date', '>=', $now->subDays(7));
-                $expense = $expense->selectRaw('SUM(amount) as total_amount, expense_date')
+                $expense = $expense->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(expense_date, "%Y-%m-%d")) as expense_date')
                     ->groupBy('expense_date');
             }
 
             if ($req->time_series == 'month') {
-                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->addDays(1)->format('Y-m-d'), Carbon::now()->endOfMonth()->addDays(1)->format('Y-m-d'));
+                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for($a = 0; $a < count($categories); $a++){
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
 
                 $expense = $expense->where('expense_date', '>=', Carbon::now()->startOfMonth())
                     ->where('expense_date', '<=', Carbon::now()->endOfMonth());
-                $expense = $expense->selectRaw('SUM(amount) as total_amount, expense_date')
+                $expense = $expense->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(expense_date, "%Y-%m-%d")) as  expense_date')
                     ->groupBy('expense_date');
             }
 
@@ -206,14 +210,6 @@ class ExpenseController extends Controller
                 $categories = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
                 $categories = $categories;
 
-                            //                 $visitors = Visitor::select(
-                            //                     "id" ,
-                            //                     DB::raw("(sum(click)) as total_click"),
-                            //                     DB::raw("(DATE_FORMAT(created_at, '%m-%Y')) as month_year")
-                            //                     )
-                            //                     ->orderBy('created_at')
-                            //                     ->groupBy(DB::raw("DATE_FORMAT(created_at, '%m-%Y')"))
-                            //                     ->get();
                 $expense = $expense->where('expense_date', '>=', Carbon::now()->startOfYear())
                                     ->where('expense_date', '<=', Carbon::now()->endOfYear());
 

@@ -501,7 +501,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/get-order-delivery-detail/{orderId}', 'OrderController@getOrderDelivery');
     // Check New Order
     $router->get('/order/check-new-order', 'OrderController@checkNewOrder');
-    // Check New Order
+    // Look Order For Delivery Order
     $router->get('/order/look-up/outlet/{outletId}', 'OrderController@lookUp');
     // Get Detail Order Delivery
     $router->get('/order/get-order-detail/{orderId}', 'OrderController@getOrderDetail');
@@ -1260,12 +1260,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/delivery-order/{id}', 'DeliveryOrderController@update');
     // Delete Data
     $router->delete('/delivery-order/{id}', 'DeliveryOrderController@delete');
-    // Other
-    $router->get('/delivery-orders/fetch', 'DeliveryOrderController@fetch');
     // print counter
     $router->post('/delivery-orders/print/counter/{id}', 'DeliveryOrderController@printCounter');
     // generat DO number
-    $router->get('/delivery-orders/generateDoNumber', 'DeliveryOrderController@generateDoNumber');
+    $router->get('/delivery-orders/generateDoNumber/{outletId}', 'DeliveryOrderController@generateDoNumber');
+    // Other
+    $router->get('/delivery-orders/fetch', 'DeliveryOrderController@fetch');
+    $router->get('/delivery-orders/get-invoice/order/{orderId}', 'DeliveryOrderController@getInvoiceByOrder');
 });
 
 // Test Route

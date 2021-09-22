@@ -6,8 +6,7 @@ use App\Models\Customer;
 use App\Models\DeliveryOrder;
 use App\Models\Order;
 use App\Models\OrderDetail;
-use App\Models\Outlet;
-use App\Models\Promo;
+use App\Models\Invoice;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -104,6 +103,22 @@ class DeliveryOrderController extends Controller
     }
 
     // Get 1 Row Data
+    public function getInvoiceByOrder($orderId)
+    {
+        try {
+            // Query Data
+            $data = Invoice::where('order_id', $orderId)->first();
+
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get 1 Row Data
     public function printCounter($id)
     {
         try {
@@ -138,7 +153,7 @@ class DeliveryOrderController extends Controller
         try {
             $doNumber = "";
 
-            $delivery_order = DeliveryOrder::whereDate('created_at', Carbon::today())->orderBy('created_at', 'DESC')->first();
+            $delivery_order = DeliveryOrder::where('outlet_id', $req->outlet_id)->whereDate('created_at', Carbon::today())->orderBy('created_at', 'DESC')->first();
             if ($delivery_order) {
                 $lastDoNumber = substr($delivery_order->do_number, -3);
                 $doNumber = "DO-" . Carbon::now()->format('Y') . Carbon::now()->format('m') . Carbon::now()->format('d') . str_pad($lastDoNumber + 1, 3, "0", STR_PAD_LEFT);
@@ -153,9 +168,12 @@ class DeliveryOrderController extends Controller
             $item->order_id = $req->order_id;
             $item->order_number = $order->code;
             $item->order_date = $order->transaction_date;
-            $item->invoice_id = $req->order_id;
-            $item->invoice_number = $order->code;
-            $item->invoice_date = $order->transaction_date;
+
+            // invoice
+            $invoice = Invoice::where('order_id', $req->order_id)->first();
+            $item->invoice_id = $invoice->id;
+            $item->invoice_number = $invoice->invoice_number;
+            $item->invoice_date = $invoice->invoice_date;
 
             // customer
             $customer = Customer::find($order->customer_id);
@@ -205,9 +223,12 @@ class DeliveryOrderController extends Controller
             $item->order_id = $req->order_id;
             $item->order_number = $order->code;
             $item->order_date = $order->transaction_date;
-            $item->invoice_id = $req->order_id;
-            $item->invoice_number = $order->code;
-            $item->invoice_date = $order->transaction_date;
+
+            // invoice
+            $invoice = Invoice::where('order_id', $req->order_id)->first();
+            $item->invoice_id = $invoice->id;
+            $item->invoice_number = $invoice->invoice_number;
+            $item->invoice_date = $invoice->invoice_date;
 
             // customer
             $customer = Customer::find($order->customer_id);
@@ -256,10 +277,10 @@ class DeliveryOrderController extends Controller
         }
     }
 
-    public function generateDoNumber()
+    public function generateDoNumber(Request $req, $outletId)
     {
         $doNumber = "";
-        $delivery_order = DeliveryOrder::whereDate('created_at', Carbon::today())->orderBy('created_at', 'DESC')->first();
+        $delivery_order = DeliveryOrder::where('outlet_id', $outletId)->whereDate('created_at', Carbon::today())->orderBy('created_at', 'DESC')->first();
         if ($delivery_order) {
             $lastDoNumber = substr($delivery_order->do_number, -3);
             $doNumber = "DO-" . Carbon::now()->format('Y') . Carbon::now()->format('m') . Carbon::now()->format('d') . str_pad($lastDoNumber + 1, 3, "0", STR_PAD_LEFT);
