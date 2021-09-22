@@ -175,11 +175,18 @@ class ExpenseController extends Controller
 
             // Query Data
             $categories = "";
+            $newCategories = "";
 
             $expense = Expense::where('outlet_id', $outletId);
 
             if ($req->time_series == 'lastweek') {
-                $categories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->addDays(1)->format('Y-m-d'));
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $newCategories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for($a = 0; $a < count($categories); $a++){
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
 
                 $expense = $expense->where('expense_date', '>=', $now->subDays(7));
                 $expense = $expense->selectRaw('SUM(amount) as total_amount, expense_date')
@@ -222,7 +229,7 @@ class ExpenseController extends Controller
             $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
             $monthNumber = $monthNumber;
 
-            $data = ['value' => [], 'new_categories' => [], 'month_number' => $monthNumber, 'data' => $expense->pluck('total_amount', 'expense_date'), 'categories' => $categories, 'expense_category_id' => $expenseCategories->pluck('id')];
+            $data = ['value' => [], 'month_number' => $monthNumber, 'data' => $expense->pluck('total_amount', 'expense_date'), 'categories' => $categories, 'expense_category_id' => $expenseCategories->pluck('id')];
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
