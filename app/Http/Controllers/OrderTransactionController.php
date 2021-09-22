@@ -117,7 +117,7 @@ class OrderTransactionController extends Controller
             $order->customer_name = $req->customer_name;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
-            $order->code = CashierHelper::generateSaleOrderCode($req);
+            $order->code = $req->sale_order_number;
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->source_input = 1;
             $order->total_amount = $req->total_amount;

@@ -313,8 +313,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // index page datatable
     $router->get('/invoices', 'InvoiceController@index');
-    $router->post('/invoice', 'InvoiceController@store');
+    // generate number
     $router->get('/invoice/generate-number', 'InvoiceController@generateNumber');
+    // get
+    $router->get('/invoice/{id}', 'InvoiceController@get');
+    // store
+    $router->post('/invoice', 'InvoiceController@store');
+    // update
+    $router->put('/invoice/{id}', 'InvoiceController@update');
 
 
     /**
