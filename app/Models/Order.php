@@ -33,6 +33,11 @@ class Order extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    public function quotation()
+    {
+        return $this->belongsTo(Quotation::class);
+    }
+
     public function customerType()
     {
         return $this->belongsTo(CustomerType::class);
@@ -93,6 +98,16 @@ class Order extends Model
     public function stockJournals()
     {
         return $this->hasMany(StockJournal::class);
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
+    }
+    
+    public function invoice()
+    {
+        return $this->hasOne(Invoice::class);
     }
 
 }

@@ -2,8 +2,6 @@
 
 /** @var \Laravel\Lumen\Routing\Router $router */
 
-use App\Http\Controllers\OrderTransactionController;
-
 /*
 |--------------------------------------------------------------------------
 | Application Routes
@@ -278,7 +276,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/expenses/fetch', 'ExpenseController@fetch');
     // Get One Row Data
     $router->get('/expense/{id}', 'ExpenseController@get');
-
+    // chart
+    $router->get('/expenses/chart/categories/{outletId}', 'ExpenseController@getChartCategories');
+    $router->get('/expenses/chart/time-series/{outletId}', 'ExpenseController@getChartTimeSeries');
 
     /**
      * Expense Category Route
@@ -295,7 +295,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Inventory Route
      */
 
-    //  Index Page
+    // Index Page
     $router->get('/inventories', 'InventoryController@index');
     // Create Page
     $router->post('/inventory', 'InventoryController@store');
@@ -307,6 +307,22 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Detail Page
     $router->get('/inventory/{id}', 'InventoryController@get');
     $router->get('/inventory/material-history/{product_material_id}', 'InventoryController@materialHistory');
+
+
+    /**
+     * Invoice Route
+     */
+
+    // index page datatable
+    $router->get('/invoices', 'InvoiceController@index');
+    // generate number
+    $router->get('/invoice/generate-number', 'InvoiceController@generateNumber');
+    // get
+    $router->get('/invoice/{id}', 'InvoiceController@get');
+    // store
+    $router->post('/invoice', 'InvoiceController@store');
+    // update
+    $router->put('/invoice/{id}', 'InvoiceController@update');
 
 
     /**
@@ -491,8 +507,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/get-order-delivery-detail/{orderId}', 'OrderController@getOrderDelivery');
     // Check New Order
     $router->get('/order/check-new-order', 'OrderController@checkNewOrder');
-    // Check New Order
+    // Look Order For Delivery Order
     $router->get('/order/look-up/outlet/{outletId}', 'OrderController@lookUp');
+    // Get Detail Order Delivery
+    $router->get('/order/get-order-detail/{orderId}', 'OrderController@getOrderDetail');
 
 
     /**
@@ -501,17 +519,16 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // index page
     $router->get('/order-transactions', 'OrderTransactionController@index');
+    // generate number
+    $router->get('/order-transaction/generate-number', 'OrderTransactionController@generateNumber');
+    // get
+    $router->get('/order-transaction/{id}', 'OrderTransactionController@get');
     // store
     $router->post('/order-transaction', 'OrderTransactionController@store');
     // update
     $router->put('/order-transaction/{id}', 'OrderTransactionController@update');
-
-    /**
-     * Other Transaction Route
-     */
-
-    // Store Data
-    $router->post('/other-transaction', 'OtherTransactionController@store');
+    // void
+    $router->delete('/order-transaction/{id}', 'OrderTransactionController@void');
 
 
     /**
@@ -997,6 +1014,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/quotation-detail/{id}', 'QuotationController@updateDetail');
     // delete
     $router->delete('/quotation-detail/{id}', 'QuotationController@deleteDetail');
+    // get by quotation id (not Datatable)
+    $router->get('/quotation-detail/get-by-quotation-id/{quotationId}', 'QuotationDetailController@getByQuotationId');
 
     /**
      * Role Route
@@ -1261,8 +1280,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/delivery-order/{id}', 'DeliveryOrderController@update');
     // Delete Data
     $router->delete('/delivery-order/{id}', 'DeliveryOrderController@delete');
+    // print counter
+    $router->post('/delivery-orders/print/counter/{id}', 'DeliveryOrderController@printCounter');
+    // generat DO number
+    $router->get('/delivery-orders/generateDoNumber/{outletId}', 'DeliveryOrderController@generateDoNumber');
     // Other
     $router->get('/delivery-orders/fetch', 'DeliveryOrderController@fetch');
+    $router->get('/delivery-orders/get-invoice/order/{orderId}', 'DeliveryOrderController@getInvoiceByOrder');
 });
 
 // Test Route

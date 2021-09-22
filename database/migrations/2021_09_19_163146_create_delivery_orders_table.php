@@ -33,6 +33,7 @@ class CreateDeliveryOrdersTable extends Migration
             $table->string('delivery_staff')->default('');
             $table->string('do_number')->default('');
             $table->text('remarks')->default('');
+            $table->integer('printed_count')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

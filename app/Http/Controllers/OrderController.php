@@ -22,58 +22,6 @@ use Yajra\DataTables\Facades\DataTables;
 
 class OrderController extends Controller
 {
-
-    // Get All Data
-    public function lookUp(Request $req)
-    {
-        try {
-            // Query Data
-            $data = Order::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'order';
-                    $outlet_id = $req->outlet_id;
-                    $purpose = $req->purpose;
-                    return view('component.product_category_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
-                })
-                ->editColumn('customer_name', function ($data) {
-                    return $data->customer_name;
-                })
-                ->editColumn('final_amount', function ($data) {
-                    return 'Rp ' .  number_format($data->final_amount, 0, null, '.');
-                })
-                ->editColumn('customer_email', function ($data) {
-                    $data->customer_id == 1 ? $email = '-' : $email = $data->customer->email;
-                    return $email;
-                })
-                ->editColumn('workstate_name', function ($data) {
-                    return $data->workstate->name ?? '';
-                })
-                ->editColumn('transaction_date', function ($data) {
-                    return date('d-m-Y H:i', strtotime($data->transaction_date));
-                })
-                ->addColumn('order_type_name', function ($data) {
-                    return $data->order_type_name;
-                })
-                ->addColumn('order_services', function ($data) {
-                    return $data->orderService;
-                })
-                ->addColumn('order_items', function ($data) {
-                    $arr = [];
-                    foreach ($data->orderDetails as $index => $value) {
-                        array_push($arr, "$value->quantity x $value->product_name");
-                    }
-                    return $arr;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
     // Website Use Return DataTables JSON
     public function getSavedOrder(Request $req)
     {
@@ -771,6 +719,17 @@ class OrderController extends Controller
         return response()->json($data, 200);
     }
 
+    // Get Order Detail
+    public function getOrderDetail(Request $req, $orderId)
+    {
+        $data = OrderDetail::where('order_id', $orderId);
+        // Return DataTable
+        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+            ->addIndexColumn()
+            ->rawColumns(['action'])
+            ->make(true);
+    }
+
     // Check New Order
     public function checkNewOrder(Request $req)
     {
@@ -795,4 +754,61 @@ class OrderController extends Controller
         }
     }
 
+    // Get All Data
+    public function lookUp(Request $req, $outletId)
+    {
+        try {
+            // Query Data
+
+            // $data = Order::where('outlet_id', $outletId);
+            // $posts = Post::whereHas('comments', function (Builder $query) {
+            //     $query->where('content', 'like', 'code%');
+            // })->get();
+            $data = Order::whereHas('invoices', function (Builder $query) use ($outletId) {
+                return $query->where('status', 1);
+            })->where('outlet_id', $outletId)->get();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'order';
+                    $outlet_id = $req->outlet_id;
+                    $purpose = $req->purpose;
+                    return view('component.product_category_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
+                })
+                ->editColumn('customer_name', function ($data) {
+                    return $data->customer_name;
+                })
+                ->editColumn('final_amount', function ($data) {
+                    return 'Rp ' .  number_format($data->final_amount, 0, null, '.');
+                })
+                ->editColumn('customer_email', function ($data) {
+                    $data->customer_id == 1 ? $email = '-' : $email = $data->customer->email;
+                    return $email;
+                })
+                ->editColumn('workstate_name', function ($data) {
+                    return $data->workstate->name ?? '';
+                })
+                ->editColumn('transaction_date', function ($data) {
+                    return date('d-m-Y H:i', strtotime($data->transaction_date));
+                })
+                ->addColumn('order_type_name', function ($data) {
+                    return $data->order_type_name;
+                })
+                ->addColumn('order_services', function ($data) {
+                    return $data->orderService;
+                })
+                ->addColumn('order_items', function ($data) {
+                    $arr = [];
+                    foreach ($data->orderDetails as $index => $value) {
+                        array_push($arr, "$value->quantity x $value->product_name");
+                    }
+                    return $arr;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 }

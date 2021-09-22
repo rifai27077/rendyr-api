@@ -24,7 +24,7 @@ class OrderTransactionController extends Controller
             'customer_id' => 'required|exists:customers,id',
             'address' => 'required',
             'surcharge' => 'nullable',
-            'shipping_fee' => 'required'
+            'shipping_fee' => 'nullable'
         ], [
             'required' => ':attribute harus diisi',
             'exists' => 'data tidak valid',
@@ -40,10 +40,7 @@ class OrderTransactionController extends Controller
     // index page datatable
     public function index(Request $req)
     {
-        $data = Order::where([
-            ['outlet_id', $req->outlet_id],
-            ['source_input', 1]
-        ]);
+        $data = Order::where('outlet_id', $req->outlet_id);
         // filter date
         if ($req->startDate && $req->endDate) {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
@@ -62,7 +59,42 @@ class OrderTransactionController extends Controller
             ->editColumn('tax_amount', function ($data) {
                 return number_format($data->tax_amount, 0, null, '.');
             })
+            ->addColumn('source_name', function ($data) {
+                return $data->source_input != null ? 'Back office' : 'Kasir';
+            })
+            ->addColumn('has_invoice', function ($data) {
+                return $data->invoice;
+            })
             ->make(true);
+    }
+
+    // generate number
+    public function generateNumber(Request $req)
+    {
+        $number = CashierHelper::generateSaleOrderCode($req);
+        return response()->json([
+            'number' => $number
+        ], 200);
+    }
+
+    // get
+    public function get(Request $req, $id)
+    {
+        $data = Order::with('orderDetails')
+            ->with('quotation:id,code')
+            ->with('invoice')
+            ->with('customer:id,address')
+            ->whereNotNull('source_input')
+            ->find($id);
+        if (!$data) {
+            // data not found response
+            return response()->json([
+                'title' => 'not found',
+                'message' => 'data tidak ditemukan',
+                'id' => $id
+            ], 204);
+        }
+        return response()->json($data, 200);
     }
 
     // store
@@ -78,7 +110,7 @@ class OrderTransactionController extends Controller
             $workstate = Workstate::whereId(1)->first();
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
-            $order->quotation_id = $req->quotation_id;
+            $order->quotation_id = $req->quotation_id == '' ? null : $req->quotation_id;
             $order->workstate_id = 1;
             $order->workstate_name = $workstate->name ?? '';
             $order->order_type_id = 1;
@@ -89,7 +121,7 @@ class OrderTransactionController extends Controller
             $order->customer_name = $req->customer_name;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
-            $order->code = CashierHelper::generateSaleOrderCode($req);
+            $order->code = $req->sale_order_number;
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->source_input = 1;
             $order->total_amount = $req->total_amount;
@@ -104,6 +136,7 @@ class OrderTransactionController extends Controller
             $order->description = $req->description ?? '';
             $order->save();
             foreach (json_decode($req->items) as $item) {
+                // new order details
                 $productMaterial = ProductXProductMaterial::where('product_id', $item->product_id)->first();
                 $inventory = Inventory::where('product_material_id', $productMaterial->product_material_id)->first();
                 $orderDetail = new OrderDetail;
@@ -112,13 +145,16 @@ class OrderTransactionController extends Controller
                 $orderDetail->product_status_id = 1;
                 $orderDetail->promo_id = 1;
                 $orderDetail->product_id = $item->product_id;
-                $orderDetail->product_variance_id = $item->product_variant_id;
+                $orderDetail->product_variance_id = $item->product_variant_id ?? 0;
                 $orderDetail->product_name = trim($item->product_name);
                 $orderDetail->amount = str_replace('.', '', $item->product_price);
+                $orderDetail->quantity = $item->quantity;
                 $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item->quantity : 0;
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
                 $orderDetail->final_amount = $orderDetail->total_amount;
+                $orderDetail->discount_amount = $item->discount_amount;
+                $orderDetail->discount_percentage = $item->discount_percentage;
                 $orderDetail->item_notes = "";
                 $orderDetail->save();
             }
@@ -140,7 +176,7 @@ class OrderTransactionController extends Controller
             return response()->json($validator->errors(), 422);
         }
         // operation
-        DB::transaction(function () use ($req, $id) {
+        return DB::transaction(function () use ($req, $id) {
             $workstate = Workstate::whereId(1)->first();
             $order = Order::find($id);
             if (!$order) {
@@ -151,28 +187,46 @@ class OrderTransactionController extends Controller
                     'id' => $id
                 ], 204);
             }
-            $order->outlet_id = $req->outlet_id;
-            $order->workstate_id = 1;
-            $order->workstate_name = $workstate->name ?? '';
+            $order->quotation_id = $req->quotation_id == '' ? null : $req->quotation_id;
             $order->customer_id = $req->customer_id;
             $order->customer_name = $req->customer_name;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
-            $order->code = CashierHelper::generateSaleOrderCode($req);
             $order->total_amount = $req->total_amount;
             $order->final_amount = $req->final_amount;
+            $order->shipping_fee = $req->shipping_fee;
             $order->surcharge_amount = $req->surcharge_amount;
             $order->total_discount_amount = $req->total_discount_amount;
             $order->total_promo_amount = $req->total_promo_amount;
-            $order->membership_discount_amount = $req->membership_discount_amount;
             $order->tax_amount = $req->tax_amount;
             $order->order_type_description = $req->order_type_description;
             $order->description = $req->description ?? '';
             $order->save();
             // delete old order_details
             OrderDetail::where('order_id', $id)->forceDelete();
-            // insert new order_details
-            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
+            // new order details
+            foreach (json_decode($req->items) as $item) {
+                $productMaterial = ProductXProductMaterial::where('product_id', $item->product_id)->first();
+                $inventory = Inventory::where('product_material_id', $productMaterial->product_material_id)->first();
+                $orderDetail = new OrderDetail;
+                $orderDetail->outlet_id = $req->outlet_id;
+                $orderDetail->order_id = $order->id;
+                $orderDetail->product_status_id = 1;
+                $orderDetail->promo_id = 1;
+                $orderDetail->product_id = $item->product_id;
+                $orderDetail->product_variance_id = $item->product_variant_id ?? 0;
+                $orderDetail->product_name = trim($item->product_name);
+                $orderDetail->amount = str_replace('.', '', $item->product_price);
+                $orderDetail->quantity = $item->quantity;
+                $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item->quantity : 0;
+                $orderDetail->promo_amount = 0;
+                $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
+                $orderDetail->final_amount = $orderDetail->total_amount;
+                $orderDetail->discount_amount = $item->discount_amount;
+                $orderDetail->discount_percentage = $item->discount_percentage;
+                $orderDetail->item_notes = "";
+                $orderDetail->save();
+            }
             // response
             return response()->json([
                 'title' => 'success',
@@ -181,4 +235,29 @@ class OrderTransactionController extends Controller
             ], 200);
         });
     }
+
+    // void
+    public function void(Request $req, $id)
+    {
+        $order = Order::find($id);
+        if (!$order) {
+            // data not found response
+            return response()->json([
+                'title' => 'not found',
+                'message' => 'data tidak ditemukan',
+                'id' => $id
+            ], 204);
+        }
+        $workstate = Workstate::find(15);
+        $order->workstate_id = $workstate->id;
+        $order->workstate_name = $workstate->name;
+        $order->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Membatalkan Order!',
+            'id' => $id
+        ], 200);
+    }
+
 }

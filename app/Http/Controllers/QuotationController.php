@@ -33,18 +33,18 @@ class QuotationController extends Controller
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
             'customer_id' => 'required|exists:App\Models\Customer,id',
-            'order_items' => 'required',          
+            'order_items' => 'required',
         ];
         $this->messages = [
             '*.required' => 'Kolom :attribute tidak boleh kosong',
-            
+
         ];
         $this->attributes = [
             'outlet_id' => 'Outlet',
             'customer_id' => 'Pelanggan',
             'code' => 'No.Quotation',
             'order_items' => 'Item Order',
-          
+
         ];
         if ($id) {
             $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,deleted_at,NULL';
@@ -60,15 +60,11 @@ class QuotationController extends Controller
             if ($req->startDate && $req->endDate) {
                 // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data->whereBetween('transaction_date', [$req->startDate.' 00:00:00',$req->endDate.' 23:59:59']);
-            
             }
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('code', function ($data) {
                     return $data->code;
-                })
-                ->addColumn('customer_name', function ($data) {
-                    return $data->customer_name;
                 })
                 ->editColumn('transaction_date', function ($data) {
                     return date('d-m-Y', strtotime($data->transaction_date));
@@ -102,7 +98,7 @@ class QuotationController extends Controller
         }
     }
 
-     // get 
+     // get
      public function get(Request $req, $id)
      {
          try {
@@ -110,7 +106,7 @@ class QuotationController extends Controller
                  ['id', $id],
                  ['outlet_id', $req->outlet_id]
              ])->first();
-             
+
              return response()->json($data);
          } catch (\Exception $e) {
              // Return Exception Message
@@ -125,13 +121,13 @@ class QuotationController extends Controller
         $validator = $this->validation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            
-            
+
+
             $quotation = DB::transaction(function () use ($req) {
-                
+
                 $quotation = new Quotation();
                 $quotation->outlet_id = $req->outlet_id;
-                
+
                 // get customer data
                 $customer = Customer::find($req->customer_id);
                 // customer
@@ -140,7 +136,7 @@ class QuotationController extends Controller
                 $quotation->customer_type_name = $customer->customerType->name;
                 $quotation->customer_name = $customer->name;
                 $quotation->customer_address = $customer->address;
-                
+
                 $quotation->code = $req->code;
 
                 if($req->transaction_date == null){
@@ -161,7 +157,7 @@ class QuotationController extends Controller
                 $quotation->description = $req->description;
                 $quotation->status_id = 0;
 
-                // status id 
+                // status id
                 /**
                  * 0 = baru
                  * 1 = sudah dikirim
@@ -178,7 +174,7 @@ class QuotationController extends Controller
                     $detail->outlet_id = $req->outlet_id;
                     $detail->quotation_id = $quotation->id;
                     $detail->product_id = $item[5];
-                    
+
                     // get product data
                     $productData = Product::find($detail->product_id);
                     $detail->product_name = $productData->name;
@@ -207,14 +203,14 @@ class QuotationController extends Controller
                     $disc = explode("%",$item[2]);
                     $detail->discount_percentage = intVal($disc[0]);
                     $detail->discount_amount = ($detail->amount*intVal($disc[0]))/100 ;
-                    
+
                     $detail->total_amount = intVal($productData->sales_price)*intVal($qty[0]);
-                    
+
                     // final amount
                     $final = explode(".",$item[4]);
                     $finalAmount = "";
                     foreach ($final as $finals) {
-                        $finalAmount = $finalAmount."".$finals; 
+                        $finalAmount = $finalAmount."".$finals;
                     }
                     $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($qty[0]));
                     $detail->item_notes = "";
@@ -224,7 +220,7 @@ class QuotationController extends Controller
 
 
             });
-            
+
             // Return Response
             return response()->json([
                 'title' => 'success',
@@ -577,9 +573,9 @@ class QuotationController extends Controller
             $resultCode = str_pad(($payment->count() + 1), 2, 0, STR_PAD_LEFT);
         }
         return response()->json([
-            
+
             'code' => "QO-" . Carbon::now()->format('Ymd') . $resultCode
-        ]); 
+        ]);
     }
 
 

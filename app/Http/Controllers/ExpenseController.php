@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Expense;
+use App\Models\ExpenseCategory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Carbon;
+use Carbon\CarbonPeriod;
 
 class ExpenseController extends Controller
 {
@@ -17,7 +21,7 @@ class ExpenseController extends Controller
         return Validator::make($req->all(), [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'explanation' => 'required|min:3',
-            'amount' => 'required|numeric',
+            'amount' => 'required',
             'expense_category_id' => 'required|exists:App\Models\ExpenseCategory,id',
             'expense_date' => 'required|date',
             'description' => 'nullable',
@@ -108,6 +112,120 @@ class ExpenseController extends Controller
             // Query Data
             $data = Expense::whereId($id)->first();
 
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get 1 Row Data
+    public function getChartCategories($outletId, Request $req)
+    {
+        try {
+
+            $month = Carbon::now()->format('m');
+            $year = Carbon::now()->format('Y');
+
+            $expenseCategories = ExpenseCategory::where('is_general', 1)->get();
+
+            // Query Data
+            $expense = Expense::where('outlet_id', $outletId);
+
+            if ($req->time_series == 'lastweek') {
+                $now = Carbon::now();
+                $expense = $expense->where('expense_date', '>=', $now->subDays(7));
+            }
+
+            if ($req->time_series == 'month') {
+                $expense = $expense->whereMonth('expense_date', $month);
+            }
+
+            if ($req->time_series == 'year') {
+                $expense = $expense->whereYear('expense_date', $year);
+            }
+
+            $expense = $expense->selectRaw('SUM(amount) as total_amount, expense_category_id')
+                ->groupBy('expense_category_id');
+            $expense = $expense->get();
+
+
+            $data = ['value' => [], 'data' => $expense->pluck('total_amount', 'expense_category_id'), 'categories' => $expenseCategories->pluck('name'), 'expense_category_id' => $expenseCategories->pluck('id')];
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get 1 Row Data
+    public function getChartTimeSeries($outletId, Request $req)
+    {
+        try {
+
+            $now = Carbon::now();
+            $month = Carbon::now()->format('m');
+            $year = Carbon::now()->format('Y');
+
+            $expenseCategories = ExpenseCategory::where('is_general', 1)->get();
+
+            // Query Data
+            $categories = "";
+            $newCategories = "";
+
+            $expense = Expense::where('outlet_id', $outletId);
+
+            if ($req->time_series == 'lastweek') {
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for($a = 0; $a < count($categories); $a++){
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $expense = $expense->where('expense_date', '>=', $now->subDays(7));
+                $expense = $expense->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(expense_date, "%Y-%m-%d")) as expense_date')
+                    ->groupBy('expense_date');
+            }
+
+            if ($req->time_series == 'month') {
+                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for($a = 0; $a < count($categories); $a++){
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $expense = $expense->where('expense_date', '>=', Carbon::now()->startOfMonth())
+                    ->where('expense_date', '<=', Carbon::now()->endOfMonth());
+                $expense = $expense->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(expense_date, "%Y-%m-%d")) as  expense_date')
+                    ->groupBy('expense_date');
+            }
+
+            if ($req->time_series == 'year') {
+                $categories = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                $categories = $categories;
+
+                $expense = $expense->where('expense_date', '>=', Carbon::now()->startOfYear())
+                                    ->where('expense_date', '<=', Carbon::now()->endOfYear());
+
+                $expense = $expense->select("id",
+                        DB::raw("(sum(amount)) as total_amount"),
+                        DB::raw("(DATE_FORMAT(expense_date, '%m')) as expense_date"))
+                        ->orderBy('expense_date')
+                        ->groupBy(DB::raw("DATE_FORMAT(expense_date, '%m-%Y')"));
+            }
+
+            $expense = $expense->get();
+
+            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            $monthNumber = $monthNumber;
+
+            $data = ['value' => [], 'month_number' => $monthNumber, 'data' => $expense->pluck('total_amount', 'expense_date'), 'categories' => $categories, 'expense_category_id' => $expenseCategories->pluck('id')];
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -213,5 +331,4 @@ class ExpenseController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
