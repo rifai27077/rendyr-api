@@ -80,6 +80,7 @@ class OrderTransactionController extends Controller
         $data = Order::with('orderDetails')
             ->with('quotation:id,code')
             ->with('customer:id,address')
+            ->whereNotNull('source_input')
             ->find($id);
         if (!$data) {
             // data not found response

@@ -16,6 +16,7 @@ use App\Models\Order;
 use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
 use App\Models\Customer;
+use App\Models\Invoice;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
 use App\Models\OrderReservation;
@@ -275,6 +276,19 @@ class CashierHelper
             $resultCode = str_pad(($payment->count() + 1), 3, 0, STR_PAD_LEFT);
         }
         return "SO-" . date('Ymd') . $resultCode;
+    }
+
+    // generate invoice code
+    public static function generateInvoiceCode($req)
+    {
+        $resultCode = '';
+        $payment = Invoice::whereDate('created_at', date('Y-m-d'))->where('outlet_id', $req->outlet_id);
+        if ($payment->count() == 999) {
+            $resultCode = "999";
+        } else {
+            $resultCode = str_pad(($payment->count() + 1), 3, 0, STR_PAD_LEFT);
+        }
+        return "INV-" . date('Ymd') . $resultCode;
     }
 
     // Mengurangi Stock di Inventori
