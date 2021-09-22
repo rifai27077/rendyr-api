@@ -523,6 +523,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/order-transaction', 'OrderTransactionController@store');
     // update
     $router->put('/order-transaction/{id}', 'OrderTransactionController@update');
+    // void
+    $router->delete('/order-transaction/{id}', 'OrderTransactionController@void');
 
 
     /**

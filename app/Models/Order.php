@@ -100,4 +100,9 @@ class Order extends Model
         return $this->hasMany(StockJournal::class);
     }
 
+    public function invoice()
+    {
+        return $this->hasOne(Invoice::class);
+    }
+
 }

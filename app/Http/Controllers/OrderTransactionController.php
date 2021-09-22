@@ -62,6 +62,9 @@ class OrderTransactionController extends Controller
             ->addColumn('source_name', function ($data) {
                 return $data->source_input != null ? 'Back office' : 'Kasir';
             })
+            ->addColumn('has_invoice', function ($data) {
+                return $data->invoice;
+            })
             ->make(true);
     }
 
@@ -79,6 +82,7 @@ class OrderTransactionController extends Controller
     {
         $data = Order::with('orderDetails')
             ->with('quotation:id,code')
+            ->with('invoice')
             ->with('customer:id,address')
             ->whereNotNull('source_input')
             ->find($id);
@@ -230,6 +234,30 @@ class OrderTransactionController extends Controller
                 'id' => $id
             ], 200);
         });
+    }
+
+    // void
+    public function void(Request $req, $id)
+    {
+        $order = Order::find($id);
+        if (!$order) {
+            // data not found response
+            return response()->json([
+                'title' => 'not found',
+                'message' => 'data tidak ditemukan',
+                'id' => $id
+            ], 204);
+        }
+        $workstate = Workstate::find(15);
+        $order->workstate_id = $workstate->id;
+        $order->workstate_name = $workstate->name;
+        $order->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Membatalkan Order!',
+            'id' => $id
+        ], 200);
     }
 
 }
