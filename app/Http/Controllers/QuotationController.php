@@ -74,16 +74,16 @@ class QuotationController extends Controller
                     return date('d-m-Y', strtotime($data->transaction_date));
                 })
                 ->editColumn('total_amount', function ($data) {
-                    return 'Rp ' . number_format($data->total_amount, 0, '.', '.');
+                    return number_format($data->total_amount, 0, '.', '.');
                 })
                 ->editColumn('tax_amount', function ($data) {
-                    return 'Rp ' . number_format($data->tax_amount, 0, '.', '.');
+                    return number_format($data->tax_amount, 0, '.', '.');
                 })
-                ->editColumn('surcharge_amount', function ($data) {
-                    return 'Rp ' . number_format($data->surcharge_amount, 0, '.', '.');
-                })
+                // ->editColumn('surcharge_amount', function ($data) {
+                //     return number_format($data->surcharge_amount, 0, '.', '.');
+                // }) 
                 ->editColumn('final_amount', function ($data) {
-                    return 'Rp ' . number_format($data->final_amount, 0, '.', '.');
+                    return number_format($data->final_amount, 0, '.', '.');
                 })
                 ->editColumn('status', function ($data) {
                     if($data->status_id == 0){
@@ -151,12 +151,14 @@ class QuotationController extends Controller
 
                 $quotation->transaction_date = $dates;
                 $quotation->total_amount = $req->total_amount;
+                $quotation->total_discount_amount = $req->total_discount_amount;
                 $quotation->final_amount = $req->final_amount;
                 $quotation->tax_amount = $req->tax_amount;
                 $quotation->tax_percentage = $req->tax_percentage;
                 $quotation->surcharge_amount = $req->surcharge_amount;
-                $quotation->description = $req->description;
+                // $quotation->description = $req->description;
                 $quotation->shipping_payment = $req->shipping_payment;
+                $quotation->description = $req->description;
                 $quotation->status_id = 0;
 
                 // status id 
@@ -191,9 +193,14 @@ class QuotationController extends Controller
 
                     if($item[6] != null){
                         $detail->product_variance_id = intVal($item[6]);
+                        $varianceName = ProductVariance::where('id',$detail->product_variance_id)->first();
+                        // dd( $varianceName->name);
+                        $detail->product_variance_name = $varianceName->name;
+
                         // get product variance data
                         $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
                         $detail->product_variance_amount = $variant->additional_price;
+                        
                     }
 
                     // discount
@@ -230,91 +237,79 @@ class QuotationController extends Controller
     }
 
     // Update Data
-    public function update(Request $req, $id)
+    public function update(Request $req,$id)
     {
-        $validator = $this->validation($req, $id);
+        // dd($req);
+        $validator = $this->validation($req,$id);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            $query = DB::transaction(function () use ($req, $id) {
-                $product = Product::find($id);
-                // Upload Image
-                if ($req->hasFile('product_image')) {
-                    // Delete Old Image
-                    if ($product->image !== 'default-product.svg') {
-                        unlink(public_path('image/product/' . $product->image));
-                    }
-                    // Upload Image
-                    $image = $req->file('product_image');
-                    $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                    $image->move(public_path('image/product'), $imageName);
-                    $product->image = $imageName;
+            
+            
+            $quotation = DB::transaction(function () use ($req,$id) {
+                
+                $quotation = Quotation::find($id);
+                $quotation->outlet_id = $req->outlet_id;
+                
+                // get customer data
+                $customer = Customer::find($req->customer_id);
+                // customer
+                $quotation->customer_id = $req->customer_id;
+                $quotation->customer_type_id = $customer->customer_type_id;
+                $quotation->customer_type_name = $customer->customerType->name;
+                $quotation->customer_name = $customer->name;
+                $quotation->customer_address = $customer->address;
+                
+                $quotation->code = $req->code;
+
+                if($req->transaction_date == null){
+                    $dates = Carbon::now()->format('Y-m-d H:i:s');
+                }else{
+                    $dates = $req->transaction_date;
                 }
-                $product->outlet_id = $req->outlet_id;
-                $product->is_service = $req->type;
-                $product->product_category_id = $req->product_category_id;
-                $product->code = $req->code;
-                $product->name = $req->name;
-                $product->is_bundle = $req->is_bundle ?? 0;
-                $maintain_stock = $req->maintain_stock ?? 0;
-                if ($product->is_bundle == 1) {
-                    $bundleData = json_decode($req->bundle_data);
-                    foreach ($bundleData as $key => $value) {
-                        $contentProduct = Product::find($value[3]);
-                        if ($contentProduct->maintain_stock == 1) {
-                            $maintain_stock = 1;
-                            break;
-                        }
-                    }
-                }
-                $product->maintain_stock = $maintain_stock;
-                $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-                $product->description = $req->description;
-                $product->save();
-                if ($product->is_retail == 1) {
-                    $productXProductMaterial = ProductXProductMaterial::where('product_id', $product->id)->first();
-                    // Update ProductMaterial
-                    $material = ProductMaterial::find($productXProductMaterial->product_material_id);
-                    $material->is_bundle = $product->is_bundle;
-                    $material->is_retail = $product->is_retail;
-                    $material->name = $req->name;
-                    $material->description = $req->description;
-                    $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
-                    $material->save();
-                    // Update Inventory
-                    $inventory = Inventory::where('product_material_id', $material->id)->first();
-                    $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
-                    $inventory->save();
-                }
-                // Update Parent Product Bundle
-                if ($product->contentProductBundle) {
-                    $parentProduct = Product::find($product->contentProductBundle->parentProduct->id);
-                    if ($parentProduct->maintain_stock == 0) {
-                        $parentProduct->maintain_stock = $product->maintain_stock;
-                    }
-                    $parentProduct->save();
-                }
-                // Delete Old ProductXBundle
-                ProductXBundle::where('parent_product_id', $id)->forceDelete();
-                if ($product->is_bundle == 1) {
-                    // Insert ProductXBundle
-                    $bundleData = json_decode($req->bundle_data);
-                    foreach ($bundleData as $data) {
-                        $productXBundle = new ProductXBundle();
-                        $productXBundle->outlet_id = $req->outlet_id;
-                        $productXBundle->parent_product_id = $product->id;
-                        $productXBundle->content_product_id = $data[3];
-                        $productXBundle->content_product_name = $data[1];
-                        $productXBundle->quantity = explode(" ", $data[2])[0];
-                        $productXBundle->save();
-                    }
-                }
-                return $product;
+
+                $quotation->transaction_date = $dates;
+
+                // get amount
+                $detail = QuotationDetail::where([
+                    ['outlet_id',$req->outlet_id],
+                    ['quotation_id',$id],
+                ])->selectRaw('SUM(total_amount) as total_amount,SUM(final_amount) as final_amount')->get();
+
+                // get amount
+                $taxAmount = intVal($detail[0]->total_amount)*intVal($req->tax_percentage)/100;
+
+                $quotation->total_amount = $detail[0]->total_amount;
+                $quotation->final_amount = $detail[0]->final_amount+intVal($req->surcharge_amount)+intVal($req->shipping_payment)+$taxAmount;
+                $quotation->tax_percentage = intVal($req->tax_percentage);
+                
+        
+                
+                $quotation->tax_amount = $taxAmount;
+                $quotation->surcharge_amount = intVal($req->surcharge_amount);
+                // $quotation->description = $req->description;
+                $quotation->shipping_payment = intVal($req->shipping_payment);
+                $quotation->description = $req->description;
+                $quotation->status_id = $req->status_id;
+
+                // status id 
+                /**
+                 * 0 = baru
+                 * 1 = sudah dikirim
+                 * 2 = selesai
+                 */
+
+                $quotation->save();
+
+                
+
+
             });
+            
             // Return Response
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Mengubah Produk!',
-                'id' => $query->id
+                'message' => 'Berhasil Mengubah Quotation!',
+                // 'id' => $quotation->id
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -357,36 +352,7 @@ class QuotationController extends Controller
         }
     }
 
-    // get Product Varian
-    public function getProductVarian(Request $req, $product_id)
-    {
-        try {
-            $data = ProductXProductVariance::where([
-                ['product_id', $product_id],
-                ['outlet_id', $req->outlet_id]
-            ])->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('name', function ($data) {
-                    return $data->productVariance->name ?? '';
-                })
-                ->addColumn('action', function ($data) use ($product_id, $req) {
-                    $productId = $product_id;
-                    $req->has('purpose') && $req->purpose == 'cashier' ? $purpose = 'cashier' : $purpose = 'display';
-                    return view('component.product_varian_action_column', compact('data', 'productId', 'purpose'))->render();
-                })
-                ->addColumn('product_image', function (ProductXProductVariance $data) use ($req) {
-                    return $data->product->image ?? 'default-product.svg';
-                })
-                ->addColumn('product_name', function ($data) use ($req) {
-                    return $data->product->name ?? '';
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
+    
 
     // Select Product Varian
     public function selectProductVarian(Request $req)
@@ -601,7 +567,7 @@ class QuotationController extends Controller
 
     // quotation helper
     // generate sale order code
-    public function generateSaleOrderCode()
+    public function generateSaleOrderCode(Request $req)
     {
         $resultCode = '';
         $payment = Quotation::whereDate('transaction_date', date('Y-m-d'));
@@ -627,36 +593,189 @@ class QuotationController extends Controller
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('product_name', function ($data) {
-                    return $data->product_name;
+                    $variance = "";
+                    if($data->product_variance_id != null ||$data->product_variance_id != 0){
+                        $variance =  $data->productVariance->name;
+                        return $data->product_name." - ".$variance;
+                    }else{
+                        return $data->product_name;
+                    }
                 })
                 ->addColumn('quantity', function ($data) {
                     return $data->quantity.' Pcs';
                 })
                 ->editColumn('unit_amount', function ($data) {
-                    return 'Rp ' . number_format($data->unit_amount, 0, '.', '.');
-                })
-                ->editColumn('product_variance', function ($data) {
                     if($data->product_variance_id != null ||$data->product_variance_id != 0){
-                        return $data->productVariance->name;
+                        return number_format($data->product_variance_amount+$data->unit_amount, 0, '.', '.');
                     }else{
-                        return "-";
-                    }
-                })
-                ->editColumn('surcharge_variance', function ($data) {
-                    if($data->product_variance_id != null ||$data->product_variance_id != 0){
-                        return 'Rp ' . number_format($data->product_variance_amount, 0, '.', '.');
-                    }else{
-                        return 'Rp ' . 0;
+                        return number_format($data->product_variance_amount, 0, '.', '.');
                     }
                 })
                 ->editColumn('discount', function ($data) {
                     return $data->discount_percentage.'%';
                 })
                 ->editColumn('final_amount', function ($data) {
-                    return 'Rp ' . number_format($data->final_amount, 0, '.', '.');
+                    return number_format($data->final_amount, 0, '.', '.');
                 })
                 ->rawColumns(['action'])
                 ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    
+    // 
+    public function byQuotationId(Request $req,$id)
+    {
+        try {
+            $data = QuotationDetail::where('outlet_id', $req->outlet_id)->where('quotation_id',$id);
+            return response()->json($data->get());
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getDetail(Request $req,$id)
+    {
+        try {
+            $data = QuotationDetail::find($id);
+            
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function updateDetail(Request $req,$id)
+    {
+        // dd($req);
+        try {
+            $detail = QuotationDetail::find($id);
+            $detail->outlet_id = $detail->outlet_id;
+            $detail->quotation_id = $detail->quotation_id;
+            $detail->product_id = $detail->product_id;
+            
+            // get product data
+            $productData = Product::find($detail->product_id);
+            $detail->product_name = $detail->product_name;
+            // product qty
+            
+            $detail->quantity = intVal($req->qty);
+            $detail->unit_amount = $productData->sales_price;
+            $detail->amount = intVal($productData->sales_price)*intVal($req->qty);
+            
+            // product variance
+            if(isset($req->variance)){
+                $detail->product_variance_id = intVal($req->variance);
+                // get product variance data
+                $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
+                $detail->product_variance_amount = $variant->additional_price;
+            }else{
+                $detail->product_variance_id = $detail->product_variance_id;
+                // get product variance data
+                $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
+                $detail->product_variance_amount = $variant->additional_price;
+            }
+            // discount
+            
+            $detail->discount_percentage = intVal($req->disc);
+            $detail->discount_amount = ($detail->amount*intVal($req->disc))/100 ;
+            
+            $detail->total_amount = intVal($productData->sales_price)*intVal($req->qty);
+            
+            // final amount
+            // $final = explode(".",$item[4]);
+            $finalAmount =  $detail->unit_amount*intVal($req->qty) - (($detail->unit_amount*intVal($req->qty))*intVal($req->disc)/100);
+            // foreach ($final as $finals) {
+            //     $finalAmount = $finalAmount."".$finals; 
+            // }
+            $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($req->qty));
+            $detail->item_notes = "";
+
+            $detail->save();
+
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!'
+            ]);
+
+            // return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    
+    public function addDetail(Request $req)
+    {
+        // dd($req);
+        try {
+            $detail = new QuotationDetail;
+            $detail->outlet_id = $req->outlet_id;
+            $detail->quotation_id = $req->quotation_id;
+            $detail->product_id = $req->product_id;
+            
+            // get product data
+            $productData = Product::find($detail->product_id);
+            $detail->product_name = $productData->name;
+            // product qty
+            
+            $detail->quantity = intVal($req->qty);
+            $detail->unit_amount = $productData->sales_price;
+            $detail->amount = intVal($productData->sales_price)*intVal($req->qty);
+            
+            // product variance
+            if(isset($req->variance)){
+                $detail->product_variance_id = intVal($req->variance);
+                // get product variance data
+                $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
+                $detail->product_variance_amount = $variant->additional_price;
+            }else{
+                $detail->product_variance_id = $detail->product_variance_id;
+                // get product variance data
+                $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
+                $detail->product_variance_amount = $variant->additional_price;
+            }
+            // discount
+            
+            $detail->discount_percentage = intVal($req->disc);
+            $detail->discount_amount = ($detail->amount*intVal($req->disc))/100 ;
+            
+            $detail->total_amount = intVal($productData->sales_price)*intVal($req->qty);
+            
+            // final amount
+            // $final = explode(".",$item[4]);
+            $finalAmount =  $detail->unit_amount*intVal($req->qty) - (($detail->unit_amount*intVal($req->qty))*intVal($req->disc)/100);
+            // foreach ($final as $finals) {
+            //     $finalAmount = $finalAmount."".$finals; 
+            // }
+            $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($req->qty));
+            $detail->item_notes = "";
+
+            $detail->save();
+
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!'
+            ]);
+
+            // return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+  
+
+    public function deleteDetail(Request $req,$id)
+    {
+        
+        try {
+            $data = QuotationDetail::find($id);
+            $data->delete();
+
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
+            ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
