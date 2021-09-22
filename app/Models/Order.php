@@ -33,6 +33,11 @@ class Order extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    public function quotation()
+    {
+        return $this->belongsTo(Quotation::class);
+    }
+
     public function customerType()
     {
         return $this->belongsTo(CustomerType::class);
