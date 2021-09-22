@@ -278,7 +278,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/expenses/fetch', 'ExpenseController@fetch');
     // Get One Row Data
     $router->get('/expense/{id}', 'ExpenseController@get');
-
+    // chart
+    $router->get('/expenses/chart/categories/{outletId}', 'ExpenseController@getChartCategories');
+    $router->get('/expenses/chart/time-series/{outletId}', 'ExpenseController@getChartTimeSeries');
 
     /**
      * Expense Category Route
