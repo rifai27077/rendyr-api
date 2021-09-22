@@ -87,6 +87,21 @@ class InvoiceController extends Controller
         return response()->json($data, 200);
     }
 
+    // get print data
+    public function getPrintData(Request $req, $id)
+    {
+        $data = Invoice::with('order.orderDetails')->find($id);
+        if (!$data) {
+            // data not found response
+            return response()->json([
+                'title' => 'not found',
+                'message' => 'data tidak ditemukan',
+                'id' => $id
+            ], 204);
+        }
+        return response()->json($data, 200);
+    }
+
     // generate number
     public function generateNumber(Request $req)
     {

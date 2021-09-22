@@ -317,6 +317,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/invoices', 'InvoiceController@index');
     // generate number
     $router->get('/invoice/generate-number', 'InvoiceController@generateNumber');
+    // get print data
+    $router->get('/invoice/get-print-data/{id}', 'InvoiceController@getPrintData');
     // get
     $router->get('/invoice/{id}', 'InvoiceController@get');
     // store

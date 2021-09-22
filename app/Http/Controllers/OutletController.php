@@ -146,18 +146,14 @@ class OutletController extends Controller
     public function get($id, Request $req)
     {
         try {
-
             // Query Data
             $data = Outlet::whereId($id)->first();
             if($data){
                 $data->image = $req->getSchemeAndHttpHost() . '/image/outlet/' . $data->image;
             }
-            // dd($req->getSchemeAndHttpHost());
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

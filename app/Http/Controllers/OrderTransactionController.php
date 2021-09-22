@@ -119,6 +119,7 @@ class OrderTransactionController extends Controller
             $order->coupon_name = "";
             $order->customer_id = $req->customer_id;
             $order->customer_name = $req->customer_name;
+            $order->customer_address = $req->address;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
             $order->code = $req->sale_order_number;
@@ -190,6 +191,7 @@ class OrderTransactionController extends Controller
             $order->quotation_id = $req->quotation_id == '' ? null : $req->quotation_id;
             $order->customer_id = $req->customer_id;
             $order->customer_name = $req->customer_name;
+            $order->customer_address = $req->address;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
             $order->total_amount = $req->total_amount;
