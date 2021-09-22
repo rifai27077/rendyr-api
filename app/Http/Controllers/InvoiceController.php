@@ -68,6 +68,7 @@ class InvoiceController extends Controller
     public function get(Request $req, $id)
     {
         $data = Invoice::find($id);
+        $data->status = $data->status == Constant::$INVOICE_UNPAID ? 'Belum lunas' : 'Lunas';
         if (!$data) {
             // data not found response
             return response()->json([
