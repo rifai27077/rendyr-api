@@ -348,7 +348,7 @@ class CashierHelper
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
                 $orderDetail->product_status_id = 1;
-                $orderDetail->promo_id = $item['promo_id'];
+                $orderDetail->promo_id = $item['promo_id'] ?? 0;
                 $orderDetail->product_id = $item['product_id'];
                 $orderDetail->product_variance_id = $item['product_varian_id'];
                 $orderDetail->product_name = $item['product_name'];
@@ -366,7 +366,22 @@ class CashierHelper
                 $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item['quantity'] : 0;
                 $orderDetail->promo_amount = $item['product_promo'];
                 $orderDetail->total_amount = $item['subtotal'];
-                $orderDetail->final_amount = ($item['subtotal'] - $orderDetail->promo_amount);
+                $orderDetail->tax_amount = ($req->tax_amount / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                if ($order->coupon) {
+                    $couponAmount = $order->coupon->amount;
+                    $couponMaxAmount = intval($order->coupon->max_amount);
+                    $couponIsPercent = $order->coupon->is_percent;
+                    if ($couponIsPercent == 1) {
+                        $couponAmount = $orderDetail->total_amount * $couponAmount;
+                        if ($couponAmount > $couponMaxAmount && $couponMaxAmount != 0) $couponAmount = $couponMaxAmount;
+                        $orderDetail->coupon_amount = $couponAmount;
+                    } else {
+                        $couponPercentage = $couponAmount / $orderDetail->total_amount;
+                        $couponAmount = $orderDetail->total_amount * $couponPercentage;
+                        $orderDetail->coupon_amount = $couponAmount;
+                    }
+                }
+                $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->item_notes = $item['notes'];
                 if ($purpose == 'checkout') {
                     $orderDetail->product_status_id = 3;
