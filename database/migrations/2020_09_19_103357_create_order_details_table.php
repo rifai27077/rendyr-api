@@ -32,6 +32,8 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('product_variance_amount');
             $table->decimal('promo_amount', 19, 2)->default(0);
             $table->decimal('total_amount', 19, 2);
+            $table->decimal('tax_amount', 19, 2);
+            $table->decimal('coupon_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);
             $table->string('item_notes');
             // for sales order & quotation

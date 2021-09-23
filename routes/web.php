@@ -321,6 +321,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/invoice/get-detailed-data/{id}', 'InvoiceController@getDetailedData');
     // store
     $router->post('/invoice', 'InvoiceController@store');
+    // void
+    $router->put('/invoice/void/{id}', 'InvoiceController@void');
     // checkout
     $router->post('/invoice/checkout/{id}', 'InvoiceController@checkout');
     // get

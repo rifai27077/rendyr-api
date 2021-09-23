@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
 use App\Helpers\Constant;
+use App\Helpers\StockJournalHelper;
 use App\Models\Invoice;
 use App\Models\Order;
+use App\Models\OrderDetail;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\Workstate;
@@ -88,6 +90,8 @@ class InvoiceController extends Controller
                     return 'Lunas';
                 } else if ($data->status == Constant::$INVOICE_UNPAID) {
                     return 'Belum lunas';
+                } else if ($data->status == Constant::$INVOICE_VOID) {
+                    return 'Batal';
                 }
             })
             ->editColumn('delivery_status', function ($data) {
@@ -107,7 +111,9 @@ class InvoiceController extends Controller
     public function get(Request $req, $id)
     {
         $data = Invoice::find($id);
-        $data->status = $data->status == Constant::$INVOICE_UNPAID ? 'Belum lunas' : 'Lunas';
+        if ($data->status == Constant::$INVOICE_UNPAID) $data->status = 'Belum Lunas';
+        else if ($data->status == Constant::$INVOICE_PAID) $data->status = 'Lunas';
+        else if ($data->status == Constant::$INVOICE_VOID) $data->status = 'Batal';
         if (!$data) {
             // data not found response
             return response()->json([
@@ -152,24 +158,39 @@ class InvoiceController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        $invoice = new Invoice;
-        $invoice->outlet_id = $req->outlet_id;
-        $invoice->order_id = $req->order_id;
-        $invoice->invoice_number = $req->invoice_number;
-        $invoice->invoice_date = $req->invoice_date;
-        if ($req->due_date != '') {
-            $invoice->due_date = $req->due_date;
-        }
-        $invoice->total_amount = str_replace('.', '', $req->total);
-        $invoice->status = Constant::$INVOICE_UNPAID;
-        $invoice->delivery_status = Constant::$INVOICE_NOT_SENT;
-        $invoice->save();
-        // response
-        return response()->json([
-            'title' => 'success',
-            'message' => 'Berhasil Membuat Invoice!',
-            'id' => $invoice->id
-        ], 200);
+        return DB::transaction(function () use ($req) {
+            $invoice = new Invoice;
+            $invoice->outlet_id = $req->outlet_id;
+            $invoice->order_id = $req->order_id;
+            $invoice->invoice_number = $req->invoice_number;
+            $invoice->invoice_date = $req->invoice_date;
+            if ($req->due_date != '') {
+                $invoice->due_date = $req->due_date;
+            }
+            $invoice->total_amount = str_replace('.', '', $req->total);
+            $invoice->status = Constant::$INVOICE_UNPAID;
+            $invoice->delivery_status = Constant::$INVOICE_NOT_SENT;
+            $invoice->save();
+            // count product stock
+            $orderDetails = OrderDetail::where('order_id', $invoice->order_id)->get();
+            foreach ($orderDetails as $value) {
+                $item = [
+                    'is_bundle' => $value->product->is_bundle,
+                    'product_id' => $value->product_id,
+                    'quantity' => $value->quantity
+                ];
+                if ($value->product->maintain_stock == 1) {
+                    CashierHelper::countStock($item);
+                    StockJournalHelper::storeFromOrderDetail($value);
+                }
+            }
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Membuat Invoice!',
+                'id' => $invoice->id
+            ], 200);
+        });
     }
 
     // update
@@ -192,8 +213,6 @@ class InvoiceController extends Controller
         $invoice->invoice_date = $req->invoice_date;
         if ($req->due_date != '') {
             $invoice->due_date = $req->due_date;
-        } else {
-            $invoice->due_date = null;
         }
         $invoice->save();
         // response
@@ -202,6 +221,39 @@ class InvoiceController extends Controller
             'message' => 'Berhasil Mengubah Invoice!',
             'id' => $invoice->id
         ], 200);
+    }
+
+    // void
+    public function void(Request $req, $id)
+    {
+        return DB::transaction(function () use ($req, $id) {
+            // void invoice
+            $invoice = Invoice::find($id);
+            $invoice->status = Constant::$INVOICE_VOID;
+            $invoice->save();
+            // void order
+            $order = Order::find($invoice->order_id);
+            $order->workstate_id = 15;
+            $order->workstate_name = 'Batal';
+            $order->save();
+
+            // void quotation (if any)
+            // TODO
+
+            // restore stock
+            $orderDetails = OrderDetail::where('order_id', $invoice->order_id)->get();
+            foreach ($orderDetails as $value) {
+                if ($value->product->maintain_stock == 1) {
+                    CashierHelper::restoreStock($value);
+                }
+            }
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Invoice!',
+                'id' => $invoice->id
+            ], 200);
+        });
     }
 
     // checkout
@@ -268,5 +320,4 @@ class InvoiceController extends Controller
             ]);
         });
     }
-
 }
