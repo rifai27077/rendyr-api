@@ -49,7 +49,7 @@ class ProfitDefisitReportController extends Controller
                 B.product_name          AS 'Produk',
                 B.quantity              AS 'Jumlah',
                 C.sales_price           AS 'HargaJual',
-                B.total_amount          AS 'TotalHargaJual',
+                B.final_amount          AS 'TotalHargaJual',
                    (IFNULL((SELECT 
                                @modal := SUM(total_unit_price) 
                                FROM product_x_product_material E 

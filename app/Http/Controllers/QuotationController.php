@@ -204,7 +204,9 @@ class QuotationController extends Controller
                     $detail->discount_percentage = intVal($disc[0]);
                     $detail->discount_amount = ($detail->amount*intVal($disc[0]))/100 ;
 
-                    $detail->total_amount = intVal($productData->sales_price)*intVal($qty[0]);
+                    // $detail->total_amount = intVal($productData->sales_price)*intVal($qty[0]);
+                    $detail->total_amount = $req->total_amount;
+                    // dd($req->total_amount);
 
                     // final amount
                     $final = explode(".",$item[4]);
@@ -212,7 +214,9 @@ class QuotationController extends Controller
                     foreach ($final as $finals) {
                         $finalAmount = $finalAmount."".$finals;
                     }
-                    $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($qty[0]));
+                    // dd($finalAmount);                                  
+                    // $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($qty[0]));
+                    $detail->final_amount = intVal($finalAmount);
                     $detail->item_notes = "";
 
                     $detail->save();
@@ -269,13 +273,26 @@ class QuotationController extends Controller
                 $detail = QuotationDetail::where([
                     ['outlet_id',$req->outlet_id],
                     ['quotation_id',$id],
-                ])->selectRaw('SUM(total_amount) as total_amount,SUM(final_amount) as final_amount')->get();
+                ])->get();
+                
+                $total_amount = 0;
+                $final_amount = 0;
+                $variance_amount = 0;
+
+                foreach ($detail as $det) {
+                    $total_amount = $total_amount + $det['total_amount'];
+                    $final_amount = $final_amount + $det['final_amount'];
+                    $variance_amount = $variance_amount + ($det['product_variance_amount']*$det['quantity']);
+                }
+
+                // dd($total_amount,$final_amount,$variance_amount,($total_amount+$variance_amount));
+                
 
                 // get amount
                 $taxAmount = intVal($detail[0]->total_amount)*intVal($req->tax_percentage)/100;
 
-                $quotation->total_amount = $detail[0]->total_amount;
-                $quotation->final_amount = $detail[0]->final_amount+intVal($req->surcharge_amount)+intVal($req->shipping_payment)+$taxAmount;
+                $quotation->total_amount = $total_amount+$variance_amount ;
+                $quotation->final_amount = $final_amount+intVal($req->surcharge_amount)+intVal($req->shipping_payment)+$taxAmount;
                 $quotation->tax_percentage = intVal($req->tax_percentage);
                 
         
@@ -348,219 +365,6 @@ class QuotationController extends Controller
         }
     }
 
-    
-
-    // Select Product Varian
-    public function selectProductVarian(Request $req)
-    {
-        try {
-            $data = ProductVariance::where('outlet_id', $req->outlet_id)->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
-                $query->where('product_id', $req->id);
-            })->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $purpose = 'select';
-                    $productId = $req->id;
-                    return view('component.product_varian_action_column', compact('data', 'purpose', 'productId'))->render();
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    // Store Product Varian
-    public function storeProductVarian(Request $req)
-    {
-        try {
-            // Store Data
-            $data = new ProductXProductVariance;
-            $data->outlet_id = $req->outlet_id;
-            $data->product_id = $req->product_id;
-            $data->product_variance_id = $req->product_variance_id;
-            $data->additional_price = $req->additional_price;
-            $data->save();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data!'
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function changeProductVarianAdditionalPrice(Request $req)
-    {
-        try {
-            // Change Price
-            $data = ProductXProductVariance::where([
-                ['product_id', $req->product_id],
-                ['product_variance_id', $req->product_variance_id]
-            ])->first();
-            $data->additional_price = $req->additional_price;
-            $data->save();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!'
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function deleteProductVarian(Request $req)
-    {
-        try {
-            // Delete Data
-            ProductXProductVariance::where([
-                ['product_id', $req->product_id],
-                ['product_variance_id', $req->product_variance_id]
-            ])->delete();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function getUnbundledDataTable(Request $req)
-    {
-        try {
-            $data = Product::where([
-                ['is_bundle', 0],
-                ['outlet_id', $req->outlet_id]
-            ])->whereNotIn('id', json_decode($req->selected_id));
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
-                ->addIndexColumn()
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name ?? '';
-                })
-                ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
-                })
-                ->addColumn('has_varian', function ($data) {
-                    return json_encode($data->productXProductVariances);
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    // Get Product With No Promo
-    public function getNoPromo(Request $req, $promo_id)
-    {
-        try {
-            $data = Product::has('productCategory')->where([
-                ['promo_id', null],
-                ['outlet_id', $req->outlet_id]
-            ]);
-            return DataTables::of($data->get())
-                ->addIndexColumn()
-                ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function getProductHasProductMaterial(Request $req)
-    {
-        try {
-            $data = Product::has('productCategory')->where([
-                ['is_retail', 0],
-                ['outlet_id', $req->outlet_id]
-            ]);
-            return DataTables::of($data->get())
-                ->addIndexColumn()
-                ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function getNoProductMaterial(Request $req)
-    {
-        try {
-            $data = Product::has('productCategory')->where([
-                ['is_retail', 1],
-                ['is_bundle', 0],
-                ['outlet_id', $req->outlet_id]
-            ]);
-            return DataTables::of($data->get())
-                ->addIndexColumn()
-                ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function activateRecipe(Request $req)
-    {
-        try {
-            $products = json_decode($req->products_id, true);
-            foreach ($products as $value) {
-                $product = Product::find($value['id']);
-                $product->is_retail = 0;
-                $product->save();
-            }
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Produk!'
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function nonActivateRecipe(Request $req, $id)
-    {
-        try {
-            $product = Product::find($id);
-            $product->is_retail = 1;
-            $product->save();
-            $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
-            $productXProductMaterial->forceDelete();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menonaktifkan Resep!'
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
     // quotation helper
     // generate sale order code
     public function generateSaleOrderCode(Request $req)
@@ -604,7 +408,7 @@ class QuotationController extends Controller
                     if($data->product_variance_id != null ||$data->product_variance_id != 0){
                         return number_format($data->product_variance_amount+$data->unit_amount, 0, '.', '.');
                     }else{
-                        return number_format($data->product_variance_amount, 0, '.', '.');
+                        return number_format($data->unit_amount, 0, '.', '.');
                     }
                 })
                 ->editColumn('discount', function ($data) {
@@ -663,19 +467,29 @@ class QuotationController extends Controller
             // product variance
             if(isset($req->variance)){
                 $detail->product_variance_id = intVal($req->variance);
+                $varianceName = ProductVariance::where('id',$detail->product_variance_id)->first();
+                // dd( $varianceName->name);
+                $detail->product_variance_name = $varianceName->name;
                 // get product variance data
                 $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
                 $detail->product_variance_amount = $variant->additional_price;
             }else{
                 $detail->product_variance_id = $detail->product_variance_id;
+                $detail->product_variance_name =  $detail->product_variance_name;
                 // get product variance data
-                $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
-                $detail->product_variance_amount = $variant->additional_price;
+                $detail->product_variance_amount = $detail->product_variance_amount;
             }
             // discount
-            
-            $detail->discount_percentage = intVal($req->disc);
             $detail->discount_amount = ($detail->amount*intVal($req->disc))/100 ;
+
+
+            if($detail->discount_percentage != intVal($req->disc)){
+                $quotationDiscount = Quotation::find($detail->quotation_id);
+                $quotationDiscount->total_discount_amount = $quotationDiscount->total_discount_amount +$detail->discount_amount;
+                $quotationDiscount->save();
+            }
+
+            $detail->discount_percentage = intVal($req->disc);
             
             $detail->total_amount = intVal($productData->sales_price)*intVal($req->qty);
             
@@ -688,6 +502,7 @@ class QuotationController extends Controller
             $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($req->qty));
             $detail->item_notes = "";
 
+            
             $detail->save();
 
             return response()->json([

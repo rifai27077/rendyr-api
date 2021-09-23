@@ -28,7 +28,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfDay();
 
                 $data = Order::selectRaw('
-                      sum(order_details.total_amount) as total_amount')
+                      sum(order_details.final_amount) as total_amount')
                     ->join('order_details','order_details.order_id','=','orders.id')
                     ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
                     ->where('orders.workstate_id',2)
@@ -44,7 +44,7 @@ class ReportController extends Controller
                 // $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)
                 //     ->sum("total_amount");
                 $data = Order::selectRaw('
-                      sum(order_details.total_amount) as total_amount')
+                      sum(order_details.final_amount) as total_amount')
                     ->join('order_details','order_details.order_id','=','orders.id')
                     ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
                     ->where('orders.workstate_id',2)
@@ -59,7 +59,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                sum(order_details.total_amount) as total_amount')
+                sum(order_details.final_amount) as total_amount')
               ->join('order_details','order_details.order_id','=','orders.id')
               ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
               ->where('orders.workstate_id',2)
@@ -75,7 +75,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                sum(order_details.total_amount) as total_amount')
+                sum(order_details.final_amount) as total_amount')
               ->join('order_details','order_details.order_id','=','orders.id')
               ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
               ->where('orders.workstate_id',2)
@@ -91,7 +91,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
                 $data = Order::selectRaw('
-                sum(order_details.total_amount) as total_amount')
+                sum(order_details.final_amount) as total_amount')
               ->join('order_details','order_details.order_id','=','orders.id')
               ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
               ->where('orders.workstate_id',2)
@@ -110,7 +110,7 @@ class ReportController extends Controller
                     ->toDateTimeString();
 
                     $data = Order::selectRaw('
-                    sum(order_details.total_amount) as total_amount')
+                    sum(order_details.final_amount) as total_amount')
                   ->join('order_details','order_details.order_id','=','orders.id')
                   ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
                   ->where('orders.workstate_id',2)
@@ -296,7 +296,7 @@ class ReportController extends Controller
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
                     product_categories.name     as product_category_name,
-                    sum(order_details.total_amount) as total_amount,
+                    sum(order_details.final_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -344,7 +344,7 @@ class ReportController extends Controller
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
                     product_categories.name     as product_category_name,
-                    sum(order_details.total_amount) as total_amount,
+                    sum(order_details.final_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -392,7 +392,7 @@ class ReportController extends Controller
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
                     product_categories.name     as product_category_name,
-                    sum(order_details.total_amount) as total_amount,
+                    sum(order_details.final_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -441,7 +441,7 @@ class ReportController extends Controller
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
                     product_categories.name     as product_category_name,
-                    sum(order_details.total_amount) as total_amount,
+                    sum(order_details.final_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -490,7 +490,7 @@ class ReportController extends Controller
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
                     product_categories.name     as product_category_name,
-                    sum(order_details.total_amount) as total_amount,
+                    sum(order_details.final_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -539,7 +539,7 @@ class ReportController extends Controller
                     order_details.product_name  as product_name,
                     order_details.amount        as amount,
                     product_categories.name     as product_category_name,
-                    sum(order_details.total_amount) as total_amount,
+                    sum(order_details.final_amount) as total_amount,
                     sum( order_details.quantity) as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -604,7 +604,7 @@ class ReportController extends Controller
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
-                order_details.total_amount as total_amount,
+                order_details.final_amount as total_amount,
                 order_details.quantity as quantity')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -649,7 +649,7 @@ class ReportController extends Controller
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
-                order_details.total_amount as total_amount,
+                order_details.final_amount as total_amount,
                 order_details.quantity as quantity')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -693,7 +693,7 @@ class ReportController extends Controller
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
-                order_details.total_amount as total_amount,
+                order_details.final_amount as total_amount,
                 order_details.quantity as quantity')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -738,7 +738,7 @@ class ReportController extends Controller
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
-                order_details.total_amount as total_amount,
+                order_details.final_amount as total_amount,
                 order_details.quantity as quantity')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -783,7 +783,7 @@ class ReportController extends Controller
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
-                order_details.total_amount as total_amount,
+                order_details.final_amount as total_amount,
                 order_details.quantity as quantity')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -829,7 +829,7 @@ class ReportController extends Controller
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
-                order_details.total_amount as total_amount,
+                order_details.final_amount as total_amount,
                 order_details.quantity as quantity')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1288,7 +1288,7 @@ class ReportController extends Controller
                     orders.customer_name        as name,
                     sum(order_details.quantity) as quantity,
                     payment_methods.name        as payment_method,
-                    sum(order_details.total_amount) as total_amount')
+                    orders.final_amount as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1345,7 +1345,7 @@ class ReportController extends Controller
                     orders.customer_name        as name,
                     sum(order_details.quantity) as quantity,
                     payment_methods.name        as payment_method,
-                    sum(order_details.total_amount) as total_amount')
+                    orders.final_amount as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1402,7 +1402,7 @@ class ReportController extends Controller
                     orders.customer_name        as name,
                     sum(order_details.quantity) as quantity,
                     payment_methods.name        as payment_method,
-                    sum(order_details.total_amount) as total_amount')
+                    orders.final_amount as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1459,7 +1459,7 @@ class ReportController extends Controller
                     orders.customer_name        as name,
                     sum(order_details.quantity) as quantity,
                     payment_methods.name        as payment_method,
-                    sum(order_details.total_amount) as total_amount')
+                    orders.final_amount as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1516,7 +1516,7 @@ class ReportController extends Controller
                     orders.customer_name        as name,
                     sum(order_details.quantity) as quantity,
                     payment_methods.name        as payment_method,
-                    sum(order_details.total_amount) as total_amount')
+                    orders.final_amount as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1573,7 +1573,7 @@ class ReportController extends Controller
                     orders.customer_name        as name,
                     sum(order_details.quantity) as quantity,
                     payment_methods.name        as payment_method,
-                    sum(order_details.total_amount) as total_amount')
+                    orders.final_amount as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1646,7 +1646,7 @@ class ReportController extends Controller
                     product_categories.id           as order_id,
                     sum(order_details.quantity)     as quantity,
                     product_categories.name         as product_category_name,
-                    sum(order_details.total_amount) as total_amount')
+                    sum(order_details.final_amount) as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1685,7 +1685,7 @@ class ReportController extends Controller
                     product_categories.id           as order_id,
                     sum(order_details.quantity)     as quantity,
                     product_categories.name         as product_category_name,
-                    sum(order_details.total_amount) as total_amount')
+                    sum(order_details.final_amount) as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1724,7 +1724,7 @@ class ReportController extends Controller
                     product_categories.id           as order_id,
                     sum(order_details.quantity)     as quantity,
                     product_categories.name         as product_category_name,
-                    sum(order_details.total_amount) as total_amount')
+                    sum(order_details.final_amount) as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1763,7 +1763,7 @@ class ReportController extends Controller
                 product_categories.id           as order_id,
                 sum(order_details.quantity)     as quantity,
                 product_categories.name         as product_category_name,
-                sum(order_details.total_amount) as total_amount')
+                sum(order_details.final_amount) as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1802,7 +1802,7 @@ class ReportController extends Controller
                     product_categories.id           as order_id,
                     sum(order_details.quantity)     as quantity,
                     product_categories.name         as product_category_name,
-                    sum(order_details.total_amount) as total_amount')
+                    sum(order_details.final_amount) as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1841,7 +1841,7 @@ class ReportController extends Controller
                 product_categories.id           as order_id,
                 sum(order_details.quantity)     as quantity,
                 product_categories.name         as product_category_name,
-                sum(order_details.total_amount) as total_amount')
+                sum(order_details.final_amount) as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1898,7 +1898,7 @@ class ReportController extends Controller
                     orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
-                    sum(order_details.total_amount)     as total_amount,
+                    sum(orders.final_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1937,7 +1937,7 @@ class ReportController extends Controller
                     orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
-                    sum(order_details.total_amount)     as total_amount,
+                    sum(orders.final_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1976,7 +1976,7 @@ class ReportController extends Controller
                     orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
-                    sum(order_details.total_amount)     as total_amount,
+                    sum(orders.final_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2015,7 +2015,7 @@ class ReportController extends Controller
                     orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
-                    sum(order_details.total_amount)     as total_amount,
+                    sum(orders.final_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2054,7 +2054,7 @@ class ReportController extends Controller
                     orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
-                    sum(order_details.total_amount)     as total_amount,
+                    sum(orders.final_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2093,7 +2093,7 @@ class ReportController extends Controller
                     orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
-                    sum(order_details.total_amount)     as total_amount,
+                    sum(orders.final_amount)     as total_amount,
                     sum(order_details.quantity)         as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2153,7 +2153,7 @@ class ReportController extends Controller
                     payment_methods.id                  as order_id,
                     sum(order_details.quantity)         as quantity,
                     payment_methods.name                as payment_method,
-                    sum(order_details.total_amount)     as total_amount')
+                    sum(payments.final_amount)     as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2195,7 +2195,7 @@ class ReportController extends Controller
                     payment_methods.id                  as order_id,
                     sum(order_details.quantity)         as quantity,
                     payment_methods.name                as payment_method,
-                    sum(order_details.total_amount)     as total_amount')
+                    sum(payments.final_amount)     as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2237,7 +2237,7 @@ class ReportController extends Controller
                     payment_methods.id                  as order_id,
                     sum(order_details.quantity)         as quantity,
                     payment_methods.name                as payment_method,
-                    sum(order_details.total_amount)     as total_amount')
+                    sum(payments.final_amount)     as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2279,7 +2279,7 @@ class ReportController extends Controller
                     payment_methods.id                  as order_id,
                     sum(order_details.quantity)         as quantity,
                     payment_methods.name                as payment_method,
-                    sum(order_details.total_amount)     as total_amount')
+                    sum(payments.final_amount)     as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2321,7 +2321,7 @@ class ReportController extends Controller
                     payment_methods.id                  as order_id,
                     sum(order_details.quantity)         as quantity,
                     payment_methods.name                as payment_method,
-                    sum(order_details.total_amount)     as total_amount')
+                    sum(payments.final_amount)     as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2363,7 +2363,7 @@ class ReportController extends Controller
                 payment_methods.id                  as order_id,
                 sum(order_details.quantity)         as quantity,
                 payment_methods.name                as payment_method,
-                sum(order_details.total_amount)     as total_amount')
+                sum(payments.final_amount)     as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2419,7 +2419,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+            $data = OrderDetail::selectRaw('product_name,SUM(final_amount) as total')
                 ->groupBy('product_id')
                 ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
@@ -2428,7 +2428,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+            $data = OrderDetail::selectRaw('product_name,SUM(final_amount) as total')
                 ->groupBy('product_id')
                 ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
@@ -2437,7 +2437,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+            $data = OrderDetail::selectRaw('product_name,SUM(final_amount) as total')
                 ->groupBy('product_id')
                 ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
@@ -2446,7 +2446,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+            $data = OrderDetail::selectRaw('product_name,SUM(final_amount) as total')
                 ->groupBy('product_id')
                 ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
@@ -2455,7 +2455,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+            $data = OrderDetail::selectRaw('product_name,SUM(final_amount) as total')
                 ->groupBy('product_id')
                 ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
@@ -2464,7 +2464,7 @@ class ReportController extends Controller
             $dateStart = $req->start;
             $dateEnd = $req->end;
 
-            $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+            $data = OrderDetail::selectRaw('product_name,SUM(final_amount) as total')
                 ->groupBy('product_id')
                 ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
@@ -2473,7 +2473,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total')
+            $data = OrderDetail::selectRaw('product_name,SUM(final_amount) as total')
                 ->groupBy('product_id')
                 ->where('deleted_at',null)
                 ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
@@ -2503,7 +2503,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
-            sum(order_details.total_amount)   as total_amount')
+            sum(order_details.final_amount)   as total_amount')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
@@ -2517,7 +2517,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
-            sum(order_details.total_amount)   as total_amount')
+            sum(order_details.final_amount)   as total_amount')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
@@ -2531,7 +2531,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
-            sum(order_details.total_amount)   as total_amount')
+            sum(order_details.final_amount)   as total_amount')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
@@ -2545,7 +2545,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
-            sum(order_details.total_amount)   as total_amount')
+            sum(order_details.final_amount)   as total_amount')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
@@ -2559,7 +2559,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
-            sum(order_details.total_amount)   as total_amount')
+            sum(order_details.final_amount)   as total_amount')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
@@ -2573,7 +2573,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
-            sum(order_details.total_amount)   as total_amount')
+            sum(order_details.final_amount)   as total_amount')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
@@ -2587,7 +2587,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             orders.order_type_name            as order_type_name,
-            sum(order_details.total_amount)   as total_amount')
+            sum(order_details.final_amount)   as total_amount')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
@@ -2620,7 +2620,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             product_categories.name     as product_category_name,
-            sum(order_details.total_amount) as total_amount')
+            sum(order_details.final_amount) as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2636,7 +2636,7 @@ class ReportController extends Controller
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
             $data = Order::selectRaw('
             product_categories.name     as product_category_name,
-            sum(order_details.total_amount) as total_amount')
+            sum(order_details.final_amount) as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2652,7 +2652,7 @@ class ReportController extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
             $data = Order::selectRaw('
             product_categories.name     as product_category_name,
-            sum(order_details.total_amount) as total_amount')
+            sum(order_details.final_amount) as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2669,7 +2669,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             product_categories.name     as product_category_name,
-            sum(order_details.total_amount) as total_amount')
+            sum(order_details.final_amount) as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2686,7 +2686,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             product_categories.name     as product_category_name,
-            sum(order_details.total_amount) as total_amount')
+            sum(order_details.final_amount) as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2703,7 +2703,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             product_categories.name     as product_category_name,
-            sum(order_details.total_amount) as total_amount')
+            sum(order_details.final_amount) as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2720,7 +2720,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             product_categories.name     as product_category_name,
-            sum(order_details.total_amount) as total_amount')
+            sum(order_details.final_amount) as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2752,7 +2752,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(orders.final_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -2766,7 +2766,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(orders.final_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -2780,7 +2780,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(orders.final_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -2794,7 +2794,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(orders.final_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -2808,7 +2808,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(orders.final_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -2822,7 +2822,7 @@ class ReportController extends Controller
             $dateStart = $req->start;
             $dateEnd = $req->end;
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(orders.final_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -2836,7 +2836,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.total_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(orders.final_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -2867,7 +2867,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
                     payment_methods.name              as payment_method,
-                    sum(order_details.total_amount)   as total_amount')
+                    sum(payments.final_amount)   as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2888,7 +2888,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
                     payment_methods.name              as payment_method,
-                    sum(order_details.total_amount)   as total_amount')
+                    sum(payments.final_amount)   as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2909,7 +2909,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
             payment_methods.name              as payment_method,
-            sum(order_details.total_amount)   as total_amount')
+            sum(payments.final_amount)   as total_amount')
 
             ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
             ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2930,7 +2930,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
                     payment_methods.name              as payment_method,
-                    sum(order_details.total_amount)   as total_amount')
+                    sum(payments.final_amount)   as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2951,7 +2951,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
                     payment_methods.name              as payment_method,
-                    sum(order_details.total_amount)   as total_amount')
+                    sum(payments.final_amount)   as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2972,7 +2972,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
                     payment_methods.name              as payment_method,
-                    sum(order_details.total_amount)   as total_amount')
+                    sum(payments.final_amount)   as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2993,7 +2993,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
                     payment_methods.name              as payment_method,
-                    sum(order_details.total_amount)   as total_amount')
+                    sum(payments.final_amount)   as total_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -3091,7 +3091,7 @@ class ReportController extends Controller
                     payments.payment_code          as code,
                     order_details.product_name     as name,
                     order_details.quantity         as quantity,
-                    order_details.total_amount     as amount')
+                    order_details.final_amount     as amount')
                     ->join('order_details','order_details.order_id','=','orders.id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->where('orders.outlet_id',$req->outlet_id)
@@ -3177,7 +3177,7 @@ class ReportController extends Controller
             payments.payment_code          as code,
             order_details.product_name     as name,
             order_details.quantity         as quantity,
-            order_details.total_amount     as amount')
+            order_details.final_amount     as amount')
             ->join('order_details','order_details.order_id','=','orders.id')
             ->join('payments','payments.order_id','=','orders.id')
             ->where('orders.workstate_id',2)
@@ -3266,7 +3266,7 @@ class ReportController extends Controller
             payments.payment_code          as code,
             order_details.product_name     as name,
             order_details.quantity         as quantity,
-            order_details.total_amount     as amount')
+            order_details.final_amount     as amount')
             ->join('order_details','order_details.order_id','=','orders.id')
             ->join('payments','payments.order_id','=','orders.id')
             ->join('products','products.id','=','order_details.product_id')
@@ -3356,7 +3356,7 @@ class ReportController extends Controller
                     payments.payment_code          as code,
                     order_details.product_name     as name,
                     order_details.quantity         as quantity,
-                    order_details.total_amount     as amount')
+                    order_details.final_amount     as amount')
                     ->join('order_details','order_details.order_id','=','orders.id')
                     ->join('payments','payments.order_id','=','orders.id')
                     ->where('orders.workstate_id',2)
@@ -3399,7 +3399,7 @@ class ReportController extends Controller
 // orders.transaction_date     as created_at,
 // orders.order_type_name      as order_type_name,
 // order_details.product_name  as product_name,
-// order_details.total_amount  as total_amount,
+// order_details.final_amount  as total_amount,
 // order_details.quantity      as quantity,
 // product_categories.name     as product_category_name')
 // ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
