@@ -5,7 +5,12 @@ namespace App\Http\Controllers;
 use App\Helpers\CashierHelper;
 use App\Helpers\Constant;
 use App\Models\Invoice;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\PaymentMethod;
+use App\Models\Workstate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -88,9 +93,10 @@ class InvoiceController extends Controller
     }
 
     // get print data
-    public function getPrintData(Request $req, $id)
+    public function getDetailedData(Request $req, $id)
     {
         $data = Invoice::with('order.orderDetails')->find($id);
+        $data->status = $data->status == Constant::$INVOICE_UNPAID ? 'Belum lunas' : 'Lunas';
         if (!$data) {
             // data not found response
             return response()->json([
@@ -169,6 +175,66 @@ class InvoiceController extends Controller
             'message' => 'Berhasil Mengubah Invoice!',
             'id' => $invoice->id
         ], 200);
+    }
+
+    // checkout
+    public function checkout(Request $req, $id)
+    {
+        return DB::transaction(function () use ($req, $id) {
+            $workstate = Workstate::find(2);
+            $paymentMethod = PaymentMethod::find($req->payment_method_id);
+            // store payment
+            $payment = new Payment;
+            $payment->outlet_id = $req->outlet_id;
+            $payment->order_id = $req->order_id;
+            $payment->coupon_id = 1;
+            $payment->customer_id = $req->customer_id;
+            $payment->payment_code = $req->code;
+            $payment->payment_amount = $req->payment_amount;
+            $payment->change_amount = 0;
+            if ($req->payment_method_id == 1) {
+                $payment->change_amount = $req->change_amount;
+                $payment->payment_method_id = 1;
+            } else if ($req->payment_method_id == 2) {
+                $payment->bank_id = $req->bank_id;
+                $payment->card_type = $req->card_type;
+                $payment->card_number = $req->card_number;
+                $payment->struct_edc = $req->struct_edc;
+                $payment->payment_amount = $req->final_amount;
+                $payment->payment_method_id = 2;
+            } else if ($req->payment_method_id == 3) {
+                $payment->e_wallet_id = $req->e_wallet_id;
+                $payment->payment_amount = $req->final_total_after_tax;
+                $payment->payment_method_id = $req->e_wallet_id;
+            } else if ($req->payment_method_id == 4) {
+                $payment->payment_method_id = $req->other_payment_method;
+                $payment->payment_amount = $req->final_amount;
+            }
+            $payment->payment_method_name = $paymentMethod->name;
+            $payment->customer_name = $req->customer_name;
+            $payment->total_amount = $req->total_amount;
+            $payment->final_amount = $req->final_amount;
+            $payment->coupon_amount = 0;
+            $payment->total_promo_amount = 0;
+            $payment->tax_amount = $req->tax_amount;
+            $payment->description = $req->description;
+            $payment->save();
+            // update invoice detail
+            $invoice = Invoice::find($id);
+            $invoice->status = Constant::$INVOICE_PAID;
+            $invoice->save();
+            // update sales order detail
+            $order = Order::find($invoice->order_id);
+            $order->workstate_id = $workstate->id;
+            $order->workstate_name = $workstate->name;
+            $order->save();
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Pembayaran berhasil',
+                'id' => $payment->id
+            ]);
+        });
     }
 
 }

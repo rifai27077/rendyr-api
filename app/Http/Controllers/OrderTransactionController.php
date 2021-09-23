@@ -7,6 +7,7 @@ use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\ProductXProductMaterial;
+use App\Models\Quotation;
 use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -136,6 +137,15 @@ class OrderTransactionController extends Controller
             $order->order_type_description = "";
             $order->description = $req->description ?? '';
             $order->save();
+            // change quotation status
+            if ($order->quotation_id != null) {
+                $quotation = Quotation::find($order->quotation_id);
+                if ($quotation) {
+                    $quotation->status_id = 2;
+                    $quotation->save();
+                }
+            }
+            // insert order details
             foreach (json_decode($req->items) as $item) {
                 // new order details
                 $productMaterial = ProductXProductMaterial::where('product_id', $item->product_id)->first();
@@ -178,7 +188,6 @@ class OrderTransactionController extends Controller
         }
         // operation
         return DB::transaction(function () use ($req, $id) {
-            $workstate = Workstate::whereId(1)->first();
             $order = Order::find($id);
             if (!$order) {
                 // data not found response
@@ -203,6 +212,14 @@ class OrderTransactionController extends Controller
             $order->order_type_description = $req->order_type_description;
             $order->description = $req->description ?? '';
             $order->save();
+            // refert back quotation status
+            if ($order->quotation_id == null) {
+                $quotation = Quotation::find($order->quotation_id);
+                if ($quotation) {
+                    $quotation->status_id = 0;
+                    $quotation->save();
+                }
+            }
             // delete old order_details
             OrderDetail::where('order_id', $id)->forceDelete();
             // new order details

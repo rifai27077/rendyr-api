@@ -318,11 +318,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // generate number
     $router->get('/invoice/generate-number', 'InvoiceController@generateNumber');
     // get print data
-    $router->get('/invoice/get-print-data/{id}', 'InvoiceController@getPrintData');
-    // get
-    $router->get('/invoice/{id}', 'InvoiceController@get');
+    $router->get('/invoice/get-detailed-data/{id}', 'InvoiceController@getDetailedData');
     // store
     $router->post('/invoice', 'InvoiceController@store');
+    // checkout
+    $router->post('/invoice/checkout/{id}', 'InvoiceController@checkout');
+    // get
+    $router->get('/invoice/{id}', 'InvoiceController@get');
     // update
     $router->put('/invoice/{id}', 'InvoiceController@update');
 
