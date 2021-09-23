@@ -127,9 +127,9 @@ class OrderTransactionController extends Controller
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->source_input = 1;
             $order->total_amount = $req->total_amount;
-            $order->surcharge_amount = str_replace('.', '', $req->surcharge);
+            $order->surcharge_amount = $req->surcharge == '' ? 0 : str_replace('.', '', $req->surcharge);
             $order->tax_amount = $req->tax_amount;
-            $order->shipping_fee = str_replace('.', '', $req->shipping_fee);
+            $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
             $order->total_promo_amount = 0;
@@ -204,9 +204,9 @@ class OrderTransactionController extends Controller
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
             $order->total_amount = $req->total_amount;
-            $order->surcharge_amount = str_replace('.', '', $req->surcharge);
+            $order->surcharge_amount = $req->surcharge == '' ? 0 : str_replace('.', '', $req->surcharge);
             $order->tax_amount = $req->tax_amount;
-            $order->shipping_fee = str_replace('.', '', $req->shipping_fee);
+            $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
             $order->order_type_description = $req->order_type_description;

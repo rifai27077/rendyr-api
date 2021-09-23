@@ -37,6 +37,33 @@ class InvoiceController extends Controller
         ]);
     }
 
+    // checkout validation
+    public function checkoutValidation(Request $req)
+    {
+        $rules = [];
+        if ($req->payment_method_id == 2) {
+            $rules['bank_id'] = 'required|exists:\App\Models\Bank,id';
+            $rules['struct_edc'] = 'required';
+            $rules['card_type'] = 'required';
+            $rules['card_number'] = 'required|numeric';
+        } else if ($req->payment_method_id == '3') {
+            $rules['e_wallet_id'] = 'required';
+        } else if ($req->payment_method_id == '4') {
+            $rules['other_payment_method'] = 'required';
+        }
+        return Validator::make($req->all(), $rules, [
+            'required' => ':attribute harus diisi',
+            'numeric' => ':attribute harus berupa angka',
+        ], [
+            'bank_id' => 'Bank',
+            'e_wallet_id' => 'E-wallet',
+            'struct_edc' => 'No struk',
+            'card_type' => 'Jenis kartu',
+            'card_number' => 'No kartu',
+            'other_payment_method' => 'Metode pembayaran'
+        ]);
+    }
+
     // index page datatable
     public function index(Request $req)
     {
@@ -56,7 +83,7 @@ class InvoiceController extends Controller
                 }
                 return '-';
             })
-            ->editColumn('status', function ($data) {
+            ->addColumn('status_name', function ($data) {
                 if ($data->status == Constant::$INVOICE_PAID) {
                     return 'Lunas';
                 } else if ($data->status == Constant::$INVOICE_UNPAID) {
@@ -180,6 +207,11 @@ class InvoiceController extends Controller
     // checkout
     public function checkout(Request $req, $id)
     {
+        // validate form
+        $validator = $this->checkoutValidation($req);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
         return DB::transaction(function () use ($req, $id) {
             $workstate = Workstate::find(2);
             $paymentMethod = PaymentMethod::find($req->payment_method_id);
@@ -204,7 +236,7 @@ class InvoiceController extends Controller
                 $payment->payment_method_id = 2;
             } else if ($req->payment_method_id == 3) {
                 $payment->e_wallet_id = $req->e_wallet_id;
-                $payment->payment_amount = $req->final_total_after_tax;
+                $payment->payment_amount = $req->final_amount;
                 $payment->payment_method_id = $req->e_wallet_id;
             } else if ($req->payment_method_id == 4) {
                 $payment->payment_method_id = $req->other_payment_method;
