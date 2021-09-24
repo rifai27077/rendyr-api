@@ -22,6 +22,7 @@ class CreateQuotationDetailsTable extends Migration
             $table->integer('product_id');
             // $table->integer('product_status_id');
             $table->integer('product_variance_id')->default(0);
+            $table->string('product_variance_name');
 
             //
             $table->string('product_name');

@@ -73,9 +73,9 @@ class DatabaseSeeder extends Seeder
         $this->call(OrderTypeSeeder::class);
         $this->call(SupplierSeeder::class);
         $this->call(PoSeeder::class);
-        $this->call(OrderSeeder::class);
-        $this->call(OrderDetailSeeder::class);
-        $this->call(PaymentSeeder::class);
+        // $this->call(OrderSeeder::class);
+        // $this->call(OrderDetailSeeder::class);
+        // $this->call(PaymentSeeder::class);
         $this->call(CashFlowSeeder::class);
         $this->call(ProductStatusSeeder::class);
         $this->call(ProductVarianceSeeder::class);

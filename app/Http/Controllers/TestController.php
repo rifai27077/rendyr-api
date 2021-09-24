@@ -41,7 +41,7 @@ class TestController extends Controller
 
             
 
-            $data = Quotation::where('outlet_id', 2)->get();            
+            // $data = QuotationDetail::where('outlet_id', $req->outlet_id)->where('quotation_id',$id)->selectRaw('*,SUM(total_discount_amount) as discount_amount');           
             // $debit = collect(CashFlow::where([
             //     ['is_debit', 1],
             //     ['outlet_id', 2]
@@ -77,7 +77,7 @@ class TestController extends Controller
             // $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
 
             // dd($dateStart,$dateEnd);
-            return response()->json($data);
+            // return response()->json($data);
 
 
         } catch (\Exception $e) {
