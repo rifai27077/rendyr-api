@@ -652,7 +652,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/quotation/',
             'icon_url' => 'fa-file-signature',
-            'android_icon' => '@drawable/ic_clipboard_list_solid',
+            'android_icon' => '@drawable/ic_file_signature_solid',
             'order' => 21
         ]);
 
@@ -661,7 +661,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/order-transaction/',
             'icon_url' => 'fa-file-contract',
-            'android_icon' => '@drawable/ic_clipboard_list_solid',
+            'android_icon' => '@drawable/ic_file_contract_solid',
             'order' => 21
         ]);
 
@@ -670,7 +670,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/delivery-order/',
             'icon_url' => 'fa-file-invoice',
-            'android_icon' => '@drawable/ic_clipboard_list_solid',
+            'android_icon' => '@drawable/ic_file_invoice_solid',
             'order' => 21
         ]);
 
@@ -679,7 +679,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/invoice/',
             'icon_url' => 'fa-file-invoice-dollar',
-            'android_icon' => '@drawable/ic_clipboard_list_solid',
+            'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 21
         ]);
     }

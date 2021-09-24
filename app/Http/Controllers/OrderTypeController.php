@@ -121,7 +121,8 @@ class OrderTypeController extends Controller
         $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'customer_id' => 'nullable',
-            'reservation_date' => 'required|date|after:yesterday',
+            'reservation_date' => 'required|date',
+            'reservation_end_date' => 'required|date',
             'time_begin' => 'required',
             'time_end' => 'required',
             'customer_name' => 'required',
@@ -139,6 +140,7 @@ class OrderTypeController extends Controller
             'after' => ':attribute tidak boleh kemarin',
         ], [
             'reservation_date' => 'Tgl reservasi',
+            'reservation_end_date' => 'Tgl selesai',
             'time_begin' => 'Waktu mulai',
             'time_end' => 'Waktu selesai',
             'customer_name' => 'Nama pelanggan',
