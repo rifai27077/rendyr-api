@@ -14,6 +14,7 @@ class Constant
     // table invoices status & delivery_status
     public static $INVOICE_UNPAID = 0;
     public static $INVOICE_PAID = 1;
+    public static $INVOICE_VOID = 2;
     public static $INVOICE_NOT_SENT = 0;
     public static $INVOICE_SENT = 1;
 

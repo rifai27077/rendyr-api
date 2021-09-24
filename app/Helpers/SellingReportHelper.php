@@ -103,10 +103,10 @@ class SellingReportHelper
         }
 
         $result = [
-            'topOrder' => intval($order->max('total_amount')),
+            'topOrder' => intval($order->max('final_amount')),
             'topCount' => $topCount,
             'topCountAmount' => $topCountAmount,
-            'bottomOrder' => intval($order->min('total_amount')),
+            'bottomOrder' => intval($order->min('final_amount')),
             'bottomCount' => $bottomCount,
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,

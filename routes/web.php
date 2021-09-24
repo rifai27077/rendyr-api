@@ -323,10 +323,16 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/invoices', 'InvoiceController@index');
     // generate number
     $router->get('/invoice/generate-number', 'InvoiceController@generateNumber');
-    // get
-    $router->get('/invoice/{id}', 'InvoiceController@get');
+    // get print data
+    $router->get('/invoice/get-detailed-data/{id}', 'InvoiceController@getDetailedData');
     // store
     $router->post('/invoice', 'InvoiceController@store');
+    // void
+    $router->put('/invoice/void/{id}', 'InvoiceController@void');
+    // checkout
+    $router->post('/invoice/checkout/{id}', 'InvoiceController@checkout');
+    // get
+    $router->get('/invoice/{id}', 'InvoiceController@get');
     // update
     $router->put('/invoice/{id}', 'InvoiceController@update');
 
@@ -997,6 +1003,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/quotations/{id}', 'QuotationController@get');
     // store
     $router->post('/quotations', 'QuotationController@store');
+    // update
+    $router->put('/quotations/{id}', 'QuotationController@update');
     // Delete
     $router->delete('/quotations/{id}', 'QuotationController@delete');
     // generate code
@@ -1006,8 +1014,18 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     /**
      * Quotaation Detail
      */
-    // get by quotation id
+    // get by quotation id (datatable)
     $router->get('/quotation-details/{id}', 'QuotationController@indexDetail');
+    // get by quotation id 
+    $router->get('/quotation-details/by-id/{id}', 'QuotationController@byQuotationId');
+    // get data for edit
+    $router->get('/quotation-details/get-for-edit/{id}', 'QuotationController@getDetail');
+    // post
+    $router->post('/quotation-detail', 'QuotationController@addDetail');
+    // put
+    $router->put('/quotation-detail/{id}', 'QuotationController@updateDetail');
+    // delete
+    $router->delete('/quotation-detail/{id}', 'QuotationController@deleteDetail');
     // get by quotation id (not Datatable)
     $router->get('/quotation-detail/get-by-quotation-id/{quotationId}', 'QuotationDetailController@getByQuotationId');
 

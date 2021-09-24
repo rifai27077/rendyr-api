@@ -23,7 +23,7 @@ class DashboardController extends Controller
 
             $data = DB::select("SELECT
             (SELECT  
-                    SUM(B.total_amount)
+                    SUM(B.final_amount)
             FROM `orders` A
             INNER JOIN order_details B ON B.order_id = A.id
             WHERE 
@@ -31,7 +31,7 @@ class DashboardController extends Controller
                 AND A.outlet_id = $req->outlet_id
                 AND transaction_date BETWEEN '$nowStart' AND '$nowEnd') AS 'penjualan_hari_ini',
             (SELECT 
-                    SUM(B.total_amount)
+                    SUM(B.final_amount)
             FROM `orders` A
             INNER JOIN order_details B ON B.order_id = A.id
             WHERE 
@@ -68,7 +68,7 @@ class DashboardController extends Controller
 
         try {
 
-            $data = OrderDetail::selectRaw('products.name as name, sum(order_details.total_amount) as amount')
+            $data = OrderDetail::selectRaw('products.name as name, sum(order_details.final_amount) as amount')
                 ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
                 ->where('order_details.outlet_id', $req->id)
                 ->whereBetween('order_details.created_at', [Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
@@ -91,7 +91,7 @@ class DashboardController extends Controller
 
         try {
 
-            $data = OrderDetail::selectRaw('product_categories.name as name , sum(order_details.total_amount) as amount')
+            $data = OrderDetail::selectRaw('product_categories.name as name , sum(order_details.final_amount) as amount')
                 ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
                 ->leftJoin('product_categories', 'products.product_category_id', '=', 'product_categories.id')
                 ->where('order_details.outlet_id', $req->id)
@@ -119,7 +119,7 @@ class DashboardController extends Controller
       
               $date = $last->diffInDays($now);
 
-              $data = Order::selectRaw(' SUM(order_details.total_amount) as average')
+              $data = Order::selectRaw(' SUM(orders.final_amount) as average')
                   ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                   ->where('orders.workstate_id', 2)
                   ->where('orders.outlet_id', $req->outlet_id)
@@ -146,7 +146,7 @@ class DashboardController extends Controller
         $endDate = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
 
         $data = DB::select("SELECT CONCAT(Hour, ':00-', Hour+1, ':00') AS 'name'
-        ,SUM(B.total_amount)/28 AS `amount`
+        ,SUM(B.final_amount)/28 AS `amount`
         FROM     orders A
         INNER JOIN order_details B ON B.order_id = A.id
         RIGHT JOIN (
@@ -228,7 +228,7 @@ class DashboardController extends Controller
         
         $data = DB::select("SELECT 
             DAYNAME(A.transaction_date)    AS 'name', 
-            SUM(B.total_amount)/4      AS 'amount'
+            SUM(B.final_amount)/4      AS 'amount'
         FROM orders A
             INNER JOIN order_details B ON B.order_id = A.id
          WHERE

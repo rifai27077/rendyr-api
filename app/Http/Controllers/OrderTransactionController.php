@@ -7,6 +7,7 @@ use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\ProductXProductMaterial;
+use App\Models\Quotation;
 use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -119,22 +120,32 @@ class OrderTransactionController extends Controller
             $order->coupon_name = "";
             $order->customer_id = $req->customer_id;
             $order->customer_name = $req->customer_name;
+            $order->customer_address = $req->address;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
             $order->code = $req->sale_order_number;
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->source_input = 1;
             $order->total_amount = $req->total_amount;
-            $order->final_amount = $req->final_amount;
-            $order->shipping_fee = $req->shipping_fee;
-            $order->surcharge_amount = str_replace('.', '', $req->surcharge);
+            $order->surcharge_amount = $req->surcharge == '' ? 0 : str_replace('.', '', $req->surcharge);
+            $order->tax_amount = $req->tax_amount;
+            $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
+            $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
             $order->total_promo_amount = 0;
             $order->membership_discount_amount = 0;
-            $order->tax_amount = $req->tax_amount;
             $order->order_type_description = "";
             $order->description = $req->description ?? '';
             $order->save();
+            // change quotation status
+            if ($order->quotation_id != null) {
+                $quotation = Quotation::find($order->quotation_id);
+                if ($quotation) {
+                    $quotation->status_id = 2;
+                    $quotation->save();
+                }
+            }
+            // insert order details
             foreach (json_decode($req->items) as $item) {
                 // new order details
                 $productMaterial = ProductXProductMaterial::where('product_id', $item->product_id)->first();
@@ -177,7 +188,6 @@ class OrderTransactionController extends Controller
         }
         // operation
         return DB::transaction(function () use ($req, $id) {
-            $workstate = Workstate::whereId(1)->first();
             $order = Order::find($id);
             if (!$order) {
                 // data not found response
@@ -190,18 +200,26 @@ class OrderTransactionController extends Controller
             $order->quotation_id = $req->quotation_id == '' ? null : $req->quotation_id;
             $order->customer_id = $req->customer_id;
             $order->customer_name = $req->customer_name;
+            $order->customer_address = $req->address;
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
             $order->total_amount = $req->total_amount;
-            $order->final_amount = $req->final_amount;
-            $order->shipping_fee = $req->shipping_fee;
-            $order->surcharge_amount = $req->surcharge_amount;
-            $order->total_discount_amount = $req->total_discount_amount;
-            $order->total_promo_amount = $req->total_promo_amount;
+            $order->surcharge_amount = $req->surcharge == '' ? 0 : str_replace('.', '', $req->surcharge);
             $order->tax_amount = $req->tax_amount;
+            $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
+            $order->total_discount_amount = $req->total_discount_amount;
+            $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
             $order->order_type_description = $req->order_type_description;
             $order->description = $req->description ?? '';
             $order->save();
+            // refert back quotation status
+            if ($order->quotation_id == null) {
+                $quotation = Quotation::find($order->quotation_id);
+                if ($quotation) {
+                    $quotation->status_id = 0;
+                    $quotation->save();
+                }
+            }
             // delete old order_details
             OrderDetail::where('order_id', $id)->forceDelete();
             // new order details
