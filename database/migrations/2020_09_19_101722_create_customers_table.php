@@ -27,6 +27,8 @@ class CreateCustomersTable extends Migration
             $table->string('phone', 15);
             $table->text('address')->default('');
             $table->text('description')->default('');
+            $table->integer('order')->default(0);
+            $table->decimal('shopping_amount', 19, 2);
             $table->softDeletes();
             $table->timestamps();
         });

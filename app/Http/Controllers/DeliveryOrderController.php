@@ -56,6 +56,18 @@ class DeliveryOrderController extends Controller
         // Return DataTable
         return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
+            ->addColumn('status_display', function ($data) {
+                $status_display = "";
+                if($data->status == 0){
+                    $status_display = "Belum Terkirim";
+                }else if($data->status == 1){
+                    $status_display = "Sedang Dikirm";
+                }else if($data->status == 2){
+                    $status_display = "Terkirim";
+                }
+
+                return $status_display;
+            })
             ->addColumn('action', function ($data) use ($req) {
                 $url = 'delivery-order';
                 $outlet_id = $req->outlet_id;
@@ -89,9 +101,13 @@ class DeliveryOrderController extends Controller
         try {
             // Query Data
             $data = DeliveryOrder::whereId($id)->first();
-            $order_details = OrderDetail::where('order_id', $data->order_id)->get();
-            // dd($order_details);
-            $data->order_item_list = $order_details;
+            if($data){
+                $order_details = OrderDetail::where('order_id', $data->order_id)->get();
+                $data->order_item_list = $order_details;
+
+                $data->invoice_date_display = Carbon::parse($data->invoice_date)->format('d F Y');
+            }
+            
 
             // Return JSON
             return response()->json($data);
@@ -184,6 +200,7 @@ class DeliveryOrderController extends Controller
             $item->delivery_staff = $req->delivery_staff;
             $item->outlet_id = $req->outlet_id;
             $item->remarks = $req->remarks;
+            $item->status = $req->status;
 
             $item->do_number = $doNumber;
             $item->save();
@@ -239,6 +256,7 @@ class DeliveryOrderController extends Controller
             $item->delivery_staff = $req->delivery_staff;
             $item->outlet_id = $req->outlet_id;
             $item->remarks = $req->remarks;
+            $item->status = $req->status;
             // $item->do_number = $item->do_number;
 
             $item->save();

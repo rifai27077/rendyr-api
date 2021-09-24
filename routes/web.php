@@ -122,6 +122,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/cashflow', 'CashFlowController@store');
     $router->put('/cashflow/{id}', 'CashFlowController@update');
     $router->delete('/cashflow/{id}', 'CashFlowController@delete');
+    // chart
+    $router->get('/cashflows/chart/categories/{outletId}', 'CashFlowController@getChartCategories');
+    $router->get('/cashflows/chart/time-series/{outletId}', 'CashFlowController@getChartTimeSeries');
 
 
     /**
@@ -208,6 +211,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/customer/{id}', 'CustomerController@get');
     $router->get('/customer/order-history/{customer_id}', 'CustomerController@orderHistory');
     $router->get('/customer/order-detail-history/{order_id}', 'CustomerController@orderDetailHistory');
+    // chart
+    $router->get('/customers/chart/total-order/{outletId}', 'CustomerController@getChartTotalOrder');
+    $router->get('/customers/chart/shopping-amount/{outletId}', 'CustomerController@getChartShoppingAmount');
 
     /**
      * Dashboard
