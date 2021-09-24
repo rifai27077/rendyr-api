@@ -84,6 +84,30 @@ class ProductController extends Controller
                 ->addColumn('int_sales_price', function ($data) {
                     return intval($data->sales_price);
                 })
+                ->addColumn('stock', function ($data) {
+                    $arr = [];
+                    $manageStock = $data->maintain_stock;
+                    if ($data->is_bundle == 0) {
+                        foreach ($data->productXProductMaterials as $productXProductMaterial) {
+                            $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                            array_push($arr, $stock);
+                        }
+                    } else if ($data->is_bundle == 1) {
+                        foreach ($data->parentProductBundle as $value) {
+                            foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
+                                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                                if ($productXProductMaterial->product->maintain_stock == 1) {
+                                    array_push($arr, floor($stock / $value->quantity));
+                                }
+                            }
+                        }
+                    }
+                    if ($manageStock) {
+                        return min($arr);
+                    } else {
+                        return 'Tanpa Stok';
+                    }
+                })
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
