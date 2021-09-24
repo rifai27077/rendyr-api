@@ -426,6 +426,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menus/get-outlet-menu', 'MenuController@getOutletMenu');
     $router->get('/menus/get-setting-menu', 'MenuController@getSettingMenu');
     $router->get('/menus/get-business-menu', 'MenuController@getBusinessMenu');
+    $router->get('/menus/get-sales-menu', 'MenuController@getSalesMenu');
     $router->get('/menus/get-hint/{id}', 'MenuController@getHint');
 
     // Check User Access
@@ -1010,7 +1011,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
     // get by quotation id (datatable)
     $router->get('/quotation-details/{id}', 'QuotationController@indexDetail');
-    // get by quotation id 
+    // get by quotation id
     $router->get('/quotation-details/by-id/{id}', 'QuotationController@byQuotationId');
     // get data for edit
     $router->get('/quotation-details/get-for-edit/{id}', 'QuotationController@getDetail');
