@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\CashFlow;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Carbon\CarbonPeriod;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
@@ -163,8 +165,6 @@ class CashFlowController extends Controller
     }
 
 
-
-
     // Get 1 Data
     public function get($id)
     {
@@ -182,6 +182,78 @@ class CashFlowController extends Controller
         }
     }
 
+
+    // Get Chart Data
+    public function getChartTimeSeries($outletId, Request $req)
+    {
+        try {
+
+            $now = Carbon::now();
+            $month = Carbon::now()->format('m');
+            $year = Carbon::now()->format('Y');
+
+            // $expenseCategories = ExpenseCategory::where('is_general', 1)->get();
+
+            // Query Data
+            $categories = "";
+
+            $cashflow = CashFlow::where('outlet_id', $outletId);
+
+            if ($req->time_series == 'lastweek') {
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for($a = 0; $a < count($categories); $a++){
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $cashflow = $cashflow->where('created_at', '>=', $now->subDays(7));
+                $cashflow = $cashflow->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(transaction_date, "%Y-%m-%d")) as transaction_date')
+                    ->groupBy('transaction_date');
+            }
+
+            if ($req->time_series == 'month') {
+                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for($a = 0; $a < count($categories); $a++){
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $cashflow = $cashflow->where('transaction_date', '>=', Carbon::now()->startOfMonth())
+                    ->where('transaction_date', '<=', Carbon::now()->endOfMonth());
+                $cashflow = $cashflow->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(transaction_date, "%Y-%m-%d")) as  transaction_date')
+                    ->groupBy('transaction_date');
+            }
+
+            if ($req->time_series == 'year') {
+                $categories = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                $categories = $categories;
+
+                $cashflow = $cashflow->where('transaction_date', '>=', Carbon::now()->startOfYear())
+                                    ->where('transaction_date', '<=', Carbon::now()->endOfYear());
+
+                $cashflow = $cashflow->select("id",
+                        DB::raw("(sum(amount)) as total_amount"),
+                        DB::raw("(DATE_FORMAT(transaction_date, '%m')) as transaction_date"))
+                        ->orderBy('transaction_date')
+                        ->groupBy(DB::raw("DATE_FORMAT(transaction_date, '%m-%Y')"));
+            }
+
+            $cashflow = $cashflow->get();
+
+            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            $monthNumber = $monthNumber;
+
+            $data = ['value' => [], 'month_number' => $monthNumber, 'data' => $cashflow->pluck('total_amount', 'transaction_date'), 'categories' => $categories];
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
     // Store Data
     public function store(Request $req)
