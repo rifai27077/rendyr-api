@@ -46,7 +46,8 @@ class ExpenseController extends Controller
         // });
 
         if ($req->endDate && $req->startDate) {
-            $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
+            // $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
+            $data->where('expense_date', '>=', $req->startDate)->where('expense_date', '<=', $req->endDate);
         }
 
         // Return DataTable
@@ -73,16 +74,18 @@ class ExpenseController extends Controller
     public function summary(Request $req)
     {
         // dd($req->outlet_id);
-        $data = Expense::where('outlet_id', $req->outlet_id)->selectRaw('SUM(amount) as amount');
+        $data = Expense::where('outlet_id', $req->outlet_id);
         // $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function (Builder $query) {
         //     $query->where('is_general', 1);
         // })->selectRaw('SUM(amount) as amount');
 
         if ($req->endDate && $req->startDate) {
-            $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
+            // $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
+            $data->where('expense_date', '>=', $req->startDate)->where('expense_date', '<=', $req->endDate);
         }
+        $data = $data->selectRaw('SUM(amount) as amount')->get();
 
-        return response()->json($data->get());
+        return response()->json($data);
     }
 
 
@@ -121,7 +124,7 @@ class ExpenseController extends Controller
         }
     }
 
-    // Get 1 Row Data
+    // Get Chart Data
     public function getChartCategories($outletId, Request $req)
     {
         try {
@@ -162,7 +165,7 @@ class ExpenseController extends Controller
         }
     }
 
-    // Get 1 Row Data
+    // Get Chart Data
     public function getChartTimeSeries($outletId, Request $req)
     {
         try {
@@ -183,7 +186,7 @@ class ExpenseController extends Controller
                 $categories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
-                for($a = 0; $a < count($categories); $a++){
+                for ($a = 0; $a < count($categories); $a++) {
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
 
@@ -196,7 +199,7 @@ class ExpenseController extends Controller
                 $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
-                for($a = 0; $a < count($categories); $a++){
+                for ($a = 0; $a < count($categories); $a++) {
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
 
@@ -211,13 +214,15 @@ class ExpenseController extends Controller
                 $categories = $categories;
 
                 $expense = $expense->where('expense_date', '>=', Carbon::now()->startOfYear())
-                                    ->where('expense_date', '<=', Carbon::now()->endOfYear());
+                    ->where('expense_date', '<=', Carbon::now()->endOfYear());
 
-                $expense = $expense->select("id",
-                        DB::raw("(sum(amount)) as total_amount"),
-                        DB::raw("(DATE_FORMAT(expense_date, '%m')) as expense_date"))
-                        ->orderBy('expense_date')
-                        ->groupBy(DB::raw("DATE_FORMAT(expense_date, '%m-%Y')"));
+                $expense = $expense->select(
+                    "id",
+                    DB::raw("(sum(amount)) as total_amount"),
+                    DB::raw("(DATE_FORMAT(expense_date, '%m')) as expense_date")
+                )
+                    ->orderBy('expense_date')
+                    ->groupBy(DB::raw("DATE_FORMAT(expense_date, '%m-%Y')"));
             }
 
             $expense = $expense->get();

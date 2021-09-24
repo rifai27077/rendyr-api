@@ -59,8 +59,19 @@ class CustomerController extends Controller
             if ($req->purpose == 'select') {
                 $data->doesntHave('membership');
             }
+            if (is_numeric($req->loyalFilter)) {
+                if($req->loyalFilter == 1){
+                    $data = $data->orderBy('shopping_amount', 'DESC')->take(20);
+                }else if($req->loyalFilter == 2){
+                    $data = $data->orderBy('shopping_amount', 'DESC')->take(50);
+                }else if($req->loyalFilter == 3){
+                    $data = $data->orderBy('shopping_amount', 'DESC')->take(100);
+                }
+            }else{
+                $data->orderBy('created_at', 'DESC');
+            }
             // Query Data
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+            return DataTables::of($data->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'customer';
@@ -184,6 +195,39 @@ class CustomerController extends Controller
                     return 'Rp ' . number_format($data->total_amount);
                 })
                 ->make(true);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get Chart Total Order
+    public function getChartTotalOrder(Request $req, $outletId)
+    {
+        try {
+            // Query Data
+
+            $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
+            $customer = $customer->orderBy('order', 'DESC')->take(50)->get();
+
+            $data = ['value' => [],'data' => $customer->pluck('order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
+            return $data;
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    // Get Chart Shopping Amount
+    public function getChartShoppingAmount(Request $req, $outletId)
+    {
+        try {
+            // Query Data
+
+            $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
+            $customer = $customer->orderBy('shopping_amount', 'DESC')->take(50)->get();
+
+            $data = ['value' => [],'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
+            return $data;
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);

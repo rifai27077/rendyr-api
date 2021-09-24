@@ -117,7 +117,7 @@ class QuotationController extends Controller
     // Store Data
     public function store(Request $req)
     {
-        // dd($req);
+        
         $validator = $this->validation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
@@ -167,7 +167,7 @@ class QuotationController extends Controller
                 $quotation->save();
 
                 $items = json_decode($req->order_items,true) ;
-                // dd($items);
+                
 
                 foreach ($items as $item ) {
                     $detail = new QuotationDetail();
@@ -190,7 +190,7 @@ class QuotationController extends Controller
                     if($item[6] != null){
                         $detail->product_variance_id = intVal($item[6]);
                         $varianceName = ProductVariance::where('id',$detail->product_variance_id)->first();
-                        // dd( $varianceName->name);
+                        
                         $detail->product_variance_name = $varianceName->name;
 
                         // get product variance data
@@ -206,7 +206,7 @@ class QuotationController extends Controller
 
                     // $detail->total_amount = intVal($productData->sales_price)*intVal($qty[0]);
                     $detail->total_amount = $req->total_amount;
-                    // dd($req->total_amount);
+                    
 
                     // final amount
                     $final = explode(".",$item[4]);
@@ -214,7 +214,7 @@ class QuotationController extends Controller
                     foreach ($final as $finals) {
                         $finalAmount = $finalAmount."".$finals;
                     }
-                    // dd($finalAmount);                                  
+                    
                     // $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($qty[0]));
                     $detail->final_amount = intVal($finalAmount);
                     $detail->item_notes = "";
@@ -239,7 +239,7 @@ class QuotationController extends Controller
     // Update Data
     public function update(Request $req,$id)
     {
-        // dd($req);
+        
         $validator = $this->validation($req,$id);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
@@ -285,7 +285,7 @@ class QuotationController extends Controller
                     $variance_amount = $variance_amount + ($det['product_variance_amount']*$det['quantity']);
                 }
 
-                // dd($total_amount,$final_amount,$variance_amount,($total_amount+$variance_amount));
+                
                 
 
                 // get amount
@@ -448,7 +448,7 @@ class QuotationController extends Controller
 
     public function updateDetail(Request $req,$id)
     {
-        // dd($req);
+        
         try {
             $detail = QuotationDetail::find($id);
             $detail->outlet_id = $detail->outlet_id;
@@ -468,7 +468,7 @@ class QuotationController extends Controller
             if(isset($req->variance)){
                 $detail->product_variance_id = intVal($req->variance);
                 $varianceName = ProductVariance::where('id',$detail->product_variance_id)->first();
-                // dd( $varianceName->name);
+                
                 $detail->product_variance_name = $varianceName->name;
                 // get product variance data
                 $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
@@ -518,7 +518,7 @@ class QuotationController extends Controller
     
     public function addDetail(Request $req)
     {
-        // dd($req);
+        
         try {
             $detail = new QuotationDetail;
             $detail->outlet_id = $req->outlet_id;
