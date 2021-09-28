@@ -139,9 +139,9 @@ class CashierHelper
     // Store Order Delivery
     public static function storeOrderDelivery($req, $data, $orderId, $purpose = '')
     {
-        $agent = User::whereId($data['agent_id'])->first();
-        $workstate = Workstate::whereId(3)->first();
-        $vehicle = Vehicle::whereId($data['vehicle_id'])->first();
+        $agent = User::find($data['agent_id']);
+        $workstate = Workstate::find(3);
+        $vehicle = Vehicle::find($data['vehicle_id']);
 
         if ($purpose == 'update') {
             $delivery = OrderDelivery::where('order_id', $orderId);

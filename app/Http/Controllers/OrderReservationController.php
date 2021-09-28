@@ -15,12 +15,11 @@ use Yajra\DataTables\Facades\DataTables;
 class OrderReservationController extends Controller
 {
 
-    // Validation
+    // validation
     public function validation($req)
     {
         $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            // 'workstate_id' => 'required|numeric|exists:App\Models\Workstate,id',
             'customer_id' => 'required|numeric',
             'reservation_date' => 'required|date|after:yesterday',
             'time_begin' => 'required',
@@ -47,16 +46,16 @@ class OrderReservationController extends Controller
         ]);
     }
 
-    // Get All Data For DataTable
+    // datatable
     public function index(Request $req)
     {
         try {
             $data = OrderReservation::where('outlet_id', $req->outlet_id)->orderBy('reservation_date');
-            // Filter reservation_date
+            // filter reservation date
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('reservation_date', [$req->startDate, $req->endDate])->get();
             }
-            // DataTable
+            // datatable
             return DataTables::of($data->get())
                 ->addIndexColumn()
                 ->editColumn('time_begin', function ($data) {
@@ -71,11 +70,11 @@ class OrderReservationController extends Controller
                 ->removeColumn('workstate_name')
                 ->make(true);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
+    // fetch
     public function fetch(Request $req)
     {
         try {
@@ -119,32 +118,31 @@ class OrderReservationController extends Controller
                 $item['order_items'] = $orderItems;
                 return collect($item)->forget('order');
             });
-            // Return JSON
+            // response
             return response()->json($data, 200);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Store Order Reservation Data
+    // store
     public function store(Request $req)
     {
-        // Validate
+        // validate
         $validator = $this->validation($req);
-        // Fails
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        // Succeed
         try {
             $workstate = Workstate::whereId(9)->first();
             $reservation = DB::transaction(function () use ($req, $workstate) {
-                // Query Insert Data
+                // insert reservation data
                 $reservation = new OrderReservation;
                 $reservation->outlet_id = $req->outlet_id;
                 $reservation->workstate_id = $workstate->id;
                 $reservation->workstate_name = $workstate->name;
                 $reservation->reservation_date = $req->reservation_date;
+                $reservation->reservation_end_date = $req->reservation_end_date;
                 $reservation->time_begin = $req->time_begin;
                 $reservation->time_end = $req->time_end;
                 $reservation->customer_name = $req->customer_name;
@@ -152,7 +150,7 @@ class OrderReservationController extends Controller
                 $reservation->email = $req->email;
                 $reservation->description = $req->description;
                 $reservation->save();
-                // Save Customer
+                // save customer
                 if ($req->save_customer == 1) {
                     $customer = new Customer;
                     $customer->outlet_id = $req->outlet_id;
@@ -160,42 +158,39 @@ class OrderReservationController extends Controller
                     $customer->name = $req->customer_name;
                     $customer->email = $req->email;
                     $customer->phone = $req->phone;
-                    // $customer->description = '';
                     $customer->save();
                 }
                 return $reservation;
             });
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $reservation->id
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Change Reservation Status
+    // change status
     public function changeStatus(Request $req)
     {
         try {
             $workstate = Workstate::whereId($req->workstate_id)->first();
-            // Query Update Data
             $reservation = OrderReservation::whereId($req->id)->first();
             $reservation->workstate_id = $workstate->id;
             $reservation->workstate_name = $workstate->name;
             $reservation->save();
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Status!',
                 'id' => $reservation->id
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

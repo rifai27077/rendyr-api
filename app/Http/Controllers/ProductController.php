@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\OrderDetail;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -73,6 +74,9 @@ class ProductController extends Controller
                 ->addColumn('selling_type_name', function ($data) {
                     return $data->sellingType->name;
                 })
+                ->addColumn('rate', function ($data) {
+                    return $data->rate;
+                })
                 ->addColumn('product_image', function ($data) use ($req) {
                     $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
                     return view('component.image_column', compact('image'));
@@ -85,6 +89,30 @@ class ProductController extends Controller
                 })
                 ->addColumn('int_sales_price', function ($data) {
                     return intval($data->sales_price);
+                })
+                ->addColumn('stock', function ($data) {
+                    $arr = [];
+                    $manageStock = $data->maintain_stock;
+                    if ($data->is_bundle == 0) {
+                        foreach ($data->productXProductMaterials as $productXProductMaterial) {
+                            $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                            array_push($arr, $stock);
+                        }
+                    } else if ($data->is_bundle == 1) {
+                        foreach ($data->parentProductBundle as $value) {
+                            foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
+                                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                                if ($productXProductMaterial->product->maintain_stock == 1) {
+                                    array_push($arr, floor($stock / $value->quantity));
+                                }
+                            }
+                        }
+                    }
+                    if ($manageStock) {
+                        return min($arr);
+                    } else {
+                        return 'Tanpa Stok';
+                    }
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -554,15 +582,83 @@ class ProductController extends Controller
     }
 
     // general product graphic
-    public function generalGraphic(Request $req)
+    public function generalGraphicYear(Request $req)
     {
         try {
             // Query Data
             $data = OrderDetail::with('order')->where([
                 ['outlet_id', $req->outlet_id],
 
-            ])->selectRaw('MONTH(created_at) as month,final_amount,product_id')->orderBy('month')->get();
+            ])->whereBetween('created_at',[Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+            ->selectRaw('MONTH(created_at) as month,final_amount,quantity,product_id,product_name')->orderBy('month')->get();
 
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    public function generalGraphicMonth(Request $req)
+    {
+        try {
+            // Query Data
+            $data = OrderDetail::with('order')->where([
+                ['outlet_id', $req->outlet_id],
+
+            ])->whereBetween('created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+            ->selectRaw('DATE(created_at) as day,MONTH(created_at) as month,final_amount,quantity,product_id,product_name')->orderBy('day')->get();
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    public function generalGraphicCategoryMonth(Request $req)
+    {
+        try {
+            // Query Data
+            $data = Order::selectRaw('
+            product_categories.id     as product_category_id,
+            product_categories.name     as product_category_name,
+            DATE(order_details.created_at)     as day,
+            order_details.final_amount as final_amount')
+
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->whereBetween('created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->outlet_id)
+                ->where('order_details.deleted_at',null)
+                ->orderBy('day')
+                ->get();
+  
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    public function generalGraphicCategory(Request $req)
+    {
+        try {
+            // Query Data
+            $data = Order::selectRaw('
+            product_categories.id       as product_category_id,
+            product_categories.name     as product_category_name,
+            MONTH(order_details.created_at)           as month,
+            order_details.final_amount  as final_amount')
+            ->whereBetween('created_at',[Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->outlet_id)
+                ->where('order_details.deleted_at',null)
+                ->orderBy('month')
+                ->get();
+  
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
@@ -1105,4 +1201,29 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // rated func
+    // public function rated(Request $req)
+    // {
+    //     $data = OrderDetail::where('outlet_id',$req->outlet_id)->selectRaw('SUM(quantity) as quantity, product_id')->groupBy('product_id')->orderBy('quantity','DESC')->get();
+
+    //         foreach ($data as $index => $datas) {
+    //             $product = Product::find($datas['product_id']);
+    //             // var_dump($index);
+                
+    //             if($index >= 0 && $index <=2){
+    //                 $product->rate = 5;
+    //             }else if($index >= 3 && $index <=9){
+    //                 $product->rate = 3;
+
+    //             }else if($index >= 10 && $index <=14){
+    //                 $product->rate = 2;
+
+    //             }else if($index >= 15 && $index <=19){
+    //                 $product->rate = 1;
+
+    //             }
+    //             $product->save();
+    //         }
+    // }
 }

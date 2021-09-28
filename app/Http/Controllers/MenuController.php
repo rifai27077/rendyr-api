@@ -244,6 +244,19 @@ class MenuController extends Controller
         }
     }
 
+    public function getSalesMenu(Request $req)
+    {
+        try {
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
+                $query->where('role_id', $req->role_id);
+            })->whereIn('id', [67, 68, 69, 70])->orderBy('order', 'ASC')->get();
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Get hint
     public function getHint($id)
     {

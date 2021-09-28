@@ -432,6 +432,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menus/get-outlet-menu', 'MenuController@getOutletMenu');
     $router->get('/menus/get-setting-menu', 'MenuController@getSettingMenu');
     $router->get('/menus/get-business-menu', 'MenuController@getBusinessMenu');
+    $router->get('/menus/get-sales-menu', 'MenuController@getSalesMenu');
     $router->get('/menus/get-hint/{id}', 'MenuController@getHint');
 
     // Check User Access
@@ -491,6 +492,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/fetch-saved-orders', 'OrderController@fetchSavedOrder');
     $router->get('/order/fetch-service-order', 'OrderController@fetchServiceOrder');
     $router->get('/order/fetch-delivery-order', 'OrderController@fetchDeliveryOrder');
+    $router->get('/order/get-saved-order-print-data/{id}', 'OrderController@getSavedOrderPrintData');
     // Get Previously Saved Orders
     $router->get('/order/get-saved-orders', 'OrderController@getSavedOrder');
     // Get Previously Saved Orders Details
@@ -713,6 +715,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // graphic per line
     $router->get('/products/graphic-per-line/outlet/{outletId}/product/{productId}/month', 'ProductController@lineGraphicMonth');
     $router->get('/products/graphic-per-line/outlet/{outletId}/product/{productId}/year', 'ProductController@lineGraphicYear');
+    // graphic general product and category products
+    $router->get('/products/general-graphic', 'ProductController@generalGraphicYear');
+    $router->get('/products/general-graphic/month', 'ProductController@generalGraphicMonth');
+    $router->get('/products/general-graphic/category', 'ProductController@generalGraphicCategory');
+    $router->get('/products/general-graphic/category/month', 'ProductController@generalGraphicCategoryMonth');
 
 
     $router->get('/products/fetch', 'ProductController@fetch');
@@ -1019,7 +1026,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
     // get by quotation id (datatable)
     $router->get('/quotation-details/{id}', 'QuotationController@indexDetail');
-    // get by quotation id 
+    // get by quotation id
     $router->get('/quotation-details/by-id/{id}', 'QuotationController@byQuotationId');
     // get data for edit
     $router->get('/quotation-details/get-for-edit/{id}', 'QuotationController@getDetail');
@@ -1031,6 +1038,12 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/quotation-detail/{id}', 'QuotationController@deleteDetail');
     // get by quotation id (not Datatable)
     $router->get('/quotation-detail/get-by-quotation-id/{quotationId}', 'QuotationDetailController@getByQuotationId');
+
+    /**
+     * Xendit Api
+     */
+    $router->post('/xendit/invoice/create', 'XenditController@createInvoice');
+    // $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 
     /**
      * Role Route
@@ -1305,6 +1318,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 });
 
 // Test Route
+$router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
