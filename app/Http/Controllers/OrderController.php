@@ -820,6 +820,7 @@ class OrderController extends Controller
         $data->struct_date = date('d-m-Y H:i', strtotime($data->created_at));
         $data->voucher_name = $data->order->coupon_name;
         $data->notes = $data->order->description ?? '';
+        $data->total_after_discount = $data->order->final_amount ?? 0;
         return response()->json(collect($data)
             ->forget('outlet')
             ->forget('order'), 200);
