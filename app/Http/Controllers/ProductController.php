@@ -66,7 +66,7 @@ class ProductController extends Controller
             if ($req->from_sales_order) {
                 $data = $data->with('productXProductVariances');
             }
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+            return DataTables::of($data->orderBy('rate', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
@@ -706,31 +706,52 @@ class ProductController extends Controller
             $periodes = CarbonPeriod::create(Carbon::now()->subDays(365)->format('Y-m-d'), '1 month', Carbon::now()->format('Y-m-d'));
 
             $periodes = $periodes->toArray();
+
+            // $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            $monthNumber = [];
+            // $monthNumber = $monthNumber;
             for ($a = 0; $a < count($periodes); $a++) {
                 // $periodes[$a] = $periodes[$a]->format('F Y');
-                $periodes[$a] = $periodes[$a]->format('d-m-Y');
+                array_push($monthNumber, $periodes[$a]->format('Y-m'));
+                if($periodes[$a]->format('F') == "January"){
+                   $periodes[$a] =  "Januari " . $periodes[$a]->format('Y');
+                }else if($periodes[$a]->format('F') == "February"){
+                   $periodes[$a] =  "Februari " . $periodes[$a]->format('Y');
+                }else if($periodes[$a]->format('F') == "March"){
+                   $periodes[$a] =  "Maret " . $periodes[$a]->format('Y');
+                }else if($periodes[$a]->format('F') == "May"){
+                   $periodes[$a] =  "Mei " . $periodes[$a]->format('Y');
+                }else if($periodes[$a]->format('F') == "June"){
+                   $periodes[$a] =  "Juni " . $periodes[$a]->format('Y');
+                }else if($periodes[$a]->format('F') == "July"){
+                   $periodes[$a] =  "Juli " . $periodes[$a]->format('Y');
+                }else if($periodes[$a]->format('F') == "August"){
+                   $periodes[$a] =  "Agustus " . $periodes[$a]->format('Y');
+                }else if($periodes[$a]->format('F') == "October"){
+                   $periodes[$a] =  "Oktober " . $periodes[$a]->format('Y');
+                }else if($periodes[$a]->format('F') == "December"){
+                   $periodes[$a] =  "Desember " . $periodes[$a]->format('Y');
+                }else{
+                    $periodes[$a] =  $periodes[$a]->format('F Y');
+                }
             }
 
             // dd($period);
 
             // Query Data
-            // $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->startOfMonth())
-            //     ->where('created_at', '<=', Carbon::now()->endOfMonth());
+            $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->subDays(365)->format('Y-m-d'));
             $orderDetail = OrderDetail::where([
                 ['product_id', $productId],
                 ['outlet_id', $outletId]
             ]);
 
-            $orderDetail = $orderDetail->selectRaw('SUM(final_amount) as final_amount, date_format(created_at, "%m") as transaction_date')
+            $orderDetail = $orderDetail->selectRaw('SUM(final_amount) as final_amount, date_format(created_at, "%Y-%m") as transaction_date')
                 ->groupBy('transaction_date')->get();
 
             $categories = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
             $categories = $categories;
 
-            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-            $monthNumber = $monthNumber;
-
-            $data = ['value' => $periodes, 'data' => $orderDetail->pluck('final_amount', 'transaction_date'), 'categories' => $categories, 'month_number' => $monthNumber];
+            $data = ['value' => [], 'data' => $orderDetail->pluck('final_amount', 'transaction_date'), 'categories' => $periodes, 'month_number' => $monthNumber];
 
             return response()->json($data);
         } catch (\Exception $e) {
