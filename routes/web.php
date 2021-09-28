@@ -710,6 +710,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
     $router->get('/products/all', 'ProductController@all');
 
+    // graphic
+    $router->get('/products/general-graphic', 'ProductController@generalGraphic');
+    // graphic per line
+    $router->get('/products/graphic-per-line/outlet/{outletId}/product/{productId}/month', 'ProductController@lineGraphicMonth');
+    $router->get('/products/graphic-per-line/outlet/{outletId}/product/{productId}/year', 'ProductController@lineGraphicYear');
     // graphic general product and category products
     $router->get('/products/general-graphic', 'ProductController@generalGraphicYear');
     $router->get('/products/general-graphic/month', 'ProductController@generalGraphicMonth');

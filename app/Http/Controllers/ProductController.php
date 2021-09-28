@@ -16,6 +16,7 @@ use App\Models\ProductVariance;
 use App\Models\ProductXBundle;
 use App\Models\ProductXProductMaterial;
 use App\Models\ProductXProductVariance;
+use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -658,6 +659,79 @@ class ProductController extends Controller
                 ->orderBy('month')
                 ->get();
   
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // graphic per line
+    public function lineGraphicMonth(Request $req, $outletId, $productId)
+    {
+        try {
+
+            // Query Data
+            $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->subDays(30));
+            $orderDetail = $orderDetail->where([
+                ['product_id', $productId],
+                ['outlet_id', $outletId]
+            ]);
+
+            $orderDetail = $orderDetail->selectRaw('SUM(final_amount) as final_amount, date_format(created_at, "%d-%m-%Y") as transaction_date')
+                ->groupBy('transaction_date')->get();
+
+            $categories = CarbonPeriod::create(Carbon::now()->subDays(29)->format('Y-m-d'), Carbon::now()->addDay()->format('Y-m-d'));
+            $categories = $categories->toArray();
+            $periodes = $categories;
+
+            for ($a = 0; $a < count($periodes); $a++) {
+                $periodes[$a] = $periodes[$a]->format('d-m-Y');
+            }
+
+            $data = ['value' => [], 'data' => $orderDetail->pluck('final_amount', 'transaction_date'), 'categories' => $categories, 'periodes' => $periodes];
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // graphic per line
+    public function lineGraphicYear(Request $req, $outletId, $productId)
+    {
+        try {
+
+            $periodes = CarbonPeriod::create(Carbon::now()->subDays(365)->format('Y-m-d'), '1 month', Carbon::now()->format('Y-m-d'));
+
+            $periodes = $periodes->toArray();
+            for ($a = 0; $a < count($periodes); $a++) {
+                // $periodes[$a] = $periodes[$a]->format('F Y');
+                $periodes[$a] = $periodes[$a]->format('d-m-Y');
+            }
+
+            // dd($period);
+
+            // Query Data
+            // $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->startOfMonth())
+            //     ->where('created_at', '<=', Carbon::now()->endOfMonth());
+            $orderDetail = OrderDetail::where([
+                ['product_id', $productId],
+                ['outlet_id', $outletId]
+            ]);
+
+            $orderDetail = $orderDetail->selectRaw('SUM(final_amount) as final_amount, date_format(created_at, "%m") as transaction_date')
+                ->groupBy('transaction_date')->get();
+
+            $categories = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            $categories = $categories;
+
+            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            $monthNumber = $monthNumber;
+
+            $data = ['value' => $periodes, 'data' => $orderDetail->pluck('final_amount', 'transaction_date'), 'categories' => $categories, 'month_number' => $monthNumber];
+
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
