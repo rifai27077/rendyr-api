@@ -817,8 +817,12 @@ class OrderController extends Controller
     {
         $data = Payment::where('order_id', $id)->first();
         $data->outlet_address = $data->outlet->address ?? '';
-
-        return response()->json(collect($data)->forget('outlet'), 200);
+        $data->struct_date = date('d-m-Y H:i', strtotime($data->created_at));
+        $data->voucher_name = $data->order->coupon_name;
+        $data->notes = $data->order->description ?? '';
+        return response()->json(collect($data)
+            ->forget('outlet')
+            ->forget('order'), 200);
     }
 
 }
