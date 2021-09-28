@@ -47,6 +47,7 @@ class XenditController extends Controller
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => ($package->price*$package->duration) + $req->ppn
+                // 'amount' => 1000
             ];
 
             $createInvoice = \Xendit\Invoice::create($params);
@@ -75,39 +76,49 @@ class XenditController extends Controller
     // confirm payment from xendit
     public function paymentConfirm(Request $req)
     {
-        // dd($req);
-        try {
-            // get billing
-            $bill = Billing::where('invoice_id',$req->invoice_id)->first();
+        if($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN"){
 
-            // Query Insert Data
-            $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
-            $outlet = Outlet::whereId($bill->outlet_id)->first();
-            $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
-
-            // Set Outlet End Date
-            $outlet->update([
-                'end_date' => $endDate,
-                'is_suspended' => 0
-            ]);
-
-            // Set Billing Status
-            $bill->update([
-                'approved_at' => date('Y-m-d H:i:s'),
-                'paid_at' => Carbon::parse($req->paid_at)->format('Y-m-d H:i:s'),
-                'payment_method' => $req->payment_method,
-                'payment_bank' => $req->bank_code,
-                'adjusted_received_amount' => $req->adjusted_received_amount,
-                'payment_channel' => $req->payment_channel,
-                'workstate_id' => 14,
-                'workstate_name' => 'Paid'
-            ]);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
+            try {
+                // get billing
+                $bill = Billing::where('invoice_id',$req->invoice_id)->first();
+    
+                // Query Insert Data
+                $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
+                $outlet = Outlet::whereId($bill->outlet_id)->first();
+                // $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
+                if( $outlet->end_date < Carbon::now()->format('Y-m-d')){
+                    $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
+                }else{
+                    $now = Carbon::now();
+                    $dateDiff = Carbon::parse($outlet->end_date)->diffInDays($now); 
+                    $endDate = Carbon::now()->addDays($subscription->days+$dateDiff)->format('Y-m-d');
+    
+                }
+    
+                // Set Outlet End Date
+                $outlet->update([
+                    'end_date' => $endDate,
+                    'is_suspended' => 0
+                ]);
+    
+                // Set Billing Status
+                $bill->update([
+                    'approved_at' => date('Y-m-d H:i:s'),
+                    'paid_at' => Carbon::parse($req->paid_at)->format('Y-m-d H:i:s'),
+                    'payment_method' => $req->payment_method,
+                    'payment_bank' => $req->bank_code,
+                    'adjusted_received_amount' => $req->adjusted_received_amount,
+                    'payment_channel' => $req->payment_channel,
+                    'workstate_id' => 14,
+                    'workstate_name' => 'Paid'
+                ]);
+    
+            } catch (\Exception $e) {
+    
+                // Return Exception Message
+                return response()->json($e->getMessage(), 500);
+    
+            }
         }
     }
 

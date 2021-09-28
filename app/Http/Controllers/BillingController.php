@@ -74,7 +74,7 @@ class BillingController extends Controller
                     if ($data->workstate_name == 'Unpaid') {
                         return 'Belum Bayar';
                     } else if ($data->workstate_name == 'Paid') {
-                        return 'Sudah Bayar';
+                        return 'Lunas';
                     } else if ($data->workstate_name == 'Confirmed') {
                         return 'Terkonfirmasi Lunas';
                     }

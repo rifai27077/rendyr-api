@@ -23,6 +23,7 @@ class SubscriptionPackageSeeder extends Seeder
         $db->price = 80000;
         $db->price_before = 250000;
         $db->duration = 3;
+        $db->days = 90;
         $db->description = 'Dibayar Rp240.000 untuk 3 bulan';
         $db->save();
 
@@ -31,6 +32,7 @@ class SubscriptionPackageSeeder extends Seeder
         $db->price = 60000;
         $db->price_before = 1000000;
         $db->duration = 12;
+        $db->days = 360;
         $db->description = 'Dibayar Rp720.000 untuk 12 bulan';
         $db->save();
 
