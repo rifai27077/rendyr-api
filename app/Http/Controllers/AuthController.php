@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\BillingHelper;
+use App\Helpers\ProductHelper;
 use App\Helpers\EmailActivationHelper;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -134,6 +135,8 @@ class AuthController extends Controller
                     // ], 422);
                 }
                 if (Hash::check($req->password, $user->password)) {
+
+                    ProductHelper::rated($user->outlet_id);
                     return response()->json([
                         'title' => 'success',
                         'message' => 'Sign In Berhasil',

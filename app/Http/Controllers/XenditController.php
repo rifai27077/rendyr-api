@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Xendit\Xendit;
+
+// require 'vendor/autoload.php';
+use App\Models\Bank;
+use App\Models\Billing;
+use App\Models\Outlet;
+use App\Models\SubscriptionPackage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
+
+class XenditController extends Controller
+{
+
+
+    // create invoice on xendit
+    public function createInvoice(Request $req)
+    {
+        // dd($req);
+        try {
+
+            // Query Insert Data
+            $package = SubscriptionPackage::whereId($req->package_id)->first();
+            $outlet = Outlet::whereId($req->outlet_id)->first();
+
+            $data = new Billing;
+            $data->company_id = $outlet->company->id;
+            $data->outlet_id = $req->outlet_id;
+            $data->subscription_package_id = $package->id;
+            $data->workstate_id = 12;
+            $data->outlet_name = $outlet->name;
+            $data->subscription_package_name = $package->name;
+            $data->subscription_package_duration = $package->duration;
+            $data->subscription_package_price = $package->price;
+            $data->workstate_name = 'Unpaid';
+            $data->save();
+
+            // Query Data
+            Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
+
+            $params = ['external_id' => 'KSR-#' . strtotime($data->created_at),
+                'payer_email' => $req->email,
+                'description' => $package->name,
+                'amount' => ($package->price*$package->duration) + $req->ppn
+            ];
+
+            $createInvoice = \Xendit\Invoice::create($params);
+            // dd($createInvoice);
+
+            // update billing
+            $bill = Billing::find($data->id);
+            $bill->xendit_invoice_id = $createInvoice['id'];
+            $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
+            $bill->save();
+
+            // Return JSON
+            return response()->json([
+                'xendit_id' => $bill->xendit_invoice_id,
+                'id' => $bill->id
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+    // confirm payment from xendit
+    public function paymentConfirm(Request $req)
+    {
+        // dd($req);
+        try {
+            // get billing
+            $bill = Billing::where('invoice_id',$req->invoice_id)->first();
+
+            // Query Insert Data
+            $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
+            $outlet = Outlet::whereId($bill->outlet_id)->first();
+            $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
+
+            // Set Outlet End Date
+            $outlet->update([
+                'end_date' => $endDate,
+                'is_suspended' => 0
+            ]);
+
+            // Set Billing Status
+            $bill->update([
+                'approved_at' => date('Y-m-d H:i:s'),
+                'paid_at' => Carbon::parse($req->paid_at)->format('Y-m-d H:i:s'),
+                'payment_method' => $req->payment_method,
+                'payment_bank' => $req->bank_code,
+                'adjusted_received_amount' => $req->adjusted_received_amount,
+                'payment_channel' => $req->payment_channel,
+                'workstate_id' => 14,
+                'workstate_name' => 'Paid'
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+}

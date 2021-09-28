@@ -39,8 +39,42 @@ class TestController extends Controller
     {
         try {
 
-            
+            // $data = OrderDetail::where('outlet_id',2)->selectRaw('SUM(quantity) as quantity, product_id')->groupBy('product_id')->orderBy('quantity','DESC')->get();
 
+            // foreach ($data as $index => $datas) {
+            //     $product = Product::find($datas['product_id']);
+            //     // var_dump($index);
+                
+            //     if($index >= 0 && $index <=2){
+            //         $product->rate = 5;
+            //     }else if($index >= 3 && $index <=9){
+            //         $product->rate = 3;
+
+            //     }else if($index >= 10 && $index <=14){
+            //         $product->rate = 2;
+
+            //     }else if($index >= 15 && $index <=19){
+            //         $product->rate = 1;
+
+            //     }
+            //     $product->save();
+            // }
+            $data = Order::selectRaw('
+            product_categories.id     as product_category_id,
+            product_categories.name     as product_category_name,
+            DATE(order_details.created_at)     as date,
+            order_details.final_amount as total_amount')
+
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', 2)
+                ->where('order_details.deleted_at',null)
+                ->orderBy('date')
+                // ->groupBy('product_categories.name')
+                ->get();
+            
             // $data = QuotationDetail::where('outlet_id', $req->outlet_id)->where('quotation_id',$id)->selectRaw('*,SUM(total_discount_amount) as discount_amount');           
             // $debit = collect(CashFlow::where([
             //     ['is_debit', 1],
@@ -77,7 +111,7 @@ class TestController extends Controller
             // $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
 
             // dd($dateStart,$dateEnd);
-            // return response()->json($data);
+            return response()->json($data);
 
 
         } catch (\Exception $e) {

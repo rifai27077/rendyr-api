@@ -66,6 +66,10 @@ class BillingController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
+                ->editColumn('price', function ($data) {
+                    $price  = $data['subscription_package_price'] *$data['subscription_package_duration'];
+                    return $price;
+                })
                 ->editColumn('workstate_name', function ($data) {
                     if ($data->workstate_name == 'Unpaid') {
                         return 'Belum Bayar';

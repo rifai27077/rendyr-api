@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\OrderDetail;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -15,6 +16,8 @@ use App\Models\ProductVariance;
 use App\Models\ProductXBundle;
 use App\Models\ProductXProductMaterial;
 use App\Models\ProductXProductVariance;
+use Carbon\CarbonPeriod;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
@@ -70,6 +73,9 @@ class ProductController extends Controller
                 })
                 ->addColumn('selling_type_name', function ($data) {
                     return $data->sellingType->name;
+                })
+                ->addColumn('rate', function ($data) {
+                    return $data->rate;
                 })
                 ->addColumn('product_image', function ($data) use ($req) {
                     $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
@@ -576,14 +582,155 @@ class ProductController extends Controller
     }
 
     // general product graphic
-    public function generalGraphic(Request $req)
+    public function generalGraphicYear(Request $req)
     {
         try {
             // Query Data
             $data = OrderDetail::with('order')->where([
                 ['outlet_id', $req->outlet_id],
 
-            ])->selectRaw('MONTH(created_at) as month,final_amount,product_id')->orderBy('month')->get();
+            ])->whereBetween('created_at',[Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+            ->selectRaw('MONTH(created_at) as month,final_amount,quantity,product_id,product_name')->orderBy('month')->get();
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    public function generalGraphicMonth(Request $req)
+    {
+        try {
+            // Query Data
+            $data = OrderDetail::with('order')->where([
+                ['outlet_id', $req->outlet_id],
+
+            ])->whereBetween('created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+            ->selectRaw('DATE(created_at) as day,MONTH(created_at) as month,final_amount,quantity,product_id,product_name')->orderBy('day')->get();
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    public function generalGraphicCategoryMonth(Request $req)
+    {
+        try {
+            // Query Data
+            $data = Order::selectRaw('
+            product_categories.id     as product_category_id,
+            product_categories.name     as product_category_name,
+            DATE(order_details.created_at)     as day,
+            order_details.final_amount as final_amount')
+
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->whereBetween('order_details.created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->outlet_id)
+                ->where('order_details.deleted_at',null)
+                ->orderBy('day')
+                ->get();
+  
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    public function generalGraphicCategory(Request $req)
+    {
+        try {
+            // Query Data
+            $data = Order::selectRaw('
+            product_categories.id       as product_category_id,
+            product_categories.name     as product_category_name,
+            MONTH(order_details.created_at)           as month,
+            order_details.final_amount  as final_amount')
+            ->whereBetween('order_details.created_at',[Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->outlet_id)
+                ->where('order_details.deleted_at',null)
+                ->orderBy('month')
+                ->get();
+  
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // graphic per line
+    public function lineGraphicMonth(Request $req, $outletId, $productId)
+    {
+        try {
+
+            // Query Data
+            $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->subDays(30));
+            $orderDetail = $orderDetail->where([
+                ['product_id', $productId],
+                ['outlet_id', $outletId]
+            ]);
+
+            $orderDetail = $orderDetail->selectRaw('SUM(final_amount) as final_amount, date_format(created_at, "%d-%m-%Y") as transaction_date')
+                ->groupBy('transaction_date')->get();
+
+            $categories = CarbonPeriod::create(Carbon::now()->subDays(29)->format('Y-m-d'), Carbon::now()->addDay()->format('Y-m-d'));
+            $categories = $categories->toArray();
+            $periodes = $categories;
+
+            for ($a = 0; $a < count($periodes); $a++) {
+                $periodes[$a] = $periodes[$a]->format('d-m-Y');
+            }
+
+            $data = ['value' => [], 'data' => $orderDetail->pluck('final_amount', 'transaction_date'), 'categories' => $categories, 'periodes' => $periodes];
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // graphic per line
+    public function lineGraphicYear(Request $req, $outletId, $productId)
+    {
+        try {
+
+            $periodes = CarbonPeriod::create(Carbon::now()->subDays(365)->format('Y-m-d'), '1 month', Carbon::now()->format('Y-m-d'));
+
+            $periodes = $periodes->toArray();
+            for ($a = 0; $a < count($periodes); $a++) {
+                // $periodes[$a] = $periodes[$a]->format('F Y');
+                $periodes[$a] = $periodes[$a]->format('d-m-Y');
+            }
+
+            // dd($period);
+
+            // Query Data
+            // $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->startOfMonth())
+            //     ->where('created_at', '<=', Carbon::now()->endOfMonth());
+            $orderDetail = OrderDetail::where([
+                ['product_id', $productId],
+                ['outlet_id', $outletId]
+            ]);
+
+            $orderDetail = $orderDetail->selectRaw('SUM(final_amount) as final_amount, date_format(created_at, "%m") as transaction_date')
+                ->groupBy('transaction_date')->get();
+
+            $categories = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            $categories = $categories;
+
+            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            $monthNumber = $monthNumber;
+
+            $data = ['value' => $periodes, 'data' => $orderDetail->pluck('final_amount', 'transaction_date'), 'categories' => $categories, 'month_number' => $monthNumber];
 
             return response()->json($data);
         } catch (\Exception $e) {
@@ -1054,4 +1201,29 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // rated func
+    // public function rated(Request $req)
+    // {
+    //     $data = OrderDetail::where('outlet_id',$req->outlet_id)->selectRaw('SUM(quantity) as quantity, product_id')->groupBy('product_id')->orderBy('quantity','DESC')->get();
+
+    //         foreach ($data as $index => $datas) {
+    //             $product = Product::find($datas['product_id']);
+    //             // var_dump($index);
+                
+    //             if($index >= 0 && $index <=2){
+    //                 $product->rate = 5;
+    //             }else if($index >= 3 && $index <=9){
+    //                 $product->rate = 3;
+
+    //             }else if($index >= 10 && $index <=14){
+    //                 $product->rate = 2;
+
+    //             }else if($index >= 15 && $index <=19){
+    //                 $product->rate = 1;
+
+    //             }
+    //             $product->save();
+    //         }
+    // }
 }

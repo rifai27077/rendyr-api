@@ -35,6 +35,8 @@ class CreateBillingsTable extends Migration
             // Batas Waktu Untuk Membayar
             // $table->date('end_date')->default($dateEnd);
             // Tanggal Kirim bukti transfer
+            $table->string('invoice_id')->nullable();
+            $table->string('xendit_invoice_id')->nullable();
             $table->dateTime('confirmed_at');
             // Tanggal Konfirmasi Oleh Vendor
             $table->dateTime('approved_at');

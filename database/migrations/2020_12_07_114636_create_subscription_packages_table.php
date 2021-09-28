@@ -24,6 +24,7 @@ class CreateSubscriptionPackagesTable extends Migration
             $table->decimal('price', 19, 2);
             $table->decimal('price_before', 19, 2);
             $table->integer('duration');
+            $table->integer('days');
             $table->longtext('feature');
             $table->text('description');
             $table->timestamps();
