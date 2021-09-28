@@ -627,7 +627,7 @@ class ProductController extends Controller
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->whereBetween('created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->whereBetween('order_details.created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('order_details.deleted_at',null)
@@ -649,7 +649,7 @@ class ProductController extends Controller
             product_categories.name     as product_category_name,
             MONTH(order_details.created_at)           as month,
             order_details.final_amount  as final_amount')
-            ->whereBetween('created_at',[Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+            ->whereBetween('order_details.created_at',[Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
