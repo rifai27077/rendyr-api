@@ -120,25 +120,27 @@ class OrderController extends Controller
             $data->where('customer_name', 'LIKE', "%$req->search_customer%");
         }
         // filter type
-        if ($req->typeAll != "true") {
+        if ($req->type_all != "true") {
+            $arr = [];
             // type order
             if ($req->type_order == "true")
-                $data->where('order_type_id', 1);
+                array_push($arr, 1);
             // type bungkus
             if ($req->type_bungkus == "true")
-                $data->where('order_type_id', 2);
+                array_push($arr, 2);
             // type ojek
             if ($req->type_ojek == "true")
-                $data->where('order_type_id', 4);
+                array_push($arr, 4);
             // type service
             if ($req->type_service == "true")
-                $data->where('order_type_id', 5);
+                array_push($arr, 5);
             // type delivery
             if ($req->type_delivery == "true")
-                $data->where('order_type_id', 3);
+                array_push($arr, 6);
             // type reservation
             if ($req->type_reservation == "true")
-                $data->where('order_type_id', 6);
+                array_push($arr, 7);
+            $data->whereIn('order_type_id', $arr);
         }
         // filter workstate
         if ($req->workstate_id) {
@@ -825,5 +827,4 @@ class OrderController extends Controller
             ->forget('outlet')
             ->forget('order'), 200);
     }
-
 }
