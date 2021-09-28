@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\CashierHelper;
 use App\Models\Membership;
+use App\Models\Outlet;
 use App\Models\ReferalCode;
 use Illuminate\Support\Facades\DB;
 
@@ -452,6 +453,14 @@ class CashierController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    // get print data
+    public function getPrintData(Request $req, $id)
+    {
+        // $outletAddress = Outlet::select('address')->find($req->outlet_id);
+        // $data = Payment::where('order_id', )
+
     }
 
 }

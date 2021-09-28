@@ -811,4 +811,14 @@ class OrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // get saved order print data
+    public function getSavedOrderPrintData(Request $req, $id)
+    {
+        $data = Payment::where('order_id', $id)->first();
+        $data->outlet_address = $data->outlet->address ?? '';
+
+        return response()->json(collect($data)->forget('outlet'), 200);
+    }
+
 }

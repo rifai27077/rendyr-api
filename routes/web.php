@@ -492,6 +492,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/fetch-saved-orders', 'OrderController@fetchSavedOrder');
     $router->get('/order/fetch-service-order', 'OrderController@fetchServiceOrder');
     $router->get('/order/fetch-delivery-order', 'OrderController@fetchDeliveryOrder');
+    $router->get('/order/get-saved-order-print-data/{id}', 'OrderController@getSavedOrderPrintData');
     // Get Previously Saved Orders
     $router->get('/order/get-saved-orders', 'OrderController@getSavedOrder');
     // Get Previously Saved Orders Details
