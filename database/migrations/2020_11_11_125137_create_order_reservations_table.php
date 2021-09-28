@@ -24,6 +24,7 @@ class CreateOrderReservationsTable extends Migration
             //
             $table->string('workstate_name');
             $table->dateTime('reservation_date');
+            $table->dateTime('reservation_end_date');
             $table->time('time_begin');
             $table->time('time_end');
             $table->string('customer_name');

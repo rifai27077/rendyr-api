@@ -101,7 +101,7 @@ class ProductMaterialController extends Controller
             }
             $data = $data->where([
                 ['is_bundle', 0],
-                ['is_retail', 0]
+                ['is_retail', 1]
             ])->orderBy('created_at', 'DESC')
                 ->get();
             // Query Data
@@ -181,6 +181,7 @@ class ProductMaterialController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
     public function getReceipe(Request $req)
     {
         try {

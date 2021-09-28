@@ -646,5 +646,41 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-headset',
             'order' => 2
         ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Quotation',
+            'menu_type_id' => 2,
+            'navigation_to' => '/quotation/',
+            'icon_url' => 'fa-file-signature',
+            'android_icon' => '@drawable/ic_file_signature_solid',
+            'order' => 21
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Sales Order',
+            'menu_type_id' => 2,
+            'navigation_to' => '/order-transaction/',
+            'icon_url' => 'fa-file-contract',
+            'android_icon' => '@drawable/ic_file_contract_solid',
+            'order' => 21
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Delivery Order',
+            'menu_type_id' => 2,
+            'navigation_to' => '/delivery-order/',
+            'icon_url' => 'fa-file-invoice',
+            'android_icon' => '@drawable/ic_file_invoice_solid',
+            'order' => 21
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Invoice',
+            'menu_type_id' => 2,
+            'navigation_to' => '/invoice/',
+            'icon_url' => 'fa-file-invoice-dollar',
+            'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
+            'order' => 21
+        ]);
     }
 }
