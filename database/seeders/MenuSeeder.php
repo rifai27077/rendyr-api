@@ -682,5 +682,14 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 21
         ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Rekening Bank',
+            'menu_type_id' => 2,
+            'navigation_to' => '/bank-account/',
+            'icon_url' => 'fa-money-bill-wave',
+            'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
+            'order' => 29
+        ]);
     }
 }
