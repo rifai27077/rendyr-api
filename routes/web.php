@@ -710,6 +710,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // graphic
     $router->get('/products/general-graphic', 'ProductController@generalGraphic');
+    // graphic per line
+    $router->get('/products/graphic-per-line/outlet/{outletId}/product/{productId}/month', 'ProductController@lineGraphicMonth');
+    $router->get('/products/graphic-per-line/outlet/{outletId}/product/{productId}/year', 'ProductController@lineGraphicYear');
 
 
     $router->get('/products/fetch', 'ProductController@fetch');
