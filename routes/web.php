@@ -708,8 +708,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
     $router->get('/products/all', 'ProductController@all');
 
-    // graphic
-    $router->get('/products/general-graphic', 'ProductController@generalGraphic');
+    // graphic general product and category products
+    $router->get('/products/general-graphic', 'ProductController@generalGraphicYear');
+    $router->get('/products/general-graphic/month', 'ProductController@generalGraphicMonth');
+    $router->get('/products/general-graphic/category', 'ProductController@generalGraphicCategory');
+    $router->get('/products/general-graphic/category/month', 'ProductController@generalGraphicCategoryMonth');
 
 
     $router->get('/products/fetch', 'ProductController@fetch');
@@ -1030,6 +1033,12 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/quotation-detail/get-by-quotation-id/{quotationId}', 'QuotationDetailController@getByQuotationId');
 
     /**
+     * Xendit Api
+     */
+    $router->post('/xendit/invoice/create', 'XenditController@createInvoice');
+    // $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
+
+    /**
      * Role Route
      */
 
@@ -1302,6 +1311,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 });
 
 // Test Route
+$router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');

@@ -19,6 +19,7 @@
         "simplesoftwareio/simple-qrcode": "^4.2",
         "toin0u/geocoder-laravel": "^4.4",
         "tymon/jwt-auth": "^1.0",
+        "xendit/xendit-php": "^2.13",
         "yajra/laravel-datatables-oracle": "^9.10"
     },
     "require-dev": {
