@@ -32,11 +32,18 @@ class OrderController extends Controller
             });
         // filter
         if ($req->startDate && $req->endDate) {
-            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+            // $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+            // dd(Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
+            $data->where('transaction_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('transaction_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
+            // dd($data);
         }
         // filter workstate
         if ($req->workstate_id) {
             $data = $data->where('workstate_id', $req->workstate_id);
+        }
+        // filter order type
+        if ($req->order_type_id) {
+            $data = $data->where('order_type_id', $req->order_type_id);
         }
         // get count
         $count = Order::where([
