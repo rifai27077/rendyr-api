@@ -54,7 +54,7 @@ class PaymentMethodController extends Controller
         try {
 
             // Query Data
-            $data = PaymentMethod::where('is_e_wallet', 1)->get();
+            $data = PaymentMethod::where('outlet_id', 0)->where('is_e_wallet', 1)->get();
 
             // Return JSON
             return response()->json($data);
@@ -72,7 +72,7 @@ class PaymentMethodController extends Controller
         try {
 
             // Query Data
-            $data = PaymentMethod::where('is_e_wallet', 2)->get();
+            $data = PaymentMethod::where('outlet_id', 0)->where('is_e_wallet', 2)->get();
 
             // Return JSON
             return response()->json($data);
@@ -90,7 +90,7 @@ class PaymentMethodController extends Controller
         try {
 
             // Query Data
-            $data = PaymentMethod::where('is_e_wallet', 0)->get();
+            $data = PaymentMethod::where('outlet_id', 0)->where('is_e_wallet', 0)->get();
 
             // Return JSON
             return response()->json($data);
