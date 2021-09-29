@@ -206,7 +206,6 @@ class StructController extends Controller
                     'printer_address' => $outlet->cashier_printer_address,
                     'outlet_image' => $outlet->image ?? 'default-store.png',
                     'struct_image' => $outlet->struct_image ?? 'logo-placeholder.png',
-                    'test' => $req->url . '/cashier?id=' . $req->order_id . '&code=' . $req->structNumber,
                     'qr_code' => base64_encode(QrCode::format('png')->size(300)->generate($req->url . '/cashier?id=' . $req->order_id . '&code=' . $order->code)),
                     'payment_method_name' => 'Belum Lunas'
                 ]);

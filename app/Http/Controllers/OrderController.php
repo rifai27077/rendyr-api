@@ -156,13 +156,18 @@ class OrderController extends Controller
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
             $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
             $item['customer_address'] = $item->customer_id == 1 ? '-' : $item->customer->address ?? '';
+            $item['first_printer_name'] = $item->outlet->first_printer_name ?? 'Dapur';
+            $item['second_printer_name'] = $item->outlet->second_printer_name ?? 'Bar';
+            $item['first_printer_is_disabled'] = $item->outlet->first_printer_is_disabled ?? 1;
+            $item['second_printer_is_disabled'] = $item->outlet->second_printer_is_disabled ?? 1;
             $orderItems = [];
             foreach ($item->orderDetails as $value) {
                 array_push($orderItems, "$value->quantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
             return collect($item)->forget('order_details')
-                ->forget('customer');
+                ->forget('customer')
+                ->forget('outlet');
         });
         return response()->json($data, 200);
     }
@@ -395,9 +400,10 @@ class OrderController extends Controller
     // fetch service order
     public function fetchServiceOrder(Request $req)
     {
-        $data = Order::has('workstate')->has('orderService')
-            ->where('outlet_id', $req->outlet_id)
+        $data = Order::where('outlet_id', $req->outlet_id)
             ->whereNull('source_input')
+            ->has('workstate')
+            ->has('orderService')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             });
@@ -439,6 +445,13 @@ class OrderController extends Controller
             ->take($req->limit)
             ->get();
         $data->map(function ($item) {
+            $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
+            $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
+            $item['customer_address'] = $item->customer_id == 1 ? '-' : $item->customer->address ?? '';
+            $item['first_printer_name'] = $item->outlet->first_printer_name ?? 'Dapur';
+            $item['second_printer_name'] = $item->outlet->second_printer_name ?? 'Bar';
+            $item['first_printer_is_disabled'] = $item->outlet->first_printer_is_disabled ?? 1;
+            $item['second_printer_is_disabled'] = $item->outlet->second_printer_is_disabled ?? 1;
             $item['taker_name'] = $item->orderService->taker_name ?? '';
             $item['receiver_name'] = $item->orderService->receiver_name ?? '';
             $item['receive_time'] = $item->orderService->receive_time;
@@ -451,7 +464,11 @@ class OrderController extends Controller
                 array_push($orderItems, "$value->quantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
-            return collect($item)->forget('order_details')->forget('order_service');
+            return collect($item)
+                ->forget('order_details')
+                ->forget('order_service')
+                ->forget('customer')
+                ->forget('outlet');
         });
         return response()->json($data, 200);
     }
@@ -817,14 +834,27 @@ class OrderController extends Controller
     // get saved order print data
     public function getSavedOrderPrintData(Request $req, $id)
     {
-        $data = Payment::where('order_id', $id)->first();
+        $data = Order::find($id);
         $data->outlet_address = $data->outlet->address ?? '';
-        $data->struct_date = date('d-m-Y H:i', strtotime($data->created_at));
-        $data->voucher_name = $data->order->coupon_name;
-        $data->notes = $data->order->description ?? '';
-        $data->total_after_discount = $data->order->final_amount ?? 0;
-        return response()->json(collect($data)
-            ->forget('outlet')
-            ->forget('order'), 200);
+        $structDate = date('d-m-Y H:i', strtotime($data->created_at));
+        $paymentMethodName = "Belum lunas";
+        $structNumber = $data->code;
+        if ($data->workstate_id == 2) {
+            $structDate = date('d-m-Y H:i', strtotime($data->payment->created_at));
+            $paymentMethodName = $data->payment->payment_method_name;
+            $structNumber = $data->payment->payment_code;
+        }
+        $data->payment_method_name = $paymentMethodName;
+        $data->struct_date = $structDate;
+        $data->struct_number = $structNumber;
+        $data->voucher_name = $data->coupon_name;
+        $data->notes = $data->description ?? '';
+        $data->total_after_discount = $data->final_amount ?? 0;
+        return response()->json(
+            collect($data)
+                ->forget('outlet')
+                ->forget('payment'),
+            200
+        );
     }
 }
