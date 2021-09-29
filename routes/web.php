@@ -629,6 +629,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/payment-method/{id}', 'PaymentMethodController@delete');
     // Other
     $router->get('/payment-methods/fetch', 'PaymentMethodController@fetch');
+    $router->get('/payment-methods/quotation-fetch', 'PaymentMethodController@quotationFetch');
     $router->get('/payment-methods/fetch-e-wallet', 'PaymentMethodController@fetchEWallet');
     $router->get('/payment-methods/fetch-other-payment-methods', 'PaymentMethodController@fetchOtherPaymentMethod');
     $router->get('/payment-method/outlet/{outletId}', 'PaymentMethodController@getByOutlet');

@@ -153,6 +153,7 @@ class InvoiceController extends Controller
     // store
     public function store(Request $req)
     {
+        // dd($req);
         // validate form
         $validator = $this->validation($req);
         if ($validator->fails()) {
@@ -168,6 +169,7 @@ class InvoiceController extends Controller
                 $invoice->due_date = $req->due_date;
             }
             $invoice->total_amount = str_replace('.', '', $req->total);
+            $invoice->notes = $req->notes;
             $invoice->status = Constant::$INVOICE_UNPAID;
             $invoice->delivery_status = Constant::$INVOICE_NOT_SENT;
             $invoice->save();

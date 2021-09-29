@@ -24,8 +24,10 @@ class CreateOrdersTable extends Migration
             $table->integer('workstate_id');
             $table->integer('order_type_id');
             $table->integer('quotation_id')->nullable();        // for sales order
+            $table->integer('payment_method_id')->nullable();
 
             //
+            $table->string('payment_method_name')->nullable();
             $table->string('code');
             $table->dateTime('transaction_date');
             $table->string('customer_type_name');

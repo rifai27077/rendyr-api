@@ -20,7 +20,7 @@ class CreateSaleOrdersTable extends Migration
             $table->integer('outlet_id');
             $table->integer('product_material_id');
             $table->integer('customer_id')->nullable();
-
+            
             //
             $table->date('so_date');
             $table->string('so_number');

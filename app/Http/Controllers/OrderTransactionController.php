@@ -101,6 +101,7 @@ class OrderTransactionController extends Controller
     // store
     public function store(Request $req)
     {
+        // dd($req);
         // validate form
         $validator = $this->validation($req);
         if ($validator->fails()) {
@@ -136,6 +137,8 @@ class OrderTransactionController extends Controller
             $order->membership_discount_amount = 0;
             $order->order_type_description = "";
             $order->description = $req->description ?? '';
+            $order->payment_method_id = $req->payment_method_id;
+            $order->payment_method_name = $req->payment_method_name;
             $order->save();
             // change quotation status
             if ($order->quotation_id != null) {

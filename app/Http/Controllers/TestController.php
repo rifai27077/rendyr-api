@@ -59,21 +59,9 @@ class TestController extends Controller
             //     }
             //     $product->save();
             // }
-            $data = Order::selectRaw('
-            product_categories.id     as product_category_id,
-            product_categories.name     as product_category_name,
-            DATE(order_details.created_at)     as date,
-            order_details.final_amount as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', 2)
-                ->where('order_details.deleted_at',null)
-                ->orderBy('date')
-                // ->groupBy('product_categories.name')
-                ->get();
+                // $end = Carbon::parse($outlet->end_date);
+                // $dateDiff = Carbon::now()->diffInDays($end);
+                // $endDate = Carbon::now()->addDays($subscription->days+$dateDiff)->format('Y-m-d');
             
             // $data = QuotationDetail::where('outlet_id', $req->outlet_id)->where('quotation_id',$id)->selectRaw('*,SUM(total_discount_amount) as discount_amount');           
             // $debit = collect(CashFlow::where([
