@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\CashierHelper;
 use App\Models\Customer;
 use App\Models\Quotation;
 use App\Models\OrderDetail;
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\ProductMaterial;
 use App\Models\Inventory;
+use App\Models\PaymentMethod;
 use App\Models\ProductVariance;
 use App\Models\ProductXBundle;
 use App\Models\ProductXProductMaterial;
@@ -20,6 +22,8 @@ use App\Models\ProductXProductVariance;
 use App\Models\QuotationDetail;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+
+use function PHPUnit\Framework\isNull;
 
 class QuotationController extends Controller
 {
@@ -72,9 +76,9 @@ class QuotationController extends Controller
                 ->editColumn('total_amount', function ($data) {
                     return number_format($data->total_amount, 0, '.', '.');
                 })
-                ->editColumn('tax_amount', function ($data) {
-                    return number_format($data->tax_amount, 0, '.', '.');
-                })
+                // ->editColumn('tax_amount', function ($data) {
+                //     return number_format($data->tax_amount, 0, '.', '.');
+                // })
                 // ->editColumn('surcharge_amount', function ($data) {
                 //     return number_format($data->surcharge_amount, 0, '.', '.');
                 // }) 
@@ -87,7 +91,7 @@ class QuotationController extends Controller
                     }else if($data->status_id == 1){
                         $status = "Sudah Dikirim";
                     }else{
-                        $status = "Selesai";
+                        $status = "SO";
                     }
                     return $status;
                 })
@@ -156,7 +160,16 @@ class QuotationController extends Controller
                 $quotation->shipping_payment = $req->shipping_payment;
                 $quotation->description = $req->description;
                 $quotation->status_id = 0;
-
+               
+                if($req->payment_method != 0){
+                    $quotation->payment_method_id = $req->payment_method;
+                    $rekName = PaymentMethod::find($quotation->payment_method_id);
+                    $quotation->payment_method_name = $rekName->name;
+                    
+                }else{
+                    $quotation->payment_method_id = 1;
+                    $quotation->payment_method_name = "Cash";
+                }
                 // status id
                 /**
                  * 0 = baru
@@ -169,6 +182,7 @@ class QuotationController extends Controller
                 $items = json_decode($req->order_items,true) ;
                 
 
+                // dd($items);
                 foreach ($items as $item ) {
                     $detail = new QuotationDetail();
                     $detail->outlet_id = $req->outlet_id;
@@ -187,7 +201,8 @@ class QuotationController extends Controller
 
                     // product variance
 
-                    if($item[6] != null){
+                    if(is_null($item[6]) != true){
+                        dd( $item[6]);
                         $detail->product_variance_id = intVal($item[6]);
                         $varianceName = ProductVariance::where('id',$detail->product_variance_id)->first();
                         
@@ -304,6 +319,17 @@ class QuotationController extends Controller
                 $quotation->description = $req->description;
                 $quotation->status_id = $req->status_id;
 
+                if($req->payment_method_id != 1){
+                    
+                    $quotation->payment_method_id = $req->payment_method_id;
+                    $rekName = PaymentMethod::find($quotation->payment_method_id);
+                    $quotation->payment_method_name = $rekName->name;
+                    
+                }else{
+                    $quotation->payment_method_id = 1;
+                    $quotation->payment_method_name = "Cash";
+                }
+
                 // status id 
                 /**
                  * 0 = baru
@@ -369,17 +395,10 @@ class QuotationController extends Controller
     // generate sale order code
     public function generateSaleOrderCode(Request $req)
     {
-        $resultCode = '';
-        $payment = Quotation::whereDate('transaction_date', date('Y-m-d'));
-        if ($payment->count() == 999) {
-            $resultCode = "999";
-        } else {
-            $resultCode = str_pad(($payment->count() + 1), 2, 0, STR_PAD_LEFT);
-        }
+        $number = CashierHelper::generateQuotationCode($req);
         return response()->json([
-
-            'code' => "QO-" . Carbon::now()->format('Ymd') . $resultCode
-        ]);
+            'number' => $number
+        ], 200);
     }
 
 

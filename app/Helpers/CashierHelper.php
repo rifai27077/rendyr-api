@@ -278,6 +278,19 @@ class CashierHelper
         return "SO-" . date('Ymd') . $resultCode;
     }
 
+    // generate sale order code
+    public static function generateQuotationCode($req)
+    {
+        $resultCode = '';
+        $payment = Order::whereDate('created_at', date('Y-m-d'))->where('outlet_id', $req->outlet_id);
+        if ($payment->count() == 999) {
+            $resultCode = "999";
+        } else {
+            $resultCode = str_pad(($payment->count() + 1), 3, 0, STR_PAD_LEFT);
+        }
+        return "QO-" . date('Ymd') . $resultCode;
+    }
+
     // generate invoice code
     public static function generateInvoiceCode($req)
     {
