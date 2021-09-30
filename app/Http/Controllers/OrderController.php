@@ -280,7 +280,9 @@ class OrderController extends Controller
         }
         // filter workstate
         if ($req->workstate_id) {
-            $data->where('workstate_id', $req->workstate_id);
+            $data->whereHas("orderDelivery", function(Builder $query) use ($req) {
+                $query->where("workstate_id", $req->workstate_id);
+            });
         }
         // check role
         if ($req->role_id == 3) {
@@ -302,8 +304,8 @@ class OrderController extends Controller
             $item['agent_name'] = $item->orderDelivery->agent_name ?? '';
             $item['vehicle_name'] = $item->orderDelivery->vehicle_name ?? '';
             $item['delivery_status'] = $item->orderDelivery->workstate_id ?? '';
-            $item['workstate_name'] = $item->orderDelivery->workstate_name ?? '';
             $item['payment_status'] = $item->workstate_name;
+            $item['workstate_name'] = $item->orderDelivery->workstate_name ?? '';
             $orderItems = [];
             foreach ($item->orderDetails as $value) {
                 array_push($orderItems, "$value->quantity x $value->product_name");
