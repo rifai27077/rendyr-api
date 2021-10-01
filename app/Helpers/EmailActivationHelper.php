@@ -24,7 +24,8 @@ class EmailActivationHelper
             $company->save();
 
             $dateStart = date('Y-m-d');
-            $dateEnd = date('Y-m-d', strtotime($dateStart . ' + 14 days'));
+            // $dateEnd = date('Y-m-d', strtotime($dateStart . ' + 14 days'));
+            $dateEnd = date('Y-m-d', strtotime($dateStart . ' - 1 days'));
             $websiteImage = [];
             $a = 1;
             while ($a <= 8) {

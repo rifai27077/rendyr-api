@@ -38,6 +38,7 @@ class QuotationController extends Controller
             'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
             'customer_id' => 'required|exists:App\Models\Customer,id',
             'order_items' => 'required',
+            'payment_method' => 'required'
         ];
         $this->messages = [
             '*.required' => 'Kolom :attribute tidak boleh kosong',
@@ -48,6 +49,7 @@ class QuotationController extends Controller
             'customer_id' => 'Pelanggan',
             'code' => 'No.Quotation',
             'order_items' => 'Item Order',
+            'payment_method' => 'Metode Pembayaran'
 
         ];
         if ($id) {
@@ -61,6 +63,52 @@ class QuotationController extends Controller
     {
         try {
             $data = Quotation::where('outlet_id', $req->outlet_id);
+            if ($req->startDate && $req->endDate) {
+                // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
+                $data->whereBetween('transaction_date', [$req->startDate.' 00:00:00',$req->endDate.' 23:59:59']);
+            }
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+                ->addIndexColumn()
+                ->addColumn('code', function ($data) {
+                    return $data->code;
+                })
+                ->editColumn('transaction_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->transaction_date));
+                })
+                ->editColumn('total_amount', function ($data) {
+                    return number_format($data->total_amount, 0, '.', '.');
+                })
+                // ->editColumn('tax_amount', function ($data) {
+                //     return number_format($data->tax_amount, 0, '.', '.');
+                // })
+                // ->editColumn('surcharge_amount', function ($data) {
+                //     return number_format($data->surcharge_amount, 0, '.', '.');
+                // }) 
+                ->editColumn('final_amount', function ($data) {
+                    return number_format($data->final_amount, 0, '.', '.');
+                })
+                ->editColumn('status', function ($data) {
+                    if($data->status_id == 0){
+                        $status = "Baru";
+                    }else if($data->status_id == 1){
+                        $status = "Sudah Dikirim";
+                    }else{
+                        $status = "SO";
+                    }
+                    return $status;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Index Sales Order Table
+    public function indexSo(Request $req)
+    {
+        try {
+            $data = Quotation::where('outlet_id', $req->outlet_id)->where('status_id','!=',2);
             if ($req->startDate && $req->endDate) {
                 // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data->whereBetween('transaction_date', [$req->startDate.' 00:00:00',$req->endDate.' 23:59:59']);

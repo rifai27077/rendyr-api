@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AuthHelper;
 use App\Helpers\EmailActivationHelper;
 use App\Mail\SuccessActivationEmail;
 use Illuminate\Support\Facades\Mail;
@@ -144,10 +145,17 @@ class EmailActivationController extends Controller
                     // Delete Activation Code
                     $activate->delete();
                     // Return Success Message
+                    
+                    $auth = AuthHelper::signIn($activate->email,$req->password);
+                    // dd($auth);
+                    
                     return response()->json([
                         'title' => 'success',
-                        'message' => 'Berhasil Aktivasi Akun, Anda Bisa Login Sekarang!',
+                        'message' => 'Kode Valid',
+                        'data' => $auth,
                     ]);
+
+                    
                 }
             } else {
                 // Return Error Message

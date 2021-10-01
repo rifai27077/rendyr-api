@@ -1011,6 +1011,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
     // all
     $router->get('/quotations', 'QuotationController@index');
+    // quotation so
+    $router->get('/quotation-so', 'QuotationController@indexSo');
     // get by id
     $router->get('/quotations/{id}', 'QuotationController@get');
     // store
