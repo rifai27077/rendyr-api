@@ -99,7 +99,14 @@ class TestController extends Controller
             // $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
 
             // dd($dateStart,$dateEnd);
-            return response()->json($data);
+
+            $now = Carbon::now();
+            $end = Carbon::now()->addDays(20)->format('Y-m-d H:i:s');
+            $dateDiff = Carbon::parse($end)->diffInDays($now); 
+            $endDate = Carbon::now()->addDays(90+$dateDiff)->format('Y-m-d');
+            // dd($endDate);
+
+            // return response()->json($data);
 
 
         } catch (\Exception $e) {

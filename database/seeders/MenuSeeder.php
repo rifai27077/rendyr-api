@@ -126,7 +126,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Riwayat Pembelian Bahan Baku',
+            'name' => 'Riwayat Stok Bahan Baku',
             'menu_type_id' => 2,
             'navigation_to' => '/po/',
             'icon_url' => 'fa-box',
@@ -445,19 +445,19 @@ class MenuSeeder extends Seeder
         ]);
 
         // Master Supplier
-        DB::table('menus')->insert([
-            // 'name' => 'Supplier',
-            // 'menu_type_id' => 2,
-            // 'navigation_to' => '/supplier/',
-            // 'icon_url' => 'fa-people-carry',
-            // 'order' => 16
-            'name' => 'Riwayat Pengeluaran Stok Produk',
-            'menu_type_id' => 2,
-            'navigation_to' => '/sale-order-material/',
-            'icon_url' => 'fa-clipboard-list',
-            'android_icon' => '@drawable/ic_clipboard_list_solid',
-            'order' => 16
-        ]);
+        // DB::table('menus')->insert([
+        //     // 'name' => 'Supplier',
+        //     // 'menu_type_id' => 2,
+        //     // 'navigation_to' => '/supplier/',
+        //     // 'icon_url' => 'fa-people-carry',
+        //     // 'order' => 16
+        //     'name' => 'Riwayat Pengeluaran Stok Produk',
+        //     'menu_type_id' => 2,
+        //     'navigation_to' => '/sale-order-material/',
+        //     'icon_url' => 'fa-clipboard-list',
+        //     'android_icon' => '@drawable/ic_clipboard_list_solid',
+        //     'order' => 16
+        // ]);
 
         // Master Membership
         DB::table('menus')->insert([
@@ -498,14 +498,14 @@ class MenuSeeder extends Seeder
             'order' => 12
         ]);
 
-        DB::table('menus')->insert([
-            'name' => 'Riwayat Bahan Baku',
-            'menu_type_id' => 2,
-            'navigation_to' => '/sale-order/',
-            'icon_url' => 'fa-box-tissue',
-            'android_icon' => '@drawable/ic_box_tissue_solid',
-            'order' => 20
-        ]);
+        // DB::table('menus')->insert([
+        //     'name' => 'Riwayat Bahan Baku',
+        //     'menu_type_id' => 2,
+        //     'navigation_to' => '/sale-order/',
+        //     'icon_url' => 'fa-box-tissue',
+        //     'android_icon' => '@drawable/ic_box_tissue_solid',
+        //     'order' => 20
+        // ]);
 
         DB::table('menus')->insert([
             'name' => 'Laporan Penjualan',

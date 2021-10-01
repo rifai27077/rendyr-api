@@ -106,20 +106,20 @@ class EmailActivationController extends Controller
         }
         // Berhasil
         try {
-            $activate = EmailActivationCode::where('code', $req->code)->first();
-            if ($activate != null) {
-                if (date('Y-m-d') > $activate->expired_at) {
-                    // Delete Account and its related
-                    EmailActivationHelper::deleteAccountData($activate);
-                    // Delete Code
-                    $activate->delete();
-                    // Return Response
-                    return response()->json([
-                        'expired' => true,
-                        'title' => 'error',
-                        'message' => 'Kode Sudah Kadaluarsa, Harap Ulangi Proses Registrasi Dari Awal',
-                    ], 422);
-                } else {
+            $activate = EmailActivationCode::where('token', $req->token)->first();
+            // if ($activate != null) {
+                // if (date('Y-m-d') > $activate->expired_at) {
+                //     // Delete Account and its related
+                //     EmailActivationHelper::deleteAccountData($activate);
+                //     // Delete Code
+                //     $activate->delete();
+                //     // Return Response
+                //     return response()->json([
+                //         'expired' => true,
+                //         'title' => 'error',
+                //         'message' => 'Kode Sudah Kadaluarsa, Harap Ulangi Proses Registrasi Dari Awal',
+                //     ], 422);
+                // } else {
                     // Query Activate Account
                     $user = User::where('email', $activate->email)->first();
                     $newUser = $user;
@@ -156,15 +156,15 @@ class EmailActivationController extends Controller
                     ]);
 
                     
-                }
-            } else {
-                // Return Error Message
-                return response()->json([
-                    'invalid' => true,
-                    'title' => 'Aktivasi Gagal',
-                    'message' => 'Kode Tidak Valid',
-                ], 422);
-            }
+                // }
+            // } else {
+            //     // Return Error Message
+            //     return response()->json([
+            //         'invalid' => true,
+            //         'title' => 'Aktivasi Gagal',
+            //         'message' => 'Kode Tidak Valid',
+            //     ], 422);
+            // }
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
