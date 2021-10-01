@@ -165,7 +165,8 @@ class OrderTransactionController extends Controller
                 $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item->quantity : 0;
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
-                $orderDetail->tax_amount = ($req->tax_amount / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                $orderDetail->coupon_amount = 0;
+                $orderDetail->tax_amount = $req->tax_amount;
                 $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->discount_amount = $item->discount_amount;
                 $orderDetail->discount_percentage = $item->discount_percentage;
