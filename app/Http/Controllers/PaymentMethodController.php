@@ -236,14 +236,14 @@ class PaymentMethodController extends Controller
      public function quotationFetch(Request $req)
      {
          try {
- 
+
              // Query Data
              $data = PaymentMethod::where('outlet_id',$req->outlet_id)->get();
- 
+
              // Return JSON
              return response()->json($data);
          } catch (\Exception $e) {
- 
+
              // Return Exception Message
              return response()->json($e->getMessage(), 500);
          }

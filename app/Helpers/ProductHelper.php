@@ -9,6 +9,7 @@ use App\Models\Outlet;
 
 class ProductHelper
 {
+
     // Outlet Subscription Status
     public static function rated($outlet_id)
     {

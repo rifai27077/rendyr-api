@@ -60,14 +60,14 @@ class CustomerController extends Controller
                 $data->doesntHave('membership');
             }
             if (is_numeric($req->loyalFilter)) {
-                if($req->loyalFilter == 1){
+                if ($req->loyalFilter == 1) {
                     $data = $data->orderBy('shopping_amount', 'DESC')->take(20);
-                }else if($req->loyalFilter == 2){
+                } else if ($req->loyalFilter == 2) {
                     $data = $data->orderBy('shopping_amount', 'DESC')->take(50);
-                }else if($req->loyalFilter == 3){
+                } else if ($req->loyalFilter == 3) {
                     $data = $data->orderBy('shopping_amount', 'DESC')->take(100);
                 }
-            }else{
+            } else {
                 $data->orderBy('created_at', 'DESC');
             }
             // Query Data
@@ -210,7 +210,7 @@ class CustomerController extends Controller
             $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
             $customer = $customer->orderBy('order', 'DESC')->take(50)->get();
 
-            $data = ['value' => [],'data' => $customer->pluck('order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
+            $data = ['value' => [], 'data' => $customer->pluck('order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
             return $data;
         } catch (\Exception $e) {
             // Return Exception Message
@@ -226,7 +226,7 @@ class CustomerController extends Controller
             $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
             $customer = $customer->orderBy('shopping_amount', 'DESC')->take(50)->get();
 
-            $data = ['value' => [],'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
+            $data = ['value' => [], 'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
             return $data;
         } catch (\Exception $e) {
             // Return Exception Message
@@ -323,5 +323,4 @@ class CustomerController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
