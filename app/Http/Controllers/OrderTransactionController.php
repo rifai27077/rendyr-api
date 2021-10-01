@@ -101,7 +101,6 @@ class OrderTransactionController extends Controller
     // store
     public function store(Request $req)
     {
-        // dd($req);
         // validate form
         $validator = $this->validation($req);
         if ($validator->fails()) {
@@ -166,7 +165,8 @@ class OrderTransactionController extends Controller
                 $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item->quantity : 0;
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
-                $orderDetail->final_amount = $orderDetail->total_amount;
+                $orderDetail->tax_amount = ($req->tax_amount / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->discount_amount = $item->discount_amount;
                 $orderDetail->discount_percentage = $item->discount_percentage;
                 $orderDetail->item_notes = "";
