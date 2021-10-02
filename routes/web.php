@@ -707,6 +707,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/product/{id}', 'ProductController@delete');
     $router->get('/products/get-no-promo/{promo_id}', 'ProductController@getNoPromo');
     // Other
+    $router->get('/products/get-best-sell', 'ProductController@bestSell');
     $router->get('/products/get-product-has-product-material', 'ProductController@getProductHasProductMaterial');
     $router->get('/products/get-no-product-material', 'ProductController@getNoProductMaterial');
     $router->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');

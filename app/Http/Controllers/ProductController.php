@@ -1223,28 +1223,25 @@ class ProductController extends Controller
         }
     }
 
-    // rated func
-    // public function rated(Request $req)
-    // {
-    //     $data = OrderDetail::where('outlet_id',$req->outlet_id)->selectRaw('SUM(quantity) as quantity, product_id')->groupBy('product_id')->orderBy('quantity','DESC')->get();
+    // top 10 best selling product 
+    public function bestSell(Request $req)
+    {
+        try {
+            $data = Product::has('productXProductMaterials')->has('productCategory')->where([
+                ['products.outlet_id', $req->outlet_id],
+                ['selling_type_id', 1],
+                ['is_sales', 1]
+            ])
+            ->join('order_details','order_details.product_id','=','products.id')
+            ->selectRaw('SUM(final_amount) as final_amount, SUM(quantity) as quantity,products.name')
+            ->groupBy('products.id')
+            ->orderBy('quantity','DESC')
+            ->limit(10)
+            ->get();
 
-    //         foreach ($data as $index => $datas) {
-    //             $product = Product::find($datas['product_id']);
-    //             // var_dump($index);
-                
-    //             if($index >= 0 && $index <=2){
-    //                 $product->rate = 5;
-    //             }else if($index >= 3 && $index <=9){
-    //                 $product->rate = 3;
-
-    //             }else if($index >= 10 && $index <=14){
-    //                 $product->rate = 2;
-
-    //             }else if($index >= 15 && $index <=19){
-    //                 $product->rate = 1;
-
-    //             }
-    //             $product->save();
-    //         }
-    // }
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 }
