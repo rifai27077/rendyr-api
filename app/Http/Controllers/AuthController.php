@@ -76,7 +76,7 @@ class AuthController extends Controller
                 'token' => $arr['activation']->token
             ];
 
-            Mail::to($req->email)->send(new ActivationEmail($data));
+            // Mail::to($req->email)->send(new ActivationEmail($data));
 
             return response()->json([
                 'title' => 'success',
@@ -84,6 +84,7 @@ class AuthController extends Controller
                 'token' => $arr['user']->createToken('KasairToken')->accessToken,
                 'user_id' => $arr['user']->id,
                 'user_name' => explode(' ', $arr['user']->name)[0],
+                'unique' => $arr['activation']->token,
                 'user_role_id' => $arr['user']->userXRole->role_id,
                 'user_role_name' => $arr['user']->userXRole->role->name,
                 'outlet_id' => $arr['user']->outlet_id,

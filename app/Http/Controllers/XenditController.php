@@ -40,13 +40,21 @@ class XenditController extends Controller
             $data->workstate_name = 'Unpaid';
             $data->save();
 
+            // define xendit amount
+            $amountXendit = 0;
+            if(intVal($package->price_before) != 0 ){
+                $amountXendit = ($package->price*$package->duration) + $req->ppn;
+            }else{
+                $amountXendit = $package->price + $req->ppn;
+            }
+
             // Query Data
             Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
 
             $params = ['external_id' => 'KSR-#' . strtotime($data->created_at),
                 'payer_email' => $req->email,
                 'description' => $package->name,
-                'amount' => ($package->price*$package->duration) + $req->ppn
+                'amount' => $amountXendit
                 // 'amount' => 1000
             ];
 
@@ -86,12 +94,12 @@ class XenditController extends Controller
                 $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
                 $outlet = Outlet::whereId($bill->outlet_id)->first();
                 // $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
-                if( $outlet->end_date < Carbon::now()->format('Y-m-d')){
+                if( $outlet->end_date <= Carbon::now()->format('Y-m-d')){
                     $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
                 }else{
                     $now = Carbon::now();
                     $dateDiff = Carbon::parse($outlet->end_date)->diffInDays($now); 
-                    $endDate = Carbon::now()->addDays($subscription->days+$dateDiff)->format('Y-m-d');
+                    $endDate = Carbon::now()->addDays($subscription->days+$dateDiff+1)->format('Y-m-d');
     
                 }
     

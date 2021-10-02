@@ -67,8 +67,14 @@ class BillingController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->editColumn('price', function ($data) {
-                    $price  = $data['subscription_package_price'] *$data['subscription_package_duration'];
-                    return $price;
+                    
+                    if($data->subscription_package_id <  4){
+                        $price  = $data['subscription_package_price']*$data['subscription_package_duration'];
+                        return $price;
+                    }else if($data->subscription_package_id >= 4){
+                        $price  = $data['subscription_package_price'];
+                        return $price;
+                    }
                 })
                 ->editColumn('workstate_name', function ($data) {
                     if ($data->workstate_name == 'Unpaid') {

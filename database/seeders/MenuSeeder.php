@@ -126,7 +126,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Riwayat Pembelian Bahan Baku',
+            'name' => 'Riwayat Stok Bahan Baku',
             'menu_type_id' => 2,
             'navigation_to' => '/po/',
             'icon_url' => 'fa-box',
