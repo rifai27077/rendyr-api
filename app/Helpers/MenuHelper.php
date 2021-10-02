@@ -16,7 +16,8 @@ class MenuHelper
         if ($id == 1) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             array_unshift($menus, [
                 "menu_name" => "Central Dashboard",
@@ -34,7 +35,8 @@ class MenuHelper
         while ($i <= 7) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -49,7 +51,8 @@ class MenuHelper
         while ($i <= 14) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -64,7 +67,8 @@ class MenuHelper
         while ($i <= 18) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -79,7 +83,8 @@ class MenuHelper
         while ($i <= 22) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -94,7 +99,8 @@ class MenuHelper
         while ($i <= 25) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -109,7 +115,8 @@ class MenuHelper
         while ($i <= 27) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -124,7 +131,8 @@ class MenuHelper
         while ($i <= 30) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -139,7 +147,8 @@ class MenuHelper
         while ($i <= 33) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -154,7 +163,8 @@ class MenuHelper
         while ($i <= 39) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -169,7 +179,8 @@ class MenuHelper
         while ($i <= 43) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -184,7 +195,8 @@ class MenuHelper
         while ($i <= 49) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }
@@ -199,7 +211,8 @@ class MenuHelper
         while ($i <= 51) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
-                "menu_icon" => $data[$i]['android_icon']
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
             ]);
             $i++;
         }

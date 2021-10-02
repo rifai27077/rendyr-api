@@ -57,6 +57,7 @@
             data-city="{{ $data->orderDelivery->city }}"
             data-email="{{ $data->orderDelivery->email }}"
             data-no-shipping="{{ $data->orderDelivery->no_shipping }}"
+            data-delivery-description="{{ $data->orderDelivery->description }}"
 
         {{-- Order Type Bungkus & Ojek Online --}}
         @elseif ($data->order_type_id == 2 || $data->order_type_id == 4)
@@ -74,6 +75,14 @@
             data-finish-date="{{ $data->orderService->finish_time != null ? date('Y-m-d', strtotime($data->orderService->finish_time)) : null }}"
             data-finish-time="{{ $data->orderService->finish_time != null ? date('H:i', strtotime($data->orderService->finish_time)) : null }}"
             data-service-description="{{ $data->orderService->description ?? '' }}"
+
+        {{-- Order Type Reservation --}}
+        @elseif ($data->order_type_id == 6)
+            data-start-date="{{ date('Y-m-d', strtotime($data->orderReservation->reservation_date)) }}"
+            data-start-time="{{ date('H:i', strtotime($data->orderReservation->time_begin)) }}"
+            data-end-date="{{ date('Y-m-d', strtotime($data->orderReservation->reservation_end_date)) }}"
+            data-end-time="{{ date('H:i', strtotime($data->orderReservation->time_end)) }}"
+            data-reservation-description="{{ $data->orderReservation->description }}"
 
         @endif
 

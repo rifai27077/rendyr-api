@@ -90,7 +90,7 @@ class PaymentMethodController extends Controller
         try {
 
             // Query Data
-            $data = PaymentMethod::whereIn('is_e_wallet', [0,3])->where('outlet_id',0)->get();
+            $data = PaymentMethod::whereIn('is_e_wallet', [0, 3])->where('outlet_id', 0)->get();
 
             // Return JSON
             return response()->json($data);
@@ -232,20 +232,20 @@ class PaymentMethodController extends Controller
         }
     }
 
-     // Get Data
-     public function quotationFetch(Request $req)
-     {
-         try {
- 
-             // Query Data
-             $data = PaymentMethod::where('outlet_id',$req->outlet_id)->get();
- 
-             // Return JSON
-             return response()->json($data);
-         } catch (\Exception $e) {
- 
-             // Return Exception Message
-             return response()->json($e->getMessage(), 500);
-         }
-     }
+    // Get Data
+    public function quotationFetch(Request $req)
+    {
+        try {
+
+            // Query Data
+            $data = PaymentMethod::where('outlet_id', $req->outlet_id)->get();
+
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 }
