@@ -134,7 +134,7 @@ class OrderReservationController extends Controller
                     array_push($orderItems, "$value->quantity x $value->product_name");
                 }
                 $item['order_items'] = $orderItems;
-                return collect($item)->forget('order');
+                return collect($item)->forget('order')->forget('orderDetails');
             });
             // response
             return response()->json($data, 200);

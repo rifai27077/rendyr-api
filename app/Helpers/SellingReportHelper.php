@@ -129,11 +129,11 @@ class SellingReportHelper
         });
         $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
             ->whereDate("transaction_date", date('Y-m-d'))->first()->final_amount ?? 0);
-        $arr['cash_amount'] = Order::selectRaw('SUM(final_amount) as final_amount')
+        $arr['cash_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
         ->whereDate("transaction_date", date('Y-m-d'))
             ->whereHas('payment', function(Builder $query) {
                 $query->where('payment_method_id', 1);
-            })->first()->final_amount ?? 0;
+            })->first()->final_amount ?? 0);
         $arr['cash_label'] = "cash";
         foreach ($paymentMethod as $key => $value) {
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_label'] = str_replace('_', ' ', strtolower($value->name));
@@ -146,4 +146,5 @@ class SellingReportHelper
         }
         return $arr;
     }
+
 }
