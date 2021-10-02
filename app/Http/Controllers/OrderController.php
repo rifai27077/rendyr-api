@@ -187,8 +187,11 @@ class OrderController extends Controller
             ['order_type_id', 3]
         ])->whereNull('source_input');
         // filter date
-        if ($req->startDate && $req->endDate) {
-            $data = $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        if ($req->startDate) {
+            $data->whereDate('transaction_date', '>=', $req->startDate);
+        }
+        if ($req->endDate) {
+            $data->whereDate('transaction_date', '<=', $req->endDate);
         }
         // filter workstate
         if ($req->workstate_id) {
@@ -359,8 +362,11 @@ class OrderController extends Controller
                 $query->where('selling_type_id', 1);
             });
         // filter date
-        if ($req->startDate && $req->endDate) {
-            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+        if ($req->startDate) {
+            $data->whereDate('transaction_date', '>=', $req->startDate);
+        }
+        if ($req->endDate) {
+            $data->whereDate('transaction_date', '<=', $req->endDate);
         }
         // filter workstate
         if ($req->workstate_id) {

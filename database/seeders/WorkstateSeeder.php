@@ -72,14 +72,14 @@ class WorkstateSeeder extends Seeder
         // Reservasi
         $db = new Workstate;
         $db->workstate_type_id = 4;
-        $db->name = 'Open';
-        $db->description = 'Open';
+        $db->name = 'Checked in';
+        $db->description = 'Checked in';
         $db->save();
 
         $db = new Workstate;
         $db->workstate_type_id = 4;
-        $db->name = 'Closed';
-        $db->description = 'Closed';
+        $db->name = 'Checked out';
+        $db->description = 'Checked out';
         $db->save();
 
         $db = new Workstate;

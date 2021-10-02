@@ -50,19 +50,37 @@ class OrderReservationController extends Controller
     public function index(Request $req)
     {
         try {
-            $data = OrderReservation::where('outlet_id', $req->outlet_id)->orderBy('reservation_date');
-            // filter reservation date
-            if ($req->startDate && $req->endDate) {
-                $data->whereBetween('reservation_date', [$req->startDate, $req->endDate])->get();
+            // $data = OrderReservation::where('outlet_id', $req->outlet_id)->orderBy('reservation_date');
+            $data = OrderReservation::where('outlet_id', $req->outlet_id);
+            // filter created_at date
+            if ($req->startDate) {
+                $data->whereDate('created_at', '>=', $req->startDate);
+            }
+            if ($req->endDate) {
+                $data->whereDate('created_at', '<=', $req->endDate);
+            }
+            // filter workstate
+            if ($req->workstate_id) {
+                $data->where('workstate_id', $req->workstate_id);
             }
             // datatable
-            return DataTables::of($data->get())
+            return DataTables::of($data->orderBy('reservation_date')->get())
                 ->addIndexColumn()
                 ->editColumn('time_begin', function ($data) {
                     return date('H:i', strtotime($data->time_begin));
                 })
                 ->editColumn('time_end', function ($data) {
                     return date('H:i', strtotime($data->time_end));
+                })
+                ->addColumn('payment_status', function ($data) {
+                    return $data->order->workstate_name;
+                })
+                ->addColumn('order_items', function ($data) {
+                    $arr = [];
+                    foreach ($data->order->orderDetails as $index => $value) {
+                        array_push($arr, "$value->quantity x $value->product_name");
+                    }
+                    return $arr;
                 })
                 ->addColumn('action', function ($data) {
                     return view('component.reservation_action_column', compact('data'))->render();
