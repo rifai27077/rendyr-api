@@ -32,6 +32,7 @@ use Mockery\Undefined;
 use App\Models\ProductMaterial;
 use App\Models\Quotation;
 
+
 class TestController extends Controller
 {
 
@@ -95,18 +96,30 @@ class TestController extends Controller
             //     $dateEnd = Carbon::now()->endOfMonth()->format('Y-m-d H:i:s');
 
                
-            // $dateStart = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
-            // $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
+            $dateStart = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
             // dd($dateStart,$dateEnd);
 
-            $now = Carbon::now();
-            $end = Carbon::now()->addDays(20)->format('Y-m-d H:i:s');
-            $dateDiff = Carbon::parse($end)->diffInDays($now); 
-            $endDate = Carbon::now()->addDays(90+$dateDiff)->format('Y-m-d');
+            // $now = Carbon::now();
+            // $end = Carbon::now()->addDays(20)->format('Y-m-d H:i:s');
+            // $dateDiff = Carbon::parse($end)->diffInDays($now); 
+            // $endDate = Carbon::now()->addDays(90+$dateDiff)->format('Y-m-d');
             // dd($endDate);
+            $data = Product::has('productXProductMaterials')->has('productCategory')->where([
+                ['products.outlet_id', $req->outlet_id],
+                ['selling_type_id', 1],
+                ['is_sales', 1]
+            ])
+            ->join('order_details','order_details.product_id','=','products.id')
+            ->selectRaw('SUM(final_amount) as final_amount, SUM(quantity) as quantity,products.name')
+            ->groupBy('products.id')
+            ->orderBy('quantity','DESC')
+            ->limit(10)
+            ->get();
+            // $data = OrderDetails::where('outlet_id',2)->whereBetween('created_at',[Carbon::now()->subDays(30)->format('Y-m-d H:i:s'),Carbon::now()->format('Y-m-d H:i:s')])->get();
 
-            // return response()->json($data);
+            return response()->json($data);
 
 
         } catch (\Exception $e) {

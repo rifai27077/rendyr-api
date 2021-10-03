@@ -2070,6 +2070,8 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
+                    dd($data);
+
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2108,6 +2110,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
+                    dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2146,6 +2149,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
+                    dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2184,6 +2188,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
+                    dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2222,6 +2227,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
+                    dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2260,6 +2266,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
+                    dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {

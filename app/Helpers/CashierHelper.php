@@ -201,7 +201,11 @@ class CashierHelper
     {
         $workstate = Workstate::whereId(9)->first();
         DB::transaction(function () use ($req, $workstate, $data, $orderId, $purpose) {
-            $reservation = new OrderReservation;
+            if ($purpose == 'update') {
+                $reservation = OrderReservation::where('order_id', $orderId);
+            } else {
+                $reservation = new OrderReservation;
+            }
             $reservation->outlet_id = $req->outlet_id;
             $reservation->order_id = $orderId;
             $reservation->workstate_id = $workstate->id;

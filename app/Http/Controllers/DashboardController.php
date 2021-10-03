@@ -113,13 +113,12 @@ class DashboardController extends Controller
     public function avgSelling(Request $req)
     {
         try {
-
+            
             $last = Carbon::now()->startOfMonth()->startOfDay();
             $now = Carbon::tomorrow()->endOfDay();
       
               $date = $last->diffInDays($now);
-
-              $data = Order::selectRaw(' SUM(orders.final_amount) as average')
+              $data = Order::selectRaw(' SUM(order_details.final_amount) as average')
                   ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                   ->where('orders.workstate_id', 2)
                   ->where('orders.outlet_id', $req->outlet_id)

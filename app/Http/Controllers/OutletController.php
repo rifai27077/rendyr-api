@@ -148,7 +148,7 @@ class OutletController extends Controller
         try {
             // Query Data
             $data = Outlet::whereId($id)->first();
-            if($data){
+            if ($data) {
                 $data->image = $req->getSchemeAndHttpHost() . '/image/outlet/' . $data->image;
             }
             // Return JSON
@@ -614,22 +614,23 @@ class OutletController extends Controller
         // Validasi Data
         $validator = Validator::make($req->all(), [
             'password' => ['required', new OutletPin($id)]
+        ], [
+            'required' => 'Password harus diisi'
         ]);
-
-        // Gagal
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
         try {
-
             // Change Outlet Status
             $outlet = Outlet::whereId($id)->first();
             $outlet->update(['is_open' => $req->status]);
-
+            $reportData = [];
             if ($outlet->is_open == 1) {
                 $message = 'Outlet Berhasil Di Buka';
             } else {
+                if ($req->print_report == 1) {
+                    $reportData = SellingReportHelper::getClosingReport($id);
+                }
                 if ($req->send_report == 1) {
                     $order = SellingReportHelper::getTodaySelling($outlet->id);
                     $data = [
@@ -646,15 +647,14 @@ class OutletController extends Controller
                     $message = 'Outlet Berhasil Di Tutup';
                 }
             }
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => $message . '!',
+                'report_data' => $reportData,
                 'is_open' => $outlet->is_open
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
