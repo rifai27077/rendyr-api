@@ -111,6 +111,9 @@ class MarketingPartnerController extends Controller
             $data->name = $req->name;
             $data->email = $req->email;
             $data->phone = $req->phone;
+            $data->instagram = $req->has('instagram') ? $req->instagram : '';
+            $data->twitter = $req->has('twitter') ? $req->twitter : '';
+            $data->facebook = $req->has('facebook') ? $req->facebook : '';
             $data->description = $req->description;
             $data->save();
 
@@ -153,6 +156,9 @@ class MarketingPartnerController extends Controller
             $data->name = $req->name;
             $data->email = $req->email;
             $data->phone = $req->phone;
+            $data->instagram = $req->has('instagram') ? $req->instagram : $data->instagram;
+            $data->twitter = $req->has('twitter') ? $req->twitter : $data->twitter;
+            $data->facebook = $req->has('facebook') ? $req->facebook : $data->facebook;
             $data->description = $req->description;
             $data->save();
 

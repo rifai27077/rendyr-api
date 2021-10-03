@@ -24,6 +24,9 @@ class CreateMarketingPartnersTable extends Migration
             $table->string('profile_image');
             $table->string('email');
             $table->string('phone');
+            $table->string('instagram')->nullable();
+            $table->string('facebook')->nullable();
+            $table->string('twitter')->nullable();
             $table->text('description');
             $table->softDeletes();
             $table->timestamps();

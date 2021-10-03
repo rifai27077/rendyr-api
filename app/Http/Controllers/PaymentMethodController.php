@@ -148,6 +148,24 @@ class PaymentMethodController extends Controller
     }
 
 
+    // Get Data
+    public function fetchByOutlet($outletId)
+    {
+        try {
+
+            // Query Data
+            $data = PaymentMethod::where('outlet_id', $outletId)->get();
+
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
     // Store Data
     public function store(Request $req)
     {

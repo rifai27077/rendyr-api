@@ -62,6 +62,15 @@ class ExpenseController extends Controller
             ->addColumn('expense_category', function ($data) {
                 return $data->expenseCategory->name;
             })
+            ->addColumn('fund_resource_display', function ($data) {
+                $fund_resource = "";
+                if($data->fund_resource == 0){
+                    $fund_resource = "Cash";
+                }else{
+                    $fund_resource = $data->paymentMethod->name ?? '';
+                }
+                return $fund_resource;
+            })
             ->editColumn('expense_date', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
@@ -114,6 +123,14 @@ class ExpenseController extends Controller
 
             // Query Data
             $data = Expense::whereId($id)->first();
+
+            if($data){
+                if($data->fund_resource == 0){
+                    $data->fund_resource_display = "Cash";
+                }else{
+                    $data->fund_resource_display = $data->paymentMethod->name ?? '';
+                }
+            }
 
             // Return JSON
             return response()->json($data);
@@ -262,6 +279,7 @@ class ExpenseController extends Controller
             $expense->explanation = $req->explanation;
             $expense->description = $req->description;
             $expense->amount = str_replace(['.', ','], ['', ''], $req->amount);
+            $expense->fund_resource = $req->fund_resource;
             $expense->expense_date = $req->expense_date;
             $expense->save();
 
@@ -300,6 +318,7 @@ class ExpenseController extends Controller
             $expense->explanation = $req->explanation;
             $expense->description = $req->description;
             $expense->amount = str_replace(['.', ','], ['', ''], $req->amount);
+            $expense->fund_resource = $req->fund_resource;
             $expense->expense_date = $req->expense_date;
             $expense->save();
 

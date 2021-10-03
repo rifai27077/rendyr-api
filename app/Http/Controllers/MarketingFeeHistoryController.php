@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\MarketingFeeHistory;
 use App\Models\ReferalCode;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -88,6 +90,50 @@ class MarketingFeeHistoryController extends Controller
                 'message' => 'Berhasil Melakukan Klaim!',
             ]);
         } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // graphic per line
+    public function lineGraphic(Request $req, $outletId, $marketing_partner_id)
+    {
+        try {
+
+            // Query Data
+            // $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->subDays(30));
+            // $orderDetail = $orderDetail->where([
+            //     ['product_id', $productId],
+            //     ['outlet_id', $outletId]
+            // ]);
+
+            $marketinFeeHistories = MarketingFeeHistory::where([
+                ['marketing_partner_id', $marketing_partner_id],
+                ['outlet_id', $outletId]
+            ]);
+            // dd(Carbon::parse($marketinFeeHistories->first()->created_at)->format('Y-m-d'));
+            // dd(Carbon::parse($marketinFeeHistories->latest('created_at')->first()->created_at)->format('Y-m-d'));
+
+            $categories = CarbonPeriod::create(Carbon::parse($marketinFeeHistories->first()->created_at)->format('Y-m-d'), Carbon::parse($marketinFeeHistories->latest('created_at')->first()->created_at)->format('Y-m-d'));
+            $categories = $categories->toArray();
+            $periodes = $categories;
+
+            for ($a = 0; $a < count($periodes); $a++) {
+                $periodes[$a] = $periodes[$a]->format('Y-m-d');
+            }
+            $marketinFeeHistories = MarketingFeeHistory::where([
+                ['marketing_partner_id', $marketing_partner_id],
+                ['outlet_id', $outletId]
+            ]);
+
+            $marketinFeeHistories = $marketinFeeHistories->selectRaw('SUM(fee_amount) as total_fee_amount, marketing_partner_id, date_format(created_at, "%Y-%m-%d") as transaction_date')
+                                    ->groupBy('transaction_date')->get();
+
+
+            $data = ['value' => [], 'data' => $marketinFeeHistories->pluck('total_fee_amount', 'transaction_date'), 'categories' => $categories, 'periodes' => $periodes];
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

@@ -375,6 +375,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Marketing Fee History
      */
     $router->get('/marketing-fee-histories/{marketing_partner_id}', 'MarketingFeeHistoryController@index');
+    $router->get('/marketing-fee-histories/line-graphic/{outletId}/{marketing_partner_id}', 'MarketingFeeHistoryController@lineGraphic');
     $router->post('/marketing-fee-history/claim-profit/{marketing_partner_id}', 'MarketingFeeHistoryController@claimProfit');
 
 
@@ -633,6 +634,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/payment-methods/fetch-e-wallet', 'PaymentMethodController@fetchEWallet');
     $router->get('/payment-methods/fetch-other-payment-methods', 'PaymentMethodController@fetchOtherPaymentMethod');
     $router->get('/payment-method/outlet/{outletId}', 'PaymentMethodController@getByOutlet');
+    $router->get('/payment-method/fetch-by-outlet/{outletId}', 'PaymentMethodController@fetchByOutlet');
 
 
     // Payment Route
@@ -938,6 +940,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // $router->get('/selling-chart', 'ReportVarianceController@orderChart');
     // get product report chart by product
     $router->get('/product-chart-variance', 'ReportVarianceController@productChart');
+    $router->get('/product-chart-variance-today', 'ReportVarianceController@productChartToday');
     // // get all selling data by order
     // $router->get('/selling-order', 'ReportVarianceController@sellingOrder');
     // // Get Aggregates Value From Selling Category
