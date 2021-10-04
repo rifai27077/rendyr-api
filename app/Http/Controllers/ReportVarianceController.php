@@ -2717,7 +2717,12 @@ class ReportVarianceController extends Controller
                 // Query Data
                 $orderDetail = OrderDetail::whereDate('created_at', Carbon::today())->first();
 
-                $dateStart = Carbon::parse($orderDetail->created_at)->format('Y-m-d H:i:s');
+                $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+
+                if($orderDetail){
+                    $dateStart = Carbon::parse($orderDetail->created_at)->format('Y-m-d H:i:s');
+                }
+
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
                 $data = OrderDetail::whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id);
@@ -2731,8 +2736,11 @@ class ReportVarianceController extends Controller
                 // Query Data
                 $orderDetail = OrderDetail::whereDate('created_at', Carbon::today()->subDay())->first();
 
-                $dateStart = Carbon::parse($orderDetail->created_at)->format('Y-m-d H:i:s');
-                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+                $dateStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
+                if($orderDetail){
+                    $dateStart = Carbon::parse($orderDetail->created_at)->format('Y-m-d H:i:s');
+                }
+                $dateEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
 
                 $data = OrderDetail::whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id);
                 $data = $data->selectRaw('concat(product_name,"#",product_variance_id) as product_names, product_name, final_amount, product_id, product_variance_id ,HOUR(created_at) as hour')

@@ -53,6 +53,22 @@ class ReportController extends Controller
                     ->get();
                 return response()->json($data);
             }
+            // if yesterday
+            else if ($req->date_type == "yesterday") {
+                $dateStart =Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd =  Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
+                // $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)
+                //     ->sum("total_amount");
+                $data = Order::selectRaw('
+                      sum(order_details.final_amount) as total_amount')
+                    ->join('order_details','order_details.order_id','=','orders.id')
+                    ->whereBetween('order_details.created_at', [$dateStart,$dateEnd])
+                    ->where('orders.workstate_id',2)
+                    ->where('order_details.deleted_at',null)
+                    ->where('order_details.outlet_id',$req->outlet_id)
+                    ->get();
+                return response()->json($data);
+            }
             // if this month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');

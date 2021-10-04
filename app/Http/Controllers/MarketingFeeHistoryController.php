@@ -100,20 +100,26 @@ class MarketingFeeHistoryController extends Controller
         try {
 
             // Query Data
-            // $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->subDays(30));
-            // $orderDetail = $orderDetail->where([
-            //     ['product_id', $productId],
-            //     ['outlet_id', $outletId]
-            // ]);
 
-            $marketinFeeHistories = MarketingFeeHistory::where([
+            $marketinFeeHistoriesStartDate = MarketingFeeHistory::where([
                 ['marketing_partner_id', $marketing_partner_id],
                 ['outlet_id', $outletId]
-            ]);
-            // dd(Carbon::parse($marketinFeeHistories->first()->created_at)->format('Y-m-d'));
-            // dd(Carbon::parse($marketinFeeHistories->latest('created_at')->first()->created_at)->format('Y-m-d'));
+            ])->first();
+            $marketinFeeHistoriesEndDate = MarketingFeeHistory::where([
+                ['marketing_partner_id', $marketing_partner_id],
+                ['outlet_id', $outletId]
+            ])->latest('created_at')->first();
 
-            $categories = CarbonPeriod::create(Carbon::parse($marketinFeeHistories->first()->created_at)->format('Y-m-d'), Carbon::parse($marketinFeeHistories->latest('created_at')->first()->created_at)->format('Y-m-d'));
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d');
+            $dateEnd = Carbon::now()->format('Y-m-d');
+            if($marketinFeeHistoriesStartDate){
+                $dateStart = Carbon::parse($marketinFeeHistoriesStartDate->created_at)->format('Y-m-d');
+            }
+            if($marketinFeeHistoriesEndDate){
+                $dateEnd = Carbon::parse($marketinFeeHistoriesEndDate->created_at)->format('Y-m-d');
+            }
+
+            $categories = CarbonPeriod::create($dateStart, $dateEnd);
             $categories = $categories->toArray();
             $periodes = $categories;
 
@@ -125,11 +131,11 @@ class MarketingFeeHistoryController extends Controller
                 ['outlet_id', $outletId]
             ]);
 
-            $marketinFeeHistories = $marketinFeeHistories->selectRaw('SUM(fee_amount) as total_fee_amount, marketing_partner_id, date_format(created_at, "%Y-%m-%d") as transaction_date')
+            $marketinFeeHistories = $marketinFeeHistories->selectRaw('count(*) as total, marketing_partner_id, date_format(created_at, "%Y-%m-%d") as transaction_date')
                                     ->groupBy('transaction_date')->get();
 
 
-            $data = ['value' => [], 'data' => $marketinFeeHistories->pluck('total_fee_amount', 'transaction_date'), 'categories' => $categories, 'periodes' => $periodes];
+            $data = ['value' => [], 'data' => $marketinFeeHistories->pluck('total', 'transaction_date'), 'categories' => $categories, 'periodes' => $periodes];
 
             return response()->json($data);
         } catch (\Exception $e) {
