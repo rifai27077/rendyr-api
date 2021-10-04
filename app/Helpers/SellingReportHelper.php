@@ -78,7 +78,8 @@ class SellingReportHelper
             ['is_void', 0]
         ]);
 
-        $top = $top->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
+        // $top = $top->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
+        $top = $top->where('outlet_id', $outlet_id)->where('created_at','>=', $dateStart)->where('created_at','<=', $dateEnd);
         $bottom = $bottom->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
 
         $topCountAmount = 0;
