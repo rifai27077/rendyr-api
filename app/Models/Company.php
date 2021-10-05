@@ -18,7 +18,7 @@ class Company extends Model
     // Definisikan Table
     protected $table = 'companies';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
@@ -28,6 +28,10 @@ class Company extends Model
     public function outlets()
     {
         return $this->hasMany(Outlet::class);
+    }
+
+    public function getOutletCount() {
+        return $this->outlets()->count();
     }
 
 }

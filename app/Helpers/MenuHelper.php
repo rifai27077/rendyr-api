@@ -48,7 +48,7 @@ class MenuHelper
         // produk
         $group = "Produk";
         $i = 8;
-        while ($i <= 14) {
+        while ($i <= 13) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -63,8 +63,8 @@ class MenuHelper
         $menus = [];
         // bahan baku
         $group = "Bahan Baku & Resep";
-        $i = 15;
-        while ($i <= 18) {
+        $i = 14;
+        while ($i <= 16) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -79,8 +79,8 @@ class MenuHelper
         $menus = [];
         // sales
         $group = "Penjualan";
-        $i = 19;
-        while ($i <= 22) {
+        $i = 17;
+        while ($i <= 20) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -95,8 +95,8 @@ class MenuHelper
         $menus = [];
         // membership
         $group = "Keanggotaan & Pemasaran";
-        $i = 23;
-        while ($i <= 25) {
+        $i = 21;
+        while ($i <= 23) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -111,8 +111,8 @@ class MenuHelper
         $menus = [];
         // split printer
         $group = "Produksi & Split Printer";
-        $i = 26;
-        while ($i <= 27) {
+        $i = 24;
+        while ($i <= 25) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -127,8 +127,8 @@ class MenuHelper
         $menus = [];
         // keuangan
         $group = "Keuangan";
-        $i = 28;
-        while ($i <= 30) {
+        $i = 26;
+        while ($i <= 29) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -143,8 +143,8 @@ class MenuHelper
         $menus = [];
         // self service
         $group = "Self Service Order";
-        $i = 31;
-        while ($i <= 33) {
+        $i = 30;
+        while ($i <= 31) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -159,8 +159,8 @@ class MenuHelper
         $menus = [];
         // laporan
         $group = "Laporan";
-        $i = 34;
-        while ($i <= 39) {
+        $i = 32;
+        while ($i <= 37) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -175,8 +175,8 @@ class MenuHelper
         $menus = [];
         // outlet
         $group = "Outlet";
-        $i = 40;
-        while ($i <= 43) {
+        $i = 38;
+        while ($i <= 41) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -191,8 +191,8 @@ class MenuHelper
         $menus = [];
         // pengaturan
         $group = "pengaturan";
-        $i = 44;
-        while ($i <= 49) {
+        $i = 42;
+        while ($i <= 48) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -207,8 +207,8 @@ class MenuHelper
         $menus = [];
         // lainnya
         $group = "Lainnya";
-        $i = 50;
-        while ($i <= 51) {
+        $i = 49;
+        while ($i <= 50) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],

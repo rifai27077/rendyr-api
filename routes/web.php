@@ -418,7 +418,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Get Sidebar Menu
     $router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
     // Get Sidebar Menu
-    $router->get('/menu-android/{id}', 'MenuController@getSidebarAndroid');
+//    $router->get('/menu-android/{id}', 'MenuController@getSidebarAndroid');
     // Get sidebar laporan/report
     $router->get('/menu-report/{id}', 'MenuController@get_report');
     // Get Vendor Menu
@@ -1332,3 +1332,6 @@ $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
+
+
+$router->get('/menu-android/{id}', 'MenuController@getSidebarAndroid');

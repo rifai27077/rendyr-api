@@ -13,6 +13,7 @@ use App\Mail\ActivationEmail;
 use App\Mail\ResetPasswordEmail;
 use App\Rules\EmailIsActive;
 use App\Models\EmailActivationCode;
+use App\Models\Outlet;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -129,11 +130,6 @@ class AuthController extends Controller
                 }
                 if ($dayDiff < 0) {
                     $expired = true;
-
-                    // return response()->json([
-                    //     'title' => 'error',
-                    //     'message' => 'Outlet Disuspend Karena Menunggak Biaya Langganan Atau Percobaan Gratis Anda Sudah Habis, Segera Hubungi Customer Service Kami Untuk Bantuan',
-                    // ], 422);
                 }
                 if (Hash::check($req->password, $user->password)) {
 
@@ -157,6 +153,7 @@ class AuthController extends Controller
                         'end_date' => $user->outlet->end_date,
                         'company_id' => $user->outlet->company_id,
                         'expired' => $expired,
+                        'outlet_count' => Outlet::where('company_id', $user->outlet->company_id)->count(),
                         'feature_setting' => $user->outlet->feature_setting,
                         'feature_preset' => $user->outlet->feature_preset ?? 1
                     ]);
