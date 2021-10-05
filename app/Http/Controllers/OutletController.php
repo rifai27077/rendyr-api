@@ -236,7 +236,7 @@ class OutletController extends Controller
             }
 
             $startDate = date('Y-m-d');
-            $endDate = date('Y-m-d', strtotime($startDate . ' + 14 days'));
+            $dateEnd = date('Y-m-d', strtotime($startDate . ' - 1 days'));
 
             $outlet = new Outlet;
             $outlet->struct_id = 1;
@@ -256,7 +256,7 @@ class OutletController extends Controller
             $outlet->website_image = json_encode($websiteImage);
             $outlet->feature_setting = json_encode($featureSetting);
             $outlet->description = $req->description;
-            $outlet->end_date = $endDate;
+            $outlet->end_date = $dateEnd;
             $outlet->feature_preset = 1;
             $outlet->save();
 
