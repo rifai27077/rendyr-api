@@ -1236,6 +1236,7 @@ class ProductController extends Controller
             ->selectRaw('SUM(final_amount) as final_amount, SUM(quantity) as quantity,products.name')
             ->groupBy('products.id')
             ->orderBy('quantity','DESC')
+            ->whereBetween('created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->limit(10)
             ->get();
 

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\Message;
 use App\Mail\BillingConfirmEmail;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
 class BillingController extends Controller
@@ -78,7 +79,7 @@ class BillingController extends Controller
                 })
                 ->editColumn('workstate_name', function ($data) {
                     if ($data->workstate_name == 'Unpaid') {
-                        return 'Belum Bayar';
+                        return 'Menunggu Pembayaran';
                     } else if ($data->workstate_name == 'Paid') {
                         return 'Lunas';
                     } else if ($data->workstate_name == 'Confirmed') {
@@ -126,7 +127,8 @@ class BillingController extends Controller
         try {
 
             // Query Data
-            $data = Billing::orderBy('workstate_id')->get();
+            // dd($req);
+            $data = Billing::orderBy('workstate_id')->whereBetween('created_at',[Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'),Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')])->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
@@ -139,7 +141,7 @@ class BillingController extends Controller
                     return $data->company->name;
                 })
                 ->addColumn('package_name', function ($data) {
-                    return $data->subscriptionPackage->name;
+                    return $data->subscription_package_name;
                 })
                 ->addColumn('outlet_name', function ($data) {
                     return $data->outlet->name;
@@ -148,12 +150,10 @@ class BillingController extends Controller
                     return $data->outlet->address;
                 })
                 ->editColumn('workstate_name', function ($data) {
-                    if ($data->workstate_id == 13) {
-                        return 'Sudah Bayar';
-                    } else if ($data->workstate_id == 12) {
-                        return 'Belum Bayar';
-                    } else {
-                        return 'Terkonfirmasi';
+                    if ($data->workstate_id == 14) {
+                        return 'Lunas';
+                    } else{
+                        return 'Menunggu Pembayaran';
                     }
                 })
                 ->editColumn('created_at', function ($data) {
