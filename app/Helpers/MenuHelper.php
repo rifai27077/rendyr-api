@@ -218,9 +218,9 @@ class MenuHelper
             $i++;
         }
         array_unshift($menus, [
-            "menu_name" => "Central Dashboard",
-            "menu_icon" => "@drawable/ic_home",
-            "url" => "/sign-out/"
+            "menu_name" => "Logout",
+            "menu_icon" => "@drawable/ic_sign_out_alt_solid",
+            "url" => "/log-out/"
         ]);
         array_push($arr, [
             "group" => $group,
