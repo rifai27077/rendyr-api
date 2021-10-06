@@ -9,7 +9,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use App\Mail\ActivationEmail;
 use App\Mail\ResetPasswordEmail;
 use App\Rules\EmailIsActive;
 use App\Models\EmailActivationCode;
@@ -160,12 +159,12 @@ class AuthController extends Controller
                 }
                 return response()->json([
                     'title' => 'error',
-                    'message' => 'E-mail atau Password Tidak Valid',
+                    'message' => 'Password tidak valid',
                 ], 422);
             } else {
                 return response()->json([
                     'title' => 'error',
-                    'message' => 'E-mail atau Password Tidak Valid',
+                    'message' => 'Email tidak terdaftar',
                 ], 422);
             }
         } catch (\Exception $e) {

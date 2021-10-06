@@ -21,7 +21,8 @@ class MenuHelper
             ]);
             array_unshift($menus, [
                 "menu_name" => "Central Dashboard",
-                "menu_icon" => "@drawable/ic_home"
+                "menu_icon" => "@drawable/ic_home",
+                "url" => "/company-page/"
             ]);
             array_push($arr, [
                 "group" => $group,
@@ -216,6 +217,11 @@ class MenuHelper
             ]);
             $i++;
         }
+        array_push($menus, [
+            "menu_name" => "Logout",
+            "menu_icon" => "@drawable/ic_sign_out_alt_solid",
+            "url" => "/log-out/"
+        ]);
         array_push($arr, [
             "group" => $group,
             "menu" => $menus
