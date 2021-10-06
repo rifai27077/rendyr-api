@@ -159,12 +159,12 @@ class AuthController extends Controller
                 }
                 return response()->json([
                     'title' => 'error',
-                    'message' => 'E-mail atau Password Tidak Valid',
+                    'message' => 'Password tidak valid',
                 ], 422);
             } else {
                 return response()->json([
                     'title' => 'error',
-                    'message' => 'E-mail atau Password Tidak Valid',
+                    'message' => 'Email tidak terdaftar',
                 ], 422);
             }
         } catch (\Exception $e) {
