@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use App\Models\Quotation;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\Workstate;
@@ -286,7 +287,7 @@ class CashierHelper
     public static function generateQuotationCode($req)
     {
         $resultCode = '';
-        $payment = Order::whereDate('created_at', date('Y-m-d'))->where('outlet_id', $req->outlet_id);
+        $payment = Quotation::whereDate('created_at', date('Y-m-d'))->where('outlet_id', $req->outlet_id);
         if ($payment->count() == 999) {
             $resultCode = "999";
         } else {
