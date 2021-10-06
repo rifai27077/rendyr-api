@@ -21,7 +21,8 @@ class MenuHelper
             ]);
             array_unshift($menus, [
                 "menu_name" => "Central Dashboard",
-                "menu_icon" => "@drawable/ic_home"
+                "menu_icon" => "@drawable/ic_home",
+                "url" => "/company-page/"
             ]);
             array_push($arr, [
                 "group" => $group,
@@ -208,7 +209,7 @@ class MenuHelper
         // lainnya
         $group = "Lainnya";
         $i = 49;
-        while ($i <= 50) {
+        while ($i <= 51) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -216,6 +217,11 @@ class MenuHelper
             ]);
             $i++;
         }
+        array_unshift($menus, [
+            "menu_name" => "Central Dashboard",
+            "menu_icon" => "@drawable/ic_home",
+            "url" => "/sign-out/"
+        ]);
         array_push($arr, [
             "group" => $group,
             "menu" => $menus
