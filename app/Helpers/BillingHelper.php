@@ -114,6 +114,31 @@ class BillingHelper
     }
 
 
+    // outlet subscribe payment status
+    public static function checkSubscribeStatus($outlet_id)
+    {
+        $outlet = Outlet::find($outlet_id);
+        if ($outlet) {
+            $isSubscribe = Billing::where('outlet_id', $outlet_id);
+            if ($isSubscribe->count() != 0) {
+                $isSubscribe = $isSubscribe->orderBy('created_at', 'DESC')->first();
+                return response()->json([
+                    'workstate_id' => $isSubscribe->workstate_id,
+                    'end_date' => $outlet->end_date
+                ], 200);
+            } else {
+                return response()->json(['workstate_id' => null], 200);
+            }
+        } else {
+            return response()->json([
+                'title' => 'outlet not found / invalid outlet_id',
+                'message' => 'outlet tidak valid',
+                'workstate_id' => null
+            ], 204);
+        }
+    }
+
+
     // Outlet Subscription Status
     public static function outletStatus($outlet_id)
     {
@@ -202,5 +227,4 @@ class BillingHelper
         // Return Response
         return $response;
     }
-
 }

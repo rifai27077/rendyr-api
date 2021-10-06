@@ -68,7 +68,7 @@ class BillingController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->editColumn('price', function ($data) {
-                    
+
                     if($data->subscription_package_id <  4){
                         $price  = $data['subscription_package_price']*$data['subscription_package_duration'];
                         return $price;
@@ -202,6 +202,13 @@ class BillingController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+
+    // check outlet subscribe payment status
+    public function checkSubscribeStatus(Request $req, $outlet_id) {
+        $response = BillingHelper::checkSubscribeStatus($outlet_id);
+        return $response;
     }
 
 
