@@ -209,7 +209,7 @@ class MenuHelper
         // lainnya
         $group = "Lainnya";
         $i = 49;
-        while ($i <= 51) {
+        while ($i <= 50) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -217,7 +217,7 @@ class MenuHelper
             ]);
             $i++;
         }
-        array_unshift($menus, [
+        array_push($menus, [
             "menu_name" => "Logout",
             "menu_icon" => "@drawable/ic_sign_out_alt_solid",
             "url" => "/log-out/"
