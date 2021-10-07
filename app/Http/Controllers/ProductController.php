@@ -66,7 +66,7 @@ class ProductController extends Controller
             if ($req->from_sales_order) {
                 $data = $data->with('productXProductVariances');
             }
-            return DataTables::of($data->orderBy('rate', 'DESC')->get())
+            return DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
