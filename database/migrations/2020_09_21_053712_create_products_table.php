@@ -28,6 +28,8 @@ class CreateProductsTable extends Migration
             $table->string('image');
             $table->string('name');
             $table->integer('is_sales');
+            $table->integer('uom_id');
+            $table->string('uom_name');
             $table->integer('maintain_stock')->default(1);
             $table->integer('is_service')->default(0);
             $table->integer('is_retail')->default(0);
