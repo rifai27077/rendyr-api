@@ -145,17 +145,17 @@ class EmailActivationController extends Controller
                     // Delete Activation Code
                     $activate->delete();
                     // Return Success Message
-                    
+
                     $auth = AuthHelper::signIn($activate->email,$req->password);
                     // dd($auth);
-                    
+
                     return response()->json([
                         'title' => 'success',
                         'message' => 'Kode Valid',
                         'data' => $auth,
                     ]);
 
-                    
+
                 // }
             // } else {
             //     // Return Error Message

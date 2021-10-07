@@ -148,7 +148,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/payroll/',
             'icon_url' => 'fa-money-check-alt',
-            'android_icon' => '@drawable/ic_box_solid',
+            'android_icon' => '@drawable/ic_money_check_alt_solid',
             'order' => 29
         ]);
 

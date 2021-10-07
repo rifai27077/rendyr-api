@@ -169,7 +169,7 @@ class QuotationController extends Controller
     // Store Data
     public function store(Request $req)
     {
-        
+        // dd($req);
         $validator = $this->validation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
@@ -250,7 +250,7 @@ class QuotationController extends Controller
                     // product variance
 
                     if(is_null($item[6]) != true){
-                        dd( $item[6]);
+                        // dd( $item[6]);
                         $detail->product_variance_id = intVal($item[6]);
                         $varianceName = ProductVariance::where('id',$detail->product_variance_id)->first();
                         
@@ -263,9 +263,21 @@ class QuotationController extends Controller
                     }
 
                     // discount
-                    $disc = explode("%",$item[2]);
-                    $detail->discount_percentage = intVal($disc[0]);
-                    $detail->discount_amount = ($detail->amount*intVal($disc[0]))/100 ;
+                    if($item[7] == 0){
+                        $disc = explode("%",$item[2]);
+                        $detail->discount_percentage = intVal($disc[0]);
+                        $detail->discount_amount = ($detail->amount*intVal($disc[0]))/100 ;
+                    }else{
+                        $disc = explode(".",$item[2]);
+                        $df = "";
+                        foreach ($disc as $index => $val) {
+                            $df = $df."".$val;
+                        }
+                        // dd($df);
+                        $detail->discount_percentage = intVal($df);
+                        $detail->discount_amount = intVal($df) ;
+
+                    }
 
                     // $detail->total_amount = intVal($productData->sales_price)*intVal($qty[0]);
                     $detail->total_amount = $req->total_amount;
@@ -341,18 +353,21 @@ class QuotationController extends Controller
                 $total_amount = 0;
                 $final_amount = 0;
                 $variance_amount = 0;
+                $taxAmount = 0;
 
                 foreach ($detail as $det) {
                     $total_amount = $total_amount + $det['total_amount'];
                     $final_amount = $final_amount + $det['final_amount'];
                     $variance_amount = $variance_amount + ($det['product_variance_amount']*$det['quantity']);
+                    $taxAmount = $taxAmount + (intVal($det['total_amount'])*intVal($req->tax_percentage)/100);
+                    // dd($det['total_amount']-(intVal($det['total_amount'])*intVal($req->tax_percentage)/100));
+                    // dd($taxmount);
                 }
 
-                
+                // dd($taxAmount,$total_amount);
                 
 
                 // get amount
-                $taxAmount = intVal($detail[0]->total_amount)*intVal($req->tax_percentage)/100;
 
                 $quotation->total_amount = $total_amount+$variance_amount ;
                 $quotation->final_amount = $final_amount+intVal($req->surcharge_amount)+intVal($req->shipping_payment)+$taxAmount;
@@ -367,8 +382,8 @@ class QuotationController extends Controller
                 $quotation->description = $req->description;
                 $quotation->status_id = $req->status_id;
 
-                if($req->payment_method_id != 1){
-                    
+                if($req->payment_method != 1){
+                    // dd($req);
                     $quotation->payment_method_id = $req->payment_method_id;
                     $rekName = PaymentMethod::find($quotation->payment_method_id);
                     $quotation->payment_method_name = $rekName->name;
@@ -384,7 +399,8 @@ class QuotationController extends Controller
                  * 1 = sudah dikirim
                  * 2 = selesai
                  */
-
+                
+                // dd($req,"INIIIIIIIIII");
                 $quotation->save();
 
                 
@@ -479,7 +495,11 @@ class QuotationController extends Controller
                     }
                 })
                 ->editColumn('discount', function ($data) {
-                    return $data->discount_percentage.'%';
+                    if(strlen((string)$data->discount_percentage) <= 2){
+                        return $data->discount_percentage.'%';
+                    }else{
+                        return number_format($data->discount_percentage, 0, '.', '.') ;
+                    }
                 })
                 ->editColumn('final_amount', function ($data) {
                     return number_format($data->final_amount, 0, '.', '.');
@@ -546,23 +566,50 @@ class QuotationController extends Controller
                 // get product variance data
                 $detail->product_variance_amount = $detail->product_variance_amount;
             }
+
+            // dd($req);
             // discount
-            $detail->discount_amount = ($detail->amount*intVal($req->disc))/100 ;
 
-
-            if($detail->discount_percentage != intVal($req->disc)){
-                $quotationDiscount = Quotation::find($detail->quotation_id);
-                $quotationDiscount->total_discount_amount = $quotationDiscount->total_discount_amount +$detail->discount_amount;
-                $quotationDiscount->save();
+            if($req->discountType == 0){
+                $detail->discount_amount = ($detail->amount*intVal($req->disc))/100 ;
+    
+                if($detail->discount_percentage != intVal($req->disc)){
+                    $quotationDiscount = Quotation::find($detail->quotation_id);
+                    $quotationDiscount->total_discount_amount = $quotationDiscount->total_discount_amount +$detail->discount_amount;
+                    $quotationDiscount->save();
+                }
+    
+                $detail->discount_percentage = intVal($req->disc);
+                
+                $detail->total_amount = intVal($productData->sales_price)*intVal($req->qty);
+                
+                // final amount
+                // $final = explode(".",$item[4]);
+                $finalAmount =  $detail->unit_amount*intVal($req->qty) - (($detail->unit_amount*intVal($req->qty))*intVal($req->disc)/100);
+                
+            }else{
+                $d = explode('.',$req->disc);
+                $df = "";
+                foreach ($d as $val) {
+                    $df = $df ."".$val;
+                }
+                $detail->discount_amount = intVal($df) ;
+    
+                if($detail->discount_percentage != intVal($df)){
+                    $quotationDiscount = Quotation::find($detail->quotation_id);
+                    $quotationDiscount->total_discount_amount = $quotationDiscount->total_discount_amount +$detail->discount_amount;
+                    $quotationDiscount->save();
+                }
+    
+                $detail->discount_percentage = intVal($df);
+                
+                $detail->total_amount = intVal($productData->sales_price)*intVal($req->qty);
+                
+                // final amount
+                // $final = explode(".",$item[4]);
+                $finalAmount =  $detail->unit_amount*intVal($req->qty) - intVal($df);
+            
             }
-
-            $detail->discount_percentage = intVal($req->disc);
-            
-            $detail->total_amount = intVal($productData->sales_price)*intVal($req->qty);
-            
-            // final amount
-            // $final = explode(".",$item[4]);
-            $finalAmount =  $detail->unit_amount*intVal($req->qty) - (($detail->unit_amount*intVal($req->qty))*intVal($req->disc)/100);
             // foreach ($final as $finals) {
             //     $finalAmount = $finalAmount."".$finals; 
             // }
@@ -585,7 +632,7 @@ class QuotationController extends Controller
     
     public function addDetail(Request $req)
     {
-        
+        // dd($req);
         try {
             $detail = new QuotationDetail;
             $detail->outlet_id = $req->outlet_id;
@@ -608,25 +655,42 @@ class QuotationController extends Controller
                 $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
                 $detail->product_variance_amount = $variant->additional_price;
             }else{
-                $detail->product_variance_id = $detail->product_variance_id;
+                $detail->product_variance_id = null;
                 // get product variance data
-                $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
-                $detail->product_variance_amount = $variant->additional_price;
+                // $variant = ProductXProductVariance::where('outlet_id',$req->outlet_id)->where('product_variance_id',$detail->product_variance_id)->first();
+                $detail->product_variance_amount = null;
             }
             // discount
-            
-            $detail->discount_percentage = intVal($req->disc);
-            $detail->discount_amount = ($detail->amount*intVal($req->disc))/100 ;
+        
             
             $detail->total_amount = intVal($productData->sales_price)*intVal($req->qty);
+
+            if($req->discountType == 0){
+                $detail->discount_percentage = intVal($req->disc);
+                $detail->discount_amount = ($detail->amount*intVal($req->disc))/100 ;
+                
+                $finalAmount =  $detail->unit_amount*intVal($req->qty) - (($detail->unit_amount*intVal($req->qty))*intVal($req->disc)/100);
+                
+            }else{
+                $d = explode('.',$req->disc);
+                $df = "";
+                foreach ($d as $val) {
+                    $df = $df ."".$val;
+                }
+                $detail->discount_percentage = intVal($df);
+                $detail->discount_amount =  intVal($df);
+                
+                $finalAmount =  $detail->unit_amount*intVal($req->qty) - intVal($df);
+                
+            }
             
             // final amount
             // $final = explode(".",$item[4]);
-            $finalAmount =  $detail->unit_amount*intVal($req->qty) - (($detail->unit_amount*intVal($req->qty))*intVal($req->disc)/100);
             // foreach ($final as $finals) {
-            //     $finalAmount = $finalAmount."".$finals; 
-            // }
-            $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($req->qty));
+                //     $finalAmount = $finalAmount."".$finals; 
+                // }
+                $detail->final_amount = intVal($finalAmount)+(intVal($detail->product_variance_amount)*intVal($req->qty));
+                // dd( $detail->final_amount);
             $detail->item_notes = "";
 
             $detail->save();
