@@ -90,7 +90,7 @@ class PaymentMethodController extends Controller
         try {
 
             // Query Data
-            $data = PaymentMethod::whereIn('is_e_wallet', [0, 3])->where('outlet_id', 0)->get();
+            $data = PaymentMethod::whereIn('is_e_wallet', [0, 2])->where('outlet_id', 0)->get();
 
             // Return JSON
             return response()->json($data);

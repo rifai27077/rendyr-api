@@ -134,7 +134,7 @@ class MenuController extends Controller
     public function getInventoryMenu(Request $req)
     {
         try {
-            $data = Menu::whereIn('order', [17, 18, 19, 20, 21])->orderBy('order', 'ASC')->get();
+            $data = Menu::whereIn('order', [17, 18, 19])->orderBy('order', 'ASC')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {

@@ -672,7 +672,7 @@ class ProductController extends Controller
                 ->where('order_details.deleted_at',null)
                 ->orderBy('day')
                 ->get();
-  
+
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
@@ -697,7 +697,7 @@ class ProductController extends Controller
                 ->where('order_details.deleted_at',null)
                 ->orderBy('month')
                 ->get();
-  
+
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
@@ -1262,7 +1262,7 @@ class ProductController extends Controller
         }
     }
 
-    // top 10 best selling product 
+    // top 10 best selling product
     public function bestSell(Request $req)
     {
         try {
