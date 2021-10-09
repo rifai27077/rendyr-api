@@ -701,6 +701,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Index Page
     $router->get('/products', 'ProductController@index');
+    // index look up
+    $router->get('/product-look-up', 'ProductController@indexLookUp');
     // Create Page
     $router->post('/product', 'ProductController@store');
     // Update Page
@@ -1332,3 +1334,4 @@ $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
+// $router->get('/products/get-best-sell', 'ProductController@bestSell');

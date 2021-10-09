@@ -354,24 +354,27 @@ class QuotationController extends Controller
                 $final_amount = 0;
                 $variance_amount = 0;
                 $taxAmount = 0;
+                $discount_amount = 0;
 
                 foreach ($detail as $det) {
-                    $total_amount = $total_amount + $det['total_amount'];
+                    $discount_amount = $discount_amount + intVal($det['discount_amount']);
+                    $total_amount = $total_amount + (intVal($det['unit_amount'])*intVal($det['quantity']));
                     $final_amount = $final_amount + $det['final_amount'];
                     $variance_amount = $variance_amount + ($det['product_variance_amount']*$det['quantity']);
-                    $taxAmount = $taxAmount + (intVal($det['total_amount'])*intVal($req->tax_percentage)/100);
+                    $taxAmount = $taxAmount + ((intVal($det['unit_amount'])*intVal($det['quantity'])-intVal($det['discount_amount']))*intVal($req->tax_percentage)/100);
                     // dd($det['total_amount']-(intVal($det['total_amount'])*intVal($req->tax_percentage)/100));
                     // dd($taxmount);
                 }
 
-                // dd($taxAmount,$total_amount);
+                // dd($taxAmount,$total_amount,$final_amount,$total_amount+$variance_amount-$discount_amount);
                 
 
                 // get amount
 
-                $quotation->total_amount = $total_amount+$variance_amount ;
+                $quotation->total_amount = $total_amount+$variance_amount-$discount_amount;
                 $quotation->final_amount = $final_amount+intVal($req->surcharge_amount)+intVal($req->shipping_payment)+$taxAmount;
                 $quotation->tax_percentage = intVal($req->tax_percentage);
+                $quotation->total_discount_amount = $discount_amount;
                 
         
                 
@@ -382,7 +385,7 @@ class QuotationController extends Controller
                 $quotation->description = $req->description;
                 $quotation->status_id = $req->status_id;
 
-                if($req->payment_method != 1){
+                if($req->payment_method == 2){
                     // dd($req);
                     $quotation->payment_method_id = $req->payment_method_id;
                     $rekName = PaymentMethod::find($quotation->payment_method_id);

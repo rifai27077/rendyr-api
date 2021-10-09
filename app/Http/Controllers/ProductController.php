@@ -121,6 +121,45 @@ class ProductController extends Controller
         }
     }
 
+    // Index Page Table
+    public function indexLookUp(Request $req)
+    {
+        try {
+            $data = Product::has('productCategory')->where('outlet_id', $req->outlet_id);
+            if ($req->from_sales_order) {
+                $data = $data->with('productXProductVariances');
+            }
+            return DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
+                ->addIndexColumn()
+                ->addColumn('category_name', function ($data) {
+                    return $data->productCategory->name;
+                })
+                ->addColumn('selling_type_name', function ($data) {
+                    return $data->sellingType->name;
+                })
+                ->addColumn('rate', function ($data) {
+                    return $data->rate;
+                })
+                ->addColumn('product_image', function ($data) use ($req) {
+                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
+                    return view('component.image_column', compact('image'));
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('sales_price', function ($data) {
+                    return number_format($data->sales_price, 0, '.', '.');
+                })
+                ->addColumn('int_sales_price', function ($data) {
+                    return intval($data->sales_price);
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Get All For Sale Products Which Has Stock
     public function all(Request $req)
     {
@@ -633,7 +672,7 @@ class ProductController extends Controller
                 ->where('order_details.deleted_at',null)
                 ->orderBy('day')
                 ->get();
-  
+
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
@@ -658,7 +697,7 @@ class ProductController extends Controller
                 ->where('order_details.deleted_at',null)
                 ->orderBy('month')
                 ->get();
-  
+
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
@@ -1223,7 +1262,7 @@ class ProductController extends Controller
         }
     }
 
-    // top 10 best selling product 
+    // top 10 best selling product
     public function bestSell(Request $req)
     {
         try {
@@ -1236,7 +1275,7 @@ class ProductController extends Controller
             ->selectRaw('SUM(final_amount) as final_amount, SUM(quantity) as quantity,products.name')
             ->groupBy('products.id')
             ->orderBy('quantity','DESC')
-            ->whereBetween('created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+            ->whereBetween('order_details.created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->limit(10)
             ->get();
 

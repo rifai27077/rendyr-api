@@ -102,6 +102,7 @@ class OrderTransactionController extends Controller
     public function store(Request $req)
     {
         // validate form
+        
         $validator = $this->validation($req);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
@@ -131,13 +132,15 @@ class OrderTransactionController extends Controller
             $order->tax_amount = $req->tax_amount;
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
-            $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
+            // $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
+            $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount ;
             $order->total_promo_amount = 0;
             $order->membership_discount_amount = 0;
             $order->order_type_description = "";
             $order->description = $req->description ?? '';
             $order->payment_method_id = $req->payment_method_id;
             $order->payment_method_name = $req->payment_method_name;
+            
             $order->save();
             // change quotation status
             if ($order->quotation_id != null) {
@@ -185,6 +188,7 @@ class OrderTransactionController extends Controller
     // update
     public function update(Request $req, $id)
     {
+        
         // validate form
         $validator = $this->validation($req);
         if ($validator->fails()) {
@@ -212,7 +216,8 @@ class OrderTransactionController extends Controller
             $order->tax_amount = $req->tax_amount;
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
-            $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
+            // $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
+            $order->final_amount = $order->final_amount + $order->shipping_fee + $order->surcharge_amount ;
             $order->order_type_description = $req->order_type_description;
             $order->description = $req->description ?? '';
             $order->save();
