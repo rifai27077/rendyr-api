@@ -391,6 +391,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/manage-outlet/suspend/{outlet_id}', 'ManageOutletController@suspend');
     // Remind Outlet
     $router->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
+    // Register Chart
+    $router->get('/manage-outlet/register/chart/{outlet_id}', 'ManageOutletController@chartRegister');
 
 
     /**
