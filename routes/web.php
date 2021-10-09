@@ -632,6 +632,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/payment-method/{id}', 'PaymentMethodController@delete');
     // Other
     $router->get('/payment-methods/fetch', 'PaymentMethodController@fetch');
+    $router->get('/payment-methods/invoice-fetch', 'PaymentMethodController@fetchInvoice');
     $router->get('/payment-methods/quotation-fetch', 'PaymentMethodController@quotationFetch');
     $router->get('/payment-methods/fetch-e-wallet', 'PaymentMethodController@fetchEWallet');
     $router->get('/payment-methods/fetch-other-payment-methods', 'PaymentMethodController@fetchOtherPaymentMethod');
@@ -1219,6 +1220,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/user/fetch-delivery-agent', 'UserController@fetchDeliveryAgent');
     // Get User Who is not Paid Yet This Month
     $router->get('/user/get-user-to-paid', 'UserController@getUserToPaid');
+    // get user by employee id
+    $router->get('/user/get-by-employee', 'UserController@getByEmployee');
 
 
     /**

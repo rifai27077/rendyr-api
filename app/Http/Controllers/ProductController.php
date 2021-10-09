@@ -84,6 +84,9 @@ class ProductController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
+                ->editColumn('uom_name', function ($data) {
+                    return $data->uom_name;
+                })
                 ->editColumn('sales_price', function ($data) {
                     return number_format($data->sales_price, 0, '.', '.');
                 })
@@ -802,6 +805,7 @@ class ProductController extends Controller
     // Store Data
     public function store(Request $req)
     {
+        // dd($req);
         $validator = $this->validation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
@@ -816,6 +820,8 @@ class ProductController extends Controller
                 }
                 $product->outlet_id = $req->outlet_id;
                 $product->is_service = $req->type;
+                $product->uom_id = $req->uom_id;
+                $product->uom_name = $req->uom_name;
                 $product->selling_type_id = 1;
                 $product->product_category_id = $req->product_category_id;
                 $product->code = $req->code;
@@ -913,6 +919,8 @@ class ProductController extends Controller
                     $product->image = $imageName;
                 }
                 $product->outlet_id = $req->outlet_id;
+                $product->uom_id = $req->uom_id;
+                $product->uom_name = $req->uom_name;
                 $product->is_service = $req->type;
                 $product->product_category_id = $req->product_category_id;
                 $product->code = $req->code;

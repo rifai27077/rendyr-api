@@ -62,6 +62,10 @@ class Order extends Model
     {
         return $this->belongsTo(OrderType::class);
     }
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
 
     // Has
@@ -109,5 +113,6 @@ class Order extends Model
     {
         return $this->hasOne(Invoice::class);
     }
+    
 
 }

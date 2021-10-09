@@ -81,7 +81,7 @@ class OrderTransactionController extends Controller
     // get
     public function get(Request $req, $id)
     {
-        $data = Order::with('orderDetails')
+        $data = Order::with('orderDetails')->with('user')
             ->with('quotation:id,code')
             ->with('invoice')
             ->with('customer:id,address')
@@ -115,6 +115,7 @@ class OrderTransactionController extends Controller
             $order->quotation_id = $req->quotation_id == '' ? null : $req->quotation_id;
             $order->workstate_id = 1;
             $order->workstate_name = $workstate->name ?? '';
+            $order->user_id = $req->user_id;
             $order->order_type_id = 1;
             $order->order_type_name = "";
             $order->coupon_id = 1;
@@ -207,6 +208,7 @@ class OrderTransactionController extends Controller
             }
             $order->quotation_id = $req->quotation_id == '' ? null : $req->quotation_id;
             $order->customer_id = $req->customer_id;
+            $order->user_id = $req->user_id;
             $order->customer_name = $req->customer_name;
             $order->customer_address = $req->address;
             $order->customer_type_id = $req->customer_type_id;
