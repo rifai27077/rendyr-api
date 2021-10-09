@@ -315,4 +315,34 @@ class UserController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // Index Page
+    public function getByEmployee(Request $req)
+    {
+        try {
+            $data = User::where([
+                ['outlet_id', $req->outlet_id],
+            ])->has('employee');
+
+            // Query Data
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+                ->addIndexColumn()
+                // ->addColumn('action', function ($data) use ($req) {
+                //     $url = 'user';
+                //     $outlet_id = $req->outlet_id;
+                //     return view('component.user_management_action_column', compact('data', 'url', 'outlet_id'))->render();
+                // })
+                ->addColumn('name', function ($data) {
+                    return $data->name;
+                })
+                ->addColumn('role_name', function ($data) {
+                    return $data->userXRole->role->name;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 }

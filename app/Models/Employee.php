@@ -33,4 +33,10 @@ class Employee extends Model
         return $this->belongsTo(User::class);
     }
 
+    // // has
+    // public function orders()
+    // {
+    //     return $this->hasMany(Order::class);
+    // }
+
 }
