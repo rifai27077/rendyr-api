@@ -14,6 +14,7 @@ use Yajra\DataTables\Facades\DataTables;
 use App\Models\Message;
 use App\Mail\BillingConfirmEmail;
 use Illuminate\Support\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Mail;
 
 class BillingController extends Controller
@@ -69,10 +70,10 @@ class BillingController extends Controller
                 })
                 ->editColumn('price', function ($data) {
 
-                    if($data->subscription_package_id <  4){
-                        $price  = $data['subscription_package_price']*$data['subscription_package_duration'];
+                    if ($data->subscription_package_id <  4) {
+                        $price  = $data['subscription_package_price'] * $data['subscription_package_duration'];
                         return $price;
-                    }else if($data->subscription_package_id >= 4){
+                    } else if ($data->subscription_package_id >= 4) {
                         $price  = $data['subscription_package_price'];
                         return $price;
                     }
@@ -128,8 +129,18 @@ class BillingController extends Controller
 
             // Query Data
             // dd($req);
-            $data = Billing::orderBy('workstate_id')->whereBetween('created_at',[Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'),Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')])->get();
-            return DataTables::of($data)
+            $data = Billing::whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
+
+            if ($req->workstate_id) {
+                if ($req->workstate_id == '12') {
+                    $data = $data->where('workstate_id', $req->workstate_id);
+                } else {
+                    $data = $data->where('workstate_id', 13)->orWhere('workstate_id', 14);
+                }
+            }
+
+            $data = $data->orderBy('workstate_id');
+            return DataTables::of($data->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'invoice';
@@ -152,7 +163,7 @@ class BillingController extends Controller
                 ->editColumn('workstate_name', function ($data) {
                     if ($data->workstate_id == 14) {
                         return 'Lunas';
-                    } else{
+                    } else {
                         return 'Menunggu Pembayaran';
                     }
                 })
@@ -206,7 +217,8 @@ class BillingController extends Controller
 
 
     // check outlet subscribe payment status
-    public function checkSubscribeStatus(Request $req, $outlet_id) {
+    public function checkSubscribeStatus(Request $req, $outlet_id)
+    {
         $response = BillingHelper::checkSubscribeStatus($outlet_id);
         return $response;
     }
@@ -365,6 +377,103 @@ class BillingController extends Controller
             ]);
         } catch (\Exception $e) {
 
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get Chart
+    public function chartBilling(Request $req)
+    {
+        try {
+            // Query Data
+            $outlet = new Billing();
+
+            if ($req->workstate_id) {
+                if ($req->workstate_id == '12') {
+                    $outlet = $outlet->where('workstate_id', $req->workstate_id);
+                } else {
+                    $outlet = $outlet->where('workstate_id', 13)->orWhere('workstate_id', 14);
+                }
+            }
+
+            $now = Carbon::now();
+            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+
+            if ($req->time_series == 'lastweek') {
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for ($a = 0; $a < count($categories); $a++) {
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $outlet = $outlet->where('created_at', '>', $now->subDays(6));
+                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
+                    ->groupBy('register_date');
+            } else if ($req->time_series == 'lastmonth') {
+                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for ($a = 0; $a < count($categories); $a++) {
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfMonth())
+                    ->where('created_at', '<=', Carbon::now()->endOfMonth());
+                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
+                    ->groupBy('register_date');
+            } else if ($req->time_series == 'lastyear') {
+                $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
+                $endMonth = Carbon::now()->format('Y-m-d');
+
+                // $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+                // $categories = $categories->toArray();
+
+                $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+                $categories = $categories->toArray();
+                $categories = $categories;
+
+                $monthNumber = [];
+                for ($a = 0; $a < count($categories); $a++) {
+                    array_push($monthNumber, $categories[$a]->format('Y-m'));
+                    if ($categories[$a]->format('F') == "January") {
+                        $categories[$a] =  "Januari " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "February") {
+                        $categories[$a] =  "Februari " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "March") {
+                        $categories[$a] =  "Maret " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "May") {
+                        $categories[$a] =  "Mei " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "June") {
+                        $categories[$a] =  "Juni " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "July") {
+                        $categories[$a] =  "Juli " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "August") {
+                        $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "October") {
+                        $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "December") {
+                        $categories[$a] =  "Desember " . $categories[$a]->format('Y');
+                    } else {
+                        $categories[$a] =  $categories[$a]->format('F Y');
+                    }
+                }
+
+                $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfYear())
+                    ->where('created_at', '<=', Carbon::now()->endOfYear());
+
+                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m")) as register_date')
+                    ->groupBy('register_date');
+            }
+
+            $monthNumber = $monthNumber;
+
+            $outlet = $outlet->get();
+
+            $data = ['value' => [], 'data' => $outlet->pluck('total', 'register_date'), 'categories' => $categories, 'month_number' => $monthNumber];
+            return $data;
+        } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

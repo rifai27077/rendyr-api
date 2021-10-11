@@ -113,6 +113,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/billing/cancel-billing/{id}', 'BillingController@cancelBilling');
     // check subscribe payment status
     $router->get('/billing/check-subscribe-status/{outlet_id}', 'BillingController@checkSubscribeStatus');
+    // chart billing
+    $router->get('/billing/chart', 'BillingController@chartBilling');
 
 
     /**
