@@ -27,9 +27,9 @@ class RevokeExistingTokens
      */
     public function handle(AccessTokenCreated $event)
     {
-        $user = User::find($event->userId);
-        $user->tokens()->limit(PHP_INT_MAX)->offset(1)->get()->map(function ($token) {
-            $token->delete();
-        });
+        // $user = User::find($event->userId);
+        // $user->tokens()->limit(PHP_INT_MAX)->offset(1)->get()->map(function ($token) {
+        //     $token->delete();
+        // });
     }
 }
