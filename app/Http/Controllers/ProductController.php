@@ -32,6 +32,7 @@ class ProductController extends Controller
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
             'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
+            'uom_id' => 'required|exists:uoms,id',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:512',
             'name' => 'required|max:255',
             'sales_price' => 'required',
@@ -47,6 +48,7 @@ class ProductController extends Controller
         $this->attributes = [
             'outlet_id' => 'Outlet',
             'name' => 'Nama',
+            'uom_id' => 'Satuan',
             'product_category_id' => 'Kategori',
             'code' => 'Kode Barcode',
             'product_image' => 'Gambar',
@@ -631,8 +633,8 @@ class ProductController extends Controller
             $data = OrderDetail::with('order')->where([
                 ['outlet_id', $req->outlet_id],
 
-            ])->whereBetween('created_at',[Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
-            ->selectRaw('MONTH(created_at) as month,final_amount,quantity,product_id,product_name')->orderBy('month')->get();
+            ])->whereBetween('created_at', [Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->selectRaw('MONTH(created_at) as month,final_amount,quantity,product_id,product_name')->orderBy('month')->get();
 
             return response()->json($data);
         } catch (\Exception $e) {
@@ -647,8 +649,8 @@ class ProductController extends Controller
             $data = OrderDetail::with('order')->where([
                 ['outlet_id', $req->outlet_id],
 
-            ])->whereBetween('created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
-            ->selectRaw('DATE(created_at) as day,MONTH(created_at) as month,final_amount,quantity,product_id,product_name')->orderBy('day')->get();
+            ])->whereBetween('created_at', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->selectRaw('DATE(created_at) as day,MONTH(created_at) as month,final_amount,quantity,product_id,product_name')->orderBy('day')->get();
 
             return response()->json($data);
         } catch (\Exception $e) {
@@ -669,10 +671,10 @@ class ProductController extends Controller
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->whereBetween('order_details.created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->whereBetween('order_details.created_at', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
-                ->where('order_details.deleted_at',null)
+                ->where('order_details.deleted_at', null)
                 ->orderBy('day')
                 ->get();
 
@@ -691,13 +693,13 @@ class ProductController extends Controller
             product_categories.name     as product_category_name,
             MONTH(order_details.created_at)           as month,
             order_details.final_amount  as final_amount')
-            ->whereBetween('order_details.created_at',[Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->whereBetween('order_details.created_at', [Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
-                ->where('order_details.deleted_at',null)
+                ->where('order_details.deleted_at', null)
                 ->orderBy('month')
                 ->get();
 
@@ -755,25 +757,25 @@ class ProductController extends Controller
             for ($a = 0; $a < count($periodes); $a++) {
                 // $periodes[$a] = $periodes[$a]->format('F Y');
                 array_push($monthNumber, $periodes[$a]->format('Y-m'));
-                if($periodes[$a]->format('F') == "January"){
-                   $periodes[$a] =  "Januari " . $periodes[$a]->format('Y');
-                }else if($periodes[$a]->format('F') == "February"){
-                   $periodes[$a] =  "Februari " . $periodes[$a]->format('Y');
-                }else if($periodes[$a]->format('F') == "March"){
-                   $periodes[$a] =  "Maret " . $periodes[$a]->format('Y');
-                }else if($periodes[$a]->format('F') == "May"){
-                   $periodes[$a] =  "Mei " . $periodes[$a]->format('Y');
-                }else if($periodes[$a]->format('F') == "June"){
-                   $periodes[$a] =  "Juni " . $periodes[$a]->format('Y');
-                }else if($periodes[$a]->format('F') == "July"){
-                   $periodes[$a] =  "Juli " . $periodes[$a]->format('Y');
-                }else if($periodes[$a]->format('F') == "August"){
-                   $periodes[$a] =  "Agustus " . $periodes[$a]->format('Y');
-                }else if($periodes[$a]->format('F') == "October"){
-                   $periodes[$a] =  "Oktober " . $periodes[$a]->format('Y');
-                }else if($periodes[$a]->format('F') == "December"){
-                   $periodes[$a] =  "Desember " . $periodes[$a]->format('Y');
-                }else{
+                if ($periodes[$a]->format('F') == "January") {
+                    $periodes[$a] =  "Januari " . $periodes[$a]->format('Y');
+                } else if ($periodes[$a]->format('F') == "February") {
+                    $periodes[$a] =  "Februari " . $periodes[$a]->format('Y');
+                } else if ($periodes[$a]->format('F') == "March") {
+                    $periodes[$a] =  "Maret " . $periodes[$a]->format('Y');
+                } else if ($periodes[$a]->format('F') == "May") {
+                    $periodes[$a] =  "Mei " . $periodes[$a]->format('Y');
+                } else if ($periodes[$a]->format('F') == "June") {
+                    $periodes[$a] =  "Juni " . $periodes[$a]->format('Y');
+                } else if ($periodes[$a]->format('F') == "July") {
+                    $periodes[$a] =  "Juli " . $periodes[$a]->format('Y');
+                } else if ($periodes[$a]->format('F') == "August") {
+                    $periodes[$a] =  "Agustus " . $periodes[$a]->format('Y');
+                } else if ($periodes[$a]->format('F') == "October") {
+                    $periodes[$a] =  "Oktober " . $periodes[$a]->format('Y');
+                } else if ($periodes[$a]->format('F') == "December") {
+                    $periodes[$a] =  "Desember " . $periodes[$a]->format('Y');
+                } else {
                     $periodes[$a] =  $periodes[$a]->format('F Y');
                 }
             }
@@ -1279,13 +1281,13 @@ class ProductController extends Controller
                 ['selling_type_id', 1],
                 ['is_sales', 1]
             ])
-            ->join('order_details','order_details.product_id','=','products.id')
-            ->selectRaw('SUM(final_amount) as final_amount, SUM(quantity) as quantity,products.name')
-            ->groupBy('products.id')
-            ->orderBy('quantity','DESC')
-            ->whereBetween('order_details.created_at',[Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
-            ->limit(10)
-            ->get();
+                ->join('order_details', 'order_details.product_id', '=', 'products.id')
+                ->selectRaw('SUM(final_amount) as final_amount, SUM(quantity) as quantity,products.name')
+                ->groupBy('products.id')
+                ->orderBy('quantity', 'DESC')
+                ->whereBetween('order_details.created_at', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->limit(10)
+                ->get();
 
             return response()->json($data);
         } catch (\Exception $e) {
