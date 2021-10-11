@@ -168,6 +168,7 @@ class ManageOutletController extends Controller
             $outlet = Outlet::where('id', '!=', 1);
 
             $now = Carbon::now();
+            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 
             if ($req->time_series == 'lastweek') {
                 $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
@@ -193,17 +194,49 @@ class ManageOutletController extends Controller
                 $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
                     ->groupBy('register_date');
             } else if ($req->time_series == 'lastyear') {
-                $categories = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
+                $endMonth = Carbon::now()->format('Y-m-d');
+
+                // $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+                // $categories = $categories->toArray();
+
+                $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+                $categories = $categories->toArray();
                 $categories = $categories;
+
+                $monthNumber = [];
+                for ($a = 0; $a < count($categories); $a++) {
+                    array_push($monthNumber, $categories[$a]->format('Y-m'));
+                if($categories[$a]->format('F') == "January"){
+                   $categories[$a] =  "Januari " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "February"){
+                   $categories[$a] =  "Februari " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "March"){
+                   $categories[$a] =  "Maret " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "May"){
+                   $categories[$a] =  "Mei " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "June"){
+                   $categories[$a] =  "Juni " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "July"){
+                   $categories[$a] =  "Juli " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "August"){
+                   $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "October"){
+                   $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "December"){
+                   $categories[$a] =  "Desember " . $categories[$a]->format('Y');
+                }else{
+                    $categories[$a] =  $categories[$a]->format('F Y');
+                }
+                }
 
                 $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfYear())
                     ->where('created_at', '<=', Carbon::now()->endOfYear());
 
-                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%m")) as register_date')
+                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m")) as register_date')
                     ->groupBy('register_date');
             }
 
-            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
             $monthNumber = $monthNumber;
 
             $outlet = $outlet->get();
