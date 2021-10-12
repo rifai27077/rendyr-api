@@ -128,7 +128,7 @@ class InvoiceController extends Controller
     // get print data
     public function getDetailedData(Request $req, $id)
     {
-        $data = Invoice::with('order.orderDetails')->find($id);
+        $data = Invoice::with('order.orderDetails')->with('order.orderDetails.product')->find($id);
         $data->status = $data->status == Constant::$INVOICE_UNPAID ? 'Belum lunas' : 'Lunas';
         if (!$data) {
             // data not found response

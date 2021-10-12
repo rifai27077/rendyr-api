@@ -31,6 +31,8 @@ use App\Models\StockJournal;
 use Mockery\Undefined;
 use App\Models\ProductMaterial;
 use App\Models\Quotation;
+use App\Models\QuotationDetail;
+use App\Models\DeliveryOrder;
 
 
 class TestController extends Controller
@@ -119,14 +121,16 @@ class TestController extends Controller
             // ->get();
             // $data = OrderDetails::where('outlet_id',2)->whereBetween('created_at',[Carbon::now()->subDays(30)->format('Y-m-d H:i:s'),Carbon::now()->format('Y-m-d H:i:s')])->get();
 
-            // Query Data
-            $data = User::where([
-                ['outlet_id', 2],
-                ['id', '!=', 3],
-                ['is_owner', 0]
-                
-            ])->has('employee')->get();
-            // $data = User::where('outlet_id', 2)->get();
+            $data = DeliveryOrder::whereId(1)->first();
+            if($data){
+                $order_details = OrderDetail::where('order_id', $data->order_id)->with('product')->get();
+                $data->order_item_list = $order_details;
+
+                $data->invoice_date_display = Carbon::parse($data->invoice_date)->format('d F Y');
+            }
+            
+
+            // Return JSON
             return response()->json($data);
 
 

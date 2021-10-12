@@ -372,7 +372,7 @@ class QuotationController extends Controller
                 // get amount
 
                 $quotation->total_amount = $total_amount+$variance_amount-$discount_amount;
-                $quotation->final_amount = $final_amount+intVal($req->surcharge_amount)+intVal($req->shipping_payment)+$taxAmount;
+                $quotation->final_amount = $final_amount+intVal($req->surcharge_amount)+intVal($req->shipping_payment)+$taxAmount-$discount_amount;
                 $quotation->tax_percentage = intVal($req->tax_percentage);
                 $quotation->total_discount_amount = $discount_amount;
                 
@@ -475,7 +475,7 @@ class QuotationController extends Controller
     public function indexDetail(Request $req,$id)
     {
         try {
-            $data = QuotationDetail::where('outlet_id', $req->outlet_id)->where('quotation_id',$id);
+            $data = QuotationDetail::where('outlet_id', $req->outlet_id)->where('quotation_id',$id)->with('product');
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('product_name', function ($data) {
@@ -488,7 +488,11 @@ class QuotationController extends Controller
                     }
                 })
                 ->addColumn('quantity', function ($data) {
-                    return $data->quantity.' Pcs';
+                    if($data->product->uom_id == 0){
+                        return $data->quantity.' Pcs';
+                    }else{
+                        return $data->quantity.' '.$data->product->uom_name ;
+                    }
                 })
                 ->editColumn('unit_amount', function ($data) {
                     if($data->product_variance_id != null ||$data->product_variance_id != 0){
@@ -518,7 +522,7 @@ class QuotationController extends Controller
     public function byQuotationId(Request $req,$id)
     {
         try {
-            $data = QuotationDetail::where('outlet_id', $req->outlet_id)->where('quotation_id',$id);
+            $data = QuotationDetail::where('outlet_id', $req->outlet_id)->where('quotation_id',$id)->with('product');
             return response()->json($data->get());
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -528,7 +532,7 @@ class QuotationController extends Controller
     public function getDetail(Request $req,$id)
     {
         try {
-            $data = QuotationDetail::find($id);
+            $data = QuotationDetail::with('product')->find($id);
             
             return response()->json($data);
         } catch (\Exception $e) {

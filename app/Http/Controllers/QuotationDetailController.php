@@ -11,7 +11,7 @@ class QuotationDetailController extends Controller
     // get by quotation id
     public function getByQuotationId(Request $req, $quotationId)
     {
-        $data = QuotationDetail::where('quotation_id', $quotationId)->get();
+        $data = QuotationDetail::where('quotation_id', $quotationId)->with('product')->get();
         return response()->json(['data' => $data], 200);
     }
 

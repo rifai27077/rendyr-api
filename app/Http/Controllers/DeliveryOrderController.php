@@ -102,7 +102,7 @@ class DeliveryOrderController extends Controller
             // Query Data
             $data = DeliveryOrder::whereId($id)->first();
             if($data){
-                $order_details = OrderDetail::where('order_id', $data->order_id)->get();
+                $order_details = OrderDetail::where('order_id', $data->order_id)->with('product')->get();
                 $data->order_item_list = $order_details;
 
                 $data->invoice_date_display = Carbon::parse($data->invoice_date)->format('d F Y');

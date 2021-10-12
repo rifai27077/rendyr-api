@@ -82,6 +82,7 @@ class OrderTransactionController extends Controller
     public function get(Request $req, $id)
     {
         $data = Order::with('orderDetails')->with('user')
+            ->with('orderDetails.product')
             ->with('quotation:id,code')
             ->with('invoice')
             ->with('customer:id,address')
