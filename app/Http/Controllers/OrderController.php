@@ -756,7 +756,7 @@ class OrderController extends Controller
     // Get Order Detail
     public function getOrderDetail(Request $req, $orderId)
     {
-        $data = OrderDetail::where('order_id', $orderId);
+        $data = OrderDetail::where('order_id', $orderId)->with('product');
         // Return DataTable
         return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()

@@ -32,7 +32,7 @@ class ProductController extends Controller
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
             'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
-            'uom_id' => 'required|exists:uoms,id',
+            'uom_id' => 'required|exists:uom,id',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:512',
             'name' => 'required|max:255',
             'sales_price' => 'required',

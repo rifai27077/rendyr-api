@@ -123,12 +123,15 @@ class TestController extends Controller
 
             $data = DeliveryOrder::whereId(1)->first();
             if($data){
-                $order_details = OrderDetail::where('order_id', $data->order_id)->with('product')->get();
+                $order_details = OrderDetail::where('order_id', $data->order_id)->join('products','products.id','=','order_details.product_id')->get();
                 $data->order_item_list = $order_details;
+                
 
                 $data->invoice_date_display = Carbon::parse($data->invoice_date)->format('d F Y');
             }
             
+// var_dump($data->order_item_list);
+die;
 
             // Return JSON
             return response()->json($data);
