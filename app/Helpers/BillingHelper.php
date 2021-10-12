@@ -148,7 +148,10 @@ class BillingHelper
         $dayDiff = BillingHelper::getEndDate($outlet_id);
 
         // Check is Outlet been subscribe
-        $isSubscribe = Billing::where('outlet_id', $outlet_id);
+        $isSubscribe = Billing::where([
+            ['outlet_id', $outlet_id],
+            ['workstate_id', 14]
+        ]);
         $isSubscribe->count() != 0 ? $subscribe = true : $subscribe = false;
 
         if (!$subscribe) {      // Not Subscribed

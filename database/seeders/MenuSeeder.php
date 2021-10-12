@@ -359,11 +359,11 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Bantuan',
+            'name' => 'Helpdesk',
             'menu_type_id' => 2,
-            'navigation_to' => '/help/',
-            'icon_url' => 'fa-question-circle',
-            'android_icon' => '@drawable/ic_question_circle_solid',
+            'navigation_to' => 'https://api.whatsapp.com/send/?phone=6281260001247',
+            'icon_url' => 'fab fa-whatsapp',
+            'android_icon' => '@drawable/ic_whatsapp_brands',
             'order' => 49
         ]);
 

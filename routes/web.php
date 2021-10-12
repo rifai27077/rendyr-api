@@ -113,6 +113,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/billing/cancel-billing/{id}', 'BillingController@cancelBilling');
     // check subscribe payment status
     $router->get('/billing/check-subscribe-status/{outlet_id}', 'BillingController@checkSubscribeStatus');
+    // chart billing
+    $router->get('/billing/chart', 'BillingController@chartBilling');
 
 
     /**
@@ -391,6 +393,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/manage-outlet/suspend/{outlet_id}', 'ManageOutletController@suspend');
     // Remind Outlet
     $router->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
+    // Register Chart
+    $router->get('/manage-outlet/register/chart/{outlet_id}', 'ManageOutletController@chartRegister');
 
 
     /**

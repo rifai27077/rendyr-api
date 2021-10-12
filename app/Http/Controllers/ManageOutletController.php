@@ -6,6 +6,7 @@ use App\Models\Message;
 use App\Models\Outlet;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -21,78 +22,80 @@ class ManageOutletController extends Controller
             // Query Data
             $data = Outlet::where('id', '!=', 1);
 
-            
+
             if ($req->startDate && $req->endDate) {
-                $data->whereBetween('end_date', [$req->startDate, $req->endDate]);
+                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-            
-            if($req->active){
-                $data = $data->where('is_suspended', $req->active);
+
+            if ($req->active) {
+                if ($req->active == '1') {
+                    // outlet yang aktif
+                    $data = $data->where('end_date', '>', Carbon::now());
+                } else if ($req->active == '2') {
+                    // outlet yang seminggu lagi expired
+                    $data = $data->where('end_date', '<', Carbon::now()->addDays(7))->where('end_date', '>', Carbon::now());
+                } else if ($req->active == '3') {
+                    // outlet yang sudah expired
+                    $data = $data->where('end_date', '<', Carbon::now());
+                }
             }
 
             // if($req->active == 0){
             //     $data = $data->where('is_suspended', 0);
             // }
-            
-            if($req->is_approach && $req->is_approach != ''){
-                if($req->is_approach == 1){
+
+            if ($req->is_approach && $req->is_approach != '') {
+                if ($req->is_approach == 1) {
                     $data = $data->has('interactions');
-                }else{
+                } else {
                     $data = $data->doesntHave('interactions');
                 }
             }
 
-            if($req->expire_this_week){
-                $data = $data->where('end_date', '<', Carbon::now()->addDays(7));
-            }
-
-
             return DataTables::of($data->orderBy('end_date')->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $now = date('Y-m-d');
-                $datediff = strtotime($data->end_date) - strtotime($now);
-                $finalDateDiff = round($datediff / (60 * 60 * 24));
-                $url = 'manage-outlet';
-                return view('component.manage_outlet_action_column', compact('data', 'url', 'finalDateDiff'))->render();
-            })
-            ->addColumn('suspend_status', function($data) {
-                $data->is_suspended == 1 ? $status = 'Diblokir' : $status = 'Aktif';
-                return $status;
-            })
-            ->addColumn('total_interaction', function($data) {
-                $data = $data->interactions->count();
-                return $data;
-            })
-            ->editColumn('start_date', function($data) {
-                return date('d-m-Y', strtotime($data->start_date));
-            })
-            ->addColumn('owner_email', function($data) {
-                $ownerEmail = User::where([
-                    ['is_owner', 1],
-                    ['outlet_id', $data->id]
-                ])->first();
-                return $ownerEmail->email ?? '';
-            })
-            ->editColumn('end_date', function($data) {
-                return date('d-m-Y', strtotime($data->end_date));
-            })
-            ->editColumn('phone', function($data) {
-                // $item->competenceStandard->code ?? '' && $item->competenceStandard->name ?? '' ? $item->competenceStandard->code . ' ' . $item->competenceStandard->name : '',
-                $ownerEmail = User::where([
-                    ['is_owner', 1],
-                    ['outlet_id', $data->id]
-                ])->first();
-                return $ownerEmail->email ?? '' ? $ownerEmail->email . ' - ' . $data->phone : $data->phone ;
-            })
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $now = date('Y-m-d');
+                    $datediff = strtotime($data->end_date) - strtotime($now);
+                    $finalDateDiff = round($datediff / (60 * 60 * 24));
+                    $url = 'manage-outlet';
+                    return view('component.manage_outlet_action_column', compact('data', 'url', 'finalDateDiff'))->render();
+                })
+                ->addColumn('suspend_status', function ($data) {
+                    $data->is_suspended == 1 ? $status = 'Diblokir' : $status = 'Aktif';
+                    return $status;
+                })
+                ->addColumn('total_interaction', function ($data) {
+                    $data = $data->interactions->count();
+                    return $data;
+                })
+                ->editColumn('start_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->start_date));
+                })
+                ->addColumn('owner_email', function ($data) {
+                    $ownerEmail = User::where([
+                        ['is_owner', 1],
+                        ['outlet_id', $data->id]
+                    ])->first();
+                    return $ownerEmail->email ?? '';
+                })
+                ->editColumn('end_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->end_date));
+                })
+                ->editColumn('phone', function ($data) {
+                    // $item->competenceStandard->code ?? '' && $item->competenceStandard->name ?? '' ? $item->competenceStandard->code . ' ' . $item->competenceStandard->name : '',
+                    $ownerEmail = User::where([
+                        ['is_owner', 1],
+                        ['outlet_id', $data->id]
+                    ])->first();
+                    return $ownerEmail->email ?? '' ? $ownerEmail->email . ' - ' . $data->phone : $data->phone;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -114,12 +117,10 @@ class ManageOutletController extends Controller
                 'message' => 'Berhasil Mensuspend Outlet!',
                 'outlet_id' => $outlet->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -129,7 +130,7 @@ class ManageOutletController extends Controller
     {
         try {
 
-            $user = User::whereHas('userXRole', function(Builder $query) {
+            $user = User::whereHas('userXRole', function (Builder $query) {
                 $query->where('role_id', 1);
             })->where('outlet_id', $req->outlet_id)->first();
 
@@ -152,13 +153,99 @@ class ManageOutletController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Kirim Reminder!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
+    // Get Chart
+    public function chartRegister(Request $req, $outlet_id)
+    {
+        try {
+            // Query Data
+            $outlet = Outlet::where('id', '!=', 1);
+
+            $now = Carbon::now();
+            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+
+            if ($req->time_series == 'lastweek') {
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for ($a = 0; $a < count($categories); $a++) {
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $outlet = $outlet->where('created_at', '>', $now->subDays(6));
+                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
+                    ->groupBy('register_date');
+            } else if ($req->time_series == 'lastmonth') {
+                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for ($a = 0; $a < count($categories); $a++) {
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfMonth())
+                    ->where('created_at', '<=', Carbon::now()->endOfMonth());
+                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
+                    ->groupBy('register_date');
+            } else if ($req->time_series == 'lastyear') {
+                $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
+                $endMonth = Carbon::now()->format('Y-m-d');
+
+                // $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+                // $categories = $categories->toArray();
+
+                $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+                $categories = $categories->toArray();
+                $categories = $categories;
+
+                $monthNumber = [];
+                for ($a = 0; $a < count($categories); $a++) {
+                    array_push($monthNumber, $categories[$a]->format('Y-m'));
+                if($categories[$a]->format('F') == "January"){
+                   $categories[$a] =  "Januari " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "February"){
+                   $categories[$a] =  "Februari " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "March"){
+                   $categories[$a] =  "Maret " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "May"){
+                   $categories[$a] =  "Mei " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "June"){
+                   $categories[$a] =  "Juni " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "July"){
+                   $categories[$a] =  "Juli " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "August"){
+                   $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "October"){
+                   $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
+                }else if($categories[$a]->format('F') == "December"){
+                   $categories[$a] =  "Desember " . $categories[$a]->format('Y');
+                }else{
+                    $categories[$a] =  $categories[$a]->format('F Y');
+                }
+                }
+
+                $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfYear())
+                    ->where('created_at', '<=', Carbon::now()->endOfYear());
+
+                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m")) as register_date')
+                    ->groupBy('register_date');
+            }
+
+            $monthNumber = $monthNumber;
+
+            $outlet = $outlet->get();
+
+            $data = ['value' => [], 'data' => $outlet->pluck('total', 'register_date'), 'categories' => $categories, 'month_number' => $monthNumber];
+            return $data;
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 }
