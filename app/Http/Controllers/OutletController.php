@@ -266,7 +266,7 @@ class OutletController extends Controller
                 'purpose' => 'new-outlet',
                 'outlet_pin' => Crypt::decrypt($outlet->first()->outlet_pin),
             ];
-            Mail::to($req->user_email)->send(new SuccessActivationEmail($data));
+            Mail::to($req->user_email)->subject('Selamat, Akun KASAIR Anda telah aktif')->send(new SuccessActivationEmail($data));
 
             // Return Success Message
             return response()->json([

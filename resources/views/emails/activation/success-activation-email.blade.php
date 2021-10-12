@@ -20,16 +20,17 @@
                 <div class="card-body text-dark">
                     <h4>Hai {{ $data['name'] }}</h4>
                     @if ($data['purpose'] == 'new-account')
-                        <div>Akun Kamu Sudah Berhasil Di Aktivasi, Selamat Menikmati Layanan Dari Kasair</div>
-                        <div>Berikut Pin Toko Kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
+                        <div class="mb-2">Selamat Anda berhasil mengaktifkan akun <span style="font-weight: 800">KASAIR - Aplikasi Kasir Online Andalan UMKM</span>. Saatnya mengelola toko dan bisnis Anda jadi lebih mudah dan optimal.</div>
+                        <div>Berikut PIN toko kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
                     @else
-                        <div>Outlet Kamu Berhasil Dibuat</div>
-                        <div>Nih Pin Outletnya <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
+                        <div>Outlet kamu berhasil dibuat</div>
+                        <div>Berikut PIN outlet kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
                     @endif
                     <ul>
-                        <li>Pin Diatas Digunakan Fitur Buka / Tutup Toko Kamu</li>
-                        <li>Pin Dapat Diubah DiDalam Menu Outlet</li>
+                        <li>PIN diatas digunakan untuk menjalankan fitur <span style="font-weight: 800">Buka / Tutup</span> toko</li>
+                        <li>PIN dapat diubah didalam menu outlet</li>
                     </ul>
+                    <div>Klik <a href="https://kasair.id/app">https://kasair.id/app</a> untuk login.</div>
                 </div>
             </div>
         @endcomponent
@@ -39,8 +40,8 @@
     {{-- Footer --}}
     @slot('footer')
         @component('mail::footer')
-            <img src="http://dev-kasair-api.wellmagicteam.com/image/logo/kasair_header.png" alt="" srcset="" width="120px">
-            <div style="text-align: center">&copy; 2021 KASAIR ALL Rights Reserved</div>
+            <img src="http://dev-kasair-api.wellmagicteam.com/image/logo/Kasair-Logo-baru.png" alt="" srcset="" width="120px">
+            <div style="text-align: center">&copy; 2021 KASAIR All Rights Reserved</div>
         @endcomponent
     @endslot
 @endcomponent

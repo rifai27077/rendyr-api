@@ -31,7 +31,7 @@ class SuccessActivationEmail extends Mailable
 
     public function build()
     {
-        return $this->markdown('emails.activation.success-activation-email');
+        return $this->subject('Selamat, Akun KASAIR Anda telah aktif')->markdown('emails.activation.success-activation-email');
     }
 
 }
