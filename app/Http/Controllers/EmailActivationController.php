@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Models\EmailActivationCode;
 use App\Models\Outlet;
 use App\Models\User;
+use App\Rules\CompanyReferalCode;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -95,68 +96,64 @@ class EmailActivationController extends Controller
     {
         $validator = Validator::make($req->all(), [
             'password' => 'required|min:4|confirmed',
+            'referal_code' => ['nullable', new CompanyReferalCode($req->company_id)],
         ], [
             'password.required' => 'Password Harus Diisi',
             'password.min' => 'Password Minimal 4 Digit',
             'password.confirmed' => 'Konfirmasi Password Tidak Sesuai'
         ]);
-        // Gagal
+        // fail
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        // Berhasil
         try {
             $activate = EmailActivationCode::where('token', $req->token)->first();
             // if ($activate != null) {
-                // if (date('Y-m-d') > $activate->expired_at) {
-                //     // Delete Account and its related
-                //     EmailActivationHelper::deleteAccountData($activate);
-                //     // Delete Code
-                //     $activate->delete();
-                //     // Return Response
-                //     return response()->json([
-                //         'expired' => true,
-                //         'title' => 'error',
-                //         'message' => 'Kode Sudah Kadaluarsa, Harap Ulangi Proses Registrasi Dari Awal',
-                //     ], 422);
-                // } else {
-                    // Query Activate Account
-                    $user = User::where('email', $activate->email)->first();
-                    $newUser = $user;
-                    $user->is_active = 1;
-                    $user->password = Hash::make($req->password);
-                    $user->save();
-                    // Set Outlet Address
-                    $outlet = Outlet::whereId($user->outlet_id)->first();
-                    $outlet->address = $req->address;
-                    $outlet->save();
-                    // Delete Not Activated Account
-                    $user = User::where([
-                        ['email', $activate->email],
-                        ['is_active', 0]
-                    ])->delete();
-                    // Send Email to user to inform his account is successfully activated
-                    $data = [
-                        'name' => $newUser->name,
-                        'purpose' => 'new-account',
-                        'outlet_pin' => Crypt::decrypt($newUser->outlet->outlet_pin ?? '112233')
-                    ];
-                    Mail::to($activate->email)->send(new SuccessActivationEmail($data));
-                    // Delete Activation Code
-                    $activate->delete();
-                    // Return Success Message
+            // if (date('Y-m-d') > $activate->expired_at) {
+            //     // Delete Account and its related
+            //     EmailActivationHelper::deleteAccountData($activate);
+            //     // Delete Code
+            //     $activate->delete();
+            //     // Return Response
+            //     return response()->json([
+            //         'expired' => true,
+            //         'title' => 'error',
+            //         'message' => 'Kode Sudah Kadaluarsa, Harap Ulangi Proses Registrasi Dari Awal',
+            //     ], 422);
+            // } else {
+            // Query Activate Account
+            $user = User::where('email', $activate->email)->first();
+            $newUser = $user;
+            $user->is_active = 1;
+            $user->password = Hash::make($req->password);
+            $user->save();
+            // Set Outlet Address
+            $outlet = Outlet::whereId($user->outlet_id)->first();
+            $outlet->address = $req->address;
+            $outlet->save();
+            // Delete Not Activated Account
+            $user = User::where([
+                ['email', $activate->email],
+                ['is_active', 0]
+            ])->delete();
+            // Send Email to user to inform his account is successfully activated
+            $data = [
+                'name' => $newUser->name,
+                'purpose' => 'new-account',
+                'outlet_pin' => Crypt::decrypt($newUser->outlet->outlet_pin ?? '112233')
+            ];
+            Mail::to($activate->email)->send(new SuccessActivationEmail($data));
+            // Delete Activation Code
+            $activate->delete();
+            // Return Success Message
+            $auth = AuthHelper::signIn($activate->email, $req->password);
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Kode Valid',
+                'data' => $auth,
+            ]);
 
-                    $auth = AuthHelper::signIn($activate->email,$req->password);
-                    // dd($auth);
-
-                    return response()->json([
-                        'title' => 'success',
-                        'message' => 'Kode Valid',
-                        'data' => $auth,
-                    ]);
-
-
-                // }
+            // }
             // } else {
             //     // Return Error Message
             //     return response()->json([
