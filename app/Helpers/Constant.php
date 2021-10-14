@@ -5,6 +5,7 @@ namespace App\Helpers;
 class Constant
 {
 
+    // order time filter
     public static $ORDER_TODAY = 1;
     public static $ORDER_YESTERDAY = 2;
     public static $ORDER_THIS_WEEK = 3;
@@ -17,5 +18,11 @@ class Constant
     public static $INVOICE_VOID = 2;
     public static $INVOICE_NOT_SENT = 0;
     public static $INVOICE_SENT = 1;
+
+    // user company referal code discount
+    public static $COMPANY_REFERAL_DISCOUNT = 10;
+    public static $COMPANY_REFERAL_FEE = 50000;
+
+    public static $COMPANY_REFERAL_LENGTH = 5;
 
 }

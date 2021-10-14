@@ -17,14 +17,14 @@ class EmailActivationHelper
     public static function createCompleteUserAccount($req)
     {
         $data = DB::transaction(function () use ($req) {
-            // Create Company
+            // create company
             $company = new Company;
             $company->name = $req->company_name;
             $company->description = 'Usaha ' . $req->name;
+            $company->owner_referal_code = Str::random(Constant::$COMPANY_REFERAL_LENGTH);
             $company->save();
 
             $dateStart = date('Y-m-d');
-            // $dateEnd = date('Y-m-d', strtotime($dateStart . ' + 14 days'));
             $dateEnd = date('Y-m-d', strtotime($dateStart . ' - 1 days'));
             $websiteImage = [];
             $a = 1;
@@ -39,7 +39,7 @@ class EmailActivationHelper
                 $a++;
             }
 
-            // Create Outlet
+            // create outlet
             $outlet = new Outlet;
             $outlet->company_id = $company->id;
             $outlet->struct_id = 1;
@@ -64,7 +64,7 @@ class EmailActivationHelper
             $outlet->feature_preset = 1;
             $outlet->save();
 
-            // Create Owner Account
+            // create owner account
             $user = new User;
             $user->is_owner = 1;
             $user->outlet_id = $outlet->id;
@@ -76,14 +76,14 @@ class EmailActivationHelper
             $user->description = 'Akun ' . $req->name;
             $user->save();
 
-            // Create Account Role
+            // create account role
             $userXRole = new UserXRole;
             $userXRole->outlet_id = $outlet->id;
             $userXRole->user_id = $user->id;
             $userXRole->role_id = 1;
             $userXRole->save();
 
-            // Create Activation Code
+            // create activation code
             $time = date('Y-m-d H:i');
             $expiredAt = date('Y-m-d H:i', strtotime($time .  ' + 60 minutes'));
             $activation = new EmailActivationCode;
@@ -102,7 +102,6 @@ class EmailActivationHelper
             ];
             return $data;
         });
-
         return $data;
     }
 

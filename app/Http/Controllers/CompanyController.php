@@ -4,13 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Outlet;
 use App\Helpers\BillingHelper;
+use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
 
 class CompanyController extends Controller
 {
-    // Get Outlet List
+
+    // get outlet list
     public function getOutletList($id)
     {
         try {
@@ -35,7 +37,13 @@ class CompanyController extends Controller
         }
     }
 
-    // Update Outlet
+    // get referal code
+    public function getReferalCode($id) {
+        $referalCode = Company::find($id, ['owner_referal_code']);
+        return $referalCode;
+    }
+
+    // update outlet
     public function updateOutlet(Request $req, $outlet_id)
     {
         $validator = Validator::make($req->all(), [
@@ -84,4 +92,5 @@ class CompanyController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
