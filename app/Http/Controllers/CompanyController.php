@@ -16,10 +16,15 @@ class CompanyController extends Controller
         try {
             // Get Outlet
             $data = Outlet::where('company_id', $id)->get();
-            $data->transform(function ($item) {
+            $data->transform(function (Outlet $item) {
                 $subscriptionStatus = BillingHelper::outletStatus($item->id);
                 $dayDiff = $subscriptionStatus['day_diff'];
                 $item['day_diff'] = $dayDiff;
+                $hasPendingBill = 0;
+                if ($item->latestBill) {
+                    $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
+                }
+                $item['has_pending_bill'] = $hasPendingBill;
                 return $item;
             });
             // Return Response
