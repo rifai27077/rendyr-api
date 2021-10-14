@@ -2,56 +2,57 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Constant;
 use Xendit\Xendit;
 
 // require 'vendor/autoload.php';
-use App\Models\Bank;
 use App\Models\Billing;
 use App\Models\Outlet;
 use App\Models\SubscriptionPackage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Validator;
-use Yajra\DataTables\Facades\DataTables;
 
 class XenditController extends Controller
 {
 
-
     // create invoice on xendit
     public function createInvoice(Request $req)
     {
-        // dd($req);
         try {
-
             // Query Insert Data
             $package = SubscriptionPackage::whereId($req->package_id)->first();
-            $outlet = Outlet::whereId($req->outlet_id)->first();
+            $referalDiscount = 0;
+            $xenditReferalDiscount = 0;
 
             $data = new Billing;
-            $data->company_id = $outlet->company->id;
+            $data->company_id = $req->company_id;
+            if ($req->has_referal_discount == 1) {
+                $referalDiscount = intval($package->price) * (Constant::$COMPANY_REFERAL_DISCOUNT / 100);
+                $xenditReferalDiscount = $referalDiscount * $package->duration;
+            }
             $data->outlet_id = $req->outlet_id;
             $data->subscription_package_id = $package->id;
             $data->workstate_id = 12;
-            $data->outlet_name = $outlet->name;
+            $data->outlet_name = $req->outlet_name;
             $data->subscription_package_name = $package->name;
             $data->subscription_package_duration = $package->duration;
-            $data->subscription_package_price = $package->price;
+            $data->subscription_package_price = $package->price - $referalDiscount;
+            $data->tax_amount = $req->ppn;
             $data->workstate_name = 'Unpaid';
             $data->save();
 
             // define xendit amount
             $amountXendit = 0;
-            if(intVal($package->price_before) != 0 ){
-                $amountXendit = ($package->price*$package->duration) + $req->ppn;
-            }else{
-                $amountXendit = $package->price + $req->ppn;
+            if (intVal($package->price_before) != 0) {
+                $amountXendit = ($package->price * $package->duration) + $req->ppn - $xenditReferalDiscount;
+            } else {
+                $amountXendit = $package->price + $req->ppn - $xenditReferalDiscount;
             }
-
             // Query Data
             Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
 
-            $params = ['external_id' => 'KSR-#' . strtotime($data->created_at),
+            $params = [
+                'external_id' => 'KSR-#' . strtotime($data->created_at),
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => $amountXendit
@@ -75,43 +76,40 @@ class XenditController extends Controller
                 'xendit_id' => $bill->xendit_invoice_id,
                 'id' => $bill->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
     // confirm payment from xendit
     public function paymentConfirm(Request $req)
     {
-        if($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN"){
+        if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
 
             try {
                 // get billing
-                $bill = Billing::where('invoice_id',$req->invoice_id)->first();
-    
+                $bill = Billing::where('invoice_id', $req->invoice_id)->first();
+
                 // Query Insert Data
                 $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
                 $outlet = Outlet::whereId($bill->outlet_id)->first();
                 // $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
-                if( $outlet->end_date <= Carbon::now()->format('Y-m-d')){
+                if ($outlet->end_date <= Carbon::now()->format('Y-m-d')) {
                     $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
-                }else{
+                } else {
                     $now = Carbon::now();
-                    $dateDiff = Carbon::parse($outlet->end_date)->diffInDays($now); 
-                    $endDate = Carbon::now()->addDays($subscription->days+$dateDiff+1)->format('Y-m-d');
-    
+                    $dateDiff = Carbon::parse($outlet->end_date)->diffInDays($now);
+                    $endDate = Carbon::now()->addDays($subscription->days + $dateDiff + 1)->format('Y-m-d');
                 }
-    
+
                 // Set Outlet End Date
                 $outlet->update([
                     'end_date' => $endDate,
                     'is_suspended' => 0
                 ]);
-    
+
                 // Set Billing Status
                 $bill->update([
                     'approved_at' => date('Y-m-d H:i:s'),
@@ -123,15 +121,11 @@ class XenditController extends Controller
                     'workstate_id' => 14,
                     'workstate_name' => 'Paid'
                 ]);
-    
             } catch (\Exception $e) {
-    
+
                 // Return Exception Message
                 return response()->json($e->getMessage(), 500);
-    
             }
         }
     }
-
-
 }

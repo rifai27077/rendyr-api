@@ -326,6 +326,9 @@ class BillingController extends Controller
                 'workstate_name' => 'Confirmed'
             ]);
 
+            // add fee to referal code owner company
+            // TODO
+
             // Send Email To Outlet Owner
             $user = User::whereHas('userXRole', function (Builder $query) {
                 $query->where('role_id', 1);

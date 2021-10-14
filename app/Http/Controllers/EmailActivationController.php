@@ -133,10 +133,12 @@ class EmailActivationController extends Controller
             $outlet->address = $req->address;
             $outlet->save();
             // update company referal code
+            $isReferalDiscount = 0;
             if ($req->referal_code != '') {
                 $company = Company::find($outlet->company_id);
                 $company->referal_code = $req->referal_code;
                 $company->save();
+                $isReferalDiscount = 1;
             }
             // delete not activated account
             $user = User::where([

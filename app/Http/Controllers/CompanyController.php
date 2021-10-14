@@ -43,6 +43,17 @@ class CompanyController extends Controller
         return $referalCode;
     }
 
+    // get referal code
+    public function getHasReferalDiscount($id, $outletId) {
+        $hasReferalDiscount = 0;
+        $referalCode = Company::find($id, ['referal_code']);
+        $outlet = Outlet::find($outletId);
+        if ($referalCode != '' && $outlet->latestBill == null) {
+            $hasReferalDiscount = 1;
+        }
+        return $hasReferalDiscount;
+    }
+
     // update outlet
     public function updateOutlet(Request $req, $outlet_id)
     {

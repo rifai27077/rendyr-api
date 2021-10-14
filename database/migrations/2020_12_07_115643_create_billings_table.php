@@ -30,6 +30,7 @@ class CreateBillingsTable extends Migration
             $table->string('subscription_package_name');
             $table->integer('subscription_package_duration');
             $table->integer('subscription_package_price');
+            $table->integer('tax_amount');
             $table->string('workstate_name');
             $table->string('billing_image')->nullable();
             // Batas Waktu Untuk Membayar

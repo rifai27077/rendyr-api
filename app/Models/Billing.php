@@ -18,7 +18,7 @@ class Billing extends Model
     // Definisikan Table
     protected $table = 'billings';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
