@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\AuthHelper;
 use App\Helpers\EmailActivationHelper;
 use App\Mail\SuccessActivationEmail;
+use App\Models\Company;
 use Illuminate\Support\Facades\Mail;
 use App\Models\EmailActivationCode;
 use App\Models\Outlet;
@@ -121,31 +122,37 @@ class EmailActivationController extends Controller
             //         'message' => 'Kode Sudah Kadaluarsa, Harap Ulangi Proses Registrasi Dari Awal',
             //     ], 422);
             // } else {
-            // Query Activate Account
+            // activate account
             $user = User::where('email', $activate->email)->first();
             $newUser = $user;
             $user->is_active = 1;
             $user->password = Hash::make($req->password);
             $user->save();
-            // Set Outlet Address
+            // set outlet address
             $outlet = Outlet::whereId($user->outlet_id)->first();
             $outlet->address = $req->address;
             $outlet->save();
-            // Delete Not Activated Account
+            // update company referal code
+            if ($req->referal_code != '') {
+                $company = Company::find($outlet->company_id);
+                $company->referal_code = $req->referal_code;
+                $company->save();
+            }
+            // delete not activated account
             $user = User::where([
                 ['email', $activate->email],
                 ['is_active', 0]
             ])->delete();
-            // Send Email to user to inform his account is successfully activated
+            // inform user by email
             $data = [
                 'name' => $newUser->name,
                 'purpose' => 'new-account',
                 'outlet_pin' => Crypt::decrypt($newUser->outlet->outlet_pin ?? '112233')
             ];
             Mail::to($activate->email)->send(new SuccessActivationEmail($data));
-            // Delete Activation Code
+            // delete activation code
             $activate->delete();
-            // Return Success Message
+            // response
             $auth = AuthHelper::signIn($activate->email, $req->password);
             return response()->json([
                 'title' => 'success',
