@@ -845,6 +845,17 @@ class ProductController extends Controller
                 }
                 $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
+                if($req->is_employee_commission){
+                    $product->is_employee_commission = $req->is_employee_commission;
+                    $product->is_commission_percent = $req->is_commission_percent;
+                    if ($req->is_commission_percent == 1) {
+                        $commissionAmount = ($req->commission_amount / 100);
+                    } else {
+                        $commissionAmount = str_replace(['.', ','], ['', ''], $req->commission_amount);
+                    }
+                    $product->commission_amount = $commissionAmount;
+                }
+
                 $product->description = $req->description;
                 $product->save();
                 if ($product->is_retail == 1) {
@@ -941,6 +952,20 @@ class ProductController extends Controller
                 }
                 $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
+                if($req->is_employee_commission){
+                    $product->is_employee_commission = $req->is_employee_commission;
+                    $product->is_commission_percent = $req->is_commission_percent;
+                    if ($req->is_commission_percent == 1) {
+                        $commissionAmount = ($req->commission_amount / 100);
+                    } else {
+                        $commissionAmount = str_replace(['.', ','], ['', ''], $req->commission_amount);
+                    }
+                    $product->commission_amount = $commissionAmount;
+                }else{
+                    $product->is_employee_commission = 0;
+                    $product->is_commission_percent = 0;
+                    $product->commission_amount = 0;
+                }
                 $product->description = $req->description;
                 $product->save();
                 if ($product->is_retail == 1) {
