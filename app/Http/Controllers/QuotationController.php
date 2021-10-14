@@ -203,13 +203,13 @@ class QuotationController extends Controller
                 $quotation->final_amount = $req->final_amount;
                 $quotation->tax_amount = $req->tax_amount;
                 $quotation->tax_percentage = $req->tax_percentage;
-                $quotation->surcharge_amount = $req->surcharge_amount;
+                $quotation->surcharge_amount = intVal(str_replace('.','',$req->surcharge_amount));
                 // $quotation->description = $req->description;
-                $quotation->shipping_payment = $req->shipping_payment;
+                $quotation->shipping_payment = intVal(str_replace('.','',$req->shipping_payment));
                 $quotation->description = $req->description;
                 $quotation->status_id = 0;
                
-                if($req->payment_method != 0){
+                if($req->payment_method >= 2){
                     $quotation->payment_method_id = $req->payment_method;
                     $rekName = PaymentMethod::find($quotation->payment_method_id);
                     $quotation->payment_method_name = $rekName->name;
@@ -314,7 +314,7 @@ class QuotationController extends Controller
     // Update Data
     public function update(Request $req,$id)
     {
-        
+        // dd($req);
         $validator = $this->validation($req,$id);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
@@ -372,23 +372,24 @@ class QuotationController extends Controller
                 // get amount
 
                 $quotation->total_amount = $total_amount+$variance_amount-$discount_amount;
-                $quotation->final_amount = $final_amount+intVal($req->surcharge_amount)+intVal($req->shipping_payment)+$taxAmount-$discount_amount;
+                $quotation->final_amount = $final_amount+intVal(str_replace('.','',$req->surcharge_amount))+intVal(str_replace('.','',$req->shipping_payment))+$taxAmount;
                 $quotation->tax_percentage = intVal($req->tax_percentage);
                 $quotation->total_discount_amount = $discount_amount;
                 
         
                 
                 $quotation->tax_amount = $taxAmount;
-                $quotation->surcharge_amount = intVal($req->surcharge_amount);
+                $quotation->surcharge_amount = intVal(str_replace('.','',$req->surcharge_amount));
+                // dd($quotation->surcharge_amount);
                 // $quotation->description = $req->description;
-                $quotation->shipping_payment = intVal($req->shipping_payment);
+                $quotation->shipping_payment = intVal(str_replace('.','',$req->shipping_payment));
                 $quotation->description = $req->description;
                 $quotation->status_id = $req->status_id;
 
-                if($req->payment_method == 2){
-                    // dd($req);
-                    $quotation->payment_method_id = $req->payment_method_id;
+                if($req->payment_method >= 2){
+                    $quotation->payment_method_id = $req->payment_method;
                     $rekName = PaymentMethod::find($quotation->payment_method_id);
+                    // dd($rekName);
                     $quotation->payment_method_name = $rekName->name;
                     
                 }else{
