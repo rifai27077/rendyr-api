@@ -177,6 +177,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
     $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
     $router->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
+    $router->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
     $router->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');
     $router->put('/company/update-outlet/{outlet_id}', 'CompanyController@updateOutlet');
 

@@ -14,6 +14,15 @@ use Illuminate\Support\Facades\DB;
 class EmailActivationHelper
 {
 
+    public static function generateCompanyReferalCode()
+    {
+        do {
+            $random = Str::random(Constant::$COMPANY_REFERAL_LENGTH);
+            $check = Company::where('owner_referal_code', $random);
+        } while ($check->count() != 0);
+        return Str::random(Constant::$COMPANY_REFERAL_LENGTH);
+    }
+
     public static function createCompleteUserAccount($req)
     {
         $data = DB::transaction(function () use ($req) {
@@ -21,7 +30,7 @@ class EmailActivationHelper
             $company = new Company;
             $company->name = $req->company_name;
             $company->description = 'Usaha ' . $req->name;
-            $company->owner_referal_code = Str::random(Constant::$COMPANY_REFERAL_LENGTH);
+            $company->owner_referal_code = EmailActivationHelper::generateCompanyReferalCode();
             $company->save();
 
             $dateStart = date('Y-m-d');
@@ -121,5 +130,4 @@ class EmailActivationHelper
             UserXRole::where('user_id', $data->user_id)->delete();
         });
     }
-
 }

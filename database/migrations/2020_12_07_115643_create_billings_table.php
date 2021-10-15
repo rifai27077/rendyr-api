@@ -24,13 +24,16 @@ class CreateBillingsTable extends Migration
             $table->integer('subscription_package_id');
             $table->integer('workstate_id');
 
+            // referal discount
+            $table->integer('is_referal_discount')->default(0);
+            $table->integer('referal_owner_company_id')->nullable();
+            $table->integer('tax_amount');
             //
             $table->string('outlet_name');
             $table->string('proof_of_payment')->default('');
             $table->string('subscription_package_name');
             $table->integer('subscription_package_duration');
             $table->integer('subscription_package_price');
-            $table->integer('tax_amount');
             $table->string('workstate_name');
             $table->string('billing_image')->nullable();
             // Batas Waktu Untuk Membayar

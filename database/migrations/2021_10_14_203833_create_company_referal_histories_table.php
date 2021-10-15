@@ -17,6 +17,7 @@ class CreateCompanyReferalHistoriesTable extends Migration
             $table->id();
 
             // foreign
+            $table->integer('company_id');
             $table->integer('outlet_member_id');
 
             //

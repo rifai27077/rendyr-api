@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\BillingHelper;
 use App\Helpers\Constant;
 use Xendit\Xendit;
 
@@ -29,6 +30,8 @@ class XenditController extends Controller
             if ($req->has_referal_discount == 1) {
                 $referalDiscount = intval($package->price) * (Constant::$COMPANY_REFERAL_DISCOUNT / 100);
                 $xenditReferalDiscount = $referalDiscount * $package->duration;
+                $data->is_referal_discount = 1;
+                $data->referal_owner_company_id = $req->referal_owner_company_id;
             }
             $data->outlet_id = $req->outlet_id;
             $data->subscription_package_id = $package->id;
@@ -110,6 +113,9 @@ class XenditController extends Controller
                     'is_suspended' => 0
                 ]);
 
+                // give fee to referal code owner
+                BillingHelper::addReferalFee($bill);
+
                 // Set Billing Status
                 $bill->update([
                     'approved_at' => date('Y-m-d H:i:s'),
@@ -128,4 +134,5 @@ class XenditController extends Controller
             }
         }
     }
+
 }

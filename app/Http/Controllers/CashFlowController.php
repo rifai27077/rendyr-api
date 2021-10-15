@@ -141,7 +141,7 @@ class CashFlowController extends Controller
 
             // Filter start_date & end_date
             // $cashflow = Cashflow::where('outlet_id', $req->outlet_id);
-            
+
             if ($req->startDate && $req->endDate) {
                 $data = [];
                 $kredit = CashFlow::where([
@@ -152,10 +152,10 @@ class CashFlowController extends Controller
                     ['is_debit', 1],
                     ['outlet_id',$req->outlet_id]
                 ])->whereBetween('created_at', [$req->startDate, $req->endDate])->selectRaw('SUM(amount) as sumAmountDebit')->get();
-                
+
                 array_push($data,$kredit[0],$debit[0]);
             }
-           
+
             return response()->json($data);
         } catch (\Exception $e) {
 

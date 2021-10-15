@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Outlet;
 use App\Helpers\BillingHelper;
 use App\Models\Company;
+use App\Models\CompanyReferal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
 
 class CompanyController extends Controller
 {
@@ -38,20 +40,48 @@ class CompanyController extends Controller
     }
 
     // get referal code
-    public function getReferalCode($id) {
+    public function getReferalCode($id)
+    {
         $referalCode = Company::find($id, ['owner_referal_code']);
         return $referalCode;
     }
 
-    // get referal code
-    public function getHasReferalDiscount($id, $outletId) {
+    // check has referal discount
+    public function getHasReferalDiscount($id, $outletId)
+    {
         $hasReferalDiscount = 0;
+        $referalOwnerCompanyId = null;
         $referalCode = Company::find($id, ['referal_code']);
         $outlet = Outlet::find($outletId);
         if ($referalCode != '' && $outlet->latestBill == null) {
             $hasReferalDiscount = 1;
+            $referalOwnerCompanyId = Company::where('owner_referal_code', $referalCode['referal_code'])->first()->id ?? null;
         }
-        return $hasReferalDiscount;
+        return response()->json([
+            'has_referal_discount' => $hasReferalDiscount,
+            'referal_owner_company_id' => $referalOwnerCompanyId
+        ], 200);
+    }
+
+    // get referal fee history
+    public function getReferalFeeHistory(Request $req, $id)
+    {
+        $data = CompanyReferal::where('company_id', $id);
+        return DataTables::of($data->get())
+            ->addIndexColumn()
+            ->editColumn('used_date', function ($data) {
+                return date('d-m-Y H:i', strtotime($data->used_date));
+            })
+            ->addColumn('outlet_name', function ($data) {
+                return $data->outletMembers->name ?? '';
+            })
+            ->editColumn('fee', function ($data) {
+                return number_format($data->fee, 0, '.', '.');
+            })
+            ->editColumn('total_fee', function ($data) {
+                return number_format($data->total_fee, 0, '.', '.');
+            })
+            ->make(true);
     }
 
     // update outlet
@@ -103,5 +133,4 @@ class CompanyController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
