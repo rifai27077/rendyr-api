@@ -1227,6 +1227,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // get user by employee id
     $router->get('/user/get-by-employee', 'UserController@getByEmployee');
 
+    /**
+     * Employee Commission
+     */
+    $router->get('/employee-commissions', 'EmployeeCommissionController@index');
+    $router->get('/employee-commissions/users/{userId}', 'EmployeeCommissionController@getByEmployee');
+    $router->get('/employee-commissions/users/{userId}/last-commission', 'EmployeeCommissionController@getLastCommission');
+    $router->post('/employee-commissions/users/{userId}/claim-commission', 'EmployeeCommissionController@claimCommission');
+
 
     /**
      * Vehicle Type Route
