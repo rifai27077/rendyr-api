@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\EmployeeCommission;
+use App\Models\ReferalCode;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
+
+class EmployeeCommissionController extends Controller
+{
+
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'claim_amount' => 'required|numeric'
+        ], [
+            'required' => 'Harap isi nominal saldo',
+            'numeric' => 'Nominal harus berupa angka'
+        ]);
+    }
+
+    // DataTable
+    public function index(Request $req)
+    {
+        try {
+            $data = EmployeeCommission::where([
+                ['outlet_id', $req->outlet_id]
+            ])->orderBy('created_at', 'DESC')->get();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('fee_amount', function ($data) {
+                    return 'Rp ' . number_format($data->fee_amount, 0, '.', '.');
+                })
+                ->editColumn('claim_amount', function ($data) {
+                    return 'Rp ' . number_format($data->claim_amount, 0, '.', '.');
+                })
+                ->editColumn('saldo', function ($data) {
+                    return 'Rp ' . number_format($data->saldo, 0, '.', '.');
+                })
+                ->addColumn('date', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // DataTable
+    public function getByEmployee(Request $req, $userId)
+    {
+        try {
+            $data = EmployeeCommission::where([
+                ['outlet_id', $req->outlet_id],
+                ['user_id', $userId]
+            ])->orderBy('created_at', 'DESC')->get();
+            // dd($data);
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('fee_amount', function ($data) {
+                    return 'Rp ' . number_format($data->fee_amount, 0, '.', '.');
+                })
+                ->editColumn('claim_amount', function ($data) {
+                    return 'Rp ' . number_format($data->claim_amount, 0, '.', '.');
+                })
+                ->editColumn('saldo', function ($data) {
+                    return 'Rp ' . number_format($data->saldo, 0, '.', '.');
+                })
+                ->addColumn('date', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getLastCommission(Request $req, $userId)
+    {
+        $data = EmployeeCommission::where([
+            ['outlet_id', $req->outlet_id],
+            ['user_id', $userId]
+        ])->orderBy('created_at', 'DESC')->first();
+
+        return response()->json($data);
+    }
+
+    // Claim Profit Share
+    public function claimCommission(Request $req, $userId)
+    {
+        $validator = $this->validation($req);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        try {
+            $claimAmount = str_replace(['.', ','], ['', ''], $req->claim_amount);
+            // $saldoBefore = EmployeeCommission::where('outlet_id', $req->outlet_id)->orderBy('id', 'DESC')->first()->saldo ?? 0;
+            $saldoBefore = EmployeeCommission::where([
+                ['user_id', $userId],
+                ['outlet_id', $req->outlet_id],
+                ])->orderBy('created_at', 'DESC')->first()->saldo ?? 0;
+
+            if ($claimAmount > $saldoBefore) {
+                return response()->json([
+                    'claim_amount' => 'Nominal tidak boleh klaim melebihi jumlah saldo'
+                ], 422);
+            }
+            $commissionHistory = new EmployeeCommission();
+            $commissionHistory->outlet_id = $req->outlet_id;
+            $commissionHistory->user_id = $userId;
+            $commissionHistory->claim_amount = $claimAmount;
+            $commissionHistory->fee_amount = 0;
+            $commissionHistory->saldo = $saldoBefore - $commissionHistory->claim_amount;
+            $commissionHistory->save();
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Melakukan Klaim!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+}
