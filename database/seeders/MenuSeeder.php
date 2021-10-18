@@ -691,5 +691,14 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 29
         ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Komisi Karyawan',
+            'menu_type_id' => 2,
+            'navigation_to' => '/employee-commission/',
+            'icon_url' => 'file-invoice-dollar',
+            'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
+            'order' => 40
+        ]);
     }
 }

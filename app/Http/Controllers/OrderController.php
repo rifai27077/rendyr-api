@@ -764,6 +764,31 @@ class OrderController extends Controller
             ->make(true);
     }
 
+    // get detail order for purchase order material
+    public function getDetailOrder(Request $req, $orderId)
+    {
+        try {
+            // Query Data
+            $data = OrderDetail::where([
+                ['order_id', $orderId],
+                ['outlet_id', $req->outlet_id]
+                ])->get();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'order';
+                    $outlet_id = $req->outlet_id;
+                    $purpose = $req->purpose;
+                    return view('component.product_category_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Check New Order
     public function checkNewOrder(Request $req)
     {

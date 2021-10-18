@@ -74,4 +74,9 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         return $this->hasOne(Order::class);
     }
 
+    public function employeeCommission()
+    {
+        return $this->hasMany(EmployeeCommission::class)->orderBy('created_at', 'DESC');
+    }
+
 }

@@ -532,6 +532,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/look-up/outlet/{outletId}', 'OrderController@lookUp');
     // Get Detail Order Delivery
     $router->get('/order/get-order-detail/{orderId}', 'OrderController@getOrderDetail');
+    // Get Detail Order for purchase-order-material
+    $router->get('/order/order-detail/{orderId}', 'OrderController@getDetailOrder');
 
 
     /**
@@ -893,7 +895,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/sum-purchase-order-material', 'PoController@getSumMaterial');
     $router->get('/po/{id}', 'PoController@get');
     $router->get('/po/products/all', 'PoController@fetchProduct');
+    $router->get('/po/get-by-po-number/{poNumber}', 'PoController@getByPoNumber');
     $router->post('/po', 'PoController@store');
+    $router->post('/po-multiple', 'PoController@storeMultiple');
     $router->put('/po/{id}', 'PoController@update');
     $router->delete('/po/{id}', 'PoController@delete');
 
@@ -1231,6 +1235,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Employee Commission
      */
     $router->get('/employee-commissions', 'EmployeeCommissionController@index');
+    $router->get('/employee-commissions/show', 'EmployeeCommissionController@show');
     $router->get('/employee-commissions/users/{userId}', 'EmployeeCommissionController@getByEmployee');
     $router->get('/employee-commissions/users/{userId}/last-commission', 'EmployeeCommissionController@getLastCommission');
     $router->post('/employee-commissions/users/{userId}/claim-commission', 'EmployeeCommissionController@claimCommission');

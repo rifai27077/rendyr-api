@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EmployeeCommission;
 use App\Models\ReferalCode;
+use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
@@ -45,6 +46,35 @@ class EmployeeCommissionController extends Controller
                 ->addColumn('date', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
+                ->addColumn('user_name', function ($data) {
+                    return $data->user->name ?? '';
+                })
+
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // DataTable Listing komisi terakhir masing-masing karyawan
+    public function show(Request $req)
+    {
+        try {
+            $data = User::where([
+                ['outlet_id', $req->outlet_id],
+                ['is_owner', '!=', 1]
+            ])->orderBy('created_at', 'DESC')->get();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('fee_amount', function ($data) {
+                    return 'Rp ' . number_format($data->employeeCommission->first()->fee_amount ?? 0, 0, '.', '.');
+                })
+                ->addColumn('claim_amount', function ($data) {
+                    return 'Rp ' . number_format($data->employeeCommission->first()->claim_amount ?? 0, 0, '.', '.');
+                })
+                ->addColumn('saldo', function ($data) {
+                    return 'Rp ' . number_format($data->employeeCommission->first()->saldo ?? 0, 0, '.', '.');
+                })
 
                 ->make(true);
         } catch (\Exception $e) {
@@ -56,11 +86,11 @@ class EmployeeCommissionController extends Controller
     public function getByEmployee(Request $req, $userId)
     {
         try {
-            $data = EmployeeCommission::where([
+            $data = EmployeeCommission::whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
+            $data = $data->where([
                 ['outlet_id', $req->outlet_id],
                 ['user_id', $userId]
             ])->orderBy('created_at', 'DESC')->get();
-            // dd($data);
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('fee_amount', function ($data) {

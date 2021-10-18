@@ -121,6 +121,9 @@ class ProductMaterialController extends Controller
                 ->addColumn('maintain_stock', function ($data) {
                     return $data->productXProductMaterial->product->maintain_stock ?? 0;
                 })
+                ->addColumn('po_number', function ($data) {
+                    return $data->purchaseOrder->first()->po_number ?? '';
+                })
                 ->editColumn('expired_date', function ($data) {
                     if ($data->expired_date) {
                         return date('d-m-Y', strtotime($data->expired_date));
