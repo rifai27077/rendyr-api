@@ -416,8 +416,12 @@ class CashierHelper
                     $employeeCount = count($item['employees']);
                     if ($employeeCount != 0) {
                         // insert employee commission
-                        foreach ($item['employees'] as $value) {
+                        if ($item['is_commission_percent'] != 1) {
                             $feeAmount = $item['commission_amount'] * $item['quantity'] / $employeeCount;
+                        } else {
+                            $feeAmount = (($orderDetail->amount - $orderDetail->promo_amount) * $item['commission_amount']) * $item['quantity'] / $employeeCount;
+                        }
+                        foreach ($item['employees'] as $value) {
                             $latestSaldo = EmployeeCommission::where('user_id', $value['id'])->orderBy('created_at', 'DESC')->first()->saldo ?? 0;
                             $commission = new EmployeeCommission();
                             $commission->outlet_id = $req->outlet_id;
