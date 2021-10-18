@@ -17,6 +17,7 @@ use App\Models\Order;
 use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
 use App\Models\Customer;
+use App\Models\EmployeeCommission;
 use App\Models\Invoice;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
@@ -411,6 +412,22 @@ class CashierHelper
                     if ($countStock) {
                         CashierHelper::countStock($item);
                         StockJournalHelper::storeFromOrderDetail($orderDetail);
+                    }
+                    $employeeCount = count($item['employees']);
+                    if ($employeeCount != 0) {
+                        // insert employee commission
+                        foreach ($item['employees'] as $value) {
+                            $feeAmount = $item['commission_amount'] * $item['quantity'] / $employeeCount;
+                            $latestSaldo = EmployeeCommission::where('outlet_id', $req->outlet_id)->orderBy('creeated_at', 'DESC')->first()->saldo ?? 0;
+                            $commission = new EmployeeCommission();
+                            $commission->outlet_id = $req->outlet_id;
+                            $commission->user_id = $value['id'];
+                            $commission->order_detail_id = $orderDetail->id;
+                            $commission->fee_amount = $feeAmount;
+                            $commission->claim_amount = 0;
+                            $commission->saldo = $latestSaldo + $feeAmount;
+                            $commission->save();
+                        }
                     }
                 }
             }
