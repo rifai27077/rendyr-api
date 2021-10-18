@@ -418,7 +418,7 @@ class CashierHelper
                         // insert employee commission
                         foreach ($item['employees'] as $value) {
                             $feeAmount = $item['commission_amount'] * $item['quantity'] / $employeeCount;
-                            $latestSaldo = EmployeeCommission::where('outlet_id', $req->outlet_id)->orderBy('creeated_at', 'DESC')->first()->saldo ?? 0;
+                            $latestSaldo = EmployeeCommission::where('user_id', $value['id'])->orderBy('created_at', 'DESC')->first()->saldo ?? 0;
                             $commission = new EmployeeCommission();
                             $commission->outlet_id = $req->outlet_id;
                             $commission->user_id = $value['id'];
