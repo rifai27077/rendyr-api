@@ -113,7 +113,7 @@ class CustomerController extends Controller
             ])->with('customerType:id,name');
             if ($req->has('paginate') && $req->paginate == "true") {
                 $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
-                $data = $data->skip($skip)->take($req->page)->get();
+                $data = $data->skip($skip)->take($req->limit)->get();
             } else {
                 $data = $data->get();
             }

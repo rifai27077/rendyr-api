@@ -43,7 +43,11 @@ class CompanyController extends Controller
     public function getReferalCode($id)
     {
         $referalCode = Company::find($id, ['owner_referal_code']);
-        return $referalCode;
+        $latestTotalFee = CompanyReferal::select('total_fee')->where('company_id', $id)->orderBy('created_at', 'DESC')->first()->total_fee ?? 0;
+        return response()->json([
+            'referal_code' => $referalCode['owner_referal_code'],
+            'total_fee' => $latestTotalFee
+        ], 200);
     }
 
     // check has referal discount

@@ -292,6 +292,30 @@ class UserController extends Controller
         }
     }
 
+    // fetch all employee
+    public function fetchEmployee(Request $req)
+    {
+        // Query Data
+        $data = User::where([
+            ['outlet_id', $req->outlet_id],
+            ['name', 'LIKE', "%$req->search%"],
+            ['is_owner', 0]
+        ])->whereHas('userXRole', function (Builder $query) {
+            $query->where('role_id', '!=', 1);
+        });
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
+        }
+        // Return JSON
+        return response()->json($data->transform(function ($item) {
+            $item['role_name'] = $item->userXRole->role->name ?? 'kesalahan';
+            return collect($item)->forget('user_x_role');
+        }));
+    }
+
 
     // fetch delivery agent
     public function fetchDeliveryAgent(Request $req)
@@ -305,7 +329,8 @@ class UserController extends Controller
                 $query->where('role_id', $this->pengantarRoleId);
             });
             if ($req->has('paginate') && $req->paginate == "true") {
-                $data = collect($data->get())->forPage($req->page, $req->limit)->values()->all();
+                $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+                $data = $data->skip($skip)->take($req->page)->get();
             } else {
                 $data = $data->get();
             }
