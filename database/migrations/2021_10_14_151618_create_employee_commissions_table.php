@@ -25,6 +25,7 @@ class CreateEmployeeCommissionsTable extends Migration
             $table->decimal('fee_amount', 19, 2);
             $table->decimal('claim_amount', 19, 2);
             $table->decimal('saldo', 19, 2);
+            $table->integer('order_workstate_id');
 
             $table->softDeletes();
             $table->timestamps();

@@ -32,7 +32,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
      * @var array
      */
     protected $hidden = [
-        // 'password',
+        'password',
     ];
 
 
@@ -72,6 +72,11 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     public function order()
     {
         return $this->hasOne(Order::class);
+    }
+
+    public function employeeCommission()
+    {
+        return $this->hasMany(EmployeeCommission::class);
     }
 
 }

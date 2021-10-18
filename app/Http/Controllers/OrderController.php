@@ -12,6 +12,7 @@ use App\Models\OrderService;
 use App\Models\OrderTable;
 use App\Models\Payment;
 use App\Models\ProductXProductVariance;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -283,7 +284,7 @@ class OrderController extends Controller
         }
         // filter workstate
         if ($req->workstate_id) {
-            $data->whereHas("orderDelivery", function(Builder $query) use ($req) {
+            $data->whereHas("orderDelivery", function (Builder $query) use ($req) {
                 $query->where("workstate_id", $req->workstate_id);
             });
         }
@@ -547,7 +548,16 @@ class OrderController extends Controller
             if ($manageStock) {
                 $item['stock'] = min($arr);
             }
-            return collect($item)->forget('product');
+            // product commission
+            $employees = [];
+            if ($item->is_employee_commission == 1) {
+                $employees = User::whereHas('employeeCommission', function (Builder $query) use ($item) {
+                    $query->where('order_detail_id', $item['id']);
+                })->get()->makeHidden(['absence_pin']);
+            }
+            $item['employees'] = $employees;
+            return collect($item)->forget('product')
+                ->forget('promo');
         });
         return $data;
     }

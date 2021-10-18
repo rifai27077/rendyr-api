@@ -371,8 +371,9 @@ class CashierHelper
                 $orderDetail->product_id = $item['product_id'];
                 $orderDetail->product_variance_id = $item['product_varian_id'];
                 $orderDetail->product_name = $item['product_name'];
+                // divide order
                 if ($command == 'divide_order') {
-                    // Delete Old `order_details` Data
+                    // delete old order details data
                     OrderDetail::where([
                         ['product_id', $item['product_id']],
                         ['order_id', $order->id]
@@ -386,6 +387,7 @@ class CashierHelper
                 $orderDetail->promo_amount = $item['product_promo'];
                 $orderDetail->total_amount = $item['subtotal'];
                 $orderDetail->tax_amount = ($req->tax_amount / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                // coupon
                 if ($order->coupon) {
                     $couponAmount = $order->coupon->amount;
                     $couponMaxAmount = intval($order->coupon->max_amount);
@@ -402,40 +404,54 @@ class CashierHelper
                 }
                 $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->item_notes = $item['notes'];
+                // if checkout
                 if ($purpose == 'checkout') {
+                    // production room status
                     $orderDetail->product_status_id = 3;
                 }
+                $orderDetail->is_employee_commission = $item['is_employee_commission'];
+                $orderDetail->is_commission_percent = $item['is_commission_percent'];
+                $orderDetail->commission_amount = $item['commission_amount'];
                 $orderDetail->save();
+                // employee commission (if enabled)
+                if ($orderDetail->is_employee_commission == 1) {
+                    if ($item['is_commission_percent'] != 1) {
+                        $feeAmount = $item['commission_amount'] * $item['quantity'] / count($item['employees']);
+                    } else {
+                        $feeAmount = (($orderDetail->amount - $orderDetail->promo_amount) * $item['commission_amount']) * $item['quantity'] / count($item['employees']);
+                    }
+                    // insert to `employee_commissions` table
+                    foreach ($item['employees'] as $value) {
+                        $commission = new EmployeeCommission();
+                        // get employee latest fee total (saldo)
+                        $latestSaldo = EmployeeCommission::where([
+                            ['user_id', $value['id']],
+                            ['order_workstate_id', 2]
+                        ])->orderBy('created_at', 'DESC')
+                            ->first()->saldo ?? 0;
+                        $commission->outlet_id = $req->outlet_id;
+                        $commission->user_id = $value['id'];
+                        $commission->order_detail_id = $orderDetail->id;
+                        $commission->fee_amount = $feeAmount;
+                        $commission->claim_amount = 0;
+                        $commission->saldo = $latestSaldo + $feeAmount;
+                        $commission->order_workstate_id = $order->workstate_id;
+                        $commission->save();
+                    }
+                }
                 $sumQuantity += $item['quantity'];
                 $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
+                // if checkout
                 if ($purpose == 'checkout') {
+                    // count stock
                     if ($countStock) {
                         CashierHelper::countStock($item);
                         StockJournalHelper::storeFromOrderDetail($orderDetail);
                     }
-                    $employeeCount = count($item['employees']);
-                    if ($employeeCount != 0) {
-                        // insert employee commission
-                        if ($item['is_commission_percent'] != 1) {
-                            $feeAmount = $item['commission_amount'] * $item['quantity'] / $employeeCount;
-                        } else {
-                            $feeAmount = (($orderDetail->amount - $orderDetail->promo_amount) * $item['commission_amount']) * $item['quantity'] / $employeeCount;
-                        }
-                        foreach ($item['employees'] as $value) {
-                            $latestSaldo = EmployeeCommission::where('user_id', $value['id'])->orderBy('created_at', 'DESC')->first()->saldo ?? 0;
-                            $commission = new EmployeeCommission();
-                            $commission->outlet_id = $req->outlet_id;
-                            $commission->user_id = $value['id'];
-                            $commission->order_detail_id = $orderDetail->id;
-                            $commission->fee_amount = $feeAmount;
-                            $commission->claim_amount = 0;
-                            $commission->saldo = $latestSaldo + $feeAmount;
-                            $commission->save();
-                        }
-                    }
                 }
             }
         }
+        // point reward for membership
         if ($pointReward && $customerId != 1) {
             $membership = Membership::where('customer_id', $customerId)->first();
             $membership->point_reward = $membership->point_reward + $sumQuantity;

@@ -3,9 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\EmployeeCommission;
-use App\Models\ReferalCode;
-use Carbon\Carbon;
-use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -29,7 +26,8 @@ class EmployeeCommissionController extends Controller
     {
         try {
             $data = EmployeeCommission::where([
-                ['outlet_id', $req->outlet_id]
+                ['outlet_id', $req->outlet_id],
+                ['order_workstate_id', 2]
             ])->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -58,7 +56,8 @@ class EmployeeCommissionController extends Controller
         try {
             $data = EmployeeCommission::where([
                 ['outlet_id', $req->outlet_id],
-                ['user_id', $userId]
+                ['user_id', $userId],
+                ['order_workstate_id', 2]
             ])->orderBy('created_at', 'DESC')->get();
             // dd($data);
             return DataTables::of($data)
@@ -86,7 +85,8 @@ class EmployeeCommissionController extends Controller
     {
         $data = EmployeeCommission::where([
             ['outlet_id', $req->outlet_id],
-            ['user_id', $userId]
+            ['user_id', $userId],
+            ['order_workstate_id', 2]
         ])->orderBy('created_at', 'DESC')->first();
 
         return response()->json($data);
@@ -105,7 +105,8 @@ class EmployeeCommissionController extends Controller
             $saldoBefore = EmployeeCommission::where([
                 ['user_id', $userId],
                 ['outlet_id', $req->outlet_id],
-                ])->orderBy('created_at', 'DESC')->first()->saldo ?? 0;
+                ['order_workstate_id', 2]
+            ])->orderBy('created_at', 'DESC')->first()->saldo ?? 0;
 
             if ($claimAmount > $saldoBefore) {
                 return response()->json([
