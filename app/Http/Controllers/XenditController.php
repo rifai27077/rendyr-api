@@ -65,9 +65,9 @@ class XenditController extends Controller
             $bill = Billing::find($data->id);
             $bill->xendit_invoice_id = $createInvoice['id'];
             // prod
-            // $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
+            $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
             // DEV
-            $bill->invoice_id = 'KSRDEV-#' . strtotime($data->created_at);
+            // $bill->invoice_id = 'KSRDEV-#' . strtotime($data->created_at);
             $bill->save();
 
             // Return JSON
