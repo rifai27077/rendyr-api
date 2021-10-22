@@ -12,6 +12,7 @@ use App\Models\OrderService;
 use App\Models\OrderTable;
 use App\Models\Payment;
 use App\Models\ProductXProductVariance;
+use App\Models\StockJournal;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -769,6 +770,12 @@ class OrderController extends Controller
     {
         try {
             // Query Data
+            // $posts = Post::whereHas('comments', function (Builder $query) {
+            //     $query->where('content', 'like', 'code%');
+            // })->get();
+            // $data = OrderDetail::whereHas('stockJournal', function (Builder $query) {
+            //     $query->where('in_out', 1);
+            // });
             $data = OrderDetail::where([
                 ['order_id', $orderId],
                 ['outlet_id', $req->outlet_id]
@@ -780,6 +787,23 @@ class OrderController extends Controller
                     $outlet_id = $req->outlet_id;
                     $purpose = $req->purpose;
                     return view('component.product_category_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
+                })
+                ->addColumn('source_name', function ($data) {
+                    $stockJournal = StockJournal::where('reference_id', $data->order_id)->where('in_out', 1)->first();
+                    $source_ref = '';
+                    $source_name = '';
+                    if($stockJournal){
+                        $source_ref = $stockJournal->source_ref;
+                        if($source_ref == 0){
+                            $source_name = "Purchase Order";
+                        }else if($source_ref == 1){
+                            $source_name = "Sales Order";
+                        }else if($source_ref == 2){
+                            $source_name = "Kasir";
+                        }
+                    }
+
+                    return $source_name;
                 })
                 ->rawColumns(['action'])
                 ->make(true);

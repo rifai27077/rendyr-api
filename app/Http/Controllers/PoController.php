@@ -1396,6 +1396,44 @@ class PoController extends Controller
         }
     }
 
+    public function getByReferenceId(Request $req, $referenceId)
+    {
+        try {
+            $data = Po::where([
+                ['id', $referenceId],
+                ['outlet_id', $req->outlet_id]
+            ]);
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+            }
+            $data = $data->get();
+            // Query Data
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'product-material';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('unit_price', function ($data) {
+                    return 'Rp ' . number_format($data->unit_price, 0, null, '.');
+                })
+                ->editColumn('po_date', function ($data) {
+                    return Carbon::parse($data->po_date)->format('d-m-Y');
+                })
+                ->addColumn('product_material_name', function ($data) {
+                    return $data->productMaterial->name ?? '';
+                })
+                ->addColumn('supplier_name', function ($data) {
+                    return $data->supplier->name ?? '';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Get 1 Data
     public function get(Request $req, $id)
     {
