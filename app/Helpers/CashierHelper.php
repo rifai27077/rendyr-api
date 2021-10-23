@@ -144,7 +144,6 @@ class CashierHelper
         $agent = User::find($data['agent_id']);
         $workstate = Workstate::find(3);
         $vehicle = Vehicle::find($data['vehicle_id']);
-
         if ($purpose == 'update') {
             $delivery = OrderDelivery::where('order_id', $orderId);
             if ($delivery->count() == 0) {
@@ -166,7 +165,6 @@ class CashierHelper
         $delivery->vehicle_name = $vehicle->name;
         $delivery->workstate_name = $workstate->name;
         $delivery->delivery_date = date('Y-m-d H:i:s');
-
         $delivery->recipient_name = $data['customer_name'];
         $delivery->email = $data['customer_email'];
         $delivery->phone = $data['customer_phone'];
@@ -176,7 +174,6 @@ class CashierHelper
         $delivery->no_shipping = $data['no_shipping'];
         $delivery->description = $data['description'];
         $delivery->save();
-
         if (isset($data['save_customer'])) {
             if ($purpose == 'update') {
                 $customer = Customer::whereId($req->customer_id)->first();
@@ -190,7 +187,6 @@ class CashierHelper
             $customer->phone = $data['customer_phone'];
             $customer->address = $data['customer_address'];
             $customer->save();
-
             $order = Order::whereId($orderId)->first();
             $order->customer_id = $customer->id;
             $order->customer_name = $customer->name;
@@ -415,10 +411,14 @@ class CashierHelper
                 $orderDetail->save();
                 // employee commission (if enabled)
                 if ($orderDetail->is_employee_commission == 1) {
-                    if ($item['is_commission_percent'] != 1) {
-                        $feeAmount = $item['commission_amount'] * $item['quantity'] / count($item['employees']);
-                    } else {
-                        $feeAmount = (($orderDetail->amount - $orderDetail->promo_amount) * $item['commission_amount']) * $item['quantity'] / count($item['employees']);
+                    $employeeCount = count($item['employees']);
+                    $feeAmount = 0;
+                    if ($employeeCount != 0) {
+                        if ($item['is_commission_percent'] != 1) {
+                            $feeAmount = $item['commission_amount'] * $item['quantity'] / $employeeCount;
+                        } else {
+                            $feeAmount = (($orderDetail->amount - $orderDetail->promo_amount) * $item['commission_amount']) * $item['quantity'] / $employeeCount;
+                        }
                     }
                     // insert to `employee_commissions` table
                     foreach ($item['employees'] as $value) {

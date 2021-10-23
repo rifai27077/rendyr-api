@@ -73,22 +73,14 @@ class CustomerController extends Controller
             // Query Data
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'customer';
-                    $outlet_id = $req->outlet_id;
-                    $purpose = $req->purpose;
-                    if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {     // For Cashier Page
-                        $modal = 'customer';
-                        return view('component.cashier_modal_table_action_column', compact('data', 'modal', 'outlet_id'))->render();
-                    } else {    // For Customer Page
-                        return view('component.customer_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
-                    }
-                })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->addColumn('is_membership', function ($data) {
                     return $data->membership ? true : false;
+                })
+                ->addColumn('membership', function ($data) {
+                    return $data->membership ? $data->membership->id : false;
                 })
                 ->addColumn('customer_type_name', function ($data) {
                     return $data->customerType->name ?? '';

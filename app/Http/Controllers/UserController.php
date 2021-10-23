@@ -292,10 +292,28 @@ class UserController extends Controller
         }
     }
 
+    // get employee datatable
+    public function getEmployeeDataTable(Request $req)
+    {
+        // query
+        $data = User::where([
+            ['outlet_id', $req->outlet_id],
+            ['is_owner', 0]
+        ])->whereHas('userXRole', function (Builder $query) {
+            $query->where('role_id', '!=', 1);
+        });
+        return DataTables::of($data->get())
+            ->addIndexColumn()
+            ->addColumn('role_name', function ($item) {
+                return $item->userXRole->role->name ?? 'Kesalahan';
+            })
+            ->make(true);
+    }
+
     // fetch all employee
     public function fetchEmployee(Request $req)
     {
-        // Query Data
+        // query
         $data = User::where([
             ['outlet_id', $req->outlet_id],
             ['name', 'LIKE', "%$req->search%"],

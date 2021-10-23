@@ -56,7 +56,7 @@ class OrderDetail extends Model
         return $this->belongsTo(ProductVariance::class);
     }
 
-    public function employeeCommission()
+    public function employeeCommissions()
     {
         return $this->hasMany(EmployeeCommission::class);
     }

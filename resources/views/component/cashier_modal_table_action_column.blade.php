@@ -28,6 +28,7 @@
         data-total-after-discount="{{ $data->final_amount }}" data-tax-amount="{{ $data->tax_amount }}"
         data-total-promo-amount="{{ $data->total_promo_amount }}"
         data-notes="{{ $data->description }}"
+
         {{-- Paid Order Data (Struct) --}}
         @if ($data->workstate_id == '2')
             data-outlet-name="{{ $data->outlet->name }}"
@@ -169,7 +170,6 @@
 
     {{-- Button Split Billing --}}
     <button class="btn my-1 btn-sm btn-primary btn-split-order" data-toggle="modal" data-target="#modalSplitOrder" data-id="{{ $data->id }}" data-total-promo-amount="{{ $data->total_promo_amount }}">Pecah Tagihan</button>
-
 
     @endif
 

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\BillingHelper;
 use App\Helpers\Constant;
 use Xendit\Xendit;
 
@@ -40,7 +39,7 @@ class XenditController extends Controller
             $data->subscription_package_name = $package->name;
             $data->subscription_package_duration = $package->duration;
             $data->subscription_package_price = $package->price - $referalDiscount;
-            $data->tax_amount = $req->ppn;
+            // $data->tax_amount = $req->ppn;
             $data->workstate_name = 'Unpaid';
             $data->save();
 
@@ -68,10 +67,10 @@ class XenditController extends Controller
             // update billing
             $bill = Billing::find($data->id);
             $bill->xendit_invoice_id = $createInvoice['id'];
-            // prod
-            // $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
+            // PROD
+            $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
             // DEV
-            $bill->invoice_id = 'KSRDEV-#' . strtotime($data->created_at);
+            // $bill->invoice_id = 'KSRDEV-#' . strtotime($data->created_at);
             $bill->save();
 
             // Return JSON
@@ -113,8 +112,8 @@ class XenditController extends Controller
                     'is_suspended' => 0
                 ]);
 
-                // give fee to referal code owner
-                BillingHelper::addReferalFee($bill);
+                // give fee to referal code owner - TODO
+                // BillingHelper::addReferalFee($bill);
 
                 // Set Billing Status
                 $bill->update([
