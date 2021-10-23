@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\CustomerType;
 use App\Models\Membership;
 use App\Models\OrderDetail;
 use App\Models\Payment;
@@ -58,6 +59,9 @@ class CustomerController extends Controller
             }
             if ($req->purpose == 'select') {
                 $data->doesntHave('membership');
+            }
+            if($req->customer_type_id){
+                $data = $data->where('customer_type_id', $req->customer_type_id);
             }
             if (is_numeric($req->loyalFilter)) {
                 if ($req->loyalFilter == 1) {
@@ -135,6 +139,11 @@ class CustomerController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->with('customerType:id,name', 'membership', 'membership.membershipType')->first();
+
+            if($data){
+                $customerType = CustomerType::whereId($data->customer_type_id)->first();
+                $data->customer_type_name = $customerType->name ?? '';
+            }
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
