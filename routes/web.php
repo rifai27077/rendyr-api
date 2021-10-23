@@ -896,6 +896,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/po/{id}', 'PoController@get');
     $router->get('/po/products/all', 'PoController@fetchProduct');
     $router->get('/po/get-by-po-number/{poNumber}', 'PoController@getByPoNumber');
+    $router->get('/po/get-po-detail/{referenceId}', 'PoController@getByReferenceId');
     $router->post('/po', 'PoController@store');
     $router->post('/po-multiple', 'PoController@storeMultiple');
     $router->put('/po/{id}', 'PoController@update');

@@ -56,4 +56,15 @@ class OrderDetail extends Model
         return $this->belongsTo(ProductVariance::class);
     }
 
+    public function stockJournal()
+    {
+        // return $this->hasOne(Price::class)->ofMany([
+        //     'published_at' => 'max',
+        //     'id' => 'max',
+        // ], function ($query) {
+        //     $query->where('published_at', '<', now());
+        // });
+        return $this->hasOne(StockJournal::class, 'reference_id');
+    }
+
 }
