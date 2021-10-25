@@ -26,8 +26,8 @@ class CustomerTypeController extends Controller
         try {
 
             // Query
-            $data = CustomerType::all();
-            return DataTables::of($data)
+            $data = CustomerType::where('outlet_id', $req->outlet_id);
+            return DataTables::of($data->get())
                 ->addIndexColumn()
                 ->addColumn('action', function($data) use($req) {
                     $url = 'customer-type';
@@ -56,7 +56,7 @@ class CustomerTypeController extends Controller
         try {
 
             // Query Data
-            $data = CustomerType::all();
+            $data = CustomerType::where('outlet_id', $req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);
@@ -111,7 +111,8 @@ class CustomerTypeController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
-                'id' => $customerType->id
+                'id' => $customerType->id,
+                'name' => $customerType->name
             ]);
 
         } catch (\Exception $e) {

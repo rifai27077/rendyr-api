@@ -49,6 +49,11 @@ class ProductMaterial extends Model
         return $this->hasMany(Po::class);
     }
 
+    public function purchaseOrder()
+    {
+        return $this->hasMany(Po::class)->orderBy('created_at', 'DESC');
+    }
+
     public function productXProductMaterial()
     {
         return $this->hasOne(ProductXProductMaterial::class);
@@ -73,5 +78,4 @@ class ProductMaterial extends Model
     {
         return $this->hasMany(StockJournal::class);
     }
-
 }

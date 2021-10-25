@@ -333,11 +333,11 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Tipe Pelanggan',
-            'menu_type_id' => 1,
+            'menu_type_id' => 2,
             'navigation_to' => '/customer-type/',
             'icon_url' => 'fa-users',
             'android_icon' => '',
-            'order' => 34
+            'order' => 3
         ]);
 
         DB::table('menus')->insert([
@@ -690,6 +690,15 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-money-bill-wave',
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 29
+        ]);
+
+        DB::table('menus')->insert([
+            'name' => 'Komisi Karyawan',
+            'menu_type_id' => 2,
+            'navigation_to' => '/employee-commission/',
+            'icon_url' => 'fa-file-invoice-dollar',
+            'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
+            'order' => 40
         ]);
     }
 }

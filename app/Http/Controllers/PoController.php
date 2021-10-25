@@ -799,6 +799,9 @@ class PoController extends Controller
                 ->editColumn('quantity', function ($data) {
                     return $data->quantity . ' ' . $data->productMaterial->uom->name ?? 'Pcs';
                 })
+                ->editColumn('po_number', function ($data) {
+                    return $data->po->po_number ?? '';
+                })
                 ->editColumn('total_amount', function ($data) {
                     $total_amount = $data->unit_price * $data->quantity;
                     return 'Rp ' . number_format($total_amount);
@@ -1355,6 +1358,82 @@ class PoController extends Controller
         return response()->json($data);
     }
 
+    public function getByPoNumber(Request $req, $poNumber)
+    {
+        try {
+            $data = Po::where([
+                ['po_number', $poNumber],
+                ['outlet_id', $req->outlet_id]
+            ]);
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+            }
+            $data = $data->get();
+            // Query Data
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'product-material';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('unit_price', function ($data) {
+                    return 'Rp ' . number_format($data->unit_price, 0, null, '.');
+                })
+                ->editColumn('po_date', function ($data) {
+                    return Carbon::parse($data->po_date)->format('d-m-Y');
+                })
+                ->addColumn('product_material_name', function ($data) {
+                    return $data->productMaterial->name ?? '';
+                })
+                ->addColumn('supplier_name', function ($data) {
+                    return $data->supplier->name ?? '';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getByReferenceId(Request $req, $referenceId)
+    {
+        try {
+            $data = Po::where([
+                ['id', $referenceId],
+                ['outlet_id', $req->outlet_id]
+            ]);
+            if ($req->startDate && $req->endDate) {
+                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+            }
+            $data = $data->get();
+            // Query Data
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'product-material';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('unit_price', function ($data) {
+                    return 'Rp ' . number_format($data->unit_price, 0, null, '.');
+                })
+                ->editColumn('po_date', function ($data) {
+                    return Carbon::parse($data->po_date)->format('d-m-Y');
+                })
+                ->addColumn('product_material_name', function ($data) {
+                    return $data->productMaterial->name ?? '';
+                })
+                ->addColumn('supplier_name', function ($data) {
+                    return $data->supplier->name ?? '';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Get 1 Data
     public function get(Request $req, $id)
     {
@@ -1420,6 +1499,59 @@ class PoController extends Controller
                         $data = $ProductXProductMaterial->first();
                         $data->total_unit_price = ($data->quantity * $po->unit_price);
                         $data->save();
+                    }
+                }
+                return $po;
+            });
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $po->id
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Store Multiple Data
+    public function storeMultiple(Request $req)
+    {
+        // Validasi Data
+        // $validator = $this->validation($req);
+        // // Gagal
+        // if ($validator->fails()) {
+        //     return response()->json($validator->errors(), 422);
+        // }
+        // Berhasil
+        try {
+            $po = DB::transaction(function () use ($req) {
+
+                foreach($req->data as $input){
+                    // Query Insert Data
+                    $po = new Po;
+                    $po->outlet_id = $input['outlet_id'];
+                    $po->supplier_id = $input['supplier_id'];
+                    $po->product_material_id = $input['product_material_id'];
+                    $po->is_consignment = $input['is_consignment'];
+                    $po->po_date = $input['po_date'];
+                    $po->po_number = $input['po_number'];
+                    $po->quantity = $input['quantity'];;
+                    $po->total_amount = $input['total_price'] == "" ? 0 : str_replace(['.', ','], ['', ''], $input['total_price']);
+                    $po->unit_price = ($po->total_amount / $po->quantity);
+                    $po->save();
+                    StockJournalHelper::storeFromPo($po);
+                    if ($po->unit_price != 0) {
+                        // Query Update Inventory unit_price field
+                        Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
+                        // Update ProductXProductMaterial total_unit_price
+                        $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id);
+                        if ($ProductXProductMaterial->count() != 0) {
+                            $data = $ProductXProductMaterial->first();
+                            $data->total_unit_price = ($data->quantity * $po->unit_price);
+                            $data->save();
+                        }
                     }
                 }
                 return $po;
