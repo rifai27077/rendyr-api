@@ -50,14 +50,10 @@ class OrderReservationController extends Controller
     public function index(Request $req)
     {
         try {
-            // $data = OrderReservation::where('outlet_id', $req->outlet_id)->orderBy('reservation_date');
             $data = OrderReservation::where('outlet_id', $req->outlet_id);
-            // filter created_at date
-            if ($req->startDate) {
-                $data->whereDate('created_at', '>=', $req->startDate);
-            }
-            if ($req->endDate) {
-                $data->whereDate('created_at', '<=', $req->endDate);
+            // filter periode
+            if ($req->startDate && $req->endDate) {
+                $data->where('created_at', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }
             // filter workstate
             if ($req->workstate_id) {
@@ -82,10 +78,6 @@ class OrderReservationController extends Controller
                     }
                     return $arr;
                 })
-                ->addColumn('action', function ($data) {
-                    return view('component.reservation_action_column', compact('data'))->render();
-                })
-                ->removeColumn('workstate_name')
                 ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -210,5 +202,4 @@ class OrderReservationController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

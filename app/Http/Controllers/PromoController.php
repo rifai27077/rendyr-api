@@ -56,11 +56,6 @@ class PromoController extends Controller
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'promo';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
                 ->addColumn('promo_type_name', function ($data) {
                     if ($data->promoType) {
                         return $data->promoType->name;
@@ -84,7 +79,6 @@ class PromoController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
             // Return Exception Message

@@ -196,7 +196,7 @@ class OrderController extends Controller
         return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->editColumn('customer_name', function ($data) {
-                return $data->orderDelivery->recipient_name;
+                return $data->orderDelivery->recipient_name ?? '';
             })
             ->addColumn('items', function ($data) {
                 $arr = [];
@@ -225,14 +225,6 @@ class OrderController extends Controller
             })
             ->addColumn('payment_status', function ($data) {
                 return $data->workstate_name ?? '';
-            })
-            ->addColumn('action', function ($data) use ($req) {
-                if ($req->role_id == 3) {
-                    $purpose = 'courir';
-                } else {
-                    $purpose = 'cashier';
-                }
-                return view('component.delivery_list_table_action_column', compact('data', 'purpose'))->render();
             })
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));

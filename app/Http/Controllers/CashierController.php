@@ -306,9 +306,9 @@ class CashierController extends Controller
                 // Query Insert Data To `payments` Table
                 CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
                 // Delete Old `employee_commissions` Data
-                EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->delete();
+                EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
                 // Delete Old `order_details` Data
-                OrderDetail::where('order_id', $req->order_id)->delete();
+                OrderDetail::where('order_id', $req->order_id)->forceDelete();
                 // Query Insert Data To `order_details` Table
                 CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
                 return $order;
@@ -448,7 +448,7 @@ class CashierController extends Controller
                     CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
                 }
                 // Delete Old `employee_commissions` Data
-                EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->delete();
+                EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
                 // Delete Old `order_details` Data
                 OrderDetail::where('order_id', $req->order_id)->forceDelete();
                 // Query Insert Data To `order_details` Table
