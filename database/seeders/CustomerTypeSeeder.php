@@ -16,13 +16,15 @@ class CustomerTypeSeeder extends Seeder
 
         // Seed Table
         $db = new CustomerType;
-        $db->name = 'Pelanggan';
-        $db->description = 'Customer yang sudah terdaftar dalam system';
+        $db->outlet_id = 2;
+        $db->name = 'Pelanggan Biasa';
+        $db->description = 'Biasa aja';
         $db->save();
 
         $db = new CustomerType;
-        $db->name = 'Non Pelanggan';
-        $db->description = 'Customer yang belum terdaftar dalam system';
+        $db->outlet_id = 2;
+        $db->name = 'Pelanggan Setia';
+        $db->description = 'Setia banget';
         $db->save();
 
     }

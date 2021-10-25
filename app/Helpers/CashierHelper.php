@@ -127,7 +127,6 @@ class CashierHelper
                 $customer = new Customer;
             }
             $customer->outlet_id = $req->outlet_id;
-            $customer->customer_type_id = 1;
             $customer->name = $data['customer_name'];
             $customer->save();
 
@@ -181,7 +180,6 @@ class CashierHelper
                 $customer = new Customer;
             }
             $customer->outlet_id = $req->outlet_id;
-            $customer->customer_type_id = 1;
             $customer->name = $data['customer_name'];
             $customer->email = $data['customer_email'];
             $customer->phone = $data['customer_phone'];
@@ -229,7 +227,6 @@ class CashierHelper
                     $customer = new Customer;
                 }
                 $customer->outlet_id = $req->outlet_id;
-                $customer->customer_type_id = 1;
                 $customer->name = $data['customer_name'];
                 $customer->email = $data['email'];
                 $customer->phone = $data['customer_phone'];

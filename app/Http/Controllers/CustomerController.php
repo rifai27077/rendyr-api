@@ -60,7 +60,7 @@ class CustomerController extends Controller
             if ($req->purpose == 'select') {
                 $data->doesntHave('membership');
             }
-            if($req->customer_type_id){
+            if ($req->customer_type_id) {
                 $data = $data->where('customer_type_id', $req->customer_type_id);
             }
             if (is_numeric($req->loyalFilter)) {
@@ -132,7 +132,7 @@ class CustomerController extends Controller
                 ['id', $id]
             ])->with('customerType:id,name', 'membership', 'membership.membershipType')->first();
 
-            if($data){
+            if ($data) {
                 $customerType = CustomerType::whereId($data->customer_type_id)->first();
                 $data->customer_type_name = $customerType->name ?? '';
             }
@@ -247,13 +247,10 @@ class CustomerController extends Controller
         }
         // Berhasil
         try {
-            if (!isset($req->customer_type_id)) {
-                $req->customer_type_id = 1;
-            }
             // Query Insert Data
             $customer = new Customer;
             $customer->outlet_id = $req->outlet_id;
-            $customer->customer_type_id = $req->customer_type_id;
+            $customer->customer_type_id = $req->customer_type_id == '' ? null : $req->customer_type_id;
             $customer->name = $req->name;
             $customer->email = $req->email;
             $customer->phone = $req->phone;
@@ -286,7 +283,7 @@ class CustomerController extends Controller
         try {
             // Query Update Data
             $customer = Customer::whereId($id)->first();
-            $customer->customer_type_id = $req->customer_type_id;
+            $customer->customer_type_id = $req->customer_type_id == '' ? null : $req->customer_type_id;
             $customer->name = $req->name;
             $customer->email = $req->email;
             $customer->phone = $req->phone;

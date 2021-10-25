@@ -18,7 +18,7 @@ class CreateCustomersTable extends Migration
 
             // Foreign
             $table->integer('outlet_id');
-            $table->integer('customer_type_id');
+            $table->integer('customer_type_id')->nullable();
 
             //
             // $table->string('code');

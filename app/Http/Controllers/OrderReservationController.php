@@ -164,7 +164,6 @@ class OrderReservationController extends Controller
                 if ($req->save_customer == 1) {
                     $customer = new Customer;
                     $customer->outlet_id = $req->outlet_id;
-                    $customer->customer_type_id = 1;
                     $customer->name = $req->customer_name;
                     $customer->email = $req->email;
                     $customer->phone = $req->phone;
