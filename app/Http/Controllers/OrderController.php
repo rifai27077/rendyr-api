@@ -6,6 +6,7 @@ use App\Helpers\CashierHelper;
 use App\Helpers\Constant;
 use App\Models\Order;
 use App\Models\OrderDelivery;
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
 use App\Models\OrderService;

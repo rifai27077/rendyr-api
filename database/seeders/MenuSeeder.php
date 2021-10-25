@@ -336,7 +336,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/customer-type/',
             'icon_url' => 'fa-users',
-            'android_icon' => '',
+            'android_icon' => '@drawable/ic_users_solid',
             'order' => 3
         ]);
 

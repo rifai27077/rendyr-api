@@ -24,7 +24,7 @@ class CustomerTypeSeeder extends Seeder
         $db->name = 'Non Pelanggan';
         $db->description = 'Customer yang belum terdaftar dalam system';
         $db->save();
-        
+
     }
 
 }

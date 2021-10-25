@@ -68,11 +68,6 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
-            'menu_id' => 34,
-            'role_id' => 4
-        ]);
-
-        DB::table('menu_x_role')->insert([
             'menu_id' => 66,
             'role_id' => 4
         ]);

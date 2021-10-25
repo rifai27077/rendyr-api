@@ -68,9 +68,9 @@ class ProductController extends Controller
             if ($req->from_sales_order) {
                 $data = $data->with('productXProductVariances');
             }
-            if($req->category_id != ""){
+            if ($req->category_id != "") {
                 $category = json_decode($req->category_id);
-                $data = $data->whereIn('product_category_id',$category);
+                $data = $data->whereIn('product_category_id', $category);
             }
             return DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
@@ -83,7 +83,7 @@ class ProductController extends Controller
                 ->addColumn('rate', function ($data) {
                     return $data->rate;
                 })
-               
+
                 ->addColumn('product_image', function ($data) use ($req) {
                     $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
                     return view('component.image_column', compact('image'));
@@ -92,9 +92,9 @@ class ProductController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->editColumn('uom_name', function ($data) {
-                    if($data->uom_name != null){
+                    if ($data->uom_name != null) {
                         return $data->uom_name;
-                    }else{
+                    } else {
                         return "Pcs";
                     }
                 })
