@@ -152,6 +152,7 @@ class EmployeeCommissionController extends Controller
             $commissionHistory->claim_amount = $claimAmount;
             $commissionHistory->fee_amount = 0;
             $commissionHistory->saldo = $saldoBefore - $commissionHistory->claim_amount;
+            $commissionHistory->workstate_id = 2;
             $commissionHistory->save();
 
             // Return Success Message

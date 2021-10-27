@@ -118,6 +118,8 @@ $app->register(\Intervention\Image\ImageServiceProvider::class);
 // Configure MailServiceProvider
 $app->configure('mail');
 
+$app->configure('broadcasting');
+
 $app->alias('mail.manager', Illuminate\Mail\MailManager::class);
 $app->alias('mail.manager', Illuminate\Contracts\Mail\Factory::class);
 
