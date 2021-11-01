@@ -62,7 +62,7 @@ class EmailActivationHelper
                 $outlet->store_type = $req->store_type;
             }
             $outlet->code = '00001';
-            $outlet->is_open = 1;
+            $outlet->is_open = 0;
             $outlet->phone = $req->phone;
             $outlet->start_date = $dateStart;
             $outlet->end_date = $dateEnd;

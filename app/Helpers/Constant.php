@@ -32,4 +32,8 @@ class Constant
     public static $PAYMENT_EWALLET = 4;
     public static $PAYMENT_OTHER = 5;
 
+    // order workstate
+    public static $ORDER_UNPAID = 1;
+    public static $ORDER_PAID = 2;
+
 }

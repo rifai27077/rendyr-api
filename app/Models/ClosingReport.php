@@ -16,7 +16,7 @@ class ClosingReport extends Model
     use SoftDeletes;
 
     // Definisikan Table
-    protected $table = 'payment_methods';
+    protected $table = 'outlet_closing_reports';
 
     // Mass Assignment
     protected $guarded = [];
