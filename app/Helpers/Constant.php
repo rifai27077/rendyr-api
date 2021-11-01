@@ -25,4 +25,11 @@ class Constant
 
     public static $COMPANY_REFERAL_LENGTH = 5;
 
+    // payment methods
+    public static $PAYMENT_CASH = 1;
+    public static $PAYMENT_TRANSFER = 2;
+    public static $PAYMENT_EDC = 3;
+    public static $PAYMENT_EWALLET = 4;
+    public static $PAYMENT_OTHER = 5;
+
 }

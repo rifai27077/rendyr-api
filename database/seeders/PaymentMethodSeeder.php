@@ -84,14 +84,6 @@ class PaymentMethodSeeder extends Seeder
 
         $data = new PaymentMethod;
         $data->outlet_id = 0;
-        $data->name = 'Transfer';
-        $data->image = 'transfer.png';
-        $data->is_e_wallet = '2';
-        $data->description = 'Transfer';
-        $data->save();
-
-        $data = new PaymentMethod;
-        $data->outlet_id = 0;
         $data->name = 'Shopee Pay';
         $data->is_e_wallet = '1';
         $data->image = 'shopeepay.png';

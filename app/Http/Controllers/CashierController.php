@@ -10,6 +10,7 @@ use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\CashierHelper;
+use App\Helpers\Constant;
 use App\Models\EmployeeCommission;
 use App\Models\Membership;
 use App\Models\ReferalCode;
@@ -27,23 +28,27 @@ class CashierController extends Controller
             'product_id.*' => 'required|numeric|exists:App\Models\Product,id',
             'quantity.*' => 'required|numeric'
         ];
-        if ($req->payment_method_id == '2') {
+        if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+            $rules['bank_account'] = 'required|exists:\App\Models\PaymentMethod,id';
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
             $rules['bank_id'] = 'required|exists:\App\Models\Bank,id';
             $rules['struct_edc'] = 'required';
             $rules['card_type'] = 'required';
             $rules['card_number'] = 'required|numeric';
-        } else if ($req->payment_method_id == '3') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
             $rules['e_wallet_id'] = 'required';
-        } else if ($req->payment_method_id == '4') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
             $rules['other_payment_method'] = 'required';
         }
         return Validator::make($req->all(), $rules, [
             'required' => ':attribute harus diisi',
+            'exists' => ':attribute tidak valid',
             'numeric' => ':attribute harus berupa angka',
         ], [
             'customer_id' => 'Pelanggan',
             'product_id' => 'Produk',
             'bank_id' => 'Bank',
+            'bank_account' => 'Rekening bank',
             'e_wallet_id' => 'E-wallet',
             'struct_edc' => 'No struk',
             'card_type' => 'Jenis kartu',

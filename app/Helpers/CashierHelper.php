@@ -468,18 +468,21 @@ class CashierHelper
         $payment->customer_id = $req->customer_id;
         $payment->payment_code = CashierHelper::generateCode($req);
         $payment->payment_amount = $req->cash_payment_amount;
-        if ($req->payment_method_id == '2') {
-            $methodId = '2';
+        if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+            $methodId = Constant::$PAYMENT_TRANSFER;
+            $payment->payment_amount = $req->final_total_after_tax;
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
+            $methodId = Constant::$PAYMENT_EDC;
             $payment->bank_id = $req->bank_id;
             $payment->card_type = $req->card_type;
             $payment->card_number = $req->card_number;
             $payment->struct_edc = $req->struct_edc;
             $payment->payment_amount = $req->final_total_after_tax;
-        } else if ($req->payment_method_id == '3') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
             $methodId = $req->e_wallet_id;
             $payment->e_wallet_id = $req->e_wallet_id;
             $payment->payment_amount = $req->final_total_after_tax;
-        } else if ($req->payment_method_id == '4') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
             $methodId = $req->other_payment_method;
             $payment->payment_amount = $req->final_total_after_tax;
         }
