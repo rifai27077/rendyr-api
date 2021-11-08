@@ -19,7 +19,7 @@ class CreateCustomerTypesTable extends Migration
             // Foreign
             $table->integer('outlet_id');
 
-            // 
+            //
             $table->string('name');
             $table->text('description')->default('');
             $table->softDeletes();
