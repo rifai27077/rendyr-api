@@ -184,8 +184,15 @@ class QuotationController extends Controller
                 $customer = Customer::find($req->customer_id);
                 // customer
                 $quotation->customer_id = $req->customer_id;
-                $quotation->customer_type_id = $customer->customer_type_id;
-                $quotation->customer_type_name = $customer->customerType->name;
+                
+                if($customer->customer_type_id != null){
+                    $quotation->customer_type_id = $customer->customer_type_id;
+                    $quotation->customer_type_name = $customer->customerType->name;
+                }else{
+                    $quotation->customer_type_id = null;
+                    $quotation->customer_type_name = "No Customer Type";
+                }
+
                 $quotation->customer_name = $customer->name;
                 $quotation->customer_address = $customer->address;
 
@@ -212,7 +219,11 @@ class QuotationController extends Controller
                 if($req->payment_method >= 2){
                     $quotation->payment_method_id = $req->payment_method;
                     $rekName = PaymentMethod::find($quotation->payment_method_id);
-                    $quotation->payment_method_name = $rekName->name;
+                    if($rekName != null){
+                        $quotation->payment_method_name = $rekName->name;
+                    }else{
+                        $quotation->payment_method_name = "Cash";
+                    }
                     
                 }else{
                     $quotation->payment_method_id = 1;
@@ -329,8 +340,15 @@ class QuotationController extends Controller
                 $customer = Customer::find($req->customer_id);
                 // customer
                 $quotation->customer_id = $req->customer_id;
-                $quotation->customer_type_id = $customer->customer_type_id;
-                $quotation->customer_type_name = $customer->customerType->name;
+                
+                if($customer->customer_type_id != null){
+                    $quotation->customer_type_id = $customer->customer_type_id;
+                    $quotation->customer_type_name = $customer->customerType->name;
+                }else{
+                    $quotation->customer_type_id = null;
+                    $quotation->customer_type_name = "No Customer Type";
+                }
+
                 $quotation->customer_name = $customer->name;
                 $quotation->customer_address = $customer->address;
                 
@@ -389,8 +407,12 @@ class QuotationController extends Controller
                 if($req->payment_method >= 2){
                     $quotation->payment_method_id = $req->payment_method;
                     $rekName = PaymentMethod::find($quotation->payment_method_id);
-                    // dd($rekName);
-                    $quotation->payment_method_name = $rekName->name;
+                    
+                    if($rekName != null){
+                        $quotation->payment_method_name = $rekName->name;
+                    }else{
+                        $quotation->payment_method_name = "Cash";
+                    }
                     
                 }else{
                     $quotation->payment_method_id = 1;
