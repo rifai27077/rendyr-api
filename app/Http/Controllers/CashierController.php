@@ -10,8 +10,9 @@ use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\CashierHelper;
+use App\Helpers\Constant;
+use App\Models\EmployeeCommission;
 use App\Models\Membership;
-use App\Models\Outlet;
 use App\Models\ReferalCode;
 use Illuminate\Support\Facades\DB;
 
@@ -27,23 +28,27 @@ class CashierController extends Controller
             'product_id.*' => 'required|numeric|exists:App\Models\Product,id',
             'quantity.*' => 'required|numeric'
         ];
-        if ($req->payment_method_id == '2') {
+        if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+            $rules['bank_account'] = 'required|exists:\App\Models\PaymentMethod,id';
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
             $rules['bank_id'] = 'required|exists:\App\Models\Bank,id';
             $rules['struct_edc'] = 'required';
             $rules['card_type'] = 'required';
             $rules['card_number'] = 'required|numeric';
-        } else if ($req->payment_method_id == '3') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
             $rules['e_wallet_id'] = 'required';
-        } else if ($req->payment_method_id == '4') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
             $rules['other_payment_method'] = 'required';
         }
         return Validator::make($req->all(), $rules, [
             'required' => ':attribute harus diisi',
+            'exists' => ':attribute tidak valid',
             'numeric' => ':attribute harus berupa angka',
         ], [
             'customer_id' => 'Pelanggan',
             'product_id' => 'Produk',
             'bank_id' => 'Bank',
+            'bank_account' => 'Rekening bank',
             'e_wallet_id' => 'E-wallet',
             'struct_edc' => 'No struk',
             'card_type' => 'Jenis kartu',
@@ -204,6 +209,8 @@ class CashierController extends Controller
                     CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkout');
                 } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+                    $order->customer_address = $req->order_delivery['customer_address'];
+                    $order->save();
                 } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                     CashierHelper::storeOrderService($req, $req->order_service, $order->id);
                 } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
@@ -294,6 +301,8 @@ class CashierController extends Controller
                     CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkoutSavedOrder');
                 } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+                    $order->customer_address = $req->order_delivery['customer_address'];
+                    $order->save();
                 } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                     CashierHelper::storeOrderService($req, $req->order_service, $order->id);
                 } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
@@ -301,8 +310,10 @@ class CashierController extends Controller
                 }
                 // Query Insert Data To `payments` Table
                 CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
+                // Delete Old `employee_commissions` Data
+                EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
                 // Delete Old `order_details` Data
-                OrderDetail::where('order_id', $req->order_id)->delete();
+                OrderDetail::where('order_id', $req->order_id)->forceDelete();
                 // Query Insert Data To `order_details` Table
                 CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
                 return $order;
@@ -372,6 +383,8 @@ class CashierController extends Controller
                     CashierHelper::storeOrderTable($req->order_table, $order->id, 'save');
                 } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+                    $order->customer_address = $req->order_delivery['customer_address'];
+                    $order->save();
                 } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                     CashierHelper::storeOrderService($req, $req->order_service, $order->id);
                 } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
@@ -432,11 +445,15 @@ class CashierController extends Controller
                     CashierHelper::storeOrderTable($req->order_table, $order->id, 'update');
                 } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id, 'update');
+                    $order->customer_address = $req->order_delivery['customer_address'];
+                    $order->save();
                 } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
                     CashierHelper::storeOrderService($req, $req->order_service, $order->id, 'update');
                 } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
                     CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
                 }
+                // Delete Old `employee_commissions` Data
+                EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
                 // Delete Old `order_details` Data
                 OrderDetail::where('order_id', $req->order_id)->forceDelete();
                 // Query Insert Data To `order_details` Table
@@ -462,5 +479,4 @@ class CashierController extends Controller
         // $data = Payment::where('order_id', )
 
     }
-
 }

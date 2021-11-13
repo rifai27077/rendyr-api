@@ -176,6 +176,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Company Route
      */
     $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
+    $router->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
+    $router->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
+    $router->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');
     $router->put('/company/update-outlet/{outlet_id}', 'CompanyController@updateOutlet');
 
 
@@ -1224,6 +1227,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/users/fetch', 'UserController@fetch');
     // Get User By ID
     $router->get('/user-data/{id}', 'UserController@get');
+    // get user employee datatable
+    $router->get('/user/get-employee-datatable', 'UserController@getEmployeeDataTable');
+    // get user employee
+    $router->get('/user/fetch-employee', 'UserController@fetchEmployee');
     // Get User With `Pengantar` Role
     $router->get('/user/get-delivery-agent', 'UserController@getDeliveryAgentDataTable');
     $router->get('/user/fetch-delivery-agent', 'UserController@fetchDeliveryAgent');

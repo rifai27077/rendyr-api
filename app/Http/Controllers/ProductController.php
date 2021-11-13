@@ -68,9 +68,9 @@ class ProductController extends Controller
             if ($req->from_sales_order) {
                 $data = $data->with('productXProductVariances');
             }
-            if($req->category_id != ""){
+            if ($req->category_id != "") {
                 $category = json_decode($req->category_id);
-                $data = $data->whereIn('product_category_id',$category);
+                $data = $data->whereIn('product_category_id', $category);
             }
             return DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
@@ -83,7 +83,7 @@ class ProductController extends Controller
                 ->addColumn('rate', function ($data) {
                     return $data->rate;
                 })
-               
+
                 ->addColumn('product_image', function ($data) use ($req) {
                     $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
                     return view('component.image_column', compact('image'));
@@ -92,9 +92,9 @@ class ProductController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->editColumn('uom_name', function ($data) {
-                    if($data->uom_name != null){
+                    if ($data->uom_name != null) {
                         return $data->uom_name;
-                    }else{
+                    } else {
                         return "Pcs";
                     }
                 })
@@ -854,7 +854,7 @@ class ProductController extends Controller
                 }
                 $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-                if($req->is_employee_commission){
+                if ($req->is_employee_commission) {
                     $product->is_employee_commission = $req->is_employee_commission;
                     $product->is_commission_percent = $req->is_commission_percent;
                     if ($req->is_commission_percent == 1) {
@@ -961,7 +961,7 @@ class ProductController extends Controller
                 }
                 $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-                if($req->is_employee_commission){
+                if ($req->is_employee_commission) {
                     $product->is_employee_commission = $req->is_employee_commission;
                     $product->is_commission_percent = $req->is_commission_percent;
                     if ($req->is_commission_percent == 1) {
@@ -970,7 +970,7 @@ class ProductController extends Controller
                         $commissionAmount = str_replace(['.', ','], ['', ''], $req->commission_amount);
                     }
                     $product->commission_amount = $commissionAmount;
-                }else{
+                } else {
                     $product->is_employee_commission = 0;
                     $product->is_commission_percent = 0;
                     $product->commission_amount = 0;
@@ -1084,6 +1084,9 @@ class ProductController extends Controller
                 })
                 ->addColumn('product_image', function (ProductXProductVariance $data) use ($req) {
                     return $data->product->image ?? 'default-product.svg';
+                })
+                ->addColumn('varian_name', function (ProductXProductVariance $data) use ($req) {
+                    return $data->productVariance->name ?? '';
                 })
                 ->addColumn('product_name', function ($data) use ($req) {
                     return $data->product->name ?? '';

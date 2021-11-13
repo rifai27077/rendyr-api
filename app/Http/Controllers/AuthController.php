@@ -87,8 +87,9 @@ class AuthController extends Controller
                 'unique' => $arr['activation']->token,
                 'user_role_id' => $arr['user']->userXRole->role_id,
                 'user_role_name' => $arr['user']->userXRole->role->name,
+                'company_id' => $arr['user']->outlet->company_id ?? '',
                 'outlet_id' => $arr['user']->outlet_id,
-                'outlet_name' => $arr['user']->outlet->name,
+                'outlet_name' => $arr['user']->outlet->name ?? '',
                 'tax' => 0,
                 'tax_amount' => 0,
                 'is_open' => 1
@@ -302,5 +303,4 @@ class AuthController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

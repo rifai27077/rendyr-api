@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\CustomerType;
 use App\Models\Membership;
 use App\Models\OrderDetail;
 use App\Models\Payment;
@@ -59,6 +60,9 @@ class CustomerController extends Controller
             if ($req->purpose == 'select') {
                 $data->doesntHave('membership');
             }
+            if ($req->customer_type_id) {
+                $data = $data->where('customer_type_id', $req->customer_type_id);
+            }
             if (is_numeric($req->loyalFilter)) {
                 if ($req->loyalFilter == 1) {
                     $data = $data->orderBy('shopping_amount', 'DESC')->take(20);
@@ -73,22 +77,14 @@ class CustomerController extends Controller
             // Query Data
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'customer';
-                    $outlet_id = $req->outlet_id;
-                    $purpose = $req->purpose;
-                    if (isset($_GET['purpose']) && $_GET['purpose'] == 'cashier') {     // For Cashier Page
-                        $modal = 'customer';
-                        return view('component.cashier_modal_table_action_column', compact('data', 'modal', 'outlet_id'))->render();
-                    } else {    // For Customer Page
-                        return view('component.customer_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
-                    }
-                })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->addColumn('is_membership', function ($data) {
                     return $data->membership ? true : false;
+                })
+                ->addColumn('membership', function ($data) {
+                    return $data->membership ? $data->membership->id : false;
                 })
                 ->addColumn('customer_type_name', function ($data) {
                     return $data->customerType->name ?? '';
@@ -113,7 +109,7 @@ class CustomerController extends Controller
             ])->with('customerType:id,name');
             if ($req->has('paginate') && $req->paginate == "true") {
                 $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
-                $data = $data->skip($skip)->take($req->page)->get();
+                $data = $data->skip($skip)->take($req->limit)->get();
             } else {
                 $data = $data->get();
             }
@@ -135,6 +131,11 @@ class CustomerController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->with('customerType:id,name', 'membership', 'membership.membershipType')->first();
+
+            if ($data) {
+                $customerType = CustomerType::whereId($data->customer_type_id)->first();
+                $data->customer_type_name = $customerType->name ?? '';
+            }
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -246,13 +247,10 @@ class CustomerController extends Controller
         }
         // Berhasil
         try {
-            if (!isset($req->customer_type_id)) {
-                $req->customer_type_id = 1;
-            }
             // Query Insert Data
             $customer = new Customer;
             $customer->outlet_id = $req->outlet_id;
-            $customer->customer_type_id = $req->customer_type_id;
+            $customer->customer_type_id = $req->customer_type_id == '' ? null : $req->customer_type_id;
             $customer->name = $req->name;
             $customer->email = $req->email;
             $customer->phone = $req->phone;
@@ -285,7 +283,7 @@ class CustomerController extends Controller
         try {
             // Query Update Data
             $customer = Customer::whereId($id)->first();
-            $customer->customer_type_id = $req->customer_type_id;
+            $customer->customer_type_id = $req->customer_type_id == '' ? null : $req->customer_type_id;
             $customer->name = $req->name;
             $customer->email = $req->email;
             $customer->phone = $req->phone;

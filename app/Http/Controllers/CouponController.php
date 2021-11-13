@@ -53,11 +53,6 @@ class CouponController extends Controller
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'coupon';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
@@ -72,7 +67,6 @@ class CouponController extends Controller
                     $data->is_percent != 1 ? $coupon = 'Rp ' . number_format($data->amount, 0, null, '.') : false;
                     return $coupon;
                 })
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
             // Return Exception Message

@@ -43,21 +43,25 @@ class InvoiceController extends Controller
     public function checkoutValidation(Request $req)
     {
         $rules = [];
-        if ($req->payment_method_id == 2) {
+        if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+            $rules['bank_account'] = 'required|exists:\App\Models\PaymentMethod,id';
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
             $rules['bank_id'] = 'required|exists:\App\Models\Bank,id';
             $rules['struct_edc'] = 'required';
             $rules['card_type'] = 'required';
             $rules['card_number'] = 'required|numeric';
-        } else if ($req->payment_method_id == '3') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
             $rules['e_wallet_id'] = 'required';
-        } else if ($req->payment_method_id == '4') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
             $rules['other_payment_method'] = 'required';
         }
         return Validator::make($req->all(), $rules, [
             'required' => ':attribute harus diisi',
+            'exists' => ':attribute tidak valid',
             'numeric' => ':attribute harus berupa angka',
         ], [
             'bank_id' => 'Bank',
+            'bank_account' => 'Rekening',
             'e_wallet_id' => 'E-wallet',
             'struct_edc' => 'No struk',
             'card_type' => 'Jenis kartu',
@@ -278,21 +282,24 @@ class InvoiceController extends Controller
             $payment->payment_code = $req->code;
             $payment->payment_amount = $req->payment_amount;
             $payment->change_amount = 0;
-            if ($req->payment_method_id == 1) {
+            if ($req->payment_method_id == Constant::$PAYMENT_CASH) {
                 $payment->change_amount = $req->change_amount;
                 $payment->payment_method_id = 1;
-            } else if ($req->payment_method_id == 2) {
+            } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+                $payment->payment_method_id = $req->bank_account;
+                $payment->payment_amount = $req->final_amount;
+            } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
                 $payment->bank_id = $req->bank_id;
                 $payment->card_type = $req->card_type;
                 $payment->card_number = $req->card_number;
                 $payment->struct_edc = $req->struct_edc;
                 $payment->payment_amount = $req->final_amount;
                 $payment->payment_method_id = 2;
-            } else if ($req->payment_method_id == 3) {
+            } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
                 $payment->e_wallet_id = $req->e_wallet_id;
                 $payment->payment_amount = $req->final_amount;
                 $payment->payment_method_id = $req->e_wallet_id;
-            } else if ($req->payment_method_id == 4) {
+            } else if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
                 $payment->payment_method_id = $req->other_payment_method;
                 $payment->payment_amount = $req->final_amount;
             }

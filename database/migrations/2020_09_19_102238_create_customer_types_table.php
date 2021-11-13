@@ -16,7 +16,10 @@ class CreateCustomerTypesTable extends Migration
         Schema::create('customer_types', function (Blueprint $table) {
             $table->id();
 
-            // 
+            // Foreign
+            $table->integer('outlet_id');
+
+            //
             $table->string('name');
             $table->text('description')->default('');
             $table->softDeletes();

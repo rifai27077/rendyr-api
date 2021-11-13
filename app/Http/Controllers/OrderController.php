@@ -6,6 +6,7 @@ use App\Helpers\CashierHelper;
 use App\Helpers\Constant;
 use App\Models\Order;
 use App\Models\OrderDelivery;
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
 use App\Models\OrderService;
@@ -23,20 +24,25 @@ use Yajra\DataTables\Facades\DataTables;
 
 class OrderController extends Controller
 {
+
     // Website Use Return DataTables JSON
     public function getSavedOrder(Request $req)
     {
-        $data = Order::has('workstate')->where('outlet_id', $req->outlet_id)
+        $data = Order::where('outlet_id', $req->outlet_id)
             ->whereNull('source_input')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
-            });
-        // filter
+            })
+            ->with('payment:order_id,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id')
+            ->with('outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled')
+            ->with('customer:customer_id,name,address,phone')
+            ->with('customer.membership:customer_id,id')
+            ->with('orderDelivery')
+            ->with('orderService')
+            ->with('orderReservation');
+        // filter periode
         if ($req->startDate && $req->endDate) {
-            // $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
-            // dd(Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             $data->where('transaction_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('transaction_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
-            // dd($data);
         }
         // filter workstate
         if ($req->workstate_id) {
@@ -53,27 +59,21 @@ class OrderController extends Controller
         ])->count();
         return DataTables::of($data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-            ->editColumn('customer_name', function ($data) {
-                return $data->customer_name;
-            })
             ->editColumn('final_amount', function ($data) {
                 return 'Rp ' .  number_format($data->final_amount, 0, null, '.');
-            })
-            ->editColumn('customer_email', function ($data) {
-                $data->customer_id == 1 ? $email = '-' : $email = $data->customer->email;
-                return $email;
-            })
-            ->editColumn('workstate_name', function ($data) {
-                return $data->workstate->name ?? '';
             })
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
-            ->addColumn('order_type_name', function ($data) {
-                return $data->order_type_name;
-            })
-            ->addColumn('order_services', function ($data) {
-                return $data->orderService;
+            ->addColumn('printer', function ($data) {
+                $arr = [];
+                foreach ($data->orderDetails as $index => $value) {
+                    array_push($arr, $value->product->room_type);
+                    if (in_array(1, $arr) && in_array(2, $arr)) {
+                        return true;
+                    }
+                }
+                return $arr;
             })
             ->addColumn('order_items', function ($data) {
                 $arr = [];
@@ -81,13 +81,6 @@ class OrderController extends Controller
                     array_push($arr, "$value->quantity x $value->product_name");
                 }
                 return $arr;
-            })
-            ->addColumn('count', function () use ($count) {
-                return $count;
-            })
-            ->addColumn('action', function ($data) {
-                $modal = 'order';
-                return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
             })
             ->make(true);
     }
@@ -187,12 +180,9 @@ class OrderController extends Controller
             ['outlet_id', $req->outlet_id],
             ['order_type_id', 3]
         ])->whereNull('source_input');
-        // filter date
-        if ($req->startDate) {
-            $data->whereDate('transaction_date', '>=', $req->startDate);
-        }
-        if ($req->endDate) {
-            $data->whereDate('transaction_date', '<=', $req->endDate);
+        // filter periode
+        if ($req->startDate && $req->endDate) {
+            $data->where('transaction_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('transaction_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
         }
         // filter workstate
         if ($req->workstate_id) {
@@ -207,7 +197,7 @@ class OrderController extends Controller
         return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->editColumn('customer_name', function ($data) {
-                return $data->orderDelivery->recipient_name;
+                return $data->orderDelivery->recipient_name ?? '';
             })
             ->addColumn('items', function ($data) {
                 $arr = [];
@@ -236,14 +226,6 @@ class OrderController extends Controller
             })
             ->addColumn('payment_status', function ($data) {
                 return $data->workstate_name ?? '';
-            })
-            ->addColumn('action', function ($data) use ($req) {
-                if ($req->role_id == 3) {
-                    $purpose = 'courir';
-                } else {
-                    $purpose = 'cashier';
-                }
-                return view('component.delivery_list_table_action_column', compact('data', 'purpose'))->render();
             })
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
@@ -284,7 +266,7 @@ class OrderController extends Controller
         }
         // filter workstate
         if ($req->workstate_id) {
-            $data->whereHas("orderDelivery", function(Builder $query) use ($req) {
+            $data->whereHas("orderDelivery", function (Builder $query) use ($req) {
                 $query->where("workstate_id", $req->workstate_id);
             });
         }
@@ -357,26 +339,31 @@ class OrderController extends Controller
     // Get Service Order
     public function getServiceOrder(Request $req)
     {
-        $data = Order::has('workstate')->where('outlet_id', $req->outlet_id)
+        $data = Order::where('outlet_id', $req->outlet_id)
+            ->where('order_type_id', 5)
             ->whereNull('source_input')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
-            });
-        // filter date
-        if ($req->startDate) {
-            $data->whereDate('transaction_date', '>=', $req->startDate);
-        }
-        if ($req->endDate) {
-            $data->whereDate('transaction_date', '<=', $req->endDate);
+            })
+            ->with('payment:order_id,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id')
+            ->with('outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled')
+            ->with('customer:customer_id,name,address,phone')
+            ->with('customer.membership:customer_id,id')
+            ->with('orderDelivery')
+            ->with('orderService')
+            ->with('orderReservation');
+        // filter periode
+        if ($req->startDate && $req->endDate) {
+            $data->where('transaction_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('transaction_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
         }
         // filter workstate
         if ($req->workstate_id) {
             $data = $data->where('workstate_id', $req->workstate_id);
         }
-        return DataTables::of($data->where('order_type_id', 5)->orderBy('created_at', 'DESC')->get())
+        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
             ->addColumn('receiver_name', function ($data) {
-                return $data->orderService->receiver_name;
+                return $data->orderService->receiver_name ?? '';
             })
             ->addColumn('items', function ($data) {
                 $arr = [];
@@ -402,10 +389,6 @@ class OrderController extends Controller
             })
             ->addColumn('payment_status', function ($data) {
                 return $data->workstate_name;
-            })
-            ->addColumn('action', function ($data) {
-                $modal = 'order';
-                return view('component.cashier_modal_table_action_column', compact('data', 'modal'))->render();
             })
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
@@ -548,7 +531,16 @@ class OrderController extends Controller
             if ($manageStock) {
                 $item['stock'] = min($arr);
             }
-            return collect($item)->forget('product');
+            // product commission
+            $employees = [];
+            if ($item->is_employee_commission == 1) {
+                $employees = User::whereHas('employeeCommission', function (Builder $query) use ($item) {
+                    $query->where('order_detail_id', $item['id']);
+                })->get()->makeHidden(['absence_pin']);
+            }
+            $item['employees'] = $employees;
+            return collect($item)->forget('product')
+                ->forget('promo');
         });
         return $data;
     }

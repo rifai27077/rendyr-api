@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\EmployeeCommission;
-use App\Models\ReferalCode;
 use App\Models\User;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -30,7 +28,8 @@ class EmployeeCommissionController extends Controller
     {
         try {
             $data = EmployeeCommission::where([
-                ['outlet_id', $req->outlet_id]
+                ['outlet_id', $req->outlet_id],
+                ['order_workstate_id', 2]
             ])->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -42,6 +41,9 @@ class EmployeeCommissionController extends Controller
                 })
                 ->editColumn('saldo', function ($data) {
                     return 'Rp ' . number_format($data->saldo, 0, '.', '.');
+                })
+                ->addColumn('unformated_saldo', function ($data) {
+                    return $data->saldo;
                 })
                 ->addColumn('date', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
@@ -72,6 +74,9 @@ class EmployeeCommissionController extends Controller
                 ->addColumn('claim_amount', function ($data) {
                     return 'Rp ' . number_format($data->employeeCommission->first()->claim_amount ?? 0, 0, '.', '.');
                 })
+                ->addColumn('unformated_saldo', function ($data) {
+                    return $data->employeeCommission->first()->saldo ?? 0;
+                })
                 ->addColumn('saldo', function ($data) {
                     return 'Rp ' . number_format($data->employeeCommission->first()->saldo ?? 0, 0, '.', '.');
                 })
@@ -89,7 +94,8 @@ class EmployeeCommissionController extends Controller
             $data = EmployeeCommission::whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             $data = $data->where([
                 ['outlet_id', $req->outlet_id],
-                ['user_id', $userId]
+                ['user_id', $userId],
+                ['order_workstate_id', 2]
             ])->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -116,7 +122,8 @@ class EmployeeCommissionController extends Controller
     {
         $data = EmployeeCommission::where([
             ['outlet_id', $req->outlet_id],
-            ['user_id', $userId]
+            ['user_id', $userId],
+            ['order_workstate_id', 2]
         ])->orderBy('created_at', 'DESC')->first();
 
         return response()->json($data);
@@ -135,7 +142,8 @@ class EmployeeCommissionController extends Controller
             $saldoBefore = EmployeeCommission::where([
                 ['user_id', $userId],
                 ['outlet_id', $req->outlet_id],
-                ])->orderBy('created_at', 'DESC')->first()->saldo ?? 0;
+                ['order_workstate_id', 2]
+            ])->orderBy('created_at', 'DESC')->first()->saldo ?? 0;
 
             if ($claimAmount > $saldoBefore) {
                 return response()->json([
@@ -148,6 +156,7 @@ class EmployeeCommissionController extends Controller
             $commissionHistory->claim_amount = $claimAmount;
             $commissionHistory->fee_amount = 0;
             $commissionHistory->saldo = $saldoBefore - $commissionHistory->claim_amount;
+            $commissionHistory->order_workstate_id = 2;
             $commissionHistory->save();
 
             // Return Success Message

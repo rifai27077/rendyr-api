@@ -33,7 +33,7 @@ class MenuHelper
         // bisnis & kasir
         $group = "Bisnis & Kasir";
         $i = 1;
-        while ($i <= 7) {
+        while ($i <= 8) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -48,8 +48,8 @@ class MenuHelper
         $menus = [];
         // produk
         $group = "Produk";
-        $i = 8;
-        while ($i <= 13) {
+        $i = 9;
+        while ($i <= 14) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -64,8 +64,8 @@ class MenuHelper
         $menus = [];
         // bahan baku
         $group = "Bahan Baku & Resep";
-        $i = 14;
-        while ($i <= 16) {
+        $i = 15;
+        while ($i <= 17) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -80,8 +80,8 @@ class MenuHelper
         $menus = [];
         // sales
         $group = "Penjualan";
-        $i = 17;
-        while ($i <= 20) {
+        $i = 18;
+        while ($i <= 21) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -96,8 +96,8 @@ class MenuHelper
         $menus = [];
         // membership
         $group = "Keanggotaan & Pemasaran";
-        $i = 21;
-        while ($i <= 23) {
+        $i = 22;
+        while ($i <= 24) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -112,8 +112,8 @@ class MenuHelper
         $menus = [];
         // split printer
         $group = "Produksi & Split Printer";
-        $i = 24;
-        while ($i <= 25) {
+        $i = 25;
+        while ($i <= 26) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -128,8 +128,8 @@ class MenuHelper
         $menus = [];
         // keuangan
         $group = "Keuangan";
-        $i = 26;
-        while ($i <= 29) {
+        $i = 27;
+        while ($i <= 30) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -144,8 +144,8 @@ class MenuHelper
         $menus = [];
         // self service
         $group = "Self Service Order";
-        $i = 30;
-        while ($i <= 31) {
+        $i = 31;
+        while ($i <= 32) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -160,8 +160,8 @@ class MenuHelper
         $menus = [];
         // laporan
         $group = "Laporan";
-        $i = 32;
-        while ($i <= 37) {
+        $i = 33;
+        while ($i <= 38) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -176,8 +176,8 @@ class MenuHelper
         $menus = [];
         // outlet
         $group = "Outlet";
-        $i = 38;
-        while ($i <= 41) {
+        $i = 39;
+        while ($i <= 43) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -192,8 +192,8 @@ class MenuHelper
         $menus = [];
         // pengaturan
         $group = "pengaturan";
-        $i = 42;
-        while ($i <= 48) {
+        $i = 44;
+        while ($i <= 50) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],
@@ -208,8 +208,8 @@ class MenuHelper
         $menus = [];
         // lainnya
         $group = "Lainnya";
-        $i = 49;
-        while ($i <= 50) {
+        $i = 51;
+        while ($i <= 52) {
             array_push($menus, [
                 "menu_name" => $data[$i]['name'],
                 "menu_icon" => $data[$i]['android_icon'],

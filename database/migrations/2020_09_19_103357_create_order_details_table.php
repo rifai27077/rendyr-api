@@ -25,8 +25,10 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('product_variance_id')->default(0);
 
             //
+            $table->integer('is_employee_commission')->default(0);
+            $table->integer('is_commission_percent')->default(0);
+            $table->decimal('commission_amount', 19, 2)->default(0);
             $table->string('product_name');
-            $table->string('uom_name');
             $table->integer('quantity');
             $table->decimal('unit_amount', 19, 2);
             $table->decimal('amount', 19, 2);
