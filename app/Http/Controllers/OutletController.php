@@ -622,7 +622,7 @@ class OutletController extends Controller
     }
 
 
-    // Change Status Outletenv
+    // Change Status Outlet
     public function changeStatus(Request $req, $id)
     {
         // Validasi Data
@@ -640,6 +640,7 @@ class OutletController extends Controller
                 $message = 'Outlet Berhasil Di Buka';
                 SellingReportHelper::insertOpeningReport($req, $id);
             } else {
+                SellingReportHelper::insertClosingReport($req, $id);
                 if ($req->print_report == 1) {
                     $reportData = SellingReportHelper::getClosingReport($id);
                 }
@@ -655,7 +656,6 @@ class OutletController extends Controller
                 } else {
                     $message = 'Outlet Berhasil Di Tutup';
                 }
-                SellingReportHelper::insertClosingReport($req, $id);
             }
             // Return Success Message
             return response()->json([
@@ -669,7 +669,6 @@ class OutletController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Validate Pin
     public function validatePin(Request $req, $id)
