@@ -129,7 +129,7 @@ class SellingReportHelper
         if (!$data) {
             return null;
         }
-        $paymentMethod = PaymentMethod::where('outlet_id', $outletId)->whereIn('is_e_wallet', [1, 2, 3])->get();
+        $paymentMethod = PaymentMethod::whereIn('is_e_wallet', [1, 2, 3])->get();
         // order details
         $arr['order_details'] = OrderDetail::where('outlet_id', $outletId)->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
