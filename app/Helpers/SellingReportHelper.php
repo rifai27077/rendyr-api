@@ -189,12 +189,16 @@ class SellingReportHelper
 
     public static function getTodayPaidTransactionCount($outletId)
     {
-        return Payment::where('outlet_id', $outletId)->whereDate("created_at", date('Y-m-d'))->count();
+        return Payment::where('outlet_id', $outletId)
+            ->whereDate("created_at", date('Y-m-d'))->count();
     }
 
     public static function getTodayUnpaidTransactionCount($outletId)
     {
-        return Payment::where('outlet_id', $outletId)->whereDate("created_at", date('Y-m-d'))->count();
+        return Order::where([
+            ['outlet_id', $outletId],
+            ['workstate_id', Constant::$ORDER_UNPAID]
+        ])->whereDate("created_at", date('Y-m-d'))->count();
     }
 
     public static function getTodayUnpaidOrderAmount($outletId)
