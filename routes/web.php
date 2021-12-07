@@ -424,6 +424,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menu-master/{id}', 'MenuController@get_master');
     // Get Sidebar Menu
     $router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
+    $router->get('/new-menu-burger/{id}', 'MenuController@getNewSidebar');
     // Get Sidebar Menu
     $router->get('/menu-android/{id}', 'MenuController@getSidebarAndroid');
     // Get sidebar laporan/report
