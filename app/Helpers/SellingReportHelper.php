@@ -129,7 +129,7 @@ class SellingReportHelper
         if (!$data) {
             return null;
         }
-        $paymentMethod = PaymentMethod::whereIn('is_e_wallet', [1, 2, 3])->get();
+        $paymentMethod = PaymentMethod::where('outlet_id', $outletId)->whereIn('is_e_wallet', [1, 2, 3])->get();
         // order details
         $arr['order_details'] = OrderDetail::where('outlet_id', $outletId)->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
@@ -140,12 +140,6 @@ class SellingReportHelper
         // total amount
         $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
             ->whereDate("transaction_date", date('Y-m-d'))->first()->final_amount ?? 0);
-        // total cash
-        $arr['cash_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-            ->whereDate("transaction_date", date('Y-m-d'))
-            ->whereHas('payment', function (Builder $query) {
-                $query->where('payment_method_id', 1);
-            })->first()->final_amount ?? 0);
         // total non cash detail
         $arr['cash_label'] = "cash";
         foreach ($paymentMethod as $value) {
@@ -227,7 +221,7 @@ class SellingReportHelper
         $cashFlow = CashFlow::where([
             ['outlet_id', $outletId],
         ])->whereDate('created_at', Carbon::now())->get();
-        $actualTotalAmount = $req->actual_total_amount != '' ? str_replace([',', '.'], ['', ''], $req->actual_total_amount) : 0;
+        $actualTotalAmount = $req->actual_cash != '' ? str_replace([',', '.'], ['', ''], $req->actual_total_amount) : 0;
         $cashFlowDebit = 0;
         $cashFlowKredit = 0;
         $cashFlowBalance = 0;
