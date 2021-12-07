@@ -221,7 +221,7 @@ class SellingReportHelper
         $cashFlow = CashFlow::where([
             ['outlet_id', $outletId],
         ])->whereDate('created_at', Carbon::now())->get();
-        $actualTotalAmount = $req->actual_cash != '' ? str_replace([',', '.'], ['', ''], $req->actual_total_amount) : 0;
+        $actualTotalAmount = $req->actual_cash != '' ? str_replace([',', '.'], ['', ''], $req->actual_cash) : 0;
         $cashFlowDebit = 0;
         $cashFlowKredit = 0;
         $cashFlowBalance = 0;
