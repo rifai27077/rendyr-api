@@ -313,7 +313,7 @@ class MenuHelper
         } else if ($id == Constant::$ROLE_ADMIN) {
             $loop = MenuHelper::$admin;
         }
-        foreach ($loop as $key => $value) {
+        foreach ($loop as $value) {
             $group = $value[0];
             while ($i <= $value[1]) {
                 array_push($menus, [
@@ -338,4 +338,5 @@ class MenuHelper
         }
         return $arr;
     }
+
 }
