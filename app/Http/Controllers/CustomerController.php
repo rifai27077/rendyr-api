@@ -131,7 +131,6 @@ class CustomerController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->with('customerType:id,name', 'membership', 'membership.membershipType')->first();
-
             if ($data) {
                 $customerType = CustomerType::whereId($data->customer_type_id)->first();
                 $data->customer_type_name = $customerType->name ?? '';
