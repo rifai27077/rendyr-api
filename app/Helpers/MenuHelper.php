@@ -8,16 +8,16 @@ class MenuHelper
     private static $owner = [
         ['Bisnis & Kasir', 8],
         ['Produk', 14],
-        ['Bahan Baku & Resep', 17],
-        ['Penjualan', 21],
-        ['Keanggotaan & Pemasaran', 24],
-        ['Produksi & Split Printer', 26],
-        ['Keuangan', 30],
-        ['Self Service Order', 32],
-        ['Laporan', 38],
-        ['Outlet', 43],
-        ['pengaturan', 50],
-        ['Lainnya', 52]
+        ['Bahan Baku & Resep', 18],
+        ['Penjualan', 22],
+        ['Keanggotaan & Pemasaran', 25],
+        ['Produksi & Split Printer', 27],
+        ['Keuangan', 31],
+        ['Self Service Order', 33],
+        ['Laporan', 39],
+        ['Outlet', 44],
+        ['pengaturan', 51],
+        ['Lainnya', 53]
     ];
 
     private static $admin = [
