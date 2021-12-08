@@ -86,13 +86,21 @@ class SellingReportHelper
         $topCountAmount = 0;
         $top = $top->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->where('deleted_at', null)->limit(1)->first();
+        })->select('product_name','final_amount', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->where('deleted_at', null)->limit(1)->first();
 
+        // if (isset($top->product_id)) {
+        //     $topCount = OrderDetail::where('product_id', $top->product_id)->whereHas('order', function (Builder $query) {
+        //         $query->where('workstate_id', 2);
+        //     })->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->count();
+        //     $topCountAmount = $top->product->sales_price * $topCount;
+        // } else {
+        //     $topCount = 0;
+        // }
         if (isset($top->product_id)) {
             $topCount = OrderDetail::where('product_id', $top->product_id)->whereHas('order', function (Builder $query) {
                 $query->where('workstate_id', 2);
             })->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->count();
-            $topCountAmount = $top->product->sales_price * $topCount;
+            $topCountAmount = $top->final_amount * $topCount;
         } else {
             $topCount = 0;
         }
@@ -100,12 +108,20 @@ class SellingReportHelper
         $bottomCountAmount = 0;
         $bottom = $bottom->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->select('product_name', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
+        })->select('product_name','final_amount','product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
+        // if (isset($bottom->product_id)) {
+        //     $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->whereHas('order', function (Builder $query) {
+        //         $query->where('workstate_id', 2);
+        //     })->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->count();
+        //     $bottomCountAmount = $bottom->product->sales_price * $bottomCount;
+        // } else {
+        //     $bottomCount = 0;
+        // }
         if (isset($bottom->product_id)) {
             $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->whereHas('order', function (Builder $query) {
                 $query->where('workstate_id', 2);
             })->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->count();
-            $bottomCountAmount = $bottom->product->sales_price * $bottomCount;
+            $bottomCountAmount = $bottom->final_amount * $bottomCount;
         } else {
             $bottomCount = 0;
         }
@@ -123,25 +139,26 @@ class SellingReportHelper
         return $result;
     }
 
-    public static function getClosingReport($outlet_id)
+    public static function getClosingReport($outletId)
     {
+        $data = ClosingReport::where('outlet_id', $outletId)->first();
+        if (!$data) {
+            return null;
+        }
         $paymentMethod = PaymentMethod::whereIn('is_e_wallet', [1, 2, 3])->get();
-        $arr['date'] = date('d-m-Y H:i');
-        $arr['order_details'] = OrderDetail::where('outlet_id', $outlet_id)->whereHas('order', function (Builder $query) {
+        // order details
+        $arr['order_details'] = OrderDetail::where('outlet_id', $outletId)->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
             $query->whereDate("transaction_date", date('Y-m-d'));
         })->get()->transform(function ($item) {
             return collect($item)->forget('order');
         });
+        // total amount
         $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
             ->whereDate("transaction_date", date('Y-m-d'))->first()->final_amount ?? 0);
-        $arr['cash_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-            ->whereDate("transaction_date", date('Y-m-d'))
-            ->whereHas('payment', function (Builder $query) {
-                $query->where('payment_method_id', 1);
-            })->first()->final_amount ?? 0);
+        // total non cash detail
         $arr['cash_label'] = "cash";
-        foreach ($paymentMethod as $key => $value) {
+        foreach ($paymentMethod as $value) {
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_label'] = str_replace('_', ' ', strtolower($value->name));
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
                 ->whereDate('transaction_date', date('Y-m-d'))
@@ -150,7 +167,10 @@ class SellingReportHelper
                 })
                 ->first()->final_amount ?? 0);
         }
-        return $arr;
+        return [
+            'closing_data' => $data,
+            'details' => $arr
+        ];
     }
 
     public static function getTodayCashSelling($outletId)
@@ -205,6 +225,8 @@ class SellingReportHelper
         $startingCash = $req->starting_cash != '' ? str_replace([',', '.'], ['', ''], $req->starting_cash) : 0;
         $report = new ClosingReport();
         $report->outlet_id = $outletId;
+        $report->staff_id = $req->staff_id;
+        $report->staff_name = $req->staff_name;
         $report->time_open = Carbon::now();
         $report->starting_cash = $startingCash;
         $report->save();
@@ -215,7 +237,7 @@ class SellingReportHelper
         $cashFlow = CashFlow::where([
             ['outlet_id', $outletId],
         ])->whereDate('created_at', Carbon::now())->get();
-        $actualTotalAmount = $req->actual_total_amount != '' ? str_replace([',', '.'], ['', ''], $req->actual_total_amount) : 0;
+        $actualTotalAmount = $req->actual_cash != '' ? str_replace([',', '.'], ['', ''], $req->actual_cash) : 0;
         $cashFlowDebit = 0;
         $cashFlowKredit = 0;
         $cashFlowBalance = 0;
@@ -248,5 +270,4 @@ class SellingReportHelper
         $report->difference = abs($report->system_total_amount - $report->actual_total_amount);
         $report->save();
     }
-
 }

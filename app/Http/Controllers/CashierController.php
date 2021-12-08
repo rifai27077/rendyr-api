@@ -159,7 +159,7 @@ class CashierController extends Controller
         try {
             $order = DB::transaction(function () use ($req) {
                 $coupon = Coupon::whereId($req->coupon_id)->first();
-                if ($req->payment_method_id == 4) {
+                if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
                     $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
                 } else {
                     $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();

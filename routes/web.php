@@ -1010,6 +1010,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Profit and Defisit report
     $router->get('/profit-defisit-report', 'ProfitDefisitReportController@index');
+    $router->get('/commision-summary', 'ProfitDefisitReportController@commision');
 
     // absence Report
     // get data absence by presence

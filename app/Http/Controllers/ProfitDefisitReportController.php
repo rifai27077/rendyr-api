@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-
+use App\Models\EmployeeCommission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -117,6 +117,46 @@ class ProfitDefisitReportController extends Controller
 
         return response()->json($data);
         
+    }
+
+    public function commision(Request $req){
+
+        if($req->date_type == "days"){
+            $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+
+        }else if($req->date_type == "thisDay"){
+            $dateStart =Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+
+        }else if($req->date_type == "thisMonth"){
+            $dateStart =Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
+
+        }else if($req->date_type == "lastMonth"){
+            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
+
+        }else if($req->date_type == "year"){
+            $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+            $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+
+        }else if($req->date_type == "custom"){
+            $dateStart = Carbon::parse($req->dateStart)
+            ->startOfDay()        
+            ->toDateTimeString();
+
+            $dateEnd = Carbon::parse($req->dateEnd)
+            ->endOfDay()         
+            ->toDateTimeString();
+        }
+
+        $data = EmployeeCommission::selectRaw("sum(fee_amount) as fee")
+                ->where('outlet_id',$req->id)
+                ->whereBetween('created_at',[$dateStart,$dateEnd])
+                ->get();
+
+        return response()->json($data);
     }
 
 

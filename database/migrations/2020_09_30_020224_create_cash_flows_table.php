@@ -20,7 +20,7 @@ class CreateCashFlowsTable extends Migration
             $table->integer('outlet_id');
             $table->integer('expense_category_id')->default(1);
 
-            // 
+            //
             $table->string('name');
             $table->text('description')->default('');
             $table->integer('is_debit');

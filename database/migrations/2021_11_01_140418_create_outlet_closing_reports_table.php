@@ -18,8 +18,10 @@ class CreateOutletClosingReportsTable extends Migration
 
             // Foreign
             $table->integer('outlet_id');
+            $table->integer('staff_id');
 
             //
+            $table->string('staff_name');
             $table->dateTime('time_open');
             $table->dateTime('time_close')->nullable();
             $table->decimal('starting_cash', 19, 2);
