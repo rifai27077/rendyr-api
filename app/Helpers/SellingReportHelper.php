@@ -157,13 +157,19 @@ class SellingReportHelper
         $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
             ->whereDate("transaction_date", date('Y-m-d'))->first()->final_amount ?? 0);
         // total non cash detail
-        $arr['cash_label'] = "cash";
+        $arr['edc_label'] = "EDC";
+        $arr['edc_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
+            ->whereDate('transaction_date', date('Y-m-d'))
+            ->whereHas('payment', function (Builder $query) {
+                $query->where('payment_method_id', Constant::$PAYMENT_EDC);
+            })
+            ->first()->final_amount ?? 0);
         foreach ($paymentMethod as $value) {
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_label'] = str_replace('_', ' ', strtolower($value->name));
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
                 ->whereDate('transaction_date', date('Y-m-d'))
-                ->whereHas('payment', function (Builder $query) {
-                    $query->where('payment_method_id', 1);
+                ->whereHas('payment', function (Builder $query) use ($value) {
+                    $query->where('payment_method_id', $value->id);
                 })
                 ->first()->final_amount ?? 0);
         }
@@ -199,12 +205,16 @@ class SellingReportHelper
 
     public static function getTodayPaidTransactionCount($outletId)
     {
-        return Payment::where('outlet_id', $outletId)->whereDate("created_at", date('Y-m-d'))->count();
+        return Payment::where('outlet_id', $outletId)
+            ->whereDate("created_at", date('Y-m-d'))->count();
     }
 
     public static function getTodayUnpaidTransactionCount($outletId)
     {
-        return Payment::where('outlet_id', $outletId)->whereDate("created_at", date('Y-m-d'))->count();
+        return Order::where([
+            ['outlet_id', $outletId],
+            ['workstate_id', Constant::$ORDER_UNPAID]
+        ])->whereDate("created_at", date('Y-m-d'))->count();
     }
 
     public static function getTodayUnpaidOrderAmount($outletId)

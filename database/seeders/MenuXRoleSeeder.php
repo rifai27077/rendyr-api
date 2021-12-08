@@ -340,6 +340,11 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
+            'menu_id' => 73,
+            'role_id' => 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
             'menu_id' => 34,
             'role_id' => 1
         ]);
@@ -611,12 +616,12 @@ class MenuXRoleSeeder extends Seeder
             'role_id' => 6
         ]);
 
-        // ================== Staf Kasir =============
-
         DB::table('menu_x_role')->insert([
-            'menu_id' => 1,
-            'role_id' => 2
+            'menu_id' => 73,
+            'role_id' => 6
         ]);
+
+        // ================== Staf Kasir =============
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 2,

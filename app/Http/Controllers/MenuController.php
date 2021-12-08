@@ -19,7 +19,6 @@ class MenuController extends Controller
             $data = Menu::whereHas('menuXRole', function (Builder $role) {
                 $role->where('role_id', 4);
             })->where('menu_type_id', 1)->orderBy('order', 'asc')->get();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -58,6 +57,23 @@ class MenuController extends Controller
             })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
             // Return JSON
             return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getNewSidebar($id)
+    {
+        try {
+            // Query Data
+            $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
+                $role->where('role_id', $id);
+            })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
+            // Return JSON
+            $arr = MenuHelper::transformWeb($data, $id);
+            return response()->json($arr);
         } catch (\Exception $e) {
 
             // Return Exception Message
