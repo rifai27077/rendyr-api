@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Carbon;
 use App\Models\DeliveryOrder;
+use App\Models\EmployeeCommission;
 
 
 class TestController extends Controller
@@ -69,8 +70,8 @@ class TestController extends Controller
             //     $dateEnd = Carbon::now()->endOfMonth()->format('Y-m-d H:i:s');
 
 
-            $dateStart = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
-            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+            // $dateStart = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
+            // $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
             // dd($dateStart,$dateEnd);
 
@@ -92,17 +93,19 @@ class TestController extends Controller
             // ->get();
             // $data = OrderDetails::where('outlet_id',2)->whereBetween('created_at',[Carbon::now()->subDays(30)->format('Y-m-d H:i:s'),Carbon::now()->format('Y-m-d H:i:s')])->get();
 
-            $data = DeliveryOrder::whereId(1)->first();
-            if ($data) {
-                $order_details = OrderDetail::where('order_id', $data->order_id)->join('products', 'products.id', '=', 'order_details.product_id')->get();
-                $data->order_item_list = $order_details;
+            // $data = DeliveryOrder::whereId(1)->first();
+            // if ($data) {
+            //     $order_details = OrderDetail::where('order_id', $data->order_id)->join('products', 'products.id', '=', 'order_details.product_id')->get();
+            //     $data->order_item_list = $order_details;
 
 
-                $data->invoice_date_display = Carbon::parse($data->invoice_date)->format('d F Y');
-            }
+            //     $data->invoice_date_display = Carbon::parse($data->invoice_date)->format('d F Y');
+            // }
 
-            // var_dump($data->order_item_list);
-            die;
+            // // var_dump($data->order_item_list);
+            // die;
+
+            
 
             // Return JSON
             return response()->json($data);
