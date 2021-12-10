@@ -1382,5 +1382,4 @@ $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
-$router->get('/no-auth-commission/{id}', 'CommissionController@getComplete');
 // $router->get('/products/get-best-sell', 'ProductController@bestSell');

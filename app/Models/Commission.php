@@ -42,13 +42,13 @@ class Commission extends Model
     public function product()
     {
         return $this->hasManyThrough(Product::class, CommissionXProduct::class, 'commission_id', 'id', 'id', 'product_id')
-            ->select(['products.id', 'products.name', 'products.image', 'products.sales_price']);
+            ->select(['products.id', 'products.name', 'products.image', 'products.sales_price', 'products.product_category_id']);
     }
 
     public function employee()
     {
         return $this->hasManyThrough(User::class, CommissionXEmployee::class, 'commission_id', 'id', 'id', 'employee_id')
-            ->select(['users.id', 'users.name']);
+            ->select(['users.id', 'users.name', 'users.profile_image']);
     }
 
 }

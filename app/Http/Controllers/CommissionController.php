@@ -44,6 +44,7 @@ class CommissionController extends Controller
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
             return DataTables::of($data->get())
+                ->addIndexColumn()
                 ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -126,6 +127,7 @@ class CommissionController extends Controller
             $data->outlet_id = $req->has('outlet_id') ? $req->outlet_id : 0;
             $data->name = $req->has('name') ? $req->name : '';
             $data->amount = $req->has('amount') ? str_replace(['.', ','], ['', ''], $req->amount) : 0;
+            $data->description = $req->has('description') ? $req->description : '';
             $data->save();
             // insert commission_x_product
             foreach ($req->products as $key => $value) {
@@ -163,7 +165,7 @@ class CommissionController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        DB::transaction(function () use ($req, $id) {
+        return DB::transaction(function () use ($req, $id) {
             // insert data
             $data = Commission::find($id);
             if (!$data) {
@@ -176,13 +178,12 @@ class CommissionController extends Controller
             $data->outlet_id = $req->has('outlet_id') ? $req->outlet_id : $data->outlet_id;
             $data->name = $req->has('name') ? $req->name : $data->name;
             $data->amount = $req->has('amount') ? str_replace(['.', ','], ['', ''], $req->amount) : $data->amount;
+            $data->description = $req->has('description') ? $req->description : '';
             $data->save();
             // delete old commission_x_employee
-            $oldXEmployee = CommissionXEmployee::where('commission_id', $data->id)->first();
-            if ($oldXEmployee) $oldXEmployee->forceDelete();
+            $oldXEmployee = CommissionXEmployee::where('commission_id', $data->id)->forceDelete();
             // delete old commission_x_product
-            $oldXProduct = CommissionXProduct::where('commission_id', $data->id)->first();
-            if ($oldXProduct) $oldXProduct->forceDelete();
+            $oldXProduct = CommissionXProduct::where('commission_id', $data->id)->forceDelete();
             // insert commission_x_product
             foreach ($req->products as $key => $value) {
                 $relation = new CommissionXProduct();
