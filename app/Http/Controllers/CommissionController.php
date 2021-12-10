@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Commission;
 use App\Models\CommissionXEmployee;
 use App\Models\CommissionXProduct;
+use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -83,6 +85,33 @@ class CommissionController extends Controller
         }
     }
 
+    // get data with its related
+    public function getComplete($id)
+    {
+        try {
+            $data = Commission::with('product', 'employee')
+                ->find($id);
+            $data->product->transform(function(Product $item) {
+                $item->category_name = $item->productCategory->name ?? '';
+                return collect($item)->forget('product_category');
+            });
+            $data->employee->transform(function(User $item) {
+                $item->role_name = $item->userXRole->role->name ?? '';
+                return collect($item)->forget('user_x_role');
+            });
+            if (!$data) {
+                return response()->json([
+                    'title' => 'not found',
+                    'message' => 'data tidak ditemukan',
+                    'id' => $id
+                ], 204);
+            }
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // store
     public function store(Request $req)
     {
@@ -103,7 +132,7 @@ class CommissionController extends Controller
                 $relation = new CommissionXProduct();
                 $relation->outlet_id = $data->outlet_id;
                 $relation->commission_id = $data->id;
-                $relation->product_id = $value['product_id'];
+                $relation->product_id = $value;
                 $relation->commission_name = $data->name;
                 $relation->commission_amount = $data->amount;
                 $relation->save();
@@ -113,7 +142,7 @@ class CommissionController extends Controller
                 $relation = new CommissionXEmployee();
                 $relation->outlet_id = $data->outlet_id;
                 $relation->commission_id = $data->id;
-                $relation->employee_id = $value['employee_id'];
+                $relation->employee_id = $value;
                 $relation->commission_name = $data->name;
                 $relation->commission_amount = $data->amount;
                 $relation->save();
@@ -159,7 +188,7 @@ class CommissionController extends Controller
                 $relation = new CommissionXProduct();
                 $relation->outlet_id = $data->outlet_id;
                 $relation->commission_id = $data->id;
-                $relation->product_id = $value['product_id'];
+                $relation->product_id = $value;
                 $relation->commission_name = $data->name;
                 $relation->commission_amount = $data->amount;
                 $relation->save();
@@ -169,7 +198,7 @@ class CommissionController extends Controller
                 $relation = new CommissionXEmployee();
                 $relation->outlet_id = $data->outlet_id;
                 $relation->commission_id = $data->id;
-                $relation->employee_id = $value['employee_id'];
+                $relation->employee_id = $value;
                 $relation->commission_name = $data->name;
                 $relation->commission_amount = $data->amount;
                 $relation->save();

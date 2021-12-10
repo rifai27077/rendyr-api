@@ -181,7 +181,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Other
     $router->get('/commissions/fetch', 'CommissionController@fetch');
     // Detail Page
-    $router->get('/commission/{id}', 'CommissionController@get');
+    $router->get('/commission/{id}', 'CommissionController@getComplete');
     // Create Page
     $router->post('/commission', 'CommissionController@store');
     // Update Page
@@ -1382,4 +1382,5 @@ $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
+$router->get('/no-auth-commission/{id}', 'CommissionController@getComplete');
 // $router->get('/products/get-best-sell', 'ProductController@bestSell');

@@ -22,7 +22,7 @@ class CreateCommissionXEmployeeTable extends Migration
             $table->integer('employee_id');
 
             //
-            $table->name('commission_name');
+            $table->string('commission_name');
             $table->decimal('commission_amount', 19, 2);
             $table->softDeletes();
             $table->timestamps();

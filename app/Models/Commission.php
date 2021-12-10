@@ -33,4 +33,22 @@ class Commission extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    // Has
+    public function commissionXProduct()
+    {
+        return $this->hasOne(CommissionXProduct::class);
+    }
+
+    public function product()
+    {
+        return $this->hasManyThrough(Product::class, CommissionXProduct::class, 'commission_id', 'id', 'id', 'product_id')
+            ->select(['products.id', 'products.name', 'products.image', 'products.sales_price']);
+    }
+
+    public function employee()
+    {
+        return $this->hasManyThrough(User::class, CommissionXEmployee::class, 'commission_id', 'id', 'id', 'employee_id')
+            ->select(['users.id', 'users.name']);
+    }
+
 }
