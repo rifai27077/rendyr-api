@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Commission;
-use App\Models\CommissionXProductXEmployee;
+use App\Models\CommissionXEmployee;
+use App\Models\CommissionXProduct;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -90,27 +91,39 @@ class CommissionController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        // insert data
-        $data = new Commission();
-        $data->outlet_id = $req->has('outlet_id') ? $req->outlet_id : 0;
-        $data->name = $req->has('name') ? $req->name : '';
-        $data->amount = $req->has('amount') ? str_replace(['.', ','], ['', ''], $req->amount) : 0;
-        $data->save();
-        // insert data relation
-        foreach ($req->list as $key => $value) {
-            $relation = new CommissionXProductXEmployee();
-            $relation->commission_id = $data->id;
-            $relation->product_id = $value['product_id'];
-            $relation->employee_id = $value['employee_id'];
-            $relation->commission_name = $data->name;
-            $relation->commission_amount = $data->amount;
-            $relation->save();
-        }
-        return response()->json([
-            'title' => 'success',
-            'message' => 'Berhasil Menambah Data!',
-            'id' => $data->id
-        ]);
+        return DB::transaction(function () use ($req) {
+            // insert data
+            $data = new Commission();
+            $data->outlet_id = $req->has('outlet_id') ? $req->outlet_id : 0;
+            $data->name = $req->has('name') ? $req->name : '';
+            $data->amount = $req->has('amount') ? str_replace(['.', ','], ['', ''], $req->amount) : 0;
+            $data->save();
+            // insert commission_x_product
+            foreach ($req->products as $key => $value) {
+                $relation = new CommissionXProduct();
+                $relation->outlet_id = $data->outlet_id;
+                $relation->commission_id = $data->id;
+                $relation->product_id = $value['product_id'];
+                $relation->commission_name = $data->name;
+                $relation->commission_amount = $data->amount;
+                $relation->save();
+            }
+            // insert commission_x_employee
+            foreach ($req->employees as $key => $value) {
+                $relation = new CommissionXEmployee();
+                $relation->outlet_id = $data->outlet_id;
+                $relation->commission_id = $data->id;
+                $relation->employee_id = $value['employee_id'];
+                $relation->commission_name = $data->name;
+                $relation->commission_amount = $data->amount;
+                $relation->save();
+            }
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $data->id
+            ]);
+        });
     }
 
     // update
@@ -121,39 +134,52 @@ class CommissionController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        // insert data
-        $data = Commission::find($id);
-        if (!$data) {
+        DB::transaction(function () use ($req, $id) {
+            // insert data
+            $data = Commission::find($id);
+            if (!$data) {
+                return response()->json([
+                    'title' => 'not found',
+                    'message' => 'data tidak ditemukan',
+                    'id' => $id
+                ], 204);
+            }
+            $data->outlet_id = $req->has('outlet_id') ? $req->outlet_id : $data->outlet_id;
+            $data->name = $req->has('name') ? $req->name : $data->name;
+            $data->amount = $req->has('amount') ? str_replace(['.', ','], ['', ''], $req->amount) : $data->amount;
+            $data->save();
+            // delete old commission_x_employee
+            $oldXEmployee = CommissionXEmployee::where('commission_id', $data->id)->first();
+            if ($oldXEmployee) $oldXEmployee->forceDelete();
+            // delete old commission_x_product
+            $oldXProduct = CommissionXProduct::where('commission_id', $data->id)->first();
+            if ($oldXProduct) $oldXProduct->forceDelete();
+            // insert commission_x_product
+            foreach ($req->products as $key => $value) {
+                $relation = new CommissionXProduct();
+                $relation->outlet_id = $data->outlet_id;
+                $relation->commission_id = $data->id;
+                $relation->product_id = $value['product_id'];
+                $relation->commission_name = $data->name;
+                $relation->commission_amount = $data->amount;
+                $relation->save();
+            }
+            // insert commission_x_employee
+            foreach ($req->employees as $key => $value) {
+                $relation = new CommissionXEmployee();
+                $relation->outlet_id = $data->outlet_id;
+                $relation->commission_id = $data->id;
+                $relation->employee_id = $value['employee_id'];
+                $relation->commission_name = $data->name;
+                $relation->commission_amount = $data->amount;
+                $relation->save();
+            }
             return response()->json([
-                'title' => 'not found',
-                'message' => 'data tidak ditemukan',
-                'id' => $id
-            ], 204);
-        }
-        $data->outlet_id = $req->has('outlet_id') ? $req->outlet_id : $data->outlet_id;
-        $data->name = $req->has('name') ? $req->name : $data->name;
-        $data->amount = $req->has('amount') ? str_replace(['.', ','], ['', ''], $req->amount) : $data->amount;
-        $data->save();
-        // delete old data relation
-        $oldRelation = CommissionXProductXEmployee::where('commission_id', $data->id)->first();
-        if ($oldRelation) {
-            $oldRelation->forceDelete();
-        }
-        // insert data relation
-        foreach ($req->list as $key => $value) {
-            $relation = new CommissionXProductXEmployee();
-            $relation->commission_id = $data->id;
-            $relation->product_id = $value['product_id'];
-            $relation->employee_id = $value['employee_id'];
-            $relation->commission_name = $data->name;
-            $relation->commission_amount = $data->amount;
-            $relation->save();
-        }
-        return response()->json([
-            'title' => 'success',
-            'message' => 'Berhasil Mengubah Data!',
-            'id' => $data->id
-        ]);
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!',
+                'id' => $data->id
+            ]);
+        });
     }
 
     // delete
@@ -163,16 +189,22 @@ class CommissionController extends Controller
             // Delete Data
             DB::transaction(function () use ($id) {
                 $data = Commission::find($id);
-                $relation = CommissionXProductXEmployee::where('commission_id', $data->id)->first();
-                if ($relation) {
-                    $relation->forceDelete();
-                }
                 if (!$data) {
                     return response()->json([
                         'title' => 'not found',
                         'message' => 'data tidak ditemukan',
                         'id' => $id
                     ], 204);
+                }
+                // delete commission_x_product
+                $xProduct = CommissionXProduct::where('commission_id', $data->id)->first();
+                if ($xProduct) {
+                    $xProduct->forceDelete();
+                }
+                // delete commission_x_employee
+                $xEmployee = CommissionXEmployee::where('commission_id', $data->id)->first();
+                if ($xEmployee) {
+                    $xEmployee->forceDelete();
                 }
                 $data->delete();
                 // TODO delete data relation
