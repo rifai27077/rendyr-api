@@ -173,6 +173,24 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
     /**
+     * Commission Route
+     */
+
+    // Index Page
+    $router->get('/commissions/datatable', 'CommissionController@datatable');
+    // Other
+    $router->get('/commissions/fetch', 'CommissionController@fetch');
+    // Detail Page
+    $router->get('/commission/{id}', 'CommissionController@get');
+    // Create Page
+    $router->post('/commission', 'CommissionController@store');
+    // Update Page
+    $router->put('/commission/{id}', 'CommissionController@update');
+    // Delete Data
+    $router->delete('/commission/{id}', 'CommissionController@delete');
+
+
+    /**
      * Company Route
      */
     $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');

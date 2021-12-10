@@ -139,7 +139,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [11, 12, 13, 14, 15, 16])->orderBy('order', 'ASC')->get();
+            })->whereIn('order', [11, 12, 13, 14, 15])->orderBy('order', 'ASC')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {

@@ -18,12 +18,17 @@ class CommissionController extends Controller
         return Validator::make($req->all(), [
             'name' => 'required|max:255',
             'amount' => 'required',
+            'products' => 'required|array',
+            'employees' => 'required|array'
         ], [
             'required' => ':attribute tidak boleh kosong',
-            'max' => 'panjang maksimal 255 karakter'
+            'max' => 'panjang maksimal 255 karakter',
+            'array' => 'bentuk data tidak valid'
         ], [
             'name' => 'Nama',
-            'amount' => 'Nominal'
+            'amount' => 'Nominal',
+            'products' => 'Produk',
+            'employees' => 'Pegawai'
         ]);
     }
 
@@ -180,5 +185,4 @@ class CommissionController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

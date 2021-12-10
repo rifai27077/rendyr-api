@@ -96,6 +96,10 @@ class UserController extends Controller
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
+            if ($req->excepts) {
+                $data = $data->whereNotIn('id', $req->excepts);
+            }
+
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
@@ -105,7 +109,7 @@ class UserController extends Controller
                     return view('component.user_management_action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
                 ->addColumn('user_role_name', function ($data) {
-                    return $data->userXRole->role->name;
+                    return $data->userXRole->role->name ?? '';
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));

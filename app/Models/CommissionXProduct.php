@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class CommissionXProductXEmployee extends Model
+class CommissionXProduct extends Model
 {
 
     // Menggunakan Factory
@@ -16,7 +16,7 @@ class CommissionXProductXEmployee extends Model
     use SoftDeletes;
 
     // Definisikan Table
-    protected $table = 'commission_x_product_x_employee';
+    protected $table = 'commission_x_product';
 
     // Mass Assignment
     protected $guarded = [];
@@ -28,6 +28,11 @@ class CommissionXProductXEmployee extends Model
 
 
     // Belongs
+    public function outlet()
+    {
+        return $this->belongsTo(Outlet::class);
+    }
+
     public function commission()
     {
         return $this->belongsTo(Commission::class);
@@ -36,11 +41,6 @@ class CommissionXProductXEmployee extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
-    }
-
-    public function employee()
-    {
-        return $this->belongsTo(Employee::class);
     }
 
 }

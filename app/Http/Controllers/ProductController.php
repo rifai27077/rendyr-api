@@ -68,6 +68,9 @@ class ProductController extends Controller
             if ($req->from_sales_order) {
                 $data = $data->with('productXProductVariances');
             }
+            if ($req->excepts) {
+                $data = $data->whereNotIn('id', $req->excepts);
+            }
             if ($req->category_id != "") {
                 $category = json_decode($req->category_id);
                 $data = $data->whereIn('product_category_id', $category);
