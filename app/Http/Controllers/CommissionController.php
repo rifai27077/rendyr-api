@@ -227,17 +227,10 @@ class CommissionController extends Controller
                     ], 204);
                 }
                 // delete commission_x_product
-                $xProduct = CommissionXProduct::where('commission_id', $data->id)->first();
-                if ($xProduct) {
-                    $xProduct->forceDelete();
-                }
+                CommissionXProduct::where('commission_id', $data->id)->forceDelete();
                 // delete commission_x_employee
-                $xEmployee = CommissionXEmployee::where('commission_id', $data->id)->first();
-                if ($xEmployee) {
-                    $xEmployee->forceDelete();
-                }
+                CommissionXEmployee::where('commission_id', $data->id)->forceDelete();
                 $data->delete();
-                // TODO delete data relation
             });
             return response()->json([
                 'title' => 'success',
