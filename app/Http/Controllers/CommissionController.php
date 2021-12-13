@@ -90,13 +90,13 @@ class CommissionController extends Controller
     public function getComplete($id)
     {
         try {
-            $data = Commission::with('product', 'employee')
+            $data = Commission::with('products', 'employees')
                 ->find($id);
-            $data->product->transform(function(Product $item) {
+            $data->products->transform(function(Product $item) {
                 $item->category_name = $item->productCategory->name ?? '';
                 return collect($item)->forget('product_category');
             });
-            $data->employee->transform(function(User $item) {
+            $data->employees->transform(function(User $item) {
                 $item->role_name = $item->userXRole->role->name ?? '';
                 return collect($item)->forget('user_x_role');
             });

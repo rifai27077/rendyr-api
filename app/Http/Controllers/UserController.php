@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommissionXEmployee;
+use App\Models\CommissionXProduct;
 use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
@@ -309,6 +311,23 @@ class UserController extends Controller
         return DataTables::of($data->get())
             ->addIndexColumn()
             ->addColumn('role_name', function ($item) {
+                return $item->userXRole->role->name ?? 'Kesalahan';
+            })
+            ->make(true);
+    }
+
+    // get user employee for product commission
+    public function getCommissionByProduct($productId)
+    {
+        $commissionXProduct = CommissionXProduct::where('product_id', $productId)->first();
+        if (!$commissionXProduct) {
+            return response()->make('', 204);
+        }
+        $commissionXEmployee = CommissionXEmployee::where('commission_id', $commissionXProduct->commission_id)
+            ->with('employee')->get()->pluck('employee');
+        return DataTables::of($commissionXEmployee)
+            ->addIndexColumn()
+            ->addColumn('role_name', function (User $item) {
                 return $item->userXRole->role->name ?? 'Kesalahan';
             })
             ->make(true);

@@ -267,6 +267,12 @@ class ProductController extends Controller
                 $item['is_expired'] = $isExpired;
                 $item['manage_stock'] = $manageStock;
                 $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+                $item['has_commission'] = $item->commissionXProducts()->get();
+                $arrCommissionAmount = [];
+                foreach ($item['has_commission'] as $value) {
+                    array_push($arrCommissionAmount, $value['commission_amount']);
+                }
+                $item['commission_amount'] = count($arrCommissionAmount) != 0 ? max($arrCommissionAmount) : 0;
                 if ($manageStock) {
                     $item['stock'] = min($arr);
                 }
@@ -857,17 +863,6 @@ class ProductController extends Controller
                 }
                 $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-                if ($req->is_employee_commission) {
-                    $product->is_employee_commission = $req->is_employee_commission;
-                    $product->is_commission_percent = $req->is_commission_percent;
-                    if ($req->is_commission_percent == 1) {
-                        $commissionAmount = ($req->commission_amount / 100);
-                    } else {
-                        $commissionAmount = str_replace(['.', ','], ['', ''], $req->commission_amount);
-                    }
-                    $product->commission_amount = $commissionAmount;
-                }
-
                 $product->description = $req->description;
                 $product->save();
                 if ($product->is_retail == 1) {
@@ -964,20 +959,6 @@ class ProductController extends Controller
                 }
                 $product->maintain_stock = $maintain_stock;
                 $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-                if ($req->is_employee_commission) {
-                    $product->is_employee_commission = $req->is_employee_commission;
-                    $product->is_commission_percent = $req->is_commission_percent;
-                    if ($req->is_commission_percent == 1) {
-                        $commissionAmount = ($req->commission_amount / 100);
-                    } else {
-                        $commissionAmount = str_replace(['.', ','], ['', ''], $req->commission_amount);
-                    }
-                    $product->commission_amount = $commissionAmount;
-                } else {
-                    $product->is_employee_commission = 0;
-                    $product->is_commission_percent = 0;
-                    $product->commission_amount = 0;
-                }
                 $product->description = $req->description;
                 $product->save();
                 if ($product->is_retail == 1) {
