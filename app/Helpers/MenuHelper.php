@@ -278,6 +278,67 @@ class MenuHelper
         return $arr;
     }
 
+    public static function newTransformAndroid($data, $id)
+    {
+        $group = "";
+        $menus = [];
+        $arr = [];
+        $i = 0;
+        $loop = [];
+        if ($id == Constant::$ROLE_OWNER) {
+            $loop = MenuHelper::$owner;
+            $group = "Dashboard";
+            array_push($menus, [
+                "menu_name" => $data[$i]['name'],
+                "menu_icon" => $data[$i]['android_icon'],
+                "url" => $data[$i]['navigation_to']
+            ]);
+            array_unshift($menus, [
+                "menu_name" => "Central Dashboard",
+                "menu_icon" => "@drawable/ic_home",
+                "url" => "/company-page/"
+            ]);
+            array_push($arr, [
+                "group" => $group,
+                "menu" => $menus,
+            ]);
+            $menus = [];
+            $i = 1;
+        } else if ($id == Constant::$ROLE_CASHIER) {
+            $loop = MenuHelper::$cashier;
+        } else if ($id == Constant::$ROLE_STAFF) {
+            $loop = MenuHelper::$staff;
+        } else if ($id == Constant::$ROLE_PRODUCTION_STAFF) {
+            $loop = MenuHelper::$productionStaff;
+        } else if ($id == Constant::$ROLE_ADMIN) {
+            $loop = MenuHelper::$admin;
+        }
+        foreach ($loop as $value) {
+            $group = $value[0];
+            while ($i <= $value[1]) {
+                array_push($menus, [
+                    "menu_name" => $data[$i]['name'],
+                    "menu_icon" => $data[$i]['android_icon'],
+                    "url" => $data[$i]['navigation_to']
+                ]);
+                $i++;
+            }
+            if ($group == 'Lainnya') {
+                array_push($menus, [
+                    "menu_name" => "Logout",
+                    "menu_icon" => "@drawable/ic_sign_out_alt_solid",
+                    "url" => "/log-out/"
+                ]);
+            }
+            array_push($arr, [
+                "group" => $group,
+                "menu" => $menus,
+            ]);
+            $menus = [];
+        }
+        return $arr;
+    }
+
     public static function transformWeb($data, $id)
     {
         $group = "";

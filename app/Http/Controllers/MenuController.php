@@ -88,7 +88,7 @@ class MenuController extends Controller
             $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
                 $role->where('role_id', $id);
             })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
-            $arr = MenuHelper::transformAndroid($data, $id);
+            $arr = MenuHelper::newTransformAndroid($data, $id);
             // Return JSON
             return response()->json($arr);
         } catch (\Exception $e) {
