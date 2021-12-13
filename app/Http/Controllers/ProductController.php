@@ -267,12 +267,7 @@ class ProductController extends Controller
                 $item['is_expired'] = $isExpired;
                 $item['manage_stock'] = $manageStock;
                 $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
-                $item['has_commission'] = $item->commissionXProducts()->get();
-                $arrCommissionAmount = [];
-                foreach ($item['has_commission'] as $value) {
-                    array_push($arrCommissionAmount, $value['commission_amount']);
-                }
-                $item['commission_amount'] = count($arrCommissionAmount) != 0 ? max($arrCommissionAmount) : 0;
+                $item['has_commission'] = $item->commissionXProducts()->count() == 0 ? 0 : 1;
                 if ($manageStock) {
                     $item['stock'] = min($arr);
                 }
