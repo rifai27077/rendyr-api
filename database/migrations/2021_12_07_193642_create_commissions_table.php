@@ -22,6 +22,7 @@ class CreateCommissionsTable extends Migration
             //
             $table->string('name');
             $table->decimal('amount', 19, 2);
+            $table->text('description');
             $table->softDeletes();
             $table->timestamps();
         });

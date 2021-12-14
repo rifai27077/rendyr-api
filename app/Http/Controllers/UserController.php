@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommissionXEmployee;
+use App\Models\CommissionXProduct;
 use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
@@ -96,6 +98,10 @@ class UserController extends Controller
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
+            if ($req->excepts) {
+                $data = $data->whereNotIn('id', $req->excepts);
+            }
+
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
@@ -105,7 +111,7 @@ class UserController extends Controller
                     return view('component.user_management_action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
                 ->addColumn('user_role_name', function ($data) {
-                    return $data->userXRole->role->name;
+                    return $data->userXRole->role->name ?? '';
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
@@ -305,6 +311,23 @@ class UserController extends Controller
         return DataTables::of($data->get())
             ->addIndexColumn()
             ->addColumn('role_name', function ($item) {
+                return $item->userXRole->role->name ?? 'Kesalahan';
+            })
+            ->make(true);
+    }
+
+    // get user employee for product commission
+    public function getCommissionByProduct($productId)
+    {
+        $commissionXProduct = CommissionXProduct::where('product_id', $productId)->first();
+        if (!$commissionXProduct) {
+            return response()->make('', 204);
+        }
+        $commissionXEmployee = CommissionXEmployee::where('commission_id', $commissionXProduct->commission_id)
+            ->with('employee')->get()->pluck('employee');
+        return DataTables::of($commissionXEmployee)
+            ->addIndexColumn()
+            ->addColumn('role_name', function (User $item) {
                 return $item->userXRole->role->name ?? 'Kesalahan';
             })
             ->make(true);

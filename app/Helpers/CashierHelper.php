@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use App\Models\CommissionXEmployee;
 use App\Models\Quotation;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -409,16 +410,18 @@ class CashierHelper
                 // employee commission (if enabled)
                 if ($orderDetail->is_employee_commission == 1) {
                     $employeeCount = count($item['employees']);
-                    $feeAmount = 0;
-                    if ($employeeCount != 0) {
-                        if ($item['is_commission_percent'] != 1) {
-                            $feeAmount = $item['commission_amount'] * $item['quantity'] / $employeeCount;
-                        } else {
-                            $feeAmount = (($orderDetail->amount - $orderDetail->promo_amount) * $item['commission_amount']) * $item['quantity'] / $employeeCount;
-                        }
-                    }
+                    // $feeAmount = 0;
+                    // if ($employeeCount != 0) {
+                    //     if ($item['is_commission_percent'] != 1) {
+                    //         $feeAmount = $item['commission_amount'] * $item['quantity'] / $employeeCount;
+                    //     } else {
+                    //         $feeAmount = (($orderDetail->amount - $orderDetail->promo_amount) * $item['commission_amount']) * $item['quantity'] / $employeeCount;
+                    //     }
+                    // }
                     // insert to `employee_commissions` table
                     foreach ($item['employees'] as $value) {
+                        $employeeAmount = CommissionXEmployee::where('employee_id', $value['id'])->first()->commission_amount ?? 0;
+                        $feeAmount = $employeeAmount * $item['quantity'] / $employeeCount;
                         $commission = new EmployeeCommission();
                         // get employee latest fee total (saldo)
                         $latestSaldo = EmployeeCommission::where([

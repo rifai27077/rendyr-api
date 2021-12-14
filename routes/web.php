@@ -173,6 +173,24 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
     /**
+     * Commission Route
+     */
+
+    // Index Page
+    $router->get('/commissions/datatable', 'CommissionController@datatable');
+    // Other
+    $router->get('/commissions/fetch', 'CommissionController@fetch');
+    // Detail Page
+    $router->get('/commission/{id}', 'CommissionController@getComplete');
+    // Create Page
+    $router->post('/commission', 'CommissionController@store');
+    // Update Page
+    $router->put('/commission/{id}', 'CommissionController@update');
+    // Delete Data
+    $router->delete('/commission/{id}', 'CommissionController@delete');
+
+
+    /**
      * Company Route
      */
     $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
@@ -1231,6 +1249,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/user-data/{id}', 'UserController@get');
     // get user employee datatable
     $router->get('/user/get-employee-datatable', 'UserController@getEmployeeDataTable');
+    // get user employee for product commission
+    $router->get('/user/get-commission-by-product/{productId}', 'UserController@getCommissionByProduct');
     // get user employee
     $router->get('/user/fetch-employee', 'UserController@fetchEmployee');
     // Get User With `Pengantar` Role

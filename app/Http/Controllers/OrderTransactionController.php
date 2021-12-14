@@ -103,7 +103,7 @@ class OrderTransactionController extends Controller
     public function store(Request $req)
     {
         // validate form
-        
+
         $validator = $this->validation($req);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
@@ -142,7 +142,7 @@ class OrderTransactionController extends Controller
             $order->description = $req->description ?? '';
             $order->payment_method_id = $req->payment_method_id;
             $order->payment_method_name = $req->payment_method_name;
-            
+
             $order->save();
             // change quotation status
             if ($order->quotation_id != null) {
@@ -190,7 +190,7 @@ class OrderTransactionController extends Controller
     // update
     public function update(Request $req, $id)
     {
-        
+
         // validate form
         $validator = $this->validation($req);
         if ($validator->fails()) {

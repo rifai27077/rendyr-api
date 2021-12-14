@@ -84,6 +84,16 @@ class Product extends Model
         return $this->hasMany(ProductXProductVariance::class);
     }
 
+    public function commissionXProducts()
+    {
+        return $this->hasMany(CommissionXProduct::class);
+    }
+
+    public function commissions()
+    {
+        return $this->hasManyThrough(Commission::class, CommissionXProduct::class, 'product_id', 'id', 'id', 'commission_id');
+    }
+
 
     /**
      * GetAttribute

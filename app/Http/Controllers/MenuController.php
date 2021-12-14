@@ -88,7 +88,7 @@ class MenuController extends Controller
             $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
                 $role->where('role_id', $id);
             })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
-            $arr = MenuHelper::transformAndroid($data, $id);
+            $arr = MenuHelper::newTransformAndroid($data, $id);
             // Return JSON
             return response()->json($arr);
         } catch (\Exception $e) {
@@ -139,7 +139,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [11, 12, 13, 14, 15, 16])->orderBy('order', 'ASC')->get();
+            })->whereIn('order', [11, 12, 13, 14, 15])->orderBy('order', 'ASC')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {

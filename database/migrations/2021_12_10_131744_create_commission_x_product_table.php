@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCommissionXProductXEmployeeTable extends Migration
+class CreateCommissionXProductTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,18 +13,17 @@ class CreateCommissionXProductXEmployeeTable extends Migration
      */
     public function up()
     {
-        Schema::create('commission_x_product_x_employee', function (Blueprint $table) {
+        Schema::create('commission_x_product', function (Blueprint $table) {
             $table->id();
 
             // foreign
+            $table->integer('outlet_id');
             $table->integer('commission_id');
             $table->integer('product_id');
-            $table->integer('employee_id');
 
             //
             $table->string('commission_name');
             $table->decimal('commission_amount', 19, 2);
-            $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();
         });
@@ -37,6 +36,6 @@ class CreateCommissionXProductXEmployeeTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('commission_x_product_x_employee');
+        Schema::dropIfExists('commission_x_product');
     }
 }
