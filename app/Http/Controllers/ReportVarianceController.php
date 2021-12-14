@@ -322,15 +322,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -397,15 +393,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -471,15 +463,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -546,15 +534,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -621,15 +605,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -695,15 +675,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                       
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                       
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
