@@ -32,10 +32,7 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow
             $categoryId = 0;
             $uomId = 4;
             // find similar category
-            $findCategory = ProductCategory::where([
-                ['outlet_id', $this->outletId],
-                ['name', 'ilike', strtolower($row['kategori'])]
-            ])->first();
+            $findCategory = ProductCategory::whereRaw('lower(name) like (?) AND outlet_id = (?)', ["%{$row['kategori']}%", $this->outletId])->first();
             if ($findCategory) {
                 $categoryId = $findCategory->id;
             } else {
@@ -48,7 +45,7 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow
                 $categoryId = $category->id;
             }
             // find similar uom
-            $findUom = Uom::where('name', 'ilike', strtolower($row['satuan']))->first();
+            $findUom = Uom::whereRaw('lower(name) like (?)', ["%{$row['kategori']}%"])->first();
             if ($findUom) {
                 $uomId = $findUom->id;
             }
@@ -114,8 +111,11 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow
     public function customValidationMessages(): array
     {
         return [
-            '*.required' => 'kolom :attribute tidak ditemukan di dalam file',
-            '*.required' => 'kolom :attribute tidak ditemukan di dalam file',
+            'nama.required' => 'kolom :attribute tidak ditemukan di dalam file',
+            'harga.required' => 'kolom :attribute tidak ditemukan di dalam file',
+            'kategori.required' => 'kolom :attribute tidak ditemukan di dalam file',
+            'satuan.required' => 'kolom :attribute tidak ditemukan di dalam file',
         ];
     }
+
 }
