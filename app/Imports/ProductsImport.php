@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductMaterial;
 use App\Models\ProductXProductMaterial;
+use App\Models\Uom;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithValidation;
@@ -28,22 +29,39 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow
     public function model(array $row)
     {
         return DB::transaction(function () use ($row) {
-            // create product category
-            $category = new ProductCategory();
-            $category->outlet_id = $this->outletId;
-            $category->name = 'Import file ' . date('d-m-Y H:i');
-            $category->description = 'ditambahkan menggunakan file CSV / XLSX';
-            $category->save();
+            $categoryId = 0;
+            $uomId = 4;
+            // find similar category
+            $findCategory = ProductCategory::where([
+                ['outlet_id', $this->outletId],
+                ['name', 'ilike', strtolower($row['kategori'])]
+            ])->first();
+            if ($findCategory) {
+                $categoryId = $findCategory->id;
+            } else {
+                // create product category
+                $category = new ProductCategory();
+                $category->outlet_id = $this->outletId;
+                $category->name = $row['kategori'];
+                $category->description = '';
+                $category->save();
+                $categoryId = $category->id;
+            }
+            // find similar uom
+            $findUom = Uom::where('name', 'ilike', strtolower($row['satuan']))->first();
+            if ($findUom) {
+                $uomId = $findUom->id;
+            }
             // create product
             $product = new Product();
             $product->name = $row['nama'];
             $product->sales_price = $row['harga'];
-            $product->product_category_id = $category->id;
             $product->outlet_id = $this->outletId;
+            $product->product_category_id = $categoryId;
             $product->image = 'default-product.svg';
             $product->code = '';
             $product->is_service = 0;
-            $product->uom_id = 4;
+            $product->uom_id = $uomId;
             $product->uom_name = 'Pcs';
             $product->selling_type_id = 1;
             $product->is_sales = 1;
@@ -87,16 +105,17 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow
     {
         return [
             'nama' => 'required',
-            'harga' => 'required'
+            'harga' => 'required',
+            'kategori' => 'required',
+            'satuan' => 'required'
         ];
     }
 
     public function customValidationMessages(): array
     {
         return [
-            'nama.required' => 'kolom :attribute tidak ditemukan di dalam file',
-            'harga.required' => 'kolom :attribute tidak ditemukan di dalam file',
+            '*.required' => 'kolom :attribute tidak ditemukan di dalam file',
+            '*.required' => 'kolom :attribute tidak ditemukan di dalam file',
         ];
     }
-
 }
