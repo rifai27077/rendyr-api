@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ProductHelper;
+use App\Imports\ProductsImport;
 use App\Models\OrderDetail;
 use App\Models\Order;
 use App\Models\Product;
@@ -19,6 +21,7 @@ use App\Models\ProductXProductVariance;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
 {
@@ -43,7 +46,7 @@ class ProductController extends Controller
         $this->messages = [
             '*.required' => 'Kolom :attribute tidak boleh kosong',
             'product_image.mimes' => ':attribute harus berformat JPEG, JPG, PNG',
-            'product_image.max' => ':Ukuran maksimal :attribute 512Kb',
+            'product_image.max' => 'Ukuran maksimal :attribute 512Kb',
         ];
         $this->attributes = [
             'outlet_id' => 'Outlet',
@@ -58,6 +61,22 @@ class ProductController extends Controller
             $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,deleted_at,NULL';
         }
         return Validator::make($req->all(), $this->rules, $this->messages, $this->attributes);
+    }
+
+    // import csv validation
+    public function importValidation(Request $req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required|exists:App\Models\Outlet,id',
+            'file' => 'required|mimes:csv,txt,xlsx|max:4096'
+        ], [
+            'required' => ':attribute tidak boleh kosong',
+            'mimes' => ':attribute harus berformat csv atau xlsx',
+            'max' => 'Ukuran maksimal :attribute 4Mb'
+        ], [
+            'file' => 'File',
+            'outlet_id' => 'Outlet'
+        ]);
     }
 
     // Index Page Table
@@ -820,7 +839,6 @@ class ProductController extends Controller
     // Store Data
     public function store(Request $req)
     {
-        // dd($req);
         $validator = $this->validation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
@@ -908,6 +926,43 @@ class ProductController extends Controller
                 'message' => 'Berhasil Menambah Produk!',
                 'id' => $product->id
             ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // import csv
+    public function import(Request $req)
+    {
+        $validator = $this->importValidation($req);
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
+        try {
+            return DB::transaction(function () use ($req) {
+                $file = $req->file('file');
+                if ($file) {
+                    $filename = $file->getClientOriginalName();
+                    ProductHelper::makeDir(public_path('temp'));
+                    $file->move(public_path('temp'), $filename);
+                    try {
+                        Excel::import(new ProductsImport($req->outlet_id), public_path('temp') . "/" . $filename);
+                    } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
+                        $failures = $e->failures();
+                        $error = [];
+                        foreach ($failures as $failure) {
+                            $key = $failure->attribute();
+                            $value = $failure->errors();
+                            $error[$key] = $value;
+                        }
+                        return response()->json($error, 422);
+                    }
+                    unlink(public_path('temp') . "/" . $filename);
+                    // Return Response
+                    return response()->json([
+                        'title' => 'success',
+                        'message' => 'Berhasil Menambah Produk!',
+                    ]);
+                }
+            });
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
