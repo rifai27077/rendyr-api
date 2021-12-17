@@ -42,6 +42,7 @@ $router->get('/email-activation/check-token', 'EmailActivationController@checkTo
 $router->post('/email-activation', 'EmailActivationController@activate');
 $router->post('/email-activation/code-validation', 'EmailActivationController@codeValidation');
 $router->post('/email-activation/password-validation', 'EmailActivationController@passwordValidation');
+$router->post('/email-activation/outlet-pin-validation', 'EmailActivationController@outletPinValidation');
 
 // Self Service Route
 $router->get('/no-auth/fetch-products', 'SelfServiceController@fetchProduct');
