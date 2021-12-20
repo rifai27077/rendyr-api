@@ -114,7 +114,7 @@ class InvoiceController extends Controller
     // get
     public function get(Request $req, $id)
     {
-        $data = Invoice::find($id);
+        $data = Invoice::with('order')->find($id);
         if ($data->status == Constant::$INVOICE_UNPAID) $data->status = 'Belum Lunas';
         else if ($data->status == Constant::$INVOICE_PAID) $data->status = 'Lunas';
         else if ($data->status == Constant::$INVOICE_VOID) $data->status = 'Batal';

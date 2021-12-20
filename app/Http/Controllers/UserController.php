@@ -98,8 +98,13 @@ class UserController extends Controller
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
+            // without
             if ($req->excepts) {
                 $data = $data->whereNotIn('id', $req->excepts);
+            }
+
+            if ($req->products) {
+                $data = $data->whereDoesntHave('commissionXProduct');
             }
 
             // Query Data

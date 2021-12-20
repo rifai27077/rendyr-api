@@ -366,7 +366,7 @@ class CashierHelper
                 $orderDetail->product_variance_id = $item['product_varian_id'];
                 $orderDetail->product_name = $item['product_name'];
                 // divide order
-                if ($command == 'divide_order') {
+                if ($command == 'divide_order' || $command == 'split_order') {
                     // delete old order details data
                     OrderDetail::where([
                         ['product_id', $item['product_id']],
@@ -374,6 +374,7 @@ class CashierHelper
                     ])->forceDelete();
                     $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
                 } else {
+                    $orderDetail->is_employee_commission = $item['is_employee_commission'];
                     $orderDetail->quantity = $item['quantity'];
                 }
                 $orderDetail->amount = $item['product_price'];
@@ -403,21 +404,12 @@ class CashierHelper
                     // production room status
                     $orderDetail->product_status_id = 3;
                 }
-                $orderDetail->is_employee_commission = $item['is_employee_commission'];
-                $orderDetail->is_commission_percent = $item['is_commission_percent'];
-                $orderDetail->commission_amount = $item['commission_amount'];
+                $orderDetail->is_commission_percent = 0;
+                $orderDetail->commission_amount = 0;
                 $orderDetail->save();
                 // employee commission (if enabled)
                 if ($orderDetail->is_employee_commission == 1) {
                     $employeeCount = count($item['employees']);
-                    // $feeAmount = 0;
-                    // if ($employeeCount != 0) {
-                    //     if ($item['is_commission_percent'] != 1) {
-                    //         $feeAmount = $item['commission_amount'] * $item['quantity'] / $employeeCount;
-                    //     } else {
-                    //         $feeAmount = (($orderDetail->amount - $orderDetail->promo_amount) * $item['commission_amount']) * $item['quantity'] / $employeeCount;
-                    //     }
-                    // }
                     // insert to `employee_commissions` table
                     foreach ($item['employees'] as $value) {
                         $employeeAmount = CommissionXEmployee::where('employee_id', $value['id'])->first()->commission_amount ?? 0;

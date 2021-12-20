@@ -15,7 +15,7 @@ class MembershipController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
-            'customer_id' => 'required|exists:App\Models\Customer,id',
+            'customers' => 'required',
             'membership_type_id' => 'required|exists:membership_types,id',
             'registration_date' => 'required',
         ], [
@@ -63,31 +63,24 @@ class MembershipController extends Controller
     // Store
     public function store(Request $req)
     {
-        // Validasi Data
         $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            $membership = new Membership;
-            $membership->outlet_id = $req->outlet_id;
-            $membership->customer_id = $req->customer_id;
-            $membership->membership_type_id = $req->membership_type_id;
-            $membership->registration_date = $req->registration_date;
-            $membership->membership_expired = date('Y-m-d', strtotime(date('Y-m-d') . ' + 5 years'));
-            $membership->save();
-
+            foreach ($req->customers as $value) {
+                $membership = new Membership;
+                $membership->outlet_id = $req->outlet_id;
+                $membership->customer_id = $value;
+                $membership->membership_type_id = $req->membership_type_id;
+                $membership->registration_date = $req->registration_date;
+                $membership->membership_expired = date('Y-m-d', strtotime(date('Y-m-d') . ' + 5 years'));
+                $membership->save();
+            }
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Member!',
+                'message' => 'Berhasil Menambah Keanggotaan!',
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -147,5 +140,4 @@ class MembershipController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

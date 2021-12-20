@@ -20,7 +20,7 @@ class CreateInvoicesTable extends Migration
             $table->integer('outlet_id');
             $table->integer('order_id');
             $table->integer('payment_method_id')->nullable();
-            
+
             //
             $table->string('payment_method_name')->nullable();
             $table->string('invoice_number');

@@ -48,6 +48,23 @@ class EmailActivationController extends Controller
         return response()->json(['title' => 'success']);
     }
 
+    // outlet pin validation
+    public function outletPinValidation(Request $req)
+    {
+        $validator = Validator::make($req->all(), [
+            'outlet_pin' => 'required|numeric|digits:6|confirmed',
+        ], [
+            'required' => 'Pin outlet harus diisi',
+            'digits' => 'Pin outlet harus memiliki panjang 6 karakter',
+            'numeric' => 'Pin outlet harus berupa angka',
+            'confirmed' => 'Konfirmasi Pin outlet Tidak Sesuai'
+        ]);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        return response()->json(['title' => 'success']);
+    }
+
     // Code Validation
     public function codeValidation(Request $req)
     {
@@ -109,27 +126,15 @@ class EmailActivationController extends Controller
         }
         try {
             $activate = EmailActivationCode::where('token', $req->token)->first();
-            // if ($activate != null) {
-            // if (date('Y-m-d') > $activate->expired_at) {
-            //     // Delete Account and its related
-            //     EmailActivationHelper::deleteAccountData($activate);
-            //     // Delete Code
-            //     $activate->delete();
-            //     // Return Response
-            //     return response()->json([
-            //         'expired' => true,
-            //         'title' => 'error',
-            //         'message' => 'Kode Sudah Kadaluarsa, Harap Ulangi Proses Registrasi Dari Awal',
-            //     ], 422);
-            // } else {
             // activate account
             $user = User::where('email', $activate->email)->first();
             $newUser = $user;
             $user->is_active = 1;
             $user->password = Hash::make($req->password);
             $user->save();
-            // set outlet address
+            // update outlet value
             $outlet = Outlet::whereId($user->outlet_id)->first();
+            $outlet->outlet_pin = Crypt::encrypt($req->outlet_pin);
             $outlet->address = $req->address;
             $outlet->save();
             // update company referal code
@@ -149,7 +154,7 @@ class EmailActivationController extends Controller
             $data = [
                 'name' => $newUser->name,
                 'purpose' => 'new-account',
-                'outlet_pin' => Crypt::decrypt($newUser->outlet->outlet_pin ?? '112233')
+                'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233')
             ];
             Mail::to($activate->email)->send(new SuccessActivationEmail($data));
             // delete activation code
@@ -161,16 +166,6 @@ class EmailActivationController extends Controller
                 'message' => 'Kode Valid',
                 'data' => $auth,
             ]);
-
-            // }
-            // } else {
-            //     // Return Error Message
-            //     return response()->json([
-            //         'invalid' => true,
-            //         'title' => 'Aktivasi Gagal',
-            //         'message' => 'Kode Tidak Valid',
-            //     ], 422);
-            // }
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);

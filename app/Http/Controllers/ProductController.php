@@ -931,7 +931,7 @@ class ProductController extends Controller
         }
     }
 
-    // import csv
+    // import excel
     public function import(Request $req)
     {
         $validator = $this->importValidation($req);
@@ -953,6 +953,7 @@ class ProductController extends Controller
                             $value = $failure->errors();
                             $error[$key] = $value;
                         }
+                        unlink(public_path('temp') . "/" . $filename);
                         return response()->json($error, 422);
                     }
                     unlink(public_path('temp') . "/" . $filename);
