@@ -60,6 +60,9 @@ class CustomerController extends Controller
             if ($req->purpose == 'select') {
                 $data->doesntHave('membership');
             }
+            if ($req->excepts) {
+                $data->whereNotIn('id', $req->excepts);
+            }
             if ($req->customer_type_id) {
                 $data = $data->where('customer_type_id', $req->customer_type_id);
             }

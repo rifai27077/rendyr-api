@@ -630,12 +630,12 @@ class OrderController extends Controller
                 $order->description = $originOrder->description;
                 $order->save();
                 // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
+                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'split_order');
                 // Delete Old `order_details` Data
                 OrderDetail::where('order_id', $originOrder->id)->forceDelete();
                 $req['request'] = $req->origin_order_items;
                 // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id);
+                CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'split_order');
             });
             // Return Success Message
             return response()->json([
@@ -681,7 +681,7 @@ class OrderController extends Controller
                 $order->description = $originOrder->description;
                 $order->save();
                 // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
+                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'divide_order');
                 // Query Insert Data To `order_details` Table
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'divide_order');
             });
