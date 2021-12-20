@@ -1,0 +1,310 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Helpers\StockJournalHelper;
+use App\Models\DetailStockOpname;
+use App\Models\Inventory;
+use App\Models\StockOpname;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
+
+class StockOpnameController extends Controller
+{
+
+    // Validation
+    public function validation($req)
+    {
+        return Validator::make($req->all(), [
+            'employee_id' => 'required|exists:employees,id',
+            'checking_date' => 'date|required',
+            // 'loss_quantity' => 'required|numeric',
+            // 'loss_amount' => 'nullable|numeric'
+            
+        ],[
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'after' => 'Kolom :attriubute harus sesudah tanggal berlaku'
+        ], [
+            'employee_id' => 'Pegawai',
+            'checking_date' => 'Tanggal',
+            'loss_quantity' => 'Total Kerugian',
+            'loss_amount' => 'Jumlah Kerugian'
+        ]);
+    }
+
+
+    // Get All Data
+    public function index(Request $req)
+    {
+        try {
+
+            // Query
+            $data = StockOpname::with('employee');
+            return DataTables::of($data->get())
+                ->addIndexColumn()
+                ->addColumn('action', function($data) use($req) {
+                    $url = 'stock-opname';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('employee_name', function($data) use($req) {
+                    
+                    $name = $data->employee->name;
+                    return $name;
+                })
+                ->addColumn('status_name', function($data) use($req) {
+                    
+                    $status = "Open";
+                    if($data->status == 0){
+                        $status = "Open";
+                    }else{
+                        $status = "Selesai";
+                    }
+                    return $status;
+                })
+                ->addColumn('quantity', function($data) use($req) {
+                    
+                   $qty = DetailStockOpname::where('stock_opname_id',$data->id)->count();
+                    return $qty;
+                })
+                // ->addColumn('loss_amount', function($data) use($req) {
+                //     $amount =  number_format($data->loss_amount);
+                //     return $amount;
+                // })
+                // ->addColumn('loss_quantity', function($data) use($req) {
+                //     $qty =  $data->loss_quantity;
+                //     return $qty;
+                // })
+                ->editColumn('checking_date', function($data) {
+                    return date('d-m-Y', strtotime($data->checking_date));
+                })
+
+                ->rawColumns(['action'])
+                ->make(true);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get Data
+    public function fetch(Request $req)
+    {
+        try {
+
+            // Query Data
+            $data = StockOpname::with('employee')->where('outlet_id', $req->outlet_id)->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Get 1 Data
+    public function get(Request $req, $id)
+    {
+        try {
+
+            // Query Data
+            $data = StockOpname::with('employee')->where([
+                ['id', $id]
+            ])->first();
+            // dd($data->employee->name);
+            $data->employee_name = $data->employee->name;
+            // dd($data->employee->userXRole->role->name);
+            $data->employee_name_display = $data->employee->name." (".$data->employee->userXRole->role->name.")";
+
+            $detailStockOpname = DetailStockOpname::where('stock_opname_id',$id)->count();
+
+            $data->item_amount = $detailStockOpname;
+            
+            if($data->status == 0){
+                $data->status_name = "Open";
+            }else{
+                $data->status_name = "Selesai";
+            }
+
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+
+    // Store Data
+    public function store(Request $req)
+    {
+        // Validasi Data
+        $validator = $this->validation($req);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // dd($req);
+        // Berhasil
+        try {
+
+            // Query Insert Data
+            // $StockOpname = newStockOpname::create($req->all());
+            $StockOpname = new StockOpname;
+            $StockOpname->outlet_id = $req->outlet_id;
+            $StockOpname->employee_id = $req->employee_id;
+            $StockOpname->checking_date = $req->checking_date;
+            $StockOpname->status = 0;
+            // $StockOpname->loss_quantity = $req["loss_quantity"];
+            // $StockOpname->loss_amount = $req["loss_amount"];
+            $StockOpname->save();
+
+            // dd($StockOpname->id);
+
+            $product = json_decode($req->product);
+
+            for ($a=0; $a < count($product); $a++) { 
+
+                $productMaterial = Inventory::where('id',$product[$a]->inventory_id)->with('productMaterial')->first();
+                // dd($product);
+
+                $productData = new DetailStockOpname;
+                $productData->outlet_id = $product[$a]->outlet_id;
+                $productData->stock_opname_id = $StockOpname->id;
+                $productData->product_material_id = $product[$a]->inventory_id;
+                $productData->checking_date = $req->checking_date;
+                $productData->current_stock = $product[$a]->current_stock;
+                $productData->checking_stock = $product[$a]->checking_stock;
+                $productData->difference_stock = $product[$a]->difference_stock;
+                $productData->sale_price = $productMaterial["unit_price"];
+                $productData->description = $product[$a]->description;
+                $productData->save();
+            }
+
+            // if($req->difference_stock != 0){
+            //     $inventory = Inventory::find($req->inventory_id);
+            //     $inventory->outlet_id = $inventory->outlet_id;
+            //     $inventory->product_material_id = $inventory->product_material_id;
+            //     $inventory->uom_id = $inventory->uom_id;
+            //     $inventory->unit_price = $inventory->unit_price;
+            //     $inventory->quantity = $req->checking_stock;
+            //     $inventory->save();
+            // }
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'id' => $StockOpname->id,
+                'name' => $StockOpname->name
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Update Data
+    public function update(Request $req, $id)
+    {
+        // Validasi Data
+        $validator = $this->validation($req);
+
+        // Gagal
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Berhasil
+        try {
+
+            // Query Update Data
+            $StockOpname = StockOpname::find($id);
+            $StockOpname->outlet_id = $req->outlet_id;
+            $StockOpname->employee_id = $req->employee_id;
+            $StockOpname->checking_date = $req->checking_date;
+            $StockOpname->status = 1;
+            $StockOpname->save();
+
+            $dataProduct = DetailStockOpname::with('product')->where('stock_opname_id',$id)->get();
+
+            foreach ($dataProduct as $val) {
+                // dd($val);
+                StockJournalHelper::storeFromStockOpname($val);
+
+                 if($val->difference_stock != 0){
+                    $inventory = Inventory::find($val->product_material_id);
+                    $inventory->outlet_id = $val->outlet_id;
+                    $inventory->product_material_id = $val->product_material_id;
+                    $inventory->uom_id = $val->product->uom_id;
+                    $inventory->unit_price = $val->unit_price;
+                    $inventory->quantity = $val->checking_stock;
+                    $inventory->save();
+                }
+            }
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Data!',
+                'id' => $StockOpname->id
+            ]);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+
+    // Delete Data
+    public function delete($id)
+    {
+        try {
+
+            // Delete Data
+            $stock = StockOpname::whereId($id)->first();
+
+            // $inventory = Inventory::find($stock->inventory_id);
+            // $inventory->outlet_id = $inventory->outlet_id;
+            // $inventory->product_material_id = $inventory->product_material_id;
+            // $inventory->uom_id = $inventory->uom_id;
+            // $inventory->unit_price = $inventory->unit_price;
+            // $inventory->quantity = $inventory->quantity - $stock->difference_stock;
+            // $inventory->save();
+
+            $stock->delete();
+            
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Data!'
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+}

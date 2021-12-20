@@ -190,6 +190,7 @@ class SaleOrderController extends Controller
             $so->quantity = $req->quantity;
             $so->unit_price = $inventory->unit_price ?? 0;
             $so->total_amount = ($so->unit_price * $req->quantity);
+            $so->description = $req->description;
             $so->save();
             StockJournalHelper::storeFromSo($so);
             // Return Success Message
@@ -228,6 +229,7 @@ class SaleOrderController extends Controller
                 $so->quantity = $req->quantity;
                 $so->unit_price = $inventory->unit_price ?? 0;
                 $so->total_amount = ($so->unit_price * $req->quantity);
+                $so->description = $req->description ?? "";
                 $so->save();
                 // Update Inventory
                 $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();

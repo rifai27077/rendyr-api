@@ -18,7 +18,7 @@ class PromoController extends Controller
     {
         return Validator::make($req->all(), [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'promo_type_id' => 'nullable|numeric|exists:App\Models\PromoType,id',
+            'promo_type_id' => 'nullable|numeric',
             'name' => 'required|min:3',
             'description' => 'nullable',
             'is_percent' => 'required|numeric',

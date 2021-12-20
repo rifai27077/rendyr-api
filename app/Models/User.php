@@ -68,6 +68,11 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     {
         return $this->hasOne(Employee::class);
     }
+    
+    public function stockOpname()
+    {
+        return $this->hasMany(StockOpname::class);
+    }
 
     public function order()
     {

@@ -335,6 +335,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Update Page
     $router->put('/inventory/{id}', 'InventoryController@update');
     $router->get('/inventory/products/all', 'InventoryController@fetchProduct');
+    $router->get('/inventory/products', 'InventoryController@fetchProductByOutlet');
     // Detail Page
     $router->get('/inventory/{id}', 'InventoryController@get');
     $router->get('/inventory/material-history/{product_material_id}', 'InventoryController@materialHistory');
@@ -1341,6 +1342,46 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/interactions/fetch', 'InteractionController@fetch');
 
     /**
+     * Stock Opname Route
+     */
+
+    // Index Page
+    $router->get('/stock-opnames', 'StockOpnameController@index');
+    // Detail Page
+    $router->get('/stock-opname/{id}', 'StockOpnameController@get');
+    // Create Page
+    $router->post('/stock-opname', 'StockOpnameController@store');
+    // Update Page
+    $router->put('/stock-opname/{id}', 'StockOpnameController@update');
+    // Delete Data
+    $router->delete('/stock-opname/{id}', 'StockOpnameController@delete');
+    // Other
+    $router->get('/stock-opnames/fetch', 'StockOpnameController@fetch');
+    
+    /**
+     * Detail Stock Opname Route
+     */
+
+    // Index Page
+    $router->get('/detail-stock-opnames', 'DetailStockOpnameController@index');
+    // Detail Page
+    $router->get('/detail-stock-opname/{id}', 'DetailStockOpnameController@get');
+    // Detail By Id
+    $router->get('/detail-stock-opname/by-id/{id}', 'DetailStockOpnameController@getById');
+    // get by stock opname id
+    $router->get('/detail-stock-opname/by-stock-id/{id}', 'DetailStockOpnameController@getByStockId');
+    // datatable
+    $router->get('/detail-stock-opname/datatable/{id}', 'DetailStockOpnameController@getByIdDataTable');
+    // Create Page
+    $router->post('/detail-stock-opname', 'DetailStockOpnameController@store');
+    // Update Page
+    $router->put('/detail-stock-opname/{id}', 'DetailStockOpnameController@update');
+    // Delete Data
+    $router->delete('/detail-stock-opname/{id}', 'DetailStockOpnameController@delete');
+    // Other
+    $router->get('/detail-stock-opnames/fetch', 'DetailStockOpnameController@fetch');
+
+    /**
      * Interaction Category Route
      */
 
@@ -1386,4 +1427,6 @@ $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
+$router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
+// $router->get('/stock-opnames', 'StockOpnameController@index');
 // $router->get('/products/get-best-sell', 'ProductController@bestSell');
