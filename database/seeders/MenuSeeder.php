@@ -332,7 +332,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Tipe Pelanggan',
+            'name' => 'Kategori Pelanggan',
             'menu_type_id' => 2,
             'navigation_to' => '/customer-type/',
             'icon_url' => 'fa-users',

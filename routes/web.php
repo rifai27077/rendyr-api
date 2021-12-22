@@ -1358,7 +1358,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/stock-opname/{id}', 'StockOpnameController@delete');
     // Other
     $router->get('/stock-opnames/fetch', 'StockOpnameController@fetch');
-    
+
     /**
      * Detail Stock Opname Route
      */
