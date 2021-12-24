@@ -15,6 +15,11 @@ class CreateMenusTable extends Migration
     {
         Schema::create('menus', function (Blueprint $table) {
             $table->id();
+
+            // foreign
+            $table->integer('menu_group_id')->default(0);
+
+            //
             $table->string('name');
             $table->text('description')->default('');
             $table->integer('menu_type_id');

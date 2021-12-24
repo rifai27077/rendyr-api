@@ -43,4 +43,19 @@ class Constant
     public static $ROLE_PRODUCTION_STAFF = 5;
     public static $ROLE_ADMIN = 6;
 
+    // menu group
+    public static $GROUP_DASHBOARD = '1';
+    public static $GROUP_BISNIS = '2';
+    public static $GROUP_PRODUK = '3';
+    public static $GROUP_RESEP = '4';
+    public static $GROUP_PENJUALAN = '5';
+    public static $GROUP_MEMBERSHIP = '6';
+    public static $GROUP_PRODUKSI = '7';
+    public static $GROUP_KEUANGAN = '8';
+    public static $GROUP_SELF_SERVICE = '9';
+    public static $GROUP_LAPORAN = '10';
+    public static $GROUP_OUTLET = '11';
+    public static $GROUP_PENGATURAN = '12';
+    public static $GROUP_OTHER = '13';
+
 }
