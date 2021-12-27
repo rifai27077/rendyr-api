@@ -80,6 +80,11 @@ class MenuXRoleSeeder extends Seeder
         // ===================== Owner ==================
 
         DB::table('menu_x_role')->insert([
+            'menu_id' => 77,
+            'role_id' => 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
             'menu_id' => 1,
             'role_id' => 1
         ]);
@@ -370,6 +375,11 @@ class MenuXRoleSeeder extends Seeder
         // ]);
 
         // ===================== Staf Admin ==================
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 77,
+            'role_id' => 6
+        ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 75,

@@ -1473,6 +1473,17 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_sign_out_alt_solid',
             'order' => 50
         ]);
+
+        // stock opname
+        DB::table('menus')->insert([
+            'name' => 'Stock Opname',
+            'menu_group_id' => 3,
+            'menu_type_id' => 2,
+            'navigation_to' => '/stock-opname/',
+            'icon_url' => 'fa-warehouse',
+            'android_icon' => '@drawable/ic_warehouse_solid',
+            'order' => 7
+        ]);
     }
 
 }
