@@ -165,6 +165,9 @@ class ProductController extends Controller
             if ($req->from_sales_order) {
                 $data = $data->with('productXProductVariances');
             }
+            if ($req->excepts) {
+                $data = $data->whereNotIn('id', $req->excepts);
+            }
             return DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('category_name', function ($data) {
