@@ -146,6 +146,12 @@ class DetailStockOpnameController extends Controller
             for ($a=0; $a < count($data) ; $a++) { 
                 $data[$a]->product_name = $data[$a]->product->productMaterial->name;
                 $data[$a]->uom_name = $data[$a]->product->uom->name;
+                $data[$a]->display_sale_price = number_format($data[$a]->sale_price);
+                if($data[$a]->difference_stock < 0){
+                    $data[$a]->loss_sale =  number_format($data[$a]->sale_price* $data[$a]->difference_stock);
+                }else{
+                    $data[$a]->loss_sale = 0;
+                }
             }
             // dd($data->product->productMaterial->name);
             
@@ -174,6 +180,12 @@ class DetailStockOpnameController extends Controller
             for ($a=0; $a < count($data) ; $a++) { 
                 $data[$a]->product_name = $data[$a]->product->productMaterial->name;
                 $data[$a]->uom_name = $data[$a]->product->uom->name;
+                $data[$a]->display_sale_price = number_format($data[$a]->sale_price);
+                if($data[$a]->difference_stock < 0){
+                    $data[$a]->loss_sale =  number_format($data[$a]->sale_price* $data[$a]->difference_stock);
+                }else{
+                    $data[$a]->loss_sale = 0;
+                }
             }
             
             // Return JSON
@@ -225,6 +237,16 @@ class DetailStockOpnameController extends Controller
             })
             ->addColumn('difference_stock', function($data) use($req) { 
                 return $data->difference_stock;
+            })
+            ->addColumn('sale_price', function($data) use($req) { 
+                return number_format($data->sale_price);
+            })
+            ->addColumn('loss_sale', function($data) use($req) { 
+                if($data->difference_stock < 0){
+                    return number_format($data->sale_price* $data->difference_stock);
+                }else{
+                    return 0;
+                }
             })
            
             // ->addColumn('description', function($data) use($req) { 

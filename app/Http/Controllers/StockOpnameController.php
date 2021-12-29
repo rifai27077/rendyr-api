@@ -7,6 +7,7 @@ use App\Models\DetailStockOpname;
 use App\Models\Inventory;
 use App\Models\StockOpname;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -17,7 +18,7 @@ class StockOpnameController extends Controller
     public function validation($req)
     {
         return Validator::make($req->all(), [
-            'employee_id' => 'required|exists:employees,id',
+            'employee_id' => 'required',
             'checking_date' => 'date|required',
             // 'loss_quantity' => 'required|numeric',
             // 'loss_amount' => 'nullable|numeric'
@@ -43,6 +44,9 @@ class StockOpnameController extends Controller
 
             // Query
             $data = StockOpname::with('employee');
+            if ($req->startDate && $req->endDate) {
+                $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
+            }
             return DataTables::of($data->get())
                 ->addIndexColumn()
                 ->addColumn('action', function($data) use($req) {
@@ -70,14 +74,33 @@ class StockOpnameController extends Controller
                    $qty = DetailStockOpname::where('stock_opname_id',$data->id)->count();
                     return $qty;
                 })
-                // ->addColumn('loss_amount', function($data) use($req) {
-                //     $amount =  number_format($data->loss_amount);
-                //     return $amount;
-                // })
-                // ->addColumn('loss_quantity', function($data) use($req) {
-                //     $qty =  $data->loss_quantity;
-                //     return $qty;
-                // })
+                ->addColumn('loss_amount', function($data) use($req) {
+                    $amount =  DetailStockOpname::where('stock_opname_id',$data->id)->get();
+                    $loss = 0;
+                    // dd($amount);
+
+                    for($a=0;$a<count($amount);$a++){
+                        if($amount[$a]->difference_stock < 0){
+                            // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
+                            $loss = $loss + ($amount[$a]->difference_stock*$amount[$a]->sale_price);
+                        }
+                    }
+
+                    return number_format($loss);
+                })
+                ->addColumn('loss_quantity', function($data) use($req) {
+                    $amount =  DetailStockOpname::where('stock_opname_id',$data->id)->get();
+                    $qty = 0;
+                    // dd($amount);
+
+                    for($a=0;$a<count($amount);$a++){
+                        if($amount[$a]->difference_stock < 0){
+                            // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
+                            $qty = $qty + $amount[$a]->difference_stock;
+                        }
+                    }
+                    return $qty;
+                })
                 ->editColumn('checking_date', function($data) {
                     return date('d-m-Y', strtotime($data->checking_date));
                 })
