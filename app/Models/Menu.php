@@ -18,20 +18,29 @@ class Menu extends Model
     // Definisikan Table
     protected $table = 'menus';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
-    // relation
+    /**
+     * Eloquent Relation
+     */
+
+
+    // has
     public function menuXRole()
     {
         return $this->hasMany(MenuXRole::class);
     }
 
-    public function menuType()
+    // belongs
+    public function menuGroup()
     {
-        return $this->hasMany(MenuType::class);
+        return $this->belongsTo(MenuGroup::class);
     }
 
-    
+    public function menuType()
+    {
+        return $this->belongsTo(MenuType::class);
+    }
 
 }

@@ -99,6 +99,9 @@ class ProductMaterialController extends Controller
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
+            if ($req->excepts) {
+                $data->whereNotIn('id', $req->excepts);
+            }
             $data = $data->where([
                 ['is_bundle', 0],
                 ['is_retail', 1]

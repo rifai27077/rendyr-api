@@ -1358,7 +1358,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/stock-opname/{id}', 'StockOpnameController@delete');
     // Other
     $router->get('/stock-opnames/fetch', 'StockOpnameController@fetch');
-    
+
     /**
      * Detail Stock Opname Route
      */
@@ -1425,7 +1425,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 // Test Route
 $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
-$router->get('/test', 'TestController@index');
+$router->get('/test/{id}', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
 $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');

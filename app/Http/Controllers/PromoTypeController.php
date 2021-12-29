@@ -35,24 +35,15 @@ class PromoTypeController extends Controller
 
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'promo-type';
-                $outlet_id = $req->outlet_id;
-                $purpose = $req->purpose;
-                return view('component.promo_type_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->addIndexColumn()
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -67,12 +58,10 @@ class PromoTypeController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -90,12 +79,10 @@ class PromoTypeController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -123,12 +110,10 @@ class PromoTypeController extends Controller
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $promoType->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -157,12 +142,10 @@ class PromoTypeController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $promoType->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -180,13 +163,10 @@ class PromoTypeController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }
