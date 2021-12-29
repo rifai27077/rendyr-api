@@ -1062,6 +1062,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/quotations/{id}', 'QuotationController@get');
     // store
     $router->post('/quotations', 'QuotationController@store');
+    // new quotation store
+    $router->post('/quotation', 'QuotationController@newStore');
     // update
     $router->put('/quotations/{id}', 'QuotationController@update');
     // Delete
