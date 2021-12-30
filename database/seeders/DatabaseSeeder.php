@@ -47,6 +47,7 @@ class DatabaseSeeder extends Seeder
         $this->call(BankSeeder::class);
         $this->call(PaymentMethodSeeder::class);
         $this->call(MenuTypeSeeder::class);
+        $this->call(MenuGroupSeeder::class);
         $this->call(MenuSeeder::class);
         $this->call(MenuXRoleSeeder::class);
 

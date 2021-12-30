@@ -18,8 +18,6 @@ use App\Models\QuotationDetail;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-use function PHPUnit\Framework\isNull;
-
 class QuotationController extends Controller
 {
 
@@ -32,7 +30,6 @@ class QuotationController extends Controller
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
             'customer_id' => 'required|exists:App\Models\Customer,id',
-            'order_items' => 'required',
             'payment_method' => 'required'
         ];
         $this->messages = [
@@ -60,7 +57,8 @@ class QuotationController extends Controller
             'customer_id' => 'required|exists:App\Models\Customer,id',
             'address' => 'required',
             'order_items' => 'required',
-            'payment_method' => 'required'
+            'payment_method' => 'required',
+            'payment_method_id' => 'nullable'
         ];
         $this->messages = [
             '*.required' => 'Kolom :attribute tidak boleh kosong',
@@ -70,8 +68,13 @@ class QuotationController extends Controller
             'customer_id' => 'Pelanggan',
             'code' => 'No. Quotation',
             'order_items' => 'Item order',
-            'payment_method' => 'Metode pembayaran'
+            'payment_method' => 'Metode pembayaran',
+            'payment_method_id' => 'Rekening Bank',
+            'address' => 'Alamat Pelanggan'
         ];
+        if ($req->payment_method == '2') {
+            $this->rules['payment_method_id'] = 'required';
+        }
         if ($id) {
             $this->rules['code'] = 'nullable|unique:App\Models\Quotation,code,' . $id . ',id,deleted_at,NULL';
         }
@@ -339,7 +342,7 @@ class QuotationController extends Controller
     // new store
     public function newStore(Request $req)
     {
-        $validator = $this->validation($req);
+        $validator = $this->newValidation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $quotation = DB::transaction(function() use ($req) {
@@ -366,8 +369,8 @@ class QuotationController extends Controller
                 $quotation->total_amount = $req->total_amount;
                 $quotation->final_amount = $req->final_amount;
                 $quotation->total_discount_amount = $req->total_discount_amount;
-                $quotation->tax_amount = $req->tax_amount;
-                $quotation->tax_percentage = $req->tax_percentage;
+                $quotation->tax_amount = str_replace(['.', ','], ['', ''], $req->tax_amount);
+                $quotation->tax_percentage = 10;
                 $quotation->surcharge_amount = str_replace(['.', ','], ['', ''], $req->surcharge_amount);
                 $quotation->shipping_payment = str_replace(['.', ','], ['', ''], $req->shipping_payment);
                 $quotation->description = $req->description;
