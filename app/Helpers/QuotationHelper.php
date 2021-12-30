@@ -36,10 +36,8 @@ class QuotationHelper
             // unit amount
             $unitAmount = 0;
             $productMaterial = ProductXProductMaterial::where('product_id', $detail->product_id)->get();
-            // checked later
             foreach ($productMaterial as $key => $item) {
-                $inventory = Inventory::where('product_material_id', $item->product_material_id)->first();
-                $unitAmount += $inventory->unit_price ? $inventory->unit_price * $detail->quantity : 0;
+                $unitAmount += $item->total_unit_price * $detail->quantity;
             }
             $detail->unit_amount = $unitAmount;
             $detail->amount = str_replace('.', '', $value->product_price);

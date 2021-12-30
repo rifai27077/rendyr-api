@@ -355,8 +355,6 @@ class CashierHelper
         $sumQuantity = 1;
         foreach ($req['request'] as $item) {
             if ($item['quantity'] != 0) {
-                $productMaterial = ProductXProductMaterial::where('product_id', $item['product_id'])->first();
-                $inventory = Inventory::where('product_material_id', $productMaterial->product_material_id)->first();
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
@@ -378,7 +376,12 @@ class CashierHelper
                     $orderDetail->quantity = $item['quantity'];
                 }
                 $orderDetail->amount = $item['product_price'];
-                $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item['quantity'] : 0;
+                $unitAmount = 0;
+                $productXProductMaterials = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
+                foreach ($productXProductMaterials as $key => $material) {
+                    $unitAmount += $material->total_unit_price * $item['quantity'];
+                }
+                $orderDetail->unit_amount = $unitAmount;
                 $orderDetail->promo_amount = $item['product_promo'];
                 $orderDetail->total_amount = $item['subtotal'];
                 $orderDetail->tax_amount = ($req->tax_amount / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
