@@ -22,6 +22,19 @@ use Intervention\Image\ImageManagerStatic as Image;
 class OutletController extends Controller
 {
 
+    public function changeStatusValidation(Request $req, $id)
+    {
+        $rules = ['password' => ['required', new OutletPin($id)]];
+        $attr = [
+            'actual_cash' => 'Total tunai aktual',
+            'password' => 'Password'
+        ];
+        if ($req->status == 0) {
+            $rules['actual_cash'] = 'required';
+        }
+        return Validator::make($req->all(), $rules, ['required' => ':attribute harus diisi'], $attr);
+    }
+
     // Construktor
     public function __construct()
     {
@@ -240,6 +253,7 @@ class OutletController extends Controller
 
             $outlet = new Outlet;
             $outlet->struct_id = 1;
+            $outlet->struct_id = 0;
             $outlet->phone = $req->phone;
             $outlet->store_type = $req->store_type;
             $outlet->company_id = $req->company_id;
@@ -608,26 +622,25 @@ class OutletController extends Controller
     }
 
 
-    // Change Status Outletenv
+    // Change Status Outlet
     public function changeStatus(Request $req, $id)
     {
         // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'password' => ['required', new OutletPin($id)]
-        ], [
-            'required' => 'Password harus diisi'
-        ]);
+        $validator = $this->changeStatusValidation($req, $id);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
         try {
             // Change Outlet Status
-            $outlet = Outlet::whereId($id)->first();
-            $outlet->update(['is_open' => $req->status]);
+            $outlet = Outlet::find($id);
+            $outlet->is_open = $req->status;
+            $outlet->save();
             $reportData = [];
             if ($outlet->is_open == 1) {
                 $message = 'Outlet Berhasil Di Buka';
+                SellingReportHelper::insertOpeningReport($req, $id);
             } else {
+                SellingReportHelper::insertClosingReport($req, $id);
                 if ($req->print_report == 1) {
                     $reportData = SellingReportHelper::getClosingReport($id);
                 }
@@ -638,9 +651,6 @@ class OutletController extends Controller
                         'orders' => $order,
                         'summary' => $order->sum('final_amount')
                     ];
-                    // $users = User::select('email')->where('outlet_id', $id)->whereHas('userXRole', function(Builder $query) {
-                    //     $query->where('role_id', 1);
-                    // })->get();
                     Mail::to($req->email)->send(new DailyReportEmail($data));
                     $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke E-mail Anda';
                 } else {
@@ -650,7 +660,7 @@ class OutletController extends Controller
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => $message . '!',
+                'message' => $message,
                 'report_data' => $reportData,
                 'is_open' => $outlet->is_open
             ]);
@@ -659,7 +669,6 @@ class OutletController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Validate Pin
     public function validatePin(Request $req, $id)

@@ -18,7 +18,6 @@ class CustomerSeeder extends Seeder
         // Seed Table
         $db = new Customer;
         $db->outlet_id = 2;
-        $db->customer_type_id = 1;
         $db->email = 'test' . $i++ . '@email.com';
         $db->name = 'Walk in Customer';
         $db->description = 'Walk in Customer';
@@ -28,7 +27,6 @@ class CustomerSeeder extends Seeder
 
         $db = new Customer;
         $db->outlet_id = 2;
-        $db->customer_type_id = 1;
         $db->email = 'test' . $i++ . '@email.com';
         $db->name = 'Andra';
         $db->description = 'Pengguna';
@@ -38,7 +36,6 @@ class CustomerSeeder extends Seeder
 
         $db = new Customer;
         $db->outlet_id = 2;
-        $db->customer_type_id = 2;
         $db->email = 'test' . $i++ . '@email.com';
         $db->name = 'Rizal';
         $db->description = 'Pengguna';
@@ -48,7 +45,6 @@ class CustomerSeeder extends Seeder
 
         $db = new Customer;
         $db->outlet_id = 2;
-        $db->customer_type_id = 3;
         $db->email = 'test' . $i++ . '@email.com';
         $db->name = 'Hana';
         $db->description = 'Pengguna';
@@ -58,7 +54,6 @@ class CustomerSeeder extends Seeder
 
         $db = new Customer;
         $db->outlet_id = 2;
-        $db->customer_type_id = 2;
         $db->email = 'test' . $i++ . '@email.com';
         // $db->code = '90XJC';
         $db->name = 'Anton';

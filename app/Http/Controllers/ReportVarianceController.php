@@ -293,7 +293,9 @@ class ReportVarianceController extends Controller
                     order_details.amount        as amount,
                     order_details.product_variance_id as variance,
                     product_categories.name     as product_category_name,
+                    sum(order_details.tax_amount) as tax_amount,
                     sum(order_details.final_amount) as total_amount,
+                    sum(order_details.total_amount) as total,
                     sum( order_details.quantity) as quantity')
                     ->where('orders.outlet_id', $req->id)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
@@ -320,15 +322,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -339,6 +337,14 @@ class ReportVarianceController extends Controller
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
+                    })
+                    ->addColumn('total', function ($data) {
+                        $amount =  number_format($data->total);
+                        return $amount;
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        $amount =  number_format($data->tax_amount);
+                        return $amount;
                     })
                     ->addColumn('total_amount', function ($data) {
                         $dataAmount =   number_format($data->total_amount);
@@ -359,7 +365,9 @@ class ReportVarianceController extends Controller
                     order_details.amount        as amount,
                     order_details.product_variance_id as variance,
                     product_categories.name     as product_category_name,
+                    sum(order_details.tax_amount) as tax_amount,
                     sum(order_details.final_amount) as total_amount,
+                    sum(order_details.total_amount) as total,
                     sum( order_details.quantity) as quantity')
                     ->where('orders.outlet_id', $req->id)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
@@ -385,15 +393,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -404,6 +408,14 @@ class ReportVarianceController extends Controller
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
+                    })
+                    ->addColumn('total', function ($data) {
+                        $amount =  number_format($data->total);
+                        return $amount;
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        $amount =  number_format($data->tax_amount);
+                        return $amount;
                     })
                     ->addColumn('total_amount', function ($data) {
                         $dataAmount =   number_format($data->total_amount);
@@ -422,7 +434,9 @@ class ReportVarianceController extends Controller
                     order_details.amount        as amount,
                     order_details.product_variance_id as variance,
                     product_categories.name     as product_category_name,
+                    sum(order_details.tax_amount) as tax_amount,
                     sum(order_details.final_amount) as total_amount,
+                    sum(order_details.total_amount) as total,
                     sum( order_details.quantity) as quantity')
                     ->where('orders.outlet_id', $req->id)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
@@ -449,15 +463,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -468,6 +478,14 @@ class ReportVarianceController extends Controller
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
+                    })
+                    ->addColumn('total', function ($data) {
+                        $amount =  number_format($data->total);
+                        return $amount;
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        $amount =  number_format($data->tax_amount);
+                        return $amount;
                     })
                     ->addColumn('total_amount', function ($data) {
                         $dataAmount =   number_format($data->total_amount);
@@ -488,7 +506,9 @@ class ReportVarianceController extends Controller
                     order_details.amount        as amount,
                     order_details.product_variance_id as variance,
                     product_categories.name     as product_category_name,
+                    sum(order_details.tax_amount) as tax_amount,
                     sum(order_details.final_amount) as total_amount,
+                    sum(order_details.total_amount) as total,
                     sum( order_details.quantity) as quantity')
                     ->where('orders.outlet_id', $req->id)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
@@ -514,15 +534,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -533,6 +549,14 @@ class ReportVarianceController extends Controller
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
+                    })
+                    ->addColumn('total', function ($data) {
+                        $amount =  number_format($data->total);
+                        return $amount;
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        $amount =  number_format($data->tax_amount);
+                        return $amount;
                     })
                     ->addColumn('total_amount', function ($data) {
                         $dataAmount =   number_format($data->total_amount);
@@ -553,7 +577,9 @@ class ReportVarianceController extends Controller
                     order_details.amount        as amount,
                     order_details.product_variance_id as variance,
                     product_categories.name     as product_category_name,
+                    sum(order_details.tax_amount) as tax_amount,
                     sum(order_details.final_amount) as total_amount,
+                    sum(order_details.total_amount) as total,
                     sum( order_details.quantity) as quantity')
                     ->where('orders.outlet_id', $req->id)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
@@ -579,15 +605,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                        
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                        
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -598,6 +620,14 @@ class ReportVarianceController extends Controller
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
+                    })
+                    ->addColumn('total', function ($data) {
+                        $amount =  number_format($data->total);
+                        return $amount;
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        $amount =  number_format($data->tax_amount);
+                        return $amount;
                     })
                     ->addColumn('total_amount', function ($data) {
                         $dataAmount =   number_format($data->total_amount);
@@ -618,7 +648,9 @@ class ReportVarianceController extends Controller
                     order_details.amount        as amount,
                     order_details.product_variance_id as variance,
                     product_categories.name     as product_category_name,
+                    sum(order_details.tax_amount) as tax_amount,
                     sum(order_details.final_amount) as total_amount,
+                    sum(order_details.total_amount) as total,
                     sum( order_details.quantity) as quantity')
                     ->where('orders.outlet_id', $req->id)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
@@ -643,15 +675,11 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        if ($data->variance == 0) {
+                       
                             $dataName = explode("#", $data->product_names);
                             $name = $dataName[0];
                             return $name;
-                        } else {
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0] . " (" . $data->varianceName . ")";
-                            return $name;
-                        }
+                       
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -661,6 +689,14 @@ class ReportVarianceController extends Controller
                     })
                     ->addColumn('quantity', function ($data) {
                         return $data->quantity;
+                    })
+                    ->addColumn('total', function ($data) {
+                        $amount =  number_format($data->total);
+                        return $amount;
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        $amount =  number_format($data->tax_amount);
+                        return $amount;
                     })
                     ->addColumn('total_amount', function ($data) {
                         $dataAmount =  number_format($data->total_amount);

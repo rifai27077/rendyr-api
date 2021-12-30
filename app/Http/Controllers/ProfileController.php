@@ -44,7 +44,7 @@ class ProfileController extends Controller
                 'max' => 'Ukuran maksimal gambar 3Mb',
                 'unique' => 'Email sudah terdaftar',
                 'email' => 'Email tidak valid'
-            ]. [
+            ], [
                 'name' => 'Nama',
                 'profile_image' => 'Foto profil'
             ]);

@@ -28,6 +28,11 @@ class Employee extends Model
 
 
     // Belongs
+    // public function stockOpname()
+    // {
+    //     return $this->hasMany(StockOpname::class);
+    // }
+
     public function user()
     {
         return $this->belongsTo(User::class);

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Constant;
 use App\Helpers\MenuHelper;
 use App\Models\Menu;
+use App\Models\MenuGroup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -19,7 +21,6 @@ class MenuController extends Controller
             $data = Menu::whereHas('menuXRole', function (Builder $role) {
                 $role->where('role_id', 4);
             })->where('menu_type_id', 1)->orderBy('order', 'asc')->get();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -65,6 +66,28 @@ class MenuController extends Controller
         }
     }
 
+    public function getNewSidebar($id)
+    {
+        try {
+            // old data
+            // $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
+            //     $role->where('role_id', $id);
+            // })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
+            // $arr = MenuHelper::transformWeb($data, $id);
+            // new data
+            $data = MenuGroup::with(['menus' => function ($query) use ($id) {
+                MenuHelper::menuEagerLoad($query, $id);
+            }])->whereHas('menus', function (Builder $query) use ($id) {
+                MenuHelper::menuEagerLoad($query, $id);
+            })->get();
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     public function getSidebarAndroid($id)
     {
         try {
@@ -72,7 +95,7 @@ class MenuController extends Controller
             $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
                 $role->where('role_id', $id);
             })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
-            $arr = MenuHelper::transformAndroid($data, $id);
+            $arr = MenuHelper::newTransformAndroid($data, $id);
             // Return JSON
             return response()->json($arr);
         } catch (\Exception $e) {
@@ -123,7 +146,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [11, 12, 13, 14, 15, 16])->orderBy('order', 'ASC')->get();
+            })->where('menu_group_id', Constant::$GROUP_PRODUK)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -134,7 +157,9 @@ class MenuController extends Controller
     public function getInventoryMenu(Request $req)
     {
         try {
-            $data = Menu::whereIn('order', [17, 18, 19])->orderBy('order', 'ASC')->get();
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
+                $query->where('role_id', $req->role_id);
+            })->where('menu_group_id', Constant::$GROUP_RESEP)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -145,7 +170,9 @@ class MenuController extends Controller
     public function getMembershipMenu(Request $req)
     {
         try {
-            $data = Menu::whereIn('order', [22, 23, 24])->orderBy('order', 'ASC')->get();
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
+                $query->where('role_id', $req->role_id);
+            })->where('menu_group_id', Constant::$GROUP_MEMBERSHIP)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -158,7 +185,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [25, 26])->orderBy('order', 'ASC')->get();
+            })->where('menu_group_id', Constant::$GROUP_PRODUKSI)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -171,7 +198,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [27, 28, 29])->orderBy('order', 'ASC')->get();
+            })->where('menu_group_id', Constant::$GROUP_KEUANGAN)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -184,7 +211,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [30, 31])->orderBy('order', 'ASC')->get();
+            })->where('menu_group_id', Constant::$GROUP_SELF_SERVICE)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -197,7 +224,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [32, 33, 34, 35, 36])->orderBy('order', 'ASC')->get();
+            })->where('menu_group_id', Constant::$GROUP_LAPORAN)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -210,7 +237,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [37, 38, 39, 40])->orderBy('order', 'ASC')->get();
+            })->where('menu_group_id', Constant::$GROUP_OUTLET)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -223,7 +250,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [41, 42, 43, 44, 45, 46, 47])->orderBy('order', 'ASC')->get();
+            })->where('menu_group_id', Constant::$GROUP_PENGATURAN)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -236,7 +263,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('order', [2, 3, 4, 5, 6, 7, 8, 10])->orderBy('order', 'ASC')->get();
+            })->where('menu_group_id', Constant::$GROUP_BISNIS)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -249,7 +276,7 @@ class MenuController extends Controller
         try {
             $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('role_id', $req->role_id);
-            })->whereIn('id', [67, 68, 69, 70])->orderBy('order', 'ASC')->get();
+            })->where('menu_group_id', Constant::$GROUP_PENJUALAN)->orderBy('order')->get();
             // return JSON
             return response()->json($data);
         } catch (\Exception $e) {

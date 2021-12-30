@@ -18,7 +18,7 @@ class PaymentMethod extends Model
     // Definisikan Table
     protected $table = 'payment_methods';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 

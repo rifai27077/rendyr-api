@@ -46,7 +46,7 @@ class CashFlowController extends Controller
         $kredit = collect(CashFlow::where([
             ['is_debit', 0],
             ['outlet_id', $outlet_id]
-        ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->get())->map(function ($item) {
+        ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->get())->map(function ($item) {
             $item['kredit'] = $item->amount;
             $item['debit'] = 0;
             return $item;
@@ -54,7 +54,7 @@ class CashFlowController extends Controller
         $debit = collect(CashFlow::where([
             ['is_debit', 1],
             ['outlet_id', $outlet_id]
-        ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->get())->map(function ($item) {
+        ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->get())->map(function ($item) {
             $item['debit'] = $item->amount;
             $item['kredit'] = 0;
             return $item;
@@ -130,32 +130,32 @@ class CashFlowController extends Controller
             // $data = $this->checkData($req->outlet_id)
             $kredit = CashFlow::where([
                 ['is_debit', 0],
-                ['outlet_id',$req->outlet_id]
-            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountKredit')->get();
+                ['outlet_id', $req->outlet_id]
+            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountKredit')->get();
             $debit = CashFlow::where([
                 ['is_debit', 1],
-                ['outlet_id',$req->outlet_id]
-            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountDebit')->get();
-            array_push($data,$kredit[0],$debit[0]);
+                ['outlet_id', $req->outlet_id]
+            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountDebit')->get();
+            array_push($data, $kredit[0], $debit[0]);
             // $data = $kredit->merge($debit)->sortDesc();
 
             // Filter start_date & end_date
             // $cashflow = Cashflow::where('outlet_id', $req->outlet_id);
-            
+
             if ($req->startDate && $req->endDate) {
                 $data = [];
                 $kredit = CashFlow::where([
                     ['is_debit', 0],
-                    ['outlet_id',$req->outlet_id]
+                    ['outlet_id', $req->outlet_id]
                 ])->whereBetween('created_at', [$req->startDate, $req->endDate])->selectRaw('SUM(amount) as sumAmountKredit')->get();
                 $debit = CashFlow::where([
                     ['is_debit', 1],
-                    ['outlet_id',$req->outlet_id]
+                    ['outlet_id', $req->outlet_id]
                 ])->whereBetween('created_at', [$req->startDate, $req->endDate])->selectRaw('SUM(amount) as sumAmountDebit')->get();
-                
-                array_push($data,$kredit[0],$debit[0]);
+
+                array_push($data, $kredit[0], $debit[0]);
             }
-           
+
             return response()->json($data);
         } catch (\Exception $e) {
 
@@ -203,7 +203,7 @@ class CashFlowController extends Controller
                 $categories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
-                for($a = 0; $a < count($categories); $a++){
+                for ($a = 0; $a < count($categories); $a++) {
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
 
@@ -216,7 +216,7 @@ class CashFlowController extends Controller
                 $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
-                for($a = 0; $a < count($categories); $a++){
+                for ($a = 0; $a < count($categories); $a++) {
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
 
@@ -231,13 +231,15 @@ class CashFlowController extends Controller
                 $categories = $categories;
 
                 $cashflow = $cashflow->where('transaction_date', '>=', Carbon::now()->startOfYear())
-                                    ->where('transaction_date', '<=', Carbon::now()->endOfYear());
+                    ->where('transaction_date', '<=', Carbon::now()->endOfYear());
 
-                $cashflow = $cashflow->select("id",
-                        DB::raw("(sum(amount)) as total_amount"),
-                        DB::raw("(DATE_FORMAT(transaction_date, '%m')) as transaction_date"))
-                        ->orderBy('transaction_date')
-                        ->groupBy(DB::raw("DATE_FORMAT(transaction_date, '%m-%Y')"));
+                $cashflow = $cashflow->select(
+                    "id",
+                    DB::raw("(sum(amount)) as total_amount"),
+                    DB::raw("(DATE_FORMAT(transaction_date, '%m')) as transaction_date")
+                )
+                    ->orderBy('transaction_date')
+                    ->groupBy(DB::raw("DATE_FORMAT(transaction_date, '%m-%Y')"));
             }
 
             $cashflow = $cashflow->get();
@@ -282,8 +284,11 @@ class CashFlowController extends Controller
             } else {
                 $oldAccountBalance = $oldAccountBalance->first()->account_balance;
             }
-            $req->is_debit == 1 ? $newAccountBalance = $oldAccountBalance + $req->amount : $newAccountBalance = $oldAccountBalance - str_replace(['.', ','], ['', ''], $req->amount);
-
+            if ($req->is_debit == 1) {
+                $newAccountBalance = $oldAccountBalance + str_replace(['.', ','], ['', ''], $req->amount);
+            } else {
+                $newAccountBalance = $oldAccountBalance - str_replace(['.', ','], ['', ''], $req->amount);
+            }
             // Query Insert Data
             $cashflow = new CashFlow;
             $cashflow->name = $req->name;
@@ -417,5 +422,4 @@ class CashFlowController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

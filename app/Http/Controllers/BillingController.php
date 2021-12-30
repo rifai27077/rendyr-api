@@ -334,7 +334,7 @@ class BillingController extends Controller
                 'user_name' => $user->name,
                 'package_name' => $subscription->name,
                 'package_duration' => $subscription->duration,
-                'package_price' => number_format($subscription->price, null, null, '.'),
+                'package_price' => number_format($subscription->price, 0, null, '.'),
                 'outlet_name' => $outlet->name
             ];
             Mail::to($user->email)->send(new BillingConfirmEmail($data));

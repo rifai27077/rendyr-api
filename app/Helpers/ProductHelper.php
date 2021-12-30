@@ -5,8 +5,6 @@ namespace App\Helpers;
 use App\Models\OrderDetail;
 use App\Models\Product;
 
-use App\Models\Outlet;
-
 class ProductHelper
 {
 
@@ -34,6 +32,11 @@ class ProductHelper
         }
         // Return Response
         // return $response;
+    }
+
+    public static function makeDir($path)
+    {
+        return is_dir($path) || mkdir($path);
     }
 
 }

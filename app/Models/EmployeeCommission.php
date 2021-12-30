@@ -38,9 +38,9 @@ class EmployeeCommission extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function order()
+    public function orderDetail()
     {
-        return $this->belongsTo(Order::class);
+        return $this->belongsTo(OrderDetail::class);
     }
 
 }

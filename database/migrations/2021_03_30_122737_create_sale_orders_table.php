@@ -27,6 +27,7 @@ class CreateSaleOrdersTable extends Migration
             $table->integer('quantity');
             $table->decimal('unit_price', 19, 2);
             $table->decimal('total_amount', 19, 2);
+            $table->text('description')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

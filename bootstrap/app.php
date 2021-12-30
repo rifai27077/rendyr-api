@@ -104,6 +104,9 @@ $app->register(Geocoder\Laravel\Providers\GeocoderService::class);
 $app->register(Laravel\Passport\PassportServiceProvider::class);
 $app->register(Dusterio\LumenPassport\PassportServiceProvider::class);
 
+// Load laravel-excel
+$app->register(\Maatwebsite\Excel\ExcelServiceProvider::class);
+
 // Load simple-qrcode
 $app->register(SimpleSoftwareIO\QrCode\QrCodeServiceProvider::class);
 
@@ -117,6 +120,8 @@ $app->register(\Intervention\Image\ImageServiceProvider::class);
 
 // Configure MailServiceProvider
 $app->configure('mail');
+
+$app->configure('broadcasting');
 
 $app->alias('mail.manager', Illuminate\Mail\MailManager::class);
 $app->alias('mail.manager', Illuminate\Contracts\Mail\Factory::class);

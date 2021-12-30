@@ -18,8 +18,9 @@ class CreateOrdersTable extends Migration
 
             // Foreign
             $table->integer('outlet_id');
-            $table->integer('customer_type_id');
+            $table->integer('customer_type_id')->nullable();
             $table->integer('customer_id');
+            $table->integer('user_id');
             $table->integer('coupon_id');
             $table->integer('workstate_id');
             $table->integer('order_type_id');

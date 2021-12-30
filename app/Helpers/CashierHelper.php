@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use App\Models\CommissionXEmployee;
 use App\Models\Quotation;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -17,6 +18,7 @@ use App\Models\Order;
 use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
 use App\Models\Customer;
+use App\Models\EmployeeCommission;
 use App\Models\Invoice;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
@@ -126,7 +128,6 @@ class CashierHelper
                 $customer = new Customer;
             }
             $customer->outlet_id = $req->outlet_id;
-            $customer->customer_type_id = 1;
             $customer->name = $data['customer_name'];
             $customer->save();
 
@@ -143,7 +144,6 @@ class CashierHelper
         $agent = User::find($data['agent_id']);
         $workstate = Workstate::find(3);
         $vehicle = Vehicle::find($data['vehicle_id']);
-
         if ($purpose == 'update') {
             $delivery = OrderDelivery::where('order_id', $orderId);
             if ($delivery->count() == 0) {
@@ -165,7 +165,6 @@ class CashierHelper
         $delivery->vehicle_name = $vehicle->name;
         $delivery->workstate_name = $workstate->name;
         $delivery->delivery_date = date('Y-m-d H:i:s');
-
         $delivery->recipient_name = $data['customer_name'];
         $delivery->email = $data['customer_email'];
         $delivery->phone = $data['customer_phone'];
@@ -175,7 +174,6 @@ class CashierHelper
         $delivery->no_shipping = $data['no_shipping'];
         $delivery->description = $data['description'];
         $delivery->save();
-
         if (isset($data['save_customer'])) {
             if ($purpose == 'update') {
                 $customer = Customer::whereId($req->customer_id)->first();
@@ -183,13 +181,11 @@ class CashierHelper
                 $customer = new Customer;
             }
             $customer->outlet_id = $req->outlet_id;
-            $customer->customer_type_id = 1;
             $customer->name = $data['customer_name'];
             $customer->email = $data['customer_email'];
             $customer->phone = $data['customer_phone'];
             $customer->address = $data['customer_address'];
             $customer->save();
-
             $order = Order::whereId($orderId)->first();
             $order->customer_id = $customer->id;
             $order->customer_name = $customer->name;
@@ -232,7 +228,6 @@ class CashierHelper
                     $customer = new Customer;
                 }
                 $customer->outlet_id = $req->outlet_id;
-                $customer->customer_type_id = 1;
                 $customer->name = $data['customer_name'];
                 $customer->email = $data['email'];
                 $customer->phone = $data['customer_phone'];
@@ -370,14 +365,16 @@ class CashierHelper
                 $orderDetail->product_id = $item['product_id'];
                 $orderDetail->product_variance_id = $item['product_varian_id'];
                 $orderDetail->product_name = $item['product_name'];
-                if ($command == 'divide_order') {
-                    // Delete Old `order_details` Data
+                // divide order
+                if ($command == 'divide_order' || $command == 'split_order') {
+                    // delete old order details data
                     OrderDetail::where([
                         ['product_id', $item['product_id']],
                         ['order_id', $order->id]
                     ])->forceDelete();
                     $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
                 } else {
+                    $orderDetail->is_employee_commission = $item['is_employee_commission'];
                     $orderDetail->quantity = $item['quantity'];
                 }
                 $orderDetail->amount = $item['product_price'];
@@ -385,6 +382,7 @@ class CashierHelper
                 $orderDetail->promo_amount = $item['product_promo'];
                 $orderDetail->total_amount = $item['subtotal'];
                 $orderDetail->tax_amount = ($req->tax_amount / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                // coupon
                 if ($order->coupon) {
                     $couponAmount = $order->coupon->amount;
                     $couponMaxAmount = intval($order->coupon->max_amount);
@@ -401,13 +399,43 @@ class CashierHelper
                 }
                 $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->item_notes = $item['notes'];
+                // if checkout
                 if ($purpose == 'checkout') {
+                    // production room status
                     $orderDetail->product_status_id = 3;
                 }
+                $orderDetail->is_commission_percent = 0;
+                $orderDetail->commission_amount = 0;
                 $orderDetail->save();
+                // employee commission (if enabled)
+                if ($orderDetail->is_employee_commission == 1) {
+                    $employeeCount = count($item['employees']);
+                    // insert to `employee_commissions` table
+                    foreach ($item['employees'] as $value) {
+                        $employeeAmount = CommissionXEmployee::where('employee_id', $value['id'])->first()->commission_amount ?? 0;
+                        $feeAmount = $employeeAmount * $item['quantity'] / $employeeCount;
+                        $commission = new EmployeeCommission();
+                        // get employee latest fee total (saldo)
+                        $latestSaldo = EmployeeCommission::where([
+                            ['user_id', $value['id']],
+                            ['order_workstate_id', 2]
+                        ])->orderBy('created_at', 'DESC')
+                            ->first()->saldo ?? 0;
+                        $commission->outlet_id = $req->outlet_id;
+                        $commission->user_id = $value['id'];
+                        $commission->order_detail_id = $orderDetail->id;
+                        $commission->fee_amount = $feeAmount;
+                        $commission->claim_amount = 0;
+                        $commission->saldo = $latestSaldo + $feeAmount;
+                        $commission->order_workstate_id = $order->workstate_id;
+                        $commission->save();
+                    }
+                }
                 $sumQuantity += $item['quantity'];
                 $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
+                // if checkout
                 if ($purpose == 'checkout') {
+                    // count stock
                     if ($countStock) {
                         CashierHelper::countStock($item);
                         StockJournalHelper::storeFromOrderDetail($orderDetail);
@@ -415,6 +443,7 @@ class CashierHelper
                 }
             }
         }
+        // point reward for membership
         if ($pointReward && $customerId != 1) {
             $membership = Membership::where('customer_id', $customerId)->first();
             $membership->point_reward = $membership->point_reward + $sumQuantity;
@@ -434,18 +463,21 @@ class CashierHelper
         $payment->customer_id = $req->customer_id;
         $payment->payment_code = CashierHelper::generateCode($req);
         $payment->payment_amount = $req->cash_payment_amount;
-        if ($req->payment_method_id == '2') {
-            $methodId = '2';
+        if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+            $methodId = Constant::$PAYMENT_TRANSFER;
+            $payment->payment_amount = $req->final_total_after_tax;
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
+            $methodId = Constant::$PAYMENT_EDC;
             $payment->bank_id = $req->bank_id;
             $payment->card_type = $req->card_type;
             $payment->card_number = $req->card_number;
             $payment->struct_edc = $req->struct_edc;
             $payment->payment_amount = $req->final_total_after_tax;
-        } else if ($req->payment_method_id == '3') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
             $methodId = $req->e_wallet_id;
             $payment->e_wallet_id = $req->e_wallet_id;
             $payment->payment_amount = $req->final_total_after_tax;
-        } else if ($req->payment_method_id == '4') {
+        } else if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
             $methodId = $req->other_payment_method;
             $payment->payment_amount = $req->final_total_after_tax;
         }

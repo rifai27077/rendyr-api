@@ -68,16 +68,21 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
-            'menu_id' => 34,
-            'role_id' => 4
-        ]);
-
-        DB::table('menu_x_role')->insert([
             'menu_id' => 66,
             'role_id' => 4
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 76,
+            'role_id' => 4
+        ]);
+
         // ===================== Owner ==================
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 77,
+            'role_id' => 1
+        ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 1,
@@ -345,6 +350,21 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
+            'menu_id' => 73,
+            'role_id' => 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 74,
+            'role_id' => 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 75,
+            'role_id' => 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
             'menu_id' => 34,
             'role_id' => 1
         ]);
@@ -355,6 +375,16 @@ class MenuXRoleSeeder extends Seeder
         // ]);
 
         // ===================== Staf Admin ==================
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 77,
+            'role_id' => 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 75,
+            'role_id' => 6
+        ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 2,
@@ -487,6 +517,11 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         DB::table('menu_x_role')->insert([
+            'menu_id' => 34,
+            'role_id' => 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
             'menu_id' => 36,
             'role_id' => 6
         ]);
@@ -611,10 +646,15 @@ class MenuXRoleSeeder extends Seeder
             'role_id' => 6
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 73,
+            'role_id' => 6
+        ]);
+
         // ================== Staf Kasir =============
 
         DB::table('menu_x_role')->insert([
-            'menu_id' => 1,
+            'menu_id' => 75,
             'role_id' => 2
         ]);
 
@@ -686,6 +726,11 @@ class MenuXRoleSeeder extends Seeder
         // ============= Staf Umum =================
 
         DB::table('menu_x_role')->insert([
+            'menu_id' => 75,
+            'role_id' => 3
+        ]);
+
+        DB::table('menu_x_role')->insert([
             'menu_id' => 15,
             'role_id' => 3
         ]);
@@ -706,6 +751,11 @@ class MenuXRoleSeeder extends Seeder
         ]);
 
         // ============= Staf Produksi =================
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 75,
+            'role_id' => 5
+        ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 15,

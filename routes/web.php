@@ -42,6 +42,7 @@ $router->get('/email-activation/check-token', 'EmailActivationController@checkTo
 $router->post('/email-activation', 'EmailActivationController@activate');
 $router->post('/email-activation/code-validation', 'EmailActivationController@codeValidation');
 $router->post('/email-activation/password-validation', 'EmailActivationController@passwordValidation');
+$router->post('/email-activation/outlet-pin-validation', 'EmailActivationController@outletPinValidation');
 
 // Self Service Route
 $router->get('/no-auth/fetch-products', 'SelfServiceController@fetchProduct');
@@ -173,9 +174,30 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
     /**
+     * Commission Route
+     */
+
+    // Index Page
+    $router->get('/commissions/datatable', 'CommissionController@datatable');
+    // Other
+    $router->get('/commissions/fetch', 'CommissionController@fetch');
+    // Detail Page
+    $router->get('/commission/{id}', 'CommissionController@getComplete');
+    // Create Page
+    $router->post('/commission', 'CommissionController@store');
+    // Update Page
+    $router->put('/commission/{id}', 'CommissionController@update');
+    // Delete Data
+    $router->delete('/commission/{id}', 'CommissionController@delete');
+
+
+    /**
      * Company Route
      */
     $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
+    $router->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
+    $router->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
+    $router->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');
     $router->put('/company/update-outlet/{outlet_id}', 'CompanyController@updateOutlet');
 
 
@@ -314,6 +336,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Update Page
     $router->put('/inventory/{id}', 'InventoryController@update');
     $router->get('/inventory/products/all', 'InventoryController@fetchProduct');
+    $router->get('/inventory/products', 'InventoryController@fetchProductByOutlet');
     // Detail Page
     $router->get('/inventory/{id}', 'InventoryController@get');
     $router->get('/inventory/material-history/{product_material_id}', 'InventoryController@materialHistory');
@@ -421,6 +444,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menu-master/{id}', 'MenuController@get_master');
     // Get Sidebar Menu
     $router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
+    $router->get('/new-menu-burger/{id}', 'MenuController@getNewSidebar');
     // Get Sidebar Menu
     $router->get('/menu-android/{id}', 'MenuController@getSidebarAndroid');
     // Get sidebar laporan/report
@@ -712,6 +736,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product-look-up', 'ProductController@indexLookUp');
     // Create Page
     $router->post('/product', 'ProductController@store');
+    // import from csv
+    $router->post('/product/import', 'ProductController@import');
     // Update Page
     $router->put('/product/activate-recipe', 'ProductController@activateRecipe');
     $router->put('/product/non-activate-recipe/{id}', 'ProductController@nonActivateRecipe');
@@ -1007,6 +1033,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Profit and Defisit report
     $router->get('/profit-defisit-report', 'ProfitDefisitReportController@index');
+    $router->get('/commision-summary', 'ProfitDefisitReportController@commision');
 
     // absence Report
     // get data absence by presence
@@ -1224,6 +1251,12 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/users/fetch', 'UserController@fetch');
     // Get User By ID
     $router->get('/user-data/{id}', 'UserController@get');
+    // get user employee datatable
+    $router->get('/user/get-employee-datatable', 'UserController@getEmployeeDataTable');
+    // get user employee for product commission
+    $router->get('/user/get-commission-by-product/{productId}', 'UserController@getCommissionByProduct');
+    // get user employee
+    $router->get('/user/fetch-employee', 'UserController@fetchEmployee');
     // Get User With `Pengantar` Role
     $router->get('/user/get-delivery-agent', 'UserController@getDeliveryAgentDataTable');
     $router->get('/user/fetch-delivery-agent', 'UserController@fetchDeliveryAgent');
@@ -1310,6 +1343,46 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/interactions/fetch', 'InteractionController@fetch');
 
     /**
+     * Stock Opname Route
+     */
+
+    // Index Page
+    $router->get('/stock-opnames', 'StockOpnameController@index');
+    // Detail Page
+    $router->get('/stock-opname/{id}', 'StockOpnameController@get');
+    // Create Page
+    $router->post('/stock-opname', 'StockOpnameController@store');
+    // Update Page
+    $router->put('/stock-opname/{id}', 'StockOpnameController@update');
+    // Delete Data
+    $router->delete('/stock-opname/{id}', 'StockOpnameController@delete');
+    // Other
+    $router->get('/stock-opnames/fetch', 'StockOpnameController@fetch');
+
+    /**
+     * Detail Stock Opname Route
+     */
+
+    // Index Page
+    $router->get('/detail-stock-opnames', 'DetailStockOpnameController@index');
+    // Detail Page
+    $router->get('/detail-stock-opname/{id}', 'DetailStockOpnameController@get');
+    // Detail By Id
+    $router->get('/detail-stock-opname/by-id/{id}', 'DetailStockOpnameController@getById');
+    // get by stock opname id
+    $router->get('/detail-stock-opname/by-stock-id/{id}', 'DetailStockOpnameController@getByStockId');
+    // datatable
+    $router->get('/detail-stock-opname/datatable/{id}', 'DetailStockOpnameController@getByIdDataTable');
+    // Create Page
+    $router->post('/detail-stock-opname', 'DetailStockOpnameController@store');
+    // Update Page
+    $router->put('/detail-stock-opname/{id}', 'DetailStockOpnameController@update');
+    // Delete Data
+    $router->delete('/detail-stock-opname/{id}', 'DetailStockOpnameController@delete');
+    // Other
+    $router->get('/detail-stock-opnames/fetch', 'DetailStockOpnameController@fetch');
+
+    /**
      * Interaction Category Route
      */
 
@@ -1352,7 +1425,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 // Test Route
 $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
-$router->get('/test', 'TestController@index');
+$router->get('/test/{id}', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
+$router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
+// $router->get('/stock-opnames', 'StockOpnameController@index');
 // $router->get('/products/get-best-sell', 'ProductController@bestSell');

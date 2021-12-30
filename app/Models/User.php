@@ -32,7 +32,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
      * @var array
      */
     protected $hidden = [
-        // 'password',
+        'password',
     ];
 
 
@@ -68,6 +68,11 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     {
         return $this->hasOne(Employee::class);
     }
+    
+    public function stockOpname()
+    {
+        return $this->hasMany(StockOpname::class);
+    }
 
     public function order()
     {
@@ -77,6 +82,11 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     public function employeeCommission()
     {
         return $this->hasMany(EmployeeCommission::class)->orderBy('created_at', 'DESC');
+    }
+
+    public function commissionXProduct()
+    {
+        return $this->hasOneThrough(CommissionXProduct::class, CommissionXEmployee::class, 'employee_id', 'id', 'id', 'commission_id');
     }
 
 }

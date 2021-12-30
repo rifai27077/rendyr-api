@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory;
 use App\Models\Product;
+use App\Models\ProductMaterial;
 use App\Models\StockJournal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -99,6 +100,24 @@ class InventoryController extends Controller
 
             // Query Data
             $data = Product::has('inventory')->get();
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
+    public function fetchProductByOutlet(Request $req)
+    {
+        try {
+
+            // Query Data
+            $data = ProductMaterial::has('inventory')->with('inventory')->where('outlet_id',$req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);

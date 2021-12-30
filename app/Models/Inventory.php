@@ -32,6 +32,16 @@ class Inventory extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    public function stockOpname()
+    {
+        return $this->hasMany(StockOpname::class);
+    }
+    
+    public function detailStockOpname()
+    {
+        return $this->hasMany(DetailStockOpname::class);
+    }
+
     // public function product()
     // {
     //     return $this->belongsTo(Product::class);

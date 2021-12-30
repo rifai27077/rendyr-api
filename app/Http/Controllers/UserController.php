@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommissionXEmployee;
+use App\Models\CommissionXProduct;
 use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
@@ -96,6 +98,15 @@ class UserController extends Controller
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
+            // without
+            if ($req->excepts) {
+                $data = $data->whereNotIn('id', $req->excepts);
+            }
+
+            if ($req->products) {
+                $data = $data->whereDoesntHave('commissionXProduct');
+            }
+
             // Query Data
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
@@ -105,7 +116,7 @@ class UserController extends Controller
                     return view('component.user_management_action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
                 ->addColumn('user_role_name', function ($data) {
-                    return $data->userXRole->role->name;
+                    return $data->userXRole->role->name ?? '';
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
@@ -292,6 +303,65 @@ class UserController extends Controller
         }
     }
 
+    // get employee datatable
+    public function getEmployeeDataTable(Request $req)
+    {
+        // query
+        $data = User::where([
+            ['outlet_id', $req->outlet_id],
+            ['is_owner', 0]
+        ])->whereHas('userXRole', function (Builder $query) {
+            $query->where('role_id', '!=', 1);
+        });
+        return DataTables::of($data->get())
+            ->addIndexColumn()
+            ->addColumn('role_name', function ($item) {
+                return $item->userXRole->role->name ?? 'Kesalahan';
+            })
+            ->make(true);
+    }
+
+    // get user employee for product commission
+    public function getCommissionByProduct($productId)
+    {
+        $commissionXProduct = CommissionXProduct::where('product_id', $productId)->first();
+        if (!$commissionXProduct) {
+            return response()->make('', 204);
+        }
+        $commissionXEmployee = CommissionXEmployee::where('commission_id', $commissionXProduct->commission_id)
+            ->with('employee')->get()->pluck('employee');
+        return DataTables::of($commissionXEmployee)
+            ->addIndexColumn()
+            ->addColumn('role_name', function (User $item) {
+                return $item->userXRole->role->name ?? 'Kesalahan';
+            })
+            ->make(true);
+    }
+
+    // fetch all employee
+    public function fetchEmployee(Request $req)
+    {
+        // query
+        $data = User::where([
+            ['outlet_id', $req->outlet_id],
+            ['name', 'LIKE', "%$req->search%"],
+            ['is_owner', 0]
+        ])->whereHas('userXRole', function (Builder $query) {
+            $query->where('role_id', '!=', 1);
+        });
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
+        }
+        // Return JSON
+        return response()->json($data->transform(function ($item) {
+            $item['role_name'] = $item->userXRole->role->name ?? 'kesalahan';
+            return collect($item)->forget('user_x_role');
+        }));
+    }
+
 
     // fetch delivery agent
     public function fetchDeliveryAgent(Request $req)
@@ -305,7 +375,8 @@ class UserController extends Controller
                 $query->where('role_id', $this->pengantarRoleId);
             });
             if ($req->has('paginate') && $req->paginate == "true") {
-                $data = collect($data->get())->forPage($req->page, $req->limit)->values()->all();
+                $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+                $data = $data->skip($skip)->take($req->page)->get();
             } else {
                 $data = $data->get();
             }
