@@ -94,7 +94,7 @@ class ProductController extends Controller
                 $category = json_decode($req->category_id);
                 $data = $data->whereIn('product_category_id', $category);
             }
-            return DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
+            $dataTable = DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
@@ -105,11 +105,10 @@ class ProductController extends Controller
                 ->addColumn('rate', function ($data) {
                     return $data->rate;
                 })
-
-                ->addColumn('product_image', function ($data) use ($req) {
-                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
-                    return view('component.image_column', compact('image'));
-                })
+                // ->addColumn('product_image', function ($data) use ($req) {
+                //     $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
+                //     return view('component.image_column', compact('image'));
+                // })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
@@ -149,9 +148,13 @@ class ProductController extends Controller
                     } else {
                         return 'Tanpa Stok';
                     }
-                })
-                ->rawColumns(['action'])
-                ->make(true);
+                });
+                if ($req->with_variant_count && $req->with_variant_count == 1) {
+                    $dataTable->addColumn('variant_count', function(Product $data) {
+                        return $data->variantCount();
+                    });
+                }
+                return $dataTable->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }

@@ -43,6 +43,11 @@ class Quotation extends Model
         return $this->belongsTo(Customer::class)->withTrashed();
     }
 
+    public function quotationDetails()
+    {
+        return $this->hasMany(QuotationDetail::class);
+    }
+
     // public function coupon()
     // {
     //     return $this->belongsTo(Coupon::class);

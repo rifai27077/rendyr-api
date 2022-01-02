@@ -84,6 +84,11 @@ class Product extends Model
         return $this->hasMany(ProductXProductVariance::class);
     }
 
+    public function variantCount()
+    {
+        return $this->hasMany(ProductXProductVariance::class)->count();
+    }
+
     public function commissionXProducts()
     {
         return $this->hasMany(CommissionXProduct::class);

@@ -9,6 +9,8 @@ use App\Models\OrderReservation;
 use App\Models\OrderService;
 use App\Models\OrderTable;
 use App\Models\ProductXBundle;
+use App\Models\Quotation;
+use App\Models\QuotationDetail;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -21,6 +23,8 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
 
+        Quotation::truncate();
+        QuotationDetail::truncate();
         // Truncate Not Seeded Table
         OrderTable::truncate();
         OrderDelivery::truncate();
@@ -47,6 +51,7 @@ class DatabaseSeeder extends Seeder
         $this->call(BankSeeder::class);
         $this->call(PaymentMethodSeeder::class);
         $this->call(MenuTypeSeeder::class);
+        $this->call(MenuGroupSeeder::class);
         $this->call(MenuSeeder::class);
         $this->call(MenuXRoleSeeder::class);
 
@@ -73,9 +78,6 @@ class DatabaseSeeder extends Seeder
         $this->call(OrderTypeSeeder::class);
         $this->call(SupplierSeeder::class);
         $this->call(PoSeeder::class);
-        // $this->call(OrderSeeder::class);
-        // $this->call(OrderDetailSeeder::class);
-        // $this->call(PaymentSeeder::class);
         $this->call(CashFlowSeeder::class);
         $this->call(ProductStatusSeeder::class);
         $this->call(ProductVarianceSeeder::class);

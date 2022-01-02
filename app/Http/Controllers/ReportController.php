@@ -186,7 +186,7 @@ class ReportController extends Controller
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_i
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
               ");
                 return response()->json($data);
@@ -206,7 +206,7 @@ class ReportController extends Controller
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_i
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
               ");
 
@@ -227,7 +227,7 @@ class ReportController extends Controller
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_i
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
               ");
 
@@ -248,7 +248,7 @@ class ReportController extends Controller
               LEFT JOIN product_categories as pc on pc.id = p.product_category_id
               LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
               LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_i
+              LEFT JOIN suppliers as s ON s.id = po.supplier_id
               WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
               ");
                 return response()->json($data);

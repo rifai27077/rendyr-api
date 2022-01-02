@@ -1062,10 +1062,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/quotation-so', 'QuotationController@indexSo');
     // get by id
     $router->get('/quotations/{id}', 'QuotationController@get');
+    $router->get('/quotation/{id}', 'QuotationController@getDetailedQuotation');
     // store
     $router->post('/quotations', 'QuotationController@store');
+    // new quotation store
+    $router->post('/quotation', 'QuotationController@newStore');
     // update
     $router->put('/quotations/{id}', 'QuotationController@update');
+    $router->put('/quotation/{id}', 'QuotationController@newUpdate');
     // Delete
     $router->delete('/quotations/{id}', 'QuotationController@delete');
     // generate code
@@ -1435,7 +1439,4 @@ $router->get('/test/{id}', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
 $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
-// $router->get('/detail-stock-opname/summary/{id}', 'DetailStockOpnameController@getSummary');
-// $router->get('/stock-opname/summary', 'StockOpnameController@getSummary');
-// $router->get('/stock-opnames', 'StockOpnameController@index');
-// $router->get('/products/get-best-sell', 'ProductController@bestSell');
+$router->get('/no-auth-quotation/{id}', 'QuotationController@getDetailedQuotation');

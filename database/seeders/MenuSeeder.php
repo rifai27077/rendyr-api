@@ -1425,7 +1425,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Komisi Karyawan',
-            'menu_group_id' => 10,
+            'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/employee-commission/',
             'icon_url' => 'fa-file-invoice-dollar',
