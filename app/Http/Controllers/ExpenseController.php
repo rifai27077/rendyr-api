@@ -40,6 +40,7 @@ class ExpenseController extends Controller
     // Index Page
     public function index(Request $req)
     {
+        // dd( Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s') );
         $data = Expense::where('outlet_id', $req->outlet_id);
         // $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function (Builder $query) {
         //     $query->where('is_general', 1);
@@ -47,7 +48,50 @@ class ExpenseController extends Controller
 
         if ($req->endDate && $req->startDate) {
             // $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
-            $data->where('expense_date', '>=', $req->startDate)->where('expense_date', '<=', $req->endDate);
+            $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
+        }
+
+        // Return DataTable
+        // return DataTables::of($data->orderBy('expense_date', 'DESC')->get())
+        return DataTables::of($data->get())
+            ->addIndexColumn()
+            ->addColumn('action', function ($data) use ($req) {
+                $url = 'expense';
+                $outlet_id = $req->outlet_id;
+                return view('component.expense_action_column', compact('data', 'url', 'outlet_id'))->render();
+            })
+            ->addColumn('expense_category', function ($data) {
+                return $data->expenseCategory->name;
+            })
+            ->addColumn('fund_resource_display', function ($data) {
+                $fund_resource = "";
+                if($data->fund_resource == 0){
+                    $fund_resource = "Cash";
+                }else{
+                    $fund_resource = $data->paymentMethod->name ?? '';
+                }
+                return $fund_resource;
+            })
+            ->editColumn('expense_date', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->editColumn('amount', function ($data) {
+                return 'Rp ' . number_format($data->amount, 0, null, '.');
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    }
+    // Index Page
+    public function history(Request $req,$id)
+    {
+        $data = Expense::where('outlet_id', $req->outlet_id)->where('fund_resource',$id);
+        // $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function (Builder $query) {
+        //     $query->where('is_general', 1);
+        // });
+
+        if ($req->endDate && $req->startDate) {
+            // $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
+            $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
         }
 
         // Return DataTable
@@ -90,7 +134,7 @@ class ExpenseController extends Controller
 
         if ($req->endDate && $req->startDate) {
             // $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
-            $data->where('expense_date', '>=', $req->startDate)->where('expense_date', '<=', $req->endDate);
+            $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
         }
         $data = $data->selectRaw('SUM(amount) as amount')->get();
 

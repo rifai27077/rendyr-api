@@ -47,6 +47,12 @@ class StockOpnameController extends Controller
             if ($req->startDate && $req->endDate) {
                 $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }
+            if ($req->report ) {
+                if($req->report == true){
+
+                    $data->where('status', 1);
+                }
+            }
             return DataTables::of($data->get())
                 ->addIndexColumn()
                 ->addColumn('action', function($data) use($req) {
@@ -115,6 +121,36 @@ class StockOpnameController extends Controller
 
         }
     }
+
+    public function getSummary(Request $req){
+
+        
+        $data = new DetailStockOpname();
+        $data = $data->where('outlet_id', $req->outlet_id);
+
+        if ($req->startDate && $req->endDate) {
+            $data = $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
+        }
+        $data = $data->get();
+
+        $amount = 0;
+        $qty = 0 ;
+        for ($i=0; $i < count($data) ; $i++) { 
+            if($data[$i]->difference_stock < 0){
+                $amount = $amount + ($data[$i]->sale_price*abs($data[$i]->difference_stock));
+                $qty = $qty + $data[$i]->difference_stock;
+            }
+        }
+        
+        // dd($amount,$qty);
+        $items = [
+            'amount' => $amount,
+            'quantity' => $qty
+        ];
+        // dd($items);
+        return response()->json($items);
+    }
+
 
 
     // Get Data

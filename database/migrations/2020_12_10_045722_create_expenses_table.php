@@ -22,6 +22,7 @@ class CreateExpensesTable extends Migration
             $table->string('explanation');
             $table->text('description')->default('');
             $table->integer('amount');
+            $table->integer('fund_resource')->default(0);
             $table->dateTime('expense_date');
             $table->softDeletes();
             $table->timestamps();

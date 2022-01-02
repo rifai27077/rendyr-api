@@ -107,6 +107,38 @@ class DetailStockOpnameController extends Controller
         }
     }
 
+    public function getSummary(Request $req,$id){
+
+        $stock = StockOpname::find($id);
+        
+        $data = new DetailStockOpname();
+        $data = $data->where('outlet_id', $req->outlet_id);
+        $data = $data->where('stock_opname_id', $id);
+
+        if ($req->startDate && $req->endDate) {
+            $data = $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
+        }
+        $data = $data->get();
+
+        $amount = 0;
+        $qty = 0 ;
+        for ($i=0; $i < count($data) ; $i++) { 
+            if($data[$i]->difference_stock < 0){
+                $amount = $amount + ($data[$i]->sale_price*abs($data[$i]->difference_stock));
+                $qty = $qty + $data[$i]->difference_stock;
+            }
+        }
+        
+        // dd($amount,$qty);
+        $items = [
+            'amount' => $amount,
+            'quantity' => $qty,
+            'employee' => $stock->employee->name,
+            'checking_date' => $stock->checking_date,
+        ];
+        // dd($items);
+        return response()->json($items);
+    }
 
     // Get 1 Data
     public function get(Request $req, $id)
