@@ -63,11 +63,11 @@ class CashFlowController extends Controller
     }
 
 
-    // Get All Data
+    // get all data
     public function index(Request $req)
     {
         try {
-            // Filter start_date & end_date
+            // filter start date & end date
             if ($req->startDate && $req->endDate) {
                 $kredit = collect(CashFlow::where([
                     ['is_debit', 0],
@@ -114,7 +114,6 @@ class CashFlowController extends Controller
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
