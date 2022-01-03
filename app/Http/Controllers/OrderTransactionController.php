@@ -23,6 +23,7 @@ class OrderTransactionController extends Controller
         return $validator = Validator::make($req->all(), [
             'quotation_id' => 'nullable|exists:quotations,id',
             'customer_id' => 'required|exists:customers,id',
+            'user_id' => 'required|exists:users,id',
             'address' => 'required',
             'surcharge' => 'nullable',
             'shipping_fee' => 'nullable'
@@ -32,6 +33,7 @@ class OrderTransactionController extends Controller
         ], [
             'quotation_id' => 'Quotation',
             'customer_id' => 'Pelanggan',
+            'user_id' => 'Pegawai',
             'address' => 'Alamat',
             'surcharge' => 'Biaya tambahan',
             'shipping_fee' => 'Ongkos kirim'
@@ -103,7 +105,6 @@ class OrderTransactionController extends Controller
     public function store(Request $req)
     {
         // validate form
-
         $validator = $this->validation($req);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
@@ -142,7 +143,6 @@ class OrderTransactionController extends Controller
             $order->description = $req->description ?? '';
             $order->payment_method_id = $req->payment_method_id;
             $order->payment_method_name = $req->payment_method_name;
-
             $order->save();
             // change quotation status
             if ($order->quotation_id != null) {
