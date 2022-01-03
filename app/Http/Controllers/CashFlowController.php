@@ -31,10 +31,10 @@ class CashFlowController extends Controller
             'mimes' => 'Gambar harus berformat JPEG, JPG, PNG',
             'image.max' => 'Ukuran maksimal gambar 3Mb'
         ], [
-            'name' => 'nama',
+            'name' => 'Keterangan',
             'is_debit' => 'Tipe Keterangan',
-            'amount' => 'jumlah',
-            'transaction_date' => 'tanggal'
+            'amount' => 'Jumlah Uang',
+            'transaction_date' => 'Tanggal'
         ]);
     }
 
@@ -67,16 +67,12 @@ class CashFlowController extends Controller
     public function index(Request $req)
     {
         try {
-
-            $data = $this->checkData($req->outlet_id);
-
             // Filter start_date & end_date
-            $cashflow = Cashflow::where('outlet_id', $req->outlet_id);
             if ($req->startDate && $req->endDate) {
                 $kredit = collect(CashFlow::where([
-                    ['is_debit', 1],
+                    ['is_debit', 0],
                     ['outlet_id', $req->outlet_id]
-                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function ($item) {
+                ])->whereDate('created_at', '>=', $req->startDate)->whereDate('created_at', '<=', $req->endDate)->get())->map(function ($item) {
                     $item['kredit'] = $item->amount;
                     $item['debit'] = 0;
                     return $item;
@@ -84,12 +80,14 @@ class CashFlowController extends Controller
                 $debit = collect(CashFlow::where([
                     ['is_debit', 1],
                     ['outlet_id', $req->outlet_id]
-                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->get())->map(function ($item) {
+                ])->whereDate('created_at', '>=', $req->startDate)->whereDate('created_at', '<=', $req->endDate)->get())->map(function ($item) {
                     $item['debit'] = $item->amount;
                     $item['kredit'] = 0;
                     return $item;
                 });
                 $data = $kredit->merge($debit);
+            } else {
+                $data = $this->checkData($req->outlet_id);
             }
             return DataTables::of($data)
                 ->addIndexColumn()
