@@ -23,9 +23,9 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
 
+        // Truncate Not Seeded Table
         Quotation::truncate();
         QuotationDetail::truncate();
-        // Truncate Not Seeded Table
         OrderTable::truncate();
         OrderDelivery::truncate();
         OrderService::truncate();

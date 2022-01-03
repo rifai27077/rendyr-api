@@ -135,8 +135,7 @@ class OrderTransactionController extends Controller
             $order->tax_amount = $req->tax_amount;
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
-            // $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
-            $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount ;
+            $order->final_amount = $req->final_amount;
             $order->total_promo_amount = 0;
             $order->membership_discount_amount = 0;
             $order->order_type_description = "";
@@ -156,7 +155,6 @@ class OrderTransactionController extends Controller
             foreach (json_decode($req->items) as $item) {
                 // new order details
                 $productMaterial = ProductXProductMaterial::where('product_id', $item->product_id)->first();
-                $inventory = Inventory::where('product_material_id', $productMaterial->product_material_id)->first();
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
@@ -167,7 +165,12 @@ class OrderTransactionController extends Controller
                 $orderDetail->product_name = trim($item->product_name);
                 $orderDetail->amount = str_replace('.', '', $item->product_price);
                 $orderDetail->quantity = $item->quantity;
-                $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item->quantity : 0;
+                $unitAmount = 0;
+                $productXProductMaterials = ProductXProductMaterial::where('product_id', $item->product_id)->get();
+                foreach ($productXProductMaterials as $key => $material) {
+                    $unitAmount += $material->total_unit_price * $item->quantity;
+                }
+                $orderDetail->unit_amount = $unitAmount;
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
                 $orderDetail->coupon_amount = 0;
@@ -190,7 +193,6 @@ class OrderTransactionController extends Controller
     // update
     public function update(Request $req, $id)
     {
-
         // validate form
         $validator = $this->validation($req);
         if ($validator->fails()) {
@@ -219,8 +221,7 @@ class OrderTransactionController extends Controller
             $order->tax_amount = $req->tax_amount;
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
-            // $order->final_amount = $order->total_amount + $order->shipping_fee + $order->surcharge_amount + $order->tax_amount - $order->total_discount_amount;
-            $order->final_amount = $order->final_amount + $order->shipping_fee + $order->surcharge_amount ;
+            $order->final_amount = $req->final_amount;
             $order->order_type_description = $req->order_type_description;
             $order->description = $req->description ?? '';
             $order->save();
@@ -237,7 +238,6 @@ class OrderTransactionController extends Controller
             // new order details
             foreach (json_decode($req->items) as $item) {
                 $productMaterial = ProductXProductMaterial::where('product_id', $item->product_id)->first();
-                $inventory = Inventory::where('product_material_id', $productMaterial->product_material_id)->first();
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
@@ -248,7 +248,12 @@ class OrderTransactionController extends Controller
                 $orderDetail->product_name = trim($item->product_name);
                 $orderDetail->amount = str_replace('.', '', $item->product_price);
                 $orderDetail->quantity = $item->quantity;
-                $orderDetail->unit_amount = $inventory->unit_price ? $inventory->unit_price * $item->quantity : 0;
+                $unitAmount = 0;
+                $productXProductMaterials = ProductXProductMaterial::where('product_id', $item->product_id)->get();
+                foreach ($productXProductMaterials as $key => $material) {
+                    $unitAmount += $material->total_unit_price * $item->quantity;
+                }
+                $orderDetail->unit_amount = $unitAmount;
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
                 $orderDetail->final_amount = $orderDetail->total_amount;
