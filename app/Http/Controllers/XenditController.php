@@ -54,7 +54,10 @@ class XenditController extends Controller
             Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
 
             $params = [
+                // PROD
                 'external_id' => 'KSR-#' . strtotime($data->created_at),
+                // DEV
+                // 'external_id' => 'KSRDEV-#' . strtotime($data->created_at),
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => $amountXendit
@@ -89,14 +92,15 @@ class XenditController extends Controller
     public function paymentConfirm(Request $req)
     {
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
-
+            
             try {
                 // get billing
                 $bill = Billing::where('invoice_id', $req->invoice_id)->first();
-
+                
                 // Query Insert Data
                 $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
                 $outlet = Outlet::whereId($bill->outlet_id)->first();
+
                 // $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
                 if ($outlet->end_date <= Carbon::now()->format('Y-m-d')) {
                     $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
@@ -109,8 +113,10 @@ class XenditController extends Controller
                 // Set Outlet End Date
                 $outlet->update([
                     'end_date' => $endDate,
+                    'active_period' => $outlet->active_period + $subscription->days,
                     'is_suspended' => 0
                 ]);
+
 
                 // give fee to referal code owner - TODO
                 // BillingHelper::addReferalFee($bill);
@@ -126,6 +132,7 @@ class XenditController extends Controller
                     'workstate_id' => 14,
                     'workstate_name' => 'Paid'
                 ]);
+
             } catch (\Exception $e) {
 
                 // Return Exception Message
