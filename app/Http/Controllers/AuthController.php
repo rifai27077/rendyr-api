@@ -13,6 +13,8 @@ use App\Mail\ResetPasswordEmail;
 use App\Rules\EmailIsActive;
 use App\Models\EmailActivationCode;
 use App\Models\Outlet;
+use App\Models\Usage;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -134,6 +136,39 @@ class AuthController extends Controller
                 if (Hash::check($req->password, $user->password)) {
 
                     ProductHelper::rated($user->outlet_id);
+
+                    $today = Carbon::now()->format('Y-m-d');
+                    // Check if logged in today
+                    $outletLoginToday = Usage::where(
+                        [
+                            ['outlet_id', $user->outlet_id],
+                            ['usage_date', $today],
+                        ]
+                    )->first();
+
+                    if (!$outletLoginToday) {
+                        $activePeriod = Outlet::find($user->outlet_id);
+                        $activePeriod->active_period -= 1;
+                        $activePeriod->save();
+                    }
+
+                    $userLoginToday = Usage::where(
+                        [
+                            ['outlet_id', $user->outlet_id],
+                            ['user_id', $user->id],
+                            ['usage_date', $today]
+                        ]
+                    )->first();
+
+                    if (!$userLoginToday) {
+                        $usage = new Usage();
+                        $usage->outlet_id = $user->outlet_id;
+                        $usage->user_id = $user->id;
+                        $usage->usage_date = $today;
+                        $usage->save();
+                    }
+
+
                     return response()->json([
                         'title' => 'success',
                         'message' => 'Sign In Berhasil',

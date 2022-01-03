@@ -2,8 +2,6 @@
 
 namespace App\Helpers;
 
-use App\Models\Inventory;
-use App\Models\ProductXProductMaterial;
 use App\Models\Quotation;
 use App\Models\QuotationDetail;
 use Illuminate\Http\Request;
@@ -33,17 +31,11 @@ class QuotationHelper
             }
             $detail->product_name = $value->product_name;
             $detail->quantity = $value->quantity;
-            // unit amount
-            $unitAmount = 0;
-            $productMaterial = ProductXProductMaterial::where('product_id', $detail->product_id)->get();
-            foreach ($productMaterial as $key => $item) {
-                $unitAmount += $item->total_unit_price * $detail->quantity;
-            }
-            $detail->unit_amount = $unitAmount;
-            $detail->amount = str_replace('.', '', $value->product_price);
-            $detail->total_amount = $value->subtotal;
+            $detail->unit_amount = str_replace('.', '', $value->product_price);
+            $detail->amount = $value->subtotal;
+            $detail->total_amount = $req->total_amount;
             $taxAmount = $detail->total_amount * 0.10;
-            $detail->final_amount = ($detail->total_amount + $taxAmount);
+            $detail->final_amount = $req->final_amount;
             $detail->item_notes = '';
             $detail->save();
         }
