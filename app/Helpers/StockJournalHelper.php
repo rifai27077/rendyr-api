@@ -44,7 +44,7 @@ class StockJournalHelper
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
     public static function storeFromStockOpname($so)
     {
         try {

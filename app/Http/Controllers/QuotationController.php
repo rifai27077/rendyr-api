@@ -3,27 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
+use App\Helpers\QuotationHelper;
 use App\Models\Customer;
+use App\Models\CustomerType;
 use App\Models\Quotation;
-use App\Models\OrderDetail;
 use App\Models\Product;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
-use App\Models\ProductMaterial;
-use App\Models\Inventory;
 use App\Models\PaymentMethod;
 use App\Models\ProductVariance;
-use App\Models\ProductXBundle;
-use App\Models\ProductXProductMaterial;
 use App\Models\ProductXProductVariance;
 use App\Models\QuotationDetail;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-
-use function PHPUnit\Framework\isNull;
 
 class QuotationController extends Controller
 {
@@ -37,12 +30,10 @@ class QuotationController extends Controller
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
             'customer_id' => 'required|exists:App\Models\Customer,id',
-            'order_items' => 'required',
             'payment_method' => 'required'
         ];
         $this->messages = [
             '*.required' => 'Kolom :attribute tidak boleh kosong',
-
         ];
         $this->attributes = [
             'outlet_id' => 'Outlet',
@@ -54,6 +45,38 @@ class QuotationController extends Controller
         ];
         if ($id) {
             $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,deleted_at,NULL';
+        }
+        return Validator::make($req->all(), $this->rules, $this->messages, $this->attributes);
+    }
+
+    public function newValidation(Request $req, $id = null)
+    {
+        $this->rules = [
+            'outlet_id' => 'required|exists:App\Models\Outlet,id',
+            'code' => 'nullable|unique:App\Models\Quotation,code,NULL,id,deleted_at,NULL',
+            'customer_id' => 'required|exists:App\Models\Customer,id',
+            'address' => 'required',
+            'order_items' => 'required',
+            'payment_method' => 'required',
+            'payment_method_id' => 'nullable'
+        ];
+        $this->messages = [
+            '*.required' => 'Kolom :attribute tidak boleh kosong',
+        ];
+        $this->attributes = [
+            'outlet_id' => 'Outlet',
+            'customer_id' => 'Pelanggan',
+            'code' => 'No. Quotation',
+            'order_items' => 'Item order',
+            'payment_method' => 'Metode pembayaran',
+            'payment_method_id' => 'Rekening Bank',
+            'address' => 'Alamat Pelanggan'
+        ];
+        if ($req->payment_method == '2') {
+            $this->rules['payment_method_id'] = 'required';
+        }
+        if ($id) {
+            $this->rules['code'] = 'nullable|unique:App\Models\Quotation,code,' . $id . ',id,deleted_at,NULL';
         }
         return Validator::make($req->all(), $this->rules, $this->messages, $this->attributes);
     }
@@ -258,7 +281,6 @@ class QuotationController extends Controller
                     $detail->amount = intVal($productData->sales_price) * $qty[0];
 
                     // product variance
-
                     if (is_null($item[6]) != true) {
                         // dd( $item[6]);
                         $detail->product_variance_id = intVal($item[6]);
@@ -389,8 +411,6 @@ class QuotationController extends Controller
                 $quotation->tax_percentage = intVal($req->tax_percentage);
                 $quotation->total_discount_amount = $discount_amount;
 
-
-
                 $quotation->tax_amount = $taxAmount;
                 $quotation->surcharge_amount = intVal(str_replace('.', '', $req->surcharge_amount));
                 // dd($quotation->surcharge_amount);
@@ -433,6 +453,128 @@ class QuotationController extends Controller
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    // new store
+    public function newStore(Request $req)
+    {
+        $validator = $this->newValidation($req);
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
+        try {
+            $quotation = DB::transaction(function () use ($req) {
+                $quotation = new Quotation;
+                $quotation->outlet_id = $req->outlet_id;
+                $quotation->customer_type_id = $req->customer_type_id ?? null;
+                $customerType = CustomerType::find($quotation->customer_type_id);
+                $quotation->customer_id = $req->customer_id;
+                // payment method
+                $quotation->payment_method_name = "Cash";
+                if ($req->payment_method == 2) {
+                    $quotation->payment_method_id = $req->payment_method_id;
+                    $accountName = PaymentMethod::find($quotation->payment_method_id);
+                    if ($accountName) {
+                        $quotation->payment_method_name = $accountName->name;
+                    } else {
+                        $quotation->payment_method_name = "Cash";
+                    }
+                }
+                $quotation->code = $req->code;
+                $quotation->transaction_date = $req->transaction_date == "" ? date('Y-m-d') : $req->transaction_date;
+                $quotation->customer_type_name = $customerType->name ?? '';
+                $quotation->customer_name = $req->customer_name;
+                $quotation->customer_address = $req->address;
+                $quotation->total_amount = $req->total_amount;
+                $quotation->final_amount = $req->final_amount;
+                $quotation->total_discount_amount = $req->total_discount_amount;
+                $quotation->tax_amount = str_replace(['.', ','], ['', ''], $req->tax_amount);
+                $quotation->tax_percentage = 10;
+                $quotation->surcharge_amount = str_replace(['.', ','], ['', ''], $req->surcharge_amount);
+                $quotation->shipping_payment = str_replace(['.', ','], ['', ''], $req->shipping_payment);
+                $quotation->description = $req->description;
+                $quotation->save();
+                // store quotation details
+                QuotationHelper::storeQuotationDetails($req, $quotation);
+                return $quotation;
+            });
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Membuat Quotation!',
+                'id' => $quotation->id
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // new update
+    public function newUpdate(Request $req, $id)
+    {
+        $validator = $this->newValidation($req, $id);
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
+        try {
+            $quotation = DB::transaction(function () use ($req, $id) {
+                $quotation = Quotation::find($id);
+                if (!$quotation) {
+                    return response()->make('', 204);
+                }
+                $quotation->customer_type_id = $req->customer_type_id ?? null;
+                $customerType = CustomerType::find($quotation->customer_type_id);
+                $quotation->customer_id = $req->customer_id;
+                // payment method
+                if ($req->payment_method >= 2) {
+                    $quotation->payment_method_id = $req->payment_method;
+                    $accountName = PaymentMethod::find($quotation->payment_method_id);
+                    if ($accountName) {
+                        $quotation->payment_method_name = $accountName->name;
+                    } else {
+                        $quotation->payment_method_name = "Cash";
+                    }
+                }
+                $quotation->transaction_date = $req->transaction_date == "" ? date('Y-m-d') : $req->transaction_date;
+                $quotation->customer_type_name = $customerType->name ?? '';
+                $quotation->customer_name = $req->customer_name;
+                $quotation->customer_address = $req->address;
+                $quotation->total_amount = $req->total_amount;
+                $quotation->final_amount = $req->final_amount;
+                $quotation->total_discount_amount = $req->total_discount_amount;
+                $quotation->tax_amount = str_replace(['.', ','], ['', ''], $req->tax_amount);
+                $quotation->surcharge_amount = str_replace(['.', ','], ['', ''], $req->surcharge_amount);
+                $quotation->shipping_payment = str_replace(['.', ','], ['', ''], $req->shipping_payment);
+                $quotation->description = $req->description;
+                $quotation->save();
+                // remove old quotation details
+                QuotationDetail::where('quotation_id', $quotation->id)->forceDelete();
+                // store quotation details
+                QuotationHelper::storeQuotationDetails($req, $quotation);
+                return $quotation;
+            });
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Membuat Quotation!',
+                'id' => $quotation->id
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // get detailed quotation data
+    public function getDetailedQuotation(Request $req, $id)
+    {
+        $data = Quotation::with('quotationDetails')
+            ->with('quotationDetails.product')
+            ->with('customerType:id,name')
+            ->find($id);
+        $data->transaction_date = date('Y-m-d', strtotime($data->transaction_date));
+        if (!$data) {
+            // data not found response
+            return response()->json([
+                'title' => 'not found',
+                'message' => 'data tidak ditemukan',
+                'id' => $id
+            ], 204);
+        }
+        return response()->json($data, 200);
     }
 
     // Delete Data
