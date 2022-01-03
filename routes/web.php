@@ -299,7 +299,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // expense history
     $router->get('/expenses/history/{id}', 'ExpenseController@history');
     // summary
-    $router->get('/expense/summary', 'ExpenseController@summary');
+    $router->get('/expense/summary/{id}', 'ExpenseController@summary');
     // Store Data
     $router->post('/expense', 'ExpenseController@store');
     // Update Data
@@ -675,6 +675,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Payment Route
     $router->get('/payments', 'PaymentController@index');
     $router->get('/payment/{id}', 'PaymentController@get');
+    $router->get('/payment/summary/{id}', 'PaymentController@summary');
+    $router->get('/payment/history/{id}', 'PaymentController@getHistory');
     $router->post('/payment', 'PaymentController@store');
     $router->put('/payment/{id}', 'PaymentController@update');
     $router->delete('/payment/{id}', 'PaymentController@delete');

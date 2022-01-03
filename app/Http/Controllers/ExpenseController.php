@@ -124,10 +124,10 @@ class ExpenseController extends Controller
             ->rawColumns(['action'])
             ->make(true);
     }
-    public function summary(Request $req)
+    public function summary(Request $req,$id)
     {
         // dd($req->outlet_id);
-        $data = Expense::where('outlet_id', $req->outlet_id);
+        $data = Expense::where('fund_resource',$id)->where('outlet_id', $req->outlet_id);
         // $data = Expense::where('outlet_id', $req->outlet_id)->whereHas('expenseCategory', function (Builder $query) {
         //     $query->where('is_general', 1);
         // })->selectRaw('SUM(amount) as amount');
