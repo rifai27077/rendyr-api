@@ -6,6 +6,7 @@ use App\Models\Billing;
 use App\Models\CompanyReferal;
 use App\Models\SubscriptionPackage;
 use App\Models\Outlet;
+use App\Models\Usage;
 use Carbon\Carbon;
 
 class BillingHelper
@@ -14,10 +15,14 @@ class BillingHelper
     // Get day between now and outlet end_date
     public static function getEndDate($outlet_id)
     {
-        $outletEndDate = Outlet::whereId($outlet_id)->first()->end_date;
-        $compareDate = strtotime($outletEndDate) - strtotime(date('Y-m-d'));
-        $dayDiff = round($compareDate / (60 * 60 * 24));
-        return $dayDiff;
+        $outlet = Outlet::whereId($outlet_id)->first();
+        $outletStartDate = $outlet->start_date;
+        $outletEndDate = $outlet->end_date;
+
+        // $compareDate = strtotime($outletEndDate) - strtotime(Carbon::now()->format('Y-m-d'));
+        // $dayDiff = round($compareDate / (60 * 60 * 24));
+
+        return $outlet->active_period;
     }
 
     // outlet subscribe payment status
