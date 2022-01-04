@@ -14,7 +14,7 @@ use Yajra\DataTables\Facades\DataTables;
 class CashFlowController extends Controller
 {
 
-    // Validation
+    // form validation
     public function validation($req)
     {
         return Validator::make($req->all(), [
@@ -38,15 +38,17 @@ class CashFlowController extends Controller
         ]);
     }
 
-
-    // Check Filter
-    private function checkData($outlet_id)
+    // filter date
+    private function checkData($outlet_id, $startDate = null, $endDate = null)
     {
-        // Query Data
+        if ($startDate == null && $endDate == null) {
+            $startDate = date('Y-m-d');
+            $endDate = date('Y-m-d');
+        }
         $kredit = collect(CashFlow::where([
             ['is_debit', 0],
             ['outlet_id', $outlet_id]
-        ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->get())->map(function ($item) {
+        ])->whereDate('transaction_date', '>=', $startDate)->whereDate('transaction_date', '<=', $endDate)->get())->map(function ($item) {
             $item['kredit'] = $item->amount;
             $item['debit'] = 0;
             return $item;
@@ -54,7 +56,7 @@ class CashFlowController extends Controller
         $debit = collect(CashFlow::where([
             ['is_debit', 1],
             ['outlet_id', $outlet_id]
-        ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->get())->map(function ($item) {
+        ])->whereDate('transaction_date', '>=', $startDate)->whereDate('transaction_date', '<=', $endDate)->get())->map(function ($item) {
             $item['debit'] = $item->amount;
             $item['kredit'] = 0;
             return $item;
@@ -62,30 +64,13 @@ class CashFlowController extends Controller
         return $kredit->merge($debit);
     }
 
-
-    // get all data
+    // datatable
     public function index(Request $req)
     {
         try {
             // filter start date & end date
             if ($req->startDate && $req->endDate) {
-                $kredit = collect(CashFlow::where([
-                    ['is_debit', 0],
-                    ['outlet_id', $req->outlet_id]
-                ])->whereDate('created_at', '>=', $req->startDate)->whereDate('created_at', '<=', $req->endDate)->get())->map(function ($item) {
-                    $item['kredit'] = $item->amount;
-                    $item['debit'] = 0;
-                    return $item;
-                });
-                $debit = collect(CashFlow::where([
-                    ['is_debit', 1],
-                    ['outlet_id', $req->outlet_id]
-                ])->whereDate('created_at', '>=', $req->startDate)->whereDate('created_at', '<=', $req->endDate)->get())->map(function ($item) {
-                    $item['debit'] = $item->amount;
-                    $item['kredit'] = 0;
-                    return $item;
-                });
-                $data = $kredit->merge($debit);
+                $data = $this->checkData($req->outlet_id, $req->startDate, $req->endDate);
             } else {
                 $data = $this->checkData($req->outlet_id);
             }
@@ -110,11 +95,7 @@ class CashFlowController extends Controller
                 })
                 ->rawColumns(['action'])
                 ->make(true);
-
-            // Return JSON
-            return response()->json($data);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -152,33 +133,27 @@ class CashFlowController extends Controller
 
                 array_push($data, $kredit[0], $debit[0]);
             }
-
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Get 1 Data
+    // get
     public function get($id)
     {
         try {
-
-            // Query Data
-            $data = CashFlow::whereId($id)->first();
-
-            // Return JSON
+            $data = CashFlow::find($id);
+            if (!$data) {
+                return response()->make('', 204);
+            }
+            $data->transaction_date = date('Y-m-d', strtotime($data->transaction_date));
+            // response
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Get Chart Data
     public function getChartTimeSeries($outletId, Request $req)
@@ -248,33 +223,24 @@ class CashFlowController extends Controller
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Store Data
+    // store
     public function store(Request $req)
     {
-        // Validasi Data
+        // validation
         $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
             $image_name = 'dummy-img.png';
             if ($req->hasFile('image')) {
                 $image = $req->file('image');
                 $image_name = time() . '-' . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $image->move(public_path('image/cashflow'), $image_name);
             }
-
+            // sum amount
             $oldAccountBalance = Cashflow::where('outlet_id', $req->outlet_id)->orderBy('id', 'desc');
             if ($oldAccountBalance->count() == 0) {
                 $oldAccountBalance = 0;
@@ -286,7 +252,7 @@ class CashFlowController extends Controller
             } else {
                 $newAccountBalance = $oldAccountBalance - str_replace(['.', ','], ['', ''], $req->amount);
             }
-            // Query Insert Data
+            // insert data
             $cashflow = new CashFlow;
             $cashflow->name = $req->name;
             $cashflow->outlet_id = $req->outlet_id;
@@ -297,126 +263,107 @@ class CashFlowController extends Controller
             $cashflow->transaction_date = $req->transaction_date;
             $cashflow->image = $image_name;
             $cashflow->save();
-
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data'
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Update Data
+    // update
     public function update(Request $req, $id)
     {
-        // Validasi Data
+        // validation
         $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
-            // Query Update Data
-            $imageName = CashFlow::findOrFail($id)->image;
-            if ($req->hasFile('image')) {
-                $oldImageName = CashFlow::findOrFail($id)->image;
-                if (!$oldImageName == 'dummy-img.png') {
-                    unlink(public_path('image/cashflow/' . $oldImageName));
+            DB::transaction(function () use ($req, $id) {
+                $cashflow = CashFlow::find($id);
+                $imageName = $cashflow->image;
+                // handle image
+                if ($req->hasFile('image')) {
+                    $oldImageName = CashFlow::findOrFail($id)->image;
+                    if (!$oldImageName == 'dummy-img.png') {
+                        unlink(public_path('image/cashflow/' . $oldImageName));
+                    }
+                    $image = $req->file('image');
+                    $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('image/cashflow'), $imageName);
                 }
-                // Upload Image
-                $image = $req->file('image');
-                $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/cashflow'), $imageName);
-            }
-
-            // Update Account Balance
-            $cashflow = CashFlow::whereId($id)->first();
-            $oldAmount = $cashflow->amount;
-            $oldIsDebit = $cashflow->is_debit;
-            $oldBalance = $cashflow->account_balance;
-            $balanceBefore = Cashflow::where([
-                ['id', '<', $id],
-                ['outlet_id', $req->outlet_id]
-            ])->orderBy('id', 'DESC')->first()->account_balance;
-            if ($req->is_debit == 0) {
-                if ($oldIsDebit == 0) {
-                    $newBalance = $oldBalance + $oldAmount - str_replace(['.', ','], ['', ''], $req->amount);
-                } else if ($oldIsDebit == 1) {
-                    $newBalance = $balanceBefore - str_replace(['.', ','], ['', ''], $req->amount);
+                // sum amount
+                $oldAmount = $cashflow->amount;
+                $oldIsDebit = $cashflow->is_debit;
+                $oldBalance = $cashflow->account_balance;
+                $cashflowBefore = Cashflow::where([
+                    ['created_at', '<', date('Y-m-d H:i:s', strtotime($cashflow->created_at))],
+                    ['outlet_id', $req->outlet_id]
+                ])->orderBy('id', 'DESC')->first();
+                $balanceBefore = 0;
+                if ($cashflowBefore) {
+                    $balanceBefore = $cashflowBefore->account_balance;
                 }
-            } else if ($req->is_debit == 1) {
-                if ($oldIsDebit == 1) {
-                    $newBalance = $oldBalance - $oldAmount + str_replace(['.', ','], ['', ''], $req->amount);
-                } else if ($oldIsDebit == 0) {
-                    $newBalance = $balanceBefore + str_replace(['.', ','], ['', ''], $req->amount);
+                if ($req->is_debit == 0) {
+                    if ($oldIsDebit == 0) {
+                        $newBalance = $oldBalance + $oldAmount - str_replace(['.', ','], ['', ''], $req->amount);
+                    } else if ($oldIsDebit == 1) {
+                        $newBalance = $balanceBefore - str_replace(['.', ','], ['', ''], $req->amount);
+                    }
+                } else if ($req->is_debit == 1) {
+                    if ($oldIsDebit == 1) {
+                        $newBalance = $oldBalance - $oldAmount + str_replace(['.', ','], ['', ''], $req->amount);
+                    } else if ($oldIsDebit == 0) {
+                        $newBalance = $balanceBefore + str_replace(['.', ','], ['', ''], $req->amount);
+                    }
                 }
-            }
-
-            $cashflow = CashFlow::findOrFail($id);
-            $cashflow->name = $req->name;
-            $cashflow->outlet_id = $req->outlet_id;
-            $cashflow->description = $req->description;
-            $cashflow->is_debit = $req->is_debit;
-            $cashflow->amount = str_replace(['.', ','], ['', ''], $req->amount);
-            $cashflow->transaction_date = $req->transaction_date;
-            $cashflow->account_balance = $newBalance;
-            $cashflow->image = $imageName;
-            $cashflow->save();
-
-            // Update All Account Balance After this data
-            $cashflowAfter = CashFlow::where([
-                ['id', '>', $id],
-                ['outlet_id', $req->outlet_id]
-            ])->get();
-            // $afterId =
-            foreach ($cashflowAfter as $after) {
-                if ($after->is_debit == 0) {
-                    $after->account_balance = $newBalance -= $after->amount;
-                } else if ($after->is_debit == 1) {
-                    $after->account_balance = $newBalance += $after->amount;
+                // update data
+                $cashflow->name = $req->name;
+                $cashflow->outlet_id = $req->outlet_id;
+                $cashflow->description = $req->description;
+                $cashflow->is_debit = $req->is_debit;
+                $cashflow->amount = str_replace(['.', ','], ['', ''], $req->amount);
+                $cashflow->transaction_date = $req->transaction_date;
+                $cashflow->account_balance = $newBalance;
+                $cashflow->image = $imageName;
+                $cashflow->save();
+                // update all row below the updated data
+                $cashflowAfter = CashFlow::where([
+                    ['created_at', '>', date('Y-m-d H:i:s', strtotime($cashflow->created_at))],
+                    ['outlet_id', $req->outlet_id]
+                ])->get();
+                foreach ($cashflowAfter as $after) {
+                    if ($after->is_debit == 0) {
+                        $after->account_balance = $newBalance -= $after->amount;
+                    } else if ($after->is_debit == 1) {
+                        $after->account_balance = $newBalance += $after->amount;
+                    }
+                    $after->save();
                 }
-                $after->save();
-            }
-
-            // Return Success Message
+            });
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data'
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Delete Data
+    // delete
     public function delete($id)
     {
         try {
-
-            // Delete Data
             CashFlow::whereId($id)->delete();
-
-            // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data'
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
