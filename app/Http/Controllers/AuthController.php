@@ -147,9 +147,19 @@ class AuthController extends Controller
                     )->first();
 
                     if (!$outletLoginToday) {
+                        // reduce active period
+
                         $activePeriod = Outlet::find($user->outlet_id);
                         $activePeriod->active_period -= 1;
                         $activePeriod->save();
+
+                        // insert first person login
+                        $usage = new Usage();
+                        $usage->outlet_id = $user->outlet_id;
+                        $usage->user_id = $user->id;
+                        $usage->usage_date = $today;
+                        $usage->is_first_login = 1;
+                        $usage->save();
                     }
 
                     $userLoginToday = Usage::where(
@@ -165,9 +175,9 @@ class AuthController extends Controller
                         $usage->outlet_id = $user->outlet_id;
                         $usage->user_id = $user->id;
                         $usage->usage_date = $today;
+                        // $usage->is_first_login = 0;
                         $usage->save();
                     }
-
 
                     return response()->json([
                         'title' => 'success',

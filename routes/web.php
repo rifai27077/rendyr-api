@@ -1433,6 +1433,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Other
     $router->get('/delivery-orders/fetch', 'DeliveryOrderController@fetch');
     $router->get('/delivery-orders/get-invoice/order/{orderId}', 'DeliveryOrderController@getInvoiceByOrder');
+
+    /**
+     * Usage Route
+     */
+
+    // Index Page
+    $router->get('/usages', 'UsageController@index');
 });
 
 // Test Route
