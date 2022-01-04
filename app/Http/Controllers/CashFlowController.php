@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\CashflowHelper;
 use App\Models\CashFlow;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -38,49 +39,18 @@ class CashFlowController extends Controller
         ]);
     }
 
-    // filter date
-    private function checkData($outlet_id, $startDate = null, $endDate = null)
-    {
-        if ($startDate == null && $endDate == null) {
-            $startDate = date('Y-m-d');
-            $endDate = date('Y-m-d');
-        }
-        $kredit = collect(CashFlow::where([
-            ['is_debit', 0],
-            ['outlet_id', $outlet_id]
-        ])->whereDate('transaction_date', '>=', $startDate)->whereDate('transaction_date', '<=', $endDate)->get())->map(function ($item) {
-            $item['kredit'] = $item->amount;
-            $item['debit'] = 0;
-            return $item;
-        });
-        $debit = collect(CashFlow::where([
-            ['is_debit', 1],
-            ['outlet_id', $outlet_id]
-        ])->whereDate('transaction_date', '>=', $startDate)->whereDate('transaction_date', '<=', $endDate)->get())->map(function ($item) {
-            $item['debit'] = $item->amount;
-            $item['kredit'] = 0;
-            return $item;
-        });
-        return $kredit->merge($debit);
-    }
-
     // datatable
     public function index(Request $req)
     {
         try {
             // filter start date & end date
             if ($req->startDate && $req->endDate) {
-                $data = $this->checkData($req->outlet_id, $req->startDate, $req->endDate);
+                $data = CashflowHelper::getFilteredData($req->outlet_id, $req->startDate, $req->endDate);
             } else {
-                $data = $this->checkData($req->outlet_id);
+                $data = CashflowHelper::getFilteredData($req->outlet_id);
             }
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'cashflow';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.cashflow_action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
                 ->editColumn('account_balance', function ($data) {
                     return 'Rp ' . number_format($data->account_balance);
                 })
@@ -93,47 +63,10 @@ class CashFlowController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->rawColumns(['action'])
+                ->editColumn('transaction_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->transaction_date));
+                })
                 ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    // Get Summary
-    public function summary(Request $req)
-    {
-        try {
-            $data = [];
-            // $data = $this->checkData($req->outlet_id)
-            $kredit = CashFlow::where([
-                ['is_debit', 0],
-                ['outlet_id', $req->outlet_id]
-            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountKredit')->get();
-            $debit = CashFlow::where([
-                ['is_debit', 1],
-                ['outlet_id', $req->outlet_id]
-            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountDebit')->get();
-            array_push($data, $kredit[0], $debit[0]);
-            // $data = $kredit->merge($debit)->sortDesc();
-
-            // Filter start_date & end_date
-            // $cashflow = Cashflow::where('outlet_id', $req->outlet_id);
-
-            if ($req->startDate && $req->endDate) {
-                $data = [];
-                $kredit = CashFlow::where([
-                    ['is_debit', 0],
-                    ['outlet_id', $req->outlet_id]
-                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->selectRaw('SUM(amount) as sumAmountKredit')->get();
-                $debit = CashFlow::where([
-                    ['is_debit', 1],
-                    ['outlet_id', $req->outlet_id]
-                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->selectRaw('SUM(amount) as sumAmountDebit')->get();
-
-                array_push($data, $kredit[0], $debit[0]);
-            }
-            return response()->json($data);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
@@ -149,78 +82,6 @@ class CashFlowController extends Controller
             }
             $data->transaction_date = date('Y-m-d', strtotime($data->transaction_date));
             // response
-            return response()->json($data);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    // Get Chart Data
-    public function getChartTimeSeries($outletId, Request $req)
-    {
-        try {
-
-            $now = Carbon::now();
-            $month = Carbon::now()->format('m');
-            $year = Carbon::now()->format('Y');
-
-            // $expenseCategories = ExpenseCategory::where('is_general', 1)->get();
-
-            // Query Data
-            $categories = "";
-
-            $cashflow = CashFlow::where('outlet_id', $outletId);
-
-            if ($req->time_series == 'lastweek') {
-                $categories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
-                $categories = $categories->toArray();
-
-                for ($a = 0; $a < count($categories); $a++) {
-                    $categories[$a] = $categories[$a]->format('Y-m-d');
-                }
-
-                $cashflow = $cashflow->where('created_at', '>=', $now->subDays(7));
-                $cashflow = $cashflow->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(transaction_date, "%Y-%m-%d")) as transaction_date')
-                    ->groupBy('transaction_date');
-            }
-
-            if ($req->time_series == 'month') {
-                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
-                $categories = $categories->toArray();
-
-                for ($a = 0; $a < count($categories); $a++) {
-                    $categories[$a] = $categories[$a]->format('Y-m-d');
-                }
-
-                $cashflow = $cashflow->where('transaction_date', '>=', Carbon::now()->startOfMonth())
-                    ->where('transaction_date', '<=', Carbon::now()->endOfMonth());
-                $cashflow = $cashflow->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(transaction_date, "%Y-%m-%d")) as  transaction_date')
-                    ->groupBy('transaction_date');
-            }
-
-            if ($req->time_series == 'year') {
-                $categories = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-                $categories = $categories;
-
-                $cashflow = $cashflow->where('transaction_date', '>=', Carbon::now()->startOfYear())
-                    ->where('transaction_date', '<=', Carbon::now()->endOfYear());
-
-                $cashflow = $cashflow->select(
-                    "id",
-                    DB::raw("(sum(amount)) as total_amount"),
-                    DB::raw("(DATE_FORMAT(transaction_date, '%m')) as transaction_date")
-                )
-                    ->orderBy('transaction_date')
-                    ->groupBy(DB::raw("DATE_FORMAT(transaction_date, '%m-%Y')"));
-            }
-
-            $cashflow = $cashflow->get();
-
-            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-            $monthNumber = $monthNumber;
-
-            $data = ['value' => [], 'month_number' => $monthNumber, 'data' => $cashflow->pluck('total_amount', 'transaction_date'), 'categories' => $categories];
-            // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -347,6 +208,96 @@ class CashFlowController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data'
             ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // today summary report - UNUSED FOR NOW
+    public function summary(Request $req)
+    {
+        try {
+            $data = [];
+            $kredit = CashFlow::where([
+                ['is_debit', 0],
+                ['outlet_id', $req->outlet_id]
+            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountKredit')->get();
+            $debit = CashFlow::where([
+                ['is_debit', 1],
+                ['outlet_id', $req->outlet_id]
+            ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountDebit')->get();
+            array_push($data, $kredit[0], $debit[0]);
+            if ($req->startDate && $req->endDate) {
+                $data = [];
+                $kredit = CashFlow::where([
+                    ['is_debit', 0],
+                    ['outlet_id', $req->outlet_id]
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->selectRaw('SUM(amount) as sumAmountKredit')->get();
+                $debit = CashFlow::where([
+                    ['is_debit', 1],
+                    ['outlet_id', $req->outlet_id]
+                ])->whereBetween('created_at', [$req->startDate, $req->endDate])->selectRaw('SUM(amount) as sumAmountDebit')->get();
+                array_push($data, $kredit[0], $debit[0]);
+            }
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get Chart Data
+    public function getChartTimeSeries($outletId, Request $req)
+    {
+        try {
+            $now = Carbon::now();
+            $month = Carbon::now()->format('m');
+            $year = Carbon::now()->format('Y');
+            // $expenseCategories = ExpenseCategory::where('is_general', 1)->get();
+            $categories = "";
+            $cashflow = CashFlow::where('outlet_id', $outletId);
+            // weekly
+            if ($req->time_series == 'lastweek') {
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(5)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = $categories->toArray();
+                for ($a = 0; $a < count($categories); $a++) {
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+                $cashflow = $cashflow->where('transaction_date', '>=', $now->subDays(7));
+                $cashflow = $cashflow->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(transaction_date, "%Y-%m-%d")) as transaction_date')
+                    ->groupBy('transaction_date');
+            }
+            // monthly
+            if ($req->time_series == 'month') {
+                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
+                $categories = $categories->toArray();
+                for ($a = 0; $a < count($categories); $a++) {
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+                $cashflow = $cashflow->where('transaction_date', '>=', Carbon::now()->startOfMonth())
+                    ->where('transaction_date', '<=', Carbon::now()->endOfMonth());
+                $cashflow = $cashflow->selectRaw('SUM(amount) as total_amount, (DATE_FORMAT(transaction_date, "%Y-%m-%d")) as  transaction_date')
+                    ->groupBy('transaction_date');
+            }
+            // annual
+            if ($req->time_series == 'year') {
+                $categories = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                $categories = $categories;
+                $cashflow = $cashflow->where('transaction_date', '>=', Carbon::now()->startOfYear())
+                    ->where('transaction_date', '<=', Carbon::now()->endOfYear());
+                $cashflow = $cashflow->select(
+                    "id",
+                    DB::raw("(sum(amount)) as total_amount"),
+                    DB::raw("(DATE_FORMAT(transaction_date, '%m')) as transaction_date")
+                )
+                    ->orderBy('transaction_date')
+                    ->groupBy(DB::raw("DATE_FORMAT(transaction_date, '%m-%Y')"));
+            }
+            $cashflow = $cashflow->get();
+            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            $monthNumber = $monthNumber;
+            $data = ['value' => [], 'month_number' => $monthNumber, 'data' => $cashflow->pluck('total_amount', 'transaction_date'), 'categories' => $categories];
+            // response
+            return response()->json($data);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
