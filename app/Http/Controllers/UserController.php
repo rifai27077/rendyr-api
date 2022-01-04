@@ -285,20 +285,17 @@ class UserController extends Controller
         }
     }
 
-
-    // Get One Row User Data
+    // get
     public function get($id)
     {
         try {
-
-            // Query Data
-            $data = User::with('userXRole:user_id,role_id', 'employee:user_id,salary', 'userXRole.role')->whereId($id)->first();
-
-            // Return JSON
+            $data = User::with('userXRole:user_id,role_id', 'employee:user_id,salary', 'userXRole.role')->find($id);
+            if (!$data) {
+                return response()->make('', 204);
+            }
+            // response
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

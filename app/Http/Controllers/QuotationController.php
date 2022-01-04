@@ -147,12 +147,12 @@ class QuotationController extends Controller
                 ->editColumn('total_amount', function ($data) {
                     return number_format($data->total_amount, 0, '.', '.');
                 })
-                // ->editColumn('tax_amount', function ($data) {
-                //     return number_format($data->tax_amount, 0, '.', '.');
-                // })
-                // ->editColumn('surcharge_amount', function ($data) {
-                //     return number_format($data->surcharge_amount, 0, '.', '.');
-                // })
+                ->editColumn('tax_amount', function ($data) {
+                    return number_format($data->tax_amount, 0, '.', '.');
+                })
+                ->editColumn('surcharge_amount', function ($data) {
+                    return number_format($data->surcharge_amount, 0, '.', '.');
+                })
                 ->editColumn('final_amount', function ($data) {
                     return number_format($data->final_amount, 0, '.', '.');
                 })
