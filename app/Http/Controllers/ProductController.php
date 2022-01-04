@@ -99,6 +99,9 @@ class ProductController extends Controller
                 ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
                 })
+                ->addColumn('is_category_deleted', function ($data) {
+                    return $data->productCategory->trashed();
+                })
                 ->addColumn('selling_type_name', function ($data) {
                     return $data->sellingType->name ?? '';
                 })
@@ -381,9 +384,11 @@ class ProductController extends Controller
                 ]);
             }
             $data->selected_product_id = $selectedProductId;
+            $data->selected_bundle = $selectedBundle;
             $data->expired_date = $data->productXProductMaterials->first()->productMaterial->expired_date ?? null;
             $data->unit_price = $data->productXProductMaterials->first()->productMaterial->inventory->unit_price ?? 0;
             $data->product_category_name = $data->productCategory->name ?? '';
+            $data->is_category_deleted = $data->productCategory->trashed();
             $data->promo_name = $data->promo->name ?? '';
             $data->is_bundle_content = $data->contentProductBundle;
             return response()->json($data, 200);
