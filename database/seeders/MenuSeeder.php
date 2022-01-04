@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Helpers\Constant;
 use App\Models\Menu;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Seeder;
@@ -1430,7 +1431,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/employee-commission/',
             'icon_url' => 'fa-file-invoice-dollar',
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
-            'order' => 5
+            'order' => 6
         ]);
 
         DB::table('menus')->insert([
@@ -1483,6 +1484,17 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-warehouse',
             'android_icon' => '@drawable/ic_warehouse_solid',
             'order' => 7
+        ]);
+
+        // voucher berlangganan
+        DB::table('menus')->insert([
+            'name' => 'Voucher Berlangganan',
+            'menu_group_id' => Constant::$GROUP_OUTLET,
+            'menu_type_id' => 2,
+            'navigation_to' => '/subscription-voucher/',
+            'icon_url' => 'fa-ticket-alt',
+            'android_icon' => '@drawable/ic_ticket_alt',
+            'order' => 5
         ]);
     }
 
