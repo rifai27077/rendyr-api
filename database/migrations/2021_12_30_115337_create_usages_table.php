@@ -20,6 +20,7 @@ class CreateUsagesTable extends Migration
             $table->integer('user_id');
             $table->integer('outlet_id');
             $table->date('usage_date');
+            $table->integer('is_first_login')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });
