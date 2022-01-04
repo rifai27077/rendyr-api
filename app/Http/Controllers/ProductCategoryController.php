@@ -2,17 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
 use App\Models\ProductCategory;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class ProductCategoryController extends Controller
 {
 
-    // Validation
+    // validation
     private function validation($req)
     {
         return Validator::make($req->all(), [
@@ -27,32 +25,23 @@ class ProductCategoryController extends Controller
         ]);
     }
 
-    // Get All Data
+    // datatable
     public function index(Request $req)
     {
         try {
-            // Query Data
             $data = ProductCategory::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'product-category';
-                    $outlet_id = $req->outlet_id;
-                    $purpose = $req->purpose;
-                    return view('component.product_category_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
-                })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Get Data
+    // fetch
     public function fetch(Request $req)
     {
         try {
@@ -66,7 +55,7 @@ class ProductCategoryController extends Controller
         }
     }
 
-    // Get 1 Data
+    // get
     public function get(Request $req, $id)
     {
         try {
@@ -83,7 +72,7 @@ class ProductCategoryController extends Controller
         }
     }
 
-    // Store Data
+    // store data
     public function store(Request $req)
     {
         // Validasi Data
@@ -109,8 +98,7 @@ class ProductCategoryController extends Controller
         }
     }
 
-
-    // Update Data
+    // update
     public function update(Request $req, $id)
     {
         // Validasi Data
@@ -136,23 +124,21 @@ class ProductCategoryController extends Controller
         }
     }
 
-    // Delete Data
+    // delete
     public function delete($id)
     {
         try {
-            DB::transaction(function () use ($id) {
-                // Delete Data
-                ProductCategory::whereId($id)->delete();
-                // Also Delete Product
-                Product::where('product_category_id', $id)->delete();
-            });
-            // Return Success Message
+            $data = ProductCategory::find($id);
+            if (!$data) {
+                return response()->make('', 204);
+            }
+            $data->delete();
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
