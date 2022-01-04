@@ -1449,3 +1449,4 @@ $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
 $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
 $router->get('/no-auth-quotation/{id}', 'QuotationController@getDetailedQuotation');
+$router->get('/no-auth-menu-android/{id}', 'MenuController@getSidebarAndroid');
