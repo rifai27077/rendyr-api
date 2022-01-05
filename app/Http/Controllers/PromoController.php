@@ -13,7 +13,7 @@ use Yajra\DataTables\Facades\DataTables;
 class PromoController extends Controller
 {
 
-    // Validation
+    // validation
     private function validation($req)
     {
         return Validator::make($req->all(), [
@@ -41,7 +41,7 @@ class PromoController extends Controller
     }
 
 
-    // Get All Data
+    // datatable
     public function index(Request $req)
     {
         try {
@@ -81,46 +81,43 @@ class PromoController extends Controller
                 })
                 ->make(true);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
 
-    // Get Data
+    // fetch
     public function fetch(Request $req)
     {
         try {
-            // Query Data
             $data = Promo::where('outlet_id', $req->outlet_id)->get();
-            // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
 
-    // Get 1 Data
+    // get
     public function get(Request $req, $id)
     {
         try {
             // Query Data
-            $data = Promo::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->with('promoType')->first();
-            // Return JSON
+            $data = Promo::with('promoType')->find($id);
+            if (!$data) {
+                return response()->make('', 204);
+            }
+            $data->start_date_ymd = date('Y-m-d', strtotime($data->start_date));
+            $data->end_date_ymd = date('Y-m-d', strtotime($data->end_date));
+            $data->is_promo_type_deleted = $data->promoType->trashed();
             return response()->json($data);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
 
-    // Detail
+    // product using this promo
     public function detail(Request $req, $id)
     {
         try {
@@ -147,8 +144,7 @@ class PromoController extends Controller
         }
     }
 
-
-    // Get Chart
+    // chart
     public function getChartOrder(Request $req, $outletId)
     {
         try {
@@ -156,51 +152,43 @@ class PromoController extends Controller
             $promo = Promo::where('outlet_id', $outletId)->where('name', '!=', 'Tidak Ada Promo')->get();
 
             $order = OrderDetail::selectRaw('count(*) as count_id, promo_id')
-                    ->whereIn('promo_id', $promo->pluck('id'))
-                    ->groupBy('promo_id')
-                    ->get();
+                ->whereIn('promo_id', $promo->pluck('id'))
+                ->groupBy('promo_id')
+                ->get();
 
-            $data = ['value' => [],'data' => $order->pluck('count_id', 'promo_id'), 'categories' => $promo->pluck('name'), 'promo_id' => $promo->pluck('id')];
+            $data = ['value' => [], 'data' => $order->pluck('count_id', 'promo_id'), 'categories' => $promo->pluck('name'), 'promo_id' => $promo->pluck('id')];
             return $data;
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Get Chart
+    // chart
     public function getChartPrice(Request $req, $outletId)
     {
         try {
             // Query Data
             $promo = Promo::where('outlet_id', $outletId)->where('name', '!=', 'Tidak Ada Promo')->get();
             $order = OrderDetail::selectRaw('SUM(promo_amount) as total_amount, promo_id')
-                    ->whereIn('promo_id', $promo->pluck('id'))
-                    ->groupBy('promo_id')
-                    ->get();
+                ->whereIn('promo_id', $promo->pluck('id'))
+                ->groupBy('promo_id')
+                ->get();
 
-            $data = ['value' => [],'data' => $order->pluck('total_amount', 'promo_id'), 'categories' => $promo->pluck('name'), 'promo_id' => $promo->pluck('id')];
+            $data = ['value' => [], 'data' => $order->pluck('total_amount', 'promo_id'), 'categories' => $promo->pluck('name'), 'promo_id' => $promo->pluck('id')];
             return $data;
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Store Data
+    // store
     public function store(Request $req)
     {
-        // Validasi Data
+        // validation
         $validator = $this->validation($req);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            // Query Insert Data
+            // insert
             $promo = new Promo;
             $promo->outlet_id = $req->outlet_id;
             $promo->promo_type_id = $req->promo_type_id;
@@ -216,31 +204,25 @@ class PromoController extends Controller
             $promo->start_date = $req->start_date;
             $promo->end_date = $req->end_date;
             $promo->save();
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $promo->id
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Update Data
+    // update
     public function update(Request $req, $id)
     {
-        // Validasi Data
+        // validation
         $validator = $this->validation($req);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            // Query Update Data
+            // update
             $promo = Promo::whereId($id)->first();
             $promo->outlet_id = $req->outlet_id;
             $promo->promo_type_id = $req->promo_type_id;
@@ -256,20 +238,18 @@ class PromoController extends Controller
             $promo->start_date = $req->start_date;
             $promo->end_date = $req->end_date;
             $promo->save();
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $promo->id
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Delete Data
+    // delete
     public function delete($id)
     {
         try {
@@ -278,7 +258,7 @@ class PromoController extends Controller
                 Promo::whereId($id)->delete();
                 // Update Product with this promo_id
                 Product::where('promo_id', $id)->update([
-                    'promo_id' => 1
+                    'promo_id' => null
                 ]);
             });
             // Return Success Message
@@ -287,7 +267,6 @@ class PromoController extends Controller
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

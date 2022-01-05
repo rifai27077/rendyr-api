@@ -18,7 +18,7 @@ class Promo extends Model
     // Definisikan Table
     protected $table = 'promos';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
@@ -35,7 +35,7 @@ class Promo extends Model
 
     public function promoType()
     {
-        return $this->belongsTo(PromoType::class);
+        return $this->belongsTo(PromoType::class)->withTrashed();
     }
 
 
