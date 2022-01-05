@@ -73,7 +73,14 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/product/',
             'icon_url' => 'fa-shopping-basket',
             'android_icon' => '@drawable/ic_shopping_basket_solid',
-            'order' => 1
+            'order' => 1,
+            'description' => 'Hai sobat UMKM
+            Halaman "Produk" digunakan untuk menginput daftar barang/jasa beserta harga jual dan harga modal dari barang/jasa yang ingin kita jual. Kita juga bisa membuat paket bundling dari beberapa produk yang dikat dalam satu harga. Kita juga membuat varian dari produk/jasa kita, misal produk “kopi” memiliki varian “panas” dan ‘dingin” dimana masing-masing varian bisa memiliki harga berbeda. Selain varian ada fasilitas untuk kategori produk, dan banyak lagi fitur menarik di menu produk yang akan membantu mengelola dan mengembangkan usaha.
+
+            Langkah membuat daftar produk/jasa sebagai berikut: klik menu produk → klik tambah → isi form tambah produk → klik simpan.
+
+            Video tutorial bisa dilihat di www.youtube.com/abdc
+            '
         ]);
 
         DB::table('menus')->insert([
@@ -795,5 +802,4 @@ class MenuSeeder extends Seeder
             'order' => 5
         ]);
     }
-
 }
