@@ -10,171 +10,113 @@ use Yajra\DataTables\Facades\DataTables;
 class CustomerTypeController extends Controller
 {
 
-    // Validation
+    // validation
     public function validation($req)
     {
         return Validator::make($req->all(), [
-            'name' => 'required|min:3',
+            'name' => 'required|min:3|max:255',
             'description' => 'nullable',
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'panjang :attribute minimal 3 karakter',
+            'max' => 'panjang :attribute maksimal 255 karakter'
+        ], [
+            'name' => 'Nama',
+            'description' => 'Deskripsi'
         ]);
     }
 
-
-    // Get All Data
+    // datatable
     public function index(Request $req)
     {
         try {
-
-            // Query
             $data = CustomerType::where('outlet_id', $req->outlet_id);
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('action', function($data) use($req) {
-                    $url = 'customer-type';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
-                ->editColumn('created_at', function($data) {
+                ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-
-                ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
-
-    // Get Data
+    // fetch
     public function fetch(Request $req)
     {
         try {
-
-            // Query Data
             $data = CustomerType::where('outlet_id', $req->outlet_id)->get();
-
-            // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
-
-    // Get 1 Data
+    // get
     public function get(Request $req, $id)
     {
         try {
-
-            // Query Data
-            $data = CustomerType::where([
-                ['id', $id]
-            ])->first();
-
-            // Return JSON
+            $data = CustomerType::find($id);
+            if (!$data) {
+                return response()->make('', 204);
+            }
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Store Data
+    // store
     public function store(Request $req)
     {
-        // Validasi Data
+        // validation
         $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
-            // Query Insert Data
             $customerType = CustomerType::create($req->all());
-
-            // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $customerType->id,
                 'name' => $customerType->name
             ]);
-
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
-
-    // Update Data
+    // update
     public function update(Request $req, $id)
     {
-        // Validasi Data
+        // validation
         $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
-            // Query Update Data
             $customerType = CustomerType::whereId($id)->first();
             $customerType->update($req->except('_method'));
-
-            // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $customerType->id
             ]);
-
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
-
-    // Delete Data
+    // delete
     public function delete($id)
     {
         try {
-
-            // Delete Data
             CustomerType::whereId($id)->delete();
-
-            // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
