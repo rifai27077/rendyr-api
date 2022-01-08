@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
 class AuthController extends Controller
 {
 
-    // Validation
+    // validation
     public function signInvalidation($req)
     {
         $messages = [
@@ -52,34 +52,20 @@ class AuthController extends Controller
         ], $messages);
     }
 
-
-    // Register Function
+    // register account
     public function register(Request $req)
     {
-        // Validate
+        // validate
         $validator = $this->registerValidation($req);
-
-        // Fails
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Success
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
-            // Create Owner Account
             $arr = EmailActivationHelper::createCompleteUserAccount($req);
-
-            // Send Activation Code Via Email
             $data = [
                 'name' => $arr['user']->name,
                 'url' => $req->url,
                 'code' => $arr['activation']->code,
                 'token' => $arr['activation']->token
             ];
-
-            // Mail::to($req->email)->send(new ActivationEmail($data));
-
             return response()->json([
                 'title' => 'success',
                 'message' => 'Pembuatan Akun Berhasil, Check Email Anda Untuk Aktivasi Akun',
@@ -97,28 +83,19 @@ class AuthController extends Controller
                 'is_open' => 1
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
 
-    // Sign In Function
+    // sign in
     public function signIn(Request $req)
     {
-        // Validate
+        // validation
         $validator = $this->signInvalidation($req);
-
-        // Fails
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Success
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
-            // Check User
+            // check user
             $expired = false;
             $user = User::where('email', $req->email)->first();
             if (!empty($user)) {
@@ -134,9 +111,7 @@ class AuthController extends Controller
                     $expired = true;
                 }
                 if (Hash::check($req->password, $user->password)) {
-
                     ProductHelper::rated($user->outlet_id);
-
                     $today = Carbon::now()->format('Y-m-d');
                     // Check if logged in today
                     $outletLoginToday = Usage::where(
@@ -148,11 +123,9 @@ class AuthController extends Controller
 
                     if (!$outletLoginToday) {
                         // reduce active period
-
                         $activePeriod = Outlet::find($user->outlet_id);
                         $activePeriod->active_period -= 1;
                         $activePeriod->save();
-
                         // insert first person login
                         $usage = new Usage();
                         $usage->outlet_id = $user->outlet_id;
@@ -214,8 +187,6 @@ class AuthController extends Controller
                 ], 422);
             }
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
