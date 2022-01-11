@@ -467,7 +467,7 @@ class CashierHelper
         $payment->payment_code = CashierHelper::generateCode($req);
         $payment->payment_amount = $req->cash_payment_amount;
         if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
-            $methodId = Constant::$PAYMENT_TRANSFER;
+            $methodId = $req->bank_account;
             $payment->payment_amount = $req->final_total_after_tax;
         } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
             $methodId = Constant::$PAYMENT_EDC;

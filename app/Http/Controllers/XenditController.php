@@ -55,9 +55,9 @@ class XenditController extends Controller
 
             $params = [
                 // PROD
-                'external_id' => 'KSR-#' . strtotime($data->created_at),
+                // 'external_id' => 'KSR-#' . strtotime($data->created_at),
                 // DEV
-                // 'external_id' => 'KSRDEV-#' . strtotime($data->created_at),
+                'external_id' => 'KSRDEV-#' . strtotime($data->created_at),
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => $amountXendit
@@ -91,11 +91,11 @@ class XenditController extends Controller
     public function paymentConfirm(Request $req)
     {
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
-            
+
             try {
                 // get billing
                 $bill = Billing::where('invoice_id', $req->invoice_id)->first();
-                
+
                 // Query Insert Data
                 $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
                 $outlet = Outlet::whereId($bill->outlet_id)->first();

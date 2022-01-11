@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use App\Models\CustomerType;
 use App\Models\Membership;
 use App\Models\OrderDetail;
 use App\Models\Payment;
@@ -18,7 +17,7 @@ class CustomerController extends Controller
 
     private $rules;
 
-    // Validation
+    // validation
     private function validation($req, $id = null)
     {
         $this->rules = [
@@ -46,7 +45,7 @@ class CustomerController extends Controller
         ]);
     }
 
-    // DataTable Index Page
+    // datatable
     public function index(Request $req)
     {
         try {
@@ -92,15 +91,13 @@ class CustomerController extends Controller
                 ->addColumn('customer_type_name', function ($data) {
                     return $data->customerType->name ?? '';
                 })
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Fetch
+    // fetch
     public function fetch(Request $req)
     {
         try {
@@ -119,29 +116,23 @@ class CustomerController extends Controller
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Detail
+    // get
     public function get(Request $req, $id)
     {
         try {
-            // dd($id);
-            // Query Data
-            $data = Customer::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->with('customerType:id,name', 'membership', 'membership.membershipType')->first();
-            if ($data) {
-                $customerType = CustomerType::whereId($data->customer_type_id)->first();
-                $data->customer_type_name = $customerType->name ?? '';
+            $data = Customer::with('membership', 'membership.membershipType')->find($id);
+            if (!$data) {
+                return response()->make('', 204);
             }
+            $data->is_customer_type_deleted = $data->customerType->trashed();
+            $data->customer_type_name = $data->customerType->name ?? '';
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -171,7 +162,6 @@ class CustomerController extends Controller
                 })
                 ->make(true);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -199,7 +189,6 @@ class CustomerController extends Controller
                 })
                 ->make(true);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -209,47 +198,38 @@ class CustomerController extends Controller
     {
         try {
             // Query Data
-
             $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
             $customer = $customer->orderBy('order', 'DESC')->take(50)->get();
-
             $data = ['value' => [], 'data' => $customer->pluck('order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
             return $data;
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
     // Get Chart Shopping Amount
     public function getChartShoppingAmount(Request $req, $outletId)
     {
         try {
             // Query Data
-
             $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
             $customer = $customer->orderBy('shopping_amount', 'DESC')->take(50)->get();
-
             $data = ['value' => [], 'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
             return $data;
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Create Page - for Store Data
+    // store
     public function store(Request $req)
     {
-        // Validasi Data
+        // validation
         $this->rules['email'] = ['email:rfc,dns', new EmailUnique($req->outlet_id)];
         $validator = $this->validation($req);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            // Query Insert Data
+            // insert
             $customer = new Customer;
             $customer->outlet_id = $req->outlet_id;
             $customer->customer_type_id = $req->customer_type_id == '' ? null : $req->customer_type_id;
@@ -267,23 +247,18 @@ class CustomerController extends Controller
                 'id' => $customer->id
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Update Page - for Update Data
+    // update
     public function update(Request $req, $id)
     {
-        // Validasi Data
+        // validation
         $validator = $this->validation($req, $id);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            // Query Update Data
+            // update
             $customer = Customer::whereId($id)->first();
             $customer->customer_type_id = $req->customer_type_id == '' ? null : $req->customer_type_id;
             $customer->name = $req->name;
@@ -299,16 +274,14 @@ class CustomerController extends Controller
                 'id' => $customer->id
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Delete Data
+    // delete
     public function delete($id)
     {
         try {
-            // Delete Data
             DB::transaction(function () use ($id) {
                 Customer::whereId($id)->delete();
                 Membership::where('customer_id', $id)->delete();
@@ -319,8 +292,8 @@ class CustomerController extends Controller
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
