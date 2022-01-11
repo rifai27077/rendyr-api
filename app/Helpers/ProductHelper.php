@@ -127,6 +127,10 @@ class ProductHelper
             }
         } else if ($item->is_bundle == 1) {
             foreach ($item->parentProductBundle as $value) {
+                // DEBUG ONLY
+                // if ($value->contentProduct == null) {
+                //     dd($value);
+                // }
                 foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     if ($productXProductMaterial->product->maintain_stock == 1) {
@@ -168,5 +172,4 @@ class ProductHelper
     {
         return is_dir($path) || mkdir($path);
     }
-
 }
