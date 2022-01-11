@@ -118,6 +118,9 @@ class ProductController extends Controller
                 ->addColumn('int_sales_price', function ($data) {
                     return intval($data->sales_price);
                 })
+                ->addColumn('is_bundle_content', function ($data) {
+                    return $data->contentProductBundle == null ? 0 : 1;
+                })
                 ->addColumn('stock', function ($data) {
                     return ProductHelper::getStock($data);
                 });
@@ -874,29 +877,34 @@ class ProductController extends Controller
     public function delete($id)
     {
         try {
-            $product = Product::find($id);
-            $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
-            // Delete Old Image
-            if ($product->image != 'default-product.svg') {
-                unlink(public_path('image/product/' . $product->image));
-            }
-            // Delete Product Material
-            if ($product->is_retail == 1) {
-                if (!empty($productXProductMaterial->first())) {
-                    ProductMaterial::whereId($productXProductMaterial->first()->product_material_id)->delete();
+            DB::transaction(function () use ($id) {
+                $product = Product::find($id);
+                if ($product->contentProduct != null) {
+                    return response()->make('', 204);
                 }
-            }
-            // Delete ProductXBundle
-            if ($product->is_bundle == 1) {
-                ProductXBundle::where('parent_product_id', $product->id)->forceDelete();
-            }
-            // Delete ProductXProductMaterial
-            if ($productXProductMaterial->count() != 0) {
-                $productXProductMaterial->forceDelete();
-            }
-            // Delete Product Data
-            $product->delete();
-            // Return Response
+                $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
+                // delete image
+                if ($product->image != 'default-product.svg') {
+                    unlink(public_path('image/product/' . $product->image));
+                }
+                // delete product material
+                if ($product->is_retail == 1) {
+                    if (!empty($productXProductMaterial->first())) {
+                        ProductMaterial::whereId($productXProductMaterial->first()->product_material_id)->delete();
+                    }
+                }
+                // delete bundle relation
+                if ($product->is_bundle == 1) {
+                    ProductXBundle::where('parent_product_id', $product->id)->forceDelete();
+                }
+                // delete material relation
+                if ($productXProductMaterial->count() != 0) {
+                    $productXProductMaterial->forceDelete();
+                }
+                // delete product
+                $product->delete();
+            });
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Produk'
@@ -1172,5 +1180,4 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
