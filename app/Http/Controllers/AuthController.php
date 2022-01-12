@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
 class AuthController extends Controller
 {
 
-    // validation
+    // sign in form validation
     public function signInvalidation($req)
     {
         $messages = [
@@ -34,6 +34,7 @@ class AuthController extends Controller
         ], $messages);
     }
 
+    // register form validation
     public function registerValidation($req)
     {
         $messages = [
@@ -52,20 +53,28 @@ class AuthController extends Controller
         ], $messages);
     }
 
+    // reset password validation
+    public function resetPasswordValidation($req)
+    {
+        return Validator::make($req->all(), [
+            'verification_code' => 'required',
+            'password' => 'required|min:4',
+            'confirm_password' => 'required|same:password'
+        ], [
+            'required' => 'Kolom harus diisi',
+            'min' => 'Password minimal 4 digit',
+            'same' => 'Password harus sesuai dengan konfirmasi password'
+        ]);
+    }
+
     // register account
     public function register(Request $req)
     {
-        // validate
+        // validation
         $validator = $this->registerValidation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $arr = EmailActivationHelper::createCompleteUserAccount($req);
-            $data = [
-                'name' => $arr['user']->name,
-                'url' => $req->url,
-                'code' => $arr['activation']->code,
-                'token' => $arr['activation']->token
-            ];
             return response()->json([
                 'title' => 'success',
                 'message' => 'Pembuatan Akun Berhasil, Check Email Anda Untuk Aktivasi Akun',
@@ -86,7 +95,6 @@ class AuthController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // sign in
     public function signIn(Request $req)
@@ -191,27 +199,12 @@ class AuthController extends Controller
         }
     }
 
-
-    // Reset The Password
+    // reset password
     public function resetPassword(Request $req)
     {
-        // Validate
-        $validator = Validator::make($req->all(), [
-            'verification_code' => 'required',
-            'password' => 'required|min:4',
-            'confirm_password' => 'required|same:password'
-        ], [
-            'required' => 'Kolom harus diisi',
-            'min' => 'Password minimal 4 digit',
-            'same' => 'Password harus sesuai dengan konfirmasi password'
-        ]);
-
-        // Fails
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Success
+        // validation
+        $validator = $this->resetPasswordValidation($req);
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $activate = EmailActivationCode::where('code', $req->verification_code)->first();
             if ($activate != null) {
@@ -237,7 +230,6 @@ class AuthController extends Controller
                     ]);
                 }
             } else {
-                // Return Error Message
                 return response()->json([
                     'invalid' => true,
                     'title' => 'Gagal',
@@ -245,14 +237,11 @@ class AuthController extends Controller
                 ], 422);
             }
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Logout
+    // sign out
     public function logout(Request $req, $user_id)
     {
         foreach (User::whereId($user_id)->first()->tokens as $user) {
@@ -261,11 +250,10 @@ class AuthController extends Controller
         return response()->json(['success']);
     }
 
-
-    // Send Code For Reset Password
+    // send code for reset password
     public function getResetPasswordCode(Request $req)
     {
-        // Validate
+        // validate
         $validator = Validator::make($req->all(), [
             'email' => 'required|email:rfc,dns|exists:users,email'
         ], [
@@ -273,9 +261,7 @@ class AuthController extends Controller
             'email' => 'Email tidak valid',
             'exists' => 'Email tidak terdaftar'
         ]);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $user = User::where([
                 ['email', $req->email],
@@ -315,8 +301,8 @@ class AuthController extends Controller
                 'message' => 'Kode Verifikasi Sudah Dikirim, Harap Check E-mail Anda',
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

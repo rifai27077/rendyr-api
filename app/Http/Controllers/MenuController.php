@@ -60,8 +60,6 @@ class MenuController extends Controller
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -77,7 +75,6 @@ class MenuController extends Controller
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -85,13 +82,6 @@ class MenuController extends Controller
     public function getSidebarAndroid($id)
     {
         try {
-            // // Query Data
-            // $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
-            //     $role->where('role_id', $id);
-            // })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
-            // $arr = MenuHelper::newTransformAndroid($data, $id);
-            // // Return JSON
-            // return response()->json($arr);
             $data = MenuGroup::with(['menus' => function ($query) use ($id) {
                 MenuHelper::menuEagerLoad($query, $id);
             }])->whereHas('menus', function (Builder $query) use ($id) {
@@ -100,8 +90,6 @@ class MenuController extends Controller
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -109,17 +97,11 @@ class MenuController extends Controller
     public function get_report($id)
     {
         try {
-
-            // Query Data
             $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
                 $role->where('role_id', $id);
             })->where('menu_type_id', 4)->orderBy('order', 'asc')->get();
-
-            // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
