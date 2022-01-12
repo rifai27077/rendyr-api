@@ -393,7 +393,7 @@ class ProductController extends Controller
             $data->product_category_name = $data->productCategory->name ?? '';
             $data->is_category_deleted = $data->productCategory->trashed();
             $data->promo_name = $data->promo->name ?? '';
-            $data->is_bundle_content = $data->contentProductBundle;
+            $data->is_bundle_content = $data->contentProductBundle == null ? 0 : 1;
             return response()->json($data, 200);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
