@@ -55,9 +55,9 @@ class XenditController extends Controller
 
             $params = [
                 // PROD
-                // 'external_id' => 'KSR-#' . strtotime($data->created_at),
+                'external_id' => 'KSR-#' . strtotime($data->created_at),
                 // DEV
-                'external_id' => 'KSRDEV-#' . strtotime($data->created_at),
+                // 'external_id' => 'KSRDEV-#' . strtotime($data->created_at),
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => $amountXendit
@@ -70,9 +70,9 @@ class XenditController extends Controller
             $bill = Billing::find($data->id);
             $bill->xendit_invoice_id = $createInvoice['id'];
             // prod
-            // $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
+            $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
             // DEV
-            $bill->invoice_id = 'KSRDEV-#' . strtotime($data->created_at);
+            // $bill->invoice_id = 'KSRDEV-#' . strtotime($data->created_at);
             $bill->save();
 
             // Return JSON
