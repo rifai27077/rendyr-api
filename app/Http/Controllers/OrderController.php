@@ -62,6 +62,9 @@ class OrderController extends Controller
             ->editColumn('final_amount', function ($data) {
                 return 'Rp ' .  number_format($data->final_amount, 0, null, '.');
             })
+            ->addColumn('int_final_amount', function ($data) {
+                return $data->final_amount;
+            })
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
@@ -901,6 +904,8 @@ class OrderController extends Controller
             $structNumber = $data->payment->payment_code;
         }
         $data->payment_method_name = $paymentMethodName;
+        $data->payment_amount = $data->payment->payment_amount ?? 0;
+        $data->change_amount = $data->payment->change_amount ?? 0;
         $data->struct_date = $structDate;
         $data->struct_number = $structNumber;
         $data->voucher_name = $data->coupon_name;
