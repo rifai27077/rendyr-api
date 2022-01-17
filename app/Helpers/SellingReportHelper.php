@@ -178,6 +178,46 @@ class SellingReportHelper
             'details' => $arr
         ];
     }
+    
+    public static function getClosingData($outletId,$closingId)
+    {
+        $data = ClosingReport::find($closingId);
+        if (!$data) {
+            return null;
+        }
+        $paymentMethod = PaymentMethod::whereIn('is_e_wallet', [1, 2, 3])->get();
+        // order details
+        $arr['order_details'] = OrderDetail::where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
+            $query->where('workstate_id', 2);
+            $query->whereDate("transaction_date",[$data->time_open,$data->time_close]);
+        })->get()->transform(function ($item) {
+            return collect($item)->forget('order');
+        });
+        // total amount
+        $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
+            ->whereDate("transaction_date", date('Y-m-d'))->first()->final_amount ?? 0);
+        // total non cash detail
+        $arr['edc_label'] = "EDC";
+        $arr['edc_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
+            ->whereDate('transaction_date', date('Y-m-d'))
+            ->whereHas('payment', function (Builder $query) {
+                $query->where('payment_method_id', Constant::$PAYMENT_EDC);
+            })
+            ->first()->final_amount ?? 0);
+        foreach ($paymentMethod as $value) {
+            $arr[str_replace(' ', '_', strtolower($value->name)) . '_label'] = str_replace('_', ' ', strtolower($value->name));
+            $arr[str_replace(' ', '_', strtolower($value->name)) . '_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
+                ->whereDate('transaction_date', date('Y-m-d'))
+                ->whereHas('payment', function (Builder $query) use ($value) {
+                    $query->where('payment_method_id', $value->id);
+                })
+                ->first()->final_amount ?? 0);
+        }
+        return [
+            'closing_data' => $data,
+            'details' => $arr
+        ];
+    }
 
     public static function getTodayCashSelling($outletId)
     {
@@ -262,6 +302,10 @@ class SellingReportHelper
         }
         $report = ClosingReport::where('outlet_id', $outletId)
             ->whereDate('time_open', Carbon::now()->format('Y-m-d'))->orderBy('created_at', 'DESC')->first();
+        if ($report == null) {
+            $report = new ClosingReport();
+            $report->time_open = Carbon::now()->format('Y-m-d') . '07:00:00';
+        }
         $report->time_close = Carbon::now();
         $report->cash_flow_debit = $cashFlowDebit;
         $report->cash_flow_kredit = $cashFlowKredit;

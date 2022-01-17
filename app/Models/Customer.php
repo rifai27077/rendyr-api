@@ -33,7 +33,7 @@ class Customer extends Model
 
     public function customerType()
     {
-        return $this->belongsTo(CustomerType::class);
+        return $this->belongsTo(CustomerType::class)->withTrashed();
     }
 
     // Has

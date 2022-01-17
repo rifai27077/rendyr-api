@@ -44,7 +44,6 @@ class ProductXProductMaterial extends Model
     }
 
 
-
     // Has
 
 }

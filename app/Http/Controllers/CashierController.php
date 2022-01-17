@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 class CashierController extends Controller
 {
 
-    // Validation
+    // validation
     public function validation($req)
     {
         $rules = [
@@ -57,7 +57,7 @@ class CashierController extends Controller
         ]);
     }
 
-    // Use Coupon
+    // use coupon
     public function useCoupon(Request $req)
     {
         // Validasi Data

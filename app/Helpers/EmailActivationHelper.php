@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 class EmailActivationHelper
 {
 
+    // generate company referal code
     public static function generateCompanyReferalCode()
     {
         do {
@@ -23,6 +24,7 @@ class EmailActivationHelper
         return Str::random(Constant::$COMPANY_REFERAL_LENGTH);
     }
 
+    // create user, company, and their outlet
     public static function createCompleteUserAccount($req)
     {
         $data = DB::transaction(function () use ($req) {
@@ -32,7 +34,6 @@ class EmailActivationHelper
             $company->description = 'Usaha ' . $req->name;
             $company->owner_referal_code = EmailActivationHelper::generateCompanyReferalCode();
             $company->save();
-
             $dateStart = date('Y-m-d');
             $dateEnd = date('Y-m-d', strtotime($dateStart . ' - 1 days'));
             $websiteImage = [];
@@ -62,7 +63,7 @@ class EmailActivationHelper
                 $outlet->store_type = $req->store_type;
             }
             $outlet->code = '00001';
-            $outlet->is_open = 0;
+            $outlet->is_open = 1;
             $outlet->phone = $req->phone;
             $outlet->start_date = $dateStart;
             $outlet->end_date = $dateEnd;
@@ -104,7 +105,6 @@ class EmailActivationHelper
             $activation->token = Str::random(12);
             $activation->code = Str::random(6);
             $activation->save();
-
             $data = [
                 'user' => $user,
                 'activation' => $activation,
@@ -114,20 +114,19 @@ class EmailActivationHelper
         return $data;
     }
 
+    // completely delete account data and its related
     public static function deleteAccountData($data)
     {
         DB::transaction(function () use ($data) {
-            // Delete Company
+            // company
             Company::whereId($data->company_id)->delete();
-
-            // Outlet
+            // outlet
             Outlet::whereId($data->outlet_id)->delete();
-
-            // Delete User
+            // user
             User::whereId($data->user_id)->delete();
-
-            // Delete User Role
+            // user role
             UserXRole::where('user_id', $data->user_id)->delete();
         });
     }
+
 }

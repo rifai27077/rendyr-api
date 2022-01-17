@@ -32,6 +32,6 @@ class CashFlowSeeder extends Seeder
         $db->account_balance = 15000;
         $db->transaction_date = date('Y-m-d');
         $db->save();
-        
+
     }
 }

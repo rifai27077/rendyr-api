@@ -637,6 +637,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/outlet/{id}', 'OutletController@delete');
     // Change Outlet Status (Open / Close)
     $router->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
+    // get data closing outlet
+    $router->get('/outlet/get-closing/{outletId}/{closingId}', 'OutletController@getClosing');
     // Change Outlet Pin
     $router->put('/outlet/change-pin/{id}', 'OutletController@changePin');
     // Validate Outlet Pin
@@ -646,6 +648,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/outlet/delete-website-image/{id}', 'OutletController@deleteWebsiteImage');
     // Set Latitude & longitude
     $router->put('/outlet/set-location/{id}', 'OutletController@setLocation');
+
+    /**
+     * Closing report
+     */
+
+    //  index
+    $router->get('/closing-report','ClosingReportController@index');
 
 
     /**
@@ -1356,7 +1365,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Index Page
     $router->get('/stock-opnames', 'StockOpnameController@index');
-    // get summary 
+    // get summary
     $router->get('/stock-opname/summary', 'StockOpnameController@getSummary');
     // Detail Page
     $router->get('/stock-opname/{id}', 'StockOpnameController@get');
@@ -1433,12 +1442,19 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Other
     $router->get('/delivery-orders/fetch', 'DeliveryOrderController@fetch');
     $router->get('/delivery-orders/get-invoice/order/{orderId}', 'DeliveryOrderController@getInvoiceByOrder');
+
+    /**
+     * Usage Route
+     */
+
+    // Index Page
+    $router->get('/usages', 'UsageController@index');
 });
 
 // Test Route
 $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
-$router->get('/test/{id}', 'TestController@index');
+$router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 $router->get('/', 'Controller@welcome');
 $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
-$router->get('/no-auth-quotation/{id}', 'QuotationController@getDetailedQuotation');
+// $router->get('/closing-report','ClosingReportController@index');

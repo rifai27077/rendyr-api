@@ -28,7 +28,7 @@ class XenditController extends Controller
             $data->company_id = $req->company_id;
             if ($req->has_referal_discount == 1) {
                 $referalDiscount = intval($package->price) * (Constant::$COMPANY_REFERAL_DISCOUNT / 100);
-                $xenditReferalDiscount = $referalDiscount * $package->duration;
+                $xenditReferalDiscount = $referalDiscount * $package->days;
                 $data->is_referal_discount = 1;
                 $data->referal_owner_company_id = $req->referal_owner_company_id;
             }
@@ -37,7 +37,7 @@ class XenditController extends Controller
             $data->workstate_id = 12;
             $data->outlet_name = $req->outlet_name;
             $data->subscription_package_name = $package->name;
-            $data->subscription_package_duration = $package->duration;
+            $data->subscription_package_duration = $package->days;
             $data->subscription_package_price = $package->price - $referalDiscount;
             // $data->tax_amount = $req->ppn;
             $data->workstate_name = 'Unpaid';
@@ -46,7 +46,7 @@ class XenditController extends Controller
             // define xendit amount
             $amountXendit = 0;
             if (intVal($package->price_before) != 0) {
-                $amountXendit = ($package->price * $package->duration) + $req->ppn - $xenditReferalDiscount;
+                $amountXendit = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
             } else {
                 $amountXendit = $package->price + $req->ppn - $xenditReferalDiscount;
             }
@@ -60,20 +60,19 @@ class XenditController extends Controller
                 // 'external_id' => 'KSRDEV-#' . strtotime($data->created_at),
                 'payer_email' => $req->email,
                 'description' => $package->name,
-                // 'amount' => $amountXendit
-                'amount' => 100
+                'amount' => $amountXendit
+                // 'amount' => 100
             ];
 
             $createInvoice = \Xendit\Invoice::create($params);
-            // dd($createInvoice);
 
             // update billing
             $bill = Billing::find($data->id);
             $bill->xendit_invoice_id = $createInvoice['id'];
             // prod
-            // $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
+            $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
             // DEV
-            $bill->invoice_id = 'KSRDEV-#' . strtotime($data->created_at);
+            // $bill->invoice_id = 'KSRDEV-#' . strtotime($data->created_at);
             $bill->save();
 
             // Return JSON
@@ -92,11 +91,11 @@ class XenditController extends Controller
     public function paymentConfirm(Request $req)
     {
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
-            
+
             try {
                 // get billing
                 $bill = Billing::where('invoice_id', $req->invoice_id)->first();
-                
+
                 // Query Insert Data
                 $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
                 $outlet = Outlet::whereId($bill->outlet_id)->first();
