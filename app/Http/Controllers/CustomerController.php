@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Rules\EmailUnique;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
+
+use function Clue\StreamFilter\fun;
 
 class CustomerController extends Controller
 {
@@ -49,9 +52,11 @@ class CustomerController extends Controller
     public function index(Request $req)
     {
         try {
+            // $data = Customer::with('payments')->get();
+            // dd($data);
             $data = Customer::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', '!=', 1]
+                ['customers.outlet_id', $req->outlet_id],
+                ['customers.id', '!=', 1]
             ]);
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
@@ -60,13 +65,39 @@ class CustomerController extends Controller
                 $data->doesntHave('membership');
             }
             if ($req->excepts) {
-                $data->whereNotIn('id', $req->excepts);
+                $data->whereNotIn('customers.id', $req->excepts);
             }
             if ($req->customer_type_id) {
                 $data = $data->where('customer_type_id', $req->customer_type_id);
             }
             if (is_numeric($req->loyalFilter)) {
                 if ($req->loyalFilter == 1) {
+                    // $data = $data->whereHas('payments', function(Builder $query){
+                    //     $query->selectRaw('SUM(final_amount) as total_amount')->groupBy('customer_id')->get();
+                    // });
+                    // dd($data);
+                    // $data = $data->join('payments', 'payments.customer_id', 'customers.id')
+                    // ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
+                    // ->orderBy('shopping_amount', 'DESC')->take(20);
+
+                    // $result = Customer::select([
+                    //     'customers.id',
+                    //     'customers.last_name'
+                    // ])->withCount([
+                    //     'customerInvoices as invoice_sum' => function($query) {
+                    //         $query->select(DB::raw('SUM(total_price)'));
+                    //     }
+                    // ])->whereHas('customerInvoices', function(Builder $q) {
+                    //     $q->where('customer_invoices.status', 1);
+                    // })->get();
+
+                    // $data = $data->withCount([
+                    //     'final_amount as total_amount' => function($query) {
+                    //         $query->selectRaw('SUM(final_amount)');
+                    //     }
+                    // ])->get();
+
+                    // dd($data);
                     $data = $data->orderBy('shopping_amount', 'DESC')->take(20);
                 } else if ($req->loyalFilter == 2) {
                     $data = $data->orderBy('shopping_amount', 'DESC')->take(50);
@@ -197,10 +228,23 @@ class CustomerController extends Controller
     public function getChartTotalOrder(Request $req, $outletId)
     {
         try {
-            // Query Data
-            $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
-            $customer = $customer->orderBy('order', 'DESC')->take(50)->get();
-            $data = ['value' => [], 'data' => $customer->pluck('order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
+            // $order = Order::selectRaw('count(*) as count_id, coupon_id, coupon_name',)
+            //     ->whereIn('coupon_id', $coupon->pluck('id'))
+            //     ->groupBy('coupon_id')
+            //     ->get();
+
+            $customer = Payment::where('payments.outlet_id', $outletId);
+            $customer = $customer->whereHas('customer', function(Builder $query) {
+                $query->where('name', '!=', 'Walk in Customer');
+            });
+
+
+            $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
+            $customer = $customer->selectRaw('COUNT(*) as total_order, customer_id, customers.name')
+                        ->groupBy('customer_id')->orderBy('total_order', 'DESC')->take(50)->get();
+
+            // $customer = $customer->orderBy('order', 'DESC')->take(50)->get();
+            $data = ['value' => [], 'data' => $customer->pluck('total_order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
             return $data;
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -212,9 +256,20 @@ class CustomerController extends Controller
     {
         try {
             // Query Data
-            $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
-            $customer = $customer->orderBy('shopping_amount', 'DESC')->take(50)->get();
-            $data = ['value' => [], 'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('id')];
+            // $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
+            // $customer = $customer->orderBy('shopping_amount', 'DESC')->take(50)->get();
+
+            $customer = Payment::where('payments.outlet_id', $outletId);
+            $customer = $customer->whereHas('customer', function(Builder $query) {
+                $query->where('name', '!=', 'Walk in Customer');
+            });
+
+
+            $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
+            $customer = $customer->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.name')
+                        ->groupBy('customer_id')->orderBy('shopping_amount', 'DESC')->take(50)->get();
+
+            $data = ['value' => [], 'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
             return $data;
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
