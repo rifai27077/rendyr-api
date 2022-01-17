@@ -78,7 +78,8 @@ class StockOpnameController extends Controller
                 ->addColumn('quantity', function($data) use($req) {
                     
                    $qty = DetailStockOpname::where('stock_opname_id',$data->id)->count();
-                    return $qty;
+                   $qty = $qty . " Item";
+                   return $qty;
                 })
                 ->addColumn('loss_amount', function($data) use($req) {
                     $amount =  DetailStockOpname::where('stock_opname_id',$data->id)->get();
@@ -91,16 +92,28 @@ class StockOpnameController extends Controller
                             $loss = $loss + ($amount[$a]->difference_stock*$amount[$a]->sale_price);
                         }
                     }
-
                     return number_format($loss);
                 })
-                ->addColumn('loss_quantity', function($data) use($req) {
+                ->addColumn('loss_quantityMinus', function($data) use($req) {
                     $amount =  DetailStockOpname::where('stock_opname_id',$data->id)->get();
                     $qty = 0;
                     // dd($amount);
 
                     for($a=0;$a<count($amount);$a++){
                         if($amount[$a]->difference_stock < 0){
+                            // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
+                            $qty = $qty + $amount[$a]->difference_stock;
+                        }
+                    }
+                    return $qty;
+                })
+                ->addColumn('loss_quantityPlus', function($data) use($req) {
+                    $amount =  DetailStockOpname::where('stock_opname_id',$data->id)->get();
+                    $qty = 0;
+                    // dd($amount);
+
+                    for($a=0;$a<count($amount);$a++){
+                        if($amount[$a]->difference_stock > 0){
                             // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
                             $qty = $qty + $amount[$a]->difference_stock;
                         }
@@ -134,18 +147,22 @@ class StockOpnameController extends Controller
         $data = $data->get();
 
         $amount = 0;
-        $qty = 0 ;
+        $qtyPlus = 0 ;
+        $qtyMinus = 0 ;
         for ($i=0; $i < count($data) ; $i++) { 
             if($data[$i]->difference_stock < 0){
-                $amount = $amount + ($data[$i]->sale_price*abs($data[$i]->difference_stock));
-                $qty = $qty + $data[$i]->difference_stock;
+                $amount = $amount + ($data[$i]->sale_price*$data[$i]->difference_stock);
+                $qtyMinus = $qtyMinus + $data[$i]->difference_stock;
+            }else{
+                $qtyPlus = $qtyPlus + $data[$i]->difference_stock;
             }
         }
         
         // dd($amount,$qty);
         $items = [
             'amount' => $amount,
-            'quantity' => $qty
+            'quantityPlus' => $qtyPlus,
+            'quantityMinus' => $qtyMinus
         ];
         // dd($items);
         return response()->json($items);
