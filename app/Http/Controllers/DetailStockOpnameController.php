@@ -121,18 +121,22 @@ class DetailStockOpnameController extends Controller
         $data = $data->get();
 
         $amount = 0;
-        $qty = 0 ;
+        $qtyPlus = 0 ;
+        $qtyMinus = 0 ;
         for ($i=0; $i < count($data) ; $i++) { 
             if($data[$i]->difference_stock < 0){
                 $amount = $amount + ($data[$i]->sale_price*abs($data[$i]->difference_stock));
-                $qty = $qty + $data[$i]->difference_stock;
+                $qtyMinus = $qtyMinus + $data[$i]->difference_stock;
+            }else{
+                $qtyPlus = $qtyPlus + $data[$i]->difference_stock;
             }
         }
         
         // dd($amount,$qty);
         $items = [
             'amount' => $amount,
-            'quantity' => $qty,
+            'quantityPlus' => $qtyPlus,
+            'quantityMinus' => $qtyMinus,
             'employee' => $stock->employee->name,
             'checking_date' => $stock->checking_date,
         ];
@@ -179,11 +183,8 @@ class DetailStockOpnameController extends Controller
                 $data[$a]->product_name = $data[$a]->product->productMaterial->name;
                 $data[$a]->uom_name = $data[$a]->product->uom->name;
                 $data[$a]->display_sale_price = number_format($data[$a]->sale_price);
-                if($data[$a]->difference_stock < 0){
-                    $data[$a]->loss_sale =  number_format($data[$a]->sale_price* $data[$a]->difference_stock);
-                }else{
-                    $data[$a]->loss_sale = 0;
-                }
+                $data[$a]->loss_sale =  number_format($data[$a]->sale_price* $data[$a]->difference_stock);
+                
             }
             // dd($data->product->productMaterial->name);
             
@@ -274,11 +275,9 @@ class DetailStockOpnameController extends Controller
                 return number_format($data->sale_price);
             })
             ->addColumn('loss_sale', function($data) use($req) { 
-                if($data->difference_stock < 0){
-                    return number_format($data->sale_price* $data->difference_stock);
-                }else{
-                    return 0;
-                }
+                
+                return number_format($data->sale_price* $data->difference_stock);
+                
             })
            
             // ->addColumn('description', function($data) use($req) { 

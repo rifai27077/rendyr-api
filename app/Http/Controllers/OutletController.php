@@ -670,6 +670,21 @@ class OutletController extends Controller
         }
     }
 
+    // Change Status Outlet
+    public function getClosing($outletId,$closingId)
+    {
+        try {
+           
+            $reportData = [];
+            $reportData = SellingReportHelper::getClosingData($outletId,$closingId);
+           
+            return response()->json($reportData);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // Validate Pin
     public function validatePin(Request $req, $id)
     {
