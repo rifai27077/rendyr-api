@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use App\Mail\ActivationEmail;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
@@ -10,6 +11,7 @@ use App\Models\UserXRole;
 use Illuminate\Support\Str;
 use App\Models\Outlet;
 use Illuminate\Support\Facades\DB;
+use ParagonIE\Sodium\Compat;
 
 class EmailActivationHelper
 {
@@ -25,11 +27,21 @@ class EmailActivationHelper
     }
 
     // create user, company, and their outlet
-    public static function createCompleteUserAccount($req)
+    public static function createCompleteUserAccount($req, User $email = null)
     {
-        $data = DB::transaction(function () use ($req) {
+        $data = DB::transaction(function () use ($req, $email) {
             // create company
-            $company = new Company;
+            if ($email == null) {
+                $company = new Company;
+                $outlet = new Outlet;
+                $user = new User;
+                $userXRole = new UserXRole;
+            } else {
+                $outlet = Outlet::find($email->outlet_id);
+                $company = Company::find($outlet->company_id);
+                $user = $email;
+                $userXRole = UserXRole::where('user_id', $email->id)->first();
+            }
             $company->name = $req->company_name;
             $company->description = 'Usaha ' . $req->name;
             $company->owner_referal_code = EmailActivationHelper::generateCompanyReferalCode();
@@ -48,9 +60,7 @@ class EmailActivationHelper
                 array_push($featureSetting, 1);
                 $a++;
             }
-
             // create outlet
-            $outlet = new Outlet;
             $outlet->company_id = $company->id;
             $outlet->struct_id = 1;
             if ($req->store_type == 'else') {
@@ -74,8 +84,7 @@ class EmailActivationHelper
             $outlet->feature_preset = 1;
             $outlet->save();
 
-            // create owner account
-            $user = new User;
+            // create user, owner account
             $user->is_owner = 1;
             $user->outlet_id = $outlet->id;
             $user->name = $req->name;
@@ -87,16 +96,15 @@ class EmailActivationHelper
             $user->save();
 
             // create account role
-            $userXRole = new UserXRole;
             $userXRole->outlet_id = $outlet->id;
             $userXRole->user_id = $user->id;
             $userXRole->role_id = 1;
             $userXRole->save();
 
             // create activation code
+            $activation = new EmailActivationCode;
             $time = date('Y-m-d H:i');
             $expiredAt = date('Y-m-d H:i', strtotime($time .  ' + 60 minutes'));
-            $activation = new EmailActivationCode;
             $activation->email = $req->email;
             $activation->company_id = $company->id;
             $activation->outlet_id = $outlet->id;
