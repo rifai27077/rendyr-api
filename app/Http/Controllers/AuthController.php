@@ -74,7 +74,8 @@ class AuthController extends Controller
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $user = User::where('email', $req->email)->first();
-            $arr = EmailActivationHelper::createCompleteUserAccount($req, $user);
+            if ($user == null) $arr = EmailActivationHelper::createCompleteUserAccount($req, $user);
+            else $arr = EmailActivationHelper::continueCompleteUserAccount($req, $user);
             return response()->json([
                 'title' => 'success',
                 'message' => 'Pembuatan Akun Berhasil, Check Email Anda Untuk Aktivasi Akun',

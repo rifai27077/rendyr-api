@@ -1272,6 +1272,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/user/get-employee-datatable', 'UserController@getEmployeeDataTable');
     // get user employee for product commission
     $router->get('/user/get-commission-by-product/{productId}', 'UserController@getCommissionByProduct');
+    $router->get('/user/fetch-commission-by-product/{productId}', 'UserController@fetchCommissionByProduct');
     // get user employee
     $router->get('/user/fetch-employee', 'UserController@fetchEmployee');
     // Get User With `Pengantar` Role
@@ -1455,7 +1456,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 $router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
-$router->get('/user/fetch-commission-by-product/{productId}', 'UserController@fetchCommissionByProduct');
 // $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 // $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
 // $router->get('/closing-report','ClosingReportController@index');
