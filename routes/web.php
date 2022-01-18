@@ -654,7 +654,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     //  index
-    $router->get('/closing-report','ClosingReportController@index');
+    $router->get('/closing-report', 'ClosingReportController@index');
 
 
     /**
@@ -1452,9 +1452,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 });
 
 // Test Route
-$router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
+$router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
-$router->get('/', 'Controller@welcome');
-$router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
+$router->get('/user/fetch-commission-by-product/{productId}', 'UserController@fetchCommissionByProduct');
+// $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
+// $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
 // $router->get('/closing-report','ClosingReportController@index');
