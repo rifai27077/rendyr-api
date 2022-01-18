@@ -2,7 +2,6 @@
 
 namespace App\Helpers;
 
-use App\Mail\ActivationEmail;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
@@ -11,7 +10,6 @@ use App\Models\UserXRole;
 use Illuminate\Support\Str;
 use App\Models\Outlet;
 use Illuminate\Support\Facades\DB;
-use ParagonIE\Sodium\Compat;
 
 class EmailActivationHelper
 {
