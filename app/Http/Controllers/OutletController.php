@@ -678,7 +678,9 @@ class OutletController extends Controller
             $reportData = [];
             $reportData = SellingReportHelper::getClosingData($outletId,$closingId);
            
-            return response()->json($reportData);
+            return response()->json([
+                'report_data' => $reportData,
+            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);

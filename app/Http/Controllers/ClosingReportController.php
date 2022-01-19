@@ -7,6 +7,7 @@ use App\Models\Outlet;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use Illuminate\Support\Carbon;
+use phpDocumentor\Reflection\Types\Null_;
 use Yajra\DataTables\Facades\DataTables;
 
 
@@ -20,7 +21,7 @@ class ClosingReportController extends Controller
         try {
             
             // Query Data
-            $data = ClosingReport::where('outlet_id', $req->outlet_id)->get();
+            $data = ClosingReport::where('outlet_id', $req->outlet_id)->where('system_total_amount','!=',Null)->get();
             // dd($data);
             return DataTables::of($data)
                 ->addIndexColumn()
