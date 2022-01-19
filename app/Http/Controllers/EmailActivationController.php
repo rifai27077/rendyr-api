@@ -31,7 +31,6 @@ class EmailActivationController extends Controller
         return response()->json($return);
     }
 
-
     // Password Validation
     public function passwordValidation(Request $req)
     {

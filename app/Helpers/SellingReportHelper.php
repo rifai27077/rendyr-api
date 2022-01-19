@@ -17,23 +17,10 @@ class SellingReportHelper
 
     public static function getTodaySelling($outlet_id)
     {
-        // return Order::where([
-        //     ['outlet_id', $outlet_id],
-        //     ['workstate_id', 2],
-        //     ['transaction_date', date('Y-m-d')]
-        // ])->get()->transform(function($item) {
-        //     $item->customer_id == 1 ? $email = '-' : $email = $item->customer->email;
-        //     $item->orderType->id == 1 ? $orderTypeName = 'Dine-in' : $orderTypeName = $item->orderType->name;
-        //     $item['customer_email'] = $email;
-        //     $item['order_type_name'] = $orderTypeName;
-        //     return $item;
-        // });
-
+        // TODO harus dicek lagi nominal nya
         return OrderDetail::where('outlet_id', $outlet_id)->has('product')->whereHas('order', function (Builder $query) {
-            $query->where([
-                ['workstate_id', 2],
-                ['transaction_date', date('Y-m-d')]
-            ]);
+            $query->where('workstate_id', 2)
+                ->whereDate('transaction_date', date('Y-m-d'));
         })->get();
     }
 
@@ -178,7 +165,7 @@ class SellingReportHelper
             'details' => $arr
         ];
     }
-    
+
     public static function getClosingData($outletId,$closingId)
     {
         $data = ClosingReport::find($closingId);

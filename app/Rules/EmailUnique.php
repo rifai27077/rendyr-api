@@ -17,7 +17,7 @@ class EmailUnique implements Rule
      */
     public function __construct($outlet_id)
     {
-      $this->outlet_id = $outlet_id;    
+      $this->outlet_id = $outlet_id;
     }
 
     /**

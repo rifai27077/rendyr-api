@@ -674,7 +674,7 @@ class OutletController extends Controller
     public function getClosing($outletId,$closingId)
     {
         try {
-           
+
             $reportData = [];
             $reportData = SellingReportHelper::getClosingData($outletId,$closingId);
            

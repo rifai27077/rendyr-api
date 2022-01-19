@@ -319,7 +319,7 @@ class UserController extends Controller
             ->make(true);
     }
 
-    // get user employee for product commission
+    // get user employee for product commission datatable
     public function getCommissionByProduct($productId)
     {
         $commissionXProduct = CommissionXProduct::where('product_id', $productId)->first();
@@ -334,6 +334,22 @@ class UserController extends Controller
                 return $item->userXRole->role->name ?? 'Kesalahan';
             })
             ->make(true);
+    }
+
+    // fetch user employee for product commission
+    public function fetchCommissionByProduct($productId, Request $req)
+    {
+        $commissionXProduct = CommissionXProduct::where('product_id', $productId)->first();
+        $commissionXEmployee = CommissionXEmployee::where('commission_id', $commissionXProduct->commission_id)
+            ->with('employee');
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+            $commissionXEmployee = $commissionXEmployee->skip($skip)->take($req->limit)->get();
+        } else {
+            $commissionXEmployee = $commissionXEmployee->get();
+        }
+        // Return JSON
+        return response()->json($commissionXEmployee->pluck('employee'));
     }
 
     // fetch all employee
@@ -407,11 +423,10 @@ class UserController extends Controller
                 ->addColumn('role_name', function ($data) {
                     return $data->userXRole->role->name;
                 })
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
