@@ -671,12 +671,12 @@ class OutletController extends Controller
     }
 
     // Change Status Outlet
-    public function getClosing($outletId,$closingId)
+    public function getClosing($outletId, $closingId)
     {
         try {
 
             $reportData = [];
-            $reportData = SellingReportHelper::getClosingData($outletId,$closingId);
+            $reportData = SellingReportHelper::getClosingData($outletId, $closingId);
 
             return response()->json([
                 'report_data' => $reportData,

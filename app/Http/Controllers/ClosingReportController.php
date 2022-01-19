@@ -19,7 +19,7 @@ class ClosingReportController extends Controller
     public function index(Request $req)
     {
         try {
-            
+
             // Query Data
             $data = ClosingReport::where('outlet_id', $req->outlet_id)->where('system_total_amount','!=',Null)->get();
             // dd($data);
@@ -57,7 +57,7 @@ class ClosingReportController extends Controller
         }
     }
 
-    
+
 
     // Get 1 Data
     public function get($id, Request $req)
@@ -77,7 +77,7 @@ class ClosingReportController extends Controller
     }
 
 
-  
+
 
 
 }

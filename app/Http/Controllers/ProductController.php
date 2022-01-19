@@ -200,10 +200,11 @@ class ProductController extends Controller
             $data = Product::has('productXProductMaterials')->has('productCategory')->where([
                 ['outlet_id', $req->outlet_id],
                 ['selling_type_id', 1],
-                ['is_sales', 1]
+                ['is_sales', 1],
+                ['rate', '>=', 3] // favourite product
             ]);
             // filter category
-            if ($req->categoryId != null && $req->categoryId != 'all') {
+            if ($req->categoryId != null && $req->categoryId != 'all' && $req->categoryId != 'favourite') {
                 $data->where('product_category_id', $req->categoryId);
             }
             // search
