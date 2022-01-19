@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\MenuHelper;
-use App\Models\Customer;
-use App\Models\MenuGroup;
-use Illuminate\Database\Eloquent\Builder;
+use App\Helpers\Constant;
+use App\Models\PaymentMethod;
 
 class TestController extends Controller
 {
 
     public function index()
     {
-        $data = Customer::whereHas('payments')->get();
-        return response()->json($data, 200);
+        $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
+        return response()->json($paymentMethod);
     }
 
 }
