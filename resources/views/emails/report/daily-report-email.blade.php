@@ -93,7 +93,7 @@
                                 @endphp
                             @endforeach
                             <tr>
-                                <td style="color: black">Total Keseluruhan</td>
+                                <td style="color: black">Keseluruhan</td>
                                 <td style="color: black" colspan="7">Rp {{ number_format($data['summary'], null, null, '.') }}</td>
                             </tr>
                         </tbody>
