@@ -22,6 +22,7 @@ use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class ProductController extends Controller
 {
@@ -660,7 +661,12 @@ class ProductController extends Controller
                 if ($req->hasFile('product_image')) {
                     $image = $req->file('product_image');
                     $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                    $image->move(public_path('image/product'), $imageName);
+                    $compressedImg = Image::make($image->getRealPath());
+                    $compressedImg->resize(null, 211, function ($constraint) {
+                        $constraint->aspectRatio();
+                        $constraint->upsize();
+                    })->encode('jpg', 50);
+                    $compressedImg->save(public_path('image/product/' . $imageName));
                 }
                 $product->outlet_id = $req->outlet_id;
                 $product->is_service = $req->type;
@@ -797,7 +803,12 @@ class ProductController extends Controller
                     // Upload Image
                     $image = $req->file('product_image');
                     $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                    $image->move(public_path('image/product'), $imageName);
+                    $compressedImg = Image::make($image->getRealPath());
+                    $compressedImg->resize(null, 211, function ($constraint) {
+                        $constraint->aspectRatio();
+                        $constraint->upsize();
+                    })->encode('jpg', 50);
+                    $compressedImg->save(public_path('image/product/' . $imageName));
                     $product->image = $imageName;
                 }
                 $product->outlet_id = $req->outlet_id;
