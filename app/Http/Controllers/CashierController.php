@@ -164,7 +164,7 @@ class CashierController extends Controller
                 } else {
                     $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
                 }
-                $workstate = Workstate::whereId(2)->first();
+                $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
                 $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
                 // Query Insert Data To `orders` Table
                 $order = new Order;
@@ -254,12 +254,12 @@ class CashierController extends Controller
         try {
             $order = DB::transaction(function () use ($req) {
                 $coupon = Coupon::whereId($req->coupon_id)->first();
-                if ($req->payment_method_id == 4) {
+                if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
                     $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
                 } else {
                     $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
                 }
-                $workstate = Workstate::whereId(2)->first();
+                $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
                 $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
                 // Query Update Data To `orders` Table
                 $order = Order::findOrFail($req->orderId);
