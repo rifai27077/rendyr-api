@@ -198,12 +198,15 @@ class ProductController extends Controller
     public function fetch(Request $req)
     {
         try {
-            $data = Product::has('productXProductMaterials')->has('productCategory')->where([
+            $whereArr = [
                 ['outlet_id', $req->outlet_id],
                 ['selling_type_id', 1],
                 ['is_sales', 1],
-                ['rate', '>=', 3] // favourite product
-            ]);
+            ];
+            if ($req->categoryId == 'favourite') {
+                array_push($whereArr, ['rate', '>=', 3]);
+            }
+            $data = Product::has('productXProductMaterials')->has('productCategory')->where($whereArr);
             // filter category
             if ($req->categoryId != null && $req->categoryId != 'all' && $req->categoryId != 'favourite') {
                 $data->where('product_category_id', $req->categoryId);
