@@ -235,6 +235,17 @@ class ProductController extends Controller
         }
     }
 
+    // fetch productXProductVariance data
+    public function getProductXProductVariance(Request $req, $productId)
+    {
+        $data = ProductXProductVariance::where('product_id', $productId)->get()->transform(function(ProductXProductVariance $item) {
+            $item->variant_name = $item->productVariance->name ?? '';
+            return $item;
+        });
+        // return JSON
+        return response()->json($data, 200);
+    }
+
     // fetch (cashier list mode)
     public function getProductTableMode(Request $req)
     {

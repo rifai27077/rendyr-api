@@ -24,7 +24,7 @@ class CreateOrderDeliveriesTable extends Migration
             $table->integer('workstate_id');
 
             //
-            $table->string('agent_name');
+            $table->string('agent_name')->nullable();
             $table->string('vehicle_name')->nullable();
             $table->string('workstate_name');
             $table->datetime('delivery_date');

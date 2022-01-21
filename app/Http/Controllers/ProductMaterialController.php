@@ -94,7 +94,7 @@ class ProductMaterialController extends Controller
     public function getMaterialDataTable(Request $req)
     {
         try {
-            $data = ProductMaterial::has('inventory')
+            $data = ProductMaterial::has('inventory')->has('productThroughProductXProductMaterialManageStock')
                 ->where('outlet_id', $req->outlet_id);
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
@@ -174,7 +174,7 @@ class ProductMaterialController extends Controller
     {
         try {
             // Query Data
-            $data =ProductMaterial::has('inventory')->where([
+            $data = ProductMaterial::has('inventory')->where([
                 ['outlet_id', $req->outlet_id],
                 ['is_bundle', 0]
             ])->whereHas('productThroughProductXProductMaterial', function (Builder $query) {
@@ -192,7 +192,7 @@ class ProductMaterialController extends Controller
     {
         try {
             // Query Data
-            $data =ProductMaterial::has('inventory')->where([
+            $data = ProductMaterial::has('inventory')->where([
                 ['outlet_id', $req->outlet_id],
                 ['is_bundle', 0],
                 ['is_retail', 0]

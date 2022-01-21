@@ -1459,3 +1459,4 @@ $router->get('/try', 'trysort@index');
 // $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 // $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
 // $router->get('/closing-report','ClosingReportController@index');
+$router->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');
