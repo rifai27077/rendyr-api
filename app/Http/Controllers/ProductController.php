@@ -18,6 +18,7 @@ use App\Models\ProductVariance;
 use App\Models\ProductXBundle;
 use App\Models\ProductXProductMaterial;
 use App\Models\ProductXProductVariance;
+use Illuminate\Support\Facades\Storage;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -238,7 +239,7 @@ class ProductController extends Controller
     // fetch productXProductVariance data
     public function getProductXProductVariance(Request $req, $productId)
     {
-        $data = ProductXProductVariance::where('product_id', $productId)->get()->transform(function(ProductXProductVariance $item) {
+        $data = ProductXProductVariance::where('product_id', $productId)->get()->transform(function (ProductXProductVariance $item) {
             $item->variant_name = $item->productVariance->name ?? '';
             return $item;
         });
@@ -670,8 +671,11 @@ class ProductController extends Controller
         try {
             $product = DB::transaction(function () use ($req) {
                 $product = new Product();
-                // Upload Image
                 $imageName = 'default-product.svg';
+                // upload images s3
+                $dt = Carbon::now();
+                $year = Carbon::parse($dt)->format('Y');
+                $month = Carbon::parse($dt)->format('m');
                 if ($req->hasFile('product_image')) {
                     $image = $req->file('product_image');
                     $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
@@ -680,7 +684,8 @@ class ProductController extends Controller
                         $constraint->aspectRatio();
                         $constraint->upsize();
                     })->encode('jpg', 50);
-                    $compressedImg->save(public_path('image/product/' . $imageName));
+                    $filePath = "kasair/" . $year . "/" . $month . "/images/product/" . $imageName;
+                    Storage::disk('s3')->put($filePath, $compressedImg);
                 }
                 $product->outlet_id = $req->outlet_id;
                 $product->is_service = $req->type;
@@ -690,7 +695,7 @@ class ProductController extends Controller
                 $product->product_category_id = $req->product_category_id;
                 $product->code = $req->code;
                 $product->name = $req->name;
-                $product->image = $imageName;
+                $product->image = env('AWS_ENDPOINT') . env('AWS_PATH') . $year . "/" . $month . "/images/product/" . $imageName;
                 $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
                 $product->is_retail = 1;
