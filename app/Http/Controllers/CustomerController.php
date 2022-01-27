@@ -76,33 +76,22 @@ class CustomerController extends Controller
                     //     $query->selectRaw('SUM(final_amount) as total_amount')->groupBy('customer_id')->get();
                     // });
                     // dd($data);
-                    // $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                    // ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
-                    // ->orderBy('shopping_amount', 'DESC')->take(20);
-
-                    // $result = Customer::select([
-                    //     'customers.id',
-                    //     'customers.last_name'
-                    // ])->withCount([
-                    //     'customerInvoices as invoice_sum' => function($query) {
-                    //         $query->select(DB::raw('SUM(total_price)'));
-                    //     }
-                    // ])->whereHas('customerInvoices', function(Builder $q) {
-                    //     $q->where('customer_invoices.status', 1);
-                    // })->get();
-
-                    // $data = $data->withCount([
-                    //     'final_amount as total_amount' => function($query) {
-                    //         $query->selectRaw('SUM(final_amount)');
-                    //     }
-                    // ])->get();
+                    $data = $data->join('payments', 'payments.customer_id', 'customers.id')
+                    ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
+                    ->orderBy('shopping_amount', 'DESC')->take(20);
 
                     // dd($data);
                     $data = $data->orderBy('shopping_amount', 'DESC')->take(20);
                 } else if ($req->loyalFilter == 2) {
-                    $data = $data->orderBy('shopping_amount', 'DESC')->take(50);
+                    // $data = $data->orderBy('shopping_amount', 'DESC')->take(50);
+                    $data = $data->join('payments', 'payments.customer_id', 'customers.id')
+                    ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
+                    ->orderBy('shopping_amount', 'DESC')->take(50);
                 } else if ($req->loyalFilter == 3) {
-                    $data = $data->orderBy('shopping_amount', 'DESC')->take(100);
+                    // $data = $data->orderBy('shopping_amount', 'DESC')->take(100);
+                    $data = $data->join('payments', 'payments.customer_id', 'customers.id')
+                    ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
+                    ->orderBy('shopping_amount', 'DESC')->take(100);
                 }
             } else {
                 $data->orderBy('created_at', 'DESC');
