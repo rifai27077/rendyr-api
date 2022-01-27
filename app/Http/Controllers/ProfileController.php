@@ -4,15 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Rules\Password;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class ProfileController extends Controller
 {
 
-    // Validation
+    // validation
     public function validation($req, $id, $password = null)
     {
         if ($password) {
@@ -51,91 +54,73 @@ class ProfileController extends Controller
         }
     }
 
-
-    // Update Page
+    // update
     public function update(Request $req, $id)
     {
-        // Validasi Data
+        // validation
         $validator = $this->validation($req, $id);
-
-        // Fail
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
             $user = User::findOrFail($id);
-
-            // Check Image
+            if (!$user) {
+                return response()->make('', 204);
+            }
+            // upload image s3
             if ($req->hasFile('profile_image')) {
-
-                // Delete Old Image
-                $oldImageName = User::findOrFail($id)->profile_image;
-                if (!$oldImageName == 'default-profile.svg') {
-                    unlink(public_path('image/profile/' . $oldImageName));
+                // delete old image
+                if ($user->profile_image !== 'kasair/image/profile/default-profile.svg') {
+                    if (Storage::disk('s3')->exists($user->profile_image)) {
+                        Storage::disk('s3')->delete($user->profile_image);
+                    }
                 }
-
-                // Upload Image
+                $dt = Carbon::now();
+                $year = Carbon::parse($dt)->format('Y');
+                $month = Carbon::parse($dt)->format('m');
                 $image = $req->file('profile_image');
                 $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/profile'), $imageName);
-                $user->profile_image = $imageName;
+                $compressedImg = Image::make($image->getRealPath());
+                $compressedImg->encode('jpg', 50);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/profile/" . $imageName;
+                Storage::disk('s3')->put($filePath, $compressedImg);
+                $user->profile_image = $filePath;
             }
-
-            // Update User Data
             $user->outlet_id = $req->outlet_id;
             $user->name = $req->name;
             $user->email = $req->email;
             $user->save();
-
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $user->id
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
 
-    // Change Password
+    // change password
     public function changePassword(Request $req, $id)
     {
-        // Validasi Data
+        // validation
         $validator = $this->validation($req, $id, 'password');
-
-        // Fail
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
             $user = User::findOrFail($id);
-
-            // Update User Data
+            // update
             $user->password = Hash::make($req->new_password);
             if ($req->absence_pin != null) {
                 $user->absence_pin = $req->absence_pin;
             }
             $user->save();
-
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $user->id
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

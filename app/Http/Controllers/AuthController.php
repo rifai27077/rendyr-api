@@ -29,7 +29,7 @@ class AuthController extends Controller
             'password.required' => 'Kolom :attribute tidak boleh kosong'
         ];
         return Validator::make($req->all(), [
-            'email' => 'required|email:rfc',
+            'email' => 'required|email:rfc,dns',
             'password' => 'required',
         ], $messages);
     }
@@ -45,7 +45,6 @@ class AuthController extends Controller
         ];
         return Validator::make($req->all(), [
             'name' => 'required',
-            // 'password' => 'required',
             'phone' => 'required|min:10',
             'email' => ['required', 'email:rfc,dns', new EmailIsActive($req->email)],
             'store_type' => 'required',
@@ -74,7 +73,9 @@ class AuthController extends Controller
         $validator = $this->registerValidation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            $arr = EmailActivationHelper::createCompleteUserAccount($req);
+            $user = User::where('email', $req->email)->first();
+            if ($user == null) $arr = EmailActivationHelper::createCompleteUserAccount($req, $user);
+            else $arr = EmailActivationHelper::continueCompleteUserAccount($req, $user);
             return response()->json([
                 'title' => 'success',
                 'message' => 'Pembuatan Akun Berhasil, Check Email Anda Untuk Aktivasi Akun',
@@ -304,5 +305,4 @@ class AuthController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

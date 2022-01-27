@@ -27,7 +27,7 @@ class CreateCashFlowsTable extends Migration
             $table->decimal('amount', 19, 2);
             $table->decimal('account_balance', 19, 2);
             $table->dateTime('transaction_date');
-            $table->string('image')->default('dummy-img.png');
+            $table->string('image')->default('default-img.svg');
             $table->softDeletes();
             $table->timestamps();
         });

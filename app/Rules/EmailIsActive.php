@@ -17,7 +17,7 @@ class EmailIsActive implements Rule
      */
     public function __construct($email)
     {
-      $this->email = $email;    
+      $this->email = $email;
     }
 
     /**
@@ -33,13 +33,11 @@ class EmailIsActive implements Rule
             ['email', $value],
             ['is_active', 1]
         ])->count();
-
         if ($user != 0) {
             return false;
         } else {
             return true;
         }
-        
     }
 
     /**

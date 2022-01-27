@@ -148,7 +148,7 @@ class CustomerController extends Controller
             if (!$data) {
                 return response()->make('', 204);
             }
-            $data->is_customer_type_deleted = $data->customerType->trashed();
+            $data->is_customer_type_deleted = $data->customerType != null ? $data->customerType->trashed() : false;
             $data->customer_type_name = $data->customerType->name ?? '';
             // Return JSON
             return response()->json($data);

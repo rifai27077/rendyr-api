@@ -17,23 +17,10 @@ class SellingReportHelper
 
     public static function getTodaySelling($outlet_id)
     {
-        // return Order::where([
-        //     ['outlet_id', $outlet_id],
-        //     ['workstate_id', 2],
-        //     ['transaction_date', date('Y-m-d')]
-        // ])->get()->transform(function($item) {
-        //     $item->customer_id == 1 ? $email = '-' : $email = $item->customer->email;
-        //     $item->orderType->id == 1 ? $orderTypeName = 'Dine-in' : $orderTypeName = $item->orderType->name;
-        //     $item['customer_email'] = $email;
-        //     $item['order_type_name'] = $orderTypeName;
-        //     return $item;
-        // });
-
+        // TODO harus dicek lagi nominal nya
         return OrderDetail::where('outlet_id', $outlet_id)->has('product')->whereHas('order', function (Builder $query) {
-            $query->where([
-                ['workstate_id', 2],
-                ['transaction_date', date('Y-m-d')]
-            ]);
+            $query->where('workstate_id', 2)
+                ->whereDate('transaction_date', date('Y-m-d'));
         })->get();
     }
 
@@ -86,7 +73,7 @@ class SellingReportHelper
         $topCountAmount = 0;
         $top = $top->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->select('product_name','final_amount', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->where('deleted_at', null)->limit(1)->first();
+        })->select('product_name', 'final_amount', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->where('deleted_at', null)->limit(1)->first();
 
         // if (isset($top->product_id)) {
         //     $topCount = OrderDetail::where('product_id', $top->product_id)->whereHas('order', function (Builder $query) {
@@ -108,7 +95,7 @@ class SellingReportHelper
         $bottomCountAmount = 0;
         $bottom = $bottom->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->select('product_name','final_amount','product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
+        })->select('product_name', 'final_amount', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
         // if (isset($bottom->product_id)) {
         //     $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->whereHas('order', function (Builder $query) {
         //         $query->where('workstate_id', 2);
@@ -141,11 +128,12 @@ class SellingReportHelper
 
     public static function getClosingReport($outletId)
     {
-        $data = ClosingReport::where('outlet_id', $outletId)->first();
+        $data = ClosingReport::where('outlet_id', $outletId)->orderBy('time_open', 'DESC')->first();
         if (!$data) {
             return null;
         }
-        $paymentMethod = PaymentMethod::whereIn('is_e_wallet', [1, 2, 3])->get();
+        $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
+        $bankAccount = PaymentMethod::where('outlet_id', $outletId);
         // order details
         $arr['order_details'] = OrderDetail::where('outlet_id', $outletId)->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
@@ -164,6 +152,14 @@ class SellingReportHelper
                 $query->where('payment_method_id', Constant::$PAYMENT_EDC);
             })
             ->first()->final_amount ?? 0);
+        // total transfer detail
+        $arr['transfer_label'] = 'Transfer';
+        $arr['transfer_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
+            ->whereDate('transaction_date', date('Y-m-d'))
+            ->whereHas('payment.paymentMethod', function (Builder $query) {
+                $query->where('outlet_id', '!=', 0);
+            })
+            ->first()->final_amount ?? 0);
         foreach ($paymentMethod as $value) {
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_label'] = str_replace('_', ' ', strtolower($value->name));
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
@@ -178,18 +174,18 @@ class SellingReportHelper
             'details' => $arr
         ];
     }
-    
-    public static function getClosingData($outletId,$closingId)
+
+    public static function getClosingData($outletId, $closingId)
     {
         $data = ClosingReport::find($closingId);
         if (!$data) {
             return null;
         }
-        $paymentMethod = PaymentMethod::whereIn('is_e_wallet', [1, 2, 3])->get();
+        $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
         // order details
         $arr['order_details'] = OrderDetail::where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
             $query->where('workstate_id', 2);
-            $query->whereDate("transaction_date",[$data->time_open,$data->time_close]);
+            $query->whereDate("transaction_date", [$data->time_open, $data->time_close]);
         })->get()->transform(function ($item) {
             return collect($item)->forget('order');
         });
@@ -202,6 +198,14 @@ class SellingReportHelper
             ->whereDate('transaction_date', date('Y-m-d'))
             ->whereHas('payment', function (Builder $query) {
                 $query->where('payment_method_id', Constant::$PAYMENT_EDC);
+            })
+            ->first()->final_amount ?? 0);
+        // total transfer detail
+        $arr['transfer_label'] = 'Transfer';
+        $arr['transfer_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
+            ->whereDate('transaction_date', date('Y-m-d'))
+            ->whereHas('payment.paymentMethod', function (Builder $query) {
+                $query->where('outlet_id', '!=', 0);
             })
             ->first()->final_amount ?? 0);
         foreach ($paymentMethod as $value) {

@@ -126,7 +126,7 @@ class OrderTypeController extends Controller
             'time_begin' => 'required',
             'time_end' => 'required',
             'customer_name' => 'required',
-            'phone' => 'required|numeric',
+            'customer_phone' => 'required|numeric',
             'email' => 'nullable'
         ];
         if ($req->save_customer == 1) {
@@ -144,7 +144,7 @@ class OrderTypeController extends Controller
             'time_begin' => 'Waktu mulai',
             'time_end' => 'Waktu selesai',
             'customer_name' => 'Nama pelanggan',
-            'phone' => 'Telepon'
+            'customer_phone' => 'Telepon'
         ]);
         if ($validator->fails()) {  // Fails
             return response()->json($validator->errors(), 422);

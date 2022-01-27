@@ -54,7 +54,7 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 0;
         $data->name = 'Gopay';
         $data->is_e_wallet = '1';
-        $data->image = 'gopay.png';
+        $data->image = 'kasair/image/payment-method-logo/gopay.png';
         $data->description = 'Bayar dengan gopay';
         $data->save();
 
@@ -62,7 +62,7 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 0;
         $data->name = 'Ovo';
         $data->is_e_wallet = '1';
-        $data->image = 'ovo.png';
+        $data->image = 'kasair/image/payment-method-logo/ovo.png';
         $data->description = 'Bayar dengan Ovo';
         $data->save();
 
@@ -70,7 +70,7 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 0;
         $data->name = 'Dana';
         $data->is_e_wallet = '1';
-        $data->image = 'dana.png';
+        $data->image = 'kasair/image/payment-method-logo/dana.png';
         $data->description = 'Bayar dengan Dana';
         $data->save();
 
@@ -78,7 +78,7 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 0;
         $data->name = 'BCA Barcode';
         $data->is_e_wallet = '2';
-        $data->image = 'bank-bca.png';
+        $data->image = 'kasair/image/payment-method-logo/bank-bca.png';
         $data->description = 'BCA Barcode';
         $data->save();
 
@@ -86,7 +86,7 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 0;
         $data->name = 'Shopee Pay';
         $data->is_e_wallet = '1';
-        $data->image = 'shopeepay.png';
+        $data->image = 'kasair/image/payment-method-logo/shopeepay.png';
         $data->description = 'Bayar dengan Shopee Pay';
         $data->save();
 
@@ -94,14 +94,14 @@ class PaymentMethodSeeder extends Seeder
         $data->outlet_id = 0;
         $data->name = 'QRIS';
         $data->is_e_wallet = '1';
-        $data->image = 'qris.png';
+        $data->image = 'kasair/image/payment-method-logo/qris.png';
         $data->description = 'Bayar dengan QRIS';
         $data->save();
 
         $data = new PaymentMethod;
         $data->outlet_id = 0;
         $data->name = 'GrabFood';
-        $data->image = 'grab-food.png';
+        $data->image = 'kasair/image/payment-method-logo/grab-food.png';
         $data->is_e_wallet = '2';
         $data->description = 'GrabFood';
         $data->save();
@@ -109,7 +109,7 @@ class PaymentMethodSeeder extends Seeder
         $data = new PaymentMethod;
         $data->outlet_id = 0;
         $data->name = 'GoFood';
-        $data->image = 'go-food.png';
+        $data->image = 'kasair/image/payment-method-logo/go-food.png';
         $data->is_e_wallet = '2';
         $data->description = 'GoFood';
         $data->save();

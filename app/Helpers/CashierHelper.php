@@ -141,9 +141,15 @@ class CashierHelper
     // Store Order Delivery
     public static function storeOrderDelivery($req, $data, $orderId, $purpose = '')
     {
-        $agent = User::find($data['agent_id']);
+        $agent = null;
+        $vehicle = null;
+        if ($data['agent_id'] != '') {
+            $agent = User::find($data['agent_id']);
+        }
         $workstate = Workstate::find(3);
-        $vehicle = Vehicle::find($data['vehicle_id']);
+        if ($data['vehicle_id'] != '') {
+            $vehicle = Vehicle::find($data['vehicle_id']);
+        }
         if ($purpose == 'update') {
             $delivery = OrderDelivery::where('order_id', $orderId);
             if ($delivery->count() == 0) {
@@ -160,9 +166,11 @@ class CashierHelper
             $delivery->agent_id = $agent->id;
             $delivery->agent_name = $agent->name;
         }
-        $delivery->vehicle_id = $vehicle->id;
+        if ($vehicle) {
+            $delivery->vehicle_id = $vehicle->id;
+            $delivery->vehicle_name = $vehicle->name;
+        }
         $delivery->workstate_id = $workstate->id;
-        $delivery->vehicle_name = $vehicle->name;
         $delivery->workstate_name = $workstate->name;
         $delivery->delivery_date = date('Y-m-d H:i:s');
         $delivery->recipient_name = $data['customer_name'];
@@ -211,11 +219,11 @@ class CashierHelper
             $reservation->time_begin = $data['time_begin'];
             $reservation->time_end = $data['time_end'];
             $reservation->customer_name = $data['customer_name'];
-            $reservation->phone = $data['phone'];
+            $reservation->phone = $data['customer_phone'];
             $reservation->email = $data['email'];
             $reservation->description = $data['description'];
             $reservation->save();
-            // Save Customer
+            // save customer
             if (isset($data['save_customer'])) {
                 if ($purpose == 'update') {
                     $customer = Customer::whereId($req->customer_id);

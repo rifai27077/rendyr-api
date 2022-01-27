@@ -69,8 +69,8 @@
                             <th>Produk</th>
                             <th>Jumlah</th>
                             <th>Harga Jual</th>
-                            <th>Promo</th>
                             <th>Subtotal</th>
+                            <th>Pajak</th>
                             <th>Total</th>
                         </thead>
                         <tbody>
@@ -80,20 +80,20 @@
                             @foreach ($data['orders'] as $order)
                                 <tr>
                                     <td>{{ $i }}</td>
-                                    <td>{{ $order->code }}</td>
+                                    <td>{{ $order->order->code ?? '' }}</td>
                                     <td>{{ $order->product_name }}</td>
                                     <td>{{ $order->quantity }}</td>
-                                    <td>Rp {{ number_format($order->amount, null, null, '.') }}</td>
-                                    <td>Rp {{ number_format($order->promo_amount, null, null, '.') }}</td>
-                                    <td>Rp {{ number_format($order->total_amount, null, null, '.') }}</td>
-                                    <td>Rp {{ number_format($order->final_amount, null, null, '.') }}</td>
+                                    <td>{{ number_format($order->amount - $order->promo_amount, null, null, '.') }}</td>
+                                    <td>{{ number_format(($order->total_amount - ($order->promo_amount * $order->quantity)), null, null, '.') }}</td>
+                                    <td>{{ number_format($order->tax_amount, null, null, '.') }}</td>
+                                    <td>{{ number_format($order->final_amount, null, null, '.') }}</td>
                                 </tr>
                                 @php
                                 $i++
                                 @endphp
                             @endforeach
                             <tr>
-                                <td style="color: black">Total Keseluruhan</td>
+                                <td style="color: black">Keseluruhan</td>
                                 <td style="color: black" colspan="7">Rp {{ number_format($data['summary'], null, null, '.') }}</td>
                             </tr>
                         </tbody>
