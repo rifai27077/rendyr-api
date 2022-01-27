@@ -251,13 +251,17 @@ class ProductController extends Controller
     public function getProductTableMode(Request $req)
     {
         try {
-            $product = Product::has('productXProductMaterials')->has('productCategory')->with('productXProductVariances')->where([
+            $whereArr = [
                 ['outlet_id', $req->outlet_id],
                 ['selling_type_id', 1],
-                ['is_sales', 1]
-            ]);
+                ['is_sales', 1],
+            ];
+            if ($req->categoryId == 'favourite') {
+                array_push($whereArr, ['rate', '>=', 3]);
+            }
+            $product = Product::has('productXProductMaterials')->has('productCategory')->with('productXProductVariances')->where($whereArr);
             // filter category
-            if ($req->categoryId != null && $req->categoryId != 'all') {
+            if ($req->categoryId != null && $req->categoryId != 'all' && $req->categoryId != 'favourite') {
                 $product->where('product_category_id', $req->categoryId);
             }
             return DataTables::of($product->get())
@@ -671,8 +675,8 @@ class ProductController extends Controller
         try {
             $product = DB::transaction(function () use ($req) {
                 $product = new Product();
-                $imageName = 'default-product.svg';
-                // upload images s3
+                $filePath = "kasair/image/product/default-product.svg";
+                // upload image s3
                 $dt = Carbon::now();
                 $year = Carbon::parse($dt)->format('Y');
                 $month = Carbon::parse($dt)->format('m');
@@ -695,7 +699,7 @@ class ProductController extends Controller
                 $product->product_category_id = $req->product_category_id;
                 $product->code = $req->code;
                 $product->name = $req->name;
-                $product->image = env('AWS_ENDPOINT') . env('AWS_PATH') . $year . "/" . $month . "/images/product/" . $imageName;
+                $product->image = $filePath;
                 $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
                 $product->is_retail = 1;
@@ -813,13 +817,17 @@ class ProductController extends Controller
         try {
             $query = DB::transaction(function () use ($req, $id) {
                 $product = Product::find($id);
-                // Upload Image
+                // upload image s3
                 if ($req->hasFile('product_image')) {
-                    // Delete Old Image
-                    if ($product->image !== 'default-product.svg') {
-                        unlink(public_path('image/product/' . $product->image));
+                    // delete old image
+                    if ($product->image !== 'kasair/image/product/default-product.svg') {
+                        if (Storage::disk('s3')->exists($product->image)) {
+                            Storage::disk('s3')->delete($product->image);
+                        }
                     }
-                    // Upload Image
+                    $dt = Carbon::now();
+                    $year = Carbon::parse($dt)->format('Y');
+                    $month = Carbon::parse($dt)->format('m');
                     $image = $req->file('product_image');
                     $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                     $compressedImg = Image::make($image->getRealPath());
@@ -827,8 +835,9 @@ class ProductController extends Controller
                         $constraint->aspectRatio();
                         $constraint->upsize();
                     })->encode('jpg', 50);
-                    $compressedImg->save(public_path('image/product/' . $imageName));
-                    $product->image = $imageName;
+                    $filePath = "kasair/" . $year . "/" . $month . "/images/product/" . $imageName;
+                    Storage::disk('s3')->put($filePath, $compressedImg);
+                    $product->image = $filePath;
                 }
                 $product->outlet_id = $req->outlet_id;
                 $product->uom_id = $req->uom_id;
@@ -915,8 +924,10 @@ class ProductController extends Controller
                 }
                 $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
                 // delete image
-                if ($product->image != 'default-product.svg') {
-                    unlink(public_path('image/product/' . $product->image));
+                if ($product->image != 'kasair/image/product/default-product.svg') {
+                    if (Storage::disk('s3')->exists($product->image)) {
+                        Storage::disk('s3')->delete($product->image);
+                    }
                 }
                 // delete product material
                 if ($product->is_retail == 1) {

@@ -8,9 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class CashFlowController extends Controller
 {
@@ -95,11 +97,18 @@ class CashFlowController extends Controller
         $validator = $this->validation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-            $image_name = 'dummy-img.png';
+            $filePath = "kasair/image/cashflow/default-img.svg";
+            // upload image s3
+            $dt = Carbon::now();
+            $year = Carbon::parse($dt)->format('Y');
+            $month = Carbon::parse($dt)->format('m');
             if ($req->hasFile('image')) {
                 $image = $req->file('image');
-                $image_name = time() . '-' . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/cashflow'), $image_name);
+                $imageName = time() . '-' . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $compressedImg = Image::make($image->getRealPath());
+                $compressedImg->encode('jpg', 55);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/cashflow/" . $imageName;
+                Storage::disk('s3')->put($filePath, $compressedImg);
             }
             // sum amount
             $oldAccountBalance = Cashflow::where('outlet_id', $req->outlet_id)->orderBy('id', 'desc');
@@ -122,7 +131,7 @@ class CashFlowController extends Controller
             $cashflow->amount = str_replace(['.', ','], ['', ''], $req->amount);
             $cashflow->account_balance = $newAccountBalance;
             $cashflow->transaction_date = $req->transaction_date;
-            $cashflow->image = $image_name;
+            $cashflow->image = $filePath;
             $cashflow->save();
             // response
             return response()->json([
@@ -143,16 +152,24 @@ class CashFlowController extends Controller
         try {
             DB::transaction(function () use ($req, $id) {
                 $cashflow = CashFlow::find($id);
-                $imageName = $cashflow->image;
-                // handle image
+                // upload image s3
                 if ($req->hasFile('image')) {
-                    $oldImageName = CashFlow::findOrFail($id)->image;
-                    if (!$oldImageName == 'dummy-img.png') {
-                        unlink(public_path('image/cashflow/' . $oldImageName));
+                    // delete old image
+                    if (!$cashflow->image == 'kasair/image/cashflow/default-img.svg') {
+                        if (Storage::disk('s3')->exists($cashflow->image)) {
+                            Storage::disk('s3')->delete($cashflow->image);
+                        }
                     }
+                    $dt = Carbon::now();
+                    $year = Carbon::parse($dt)->format('Y');
+                    $month = Carbon::parse($dt)->format('m');
                     $image = $req->file('image');
                     $imageName = Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                    $image->move(public_path('image/cashflow'), $imageName);
+                    $compressedImg = Image::make($image->getRealPath());
+                    $compressedImg->encode('jpg', 50);
+                    $filePath = "kasair/" . $year . "/" . $month . "/images/cashflow/" . $imageName;
+                    Storage::disk('s3')->put($filePath, $compressedImg);
+                    $cashflow->image = $filePath;
                 }
                 // sum amount
                 $oldAmount = $cashflow->amount;
@@ -307,7 +324,12 @@ class CashFlowController extends Controller
     public function delete($id)
     {
         try {
-            CashFlow::whereId($id)->delete();
+            $cashflow = CashFlow::find($id);
+            if ($cashflow) {
+                return response()->make('', 204);
+            }
+            $cashflow->delete();
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data'

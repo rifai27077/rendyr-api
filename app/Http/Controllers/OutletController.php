@@ -16,6 +16,8 @@ use App\Helpers\SellingReportHelper;
 use Illuminate\Validation\Rule;
 use App\Mail\SuccessActivationEmail;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Intervention\Image\ImageManagerStatic as Image;
 
@@ -161,9 +163,6 @@ class OutletController extends Controller
         try {
             // Query Data
             $data = Outlet::whereId($id)->first();
-            if ($data) {
-                $data->image = $req->getSchemeAndHttpHost() . '/image/outlet/' . $data->image;
-            }
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -173,10 +172,10 @@ class OutletController extends Controller
     }
 
 
-    // Store Data
+    // store
     public function store(Request $req)
     {
-        // Validasi Data
+        // validation
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
@@ -198,19 +197,12 @@ class OutletController extends Controller
             'store_type' => 'jenis usaha',
             'image' => 'gambar'
         ]);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
             $websiteImage = [];
             $a = 1;
             while ($a <= 8) {
-                array_push($websiteImage, 'default-slider.svg');
+                array_push($websiteImage, 'kasair/image/outlet-website/default-slider.svg');
                 $a++;
             }
             $featureSetting = [];
@@ -219,22 +211,26 @@ class OutletController extends Controller
                 array_push($featureSetting, 1);
                 $a++;
             }
-            // Query Insert Data
-            $image_name = 'dummy-img.png';
+            $imageName = 'dummy-img.png';
+            $filePath = 'kasair/image/outlet/dummy-img.png';
+            // upload image s3
+            $dt = Carbon::now();
+            $year = Carbon::parse($dt)->format('Y');
+            $month = Carbon::parse($dt)->format('m');
             if ($req->hasFile('image')) {
                 $image = $req->file('image');
-                $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                // $image->move(public_path('image/outlet'), $image_name);
-                $image->move($req->img_dir, $image_name);
+                $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $compressedImg = Image::make($image->getRealPath());
+                $compressedImg->encode('jpg', 50);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/outlet/" . $imageName;
+                Storage::disk('s3')->put($filePath, $compressedImg);
             }
-
             // Set Default tax if null
             if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
                 $req->enable_tax = '0';
                 $req->tax_name = 'Tidak Ada Pajak';
                 $req->tax_amount = 0;
             }
-
             $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
             if ($oldCode->count() != 0) {
                 $oldCode = $oldCode->first()->code;
@@ -250,7 +246,6 @@ class OutletController extends Controller
 
             $startDate = date('Y-m-d');
             $dateEnd = date('Y-m-d', strtotime($startDate . ' - 1 days'));
-
             $outlet = new Outlet;
             $outlet->struct_id = 1;
             $outlet->struct_id = 0;
@@ -264,16 +259,15 @@ class OutletController extends Controller
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
             $outlet->enable_tax = $req->enable_tax;
-            $outlet->image = $image_name;
+            $outlet->image = $filePath;
             $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
-            $outlet->splash_screen = $image_name;
+            $outlet->splash_screen = $filePath;
             $outlet->website_image = json_encode($websiteImage);
             $outlet->feature_setting = json_encode($featureSetting);
             $outlet->description = $req->description;
             $outlet->end_date = $dateEnd;
             $outlet->feature_preset = 1;
             $outlet->save();
-
             // Send E-mail
             $data = [
                 'name' => $req->user_name,
@@ -281,21 +275,17 @@ class OutletController extends Controller
                 'outlet_pin' => Crypt::decrypt($outlet->first()->outlet_pin),
             ];
             Mail::to($req->user_email)->subject('Selamat, Akun KASAIR Anda telah aktif')->send(new SuccessActivationEmail($data));
-
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Outlet!, Pin Outlet Akan Dikirim ke Email kamu'
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Get Printer
+    // get printer
     public function getPrinterPreference(Request $req, $id)
     {
         try {
@@ -482,10 +472,10 @@ class OutletController extends Controller
     }
 
 
-    // Update Data
+    // update
     public function update(Request $req, $id)
     {
-        // Validasi Data
+        // validation
         $validator = Validator::make($req->all(), [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
@@ -512,32 +502,28 @@ class OutletController extends Controller
             'membership_discount' => 'diskon member',
             'image' => 'gambar'
         ]);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
-
-            $old_image = Outlet::whereId($id)->first();
-            $image_name = $old_image->image;
-
-            // Query update data
+            $outlet = Outlet::findOrFail($id);
+            // upload image s3
             if ($req->hasFile('image')) {
-
-                // Delete old image
-                if (!$image_name == 'dummy-img.png') {
-                    // unlink(public_path('image/outlet/' . $image_name));
-                    unlink($req->img_dir . '/' . $image_name);
+                // delete old image
+                if (!$outlet->image == 'kasair/image/outlet/dummy-img.png') {
+                    if (Storage::disk('s3')->exists($outlet->image)) {
+                        Storage::disk('s3')->delete($outlet->image);
+                    }
                 }
-
-                // Upload image
+                $dt = Carbon::now();
+                $year = Carbon::parse($dt)->format('Y');
+                $month = Carbon::parse($dt)->format('m');
                 $image = $req->file('image');
-                $image_name = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                // $image->move(public_path('image/outlet'), $image_name);
-                $image->move($req->img_dir, $image_name);
+                $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $compressedImg = Image::make($image->getRealPath());
+                $compressedImg->encode('jpg', 50);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/outlet/" . $imageName;
+                Storage::disk('s3')->put($filePath, $compressedImg);
+                $outlet->image = $filePath;
+                $outlet->splash_screen = $filePath;
             }
 
             // Set Default tax if null
@@ -548,7 +534,6 @@ class OutletController extends Controller
             }
 
             // Update outlet
-            $outlet = Outlet::findOrFail($id);
             $outlet->company_id = $req->company_id;
             $outlet->name = $req->name;
             $outlet->phone = $req->phone;
@@ -556,8 +541,6 @@ class OutletController extends Controller
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
             $outlet->enable_tax = $req->enable_tax;
-            $outlet->image = $image_name;
-            $outlet->splash_screen = $image_name;
             $outlet->description = $req->description;
             $outlet->membership_discount = $req->membership_discount;
             $outlet->save();
@@ -750,7 +733,7 @@ class OutletController extends Controller
     }
 
 
-    // Change Website Image
+    // change website image
     public function changeWebsiteImage(Request $req, $id)
     {
         $validator = Validator::make($req->all(), [
@@ -764,12 +747,17 @@ class OutletController extends Controller
         try {
             $outlet = Outlet::find($id);
             $oldArray = json_decode($outlet->website_image, true);
+            // upload image s3
             if ($req->hasFile('image')) {
-                // Delete Old Image
-                if ($oldArray[$req->image_index] != 'default-slider.svg') {
-                    unlink(public_path('image/outlet-website/' . $oldArray[$req->image_index]));
+                // delete old image
+                if ($oldArray[$req->image_index] != 'kasair/image/outlet-website/default-slider.svg') {
+                    if (Storage::disk('s3')->exists($oldArray[$req->image_index])) {
+                        Storage::disk('s3')->delete($oldArray[$req->image_index]);
+                    }
                 }
-                // Upload Image
+                $dt = Carbon::now();
+                $year = Carbon::parse($dt)->format('Y');
+                $month = Carbon::parse($dt)->format('m');
                 $image = $req->file('image');
                 $imageName = time() . '.' . $image->getClientOriginalExtension();
                 $resizedImage = Image::make($image->getRealPath());
@@ -777,8 +765,9 @@ class OutletController extends Controller
                     $constraint->aspectRatio();
                     $constraint->upsize();
                 });
-                $resizedImage->save(public_path('image/outlet-website/' . $imageName));
-                $oldArray[$req->image_index] = $imageName;
+                $filePath = "kasair/" . $year . "/" . $month . "/images/outlet-website/" . $imageName;
+                Storage::disk('s3')->put($filePath, $resizedImage);
+                $oldArray[$req->image_index] = $filePath;
                 $outlet->website_image = json_encode($oldArray);
             }
             $outlet->save();
@@ -792,15 +781,18 @@ class OutletController extends Controller
         }
     }
 
+    // delete website image
     public function deleteWebsiteImage(Request $req, $id)
     {
         try {
             $outlet = Outlet::find($id);
             $imageArr = json_decode($outlet->website_image, true);
-            if ($imageArr[$req->image_index] != 'default-slider.svg') {
-                unlink(public_path('image/outlet-website/' . $imageArr[$req->image_index]));
+            if ($imageArr[$req->image_index] != 'kasair/image/outlet-website/default-slider.svg') {
+                if (Storage::disk('s3')->exists($imageArr[$req->image_index])) {
+                    Storage::disk('s3')->delete($imageArr[$req->image_index]);
+                }
             }
-            $imageArr[$req->image_index] = 'default-slider.svg';
+            $imageArr[$req->image_index] = 'kasair/image/outlet-website/default-slider.svg';
             $outlet->website_image = json_encode($imageArr);
             $outlet->save();
             // Return Response
@@ -813,6 +805,7 @@ class OutletController extends Controller
         }
     }
 
+    // set feature
     public function setFeature(Request $req, $id)
     {
         try {
@@ -830,30 +823,24 @@ class OutletController extends Controller
         }
     }
 
-    // Delete Data
+    // delete data
     public function delete($id)
     {
         try {
-
-            // Delete old image
+            // delete old image
             $old_image = Outlet::findOrFail($id);
             $image_name = $old_image->image;
-
             if (!$old_image == 'dummy-img.png') {
                 unlink(public_path('image/outlet/' . $image_name));
             }
-
-            // Delete Data
+            // delete
             Outlet::whereId($id)->delete();
-
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

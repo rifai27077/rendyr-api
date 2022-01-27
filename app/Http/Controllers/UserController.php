@@ -8,13 +8,16 @@ use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
 use App\Models\Employee;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class UserController extends Controller
 {
@@ -82,7 +85,6 @@ class UserController extends Controller
         }
     }
 
-
     // Index Page
     public function index(Request $req)
     {
@@ -130,25 +132,28 @@ class UserController extends Controller
     }
 
 
-    // Create Page
+    // create
     public function store(Request $req)
     {
         $validator = $this->validation($req);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $user = new User;
-            // Check Image
-            $user->profile_image = 'default-profile.svg';
+            $filePath = "kasair/image/profile/default-profile.svg";
+            // upload image s3
+            $dt = Carbon::now();
+            $year = Carbon::parse($dt)->format('Y');
+            $month = Carbon::parse($dt)->format('m');
             if ($req->hasFile('profile_image')) {
                 $image = $req->file('profile_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/profile'), $imageName);
-                $user->profile_image = $imageName;
+                $compressedImg = Image::make($image->getRealPath());
+                $compressedImg->encode('jpg', 50);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/profile/" . $imageName;
+                Storage::disk('s3')->put($filePath, $compressedImg);
             }
-            $user = DB::transaction(function () use ($user, $req) {
-                // Insert User Data
+            $user = DB::transaction(function () use ($user, $req, $filePath) {
+                // insert user
                 $user->outlet_id = $req->outlet_id;
                 $user->is_owner = 0;
                 $user->name = $req->name;
@@ -157,16 +162,17 @@ class UserController extends Controller
                 $user->password = Hash::make($req->password);
                 $user->absence_pin = $req->absence_pin;
                 $user->is_active = 1;
+                $user->profile_image = $filePath;
                 $user->save();
 
-                // Insert User Salary
+                // insert salary
                 $employee = new Employee;
                 $employee->user_id = $user->id;
                 $employee->npwp = Str::random(6);
                 $employee->salary = str_replace(['.', ','], ['', ''], $req->salary);
                 $employee->save();
 
-                // Insert Role Data
+                // insert role
                 $userXRole = new UserXRole;
                 $userXRole->outlet_id = $req->outlet_id;
                 $userXRole->user_id = $user->id;
@@ -174,57 +180,60 @@ class UserController extends Controller
                 $userXRole->save();
                 return $user;
             });
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $user->id
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-
-    // Update Page
+    // update
     public function update(Request $req, $id)
     {
+
         $validator = $this->validation($req, $id);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $user = User::findOrFail($id);
-            // Check Image
+            $filePath = $user->profile_image;
+            // upload image s3
             if ($req->hasFile('profile_image')) {
-                // Delete Old Image
-                $oldImageName = User::findOrFail($id)->profile_image;
-                if (!$oldImageName == 'default-profile.svg') {
-                    if (file_exists(public_path('image/profile/' . $oldImageName))) {
-                        unlink(public_path('image/profile/' . $oldImageName));
+                // delete old image
+                if ($filePath !== 'kasair/image/profile/default-profile.svg') {
+                    if (Storage::disk('s3')->exists($filePath)) {
+                        Storage::disk('s3')->delete($filePath);
                     }
                 }
-                // Upload Image
+                $dt = Carbon::now();
+                $year = Carbon::parse($dt)->format('Y');
+                $month = Carbon::parse($dt)->format('m');
                 $image = $req->file('profile_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/profile'), $imageName);
                 $user->profile_image = $imageName;
+                $compressedImg = Image::make($image->getRealPath());
+                $compressedImg->encode('jpg', 50);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/profile/" . $imageName;
+                Storage::disk('s3')->put($filePath, $compressedImg);
             }
-            $user = DB::transaction(function () use ($user, $req, $id) {
-                // Update User Data
+            $user = DB::transaction(function () use ($user, $req, $id, $filePath) {
+                // update user
                 $user->outlet_id = $req->outlet_id;
                 $user->name = $req->name;
                 $user->email = $req->email;
                 $user->phone = $req->phone ?? '';
+                $user->profile_image = $filePath;
                 $user->save();
 
-                // Update User Salary
+                // update salary
                 $employee = Employee::where('user_id', $user->id)->first();
                 $employee->salary = str_replace(['.', ','], ['', ''], $req->salary);;
                 $employee->save();
 
-                // Update Role Data
+                // update role
                 $userXRole = UserXRole::where('user_id', $id)->first();
                 $userXRole->outlet_id = $req->outlet_id;
                 $userXRole->user_id = $user->id;
@@ -232,18 +241,46 @@ class UserController extends Controller
                 $userXRole->save();
                 return $user;
             });
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $user->id
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
+    // delete
+    public function delete(Request $req, $id)
+    {
+        DB::transaction(function () use ($id) {
+            $user = User::find($id);
+            if (!$user) {
+                return response()->make('', 204);
+            }
+            // delete image
+            if ($user->profile_image != 'kasair/image/profile/default-profile.svg') {
+                if (Storage::disk('s3')->exists($user->profile_image)) {
+                    Storage::disk('s3')->delete($user->profile_image);
+                }
+            }
+            // delete salary
+            $employee = Employee::where('user_id', $id);
+            if ($employee) $employee->delete();
+            // delete role
+            $userXRole = UserXRole::where('user_id', $id);
+            if ($userXRole) $userXRole->delete();
+            // delete user
+            $user->delete();
+        });
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Data!',
+        ]);
+    }
 
     // Get All User Based on `outlet_id`
     public function fetch(Request $req)
@@ -261,7 +298,6 @@ class UserController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Get User Who is not Paid Yet This Month
     public function getUserToPaid(Request $req)
@@ -428,5 +464,4 @@ class UserController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
