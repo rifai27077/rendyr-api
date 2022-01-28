@@ -64,6 +64,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/user-absence/{id}', 'AbsenceController@users');
     $router->get('/absence/{id}', 'OutletController@index');
     $router->get('/get-staff/{id}', 'AbsenceController@get_absence');
+    $router->post('/absence/presence/{userId}', 'AbsenceController@presence');
+    $router->put('/absence/leave/{userId}', 'AbsenceController@leave');
     $router->post('/absence/{id}', 'AbsenceController@store');
     $router->put('/absence/{id}', 'AbsenceController@update');
     $router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile');
