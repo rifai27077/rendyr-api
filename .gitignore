@@ -7,3 +7,4 @@ Homestead.yaml
 composer.phar
 oauth-private.key
 oauth-public.key
+public/image/profile
