@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\LoginSplashScreen;
+use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class LoginSplashScreenController extends Controller
@@ -133,14 +135,17 @@ class LoginSplashScreenController extends Controller
             // Query Insert Image
             $image = $req->file('image');
             $imageName = $image->getClientOriginalName();
+            $dt = Carbon::now();
+            $year = Carbon::parse($dt)->format('Y');
+            $month = Carbon::parse($dt)->format('m');
             if ($req->image_name != '') {
                 $imageName = Str::slug($req->image_name) . '.' . $image->getClientOriginalExtension();
             }
-            $image->move(public_path('image/resources'), $imageName);
-
+            $filePath = "kasair/" . $year . "/" . $month . "/images/resources/" . $imageName;
+            Storage::disk('s3')->put($filePath, file_get_contents($req->image));
             // Insert Data
             $data = new LoginSplashScreen;
-            $data->name = $imageName;
+            $data->name = $filePath;
             $data->save();
 
             // Return Success Message
@@ -157,14 +162,16 @@ class LoginSplashScreenController extends Controller
     }
 
 
-    // Delete Image
+    // delete image
     public function delete($id)
     {
         try {
 
             // Delete Image
             $oldImageName = LoginSplashScreen::whereId($id)->first()->name;
-            unlink(public_path('image/resources/' . $oldImageName));
+            if (Storage::disk('s3')->exists($oldImageName)) {
+                Storage::disk('s3')->delete($oldImageName);
+            }
 
             // Delete From Database
             LoginSplashScreen::whereId($id)->delete();
@@ -180,4 +187,5 @@ class LoginSplashScreenController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

@@ -42,7 +42,7 @@ class EmailActivationHelper
             $websiteImage = [];
             $a = 1;
             while ($a <= 8) {
-                array_push($websiteImage, 'default-slider.svg');
+                array_push($websiteImage, 'kasair/image/resources/default-slider.svg');
                 $a++;
             }
             $featureSetting = [];
@@ -81,7 +81,7 @@ class EmailActivationHelper
             $user->name = $req->name;
             $user->email = $req->email;
             $user->phone = $req->phone;
-            $user->profile_image = 'default-profile.svg';
+            $user->profile_image = 'kasair/image/profile/default-profile.svg';
             $user->password = "";
             $user->description = 'Akun ' . $req->name;
             $user->save();
@@ -218,4 +218,5 @@ class EmailActivationHelper
             UserXRole::where('user_id', $data->user_id)->delete();
         });
     }
+
 }
