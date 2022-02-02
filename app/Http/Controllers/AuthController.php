@@ -46,7 +46,7 @@ class AuthController extends Controller
         return Validator::make($req->all(), [
             'name' => 'required',
             'phone' => 'required|min:10',
-            'email' => ['required', 'email:rfc,dns', new EmailIsActive($req->email)],
+            'email' => ['required', 'email:rfc', new EmailIsActive($req->email)],
             'store_type' => 'required',
             'company_name' => 'required'
         ], $messages);
@@ -305,4 +305,5 @@ class AuthController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

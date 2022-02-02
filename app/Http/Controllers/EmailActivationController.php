@@ -166,7 +166,6 @@ class EmailActivationController extends Controller
                 'data' => $auth,
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
