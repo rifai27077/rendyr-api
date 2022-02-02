@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use App\Helpers\SellingReportHelper;
 use Illuminate\Validation\Rule;
-use App\Mail\SuccessActivationEmail;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -35,6 +34,36 @@ class OutletController extends Controller
             $rules['actual_cash'] = 'required';
         }
         return Validator::make($req->all(), $rules, ['required' => ':attribute harus diisi'], $attr);
+    }
+
+    public function validation(Request $req)
+    {
+        return Validator::make($req->all(), [
+            'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'name' => 'required|min:3',
+            'phone' => 'required|numeric',
+            'address' => 'required|min:3',
+            'enable_tax' => 'nullable',
+            'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
+            'tax_amount' => [Rule::requiredIf($req->enable_tax == 1), 'numeric', 'min:5'],
+            'membership_discount' => 'required',
+            'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
+            'description' => 'nullable',
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'min' => 'Kolom :attribute minimal 3 digit',
+            'numeric' => 'Kolom :attribute harus berupa angka',
+            'mimes' => 'gambar harus berformat JPEG, JPG, PNG',
+            'image.max' => 'Ukuran maksimal gambar 6Mb'
+        ], [
+            'name' => 'nama',
+            'phone' => 'telepon',
+            'address' => 'alamat',
+            'tax_name' => 'nama pajak',
+            'tax_amount' => 'besar pajak',
+            'membership_discount' => 'diskon member',
+            'image' => 'gambar'
+        ]);
     }
 
     // Construktor
@@ -167,120 +196,6 @@ class OutletController extends Controller
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // store
-    public function store(Request $req)
-    {
-        // validation
-        $validator = Validator::make($req->all(), [
-            'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'store_type' => 'required',
-            'phone' => 'required|numeric',
-            'address' => 'required|min:3',
-            'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
-            'description' => 'nullable',
-        ], [
-            'required' => 'Kolom :attribute tidak boleh kosong',
-            'min' => 'Kolom :attribute minimal 3 digit',
-            'numeric' => 'Kolom :attribute harus berupa angka',
-            'mimes' => 'gambar harus berformat JPEG, JPG, PNG',
-            'image.max' => 'Ukuran maksimal gambar 6Mb'
-        ], [
-            'name' => 'nama',
-            'phone' => 'telepon',
-            'address' => 'alamat',
-            'store_type' => 'jenis usaha',
-            'image' => 'gambar'
-        ]);
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            $websiteImage = [];
-            $a = 1;
-            while ($a <= 8) {
-                array_push($websiteImage, 'kasair/image/outlet-website/default-slider.svg');
-                $a++;
-            }
-            $featureSetting = [];
-            $a = 1;
-            while ($a <= 8) {
-                array_push($featureSetting, 1);
-                $a++;
-            }
-            $imageName = 'dummy-img.png';
-            $filePath = 'kasair/image/outlet/dummy-img.png';
-            // upload image s3
-            $dt = Carbon::now();
-            $year = Carbon::parse($dt)->format('Y');
-            $month = Carbon::parse($dt)->format('m');
-            if ($req->hasFile('image')) {
-                $image = $req->file('image');
-                $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $compressedImg = Image::make($image->getRealPath());
-                $compressedImg->encode('jpg', 50);
-                $filePath = "kasair/" . $year . "/" . $month . "/images/outlet/" . $imageName;
-                Storage::disk('s3')->put($filePath, $compressedImg);
-            }
-            // Set Default tax if null
-            if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
-                $req->enable_tax = '0';
-                $req->tax_name = 'Tidak Ada Pajak';
-                $req->tax_amount = 0;
-            }
-            $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
-            if ($oldCode->count() != 0) {
-                $oldCode = $oldCode->first()->code;
-                $oldCode = intVal(substr($oldCode, -5));
-                $oldCode += 1;
-                $newCode = str_pad($oldCode, 5, 0, STR_PAD_LEFT);
-                if (strlen($newCode) > 6) {
-                    $newCode = substr($newCode, strlen($newCode) - 6);
-                }
-            } else {
-                $newCode = '00001';
-            }
-
-            $startDate = date('Y-m-d');
-            $dateEnd = date('Y-m-d', strtotime($startDate . ' - 1 days'));
-            $outlet = new Outlet;
-            $outlet->struct_id = 1;
-            $outlet->struct_id = 0;
-            $outlet->phone = $req->phone;
-            $outlet->store_type = $req->store_type;
-            $outlet->company_id = $req->company_id;
-            $outlet->name = $req->name;
-            $outlet->marque = $outlet->name;
-            $outlet->code = $newCode;
-            $outlet->address = $req->address;
-            $outlet->tax_name = $req->tax_name;
-            $outlet->tax_amount = $req->tax_amount;
-            $outlet->enable_tax = $req->enable_tax;
-            $outlet->image = $filePath;
-            $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
-            $outlet->splash_screen = $filePath;
-            $outlet->website_image = json_encode($websiteImage);
-            $outlet->feature_setting = json_encode($featureSetting);
-            $outlet->description = $req->description;
-            $outlet->end_date = $dateEnd;
-            $outlet->feature_preset = 1;
-            $outlet->save();
-            // Send E-mail
-            $data = [
-                'name' => $req->user_name,
-                'purpose' => 'new-outlet',
-                'outlet_pin' => Crypt::decrypt($outlet->first()->outlet_pin),
-            ];
-            Mail::to($req->user_email)->subject('Selamat, Akun KASAIR Anda telah aktif')->send(new SuccessActivationEmail($data));
-            // response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Outlet!, Pin Outlet Akan Dikirim ke Email kamu'
-            ]);
-        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -471,37 +386,11 @@ class OutletController extends Controller
         }
     }
 
-
     // update
     public function update(Request $req, $id)
     {
         // validation
-        $validator = Validator::make($req->all(), [
-            'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'phone' => 'required|numeric',
-            'address' => 'required|min:3',
-            'enable_tax' => 'nullable',
-            'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
-            'tax_amount' => [Rule::requiredIf($req->enable_tax == 1), 'numeric', 'min:5'],
-            'membership_discount' => 'required',
-            'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
-            'description' => 'nullable',
-        ], [
-            'required' => 'Kolom :attribute tidak boleh kosong',
-            'min' => 'Kolom :attribute minimal 3 digit',
-            'numeric' => 'Kolom :attribute harus berupa angka',
-            'mimes' => 'gambar harus berformat JPEG, JPG, PNG',
-            'image.max' => 'Ukuran maksimal gambar 6Mb'
-        ], [
-            'name' => 'nama',
-            'phone' => 'telepon',
-            'address' => 'alamat',
-            'tax_name' => 'nama pajak',
-            'tax_amount' => 'besar pajak',
-            'membership_discount' => 'diskon member',
-            'image' => 'gambar'
-        ]);
+        $validator = $this->validation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $outlet = Outlet::findOrFail($id);
@@ -525,14 +414,12 @@ class OutletController extends Controller
                 $outlet->image = $filePath;
                 $outlet->splash_screen = $filePath;
             }
-
             // Set Default tax if null
             if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
                 $req->enable_tax = '0';
                 $req->tax_name = 'Tidak Ada Pajak';
                 $req->tax_amount = 0;
             }
-
             // Update outlet
             $outlet->company_id = $req->company_id;
             $outlet->name = $req->name;
@@ -544,7 +431,6 @@ class OutletController extends Controller
             $outlet->description = $req->description;
             $outlet->membership_discount = $req->membership_discount;
             $outlet->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -556,12 +442,9 @@ class OutletController extends Controller
                 'membership_discount' => $outlet->membership_discount
             ]);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Change Outlet Pin
     public function changePin(Request $req, $id)

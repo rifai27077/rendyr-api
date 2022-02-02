@@ -200,6 +200,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
     $router->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
     $router->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');
+    $router->post('/company/store-outlet/', 'CompanyController@storeOutlet');
     $router->put('/company/update-outlet/{outlet_id}', 'CompanyController@updateOutlet');
 
 
@@ -625,8 +626,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/outlet/set-website-marque/{id}', 'OutletController@setWebsiteMarque');
     // Get Outlet
     $router->get('/outlet/{id}', 'OutletController@get');
-    // Create OUtlet
-    $router->post('/outlet', 'OutletController@store');
     // Update Outlet
     $router->put('/outlet/{id}', 'OutletController@update');
     // Outlet Printer
