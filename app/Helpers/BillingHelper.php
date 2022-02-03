@@ -113,7 +113,7 @@ class BillingHelper
                     ];
                 }
             } else {
-                $dayDiff += 14;
+                // $dayDiff += 14;
                 if ($dayDiff == 0) {
                     $response = [
                         'status' => 'grace-period',

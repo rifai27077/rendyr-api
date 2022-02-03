@@ -99,7 +99,7 @@ class CompanyController extends Controller
         $referalOwnerCompanyId = null;
         $referalCode = Company::find($id, ['referal_code']);
         $outlet = Outlet::find($outletId);
-        if ($referalCode != '' && $outlet->latestBill == null) {
+        if ($referalCode->referal_code != "" && $outlet->latestBill == null) {
             $hasReferalDiscount = 1;
             $referalOwnerCompanyId = Company::where('owner_referal_code', $referalCode['referal_code'])->first()->id ?? null;
         }
