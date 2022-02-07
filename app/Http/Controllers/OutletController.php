@@ -517,8 +517,12 @@ class OutletController extends Controller
                         'orders' => $order,
                         'summary' => $order->sum('final_amount')
                     ];
-                    Mail::to($req->email)->send(new DailyReportEmail($data));
-                    $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke E-mail Anda';
+                    $ownerEmail = User::where([
+                        ['outlet_id', $outlet->id],
+                        ['is_owner', 1]
+                    ])->first();
+                    Mail::to($ownerEmail)->send(new DailyReportEmail($data));
+                    $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
                 } else {
                     $message = 'Outlet Berhasil Di Tutup';
                 }
@@ -540,15 +544,12 @@ class OutletController extends Controller
     public function getClosing($outletId, $closingId)
     {
         try {
-
             $reportData = [];
             $reportData = SellingReportHelper::getClosingData($outletId, $closingId);
-
             return response()->json([
                 'report_data' => $reportData,
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

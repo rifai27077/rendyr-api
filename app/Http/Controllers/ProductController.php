@@ -1133,6 +1133,9 @@ class ProductController extends Controller
                 ->editColumn('sales_price', function ($data) {
                     return 'Rp ' . number_format($data->sales_price);
                 })
+                ->addColumn('has_recipe', function (Product $data) {
+                    return $data->getDefaultMaterial() == 0 && $data->productXProductMaterials->count() != 0;
+                })
                 ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
                 })
@@ -1189,8 +1192,6 @@ class ProductController extends Controller
             $product = Product::find($id);
             $product->is_retail = 1;
             $product->save();
-            $productXProductMaterial = ProductXProductMaterial::where('product_id', $id);
-            $productXProductMaterial->forceDelete();
             // Return Success Message
             return response()->json([
                 'title' => 'success',

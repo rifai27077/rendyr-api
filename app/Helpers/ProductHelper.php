@@ -50,7 +50,10 @@ class ProductHelper
             }
         }
         if ($manageStock) {
-            return min($arr);
+            if (count($arr) != 0) {
+                return min($arr);
+            }
+            return -1;
         } else {
             return 'Tanpa Stok';
         }

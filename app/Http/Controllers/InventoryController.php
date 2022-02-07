@@ -135,7 +135,6 @@ class InventoryController extends Controller
     public function materialHistory(Request $req, $product_material_id)
     {
         try {
-            // Query Data
             $data = StockJournal::where([
                 ['outlet_id', $req->outlet_id],
                 ['product_material_id', $product_material_id]
@@ -160,11 +159,8 @@ class InventoryController extends Controller
                 ->addColumn('status', function($data) {
                     return $data->in_out == 0 ? 'Masuk' : 'Keluar';
                 })
-
                 ->make(true);
-
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

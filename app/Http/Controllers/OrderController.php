@@ -570,14 +570,13 @@ class OrderController extends Controller
     public function void(Request $req, $id)
     {
         try {
-            // Void Order
             DB::transaction(function () use ($req, $id) {
                 $order = Order::find($id);
-                $order->workstate_id = 15;
+                $order->workstate_id = Constant::$ORDER_VOID;
                 $order->workstate_name = 'Batal';
                 if ($req->notes != '') $order->description = $req->notes;
                 $order->save();
-                if ($req->has('workstate_id') && $req->workstate_id == '2') {
+                if ($req->has('workstate_id') && $req->workstate_id == Constant::$ORDER_PAID) {
                     foreach ($order->orderDetails as $orderDetail) {
                         if ($orderDetail->product->maintain_stock == 1) {
                             CashierHelper::restoreStock($orderDetail);
@@ -588,13 +587,11 @@ class OrderController extends Controller
                     $payment->save();
                 }
             });
-            // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Membatalkan Order!'
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -918,4 +915,5 @@ class OrderController extends Controller
             200
         );
     }
+
 }

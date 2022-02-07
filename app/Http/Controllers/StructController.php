@@ -130,8 +130,8 @@ class StructController extends Controller
                 'struct' => $struct,
                 'printer_type' => $outlet->cashier_printer_type,
                 'printer_address' => $outlet->cashier_printer_address,
-                'outlet_image' => $outlet->image ?? 'default-store.png',
-                'struct_image' => $outlet->struct_image ?? 'logo-placeholder.png',
+                'outlet_image' => $outlet->image ?? 'kasair/image/outlet/dummy-img.png',
+                'struct_image' => $outlet->struct_image ?? 'kasair/image/struct-logo/logo-placeholder.png',
                 'payment_method_name' => $paymentMethodName
             ], 200);
         } catch (\Exception $e) {
@@ -210,8 +210,8 @@ class StructController extends Controller
                     'struct' => $struct,
                     'printer_type' => $outlet->cashier_printer_type,
                     'printer_address' => $outlet->cashier_printer_address,
-                    'outlet_image' => $outlet->image ?? 'default-store.png',
-                    'struct_image' => $outlet->struct_image ?? 'logo-placeholder.png',
+                    'outlet_image' => $outlet->image ?? 'kasair/image/outlet/dummy-img.png',
+                    'struct_image' => $outlet->struct_image ?? 'kasair/image/struct-logo/logo-placeholder.png',
                     'qr_code' => base64_encode(QrCode::format('png')->size(300)->generate($req->url . '/cashier?id=' . $req->order_id . '&code=' . $order->code)),
                     'payment_method_name' => 'Belum Lunas'
                 ]);

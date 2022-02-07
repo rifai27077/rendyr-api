@@ -74,12 +74,12 @@ class AuthHelper
                 }
                 return response()->json([
                     'title' => 'error',
-                    'message' => 'E-mail atau Password Tidak Valid',
+                    'message' => 'Email atau Password Tidak Valid',
                 ], 422);
             } else {
                 return response()->json([
                     'title' => 'error',
-                    'message' => 'E-mail atau Password Tidak Valid',
+                    'message' => 'Email atau Password Tidak Valid',
                 ], 422);
             }
         } catch (\Exception $e) {
