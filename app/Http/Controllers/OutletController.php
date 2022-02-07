@@ -521,7 +521,7 @@ class OutletController extends Controller
                         ['outlet_id', $outlet->id],
                         ['is_owner', 1]
                     ])->first();
-                    Mail::to($ownerEmail)->send(new DailyReportEmail($data));
+                    Mail::to($ownerEmail->email)->send(new DailyReportEmail($data));
                     $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
                 } else {
                     $message = 'Outlet Berhasil Di Tutup';
