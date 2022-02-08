@@ -517,11 +517,11 @@ class OutletController extends Controller
                         'orders' => $order,
                         'summary' => $order->sum('final_amount')
                     ];
-                    $ownerEmail = User::where([
+                    $owner = User::where([
                         ['outlet_id', $outlet->id],
                         ['is_owner', 1]
                     ])->first();
-                    Mail::to($ownerEmail->email)->send(new DailyReportEmail($data));
+                    Mail::to($owner->email)->send(new DailyReportEmail($data));
                     $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
                 } else {
                     $message = 'Outlet Berhasil Di Tutup';
@@ -648,7 +648,7 @@ class OutletController extends Controller
                 $resizedImage->resize(1280, 720, function ($constraint) {
                     $constraint->aspectRatio();
                     $constraint->upsize();
-                });
+                })->encode('jpg', 100);
                 $filePath = "kasair/" . $year . "/" . $month . "/images/outlet-website/" . $imageName;
                 Storage::disk('s3')->put($filePath, $resizedImage);
                 $oldArray[$req->image_index] = $filePath;

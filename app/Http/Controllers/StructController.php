@@ -85,7 +85,7 @@ class StructController extends Controller
                 $resizedImage->resize(null, 211, function ($constraint) {
                     $constraint->aspectRatio();
                     $constraint->upsize();
-                });
+                })->encode('jpg', 80);
                 $filePath = "kasair/" . $year . "/" . $month . "/images/struct-logo/" . $imageName;
                 Storage::disk('s3')->put($filePath, $resizedImage);
                 $outlet->struct_image = $filePath;
