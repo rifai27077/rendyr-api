@@ -402,7 +402,7 @@ class ProductController extends Controller
             $selectedProductId = [];
             $selectedBundle = [];
             foreach ($data->parentProductBundle as $index => $value) {
-                array_push($selectedProductId, $value->id);
+                array_push($selectedProductId, $value->content_product_id);
                 array_push($selectedBundle, [
                     $index + 1, $value->contentProduct->image, $value->content_product_name, $value->quantity . " Pcs", null, $value->content_product_id
                 ]);
