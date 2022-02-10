@@ -686,9 +686,21 @@ class OrderController extends Controller
                 $order->save();
                 // Query Insert Data To `order_details` Table
                 $req->tax_amount = $req->new_tax_amount;
+                $arrNewItems = [];
+                foreach ($req->request as $item) {
+                    $item->quantity = $item->divided_quantity;
+                    array_push($newItems, $item);
+                }
+                $req->request = $arrNewItems;
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'divide_order');
                 // Query Insert Data To `order_details` Table
                 $req->tax_amount = $req->origin_tax_amount;
+                $arrOriginItems = [];
+                foreach ($req->request as $item) {
+                    $item->quantity = $item->quantity;
+                    array_push($arrOriginItems, $item);
+                }
+                $req->request = $arrOriginItems = [];
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'divide_order');
             });
             // Return Success Message
