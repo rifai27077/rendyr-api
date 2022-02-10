@@ -17,7 +17,7 @@ class CreateOutletsTable extends Migration
         Schema::create('outlets', function (Blueprint $table) {
             $dateStart = date('Y-m-d');
             $dateEnd = date('Y-m-d', strtotime($dateStart . ' + 14 days'));
-            $datediff = date_diff(date_create($dateStart), date_create($dateEnd))->format('%a');
+            // $datediff = date_diff(date_create($dateStart), date_create($dateEnd))->format('%a');
 
             $table->id();
 
@@ -60,7 +60,7 @@ class CreateOutletsTable extends Migration
             $table->integer('is_suspended')->default(0);
             $table->date('start_date')->default($dateStart);
             $table->date('end_date')->default($dateEnd);
-            $table->integer('active_period')->default($datediff);
+            $table->integer('active_period')->default(0);
             $table->text('description')->default('');
             $table->integer('feature_preset');
             $table->softDeletes();

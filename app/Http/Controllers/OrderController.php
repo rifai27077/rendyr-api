@@ -570,14 +570,13 @@ class OrderController extends Controller
     public function void(Request $req, $id)
     {
         try {
-            // Void Order
             DB::transaction(function () use ($req, $id) {
                 $order = Order::find($id);
-                $order->workstate_id = 15;
+                $order->workstate_id = Constant::$ORDER_VOID;
                 $order->workstate_name = 'Batal';
                 if ($req->notes != '') $order->description = $req->notes;
                 $order->save();
-                if ($req->has('workstate_id') && $req->workstate_id == '2') {
+                if ($req->has('workstate_id') && $req->workstate_id == Constant::$ORDER_PAID) {
                     foreach ($order->orderDetails as $orderDetail) {
                         if ($orderDetail->product->maintain_stock == 1) {
                             CashierHelper::restoreStock($orderDetail);
@@ -588,13 +587,11 @@ class OrderController extends Controller
                     $payment->save();
                 }
             });
-            // Return Success Message
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Membatalkan Order!'
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -608,6 +605,7 @@ class OrderController extends Controller
                 $originOrder->total_amount = str_replace(['.', ','], ['', ''], $req->origin_total);
                 $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
                 $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
+                $originOrder->tax_amount = $req->origin_tax_amount;
                 $originOrder->save();
                 $order = new Order;
                 $order->outlet_id = $originOrder->outlet_id;
@@ -623,9 +621,9 @@ class OrderController extends Controller
                 $order->coupon_name = 'Tanpa Kupon';
                 $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
                 $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
-                $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
+                $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total + $req->new_tax_amount);
                 $order->membership_discount_amount = 0;
-                $order->tax_amount = 0;
+                $order->tax_amount = $req->new_tax_amount;
                 $order->coupon_amount = 0;
                 $order->workstate_name = $originOrder->workstate_name;
                 $order->order_type_name = $originOrder->order_type_name;
@@ -633,11 +631,13 @@ class OrderController extends Controller
                 $order->description = $originOrder->description;
                 $order->save();
                 // Query Insert Data To `order_details` Table
+                $req->tax_amount = $req->new_tax_amount;
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'split_order');
                 // Delete Old `order_details` Data
                 OrderDetail::where('order_id', $originOrder->id)->forceDelete();
-                $req['request'] = $req->origin_order_items;
                 // Query Insert Data To `order_details` Table
+                $req['request'] = $req->origin_order_items;
+                $req->tax_amount = $req->origin_tax_amount;
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'split_order');
             });
             // Return Success Message
@@ -659,6 +659,7 @@ class OrderController extends Controller
                 $originOrder->total_amount = str_replace(['.', ','], ['', ''], $req->origin_total);
                 $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
                 $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
+                $originOrder->tax_amount = $req->origin_tax_amount;
                 $originOrder->save();
                 $order = new Order;
                 $order->outlet_id = $originOrder->outlet_id;
@@ -674,9 +675,9 @@ class OrderController extends Controller
                 $order->coupon_name = 'Tanpa Kupon';
                 $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
                 $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
-                $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
+                $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total + $req->new_tax_amount);
                 $order->membership_discount_amount = 0;
-                $order->tax_amount = 0;
+                $order->tax_amount = $req->new_tax_amount;
                 $order->coupon_amount = 0;
                 $order->workstate_name = $originOrder->workstate_name;
                 $order->order_type_name = $originOrder->order_type_name;
@@ -684,8 +685,10 @@ class OrderController extends Controller
                 $order->description = $originOrder->description;
                 $order->save();
                 // Query Insert Data To `order_details` Table
+                $req->tax_amount = $req->new_tax_amount;
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'divide_order');
                 // Query Insert Data To `order_details` Table
+                $req->tax_amount = $req->origin_tax_amount;
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'divide_order');
             });
             // Return Success Message
@@ -918,4 +921,5 @@ class OrderController extends Controller
             200
         );
     }
+
 }

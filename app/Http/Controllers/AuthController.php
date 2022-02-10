@@ -41,12 +41,13 @@ class AuthController extends Controller
             'required' => 'Kolom ini tidak boleh kosong',
             'unique' => 'Email Sudah Terdaftar',
             'password.required' => 'Kolom :attribute tidak boleh kosong',
-            'store_type.required' => 'Pilih Jenis Usaha'
+            'store_type.required' => 'Pilih Jenis Usaha',
+            'min' => 'Nomor telepon minimal 10 digit'
         ];
         return Validator::make($req->all(), [
             'name' => 'required',
             'phone' => 'required|min:10',
-            'email' => ['required', 'email:rfc,dns', new EmailIsActive($req->email)],
+            'email' => ['required', 'email:rfc', new EmailIsActive($req->email)],
             'store_type' => 'required',
             'company_name' => 'required'
         ], $messages);
@@ -289,7 +290,7 @@ class AuthController extends Controller
                 Mail::to($req->email)->send(new ResetPasswordEmail($data));
                 return response()->json([
                     'title' => 'success',
-                    'message' => 'Kode Verifikasi Sudah Dikirim, Harap Check E-mail Anda',
+                    'message' => 'Kode Verifikasi Sudah Dikirim, Harap Periksa Email Anda',
                 ]);
             } else {
                 return response()->json([
@@ -299,10 +300,11 @@ class AuthController extends Controller
             }
             return response()->json([
                 'title' => 'success',
-                'message' => 'Kode Verifikasi Sudah Dikirim, Harap Check E-mail Anda',
+                'message' => 'Kode Verifikasi Sudah Dikirim, Harap Periksa Email Anda',
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

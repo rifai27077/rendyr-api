@@ -167,6 +167,7 @@ class CashierController extends Controller
                 $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
                 $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
                 // Query Insert Data To `orders` Table
+                if ($req->order_type_id == 0) $req->order_type_id = 1;
                 $order = new Order;
                 $order->outlet_id = $req->outlet_id;
                 $order->customer_type_id = $req->customer_type_id;
@@ -355,6 +356,7 @@ class CashierController extends Controller
                 $workstate = Workstate::whereId(1)->first();
                 $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
                 // Query Insert Data To `orders` Table
+                if ($req->order_type_id == 0) $req->order_type_id = 1;
                 $order = new Order;
                 $order->outlet_id = $req->outlet_id;
                 $order->customer_type_id = $req->customer_type_id;
@@ -418,6 +420,7 @@ class CashierController extends Controller
                 $coupon = Coupon::whereId(1)->first();
                 $workstate = Workstate::whereId(1)->first();
                 // Query Update Data To `orders` Table
+                if ($req->order_type_id == 0) $req->order_type_id = 1;
                 $order = Order::findOrFail($req->order_id);
                 $order->outlet_id = $req->outlet_id;
                 $order->customer_type_id = $req->customer_type_id;

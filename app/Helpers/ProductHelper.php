@@ -50,7 +50,10 @@ class ProductHelper
             }
         }
         if ($manageStock) {
-            return min($arr);
+            if (count($arr) != 0) {
+                return min($arr);
+            }
+            return -1;
         } else {
             return 'Tanpa Stok';
         }
@@ -130,7 +133,7 @@ class ProductHelper
                 foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                     $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                     if ($productXProductMaterial->product->maintain_stock == 1) {
-                        array_push($arr, floor($stock / $value->quantity));
+                        array_push($arr, $stock);
                     }
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                     if ($currentExpiredDate != null) {

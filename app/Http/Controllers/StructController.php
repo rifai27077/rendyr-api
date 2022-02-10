@@ -9,7 +9,9 @@ use Illuminate\Http\Request;
 use App\Models\Outlet;
 use App\Models\PaymentMethod;
 use App\Models\Struct;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Intervention\Image\ImageManagerStatic as Image;
@@ -67,11 +69,15 @@ class StructController extends Controller
             $outlet = Outlet::find($outlet_id);
             $result = false;
             if ($req->hasFile('struct_image')) {
-                // Delete Old Image
-                if ($outlet->struct_image != 'logo-placeholder.png') {
-                    unlink(public_path('/image/struct-logo/' . $outlet->struct_image));
+                // delete old image
+                if ($outlet->struct_image != 'kasair/image/struct-logo/logo-placeholder.png') {
+                    if (Storage::disk('s3')->exists($outlet->struct_image)) {
+                        Storage::disk('s3')->delete($outlet->struct_image);
+                    }
                 }
-                // Upload New Image
+                $dt = Carbon::now();
+                $year = Carbon::parse($dt)->format('Y');
+                $month = Carbon::parse($dt)->format('m');
                 $uuid = Uuid::uuid4();
                 $structImage = $req->file('struct_image');
                 $imageName = $uuid->toString() . '_' . $structImage->getClientOriginalName();
@@ -79,9 +85,10 @@ class StructController extends Controller
                 $resizedImage->resize(null, 211, function ($constraint) {
                     $constraint->aspectRatio();
                     $constraint->upsize();
-                });
-                $resizedImage->save(public_path('image/struct-logo/' . $imageName));
-                $outlet->struct_image = $imageName;
+                })->encode('jpg', 80);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/struct-logo/" . $imageName;
+                Storage::disk('s3')->put($filePath, $resizedImage);
+                $outlet->struct_image = $filePath;
                 $result = true;
             }
             $outlet->save();
@@ -123,8 +130,8 @@ class StructController extends Controller
                 'struct' => $struct,
                 'printer_type' => $outlet->cashier_printer_type,
                 'printer_address' => $outlet->cashier_printer_address,
-                'outlet_image' => $outlet->image ?? 'default-store.png',
-                'struct_image' => $outlet->struct_image ?? 'logo-placeholder.png',
+                'outlet_image' => $outlet->image ?? 'kasair/image/outlet/dummy-img.png',
+                'struct_image' => $outlet->struct_image ?? 'kasair/image/struct-logo/logo-placeholder.png',
                 'payment_method_name' => $paymentMethodName
             ], 200);
         } catch (\Exception $e) {
@@ -203,8 +210,8 @@ class StructController extends Controller
                     'struct' => $struct,
                     'printer_type' => $outlet->cashier_printer_type,
                     'printer_address' => $outlet->cashier_printer_address,
-                    'outlet_image' => $outlet->image ?? 'default-store.png',
-                    'struct_image' => $outlet->struct_image ?? 'logo-placeholder.png',
+                    'outlet_image' => $outlet->image ?? 'kasair/image/outlet/dummy-img.png',
+                    'struct_image' => $outlet->struct_image ?? 'kasair/image/struct-logo/logo-placeholder.png',
                     'qr_code' => base64_encode(QrCode::format('png')->size(300)->generate($req->url . '/cashier?id=' . $req->order_id . '&code=' . $order->code)),
                     'payment_method_name' => 'Belum Lunas'
                 ]);
@@ -270,5 +277,4 @@ class StructController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

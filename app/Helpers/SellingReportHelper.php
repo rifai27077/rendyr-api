@@ -133,21 +133,21 @@ class SellingReportHelper
             return null;
         }
         $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
-        $bankAccount = PaymentMethod::where('outlet_id', $outletId);
         // order details
-        $arr['order_details'] = OrderDetail::where('outlet_id', $outletId)->whereHas('order', function (Builder $query) {
+        $arr['order_details'] = OrderDetail::selectRaw('SUM(quantity) as quantity, order_details.*')->where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
             $query->where('workstate_id', 2);
-            $query->whereDate("transaction_date", date('Y-m-d'));
-        })->get()->transform(function ($item) {
+            $query->where("transaction_date", ">=", $data->time_open);
+            $query->where("transaction_date", "<=", $data->time_close);
+        })->groupBy('product_id')->get()->transform(function ($item) {
             return collect($item)->forget('order');
         });
         // total amount
         $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-            ->whereDate("transaction_date", date('Y-m-d'))->first()->final_amount ?? 0);
+            ->where("transaction_date", ">=", $data->time_open)->first()->final_amount ?? 0);
         // total non cash detail
         $arr['edc_label'] = "EDC";
         $arr['edc_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-            ->whereDate('transaction_date', date('Y-m-d'))
+            ->where("transaction_date", ">=", $data->time_open)
             ->whereHas('payment', function (Builder $query) {
                 $query->where('payment_method_id', Constant::$PAYMENT_EDC);
             })
@@ -155,7 +155,7 @@ class SellingReportHelper
         // total transfer detail
         $arr['transfer_label'] = 'Transfer';
         $arr['transfer_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-            ->whereDate('transaction_date', date('Y-m-d'))
+            ->where("transaction_date", ">=", $data->time_open)
             ->whereHas('payment.paymentMethod', function (Builder $query) {
                 $query->where('outlet_id', '!=', 0);
             })
@@ -163,7 +163,7 @@ class SellingReportHelper
         foreach ($paymentMethod as $value) {
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_label'] = str_replace('_', ' ', strtolower($value->name));
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-                ->whereDate('transaction_date', date('Y-m-d'))
+                ->where("transaction_date", ">=", $data->time_open)
                 ->whereHas('payment', function (Builder $query) use ($value) {
                     $query->where('payment_method_id', $value->id);
                 })
@@ -183,19 +183,20 @@ class SellingReportHelper
         }
         $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
         // order details
-        $arr['order_details'] = OrderDetail::where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
+        $arr['order_details'] = OrderDetail::selectRaw('SUM(quantity) as quantity, order_details.*')->where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
             $query->where('workstate_id', 2);
-            $query->whereDate("transaction_date", [$data->time_open, $data->time_close]);
-        })->get()->transform(function ($item) {
+            $query->where("transaction_date", ">=", $data->time_open);
+            $query->where("transaction_date", "<=", $data->time_close);
+        })->groupBy('product_id')->get()->transform(function ($item) {
             return collect($item)->forget('order');
         });
         // total amount
         $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-            ->whereDate("transaction_date", date('Y-m-d'))->first()->final_amount ?? 0);
+            ->where("transaction_date", ">=", $data->time_open)->first()->final_amount ?? 0);
         // total non cash detail
         $arr['edc_label'] = "EDC";
         $arr['edc_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-            ->whereDate('transaction_date', date('Y-m-d'))
+            ->where("transaction_date", ">=", $data->time_open)
             ->whereHas('payment', function (Builder $query) {
                 $query->where('payment_method_id', Constant::$PAYMENT_EDC);
             })
@@ -203,7 +204,7 @@ class SellingReportHelper
         // total transfer detail
         $arr['transfer_label'] = 'Transfer';
         $arr['transfer_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-            ->whereDate('transaction_date', date('Y-m-d'))
+            ->where("transaction_date", ">=", $data->time_open)
             ->whereHas('payment.paymentMethod', function (Builder $query) {
                 $query->where('outlet_id', '!=', 0);
             })
@@ -211,7 +212,7 @@ class SellingReportHelper
         foreach ($paymentMethod as $value) {
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_label'] = str_replace('_', ' ', strtolower($value->name));
             $arr[str_replace(' ', '_', strtolower($value->name)) . '_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-                ->whereDate('transaction_date', date('Y-m-d'))
+                ->where("transaction_date", ">=", $data->time_open)
                 ->whereHas('payment', function (Builder $query) use ($value) {
                     $query->where('payment_method_id', $value->id);
                 })
@@ -223,55 +224,64 @@ class SellingReportHelper
         ];
     }
 
-    public static function getTodayCashSelling($outletId)
+    public static function getTodayCashSelling($outletId, $timeOpen)
     {
         return intval(Order::selectRaw('SUM(final_amount) as final_amount')
             ->where([
                 ['outlet_id', $outletId],
                 ['workstate_id', Constant::$ORDER_PAID]
-            ])->whereDate("transaction_date", date('Y-m-d'))
+            ])->where("transaction_date", ">=", $timeOpen)
             ->whereHas('payment', function (Builder $query) {
                 $query->where('payment_method_id', Constant::$PAYMENT_CASH);
             })->first()->final_amount ?? 0);
     }
 
-    public static function getTodayNonCashSelling($outletId)
+    public static function getTodayNonCashSelling($outletId, $timeOpen)
     {
         return intval(Order::selectRaw('SUM(final_amount) as final_amount')
             ->where([
                 ['outlet_id', $outletId],
                 ['workstate_id', Constant::$ORDER_PAID]
-            ])->whereDate("transaction_date", date('Y-m-d'))
+            ])->where("transaction_date", ">=", $timeOpen)
             ->whereHas('payment', function (Builder $query) {
                 $query->where('payment_method_id', '!=', Constant::$PAYMENT_CASH);
             })->first()->final_amount ?? 0);
     }
 
-    public static function getTodayPaidTransactionCount($outletId)
+    public static function getTodayPaidTransactionCount($outletId, $timeOpen)
     {
         return Payment::where('outlet_id', $outletId)
-            ->whereDate("created_at", date('Y-m-d'))->count();
+            ->where("created_at", ">=", $timeOpen)->count();
     }
 
-    public static function getTodayUnpaidTransactionCount($outletId)
+    public static function getTodayUnpaidTransactionCount($outletId, $timeOpen)
     {
         return Order::where([
             ['outlet_id', $outletId],
             ['workstate_id', Constant::$ORDER_UNPAID]
-        ])->whereDate("created_at", date('Y-m-d'))->count();
+        ])->where("created_at", ">=", $timeOpen)->count();
     }
 
-    public static function getTodayUnpaidOrderAmount($outletId)
+    public static function getTodayUnpaidOrderAmount($outletId, $timeOpen)
     {
         $unpaidOrder = Order::where([
             ['outlet_id', $outletId],
             ['workstate_id', Constant::$ORDER_UNPAID]
-        ])->whereDate("transaction_date", date('Y-m-d'))->get();
+        ])->where("created_at", ">=", $timeOpen)->get();
         $amount = 0;
         foreach ($unpaidOrder as $value) {
             $amount += $value->final_amount;
         }
         return $amount;
+    }
+
+    public static function getTodayRefundAmount($outletId, $timeOpen)
+    {
+        return Payment::where([
+            ['outlet_id', $outletId],
+            ['is_void', 1],
+            ['created_at', '>=', $timeOpen]
+        ])->sum('final_amount');
     }
 
     public static function insertOpeningReport(Request $req, $outletId)
@@ -314,15 +324,15 @@ class SellingReportHelper
         $report->cash_flow_debit = $cashFlowDebit;
         $report->cash_flow_kredit = $cashFlowKredit;
         $report->cash_flow_balance = $cashFlowBalance;
-        $report->total_cash_selling = SellingReportHelper::getTodayCashSelling($outletId);
-        $report->total_non_cash_selling = SellingReportHelper::getTodayNonCashSelling($outletId);
-        $report->total_cash_balance = $report->total_cash_selling + $report->cash_flow_balance + $report->starting_cash;
+        $report->total_cash_selling = SellingReportHelper::getTodayCashSelling($outletId, $report->time_open);
+        $report->total_non_cash_selling = SellingReportHelper::getTodayNonCashSelling($outletId, $report->time_open);
+        $report->total_cash_balance = $report->total_cash_selling + $report->starting_cash;
         $report->total_balance = $report->total_cash_balance + $report->total_non_cash_selling;
         $report->total_selling_amount = $report->total_cash_selling + $report->total_non_cash_selling;
-        $report->refund_amount = 0;
-        $report->paid_transaction_count = SellingReportHelper::getTodayPaidTransactionCount($outletId);
-        $report->unpaid_transaction_count = SellingReportHelper::getTodayUnpaidTransactionCount($outletId);
-        $report->unpaid_order_amount = SellingReportHelper::getTodayUnpaidOrderAmount($outletId);
+        $report->refund_amount = SellingReportHelper::getTodayRefundAmount($outletId, $report->time_open);
+        $report->paid_transaction_count = SellingReportHelper::getTodayPaidTransactionCount($outletId, $report->time_open);
+        $report->unpaid_transaction_count = SellingReportHelper::getTodayUnpaidTransactionCount($outletId, $report->time_open);
+        $report->unpaid_order_amount = SellingReportHelper::getTodayUnpaidOrderAmount($outletId, $report->time_open);
         $report->system_total_amount = $report->total_cash_balance;
         $report->actual_total_amount = $actualTotalAmount;
         $report->difference = abs($report->system_total_amount - $report->actual_total_amount);

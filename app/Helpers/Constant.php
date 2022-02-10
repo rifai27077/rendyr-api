@@ -35,6 +35,7 @@ class Constant
     // order workstate
     public static $ORDER_UNPAID = 1;
     public static $ORDER_PAID = 2;
+    public static $ORDER_VOID = 15;
 
     // role
     public static $ROLE_OWNER = 1;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
+use App\Helpers\ProductHelper;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductXProductVariance;
@@ -41,51 +42,7 @@ class SelfServiceController extends Controller
             }
             $data = $data->with('productXProductVariances', 'productXProductVariances.productVariance')->orderBy('created_at', 'ASC')->get();
             $data->transform(function (Product $item) {
-                $arr = [];
-                $isExpired = false;
-                $expiredDate = null;
-                $manageStock = $item->maintain_stock;
-                if ($item->is_bundle == 0) {
-                    foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                        array_push($arr, $stock);
-                        $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                        if ($currentExpiredDate != null) {
-                            $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
-                            $isExpired = true;
-                        }
-                    }
-                } else if ($item->is_bundle == 1) {
-                    foreach ($item->parentProductBundle as $value) {
-                        foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
-                            $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                            if ($productXProductMaterial->product->maintain_stock == 1) {
-                                array_push($arr, floor($stock / $value->quantity));
-                            }
-                            $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                            if ($currentExpiredDate != null) {
-                                $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
-                                $isExpired = true;
-                            }
-                        }
-                    }
-                }
-                if ($item->promo) {
-                    if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
-                        $promoExpired = true;
-                        $item->promo->amount = 0;
-                    } else {
-                        $promoExpired = false;
-                    }
-                } else $promoExpired = false;
-                $item['is_promo_expired'] = $promoExpired;
-                $item['is_expired'] = $isExpired;
-                $item['manage_stock'] = $manageStock;
-                $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
-                if ($manageStock) {
-                    $item['stock'] = min($arr);
-                }
-                return $item;
+                return ProductHelper::addAttribute($item);
             });
             return response()->json($data, 200);
         } catch (\Exception $e) {

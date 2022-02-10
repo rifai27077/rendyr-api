@@ -121,7 +121,7 @@ class CashierHelper
         $service->description = $data['description'];
         $service->save();
 
-        if (isset($data['save_customer'])) {
+        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
             if ($purpose == 'update') {
                 $customer = Customer::whereId($req->customer_id)->first();
             } else {
@@ -182,7 +182,7 @@ class CashierHelper
         $delivery->no_shipping = $data['no_shipping'];
         $delivery->description = $data['description'];
         $delivery->save();
-        if (isset($data['save_customer'])) {
+        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
             if ($purpose == 'update') {
                 $customer = Customer::whereId($req->customer_id)->first();
             } else {
@@ -224,7 +224,7 @@ class CashierHelper
             $reservation->description = $data['description'];
             $reservation->save();
             // save customer
-            if (isset($data['save_customer'])) {
+            if (isset($data['save_customer']) && $data['save_customer'] == 1) {
                 if ($purpose == 'update') {
                     $customer = Customer::whereId($req->customer_id);
                     if ($customer->count() == 0) {
