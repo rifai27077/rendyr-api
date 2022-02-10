@@ -631,11 +631,13 @@ class OrderController extends Controller
                 $order->description = $originOrder->description;
                 $order->save();
                 // Query Insert Data To `order_details` Table
+                $req->tax_amount = $req->new_tax_amount;
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'split_order');
                 // Delete Old `order_details` Data
                 OrderDetail::where('order_id', $originOrder->id)->forceDelete();
-                $req['request'] = $req->origin_order_items;
                 // Query Insert Data To `order_details` Table
+                $req['request'] = $req->origin_order_items;
+                $req->tax_amount = $req->origin_tax_amount;
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'split_order');
             });
             // Return Success Message
@@ -683,8 +685,10 @@ class OrderController extends Controller
                 $order->description = $originOrder->description;
                 $order->save();
                 // Query Insert Data To `order_details` Table
+                $req->tax_amount = $req->new_tax_amount;
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'divide_order');
                 // Query Insert Data To `order_details` Table
+                $req->tax_amount = $req->origin_tax_amount;
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'divide_order');
             });
             // Return Success Message
