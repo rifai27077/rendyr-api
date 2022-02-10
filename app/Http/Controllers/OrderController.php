@@ -622,7 +622,7 @@ class OrderController extends Controller
                 $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
                 $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
                 $order->membership_discount_amount = 0;
-                $order->tax_amount = 0;
+                $order->tax_amount = $req->origin_tax_amount;
                 $order->coupon_amount = 0;
                 $order->workstate_name = $originOrder->workstate_name;
                 $order->order_type_name = $originOrder->order_type_name;
@@ -656,6 +656,7 @@ class OrderController extends Controller
                 $originOrder->total_amount = str_replace(['.', ','], ['', ''], $req->origin_total);
                 $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
                 $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
+                $originOrder->tax_amount = $req->origin_tax_amount;
                 $originOrder->save();
                 $order = new Order;
                 $order->outlet_id = $originOrder->outlet_id;
@@ -671,9 +672,9 @@ class OrderController extends Controller
                 $order->coupon_name = 'Tanpa Kupon';
                 $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
                 $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
-                $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total);
+                $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total + $req->new_tax_amount);
                 $order->membership_discount_amount = 0;
-                $order->tax_amount = 0;
+                $order->tax_amount = $req->new_tax_amount;
                 $order->coupon_amount = 0;
                 $order->workstate_name = $originOrder->workstate_name;
                 $order->order_type_name = $originOrder->order_type_name;
