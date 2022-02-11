@@ -684,26 +684,40 @@ class OrderController extends Controller
                 $order->order_type_description = $originOrder->order_type_description;
                 $order->description = $originOrder->description;
                 $order->save();
+                // save old request items
+                $originOrderRequest = $req['request'];
+                $newOrderRequest = $req['request'];
                 // Query Insert Data To `order_details` Table
                 $req->tax_amount = $req->new_tax_amount;
-                $arrNewItems = [];
-                foreach ($req->request as $item) {
-                    $item->quantity = $item->divided_quantity;
-                    array_push($newItems, $item);
+                foreach ($newOrderRequest as $key => $field) {
+                    $newOrderRequest[$key]['quantity'] = $field['divided_quantity'];
                 }
-                $req->request = $arrNewItems;
-                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'divide_order');
+                $req->merge([
+                    'request' => $newOrderRequest
+                ]);
+                CashierHelper::storeOrderDetails(
+                    $req,
+                    $order,
+                    'save_order',
+                    false,
+                    $order->customer_id,
+                    'divide_order',
+                );
                 // Query Insert Data To `order_details` Table
                 $req->tax_amount = $req->origin_tax_amount;
-                $arrOriginItems = [];
-                foreach ($req->request as $item) {
-                    $item->quantity = $item->quantity;
-                    array_push($arrOriginItems, $item);
-                }
-                $req->request = $arrOriginItems = [];
-                CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'divide_order');
+                $req->merge([
+                    'request' => $originOrderRequest
+                ]);
+                CashierHelper::storeOrderDetails(
+                    $req,
+                    $originOrder,
+                    'save_order',
+                    false,
+                    $originOrder->customer_id,
+                    'divide_order',
+                );
             });
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Memecah Order!'
@@ -789,7 +803,7 @@ class OrderController extends Controller
             $data = OrderDetail::where([
                 ['order_id', $orderId],
                 ['outlet_id', $req->outlet_id]
-                ])->get();
+            ])->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
@@ -802,13 +816,13 @@ class OrderController extends Controller
                     $stockJournal = StockJournal::where('reference_id', $data->order_id)->where('in_out', 1)->first();
                     $source_ref = '';
                     $source_name = '';
-                    if($stockJournal){
+                    if ($stockJournal) {
                         $source_ref = $stockJournal->source_ref;
-                        if($source_ref == 0){
+                        if ($source_ref == 0) {
                             $source_name = "Purchase Order";
-                        }else if($source_ref == 1){
+                        } else if ($source_ref == 1) {
                             $source_name = "Sales Order";
-                        }else if($source_ref == 2){
+                        } else if ($source_ref == 2) {
                             $source_name = "Kasir";
                         }
                     }
@@ -933,5 +947,4 @@ class OrderController extends Controller
             200
         );
     }
-
 }

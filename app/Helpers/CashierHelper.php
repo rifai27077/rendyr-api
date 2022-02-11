@@ -378,7 +378,11 @@ class CashierHelper
                         ['product_id', $item['product_id']],
                         ['order_id', $order->id]
                     ])->forceDelete();
-                    $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
+                    if ($command == 'divide_order') {
+                        $orderDetail->quantity = $item['quantity'];
+                    } else {
+                        $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
+                    }
                 } else {
                     $orderDetail->is_employee_commission = $item['is_employee_commission'];
                     $orderDetail->quantity = $item['quantity'];
