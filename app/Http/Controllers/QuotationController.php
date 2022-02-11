@@ -55,7 +55,7 @@ class QuotationController extends Controller
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'code' => 'nullable|unique:App\Models\Quotation,code,NULL,id,deleted_at,NULL',
             'customer_id' => 'required|exists:App\Models\Customer,id',
-            'address' => 'required',
+            // 'address' => 'required',
             'order_items' => 'required',
             'payment_method' => 'required',
             'payment_method_id' => 'nullable'
