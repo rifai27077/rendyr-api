@@ -161,6 +161,12 @@ class CashierController extends Controller
                 $coupon = Coupon::whereId($req->coupon_id)->first();
                 if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
                     $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
+                } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
+                    $paymentMethod = PaymentMethod::whereId($req->e_wallet_id)->first();
+                } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
+                    $paymentMethod = PaymentMethod::whereId(Constant::$PAYMENT_EDC)->first();
+                } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+                    $paymentMethod = PaymentMethod::whereId($req->bank_account)->first();
                 } else {
                     $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
                 }
@@ -257,6 +263,12 @@ class CashierController extends Controller
                 $coupon = Coupon::whereId($req->coupon_id)->first();
                 if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
                     $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
+                } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
+                    $paymentMethod = PaymentMethod::whereId($req->e_wallet_id)->first();
+                } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
+                    $paymentMethod = PaymentMethod::whereId(Constant::$PAYMENT_EDC)->first();
+                } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+                    $paymentMethod = PaymentMethod::whereId($req->bank_account)->first();
                 } else {
                     $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
                 }
