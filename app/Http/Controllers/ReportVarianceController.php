@@ -2766,6 +2766,10 @@ class ReportVarianceController extends Controller
                     ->orderBy('hour')->orderBy('product_id')
                     ->get();
 
+                foreach($data as $val){
+                    $val['final_amount'] = round($val['final_amount']);
+                }
+
                 $categories = $data->pluck('hour')->toArray();
                 $categories = array_unique($categories);
             } else if($req->date_type == "yesterday"){
@@ -2782,6 +2786,10 @@ class ReportVarianceController extends Controller
                 $data = $data->selectRaw('concat(product_name,"#",product_variance_id) as product_names, product_name, final_amount, product_id, product_variance_id ,HOUR(created_at) as hour')
                     ->orderBy('hour')->orderBy('product_id')
                     ->get();
+
+                    foreach($data as $val){
+                        $val['final_amount'] = round($val['final_amount']);
+                    }
 
                 $categories = $data->pluck('hour')->toArray();
                 $categories = array_unique($categories);
