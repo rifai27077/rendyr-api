@@ -18,8 +18,8 @@ class CreateTablesTable extends Migration
 
             // Foreign
             $table->integer('outlet_id');
-            
-            // 
+
+            //
             $table->string('floor')->nullable();
             $table->integer('capacity')->default(4);
             $table->string('name');

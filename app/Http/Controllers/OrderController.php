@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Yajra\DataTables\Facades\DataTables;
+use App\Models\OrderReservation;
 
 class OrderController extends Controller
 {
@@ -563,7 +564,9 @@ class OrderController extends Controller
     // Get Order Table Data
     public function getOrderTableData($id)
     {
-        return OrderTable::where('order_id', $id)->with('table')->get();
+        return OrderTable::where('order_id', $id)
+            ->with('table')
+            ->get();
     }
 
     // Void Order
@@ -772,6 +775,16 @@ class OrderController extends Controller
     public function getOrderDelivery(Request $req, $orderId)
     {
         $data = OrderDelivery::where([
+            ['order_id', $orderId],
+            ['outlet_id', $req->outlet_id]
+        ])->first();
+        return response()->json($data, 200);
+    }
+
+    // Get Order Reservation Detail
+    public function getOrderReservation(Request $req, $orderId)
+    {
+        $data = OrderReservation::where([
             ['order_id', $orderId],
             ['outlet_id', $req->outlet_id]
         ])->first();

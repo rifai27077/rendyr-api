@@ -555,6 +555,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/get-order-service-detail/{orderId}', 'OrderController@getOrderService');
     // Get Detail Order Delivery
     $router->get('/order/get-order-delivery-detail/{orderId}', 'OrderController@getOrderDelivery');
+    // Get Detail Order Reservation
+    $router->get('/order/get-order-reservation-detail/{orderId}', 'OrderController@getOrderReservation');
     // Check New Order
     $router->get('/order/check-new-order', 'OrderController@checkNewOrder');
     // Look Order For Delivery Order
@@ -1460,4 +1462,3 @@ $router->get('/try', 'trysort@index');
 // $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 // $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
 // $router->get('/closing-report','ClosingReportController@index');
-$router->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');

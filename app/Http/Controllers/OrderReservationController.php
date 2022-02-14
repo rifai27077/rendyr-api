@@ -111,6 +111,10 @@ class OrderReservationController extends Controller
             if ($req->endDate) {
                 $data->whereDate('reservation_date', '<=', $req->endDate);
             }
+            // filter workstate
+            if ($req->workstate_id) {
+                $data->where('workstate_id', $req->workstate_id);
+            }
             // filter customer name
             if ($req->search_customer) {
                 $data = $data->where("customer_name", "LIKE", "%$req->search_customer%");
