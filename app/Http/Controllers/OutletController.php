@@ -16,6 +16,8 @@ use App\Helpers\SellingReportHelper;
 use Illuminate\Validation\Rule;
 use App\Models\User;
 use Carbon\Carbon;
+use App\Helpers\Constant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Intervention\Image\ImageManagerStatic as Image;
@@ -517,10 +519,13 @@ class OutletController extends Controller
                         'orders' => $order,
                         'summary' => $order->sum('final_amount')
                     ];
+                    // get owner email
                     $owner = User::where([
                         ['outlet_id', $outlet->id],
-                        ['is_owner', 1]
-                    ])->first();
+                    ])->whereHas('userXRole', function(Builder $query) {
+                        $query->where('role_id', Constant::$ROLE_OWNER);
+                    })->orderBy('created_at', 'ASC')->limit(1)->first();
+                    // send mail to owner
                     Mail::to($owner->email)->send(new DailyReportEmail($data));
                     $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
                 } else {
