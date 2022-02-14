@@ -114,5 +114,21 @@ class PaymentMethodSeeder extends Seeder
         $data->description = 'GoFood';
         $data->save();
 
+        $data = new PaymentMethod;
+        $data->outlet_id = 0;
+        $data->name = 'Shopee Food';
+        $data->image = 'kasair/image/ojek-online-logo/shopee-food-logo.png';
+        $data->is_e_wallet = '2';
+        $data->description = 'Shopee Food';
+        $data->save();
+
+        $data = new PaymentMethod;
+        $data->outlet_id = 0;
+        $data->name = 'Traveloka Eats';
+        $data->image = 'kasair/image/ojek-online-logo/traveloka-eats.png';
+        $data->is_e_wallet = '2';
+        $data->description = 'Traveloka Eats';
+        $data->save();
+
     }
 }

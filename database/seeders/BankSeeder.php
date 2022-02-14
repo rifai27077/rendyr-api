@@ -17,14 +17,26 @@ class BankSeeder extends Seeder
         // Seed Table
         $db = new Bank;
         $db->name = 'BCA';
-        $db->image = 'bank-bca.png';
+        $db->image = 'kasair/image/bank/bank-bca.png';
         $db->description = 'Bank BCA';
         $db->save();
 
         $db = new Bank;
         $db->name = 'BRI';
-        $db->image = 'bank-bri.png';
+        $db->image = 'kasair/image/bank/bank-bri.png';
         $db->description = 'Bank BRI';
+        $db->save();
+
+        $db = new Bank;
+        $db->name = 'BNI';
+        $db->image = 'kasair/image/bank/bank-bni.png';
+        $db->description = 'Bank BNI';
+        $db->save();
+
+        $db = new Bank;
+        $db->name = 'Mandiri';
+        $db->image = 'kasair/image/bank/bank-mandiri.png';
+        $db->description = 'Bank Mandiri';
         $db->save();
 
     }
