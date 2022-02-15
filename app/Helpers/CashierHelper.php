@@ -216,6 +216,7 @@ class CashierHelper
             $reservation->workstate_id = $workstate->id;
             $reservation->workstate_name = $workstate->name;
             $reservation->reservation_date = $data['reservation_date'];
+            $reservation->reservation_end_date = $data['reservation_end_date'];
             $reservation->time_begin = $data['time_begin'];
             $reservation->time_end = $data['time_end'];
             $reservation->customer_name = $data['customer_name'];

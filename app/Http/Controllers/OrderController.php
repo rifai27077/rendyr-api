@@ -798,7 +798,6 @@ class OrderController extends Controller
         // Return DataTable
         return DataTables::of($data->orderBy('created_at', 'DESC')->get())
             ->addIndexColumn()
-            ->rawColumns(['action'])
             ->make(true);
     }
 
