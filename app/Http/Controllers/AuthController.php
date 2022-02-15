@@ -75,8 +75,11 @@ class AuthController extends Controller
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $user = User::where('email', $req->email)->first();
-            if ($user == null) $arr = EmailActivationHelper::createCompleteUserAccount($req, $user);
-            else $arr = EmailActivationHelper::continueCompleteUserAccount($req, $user);
+            if ($user == null) {
+                $arr = EmailActivationHelper::createCompleteUserAccount($req, $user);
+            } else {
+                $arr = EmailActivationHelper::continueCompleteUserAccount($req, $user);
+            }
             return response()->json([
                 'title' => 'success',
                 'message' => 'Pembuatan Akun Berhasil, Check Email Anda Untuk Aktivasi Akun',
@@ -123,14 +126,11 @@ class AuthController extends Controller
                 if (Hash::check($req->password, $user->password)) {
                     ProductHelper::rated($user->outlet_id);
                     $today = Carbon::now()->format('Y-m-d');
-                    // Check if logged in today
-                    $outletLoginToday = Usage::where(
-                        [
-                            ['outlet_id', $user->outlet_id],
-                            ['usage_date', $today],
-                        ]
-                    )->first();
-
+                    // check if logged in today
+                    $outletLoginToday = Usage::where([
+                        ['outlet_id', $user->outlet_id],
+                        ['usage_date', $today],
+                    ])->first();
                     if (!$outletLoginToday) {
                         // reduce active period
                         $activePeriod = Outlet::find($user->outlet_id);
@@ -145,20 +145,17 @@ class AuthController extends Controller
                         $usage->save();
                     }
 
-                    $userLoginToday = Usage::where(
-                        [
-                            ['outlet_id', $user->outlet_id],
-                            ['user_id', $user->id],
-                            ['usage_date', $today]
-                        ]
-                    )->first();
+                    $userLoginToday = Usage::where([
+                        ['outlet_id', $user->outlet_id],
+                        ['user_id', $user->id],
+                        ['usage_date', $today]
+                    ])->first();
 
                     if (!$userLoginToday) {
                         $usage = new Usage();
                         $usage->outlet_id = $user->outlet_id;
                         $usage->user_id = $user->id;
                         $usage->usage_date = $today;
-                        // $usage->is_first_login = 0;
                         $usage->save();
                     }
 
@@ -306,5 +303,4 @@ class AuthController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

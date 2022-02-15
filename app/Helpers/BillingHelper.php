@@ -6,7 +6,6 @@ use App\Models\Billing;
 use App\Models\CompanyReferal;
 use App\Models\SubscriptionPackage;
 use App\Models\Outlet;
-use App\Models\Usage;
 use Carbon\Carbon;
 
 class BillingHelper
@@ -54,10 +53,8 @@ class BillingHelper
     public static function outletStatus($outlet_id)
     {
         $response = [];
-
         // day to outlet end_date
         $dayDiff = BillingHelper::getEndDate($outlet_id);
-
         // Check is Outlet been subscribe
         $isSubscribe = Billing::where([
             ['outlet_id', $outlet_id],
@@ -65,7 +62,7 @@ class BillingHelper
         ]);
         $isSubscribe->count() != 0 ? $subscribe = true : $subscribe = false;
 
-        if (!$subscribe) {      // Not Subscribed
+        if (!$subscribe) { // Not Subscribed
             if ($dayDiff == 0) {
                 $message = 'Mode Gratis Akan Berakhir Hari Ini';
             } else if ($dayDiff < 0) {
@@ -80,7 +77,7 @@ class BillingHelper
                 'message' => $message,
                 'outlet_message' => $outletMessage,
             ];
-        } else if ($subscribe) {    // Subscribed
+        } else if ($subscribe) { // Subscribed
             $isSubscribe = $isSubscribe->orderByDesc('created_at', 'DESC')->first();
             if ($dayDiff > 0) {
                 if ($isSubscribe->workstate_id == 12) {
@@ -105,7 +102,7 @@ class BillingHelper
                 } else if ($isSubscribe->workstate_id == 14) {
                     $response = [
                         'status' => 'confirmed',
-                        'message' => 'Pembayaran Sudah Dikonfirmasi Oleh Admin, Selamat Menikmati Layanan Kasair',
+                        'message' => 'Voucher langganan anda tersisa ' . $dayDiff . ' hari',
                         'day_diff' => $dayDiff,
                         'package' => SubscriptionPackage::whereId($isSubscribe->subscription_package_id)->first(),
                         'workstate_id' => $isSubscribe->workstate_id,
@@ -113,7 +110,6 @@ class BillingHelper
                     ];
                 }
             } else {
-                // $dayDiff += 14;
                 if ($dayDiff == 0) {
                     $response = [
                         'status' => 'grace-period',

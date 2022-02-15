@@ -137,7 +137,7 @@ class EmailActivationHelper
             $websiteImage = [];
             $a = 1;
             while ($a <= 8) {
-                array_push($websiteImage, 'default-slider.svg');
+                array_push($websiteImage, 'kasair/image/outlet-website/default-slider.svg');
                 $a++;
             }
             $featureSetting = [];

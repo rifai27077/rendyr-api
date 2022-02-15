@@ -72,7 +72,6 @@ class OutletController extends Controller
     public function __construct()
     {
         try {
-
             // Query Data
             $data = Product::has('productCategory')->where('selling_type_id', 1)->get();
             return DataTables::of($data)
@@ -120,7 +119,6 @@ class OutletController extends Controller
             // Response
             return response()->json($data[0]);
         } catch (\Exception $e) {
-
             // return error
             return response()->json($e->getMessage(), 500);
         }

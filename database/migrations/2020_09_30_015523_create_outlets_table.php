@@ -60,7 +60,7 @@ class CreateOutletsTable extends Migration
             $table->integer('is_suspended')->default(0);
             $table->date('start_date')->default($dateStart);
             $table->date('end_date')->default($dateEnd);
-            $table->integer('active_period')->default(0);
+            $table->integer('active_period')->default(14);
             $table->text('description')->default('');
             $table->integer('feature_preset');
             $table->softDeletes();
