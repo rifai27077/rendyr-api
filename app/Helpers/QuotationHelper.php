@@ -33,11 +33,12 @@ class QuotationHelper
             $detail->quantity = $value->quantity;
             $detail->unit_amount = str_replace('.', '', $value->product_price);
             $detail->amount = $value->subtotal;
-            $detail->total_amount = $req->total_amount;
-            $taxAmount = $detail->total_amount * 0.10;
-            $detail->final_amount = $req->final_amount;
+            $taxAmount = $detail->amount * 0.10;
+            $detail->total_amount = $detail->amount;
+            $detail->final_amount = $detail->amount + $taxAmount;
             $detail->item_notes = '';
             $detail->save();
         }
     }
+
 }
