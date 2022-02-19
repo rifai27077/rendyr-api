@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\MarketingFeeHistory;
 use App\Models\MarketingPartner;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class MarketingPartnerController extends Controller
 {
@@ -97,16 +100,22 @@ class MarketingPartnerController extends Controller
         }
         try {
             $data = new MarketingPartner();
-            $data->profile_image = 'default-profile.svg';
-            // If Has File
+            $filePath = "kasair/image/marketing-partner/default-profile.svg";
+            // upload image s3
+            $dt = Carbon::now();
+            $year = Carbon::parse($dt)->format('Y');
+            $month = Carbon::parse($dt)->format('m');
             if ($req->hasFile('profile_image')) {
                 $image = $req->file('profile_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/profile'), $imageName);
-                $data->profile_image = $imageName;
+                $compressedImg = Image::make($image->getRealPath());
+                $compressedImg->encode('jpg', 70);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/marketing-partner/" . $imageName;
+                Storage::disk('s3')->put($filePath, $compressedImg);
             }
             $data->outlet_id = $req->outlet_id;
             $data->name = $req->name;
+            $data->profile_image = $filePath;
             $data->email = $req->email;
             $data->phone = $req->phone;
             $data->instagram = $req->has('instagram') ? $req->instagram : '';
@@ -135,20 +144,24 @@ class MarketingPartnerController extends Controller
         }
         try {
             $data = MarketingPartner::whereId($id)->first();
-            $oldProfileImage = $data->profile_image;
-            // If Has File
+            // upload image s3
             if ($req->hasFile('profile_image')) {
-                // Delete Old Image
-                if ($oldProfileImage != 'default-profile.svg') {
-                    if (file_exists(public_path('image/marketing-partner/' . $oldProfileImage))) {
-                        unlink(public_path('image/marketing-partner/' . $oldProfileImage));
+                // delete old image
+                if ($data->profile_image !== 'kasair/image/marketing-partner/default-profile.svg') {
+                    if (Storage::disk('s3')->exists($data->profile_image)) {
+                        Storage::disk('s3')->delete($data->profile_image);
                     }
                 }
-                // Upload New
+                $dt = Carbon::now();
+                $year = Carbon::parse($dt)->format('Y');
+                $month = Carbon::parse($dt)->format('m');
                 $image = $req->file('profile_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('image/profile'), $imageName);
-                $data->profile_image = $imageName;
+                $compressedImg = Image::make($image->getRealPath());
+                $compressedImg->encode('jpg', 70);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/marketing-partner/" . $imageName;
+                Storage::disk('s3')->put($filePath, $compressedImg);
+                $data->profile_image = $filePath;
             }
             $data->outlet_id = $req->outlet_id;
             $data->name = $req->name;
@@ -175,10 +188,19 @@ class MarketingPartnerController extends Controller
     public function delete($id)
     {
         try {
-            // Delete Data
-            MarketingPartner::whereId($id)->delete();
-
-            // Return Success Message
+            $data = MarketingPartner::find($id);
+            if (!$data) {
+                return response()->make('', 204);
+            }
+            // delete image
+            if ($data->profile_image != 'kasair/image/marketing-partner/default-profile.svg') {
+                if (Storage::disk('s3')->exists($data->profile_image)) {
+                    Storage::disk('s3')->delete($data->profile_image);
+                }
+            }
+            // delete data
+            $data->delete();
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
@@ -187,4 +209,5 @@ class MarketingPartnerController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
