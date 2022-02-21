@@ -38,7 +38,7 @@ class XenditController extends Controller
             $data->outlet_name = $req->outlet_name;
             $data->subscription_package_name = $package->name;
             $data->subscription_package_duration = $package->days;
-            $data->subscription_package_price = $package->price_before - $referalDiscount;
+            $data->subscription_package_price = ($package->price*$package->days) - $referalDiscount;
             // $data->tax_amount = $req->ppn;
             $data->workstate_name = 'Unpaid';
             $data->save();
@@ -47,9 +47,9 @@ class XenditController extends Controller
             $amountXendit = 0;
             if (intVal($package->price_before) != 0) {
                 // $amountXendit = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
-                $amountXendit = $package->price_before + $req->ppn - $xenditReferalDiscount;
+                $amountXendit = ($package->price*$package->days) + $req->ppn - $xenditReferalDiscount;
             } else {
-                $amountXendit = $package->price_before + $req->ppn - $xenditReferalDiscount;
+                // $amountXendit = $package->price_before + $req->ppn - $xenditReferalDiscount;
             }
             // Query Data
             Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
