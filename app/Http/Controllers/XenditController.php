@@ -55,10 +55,7 @@ class XenditController extends Controller
             Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
 
             $params = [
-                // PROD
-                'external_id' => 'KSR-#' . strtotime($data->created_at),
-                // DEV
-                // 'external_id' => 'KSRDEV-#' . strtotime($data->created_at),
+                'external_id' => env('XENDIT_INV') . strtotime($data->created_at),
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => $amountXendit
@@ -70,10 +67,7 @@ class XenditController extends Controller
             // update billing
             $bill = Billing::find($data->id);
             $bill->xendit_invoice_id = $createInvoice['id'];
-            // prod
-            $bill->invoice_id = 'KSR-#' . strtotime($data->created_at);
-            // DEV
-            // $bill->invoice_id = 'KSRDEV-#' . strtotime($data->created_at);
+            $bill->invoice_id = env('XENDIT_INV') . strtotime($data->created_at);
             $bill->save();
 
             // Return JSON
