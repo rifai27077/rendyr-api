@@ -68,40 +68,6 @@ class OutletController extends Controller
         ]);
     }
 
-    // Construktor
-    public function __construct()
-    {
-        try {
-            // Query Data
-            $data = Product::has('productCategory')->where('selling_type_id', 1)->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) {
-                    $url = 'product';
-                    return view('component.action_column', compact('data', 'url'))->render();
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->addColumn('product_image', function ($data) {
-                    return view('component.image_column', compact('data'));
-                })
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
-                })
-
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
     // Get All Data
     public function index(Request $req)
     {
