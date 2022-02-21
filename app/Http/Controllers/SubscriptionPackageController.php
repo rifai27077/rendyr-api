@@ -61,7 +61,7 @@ class SubscriptionPackageController extends Controller
     {
         try {
             // Query Data
-            $data = SubscriptionPackage::whereIn('id', [1, 2, 3])->get();
+            $data = SubscriptionPackage::whereIn('id', [1, 2, 3,4,5,6])->get();
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -76,7 +76,7 @@ class SubscriptionPackageController extends Controller
     {
         try {
             // Query Data
-            $data = SubscriptionPackage::whereIn('id', [4, 5, 6])->get();
+            $data = SubscriptionPackage::whereIn('id', [7, 8, 9])->get();
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
