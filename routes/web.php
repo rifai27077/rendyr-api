@@ -790,6 +790,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product/graphic-history/{id}', 'ProductController@graphicHistory');
     // Sementara
     $router->get('/product-varian/get-product-varian/{product_id}', 'ProductController@getProductVarian');
+    $router->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');
     $router->get('/select-product-varian', 'ProductController@selectProductVarian');
     $router->post('/store-product-varian-relation', 'ProductController@storeProductVarian');
     $router->put('/change-product-varian-additinal-price', 'ProductController@changeProductVarianAdditionalPrice');
@@ -1460,5 +1461,3 @@ $router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 // $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
-// $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
-// $router->get('/closing-report','ClosingReportController@index');
