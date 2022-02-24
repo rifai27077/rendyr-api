@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\BillingHelper;
 use App\Helpers\Constant;
 use Xendit\Xendit;
 
@@ -26,7 +27,7 @@ class XenditController extends Controller
 
             $data = new Billing;
             $data->company_id = $req->company_id;
-            if ($req->has_referal_discount == 1) {
+            if ($req->has_referal_discount == 1 && $package->id != 1) {
                 $referalDiscount = intval($package->price) * (Constant::$COMPANY_REFERAL_DISCOUNT / 100);
                 $xenditReferalDiscount = $referalDiscount * $package->days;
                 $data->is_referal_discount = 1;
@@ -38,7 +39,8 @@ class XenditController extends Controller
             $data->outlet_name = $req->outlet_name;
             $data->subscription_package_name = $package->name;
             $data->subscription_package_duration = $package->days;
-            $data->subscription_package_price = ($package->price*$package->days) - $referalDiscount;
+            $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
+            // $data->subscription_package_price = ($package->price*$package->days) - $referalDiscount;
             // $data->tax_amount = $req->ppn;
             $data->workstate_name = 'Unpaid';
             $data->save();
@@ -47,7 +49,8 @@ class XenditController extends Controller
             $amountXendit = 0;
             if (intVal($package->price_before) != 0) {
                 // $amountXendit = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
-                $amountXendit = ($package->price*$package->days) + $req->ppn - $xenditReferalDiscount;
+                // $amountXendit = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
+                $amountXendit = $data->subscription_package_price;
             } else {
                 // $amountXendit = $package->price_before + $req->ppn - $xenditReferalDiscount;
             }
@@ -111,9 +114,10 @@ class XenditController extends Controller
                     'is_suspended' => 0
                 ]);
 
-
                 // give fee to referal code owner - TODO
-                // BillingHelper::addReferalFee($bill);
+                if ($bill->subscription_package_id != 1) {
+                    BillingHelper::addReferalFee($bill);
+                }
 
                 // Set Billing Status
                 $bill->update([
@@ -126,7 +130,6 @@ class XenditController extends Controller
                     'workstate_id' => 14,
                     'workstate_name' => 'Paid'
                 ]);
-
             } catch (\Exception $e) {
 
                 // Return Exception Message

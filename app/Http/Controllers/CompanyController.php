@@ -209,7 +209,7 @@ class CompanyController extends Controller
                 'purpose' => 'new-outlet',
                 'outlet_pin' => Crypt::decrypt($outlet->outlet_pin),
             ];
-            Mail::to($req->user_email)->subject('Selamat, Akun KASAIR Anda telah aktif')->send(new SuccessActivationEmail($data));
+            Mail::to($req->user_email)->send(new SuccessActivationEmail($data));
             // response
             return response()->json([
                 'title' => 'success',
