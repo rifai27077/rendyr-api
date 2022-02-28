@@ -1113,7 +1113,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Xendit Api
      */
     $router->post('/xendit/invoice/create', 'XenditController@createInvoice');
-    // $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
+    $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 
     /**
      * Role Route
