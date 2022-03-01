@@ -945,6 +945,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/po/{id}', 'PoController@update');
     $router->delete('/po/{id}', 'PoController@delete');
 
+    /**
+     * Xendit Api
+     */
+    $router->post('/xendit/invoice/create', 'XenditController@createInvoice');
+    
 
     /**
      * Report Route
@@ -1108,12 +1113,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/quotation-detail/{id}', 'QuotationController@deleteDetail');
     // get by quotation id (not Datatable)
     $router->get('/quotation-detail/get-by-quotation-id/{quotationId}', 'QuotationDetailController@getByQuotationId');
-
-    /**
-     * Xendit Api
-     */
-    $router->post('/xendit/invoice/create', 'XenditController@createInvoice');
-    $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 
     /**
      * Role Route
@@ -1456,8 +1455,13 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/usages', 'UsageController@index');
 });
 
+/**
+ * Xendit Api
+ */
+// matter not inside authorized endpoint
+$router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
+
 // Test Route
 $router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
-// $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
