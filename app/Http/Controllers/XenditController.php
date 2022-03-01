@@ -94,8 +94,6 @@ class XenditController extends Controller
                 // get billing
                 $bill = Billing::where('invoice_id', $req->invoice_id)->first();
 
-
-
                 // Query Insert Data
                 $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
                 $outlet = Outlet::whereId($bill->outlet_id)->first();
