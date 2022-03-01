@@ -139,6 +139,3 @@ class XenditController extends Controller
     }
 
 }
-
-
-
