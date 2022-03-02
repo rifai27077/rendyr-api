@@ -20,7 +20,7 @@ class CashierController extends Controller
 {
 
     // validation
-    public function validation($req)
+    public function validation($req, $isCheckout = true)
     {
         $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
@@ -28,17 +28,19 @@ class CashierController extends Controller
             'product_id.*' => 'required|numeric|exists:App\Models\Product,id',
             'quantity.*' => 'required|numeric'
         ];
-        if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
-            $rules['bank_account'] = 'required|exists:\App\Models\PaymentMethod,id';
-        } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
-            $rules['bank_id'] = 'required|exists:\App\Models\Bank,id';
-            $rules['struct_edc'] = 'required';
-            $rules['card_type'] = 'required';
-            $rules['card_number'] = 'required|numeric';
-        } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
-            $rules['e_wallet_id'] = 'required';
-        } else if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
-            $rules['other_payment_method'] = 'required';
+        if ($isCheckout) {
+            if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+                $rules['bank_account'] = 'required|exists:\App\Models\PaymentMethod,id';
+            } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
+                $rules['bank_id'] = 'required|exists:\App\Models\Bank,id';
+                $rules['struct_edc'] = 'required';
+                $rules['card_type'] = 'required';
+                $rules['card_number'] = 'required|numeric';
+            } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
+                $rules['e_wallet_id'] = 'required';
+            } else if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
+                $rules['other_payment_method'] = 'required';
+            }
         }
         return Validator::make($req->all(), $rules, [
             'required' => ':attribute harus diisi',
@@ -157,7 +159,7 @@ class CashierController extends Controller
             return response()->json($validator->errors(), 422);
         }
         try {
-            $order = DB::transaction(function () use ($req) {
+            return DB::transaction(function () use ($req) {
                 $coupon = Coupon::whereId($req->coupon_id)->first();
                 if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
                     $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
@@ -225,26 +227,25 @@ class CashierController extends Controller
                 }
                 // Query Insert Data To `order_details` Table
                 CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
-                return $order;
+                $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
+                // Return Success Message
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Transaksi Berhasil',
+                    'outletName' => $order->outlet->name,
+                    'outletAddress' => $order->outlet->address,
+                    'structDate' => $structDate,
+                    'structNumber' => $order->payment->payment_code,
+                    'changeAmount' => $order->payment->change_amount,
+                    'couponAmount' => $order->coupon_amount,
+                    'taxAmount' => $order->tax_amount,
+                    'paymentAmount' => $order->payment->payment_amount,
+                    'voucherName' => $order->coupon_name,
+                    'paymentMethodName' => $order->payment->payment_method_name,
+                    'totalAfterDiscount' => $order->final_amount,
+                    'notes' => $order->description
+                ]);
             });
-            $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Transaksi Berhasil',
-                'outletName' => $order->outlet->name,
-                'outletAddress' => $order->outlet->address,
-                'structDate' => $structDate,
-                'structNumber' => $order->payment->payment_code,
-                'changeAmount' => $order->payment->change_amount,
-                'couponAmount' => $order->coupon_amount,
-                'taxAmount' => $order->tax_amount,
-                'paymentAmount' => $order->payment->payment_amount,
-                'voucherName' => $order->coupon_name,
-                'paymentMethodName' => $order->payment->payment_method_name,
-                'totalAfterDiscount' => $order->final_amount,
-                'notes' => $order->description
-            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -259,7 +260,7 @@ class CashierController extends Controller
             return response()->json($validator->errors(), 422);
         }
         try {
-            $order = DB::transaction(function () use ($req) {
+            return DB::transaction(function () use ($req) {
                 $coupon = Coupon::whereId($req->coupon_id)->first();
                 if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
                     $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
@@ -329,26 +330,25 @@ class CashierController extends Controller
                 OrderDetail::where('order_id', $req->order_id)->forceDelete();
                 // Query Insert Data To `order_details` Table
                 CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
-                return $order;
+                $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
+                // Return Success Message
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Transaksi Berhasil!',
+                    'outletName' => $order->outlet->name,
+                    'outletAddress' => $order->outlet->address,
+                    'structDate' => $structDate,
+                    'structNumber' => $order->payment->payment_code,
+                    'changeAmount' => $order->payment->change_amount,
+                    'couponAmount' => $order->coupon_amount,
+                    'taxAmount' => $order->tax_amount,
+                    'paymentAmount' => $order->payment->payment_amount,
+                    'voucherName' => $order->coupon_name,
+                    'paymentMethodName' => $order->payment->payment_method_name,
+                    'totalAfterDiscount' => $order->final_amount,
+                    'notes' => $order->description
+                ]);
             });
-            // Return Success Message
-            $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Transaksi Berhasil!',
-                'outletName' => $order->outlet->name,
-                'outletAddress' => $order->outlet->address,
-                'structDate' => $structDate,
-                'structNumber' => $order->payment->payment_code,
-                'changeAmount' => $order->payment->change_amount,
-                'couponAmount' => $order->coupon_amount,
-                'taxAmount' => $order->tax_amount,
-                'paymentAmount' => $order->payment->payment_amount,
-                'voucherName' => $order->coupon_name,
-                'paymentMethodName' => $order->payment->payment_method_name,
-                'totalAfterDiscount' => $order->final_amount,
-                'notes' => $order->description
-            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -358,7 +358,7 @@ class CashierController extends Controller
     // Store
     public function store(Request $req)
     {
-        $validator = $this->validation($req);
+        $validator = $this->validation($req, false);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
@@ -423,7 +423,7 @@ class CashierController extends Controller
     // Update
     public function update(Request $req)
     {
-        $validator = $this->validation($req);
+        $validator = $this->validation($req, false);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
