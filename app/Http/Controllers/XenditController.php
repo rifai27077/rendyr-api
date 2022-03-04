@@ -39,11 +39,16 @@ class XenditController extends Controller
             $data->outlet_name = $req->outlet_name;
             $data->subscription_package_name = $package->name;
             $data->subscription_package_duration = $package->days;
-            $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
+            if ($package->feature == null && $package->feature == "") {
+                $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
+            } else {
+                $data->subscription_package_price = $package->price + $req->ppn - $xenditReferalDiscount;
+            }
             // $data->subscription_package_price = ($package->price*$package->days) - $referalDiscount;
             // $data->tax_amount = $req->ppn;
             $data->workstate_name = 'Unpaid';
             $data->save();
+
 
             // define xendit amount
             $amountXendit = 0;
@@ -52,8 +57,11 @@ class XenditController extends Controller
                 // $amountXendit = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
                 $amountXendit = $data->subscription_package_price;
             } else {
+                $amountXendit = $data->subscription_package_price;
+
                 // $amountXendit = $package->price_before + $req->ppn - $xenditReferalDiscount;
             }
+
             // Query Data
             Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
 
@@ -72,6 +80,7 @@ class XenditController extends Controller
             $bill->xendit_invoice_id = $createInvoice['id'];
             $bill->invoice_id = env('XENDIT_INV') . strtotime($data->created_at);
             $bill->save();
+
 
             // Return JSON
             return response()->json([
@@ -137,5 +146,4 @@ class XenditController extends Controller
             }
         }
     }
-
 }
