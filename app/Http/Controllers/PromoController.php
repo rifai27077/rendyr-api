@@ -109,7 +109,7 @@ class PromoController extends Controller
             }
             $data->start_date_ymd = date('Y-m-d', strtotime($data->start_date));
             $data->end_date_ymd = date('Y-m-d', strtotime($data->end_date));
-            if($data->promo_type != null){
+            if ($data->promo_type != null) {
                 $data->is_promo_type_deleted = $data->promoType->trashed();
             }
             return response()->json($data);
@@ -309,5 +309,4 @@ class PromoController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
