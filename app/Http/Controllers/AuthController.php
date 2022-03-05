@@ -80,10 +80,11 @@ class AuthController extends Controller
             } else {
                 $arr = EmailActivationHelper::continueCompleteUserAccount($req, $user);
             }
+            $token = $arr['user']->createToken('KasairToken');
             return response()->json([
                 'title' => 'success',
                 'message' => 'Pembuatan Akun Berhasil, Check Email Anda Untuk Aktivasi Akun',
-                'token' => $arr['user']->createToken('KasairToken')->accessToken,
+                'token' => $token->accessToken,
                 'user_id' => $arr['user']->id,
                 'user_name' => explode(' ', $arr['user']->name)[0],
                 'unique' => $arr['activation']->token,
@@ -159,10 +160,12 @@ class AuthController extends Controller
                         $usage->save();
                     }
 
+                    $token = $user->createToken('KasairToken');
+
                     return response()->json([
                         'title' => 'success',
                         'message' => 'Sign In Berhasil',
-                        'token' => $user->createToken('KasairToken')->accessToken,
+                        'token' => $token->accessToken,
                         'user_id' => $user->id,
                         'user_name' => explode(" ", $user->name)[0],
                         'user_email' => $user->email,

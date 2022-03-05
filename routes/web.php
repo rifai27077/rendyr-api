@@ -949,7 +949,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Xendit Api
      */
     $router->post('/xendit/invoice/create', 'XenditController@createInvoice');
-    
+
 
     /**
      * Report Route

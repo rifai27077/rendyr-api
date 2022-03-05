@@ -1106,6 +1106,9 @@ class ProductController extends Controller
             $data = Product::has('productCategory')->where([
                 ['promo_id', null],
                 ['outlet_id', $req->outlet_id]
+            ])->orWhere([
+                ['promo_id', 1],
+                ['outlet_id', $req->outlet_id]
             ]);
             return DataTables::of($data->get())
                 ->addIndexColumn()
