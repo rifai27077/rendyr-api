@@ -103,7 +103,7 @@ class BillingController extends Controller
         try {
 
             // Query Data
-            $data = Billing::whereId($id)->first();
+            $data = Billing::whereId($id)->with('subscriptionPackage')->first();
 
             // Return JSON
             return response()->json($data);
