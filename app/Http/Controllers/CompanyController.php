@@ -25,7 +25,7 @@ class CompanyController extends Controller
     {
         // validation
         $rules = [
-            'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'company_id' => 'required|numeric|exists:App\Models\Company,id',
             'name' => 'required|min:3',
             'store_type' => 'required',
             'phone' => 'required|numeric',
@@ -202,6 +202,7 @@ class CompanyController extends Controller
             $outlet->description = $req->description;
             $outlet->end_date = $dateEnd;
             $outlet->feature_preset = 1;
+            $outlet->active_period = -1;
             $outlet->save();
             // Send E-mail
             $data = [
@@ -213,7 +214,7 @@ class CompanyController extends Controller
             // response
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Menambah Outlet!, Pin Outlet Akan Dikirim ke Email kamu'
+                'message' => 'Berhasil Menambah Outlet!'
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);

@@ -1453,6 +1453,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Index Page
     $router->get('/usages', 'UsageController@index');
+    $router->post('/usage', 'UsageController@store');
 });
 
 /**

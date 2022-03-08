@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\BillingHelper;
+use App\Helpers\Constant;
 use App\Helpers\ProductHelper;
 use App\Helpers\EmailActivationHelper;
 use App\Models\User;
@@ -132,18 +133,20 @@ class AuthController extends Controller
                         ['outlet_id', $user->outlet_id],
                         ['usage_date', $today],
                     ])->first();
-                    if (!$outletLoginToday) {
+                    if (!$outletLoginToday && $user->userXRole->role_id != Constant::$ROLE_OWNER) {
                         // reduce active period
                         $activePeriod = Outlet::find($user->outlet_id);
-                        $activePeriod->active_period -= 1;
-                        $activePeriod->save();
-                        // insert first person login
-                        $usage = new Usage();
-                        $usage->outlet_id = $user->outlet_id;
-                        $usage->user_id = $user->id;
-                        $usage->usage_date = $today;
-                        $usage->is_first_login = 1;
-                        $usage->save();
+                        if ($activePeriod->active_period >= 0) {
+                            $activePeriod->active_period -= 1;
+                            $activePeriod->save();
+                            // insert first person login
+                            $usage = new Usage();
+                            $usage->outlet_id = $user->outlet_id;
+                            $usage->user_id = $user->id;
+                            $usage->usage_date = $today;
+                            $usage->is_first_login = 1;
+                            $usage->save();
+                        }
                     }
 
                     $userLoginToday = Usage::where([
@@ -152,7 +155,7 @@ class AuthController extends Controller
                         ['usage_date', $today]
                     ])->first();
 
-                    if (!$userLoginToday) {
+                    if (!$userLoginToday && $user->userXRole->role_id != Constant::$ROLE_OWNER) {
                         $usage = new Usage();
                         $usage->outlet_id = $user->outlet_id;
                         $usage->user_id = $user->id;

@@ -38,7 +38,7 @@ class ProductController extends Controller
             'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
             'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
             'uom_id' => 'required|exists:uom,id',
-            'product_image' => 'nullable|mimes:jpeg,jpg,png|max:512',
+            'product_image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'name' => 'required|max:255',
             'sales_price' => 'required',
             'unit_price' => 'nullable',
@@ -48,7 +48,7 @@ class ProductController extends Controller
         $this->messages = [
             '*.required' => 'Kolom :attribute tidak boleh kosong',
             'product_image.mimes' => ':attribute harus berformat JPEG, JPG, PNG',
-            'product_image.max' => 'Ukuran maksimal :attribute 512Kb',
+            'product_image.max' => 'Ukuran maksimal :attribute 5Mb',
         ];
         $this->attributes = [
             'outlet_id' => 'Outlet',
