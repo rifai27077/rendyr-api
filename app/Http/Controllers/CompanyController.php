@@ -253,7 +253,6 @@ class CompanyController extends Controller
             }
             $outlet->name = $req->name;
             $outlet->address = $req->address;
-            $outlet->image = $imageName;
             $outlet->phone = $req->phone;
             $outlet->description = $req->description;
             $outlet->save();

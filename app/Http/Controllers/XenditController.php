@@ -117,9 +117,13 @@ class XenditController extends Controller
                 }
 
                 // Set Outlet End Date
+                $newActivePeriod = $outlet->active_period;
+                if ($newActivePeriod < 0) {
+                    $newActivePeriod = 0;
+                }
                 $outlet->update([
                     'end_date' => $endDate,
-                    'active_period' => $outlet->active_period + $subscription->days,
+                    'active_period' => $newActivePeriod + $subscription->days,
                     'is_suspended' => 0
                 ]);
 

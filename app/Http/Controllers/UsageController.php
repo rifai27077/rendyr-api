@@ -118,9 +118,9 @@ class UsageController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['usage_date', $today],
             ])->first();
+            // reduce active period
+            $activePeriod = Outlet::find($req->outlet_id);
             if (!$outletLoginToday) {
-                // reduce active period
-                $activePeriod = Outlet::find($req->outlet_id);
                 if ($activePeriod->active_period >= 0) {
                     $activePeriod->active_period -= 1;
                     $activePeriod->save();
@@ -134,7 +134,8 @@ class UsageController extends Controller
                 }
             }
             return response()->json([
-                'title' => 'success'
+                'title' => 'success',
+                'active_period' => $activePeriod->active_period
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
