@@ -279,9 +279,17 @@ class SellingReportHelper
     {
         return Payment::where([
             ['outlet_id', $outletId],
+            ['created_at', '>=', $timeOpen],
             ['is_void', 1],
-            ['created_at', '>=', $timeOpen]
         ])->sum('final_amount');
+    }
+
+    public static function getTodayVoidCount($outletId, $timeOpen) {
+        return Order::where([
+            ['outlet_id', $outletId],
+            ['created_at', '>=', $timeOpen],
+            ['workstate_id', Constant::$ORDER_VOID],
+        ])->count();
     }
 
     public static function insertOpeningReport(Request $req, $outletId)
@@ -330,6 +338,7 @@ class SellingReportHelper
         $report->total_balance = $report->total_cash_balance + $report->total_non_cash_selling;
         $report->total_selling_amount = $report->total_cash_selling + $report->total_non_cash_selling;
         $report->refund_amount = SellingReportHelper::getTodayRefundAmount($outletId, $report->time_open);
+        $report->void_count = SellingReportHelper::getTodayVoidCount($outletId, $report->time_open);
         $report->paid_transaction_count = SellingReportHelper::getTodayPaidTransactionCount($outletId, $report->time_open);
         $report->unpaid_transaction_count = SellingReportHelper::getTodayUnpaidTransactionCount($outletId, $report->time_open);
         $report->unpaid_order_amount = SellingReportHelper::getTodayUnpaidOrderAmount($outletId, $report->time_open);

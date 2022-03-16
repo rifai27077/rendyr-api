@@ -63,6 +63,7 @@ $app->singleton(
 $app->configure('app');
 $app->configure('auth');
 $app->configure('filesystems');
+$app->configure('databasenew');
 
 /*
 |--------------------------------------------------------------------------
@@ -122,6 +123,7 @@ $app->register(\Intervention\Image\ImageServiceProvider::class);
 // Configure MailServiceProvider
 $app->configure('mail');
 
+// Configure Pusher
 $app->configure('broadcasting');
 
 $app->alias('mail.manager', Illuminate\Mail\MailManager::class);

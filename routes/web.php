@@ -790,6 +790,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product/graphic-history/{id}', 'ProductController@graphicHistory');
     // Sementara
     $router->get('/product-varian/get-product-varian/{product_id}', 'ProductController@getProductVarian');
+    $router->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');
     $router->get('/select-product-varian', 'ProductController@selectProductVarian');
     $router->post('/store-product-varian-relation', 'ProductController@storeProductVarian');
     $router->put('/change-product-varian-additinal-price', 'ProductController@changeProductVarianAdditionalPrice');
@@ -943,6 +944,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/po-multiple', 'PoController@storeMultiple');
     $router->put('/po/{id}', 'PoController@update');
     $router->delete('/po/{id}', 'PoController@delete');
+
+    /**
+     * Xendit Api
+     */
+    $router->post('/xendit/invoice/create', 'XenditController@createInvoice');
 
 
     /**
@@ -1107,12 +1113,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/quotation-detail/{id}', 'QuotationController@deleteDetail');
     // get by quotation id (not Datatable)
     $router->get('/quotation-detail/get-by-quotation-id/{quotationId}', 'QuotationDetailController@getByQuotationId');
-
-    /**
-     * Xendit Api
-     */
-    $router->post('/xendit/invoice/create', 'XenditController@createInvoice');
-    // $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 
     /**
      * Role Route
@@ -1453,12 +1453,16 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Index Page
     $router->get('/usages', 'UsageController@index');
+    $router->post('/usage', 'UsageController@store');
 });
+
+/**
+ * Xendit Api
+ */
+// matter not inside authorized endpoint
+$router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 
 // Test Route
 $router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
-// $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
-// $router->get('/test-detail-stock-opname/{id}', 'StockOpnameController@get');
-// $router->get('/closing-report','ClosingReportController@index');

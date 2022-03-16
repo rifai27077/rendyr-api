@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\StockJournalHelper;
 use App\Models\DetailStockOpname;
 use App\Models\Inventory;
+use App\Models\Outlet;
 use App\Models\StockOpname;
 use App\Models\Usage;
 use Illuminate\Http\Request;
@@ -31,16 +32,16 @@ class UsageController extends Controller
             $data->orderBy('created_at', 'DESC');
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('action', function($data) use($req) {
+                ->addColumn('action', function ($data) use ($req) {
                     $url = 'stock-opname';
                     $outlet_id = $req->outlet_id;
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
-                ->addColumn('user_name', function($data) use($req) {
+                ->addColumn('user_name', function ($data) use ($req) {
                     $name = $data->user->name ?? '';
                     return $name;
                 })
-                ->addColumn('outlet_name', function($data) use($req) {
+                ->addColumn('outlet_name', function ($data) use ($req) {
                     $name = $data->outlet->name ?? '';
                     return $name;
                 })
@@ -49,12 +50,10 @@ class UsageController extends Controller
                 // })
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -69,12 +68,10 @@ class UsageController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -91,15 +88,15 @@ class UsageController extends Controller
             // dd($data->employee->name);
             $data->employee_name = $data->employee->name;
             // dd($data->employee->userXRole->role->name);
-            $data->employee_name_display = $data->employee->name." (".$data->employee->userXRole->role->name.")";
+            $data->employee_name_display = $data->employee->name . " (" . $data->employee->userXRole->role->name . ")";
 
-            $detailStockOpname = DetailStockOpname::where('stock_opname_id',$id)->count();
+            $detailStockOpname = DetailStockOpname::where('stock_opname_id', $id)->count();
 
             $data->item_amount = $detailStockOpname;
-            
-            if($data->status == 0){
+
+            if ($data->status == 0) {
                 $data->status_name = "Open";
-            }else{
+            } else {
                 $data->status_name = "Selesai";
             }
 
@@ -108,6 +105,39 @@ class UsageController extends Controller
         } catch (\Exception $e) {
 
             // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Store
+    public function store(Request $req)
+    {
+        try {
+            $today = Carbon::now()->format('Y-m-d');
+            $outletLoginToday = Usage::where([
+                ['outlet_id', $req->outlet_id],
+                ['usage_date', $today],
+            ])->first();
+            // reduce active period
+            $activePeriod = Outlet::find($req->outlet_id);
+            if (!$outletLoginToday) {
+                if ($activePeriod->active_period >= 0) {
+                    $activePeriod->active_period -= 1;
+                    $activePeriod->save();
+                    // insert first person login
+                    $usage = new Usage();
+                    $usage->outlet_id = $req->outlet_id;
+                    $usage->user_id = $req->user_id;
+                    $usage->usage_date = $today;
+                    $usage->is_first_login = 1;
+                    $usage->save();
+                }
+            }
+            return response()->json([
+                'title' => 'success',
+                'active_period' => $activePeriod->active_period
+            ]);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }

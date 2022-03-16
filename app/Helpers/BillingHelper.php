@@ -64,11 +64,11 @@ class BillingHelper
 
         if (!$subscribe) { // Not Subscribed
             if ($dayDiff == 0) {
-                $message = 'Mode Gratis Akan Berakhir Hari Ini';
+                $message = 'Masa coba gratis akan berakhir hari ini';
             } else if ($dayDiff < 0) {
-                $message = 'Mode Gratis Sudah Berakhir';
+                $message = 'Masa coba gratis sudah berakhir';
             } else {
-                $message = 'Anda Menggunakan Mode Gratis Selama ' . $dayDiff . ' Hari';
+                $message = 'Anda sedang dalam masa coba gratis dan tersisa ' . $dayDiff . ' Hari';
             }
             $outletMessage = 'Mode Gratis';
             $response = [

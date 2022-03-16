@@ -44,6 +44,12 @@ class CreateBillingsTable extends Migration
             $table->dateTime('confirmed_at');
             // Tanggal Konfirmasi Oleh Vendor
             $table->dateTime('approved_at');
+            // data from response xendit
+            $table->dateTime('paid_at');
+            $table->string('payment_method');
+            $table->string('payment_bank');
+            $table->string('payment_channel');
+            $table->integer('adjusted_received_amount');
 
             $table->timestamps();
             $table->softDeletes();

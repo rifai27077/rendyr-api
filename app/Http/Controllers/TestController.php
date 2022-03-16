@@ -2,16 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\Constant;
-use App\Models\PaymentMethod;
+use App\Models\Outlet;
+use Illuminate\Support\Facades\Crypt;
 
 class TestController extends Controller
 {
 
     public function index()
     {
-        $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
-        return response()->json($paymentMethod);
+        // change new outlet pin
+        $outlets = Outlet::all();
+        foreach($outlets as $loop) {
+            $outlet = Outlet::find($loop->id);
+            // $outlet->outlet_pin = Crypt::encrypt(Crypt::decrypt($outlet->outlet_pin));
+            $outlet->outlet_pin = Crypt::encrypt("123456");
+            $outlet->save();
+        }
+        return response()->json([
+            'done' => $outlets
+        ]);
     }
 
 }

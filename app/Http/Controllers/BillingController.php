@@ -69,14 +69,7 @@ class BillingController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->editColumn('price', function ($data) {
-
-                    if ($data->subscription_package_id <  4) {
-                        $price  = $data['subscription_package_price'] * $data['subscription_package_duration'];
-                        return $price;
-                    } else if ($data->subscription_package_id >= 4) {
-                        $price  = $data['subscription_package_price'];
-                        return $price;
-                    }
+                    return $data['subscription_package_price'];
                 })
                 ->editColumn('workstate_name', function ($data) {
                     if ($data->workstate_name == 'Unpaid') {
@@ -110,7 +103,7 @@ class BillingController extends Controller
         try {
 
             // Query Data
-            $data = Billing::whereId($id)->first();
+            $data = Billing::whereId($id)->with('subscriptionPackage')->first();
 
             // Return JSON
             return response()->json($data);
