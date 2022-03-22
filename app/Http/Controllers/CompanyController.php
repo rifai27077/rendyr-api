@@ -200,6 +200,7 @@ class CompanyController extends Controller
             $outlet->website_image = json_encode($websiteImage);
             $outlet->feature_setting = json_encode($featureSetting);
             $outlet->description = $req->description;
+            $outlet->start_date = $startDate;
             $outlet->end_date = $dateEnd;
             $outlet->feature_preset = 1;
             $outlet->active_period = -1;
