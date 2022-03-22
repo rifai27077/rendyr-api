@@ -138,7 +138,7 @@ class InventoryController extends Controller
             $data = StockJournal::where([
                 ['outlet_id', $req->outlet_id],
                 ['product_material_id', $product_material_id]
-            ])->get();
+            ])->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('created_at', function($data) {
