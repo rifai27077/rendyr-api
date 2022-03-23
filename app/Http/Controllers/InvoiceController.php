@@ -142,6 +142,8 @@ class InvoiceController extends Controller
                 'id' => $id
             ], 204);
         }
+        $data->outlet_address = $data->outlet->address ?? '';
+        $data->outlet_image = $data->outlet->image ?? '';
         return response()->json($data, 200);
     }
 

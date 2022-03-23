@@ -119,9 +119,6 @@ class BillingController extends Controller
     public function getVendorBilling(Request $req)
     {
         try {
-
-            // Query Data
-            // dd($req);
             $data = Billing::whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
 
             if ($req->workstate_id) {
@@ -135,20 +132,14 @@ class BillingController extends Controller
             $data = $data->orderBy('created_at', 'DESC');
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'invoice';
-                    $outlet_id = $req->outlet_id;
-                    $role_id = $req->role_id;
-                    return view('component.billing_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-                })
                 ->addColumn('company_name', function ($data) {
                     return $data->company->name;
                 })
-                ->addColumn('package_name', function ($data) {
-                    return $data->subscription_package_name;
-                })
                 ->addColumn('outlet_name', function ($data) {
                     return $data->outlet->name;
+                })
+                ->addColumn('package_name', function ($data) {
+                    return $data->subscription_package_name;
                 })
                 ->addColumn('outlet_address', function ($data) {
                     return $data->outlet->address;
@@ -163,12 +154,8 @@ class BillingController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -178,15 +165,9 @@ class BillingController extends Controller
     public function getDetailVendorBilling(Request $req, $id)
     {
         try {
-
-            // Query Data
             $data = Billing::whereId($id)->with('outlet')->first();
-
-            // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
