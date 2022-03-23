@@ -29,7 +29,7 @@ class ManageOutletController extends Controller
                     $data = $data->where('active_period', '>=', 0);
                 } else if ($req->active == '2') {
                     // outlet yang seminggu lagi expired
-                    $data = $data->where('active_period', '<=', 7);
+                    $data = $data->where('active_period', '<=', 7)->where('active_period', '>=', 0);
                 } else if ($req->active == '3') {
                     // outlet yang sudah expired
                     $data = $data->where('active_period', '<', 0);
@@ -62,22 +62,40 @@ class ManageOutletController extends Controller
                 ->editColumn('start_date', function ($data) {
                     return date('d-m-Y', strtotime($data->start_date));
                 })
-                ->addColumn('owner_email', function ($data) {
-                    $ownerEmail = User::where([
+                ->addColumn('owner_email', function (Outlet $data) {
+                    if ($data->has('users')) {
+                        $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
+                    } else {
+                        $firstOutlet = $data;
+                    }
+                    $owner = User::where([
                         ['is_owner', 1],
-                        ['outlet_id', $data->id]
+                        ['outlet_id', $firstOutlet->id]
                     ])->first();
-                    return $ownerEmail->email ?? '';
+                    if ($owner) {
+                        return $owner->email ?? '';
+                    } else {
+                        return '-';
+                    }
                 })
                 ->editColumn('end_date', function ($data) {
                     return date('d-m-Y', strtotime($data->end_date));
                 })
-                ->editColumn('phone', function ($data) {
-                    $ownerEmail = User::where([
+                ->editColumn('owner_phone', function (Outlet $data) {
+                    if ($data->has('users')) {
+                        $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
+                    } else {
+                        $firstOutlet = $data;
+                    }
+                    $owner = User::where([
                         ['is_owner', 1],
-                        ['outlet_id', $data->id]
+                        ['outlet_id', $firstOutlet->id]
                     ])->first();
-                    return $ownerEmail->email ?? '' ? $ownerEmail->email . ' - ' . $data->phone : $data->phone;
+                    if ($owner) {
+                        return $owner->phone == '' ? $firstOutlet->phone : $owner->phone;
+                    } else {
+                        return '-';
+                    }
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -235,5 +253,4 @@ class ManageOutletController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
