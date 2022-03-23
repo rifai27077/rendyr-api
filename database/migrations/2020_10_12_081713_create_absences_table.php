@@ -18,7 +18,7 @@ class CreateAbsencesTable extends Migration
 
             $table->integer('outlet_id');
             $table->integer('user_id');
-            
+
             $table->time('come_time');
             $table->time('return_time')->nullable();
             $table->string('come_image')->nullable();
