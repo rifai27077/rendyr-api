@@ -18,32 +18,23 @@ class ManageOutletController extends Controller
     public function index(Request $req)
     {
         try {
-
             // Query Data
             $data = Outlet::where('id', '!=', 1);
-
-
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-
             if ($req->active) {
                 if ($req->active == '1') {
                     // outlet yang aktif
-                    $data = $data->where('end_date', '>', Carbon::now());
+                    $data = $data->where('active_period', '>=', 0);
                 } else if ($req->active == '2') {
                     // outlet yang seminggu lagi expired
-                    $data = $data->where('end_date', '<', Carbon::now()->addDays(7))->where('end_date', '>', Carbon::now());
+                    $data = $data->where('active_period', '<=', 7);
                 } else if ($req->active == '3') {
                     // outlet yang sudah expired
-                    $data = $data->where('end_date', '<', Carbon::now());
+                    $data = $data->where('active_period', '<', 0);
                 }
             }
-
-            // if($req->active == 0){
-            //     $data = $data->where('is_suspended', 0);
-            // }
-
             if ($req->is_approach && $req->is_approach != '') {
                 if ($req->is_approach == 1) {
                     $data = $data->has('interactions');
@@ -51,7 +42,6 @@ class ManageOutletController extends Controller
                     $data = $data->doesntHave('interactions');
                 }
             }
-
             return DataTables::of($data->orderBy('end_date')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
@@ -83,7 +73,6 @@ class ManageOutletController extends Controller
                     return date('d-m-Y', strtotime($data->end_date));
                 })
                 ->editColumn('phone', function ($data) {
-                    // $item->competenceStandard->code ?? '' && $item->competenceStandard->name ?? '' ? $item->competenceStandard->code . ' ' . $item->competenceStandard->name : '',
                     $ownerEmail = User::where([
                         ['is_owner', 1],
                         ['outlet_id', $data->id]
@@ -93,8 +82,6 @@ class ManageOutletController extends Controller
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -207,27 +194,27 @@ class ManageOutletController extends Controller
                 $monthNumber = [];
                 for ($a = 0; $a < count($categories); $a++) {
                     array_push($monthNumber, $categories[$a]->format('Y-m'));
-                if($categories[$a]->format('F') == "January"){
-                   $categories[$a] =  "Januari " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "February"){
-                   $categories[$a] =  "Februari " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "March"){
-                   $categories[$a] =  "Maret " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "May"){
-                   $categories[$a] =  "Mei " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "June"){
-                   $categories[$a] =  "Juni " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "July"){
-                   $categories[$a] =  "Juli " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "August"){
-                   $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "October"){
-                   $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "December"){
-                   $categories[$a] =  "Desember " . $categories[$a]->format('Y');
-                }else{
-                    $categories[$a] =  $categories[$a]->format('F Y');
-                }
+                    if ($categories[$a]->format('F') == "January") {
+                        $categories[$a] =  "Januari " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "February") {
+                        $categories[$a] =  "Februari " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "March") {
+                        $categories[$a] =  "Maret " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "May") {
+                        $categories[$a] =  "Mei " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "June") {
+                        $categories[$a] =  "Juni " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "July") {
+                        $categories[$a] =  "Juli " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "August") {
+                        $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "October") {
+                        $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "December") {
+                        $categories[$a] =  "Desember " . $categories[$a]->format('Y');
+                    } else {
+                        $categories[$a] =  $categories[$a]->format('F Y');
+                    }
                 }
 
                 $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfYear())
@@ -248,4 +235,5 @@ class ManageOutletController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
