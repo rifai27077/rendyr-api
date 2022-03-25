@@ -77,6 +77,11 @@ class MenuXRoleSeeder extends Seeder
             'role_id' => 4
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 79,
+            'role_id' => 4
+        ]);
+
         // ===================== Owner ==================
 
         DB::table('menu_x_role')->insert([
