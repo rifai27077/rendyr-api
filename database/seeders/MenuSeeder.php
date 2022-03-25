@@ -1049,5 +1049,14 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_ticket_alt_solid',
             'order' => 5
         ]);
+
+        //
+        DB::table('menus')->insert([
+            'name' => 'Komisi Outlet',
+            'menu_type_id' => 1,
+            'navigation_to' => '/manage-company-referal/',
+            'icon_url' => 'fa-store',
+            'order' => 2
+        ]);
     }
 }

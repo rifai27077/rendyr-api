@@ -41,6 +41,7 @@ class Constant
     public static $ROLE_OWNER = 1;
     public static $ROLE_CASHIER = 2;
     public static $ROLE_STAFF = 3;
+    public static $ROLE_VENDOR = 4;
     public static $ROLE_PRODUCTION_STAFF = 5;
     public static $ROLE_ADMIN = 6;
 

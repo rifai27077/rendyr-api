@@ -164,6 +164,10 @@ class AuthController extends Controller
                     }
 
                     $token = $user->createToken('KasairToken');
+                    $activePeriod = 0;
+                    if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR) {
+                        $activePeriod = $user->outlet->active_period ?? 0;
+                    }
 
                     return response()->json([
                         'title' => 'success',
@@ -184,6 +188,7 @@ class AuthController extends Controller
                         'end_date' => $user->outlet->end_date,
                         'company_id' => $user->outlet->company_id,
                         'expired' => $expired,
+                        'active_period' => $activePeriod,
                         'outlet_count' => Outlet::where('company_id', $user->outlet->company_id)->count(),
                         'feature_setting' => $user->outlet->feature_setting,
                         'feature_preset' => $user->outlet->feature_preset ?? 1
