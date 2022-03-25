@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class AbsenceController extends Controller
 {
@@ -29,7 +30,9 @@ class AbsenceController extends Controller
             'absence_pin' => 'required'
         ], [
             'required' => ':attribute tidak boleh kosong',
-            'exists' => ':attribute tidak valid'
+            'exists' => ':attribute tidak valid',
+            'image.mimes' => ':attribute harus berformat JPEG, JPG, PNG',
+            'image.max' => 'Ukuran maksimal :attribute 5Mb',
         ], [
             'outlet_id' => 'Outlet',
             'user_id' => 'Staff',

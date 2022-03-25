@@ -58,11 +58,11 @@ class DeliveryOrderController extends Controller
             ->addIndexColumn()
             ->addColumn('status_display', function ($data) {
                 $status_display = "";
-                if($data->status == 0){
+                if ($data->status == 0) {
                     $status_display = "Belum Terkirim";
-                }else if($data->status == 1){
+                } else if ($data->status == 1) {
                     $status_display = "Sedang Dikirm";
-                }else if($data->status == 2){
+                } else if ($data->status == 2) {
                     $status_display = "Terkirim";
                 }
 
@@ -100,22 +100,17 @@ class DeliveryOrderController extends Controller
     {
         try {
             // Query Data
-            $data = DeliveryOrder::whereId($id)->first();
-            if($data){
-                // $order_details = OrderDetail::where('order_id', $data->order_id)->with('product')->get();
-                // $data->order_item_list = $order_details;
-                $order_details = OrderDetail::where('order_id', $data->order_id)->join('products','products.id','=','order_details.product_id')->get();
+            $data = DeliveryOrder::find($id);
+            if ($data) {
+                $order_details = OrderDetail::where('order_id', $data->order_id)->join('products', 'products.id', '=', 'order_details.product_id')->get();
                 $data->order_item_list = $order_details;
-
                 $data->invoice_date_display = Carbon::parse($data->invoice_date)->format('d F Y');
+                $data->outlet_address = $data->outlet->address ?? '';
+                $data->outlet_image = $data->outlet->image ?? '';
             }
-            
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

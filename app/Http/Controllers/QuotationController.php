@@ -181,10 +181,13 @@ class QuotationController extends Controller
                 ['id', $id],
                 ['outlet_id', $req->outlet_id]
             ])->first();
-
+            if ($data == null)             {
+                return response()->make('', 204);
+            }
+            $data->outlet_address = $data->outlet->address ?? '';
+            $data->outlet_image = $data->outlet->image ?? '';
             return response()->json($data);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

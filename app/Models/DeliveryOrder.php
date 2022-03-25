@@ -18,11 +18,17 @@ class DeliveryOrder extends Model
     // Definisikan Table
     protected $table = 'delivery_orders';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
     public function order()
     {
         return $this->belongsTo(Order::class);
     }
+
+    public function outlet()
+    {
+        return $this->belongsTo(Outlet::class);
+    }
+
 }

@@ -442,7 +442,7 @@ class ProductController extends Controller
             $data = OrderDetail::with('order')->where([
                 ['outlet_id', $req->outlet_id],
                 ['product_id', $id]
-            ])->get();
+            ])->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('order_code', function ($data) {
