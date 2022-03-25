@@ -30,7 +30,7 @@ class CompanyReferal extends Model
     // Belongs
     public function outletMembers()
     {
-        return $this->belongsTo(Outlet::class, 'outlet_id', 'outlet_member_id');
+        return $this->belongsTo(Outlet::class, 'outlet_member_id');
     }
 
     public function company()

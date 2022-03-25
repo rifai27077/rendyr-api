@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Billing;
 use App\Models\Message;
 use App\Models\Outlet;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Builder;
+// use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -24,7 +26,8 @@ class ManageOutletController extends Controller
 
 
             if ($req->startDate && $req->endDate) {
-                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+                // $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+                $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }
 
             if ($req->active) {
@@ -160,17 +163,109 @@ class ManageOutletController extends Controller
         }
     }
 
-    // Get Chart
-    public function chartRegister(Request $req, $outlet_id)
+    // Set Chart
+    // public function chartRegister(Request $req, $outlet_id)
+    // {
+    //     try {
+    //         // Query Data
+    //         $outlet = Outlet::where('id', '!=', 1);
+
+    //         $now = Carbon::now();
+    //         $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+
+    //         if ($req->time_series == 'lastweek') {
+    //             $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+    //             $categories = $categories->toArray();
+
+    //             for ($a = 0; $a < count($categories); $a++) {
+    //                 $categories[$a] = $categories[$a]->format('Y-m-d');
+    //             }
+
+    //             $outlet = $outlet->where('created_at', '>', $now->subDays(6));
+    //             $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
+    //                 ->groupBy('register_date');
+    //         } else if ($req->time_series == 'lastmonth') {
+    //             $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
+    //             $categories = $categories->toArray();
+
+    //             for ($a = 0; $a < count($categories); $a++) {
+    //                 $categories[$a] = $categories[$a]->format('Y-m-d');
+    //             }
+
+    //             $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfMonth())
+    //                 ->where('created_at', '<=', Carbon::now()->endOfMonth());
+    //             $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
+    //                 ->groupBy('register_date');
+    //         } else if ($req->time_series == 'lastyear') {
+    //             $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
+    //             $endMonth = Carbon::now()->format('Y-m-d');
+
+    //             // $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+    //             // $categories = $categories->toArray();
+
+    //             $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+    //             $categories = $categories->toArray();
+    //             $categories = $categories;
+
+    //             $monthNumber = [];
+    //             for ($a = 0; $a < count($categories); $a++) {
+    //                 array_push($monthNumber, $categories[$a]->format('Y-m'));
+    //             if($categories[$a]->format('F') == "January"){
+    //                $categories[$a] =  "Januari " . $categories[$a]->format('Y');
+    //             }else if($categories[$a]->format('F') == "February"){
+    //                $categories[$a] =  "Februari " . $categories[$a]->format('Y');
+    //             }else if($categories[$a]->format('F') == "March"){
+    //                $categories[$a] =  "Maret " . $categories[$a]->format('Y');
+    //             }else if($categories[$a]->format('F') == "May"){
+    //                $categories[$a] =  "Mei " . $categories[$a]->format('Y');
+    //             }else if($categories[$a]->format('F') == "June"){
+    //                $categories[$a] =  "Juni " . $categories[$a]->format('Y');
+    //             }else if($categories[$a]->format('F') == "July"){
+    //                $categories[$a] =  "Juli " . $categories[$a]->format('Y');
+    //             }else if($categories[$a]->format('F') == "August"){
+    //                $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
+    //             }else if($categories[$a]->format('F') == "October"){
+    //                $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
+    //             }else if($categories[$a]->format('F') == "December"){
+    //                $categories[$a] =  "Desember " . $categories[$a]->format('Y');
+    //             }else{
+    //                 $categories[$a] =  $categories[$a]->format('F Y');
+    //             }
+    //             }
+
+    //             $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfYear())
+    //                 ->where('created_at', '<=', Carbon::now()->endOfYear());
+
+    //             $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m")) as register_date')
+    //                 ->groupBy('register_date');
+    //         }
+
+    //         $monthNumber = $monthNumber;
+
+    //         $outlet = $outlet->get();
+
+    //         $data = ['value' => [], 'data' => $outlet->pluck('total', 'register_date'), 'categories' => $categories, 'month_number' => $monthNumber];
+    //         return $data;
+    //     } catch (\Exception $e) {
+    //         // Return Exception Message
+    //         return response()->json($e->getMessage(), 500);
+    //     }
+    // }
+    public function chartRegister(Request $req)
     {
         try {
             // Query Data
-            $outlet = Outlet::where('id', '!=', 1);
+            $data = Outlet::where('id', '!=', 1);
 
             $now = Carbon::now();
             $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
 
-            if ($req->time_series == 'lastweek') {
+            if ($req->timeseries == 'double_lastweek') {
+                // dd('samapai');
+                // $data = Billing::whereHas('outlet', function(Builder $query) use($now){
+                //     $query->where('id', '!=', 1)->where('created_at', '>', $now->subDays(6));
+                // });
                 $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
@@ -178,10 +273,10 @@ class ManageOutletController extends Controller
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
 
-                $outlet = $outlet->where('created_at', '>', $now->subDays(6));
-                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
-                    ->groupBy('register_date');
-            } else if ($req->time_series == 'lastmonth') {
+                $data = $data->where('created_at', '>', $now->subDays(6));
+
+                $data = $data->selectRaw('(DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date, id');
+            } else if ($req->timeseries == 'double_lastmonth') {
                 $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
@@ -189,11 +284,9 @@ class ManageOutletController extends Controller
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
 
-                $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfMonth())
-                    ->where('created_at', '<=', Carbon::now()->endOfMonth());
-                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
-                    ->groupBy('register_date');
-            } else if ($req->time_series == 'lastyear') {
+                $data = $data->where('created_at', '>', $now->subDays(29));
+                $data = $data->selectRaw('(DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date, id');
+            } else if ($req->timeseries == 'double_lastyear') {
                 $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
                 $endMonth = Carbon::now()->format('Y-m-d');
 
@@ -206,43 +299,51 @@ class ManageOutletController extends Controller
 
                 $monthNumber = [];
                 for ($a = 0; $a < count($categories); $a++) {
-                    array_push($monthNumber, $categories[$a]->format('Y-m'));
-                if($categories[$a]->format('F') == "January"){
-                   $categories[$a] =  "Januari " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "February"){
-                   $categories[$a] =  "Februari " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "March"){
-                   $categories[$a] =  "Maret " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "May"){
-                   $categories[$a] =  "Mei " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "June"){
-                   $categories[$a] =  "Juni " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "July"){
-                   $categories[$a] =  "Juli " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "August"){
-                   $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "October"){
-                   $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
-                }else if($categories[$a]->format('F') == "December"){
-                   $categories[$a] =  "Desember " . $categories[$a]->format('Y');
-                }else{
-                    $categories[$a] =  $categories[$a]->format('F Y');
-                }
+                    array_push($monthNumber, $categories[$a]->format('m'));
+                    if ($categories[$a]->format('F') == "January") {
+                        $categories[$a] =  "Januari " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "February") {
+                        $categories[$a] =  "Februari " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "March") {
+                        $categories[$a] =  "Maret " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "May") {
+                        $categories[$a] =  "Mei " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "June") {
+                        $categories[$a] =  "Juni " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "July") {
+                        $categories[$a] =  "Juli " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "August") {
+                        $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "October") {
+                        $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "December") {
+                        $categories[$a] =  "Desember " . $categories[$a]->format('Y');
+                    } else {
+                        $categories[$a] =  $categories[$a]->format('F Y');
+                    }
                 }
 
-                $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfYear())
-                    ->where('created_at', '<=', Carbon::now()->endOfYear());
+                $data = $data->where('created_at', '>', $now->subDays(364));
 
-                $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m")) as register_date')
-                    ->groupBy('register_date');
+                $data = $data->selectRaw('(DATE_FORMAT(created_at, "%Y-%m")) as register_date, id, (DATE_FORMAT(created_at, "%m")) as month_number');
             }
 
-            $monthNumber = $monthNumber;
+            $data = $data->get()->transform(function ($item) {
+                $billing = Billing::where('outlet_id', $item->id)->where('workstate_id', 14)->first();
+                if ($billing) {
+                    $item['is_subscribe'] = 1;
+                    $item['is_subscribe_name'] = "Berlangganan";
+                } else {
+                    $item['is_subscribe'] = 0;
+                    $item['is_subscribe_name'] = "Belum berlangganan";
+                }
 
-            $outlet = $outlet->get();
+                return $item;
+            });
 
-            $data = ['value' => [], 'data' => $outlet->pluck('total', 'register_date'), 'categories' => $categories, 'month_number' => $monthNumber];
-            return $data;
+            return $data = ['data' => $data, 'categories' => $categories, 'month_number' => $monthNumber];
+
+            // return $data;
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
