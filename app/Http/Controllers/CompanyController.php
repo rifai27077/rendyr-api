@@ -30,7 +30,7 @@ class CompanyController extends Controller
             'store_type' => 'required',
             'phone' => 'required|numeric',
             'address' => 'required|min:3',
-            'image' => 'nullable|mimes:jpeg,jpg,png|max:512',
+            'image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'description' => 'nullable',
             'outlet_pin' => 'required|numeric|digits:6|confirmed'
         ];
@@ -42,7 +42,7 @@ class CompanyController extends Controller
             'min' => 'Kolom :attribute minimal 3 digit',
             'numeric' => 'Kolom :attribute harus berupa angka',
             'mimes' => 'gambar harus berformat JPEG, JPG, PNG',
-            'image.max' => 'Ukuran maksimal gambar 512Kb',
+            'image.max' => 'Ukuran maksimal :attribute 5Mb',
             'digits' => ':attribute harus memiliki panjang 6 karakter',
             'confirmed' => 'Konfirmasi :attribute Tidak Sesuai'
         ], [
