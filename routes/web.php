@@ -423,8 +423,15 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Remind Outlet
     $router->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
     // Register Chart
-    $router->get('/manage-outlet/register/chart/{outlet_id}', 'ManageOutletController@chartRegister');
+    $router->get('/manage-outlet/register/chart', 'ManageOutletController@chartRegister');
 
+    /**
+     * Manage Company Referal History Route
+     */
+
+    // Index Page
+    $router->get('/company-referal-histories', 'CompanyReferalHistoryController@index');
+    $router->get('/company-referal-history/{id}', 'CompanyReferalHistoryController@get');
 
     /**
      * Membership Route

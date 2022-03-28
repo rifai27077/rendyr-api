@@ -541,9 +541,9 @@ class BillingController extends Controller
         $billing = $billing->get()->transform(function($item){
             $workstate_name = "";
             if($item->workstate_id == 12){
-                $workstate_name = "Belum Lunas";
+                $workstate_name = "Invoice";
             }else if($item->workstate_id == 13 || $item->workstate_id == 14){
-                $workstate_name = "Lunas";
+                $workstate_name = "Invoice Terbayar";
             }
 
             $item['workstate_name'] = $workstate_name;

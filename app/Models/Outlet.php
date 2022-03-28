@@ -214,6 +214,11 @@ class Outlet extends Model
         return $this->hasMany(StockJournal::class);
     }
 
+    public function billings()
+    {
+        return $this->hasMany(Billing::class);
+    }
+
     public function latestBill()
     {
         return $this->hasOne(Billing::class)->latest();
