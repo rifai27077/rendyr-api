@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Billing;
 use App\Models\Message;
 use App\Models\Outlet;
+use App\Models\SubscriptionPackage;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 // use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -351,6 +353,48 @@ class ManageOutletController extends Controller
 
             // return $data;
         } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // create invoice on xendit
+    public function giveBonusPackage(Request $req)
+    {
+        try {
+           $data = DB::transaction(function () use ($req) {
+            // Query Insert Data
+            $package = SubscriptionPackage::whereId($req->package_id)->first();
+
+            $data = new Billing;
+            $data->company_id = $req->company_id;
+
+            $data->outlet_id = $req->outlet_id;
+            $data->subscription_package_id = $package->id;
+            $data->outlet_name = $req->outlet_name;
+            $data->subscription_package_name = $package->name;
+            $data->subscription_package_duration = $package->days;
+            $data->subscription_package_price = $package->price;
+            // $data->subscription_package_price = ($package->price*$package->days) - $referalDiscount;
+            // $data->tax_amount = $req->ppn;
+            $data->workstate_id = 14;
+            $data->workstate_name = 'Confirmed';
+            $data->save();
+
+            $outlet = Outlet::find($req->outlet_id);
+            $outlet->active_period += $package->days;
+            $outlet->save();
+
+            return $data;
+        });
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Memberikab Bonus Paket!',
+                'id' => $data->id
+            ]);
+        } catch (\Exception $e) {
+
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
