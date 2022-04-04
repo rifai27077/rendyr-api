@@ -102,6 +102,21 @@ class SubscriptionPackageController extends Controller
         }
     }
 
+    // Get All Data
+    public function fetchHardwareFree()
+    {
+        try {
+            // Query Data
+            $data = SubscriptionPackage::whereIn('id', [16, 17, 18])->get();
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // Fetch More Outlet Option
     public function fetchMoreOption()

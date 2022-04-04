@@ -47,7 +47,7 @@ class ManageOutletController extends Controller
                     $data = $data->doesntHave('interactions');
                 }
             }
-            return DataTables::of($data->orderBy('end_date')->get())
+            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $now = date('Y-m-d');
@@ -63,6 +63,35 @@ class ManageOutletController extends Controller
                 ->addColumn('total_interaction', function ($data) {
                     $data = $data->interactions->count();
                     return $data;
+                })
+                ->editColumn('interaction_status', function ($data) {
+                    $interactionStatus = json_decode($data->interaction_status);
+                    // return sort($interactionStatus);
+                    return $interactionStatus;
+                })
+                ->addColumn('interaction_status_display', function ($data) {
+                    $interactionStatus = json_decode($data->interaction_status);
+                    sort($interactionStatus);
+                    $interactionStatusDisplay = [];
+                    for($a = 0; $a < count($interactionStatus); $a++){
+                        if($interactionStatus[$a] == 1){
+                            array_push($interactionStatusDisplay, "Sapaan 1");
+                        }
+                        if($interactionStatus[$a] == 2){
+                            array_push($interactionStatusDisplay, "Sapaan 2");
+                        }
+                        if($interactionStatus[$a] == 3){
+                            array_push($interactionStatusDisplay, "Sapaan 3");
+                        }
+                        if($interactionStatus[$a] == 4){
+                            array_push($interactionStatusDisplay, "Sapaan 4");
+                        }
+                        if($interactionStatus[$a] == 5){
+                            array_push($interactionStatusDisplay, "Sapaan 5");
+                        }
+                    }
+
+                    return $interactionStatusDisplay;
                 })
                 ->editColumn('start_date', function ($data) {
                     return date('d-m-Y', strtotime($data->start_date));
@@ -390,7 +419,34 @@ class ManageOutletController extends Controller
             // Return Success Message
             return response()->json([
                 'title' => 'success',
-                'message' => 'Berhasil Memberikab Bonus Paket!',
+                'message' => 'Berhasil Memberikan Bonus Paket!',
+                'id' => $data->id
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // set interaction status
+    public function setInteractionStatus(Request $req)
+    {
+        try {
+           $data = DB::transaction(function () use ($req) {
+            $interactionStatus = json_decode($req->interaction_status);
+            sort($interactionStatus);
+            // Query Insert Data
+            $outlet = Outlet::find($req->outlet_id);
+            $outlet->interaction_status = json_encode($interactionStatus);
+            $outlet->save();
+
+            return $outlet;
+        });
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Memberikan Bonus Paket!',
                 'id' => $data->id
             ]);
         } catch (\Exception $e) {

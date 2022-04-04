@@ -66,7 +66,7 @@ class MarketingFeeHistoryController extends Controller
             $referalCode = ReferalCode::where('marketing_partner_id', $marketing_partner_id)->first();
             if ($claimAmount > $saldoBefore) {
                 return response()->json([
-                    'claim_amount' => 'Nominal tidak boleh klaim melebihi jumlah saldo'
+                    'claim_amount' => 'Nominal klaim tidak boleh melebihi jumlah saldo'
                 ], 422);
             }
             $feeHistory = new MarketingFeeHistory();
