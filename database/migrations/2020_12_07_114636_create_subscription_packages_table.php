@@ -27,6 +27,7 @@ class CreateSubscriptionPackagesTable extends Migration
             $table->integer('days');
             $table->longtext('feature');
             $table->text('description');
+            $table->integer('is_bonus')->default(0);
             $table->timestamps();
             $table->softDeletes();
         });

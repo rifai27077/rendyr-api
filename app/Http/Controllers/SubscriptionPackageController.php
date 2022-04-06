@@ -27,7 +27,9 @@ class SubscriptionPackageController extends Controller
         try {
 
             // Query Data
-            $data = SubscriptionPackage::all();
+            $data = new SubscriptionPackage();
+            $data = $data->where('is_bonus', $req->is_bonus);
+            $data = $data->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
@@ -70,6 +72,20 @@ class SubscriptionPackageController extends Controller
         }
     }
 
+    // Get All Data
+    public function fetchFree()
+    {
+        try {
+            // Query Data
+            $data = SubscriptionPackage::whereIn('id', [10, 11, 12, 13, 14, 15])->get();
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // Get All Data
     public function fetchHardware()
@@ -81,6 +97,22 @@ class SubscriptionPackageController extends Controller
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
+
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get All Data
+    public function fetchHardwareFree()
+    {
+        try {
+            // Query Data
+            $data = SubscriptionPackage::whereIn('id', [16, 17, 18])->get();
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+
             return response()->json($e->getMessage(), 500);
         }
     }

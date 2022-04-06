@@ -24,6 +24,7 @@ class CreateCompanyReferalHistoriesTable extends Migration
             $table->dateTime('used_date');
             $table->decimal('fee', 19, 2);
             $table->decimal('total_fee', 19, 2);
+            $table->integer('is_out')->default(0);
             $table->timestamps();
             $table->softDeletes();
         });

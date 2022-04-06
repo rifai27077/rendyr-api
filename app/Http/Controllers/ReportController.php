@@ -2938,7 +2938,7 @@ class ReportController extends Controller
             return response()->json($data);
         } else if ($req->date_type == "lastMonth") {
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
-            $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
             $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
@@ -3020,17 +3020,20 @@ class ReportController extends Controller
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
+                    ->where('orders.outlet_id', $req->id)
                     ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
+                    
 
                     return response()->json($data);
         } else if ($req->date_type == "thisDay") {
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+
+            
 
             $data = Order::selectRaw('
                     payment_methods.name              as payment_method,
@@ -3041,12 +3044,14 @@ class ReportController extends Controller
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
+                    ->where('orders.outlet_id', $req->id)
                     ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
                     ->orderBy('orders.id','ASC')
                     ->get();
+
+
 
                     return response()->json($data);
         } else if ($req->date_type == "thisMonth") {
@@ -3062,7 +3067,7 @@ class ReportController extends Controller
             ->join('payments','payments.order_id','=','orders.id')
             ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
             ->where('orders.workstate_id', 2)
-            ->where('orders.outlet_id', 2)
+            ->where('orders.outlet_id', $req->id)
             ->where('order_details.deleted_at',null)
             ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
             ->groupBy('payment_methods.name')
@@ -3072,8 +3077,9 @@ class ReportController extends Controller
             return response()->json($data);
         } else if ($req->date_type == "lastMonth") {
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
-            $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
+            
             $data = Order::selectRaw('
                     payment_methods.name              as payment_method,
                     sum(order_details.final_amount)   as total_amount')
@@ -3083,7 +3089,7 @@ class ReportController extends Controller
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
+                    ->where('orders.outlet_id', $req->id)
                     ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
@@ -3104,7 +3110,7 @@ class ReportController extends Controller
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
+                    ->where('orders.outlet_id', $req->id)
                     ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
@@ -3125,7 +3131,7 @@ class ReportController extends Controller
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
+                    ->where('orders.outlet_id', $req->id)
                     ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')
@@ -3146,7 +3152,7 @@ class ReportController extends Controller
                     ->join('payments','payments.order_id','=','orders.id')
                     ->join('payment_methods','payment_methods.id','=','payments.payment_method_id')
                     ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', 2)
+                    ->where('orders.outlet_id', $req->id)
                     ->where('order_details.deleted_at',null)
                     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                     ->groupBy('payment_methods.name')

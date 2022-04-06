@@ -424,6 +424,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
     // Register Chart
     $router->get('/manage-outlet/register/chart', 'ManageOutletController@chartRegister');
+    // Give Bonus Package
+    $router->post('/manage-outlet/give-bonus-package/{outlet_id}', 'ManageOutletController@giveBonusPackage');
+    // Set Interaction Status
+    $router->post('/manage-outlet/set-interaction-status/{outlet_id}', 'ManageOutletController@setInteractionStatus');
 
     /**
      * Manage Company Referal History Route
@@ -431,7 +435,12 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Index Page
     $router->get('/company-referal-histories', 'CompanyReferalHistoryController@index');
-    $router->get('/company-referal-history/{id}', 'CompanyReferalHistoryController@get');
+    // $router->get('/company-referal-history/{id}', 'CompanyReferalHistoryController@get');
+    $router->post('/company-referal-history/claim-fee/{company_id}', 'CompanyReferalHistoryController@claimProfit');
+
+    $router->get('/manage-company-referal', 'ManageCompanyReferalController@index');
+    $router->get('/manage-company-referal/{id}', 'ManageCompanyReferalController@get');
+    $router->post('/manage-company-referal/claim-fee/{company_id}', 'ManageCompanyReferalController@claimProfit');
 
     /**
      * Membership Route
@@ -1182,8 +1191,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/subscription-packages', 'SubscriptionPackageController@index');
     // Fetch Data
     $router->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
+    $router->get('/subscription-packages/fetch-free', 'SubscriptionPackageController@fetchFree');
     // Fetch Hardware
     $router->get('/subscription-packages/fetch-hardware', 'SubscriptionPackageController@fetchHardware');
+    $router->get('/subscription-packages/fetch-hardware-free', 'SubscriptionPackageController@fetchHardwareFree');
     // Fetch More Option
     $router->get('/subscription-packages/fetch-more-option', 'SubscriptionPackageController@fetchMoreOption');
     // Store Data
