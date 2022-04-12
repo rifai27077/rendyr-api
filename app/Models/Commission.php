@@ -51,4 +51,10 @@ class Commission extends Model
             ->select(['users.id', 'users.name', 'users.profile_image']);
     }
 
+    public function onlineResellers()
+    {
+        return $this->hasManyThrough(OnlineReseller::class, CommissionXOnlineReseller::class, 'commission_id', 'id', 'id', 'online_reseller_id')
+            ->select(['online_resellers.id', 'online_resellers.name', 'online_resellers.image']);
+    }
+
 }
