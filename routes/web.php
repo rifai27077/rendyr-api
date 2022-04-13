@@ -632,6 +632,12 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Change Reservation Status
     $router->put('/order-reservation/change-status', 'OrderReservationController@changeStatus');
 
+    /**
+     * Online Reseller Route
+     */
+    // datatable
+    $router->get('/online-resellers', 'OnlineResellerController@datatable');
+
 
     /**
      * Outlet Route

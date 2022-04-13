@@ -79,7 +79,6 @@ class CustomerController extends Controller
                     $data = $data->join('payments', 'payments.customer_id', 'customers.id')
                     ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
                     ->orderBy('shopping_amount', 'DESC')->take(20);
-
                     // dd($data);
                     $data = $data->orderBy('shopping_amount', 'DESC')->take(20);
                 } else if ($req->loyalFilter == 2) {

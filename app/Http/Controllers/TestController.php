@@ -14,7 +14,6 @@ class TestController extends Controller
         $outlets = Outlet::all();
         foreach($outlets as $loop) {
             $outlet = Outlet::find($loop->id);
-            // $outlet->outlet_pin = Crypt::encrypt(Crypt::decrypt($outlet->outlet_pin));
             $outlet->outlet_pin = Crypt::encrypt("123456");
             $outlet->save();
         }

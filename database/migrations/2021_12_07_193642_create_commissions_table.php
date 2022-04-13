@@ -21,6 +21,8 @@ class CreateCommissionsTable extends Migration
 
             //
             $table->string('name');
+            $table->integer('is_online_reseller')->default(0);
+            $table->integer('is_percent')->default(0);
             $table->decimal('amount', 19, 2);
             $table->text('description');
             $table->softDeletes();

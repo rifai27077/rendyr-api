@@ -213,7 +213,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Absensi Karyawan',
+            'name' => 'Absensi Pegawai',
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/absence/',
@@ -292,7 +292,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Laporan Absensi Karyawan',
+            'name' => 'Laporan Absensi Pegawai',
             'menu_group_id' => 10,
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/absence-report.php',
@@ -300,9 +300,9 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_file_solid',
             'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
-            <p> &emsp; <b> Menu Laporan Laba Absensi Karyawan</b>bertujuan untuk melihat laporan absensi karyawan pada outlet, disini kita dapat menyaringnya berdasarkan waktu yaitu seminggu terakhir, hari ini, bulan ini, bulan kemarin, tahun ini, dan periode. kita juga bisa mengekspor laporan absensi karyawan dalam berbagai format, mulai dari format Excel, PDF, dan Print.</p>
-            <p> <b> langkah melihat laporan absensi karyawan sebagai berikut: </b></p>
-            <p> klik menu Laporan absensi karyawan → pilih berdasarkan waktu yang sudah disediakan/dengan periode saring sendiri → lalau klik ekspor → pilih format ekspor (excel, pdf, print) → klik save</p>
+            <p> &emsp; <b> Menu Laporan Absensi Pegawai</b>bertujuan untuk melihat laporan absensi pegawai pada outlet, disini kita dapat menyaringnya berdasarkan waktu yaitu seminggu terakhir, hari ini, bulan ini, bulan kemarin, tahun ini, dan periode. kita juga bisa mengekspor laporan absensi pegawai dalam berbagai format, mulai dari format Excel, PDF, dan Print.</p>
+            <p> <b> langkah melihat laporan absensi pegawai sebagai berikut: </b></p>
+            <p> klik menu Laporan absensi pegawai → pilih berdasarkan waktu yang sudah disediakan/dengan periode saring sendiri → lalau klik ekspor → pilih format ekspor (excel, pdf, print) → klik save</p>
             <p><b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p>'
         ]);
 
@@ -342,7 +342,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Daftar Karyawan',
+            'name' => 'Daftar Pegawai',
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/user-management/',
@@ -350,9 +350,9 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_users_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
-            <p> &emsp; <b> Menu Daftar Karyawan</b> bertujuan untuk menampilkan daftar karyawan pada outlet ini, dan juga bisa untuk menambahkan daftar karyawan yang akan bekerja di outlet ini. contoh daftar karyawan: pertama terdapat foto profile karyawan yang bersangkutan, lalu nama karyawan, email, peran karyawan, dan tanggal karyawan tersebut didaftarkan.    </p>
-            <p> <b>  langkah menambah daftar karyawan sebagai berikut: </b></p>
-            <p> klik menu daftar karyawan  → klik tambah  →  lalu isi form tambah karyawan→ klik simpan</p>
+            <p> &emsp; <b> Menu Daftar Pegawai</b> bertujuan untuk menampilkan daftar pegawai pada outlet ini, dan juga bisa untuk menambahkan daftar pegawai yang akan bekerja di outlet ini. contoh daftar pegawai: pertama terdapat foto profile pegawai yang bersangkutan, lalu nama pegawai, email, peran pegawai, dan tanggal pegawai tersebut didaftarkan.    </p>
+            <p> <b>  langkah menambah daftar pegawai sebagai berikut: </b></p>
+            <p> klik menu daftar pegawai  → klik tambah  →  lalu isi form tambah pegawai→ klik simpan</p>
             <p><b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p>'
         ]);
 
@@ -970,7 +970,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Komisi Karyawan',
+            'name' => 'Laporan Komisi Pegawai',
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/employee-commission/',
@@ -978,12 +978,12 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
-            <p> &emsp; <b> Menu komisi karyawan </b>bertujuan untuk menampilkan dan melihat jumlah komisi yang didapatkan oleh karyawan tertentu, dan nantinya komisi tersebut dapat di claim oleh karyawan yang bersangkutan. contoh: pada karyawan atas nama marsha komisinya tertera sebesar 50.000 nah nanti marsha bisa claim komisi tersebut sekaligus atau hanya sebagian.</p>
+            <p> &emsp; <b> Menu komisi pegawai </b>bertujuan untuk menampilkan dan melihat jumlah komisi yang didapatkan oleh pegawai tertentu, dan nantinya komisi tersebut dapat di claim oleh pegawai yang bersangkutan. contoh: pada pegawai atas nama marsha komisinya tertera sebesar 50.000 nah nanti marsha bisa claim komisi tersebut sekaligus atau hanya sebagian.</p>
             <p><b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p>'
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Komisi Produk',
+            'name' => 'Komisi Pegawai',
             'menu_group_id' => 3,
             'menu_type_id' => 2,
             'navigation_to' => '/product-commission/',

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Commission;
 use App\Models\CommissionXEmployee;
+use App\Models\CommissionXOnlineReseller;
 use App\Models\CommissionXProduct;
 use App\Models\Product;
 use App\Models\User;
@@ -18,20 +19,30 @@ class CommissionController extends Controller
     // form validation
     public function validation($req)
     {
-        return Validator::make($req->all(), [
+        $rules = [
             'name' => 'required|max:255',
             'amount' => 'required',
+            'is_percent' => 'required',
             'products' => 'required|array',
-            'employees' => 'required|array'
-        ], [
+            'employees' => 'nullable|array',
+            'online_resellers' => 'nullable|array'
+        ];
+        if ($req->has('is_online_reseller') && $req->is_online_reseller == 1) {
+            $rules['online_resellers'] = 'required|array';
+        } else {
+            $rules['employees'] = 'required|array';
+        }
+        return Validator::make($req->all(), $rules, [
             'required' => ':attribute tidak boleh kosong',
             'max' => 'panjang maksimal 255 karakter',
             'array' => 'bentuk data tidak valid'
         ], [
             'name' => 'Nama',
             'amount' => 'Nominal',
+            'is_percent' => 'Tipe Nominal',
             'products' => 'Produk',
-            'employees' => 'Pegawai'
+            'employees' => 'Pegawai',
+            'online_resellers' => 'Online Reseller'
         ]);
     }
 
@@ -90,13 +101,13 @@ class CommissionController extends Controller
     public function getComplete($id)
     {
         try {
-            $data = Commission::with('products', 'employees')
+            $data = Commission::with('products', 'employees', 'onlineResellers')
                 ->find($id);
-            $data->products->transform(function(Product $item) {
+            $data->products->transform(function (Product $item) {
                 $item->category_name = $item->productCategory->name ?? '';
                 return collect($item)->forget('product_category');
             });
-            $data->employees->transform(function(User $item) {
+            $data->employees->transform(function (User $item) {
                 $item->role_name = $item->userXRole->role->name ?? '';
                 return collect($item)->forget('user_x_role');
             });
@@ -126,28 +137,48 @@ class CommissionController extends Controller
             $data = new Commission();
             $data->outlet_id = $req->has('outlet_id') ? $req->outlet_id : 0;
             $data->name = $req->has('name') ? $req->name : '';
+            $data->is_percent = $req->has('is_percent') ? $req->is_percent : 0;
             $data->amount = $req->has('amount') ? str_replace(['.', ','], ['', ''], $req->amount) : 0;
+            if ($req->has('is_online_reseller') && $req->is_online_reseller == 1) {
+                $data->is_online_reseller = $req->is_online_reseller;
+            }
             $data->description = $req->has('description') ? $req->description : '';
             $data->save();
             // insert commission_x_product
             foreach ($req->products as $key => $value) {
                 $relation = new CommissionXProduct();
                 $relation->outlet_id = $data->outlet_id;
+                $relation->is_percent = $data->is_percent;
                 $relation->commission_id = $data->id;
                 $relation->product_id = $value;
                 $relation->commission_name = $data->name;
                 $relation->commission_amount = $data->amount;
                 $relation->save();
             }
-            // insert commission_x_employee
-            foreach ($req->employees as $key => $value) {
-                $relation = new CommissionXEmployee();
-                $relation->outlet_id = $data->outlet_id;
-                $relation->commission_id = $data->id;
-                $relation->employee_id = $value;
-                $relation->commission_name = $data->name;
-                $relation->commission_amount = $data->amount;
-                $relation->save();
+            if ($data->is_online_reseller == 0) {
+                // insert commission_x_employee
+                foreach ($req->employees as $key => $value) {
+                    $relation = new CommissionXEmployee();
+                    $relation->outlet_id = $data->outlet_id;
+                    $relation->is_percent = $data->is_percent;
+                    $relation->commission_id = $data->id;
+                    $relation->employee_id = $value;
+                    $relation->commission_name = $data->name;
+                    $relation->commission_amount = $data->amount;
+                    $relation->save();
+                }
+            } else {
+                // insert commission_x_online_reseller
+                foreach ($req->online_resellers as $key => $value) {
+                    $relation = new CommissionXOnlineReseller();
+                    $relation->outlet_id = $data->outlet_id;
+                    $relation->is_percent = $data->is_percent;
+                    $relation->commission_id = $data->id;
+                    $relation->online_reseller_id = $value;
+                    $relation->commission_name = $data->name;
+                    $relation->commission_amount = $data->amount;
+                    $relation->save();
+                }
             }
             return response()->json([
                 'title' => 'success',
@@ -177,32 +208,51 @@ class CommissionController extends Controller
             }
             $data->outlet_id = $req->has('outlet_id') ? $req->outlet_id : $data->outlet_id;
             $data->name = $req->has('name') ? $req->name : $data->name;
+            $data->is_percent = $req->has('is_percent') ? $req->is_percent : $data->is_percent;
             $data->amount = $req->has('amount') ? str_replace(['.', ','], ['', ''], $req->amount) : $data->amount;
             $data->description = $req->has('description') ? $req->description : '';
             $data->save();
             // delete old commission_x_employee
-            $oldXEmployee = CommissionXEmployee::where('commission_id', $data->id)->forceDelete();
+            CommissionXEmployee::where('commission_id', $data->id)->forceDelete();
             // delete old commission_x_product
-            $oldXProduct = CommissionXProduct::where('commission_id', $data->id)->forceDelete();
+            CommissionXProduct::where('commission_id', $data->id)->forceDelete();
+            // delete old commission_x_online_reseller
+            CommissionXOnlineReseller::where('commission_id', $data->id)->forceDelete();
             // insert commission_x_product
             foreach ($req->products as $key => $value) {
                 $relation = new CommissionXProduct();
                 $relation->outlet_id = $data->outlet_id;
+                $relation->is_percent = $data->is_percent;
                 $relation->commission_id = $data->id;
                 $relation->product_id = $value;
                 $relation->commission_name = $data->name;
                 $relation->commission_amount = $data->amount;
                 $relation->save();
             }
-            // insert commission_x_employee
-            foreach ($req->employees as $key => $value) {
-                $relation = new CommissionXEmployee();
-                $relation->outlet_id = $data->outlet_id;
-                $relation->commission_id = $data->id;
-                $relation->employee_id = $value;
-                $relation->commission_name = $data->name;
-                $relation->commission_amount = $data->amount;
-                $relation->save();
+            if ($data->is_online_reseller == 0) {
+                // insert commission_x_employee
+                foreach ($req->employees as $key => $value) {
+                    $relation = new CommissionXEmployee();
+                    $relation->outlet_id = $data->outlet_id;
+                    $relation->is_percent = $data->is_percent;
+                    $relation->commission_id = $data->id;
+                    $relation->employee_id = $value;
+                    $relation->commission_name = $data->name;
+                    $relation->commission_amount = $data->amount;
+                    $relation->save();
+                }
+            } else {
+                // insert commission_x_online_reseller
+                foreach ($req->online_resellers as $key => $value) {
+                    $relation = new CommissionXOnlineReseller();
+                    $relation->outlet_id = $data->outlet_id;
+                    $relation->is_percent = $data->is_percent;
+                    $relation->commission_id = $data->id;
+                    $relation->online_reseller_id = $value;
+                    $relation->commission_name = $data->name;
+                    $relation->commission_amount = $data->amount;
+                    $relation->save();
+                }
             }
             return response()->json([
                 'title' => 'success',
@@ -230,6 +280,8 @@ class CommissionController extends Controller
                 CommissionXProduct::where('commission_id', $data->id)->forceDelete();
                 // delete commission_x_employee
                 CommissionXEmployee::where('commission_id', $data->id)->forceDelete();
+                // delete commission_x_online_reseller
+                CommissionXOnlineReseller::where('commission_id', $data->id)->forceDelete();
                 $data->delete();
             });
             return response()->json([
