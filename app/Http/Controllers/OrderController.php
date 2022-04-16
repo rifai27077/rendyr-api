@@ -801,6 +801,25 @@ class OrderController extends Controller
             ->make(true);
     }
 
+    // Get order detail by id
+    public function getOrderDetailById($id)
+    {
+        try {
+
+            // Query Data
+            $data = OrderDetail::find($id);
+
+            // Return JSON
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+
+        }
+    }
+
     // get detail order for purchase order material
     public function getDetailOrder(Request $req, $orderId)
     {
@@ -823,6 +842,9 @@ class OrderController extends Controller
                     $outlet_id = $req->outlet_id;
                     $purpose = $req->purpose;
                     return view('component.product_category_action_column', compact('data', 'url', 'outlet_id', 'purpose'))->render();
+                })
+                ->editColumn('final_amount', function ($data) {
+                    return 'Rp ' .  number_format($data->final_amount, 0, null, '.');
                 })
                 ->addColumn('source_name', function ($data) {
                     $stockJournal = StockJournal::where('reference_id', $data->order_id)->where('in_out', 1)->first();
@@ -959,4 +981,8 @@ class OrderController extends Controller
             200
         );
     }
+
+    
+
+  
 }

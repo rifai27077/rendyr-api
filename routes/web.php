@@ -582,6 +582,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/order/get-order-detail/{orderId}', 'OrderController@getOrderDetail');
     // Get Detail Order for purchase-order-material
     $router->get('/order/order-detail/{orderId}', 'OrderController@getDetailOrder');
+    // get order detail by it self id
+    $router->get('/order/order-detail/by-id/{id}', 'OrderController@getOrderDetailById');
 
 
     /**
@@ -712,6 +714,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Payment Route
     $router->get('/payments', 'PaymentController@index');
+    $router->get('/payment/tables', 'PaymentController@indexTable');
     $router->get('/payment/{id}', 'PaymentController@get');
     $router->get('/payment/summary/{id}', 'PaymentController@summary');
     $router->get('/payment/history/{id}', 'PaymentController@getHistory');
@@ -1474,6 +1477,26 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Other
     $router->get('/delivery-orders/fetch', 'DeliveryOrderController@fetch');
     $router->get('/delivery-orders/get-invoice/order/{orderId}', 'DeliveryOrderController@getInvoiceByOrder');
+
+
+    /**
+     * Selling Return 
+     */
+
+    //  index
+    $router->get('/selling-returns', 'SellingReturnController@index');
+    // detail
+    $router->get('/selling-return/{id}', 'SellingReturnController@get');
+    // fetch
+    $router->get('/selling-return', 'SellingReturnController@fetch');
+    // insert
+    $router->post('/selling-returns', 'SellingReturnController@store');
+    // update
+    $router->put('/selling-return/{id}', 'SellingReturnController@update');
+    // delete
+    $router->delete('/selling-return/{id}', 'SellingReturnController@delete');
+
+
 
     /**
      * Usage Route

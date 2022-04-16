@@ -26,6 +26,12 @@ class Payment extends Model
      * Eloquent Relation
      */
 
+    //  has
+    public function sellingReturn()
+    {
+        return $this->belongsTo(SellingReturn::class);
+    }
+
 
     // Belongs
     public function outlet()

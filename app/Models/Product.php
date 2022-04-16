@@ -99,6 +99,11 @@ class Product extends Model
     {
         return $this->hasMany(CommissionXProduct::class);
     }
+    
+    public function sellingReturn()
+    {
+        return $this->hasMany(SellingReturn::class);
+    }
 
     public function commissions()
     {
