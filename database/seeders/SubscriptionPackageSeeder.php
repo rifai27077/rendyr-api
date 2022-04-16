@@ -79,23 +79,23 @@ class SubscriptionPackageSeeder extends Seeder
         // hardware
 
         $db = new SubscriptionPackage;
-        $db->name = 'Paket 365 Hari (12 Bulan) + Hardware';
+        $db->name = 'Paket 365 Hari (14 Bulan) + Hardware';
         $db->price = 3500000;
         $db->price_before = 0;
         $db->duration = 14;
         $db->days = 420;
         $db->feature = 'Hardware: Tablet Samsung Galaxy Tab A7 Lite 8", Printer Kasir, Tablet Standing';
-        $db->description = 'Paket 365 Hari + Hardware';
+        $db->description = 'Paket 420 Hari + Hardware';
         $db->save();
 
         $db = new SubscriptionPackage;
-        $db->name = 'Paket 365 Hari (12 Bulan) + Hardware';
+        $db->name = 'Paket 365 Hari (14 Bulan) + Hardware';
         $db->price = 3700000;
         $db->price_before = 0;
         $db->duration = 14;
         $db->days = 420;
         $db->feature = 'Hardware: Tablet Samsung Galaxy Tab A7 Lite 8", Printer Kasir, Tablet Standing, Cash Drawer';
-        $db->description = 'Paket 365 Hari + Hardware';
+        $db->description = 'Paket 420 Hari + Hardware';
         $db->save();
 
         $db = new SubscriptionPackage;
