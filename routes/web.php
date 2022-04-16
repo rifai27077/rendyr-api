@@ -635,6 +635,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
     // datatable
     $router->get('/online-resellers', 'OnlineResellerController@datatable');
+    // fetch
+    $router->get('/online-resellers/fetch', 'OnlineResellerController@fetch');
+    $router->get('/online-resellers/fetch-by-product/{productId}', 'OnlineResellerController@fetchByProduct');
 
 
     /**

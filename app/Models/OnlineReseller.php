@@ -21,4 +21,9 @@ class OnlineReseller extends Model
     // Mass Assignment
     protected $guarded = [];
 
+    public function commissionXOnlineReseller()
+    {
+        return $this->hasMany(CommissionXOnlineReseller::class);
+    }
+
 }

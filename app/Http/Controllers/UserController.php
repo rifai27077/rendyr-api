@@ -9,6 +9,7 @@ use App\Models\UserXRole;
 use Illuminate\Http\Request;
 use App\Models\Employee;
 use Carbon\Carbon;
+use App\Models\Commission;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
@@ -358,11 +359,13 @@ class UserController extends Controller
     // get user employee for product commission datatable
     public function getCommissionByProduct($productId)
     {
-        $commissionXProduct = CommissionXProduct::where('product_id', $productId)->first();
+        $commissionXProduct = CommissionXProduct::where('product_id', $productId)->whereHas('commission', function (Builder $query) {
+            $query->where('is_online_reseller', 0);
+        })->get()->pluck('commission_id');
         if (!$commissionXProduct) {
             return response()->make('', 204);
         }
-        $commissionXEmployee = CommissionXEmployee::where('commission_id', $commissionXProduct->commission_id)
+        $commissionXEmployee = CommissionXEmployee::whereIn('commission_id', $commissionXProduct)
             ->with('employee')->get()->pluck('employee');
         return DataTables::of($commissionXEmployee)
             ->addIndexColumn()
@@ -375,9 +378,10 @@ class UserController extends Controller
     // fetch user employee for product commission
     public function fetchCommissionByProduct($productId, Request $req)
     {
-        $commissionXProduct = CommissionXProduct::where('product_id', $productId)->first();
-        $commissionXEmployee = CommissionXEmployee::where('commission_id', $commissionXProduct->commission_id)
-            ->with('employee');
+        $commissionXProduct = CommissionXProduct::where('product_id', $productId)->whereHas('commission', function (Builder $query) {
+            $query->where('is_online_reseller', 0);
+        })->get()->pluck('commission_id');
+        $commissionXEmployee = CommissionXEmployee::whereIn('commission_id', $commissionXProduct)->with('employee');
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
             $commissionXEmployee = $commissionXEmployee->skip($skip)->take($req->limit)->get();

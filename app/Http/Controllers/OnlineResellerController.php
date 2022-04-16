@@ -2,20 +2,44 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommissionXOnlineReseller;
+use App\Models\CommissionXProduct;
 use App\Models\OnlineReseller;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
 class OnlineResellerController extends Controller
 {
 
-    // fetch
+    // datatable
     public function datatable(Request $req)
     {
         $data = new OnlineReseller();
         return DataTables::of($data->get())
             ->addIndexColumn()
             ->make(true);
+    }
+
+    // fetch
+    public function fetch(Request $req)
+    {
+        $data = OnlineReseller::all();
+        return response()->json($data);
+    }
+
+    // fetch by product
+    public function fetchByProduct(Request $req, $productId)
+    {
+        $commissionId = CommissionXProduct::where('product_id', 6)->whereHas('commission', function (Builder $query) {
+            $query->where('is_online_reseller', 1);
+        })->get()->pluck('commission_id');
+        $onlineResellers = CommissionXOnlineReseller::where('commission_id', $commissionId)->get()->transform(function ($item) {
+            $item->name = $item->onlineReseller->name ?? '';
+            $item->image = $item->onlineReseller->image ?? '';
+            return collect($item)->forget('online_reseller');
+        });
+        return response()->json($onlineResellers);
     }
 
 }
