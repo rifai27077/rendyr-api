@@ -775,6 +775,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product-look-up', 'ProductController@indexLookUp');
     // Create Page
     $router->post('/product', 'ProductController@store');
+    // Copy Page
+    $router->post('/product/copy', 'ProductController@copy');
     // import from csv
     $router->post('/product/import', 'ProductController@import');
     // Update Page
