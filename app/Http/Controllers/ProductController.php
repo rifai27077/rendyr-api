@@ -36,7 +36,7 @@ class ProductController extends Controller
         $this->rules = [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
-            'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
+            'code' => 'nullable|unique:products,code,NULL,outlet_id,deleted_at,NULL',
             'uom_id' => 'required|exists:uom,id',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'name' => 'required|max:255',

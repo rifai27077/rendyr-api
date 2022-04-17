@@ -28,7 +28,7 @@ class SubscriptionPackageSeeder extends Seeder
         $db->days = 30;
         $db->description = 'Dibayar Rp90.000 untuk 30 hari';
         $db->save();
-        
+
         $db = new SubscriptionPackage;
         $db->name = 'Paket 90 Hari (3 Bulan)';
         $db->price = 2700;
@@ -57,7 +57,7 @@ class SubscriptionPackageSeeder extends Seeder
         $db->days = 365;
         $db->description = 'Dibayar Rp730.000 untuk 365 hari (1 tahun)';
         $db->save();
-        
+
         $db = new SubscriptionPackage;
         $db->name = 'Paket 730 Hari (24 Bulan)';
         $db->price = 1800;
@@ -66,7 +66,7 @@ class SubscriptionPackageSeeder extends Seeder
         $db->days = 730;
         $db->description = 'Dibayar Rp1.314.000 untuk 730 hari (2 tahun)';
         $db->save();
-        
+
         $db = new SubscriptionPackage;
         $db->name = 'Paket 1095 Hari (36 Bulan)';
         $db->price = 1600;
@@ -156,7 +156,7 @@ class SubscriptionPackageSeeder extends Seeder
         // $db->days = 365;
         // $db->description = 'Paket bonus untuk 365 hari (1 tahun)';
         // $db->save();
-        
+
         // $db = new SubscriptionPackage;
         // $db->name = 'Paket 730 Hari (24 Bulan)';
         // $db->price = 0;
@@ -165,7 +165,7 @@ class SubscriptionPackageSeeder extends Seeder
         // $db->days = 730;
         // $db->description = 'Paket bonus untuk untuk 730 hari (2 tahun)';
         // $db->save();
-        
+
         // $db = new SubscriptionPackage;
         // $db->name = 'Paket 1095 Hari (36 Bulan)';
         // $db->price = 0;
