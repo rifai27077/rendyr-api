@@ -24,9 +24,31 @@ class ManageOutletController extends Controller
         try {
             // Query Data
             $data = Outlet::where('id', '!=', 1);
+            if ($req->outlet_id) {
+                $data = $data->whereId($req->outlet_id);
+            }
             if ($req->startDate && $req->endDate) {
                 // $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
+            }
+            if ($req->interaction) {
+                $data->where(function ($query) use ($req){
+                    if ($req->interaction == "s1") {
+                        $query->where('interaction_status', 'not like', '%1%');
+                    }
+                    if ($req->interaction == "s2") {
+                        $query->where('interaction_status', 'not like', '%1%')->orWhere('interaction_status', 'not like', '%2%');
+                    }
+                    if ($req->interaction == "s3") {
+                        $query->where('interaction_status', 'not like', '%1%')->orWhere('interaction_status', 'not like', '%2%')->orWhere('interaction_status', 'not like', '%3%');
+                    }
+                    if ($req->interaction == "s4") {
+                        $query->has('billings')->where('active_period', '>', 0)->where('interaction_status', 'not like', '%4%');
+                    }
+                    if ($req->interaction == "s5") {
+                        $query->has('billings')->where('active_period', 0);
+                    }
+                });
             }
             if ($req->active) {
                 if ($req->active == '1') {
