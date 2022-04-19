@@ -119,14 +119,22 @@ class BillingController extends Controller
     public function getVendorBilling(Request $req)
     {
         try {
-            $data = Billing::whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
+            $data = new Billing();
 
-            if ($req->workstate_id) {
-                if ($req->workstate_id == '12') {
-                    $data = $data->where('workstate_id', $req->workstate_id);
-                } else {
-                    $data = $data->where('workstate_id', 13)->orWhere('workstate_id', 14);
-                }
+            if ($req->startDate && $req->endDate) {
+                $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
+            }
+            // if ($req->workstate_id) {
+            //     if ($req->workstate_id == '12') {
+            //         $data = $data->where('workstate_id', $req->workstate_id);
+            //     } else {
+            //         $data = $data->where('workstate_id', 13)->orWhere('workstate_id', 14);
+            //     }
+            // }
+
+            if ($req->outlet_id) {
+                // dd($req->outlet_id);
+                $data = $data->where('outlet_id', $req->outlet_id);
             }
 
             $data = $data->orderBy('created_at', 'DESC');
@@ -492,7 +500,7 @@ class BillingController extends Controller
             //     ->where('created_at', '<=', Carbon::now()->endOfMonth());
             $billing = $billing->where('created_at', '>', $now->subDays(29));
             $billing = $billing->selectRaw('(DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date, workstate_id, outlet_id, subscription_package_price');
-        }else if ($req->timeseries == 'double_lastyear') {
+        } else if ($req->timeseries == 'double_lastyear') {
             $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
             $endMonth = Carbon::now()->format('Y-m-d');
 
@@ -538,11 +546,11 @@ class BillingController extends Controller
 
         $monthNumber = $monthNumber;
 
-        $billing = $billing->get()->transform(function($item){
+        $billing = $billing->get()->transform(function ($item) {
             $workstate_name = "";
-            if($item->workstate_id == 12){
+            if ($item->workstate_id == 12) {
                 $workstate_name = "Invoice";
-            }else if($item->workstate_id == 13 || $item->workstate_id == 14){
+            } else if ($item->workstate_id == 13 || $item->workstate_id == 14) {
                 $workstate_name = "Invoice Terbayar";
             }
 

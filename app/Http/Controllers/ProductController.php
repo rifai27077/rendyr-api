@@ -771,6 +771,159 @@ class ProductController extends Controller
         }
     }
 
+    // copy data
+    public function copy(Request $req)
+    {
+        $validator = $this->validation($req);
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
+        try {
+            $product = DB::transaction(function () use ($req) {
+                $product = new Product();
+                $filePath = "kasair/image/product/default-product.svg";
+                $productSample = Product::whereId($req->product_sample_id)->first();
+                if($productSample){
+                    $filePath = $productSample->image;
+                }
+                // upload image s3
+                $dt = Carbon::now();
+                $year = Carbon::parse($dt)->format('Y');
+                $month = Carbon::parse($dt)->format('m');
+                if ($req->hasFile('product_image')) {
+                    $image = $req->file('product_image');
+                    $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                    $compressedImg = Image::make($image->getRealPath());
+                    $compressedImg->resize(null, 211, function ($constraint) {
+                        $constraint->aspectRatio();
+                        $constraint->upsize();
+                    })->encode('jpg', 50);
+                    $filePath = "kasair/" . $year . "/" . $month . "/images/product/" . $imageName;
+                    Storage::disk('s3')->put($filePath, $compressedImg);
+                }
+                $product->outlet_id = $req->outlet_id;
+                $product->is_service = $req->type;
+                $product->uom_id = $req->uom_id;
+                $product->uom_name = $req->uom_name;
+                $product->selling_type_id = 1;
+                $product->product_category_id = $req->product_category_id;
+                $product->code = $req->code;
+                $product->name = $req->name;
+                $product->image = $filePath;
+                $product->is_sales = $req->is_sales ?? 1;
+                $product->is_bundle = $req->is_bundle ?? 0;
+                $product->is_retail = $req->is_retail ?? 1;
+                $maintain_stock = $req->maintain_stock ?? 0;
+                if ($product->is_bundle == 1) {
+                    $bundleData = json_decode($req->bundle_data);
+                    foreach ($bundleData as $key => $value) {
+                        $contentProduct = Product::find($value[3]);
+                        if ($contentProduct->maintain_stock == 1) {
+                            $maintain_stock = 1;
+                            break;
+                        }
+                    }
+                }
+                $product->maintain_stock = $maintain_stock;
+                $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
+                $product->description = $req->description;
+                $product->save();
+                if ($product->is_retail == 1) {
+                    // Insert ProductMaterial
+                    $material = new ProductMaterial();
+                    $material->outlet_id = $req->outlet_id;
+                    $material->uom_id = 4;
+                    $material->is_bundle = $product->is_bundle;
+                    $material->is_retail = $product->is_retail;
+                    $material->name = $req->name;
+                    $material->description = $req->description;
+                    $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
+                    $material->save();
+
+                    // Insert Inventory
+                    $inventory = new Inventory();
+                    $inventory->outlet_id = $req->outlet_id;
+                    $inventory->uom_id = 4;
+                    $inventory->product_material_id = $material->id;
+                    $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
+                    $inventory->save();
+                    // Insert ProductXProductMaterial
+                    $productXProductMaterial = new ProductXProductMaterial();
+                    $productXProductMaterial->outlet_id = $req->outlet_id;
+                    $productXProductMaterial->product_id = $product->id;
+                    $productXProductMaterial->product_material_id = $material->id;
+                    $productXProductMaterial->quantity = 1;
+                    $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
+                    $productXProductMaterial->save();
+                } else if ($product->is_retail == 0) {
+                    // Copy Product X Product Material
+                    $productXProductMaterialSample = ProductXProductMaterial::where('product_id', $req->sample_product_id)->get();
+                    if ($productXProductMaterialSample) {
+                        $productXProductMaterialSample->transform(function ($item) use ($product) {
+                            unset($item['id']);
+                            unset($item['deleted_at']);
+                            unset($item['created_at']);
+                            unset($item['updated_at']);
+                            $item['product_id'] = $product->id;
+                            return $item;
+                        });
+                        $productXProductMaterialSample = $productXProductMaterialSample->toArray();
+
+                        // dd($productXProductMaterialSample);
+                        ProductXProductMaterial::insert($productXProductMaterialSample);
+                    }
+                }
+                if ($product->is_bundle == 1) {
+                    // Insert ProductXBundle
+                    $bundleData = json_decode($req->bundle_data);
+                    foreach ($bundleData as $data) {
+                        $productXBundle = new ProductXBundle();
+                        $productXBundle->outlet_id = $req->outlet_id;
+                        $productXBundle->parent_product_id = $product->id;
+                        $productXBundle->content_product_id = $data[3];
+                        $productXBundle->content_product_name = $data[1];
+                        $productXBundle->quantity = explode(" ", $data[2])[0];
+                        $productXBundle->save();
+                    }
+                }
+
+                // Copy Product Variance
+                // Store Data
+                // $data = new ProductXProductVariance;
+                // $data->outlet_id = $req->outlet_id;
+                // $data->product_id = $req->product_id;
+                // $data->product_variance_id = $req->product_variance_id;
+                // $data->additional_price = $req->additional_price;
+                // $data->save();
+                $productXProductVarianceSample = ProductXProductVariance::where('product_id', $req->sample_product_id)->get();
+                if($productXProductVarianceSample){
+                    $productXProductVarianceSample->transform(function($item) use($product){
+                        unset($item['id']);
+                        unset($item['deleted_at']);
+                        unset($item['created_at']);
+                        unset($item['updated_at']);
+                        $item['product_id'] = $product->id;
+
+                        return $item;
+                    });
+
+                    $productXProductVarianceSample = $productXProductVarianceSample->toArray();
+
+                    ProductXProductVariance::insert($productXProductVarianceSample);
+                }
+                // dd($productVarianceSample);
+
+                return $product;
+            });
+            // Return Response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Produk!',
+                'id' => $product->id
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // import excel
     public function import(Request $req)
     {
