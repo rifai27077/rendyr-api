@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateSellingReturnsTable extends Migration
+class CreateExchangeReturnsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,18 +13,16 @@ class CreateSellingReturnsTable extends Migration
      */
     public function up()
     {
-        Schema::create('selling_returns', function (Blueprint $table) {
+        Schema::create('exchange_returns', function (Blueprint $table) {
             $table->id();
-            $table->integer('parent_selling_id');
             $table->integer('outlet_id');
-            $table->integer('payment_id');
-            $table->integer('payment_detail_id');
+            $table->integer('selling_return_id');
+            $table->integer('detail_selling_return_id');
+            // $table->integer('payment_id');
+            // $table->integer('payment_detail_id');
             $table->integer('product_id');
             $table->integer('quantity');
-            $table->date('return_date');
-            $table->integer('return_reason_type');
-            $table->text('notes')->nullable();
-            $table->integer('return_solution_type');
+            $table->integer('amount');
             $table->softDeletes();
             $table->timestamps();
         });
@@ -37,6 +35,6 @@ class CreateSellingReturnsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('selling_returns');
+        Schema::dropIfExists('exchange_returns');
     }
 }

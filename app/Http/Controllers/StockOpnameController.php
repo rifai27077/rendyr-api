@@ -44,6 +44,7 @@ class StockOpnameController extends Controller
 
             // Query
             $data = StockOpname::with('employee');
+            $data = $data->where('outlet_id', $req->outlet_id);
             if ($req->startDate && $req->endDate) {
                 $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }

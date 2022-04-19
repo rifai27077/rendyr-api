@@ -104,6 +104,10 @@ class Product extends Model
     {
         return $this->hasMany(SellingReturn::class);
     }
+    public function ExchangeReturn()
+    {
+        return $this->hasMany(ExchangeReturn::class);
+    }
 
     public function commissions()
     {

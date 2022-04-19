@@ -16,6 +16,7 @@ class CreateReturnStocksTable extends Migration
         Schema::create('return_stocks', function (Blueprint $table) {
             $table->id();
             $table->integer('outlet_id');
+            
             $table->integer('selling_return_id');
             $table->integer('quantity');
             $table->integer('is_return_to_stock');

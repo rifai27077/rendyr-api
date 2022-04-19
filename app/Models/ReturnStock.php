@@ -32,5 +32,11 @@ class ReturnStock extends Model
     // {
     //     return $this->hasMany(Payment::class);
     // }
+    
+    // belongsTo
+    public function sellingReturn()
+    {
+        return $this->belongsTo(SellingReturn::class,'selling_return_id');
+    }
 
 }
