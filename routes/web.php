@@ -1493,10 +1493,12 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/selling-return', 'SellingReturnController@fetch');
     // insert
     $router->post('/selling-returns', 'SellingReturnController@store');
+    // update stock
+    $router->put('/selling-return/update-stock/{id}', 'SellingReturnController@turnBackStock');
     // update
     $router->put('/selling-return/{id}', 'SellingReturnController@update');
     // delete
-    $router->delete('/selling-return/{id}', 'SellingReturnController@delete');
+    $router->delete('/selling-returns/{id}', 'SellingReturnController@delete');
 
 
 
@@ -1519,3 +1521,4 @@ $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
 $router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
+

@@ -425,7 +425,7 @@ class ProductController extends Controller
     public function get(Request $req, $id)
     {
         try {
-            $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory')->find($id);
+            $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory','outlet')->find($id);
             $removeProductXProductMaterials = false;
             $data = ProductHelper::addAttribute($data, $removeProductXProductMaterials);
             return response()->json($data);
