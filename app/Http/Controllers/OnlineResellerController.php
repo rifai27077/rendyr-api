@@ -16,6 +16,12 @@ class OnlineResellerController extends Controller
     public function datatable(Request $req)
     {
         $data = new OnlineReseller();
+        if ($req->excepts) {
+            $data = $data->whereNotIn('id', $req->excepts);
+        }
+        if ($req->products) {
+            $data = $data->whereDoesntHave('commissionXProduct');
+        }
         return DataTables::of($data->get())
             ->addIndexColumn()
             ->make(true);

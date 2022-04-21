@@ -420,16 +420,25 @@ class CashierHelper
                     // production room status
                     $orderDetail->product_status_id = 3;
                 }
-                $orderDetail->is_commission_percent = 0;
-                $orderDetail->commission_amount = 0;
+                $orderDetail->is_commission_percent = $item['is_commission_percent'];
+                $orderDetail->commission_amount = $item['commission_amount'];
+                $orderDetail->online_reseller_id = $item['online_reseller_id'];
+                $orderDetail->employees_id = json_encode($item['employees']);
                 $orderDetail->save();
                 // employee commission (if enabled)
-                if ($orderDetail->is_employee_commission == 1) {
+                if ($orderDetail->is_employee_commission == 1 && $purpose == 'checkout') {
                     $employeeCount = count($item['employees']);
                     // insert to `employee_commissions` table
                     foreach ($item['employees'] as $value) {
-                        $employeeAmount = CommissionXEmployee::where('employee_id', $value['id'])->first()->commission_amount ?? 0;
-                        $feeAmount = $employeeAmount * $item['quantity'] / $employeeCount;
+                        $commissionXEmployee = CommissionXEmployee::where('employee_id', $value['id'])->first();
+                        $employeeAmount = $commissionXEmployee->commission_amount ?? 0;
+                        if ($commissionXEmployee != null) {
+                            if ($commissionXEmployee->is_percent == 1) {
+                                $feeAmount = ($orderDetail->amount * $employeeAmount / 100) * $item['quantity'] / $employeeCount;
+                            } else {
+                                $feeAmount = $employeeAmount * $item['quantity'] / $employeeCount;
+                            }
+                        }
                         $commission = new EmployeeCommission();
                         // get employee latest fee total (saldo)
                         $latestSaldo = EmployeeCommission::where([

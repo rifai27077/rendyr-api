@@ -1326,17 +1326,20 @@ class ProductController extends Controller
     public function activateRecipe(Request $req)
     {
         try {
-            $products = json_decode($req->products_id, true);
-            foreach ($products as $value) {
-                $product = Product::find($value['id']);
-                $product->is_retail = 0;
-                $product->save();
-            }
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Produk!'
-            ]);
+            return DB::transaction(function ($item) use ($req) {
+                $products = json_decode($req->products_id, true);
+                foreach ($products as $value) {
+                    $product = Product::find($value['id']);
+                    $product->is_retail = 0;
+                    $product->save();
+                    ProductXProductMaterial::where('product_id', $value['id'])->delete();
+                }
+                // Return Success Message
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Berhasil Menambah Produk!'
+                ]);
+            });
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
@@ -1345,14 +1348,22 @@ class ProductController extends Controller
     public function nonActivateRecipe(Request $req, $id)
     {
         try {
-            $product = Product::find($id);
-            $product->is_retail = 1;
-            $product->save();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menonaktifkan Resep!'
-            ]);
+            return DB::transaction(function ($item) use ($req, $id) {
+                $product = Product::find($id);
+                $product->is_retail = 1;
+                $product->save();
+                ProductXProductMaterial::where('product_id', $id)->whereHas('productMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })->onlyTrashed()->restore();
+                ProductXProductMaterial::where('product_id', $id)->whereHas('productMaterial', function (Builder $query) {
+                    $query->where('is_retail', 0);
+                })->forceDelete();
+                // Return Success Message
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Berhasil Menonaktifkan Resep!'
+                ]);
+            });
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }

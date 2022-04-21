@@ -56,6 +56,9 @@ class CommissionController extends Controller
             }
             return DataTables::of($data->get())
                 ->addIndexColumn()
+                ->addColumn('type', function ($item) {
+                    return $item->is_online_reseller == 1 ? 'Komisi Online Reseller' : 'Komisi Pegawai';
+                })
                 ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);

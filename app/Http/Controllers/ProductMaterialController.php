@@ -49,7 +49,7 @@ class ProductMaterialController extends Controller
             }
             $data = $data->where([
                 ['is_retail', 0],
-                ['is_bundle', 0]
+                ['is_bundle', 0],
             ])->orderBy('created_at', 'DESC')
                 ->get();
             // Query Data
@@ -402,7 +402,8 @@ class ProductMaterialController extends Controller
             // Query Data
             $data = ProductMaterial::where([
                 ['outlet_id', $req->outlet_id],
-                ['is_bundle', 0]
+                ['is_bundle', 0],
+                ['is_retail', 0]
             ])->whereDoesntHave('productXProductMaterial', function (Builder $query) use ($req) {
                 $query->where([
                     ['product_id', $req->id],
@@ -441,11 +442,9 @@ class ProductMaterialController extends Controller
     {
         try {
             // Query Data
-            $data = ProductXProductMaterial::where([
-                ['product_id', $id],
-                ['outlet_id', $req->outlet_id]
-            ])->get();
-            $isRetail = Product::whereId($id)->first()->is_retail;
+            $data = ProductXProductMaterial::where('product_id', $id)->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('unit_price', function ($data) {
@@ -465,11 +464,6 @@ class ProductMaterialController extends Controller
                 })
                 ->addColumn('description', function ($data) {
                     return $data->productMaterial->description;
-                })
-                ->addColumn('action', function ($data) use ($id, $isRetail) {
-                    $productId = $id;
-                    $purpose = 'display';
-                    return view('component.product_material_action_column', compact('data', 'productId', 'purpose', 'isRetail'))->render();
                 })
                 ->make(true);
         } catch (\Exception $e) {

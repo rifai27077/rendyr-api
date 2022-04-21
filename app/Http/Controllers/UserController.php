@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -107,7 +108,9 @@ class UserController extends Controller
             }
 
             if ($req->products) {
-                $data = $data->whereDoesntHave('commissionXProduct');
+                $data = $data->whereDoesntHave('commissionXProduct', function (Builder $query) use ($req) {
+                    $query->whereIn('product_id', $req->products);
+                });
             }
 
             // Query Data

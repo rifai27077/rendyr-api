@@ -797,5 +797,32 @@ class MenuXRoleSeeder extends Seeder
             'role_id' => 5
         ]);
 
+        // ============= Marketing Vendor =================
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 38,
+            'role_id' => 7
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 40,
+            'role_id' => 7
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 66,
+            'role_id' => 7
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 43,
+            'role_id' => 7
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 76,
+            'role_id' => 7
+        ]);
+
     }
 }

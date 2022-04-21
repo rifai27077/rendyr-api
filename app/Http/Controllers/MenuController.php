@@ -12,14 +12,14 @@ use Illuminate\Http\Request;
 class MenuController extends Controller
 {
 
-    //Master
-    public function get_vendor()
+    // Master
+    public function get_vendor($roleId)
     {
         try {
 
             // Query Data
-            $data = Menu::whereHas('menuXRole', function (Builder $role) {
-                $role->where('role_id', 4);
+            $data = Menu::whereHas('menuXRole', function (Builder $role) use ($roleId) {
+                $role->where('role_id', $roleId);
             })->where('menu_type_id', 1)->orderBy('order', 'asc')->get();
             // Return JSON
             return response()->json($data);

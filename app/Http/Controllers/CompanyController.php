@@ -66,6 +66,7 @@ class CompanyController extends Controller
                 $subscriptionStatus = BillingHelper::outletStatus($item->id);
                 $dayDiff = $subscriptionStatus['day_diff'];
                 $item['day_diff'] = $dayDiff;
+                $item['subscribe_status'] = $subscriptionStatus['status'];
                 $hasPendingBill = 0;
                 if ($item->latestBill) {
                     $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;

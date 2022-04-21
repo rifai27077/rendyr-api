@@ -71,12 +71,12 @@ class Product extends Model
 
     public function inventory()
     {
-        return $this->hasOne(Inventory::class)->withTrashed();
+        return $this->hasOne(Inventory::class);
     }
 
     public function productXProductMaterials()
     {
-        return $this->hasMany(ProductXProductMaterial::class)->withTrashed();
+        return $this->hasMany(ProductXProductMaterial::class);
     }
 
     public function getDefaultMaterial()

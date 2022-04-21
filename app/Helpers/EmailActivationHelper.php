@@ -133,7 +133,8 @@ class EmailActivationHelper
             $company->description = 'Usaha ' . $req->name;
             $company->save();
             $dateStart = date('Y-m-d');
-            $dateEnd = date('Y-m-d', strtotime($dateStart . ' - 1 days'));
+            // $dateEnd = date('Y-m-d', strtotime($dateStart . ' - 1 days'));
+            $dateEnd = date('Y-m-d', strtotime($dateStart . ' + 14 days'));
             $websiteImage = [];
             $a = 1;
             while ($a <= 8) {
@@ -166,6 +167,7 @@ class EmailActivationHelper
             $outlet->website_image = json_encode($websiteImage);
             $outlet->feature_setting = json_encode($featureSetting);
             $outlet->feature_preset = 1;
+            $outlet->active_period = 0;
             $outlet->save();
 
             // create user, owner account

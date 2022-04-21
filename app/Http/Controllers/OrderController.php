@@ -538,11 +538,15 @@ class OrderController extends Controller
             // product commission
             $employees = [];
             if ($item->is_employee_commission == 1) {
-                $employees = User::whereHas('employeeCommission', function (Builder $query) use ($item) {
-                    $query->where('order_detail_id', $item['id']);
-                })->get()->makeHidden(['absence_pin']);
+                if ($item->employees_id == '[]') {
+                    $employees = User::whereHas('employeeCommission', function (Builder $query) use ($item) {
+                        $query->where('order_detail_id', $item['id']);
+                    })->get()->makeHidden(['absence_pin']);
+                    $item['employees'] = $employees;
+                } else {
+                    $item['employees'] = json_decode($item->employees_id);
+                }
             }
-            $item['employees'] = $employees;
             return collect($item)->forget('product')
                 ->forget('promo');
         });
@@ -982,7 +986,7 @@ class OrderController extends Controller
         );
     }
 
-    
 
-  
+
+
 }

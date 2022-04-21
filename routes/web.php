@@ -472,7 +472,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Get sidebar laporan/report
     $router->get('/menu-report/{id}', 'MenuController@get_report');
     // Get Vendor Menu
-    $router->get('/menu-vendor', 'MenuController@get_vendor');
+    $router->get('/menu-vendor/{roleId}', 'MenuController@get_vendor');
     // get Vendor Setting aside
     $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
     $router->get('/menus/get-product-menu', 'MenuController@getProductMenu');
@@ -1482,7 +1482,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 
     /**
-     * Selling Return 
+     * Selling Return
      */
 
     //  index

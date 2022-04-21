@@ -23,6 +23,8 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('product_status_id');
             $table->integer('promo_id');
             $table->integer('product_variance_id')->default(0);
+            $table->integer('online_reseller_id')->default(0);
+            $table->text('employees_id')->default('[]');
 
             //
             $table->integer('is_employee_commission')->default(0);
