@@ -2,11 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CommissionXOnlineReseller;
-use App\Models\CommissionXProduct;
-use App\Models\OnlineReseller;
-use Illuminate\Database\Eloquent\Builder;
-
 class TestController extends Controller
 {
 
@@ -22,14 +17,19 @@ class TestController extends Controller
         // return response()->json([
         //     'done' => $outlets
         // ]);
-        $commissionId = CommissionXProduct::where('product_id', 6)->whereHas('commission', function (Builder $query) {
-            $query->where('is_online_reseller', 1);
-        })->get()->pluck('commission_id');
-        $onlineResellers = CommissionXOnlineReseller::where('commission_id', $commissionId)->get()->transform(function ($item) {
-            $item->name = $item->onlineReseller->name;
-            $item->name = $item->onlineReseller->name;
-            return collect($item)->forget('online_reseller');
-        });
-        return response()->json($onlineResellers);
+        // $commissionId = CommissionXProduct::where('product_id', 6)->whereHas('commission', function (Builder $query) {
+        //     $query->where('is_online_reseller', 1);
+        // })->get()->pluck('commission_id');
+        // $onlineResellers = CommissionXOnlineReseller::where('commission_id', $commissionId)->get()->transform(function ($item) {
+        //     $item->name = $item->onlineReseller->name;
+        //     $item->name = $item->onlineReseller->name;
+        //     return collect($item)->forget('online_reseller');
+        // });
+        // return response()->json($onlineResellers);
+        // $query = DB::raw("
+        //     update `outlets` set `end_date` = DATE_ADD(`start_date`, INTERVAL `active_period` DAY), `outlets`.`updated_at` = 2022-04-21 19:59:51 where not exists (select * from `billings` where `outlets`.`id` = `billings`.`outlet_id` and `billings`.`deleted_at` is null) and `outlets`.`deleted_at` is null)
+        // ");
+        return 'API TEST';
     }
+
 }

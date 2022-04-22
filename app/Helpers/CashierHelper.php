@@ -385,7 +385,7 @@ class CashierHelper
                         $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
                     }
                 } else {
-                    $orderDetail->is_employee_commission = $item['is_employee_commission'];
+                    // $orderDetail->is_employee_commission = $item['is_employee_commission'];
                     $orderDetail->quantity = $item['quantity'];
                 }
                 $orderDetail->amount = $item['product_price'];
@@ -420,10 +420,16 @@ class CashierHelper
                     // production room status
                     $orderDetail->product_status_id = 3;
                 }
-                $orderDetail->is_commission_percent = $item['is_commission_percent'];
-                $orderDetail->commission_amount = $item['commission_amount'];
-                $orderDetail->online_reseller_id = $item['online_reseller_id'];
-                $orderDetail->employees_id = json_encode($item['employees']);
+                // TRUE PROCESS
+                // $orderDetail->is_commission_percent = $item['is_commission_percent'];
+                // $orderDetail->commission_amount = $item['commission_amount'];
+                // $orderDetail->online_reseller_id = $item['online_reseller_id'];
+                // $orderDetail->employees_id = json_encode($item['employees']);
+                // TEMPORARILY FOR NOW
+                $orderDetail->is_commission_percent = 0;
+                $orderDetail->commission_amount = 0;
+                $orderDetail->online_reseller_id = 0;
+                $orderDetail->employees_id = 0;
                 $orderDetail->save();
                 // employee commission (if enabled)
                 if ($orderDetail->is_employee_commission == 1 && $purpose == 'checkout') {

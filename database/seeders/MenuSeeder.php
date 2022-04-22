@@ -1050,7 +1050,7 @@ class MenuSeeder extends Seeder
             'order' => 5
         ]);
 
-        //
+        // komisi outlet
         DB::table('menus')->insert([
             'name' => 'Komisi Outlet',
             'menu_type_id' => 1,
@@ -1058,5 +1058,17 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fa-store',
             'order' => 2
         ]);
+
+        // selling return
+        DB::table('menus')->insert([
+            'name' => 'Selling Return',
+            'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_BISNIS,
+            'navigation_to' => '/selling-return/',
+            'icon_url' => 'fa-cart-arrow-down',
+            'android_icon' => '@drawable/ic_cart_arrow_down',
+            'order' => 2
+        ]);
+
     }
 }
