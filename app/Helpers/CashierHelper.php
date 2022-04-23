@@ -385,7 +385,6 @@ class CashierHelper
                         $orderDetail->quantity = ($item['default_quantity'] - $item['divided_quantity']);
                     }
                 } else {
-                    // $orderDetail->is_employee_commission = $item['is_employee_commission'];
                     $orderDetail->quantity = $item['quantity'];
                 }
                 $orderDetail->amount = $item['product_price'];
@@ -420,16 +419,17 @@ class CashierHelper
                     // production room status
                     $orderDetail->product_status_id = 3;
                 }
+                $orderDetail->is_employee_commission = $item['is_employee_commission'];
                 // TRUE PROCESS
-                // $orderDetail->is_commission_percent = $item['is_commission_percent'];
-                // $orderDetail->commission_amount = $item['commission_amount'];
-                // $orderDetail->online_reseller_id = $item['online_reseller_id'];
-                // $orderDetail->employees_id = json_encode($item['employees']);
+                $orderDetail->is_commission_percent = $item['is_commission_percent'];
+                $orderDetail->commission_amount = $item['commission_amount'];
+                $orderDetail->online_reseller_id = $item['online_reseller_id'];
+                $orderDetail->employees_id = json_encode($item['employees']);
                 // TEMPORARILY FOR NOW
-                $orderDetail->is_commission_percent = 0;
-                $orderDetail->commission_amount = 0;
-                $orderDetail->online_reseller_id = 0;
-                $orderDetail->employees_id = 0;
+                // $orderDetail->is_commission_percent = 0;
+                // $orderDetail->commission_amount = 0;
+                // $orderDetail->online_reseller_id = 0;
+                // $orderDetail->employees_id = 0;
                 $orderDetail->save();
                 // employee commission (if enabled)
                 if ($orderDetail->is_employee_commission == 1 && $purpose == 'checkout') {
@@ -444,22 +444,22 @@ class CashierHelper
                             } else {
                                 $feeAmount = $employeeAmount * $item['quantity'] / $employeeCount;
                             }
+                            $commission = new EmployeeCommission();
+                            // get employee latest fee total (saldo)
+                            $latestSaldo = EmployeeCommission::where([
+                                ['user_id', $value['id']],
+                                ['order_workstate_id', 2]
+                            ])->orderBy('created_at', 'DESC')
+                                ->first()->saldo ?? 0;
+                            $commission->outlet_id = $req->outlet_id;
+                            $commission->user_id = $value['id'];
+                            $commission->order_detail_id = $orderDetail->id;
+                            $commission->fee_amount = $feeAmount;
+                            $commission->claim_amount = 0;
+                            $commission->saldo = $latestSaldo + $feeAmount;
+                            $commission->order_workstate_id = $order->workstate_id;
+                            $commission->save();
                         }
-                        $commission = new EmployeeCommission();
-                        // get employee latest fee total (saldo)
-                        $latestSaldo = EmployeeCommission::where([
-                            ['user_id', $value['id']],
-                            ['order_workstate_id', 2]
-                        ])->orderBy('created_at', 'DESC')
-                            ->first()->saldo ?? 0;
-                        $commission->outlet_id = $req->outlet_id;
-                        $commission->user_id = $value['id'];
-                        $commission->order_detail_id = $orderDetail->id;
-                        $commission->fee_amount = $feeAmount;
-                        $commission->claim_amount = 0;
-                        $commission->saldo = $latestSaldo + $feeAmount;
-                        $commission->order_workstate_id = $order->workstate_id;
-                        $commission->save();
                     }
                 }
                 $sumQuantity += $item['quantity'];

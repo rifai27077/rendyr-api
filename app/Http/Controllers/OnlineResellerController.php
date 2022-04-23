@@ -37,7 +37,7 @@ class OnlineResellerController extends Controller
     // fetch by product
     public function fetchByProduct(Request $req, $productId)
     {
-        $commissionId = CommissionXProduct::where('product_id', 6)->whereHas('commission', function (Builder $query) {
+        $commissionId = CommissionXProduct::where('product_id', $productId)->whereHas('commission', function (Builder $query) {
             $query->where('is_online_reseller', 1);
         })->get()->pluck('commission_id');
         $onlineResellers = CommissionXOnlineReseller::where('commission_id', $commissionId)->get()->transform(function ($item) {

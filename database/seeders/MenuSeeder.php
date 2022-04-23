@@ -219,7 +219,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/absence/',
             'icon_url' => 'fa-user-check',
             'android_icon' => '@drawable/ic_user_check_solid',
-            'order' => 7
+            'order' => 8
         ]);
 
         DB::table('menus')->insert([
@@ -568,7 +568,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/open-close-outlet/',
             'icon_url' => 'fa-store',
             'android_icon' => '@drawable/ic_store_solid',
-            'order' => 8,
+            'order' => 9,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b>menu buka & tutup outlet </b> digunakan untuk <b>membuka dan menutup outlet.</b>  membuka outlet berarti akan mengaktifkan seluruh menu/fitur, sedangkan menutup outlet berarti menonaktifkan menu kasir sehingga tidak dapat memperoses pembayaran.  </p>
             <p> <b> Video tutorial bisa dilihat di:</b<a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p> '
@@ -983,7 +983,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Komisi Pegawai',
+            'name' => 'Komisi Pegawai & Reseller',
             'menu_group_id' => 3,
             'menu_type_id' => 2,
             'navigation_to' => '/product-commission/',
@@ -1010,7 +1010,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/log-out/',
             'icon_url' => 'fa-sign-out-alt text-danger',
             'android_icon' => '@drawable/ic_sign_out_alt_solid',
-            'order' => 3
+            'order' => 4
         ]);
 
         // logout for vendor
@@ -1059,15 +1059,26 @@ class MenuSeeder extends Seeder
             'order' => 2
         ]);
 
-        // selling return
+        // sales retur
         DB::table('menus')->insert([
-            'name' => 'Selling Return',
-            'menu_type_id' => 1,
+            'name' => 'Sales Retur',
+            'menu_type_id' => 2,
             'menu_group_id' => Constant::$GROUP_BISNIS,
             'navigation_to' => '/selling-return/',
             'icon_url' => 'fa-cart-arrow-down',
-            'android_icon' => '@drawable/ic_cart_arrow_down',
-            'order' => 2
+            'android_icon' => '@drawable/ic_baseline_menu_24',
+            'order' => 7
+        ]);
+
+        // tutorial
+        DB::table('menus')->insert([
+            'name' => 'Tutorial Kasair',
+            'menu_type_id' => 2,
+            'menu_group_id' => Constant::$GROUP_OTHER,
+            'navigation_to' => 'https://tinyurl.com/kasairtutorial',
+            'icon_url' => 'fab fa-youtube',
+            'android_icon' => '@drawable/ic_baseline_menu_24',
+            'order' => 3
         ]);
 
     }

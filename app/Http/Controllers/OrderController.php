@@ -546,6 +546,8 @@ class OrderController extends Controller
                 } else {
                     $item['employees'] = json_decode($item->employees_id);
                 }
+            } else {
+                $item['employees'] = json_decode($item->employees_id);
             }
             return collect($item)->forget('product')
                 ->forget('promo');
@@ -637,12 +639,12 @@ class OrderController extends Controller
                 $order->order_type_description = $originOrder->order_type_description;
                 $order->description = $originOrder->description;
                 $order->save();
-                // Query Insert Data To `order_details` Table
+                // insert split result order detail
                 $req->tax_amount = $req->new_tax_amount;
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'split_order');
-                // Delete Old `order_details` Data
+                // delete old origin order detail
                 OrderDetail::where('order_id', $originOrder->id)->forceDelete();
-                // Query Insert Data To `order_details` Table
+                // insert origin order detail
                 $req['request'] = $req->origin_order_items;
                 $req->tax_amount = $req->origin_tax_amount;
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'split_order');
