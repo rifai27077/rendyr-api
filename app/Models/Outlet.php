@@ -53,6 +53,11 @@ class Outlet extends Model
     {
         return $this->hasMany(Order::class);
     }
+    
+    public function sellingReturn()
+    {
+        return $this->hasMany(SellingReturn::class);
+    }
 
     public function orderDeliveries()
     {

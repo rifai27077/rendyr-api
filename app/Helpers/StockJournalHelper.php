@@ -20,6 +20,20 @@ class StockJournalHelper
         $stockJournal->in_out = 0;
         $stockJournal->save();
     }
+    
+    public static function storeFromExchangeReturn($ex)
+    {
+        $stockJournal = new StockJournal;
+        $stockJournal->outlet_id = $ex["outlet_id"];
+        $stockJournal->product_material_id = $ex["product_material_id"];
+        $stockJournal->source_ref = 1;
+        $stockJournal->reference_id = $ex["product_material_id"];
+        $stockJournal->quantity = $ex["quantity"];
+        $stockJournal->unit_price = $ex["sale_price"];
+        $stockJournal->description = "Klaim Retur Penjualan";
+        $stockJournal->in_out = 1;
+        $stockJournal->save();
+    }
 
     public static function storeFromSo($so)
     {
@@ -46,6 +60,20 @@ class StockJournalHelper
         $stockJournal->unit_price = $so->sale_price;
         $stockJournal->description = "Stock Opname";
         $stockJournal->in_out = 1;
+        $stockJournal->save();
+    }
+    public static function storeFromSellingReturn($return)
+    {
+        
+        $stockJournal = new StockJournal;
+        $stockJournal->outlet_id = $return["outlet_id"];
+        $stockJournal->product_material_id = $return["product_material_id"];
+        $stockJournal->source_ref = 1;
+        $stockJournal->reference_id = $return["product_material_id"];
+        $stockJournal->quantity = $return["quantity"];
+        $stockJournal->unit_price = $return["sale_price"];
+        $stockJournal->description = "Retur Penjualan";
+        $stockJournal->in_out = 0;
         $stockJournal->save();
     }
 
