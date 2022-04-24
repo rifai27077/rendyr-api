@@ -198,6 +198,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Company Route
      */
     $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
+    $router->get('/company/get-outlet-list-except/{id}', 'CompanyController@getOutletListExcept');
     $router->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
     $router->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
     $router->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');
@@ -864,6 +865,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/product-materials/get-product-material', 'ProductMaterialController@getMaterialDataTable');
     $router->get('/product-materials/get-material', 'ProductMaterialController@getMaterial');
     $router->get('/product-materials/get-receipe', 'ProductMaterialController@getReceipe');
+    $router->get('/product-materials/get-code', 'ProductMaterialController@getCode');
     // Create Page
     $router->post('/product-material', 'ProductMaterialController@store');
     // Update Page
@@ -887,6 +889,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/change-product-material-quantity', 'ProductMaterialController@changeProductMaterialQuantity');
     // Other
     $router->get('/product-materials/fetch', 'ProductMaterialController@fetch');
+
+    /**
+     * Transfer Stock Route
+     */
+    $router->post('/transfer-stock', 'TransferStockController@store');
 
     /**
      * Product Variance

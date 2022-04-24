@@ -36,7 +36,7 @@ class ProductController extends Controller
         $this->rules = [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
-            'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
+            'code' => 'nullable|unique:products,code,' . $req->outlet_id . ',outlet_id,deleted_at,NULL',
             'uom_id' => 'required|exists:uom,id',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'name' => 'required|max:255',
@@ -60,7 +60,7 @@ class ProductController extends Controller
             'sales_price' => 'Harga Jual',
         ];
         if ($id) {
-            $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,deleted_at,NULL';
+            $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,outlet_id,' . $req->outlet_id .  ',deleted_at,NULL';
         }
         return Validator::make($req->all(), $this->rules, $this->messages, $this->attributes);
     }

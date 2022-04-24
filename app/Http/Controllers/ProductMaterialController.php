@@ -127,6 +127,12 @@ class ProductMaterialController extends Controller
                 ->addColumn('po_number', function ($data) {
                     return $data->purchaseOrder->first()->po_number ?? '';
                 })
+                ->addColumn('code', function ($data) {
+                    return $data->productXProductMaterial->product->code ? $data->productXProductMaterial->product->code : null;
+                })
+                ->addColumn('product_id', function ($data) {
+                    return $data->productXProductMaterial->product->code ? $data->productXProductMaterial->product->id : null;
+                })
                 ->editColumn('expired_date', function ($data) {
                     if ($data->expired_date) {
                         return date('d-m-Y', strtotime($data->expired_date));
@@ -557,6 +563,23 @@ class ProductMaterialController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // 
+    public function getCode(Request $req)
+    {
+        try {
+            // Sum Data
+            $data = Product::where([
+                ['code', $req->code],
+                ['outlet_id', $req->destination_outlet]
+            ])->first();
+            // Return Response JSON
+            return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
