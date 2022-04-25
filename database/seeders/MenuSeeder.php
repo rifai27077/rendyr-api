@@ -978,7 +978,7 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
-            <p> &emsp; <b> Menu komisi pegawai </b>bertujuan untuk menampilkan dan melihat jumlah komisi yang didapatkan oleh pegawai tertentu, dan nantinya komisi tersebut dapat di claim oleh pegawai yang bersangkutan. contoh: pada pegawai atas nama marsha komisinya tertera sebesar 50.000 nah nanti marsha bisa claim komisi tersebut sekaligus atau hanya sebagian.</p>
+            <p> &emsp; <b> Menu Laporan komisi pegawai </b>bertujuan untuk menampilkan dan melihat jumlah komisi yang didapatkan oleh pegawai tertentu, dan nantinya komisi tersebut dapat di claim oleh pegawai yang bersangkutan. contoh: pada pegawai atas nama marsha komisinya tertera sebesar 50.000 nah nanti marsha bisa claim komisi tersebut sekaligus atau hanya sebagian.</p>
             <p><b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p>'
         ]);
 
@@ -1066,7 +1066,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => Constant::$GROUP_BISNIS,
             'navigation_to' => '/selling-return/',
             'icon_url' => 'fa-cart-arrow-down',
-            'android_icon' => '@drawable/ic_baseline_menu_24',
+            'android_icon' => '@drawable/ic_cart_arrow_down_solid',
             'order' => 7
         ]);
 
@@ -1077,7 +1077,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => Constant::$GROUP_OTHER,
             'navigation_to' => 'https://tinyurl.com/kasairtutorial',
             'icon_url' => 'fab fa-youtube',
-            'android_icon' => '@drawable/ic_baseline_menu_24',
+            'android_icon' => '@drawable/ic_youtube_brands',
             'order' => 3
         ]);
 

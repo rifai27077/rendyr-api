@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Rules\ProductCode;
 use Maatwebsite\Excel\Facades\Excel;
 use Intervention\Image\ImageManagerStatic as Image;
 
@@ -36,7 +37,8 @@ class ProductController extends Controller
         $this->rules = [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
-            'code' => 'nullable|unique:products,code,' . $req->outlet_id . ',outlet_id,deleted_at,NULL',
+            // 'code' => 'nullable|unique:products,code,' . $req->outlet_id . ',outlet_id,deleted_at,NULL',
+            'code' => ['nullable', new ProductCode($req->outlet_id)],
             'uom_id' => 'required|exists:uom,id',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'name' => 'required|max:255',
