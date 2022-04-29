@@ -1436,6 +1436,7 @@ class PoController extends Controller
                 $po->quantity = $req->quantity;
                 $po->total_amount = $req->total_price == "" ? 0 : str_replace(['.', ','], ['', ''], $req->total_price);
                 $po->unit_price = ($po->total_amount / $po->quantity);
+                $po->description = $req->description ?? "";
                 $po->save();
                 StockJournalHelper::storeFromPo($po);
                 if ($req->unit_price != 0) {
@@ -1534,6 +1535,7 @@ class PoController extends Controller
                 $po->quantity = $req->quantity;
                 $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
                 $po->total_amount = ($req->unit_price * $req->quantity);
+                $po->description = $req->description ?? $po->description;
                 $po->save();
                 // Update Inventory
                 $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();

@@ -100,10 +100,16 @@ class Product extends Model
         return $this->hasMany(CommissionXProduct::class);
     }
 
+    public function commissionXOnlineReseller()
+    {
+        return $this->hasManyThrough(CommissionXOnlineReseller::class, CommissionXProduct::class, 'product_id', 'id', 'id', 'commission_id');
+    }
+
     public function sellingReturn()
     {
         return $this->hasMany(SellingReturn::class);
     }
+
     public function ExchangeReturn()
     {
         return $this->hasMany(ExchangeReturn::class);

@@ -28,9 +28,9 @@ class RoleController extends Controller
 
             // Query Data
             $data = Role::where([
-                ['id', '!=', 4]
+                ['id', '!=', 4],
+                ['id', '!=', 7]
             ])->get();
-
             // Return JSON
             return response()->json($data);
 

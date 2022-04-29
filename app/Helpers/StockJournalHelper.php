@@ -20,7 +20,7 @@ class StockJournalHelper
         $stockJournal->in_out = 0;
         $stockJournal->save();
     }
-    
+
     public static function storeFromExchangeReturn($ex)
     {
         $stockJournal = new StockJournal;
@@ -64,7 +64,7 @@ class StockJournalHelper
     }
     public static function storeFromSellingReturn($return)
     {
-        
+
         $stockJournal = new StockJournal;
         $stockJournal->outlet_id = $return["outlet_id"];
         $stockJournal->product_material_id = $return["product_material_id"];

@@ -39,6 +39,11 @@ class Commission extends Model
         return $this->hasOne(CommissionXProduct::class);
     }
 
+    public function commissionXProducts()
+    {
+        return $this->hasMany(CommissionXProduct::class);
+    }
+
     public function commisionXOnlineReseller()
     {
         return $this->hasMany(CommissionXOnlineReseller::class);

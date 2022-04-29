@@ -20,7 +20,12 @@ class OnlineResellerController extends Controller
             $data = $data->whereNotIn('id', $req->excepts);
         }
         if ($req->products) {
-            $data = $data->whereDoesntHave('commissionXProduct');
+            $data = $data->whereDoesntHave('commissions.commissionXProducts', function (Builder $query) use ($req) {
+                $query->whereIn('product_id', $req->products);
+                if ($req->deleted) {
+                    $query->whereNotIn('online_reseller_id', $req->deleted);
+                }
+            });
         }
         return DataTables::of($data->get())
             ->addIndexColumn()

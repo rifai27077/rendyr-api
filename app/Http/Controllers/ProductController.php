@@ -87,12 +87,21 @@ class ProductController extends Controller
     public function index(Request $req)
     {
         try {
-            $data = Product::where('outlet_id', $req->outlet_id);
+            $data = new Product();
+            $data = $data->where('outlet_id', $req->outlet_id);
             if ($req->from_sales_order) {
                 $data = $data->with('productXProductVariances');
             }
             if ($req->excepts) {
                 $data = $data->whereNotIn('id', $req->excepts);
+            }
+            if ($req->onlineResellers) {
+                $data = $data->whereDoesntHave('commissions.commisionXOnlineReseller', function (Builder $query) use ($req) {
+                    $query->whereIn('online_reseller_id', $req->onlineResellers);
+                    if ($req->deleted) {
+                        $query->whereNotIn('product_id', $req->deleted);
+                    }
+                });
             }
             if ($req->category_id != "") {
                 $category = json_decode($req->category_id);
@@ -427,7 +436,7 @@ class ProductController extends Controller
     public function get(Request $req, $id)
     {
         try {
-            $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory','outlet')->find($id);
+            $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory', 'outlet')->find($id);
             $removeProductXProductMaterials = false;
             $data = ProductHelper::addAttribute($data, $removeProductXProductMaterials);
             return response()->json($data);
@@ -783,7 +792,7 @@ class ProductController extends Controller
                 $product = new Product();
                 $filePath = "kasair/image/product/default-product.svg";
                 $productSample = Product::whereId($req->product_sample_id)->first();
-                if($productSample){
+                if ($productSample) {
                     $filePath = $productSample->image;
                 }
                 // upload image s3
@@ -896,8 +905,8 @@ class ProductController extends Controller
                 // $data->additional_price = $req->additional_price;
                 // $data->save();
                 $productXProductVarianceSample = ProductXProductVariance::where('product_id', $req->sample_product_id)->get();
-                if($productXProductVarianceSample){
-                    $productXProductVarianceSample->transform(function($item) use($product){
+                if ($productXProductVarianceSample) {
+                    $productXProductVarianceSample->transform(function ($item) use ($product) {
                         unset($item['id']);
                         unset($item['deleted_at']);
                         unset($item['created_at']);
