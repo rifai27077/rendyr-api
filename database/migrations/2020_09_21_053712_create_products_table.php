@@ -31,6 +31,8 @@ class CreateProductsTable extends Migration
             $table->integer('uom_id');
             $table->string('uom_name');
             $table->integer('maintain_stock')->default(1);
+            $table->integer('allow_quote_price')->default(0);
+            $table->integer('allow_quote_quantity')->default(0);
             $table->integer('is_service')->default(0);
             $table->integer('is_retail')->default(0);
             $table->integer('rate')->default(0);

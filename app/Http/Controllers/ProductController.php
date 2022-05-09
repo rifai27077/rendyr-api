@@ -87,8 +87,7 @@ class ProductController extends Controller
     public function index(Request $req)
     {
         try {
-            $data = new Product();
-            $data = $data->where('outlet_id', $req->outlet_id);
+            $data = Product::where('outlet_id', $req->outlet_id);
             if ($req->from_sales_order) {
                 $data = $data->with('productXProductVariances');
             }
@@ -107,7 +106,8 @@ class ProductController extends Controller
                 $category = json_decode($req->category_id);
                 $data = $data->whereIn('product_category_id', $category);
             }
-            $dataTable = DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
+            $data = $data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC');
+            $dataTable = DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
@@ -137,7 +137,7 @@ class ProductController extends Controller
                 ->addColumn('stock', function ($data) {
                     return ProductHelper::getStock($data);
                 });
-            // add product variant count
+            // add product variant count column
             if ($req->with_variant_count && $req->with_variant_count == 1) {
                 $dataTable->addColumn('variant_count', function (Product $data) {
                     return $data->variantCount();

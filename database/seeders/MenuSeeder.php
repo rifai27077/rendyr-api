@@ -21,7 +21,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 1,
             'menu_type_id' => 2,
             'navigation_to' => '/dashboard/',
-            'icon_url' => 'fa-tachometer-alt',
+            'icon_url' => 'fas fa-tachometer-alt',
             'android_icon' => '@drawable/ic_tachometer',
             'order' => 2
         ]);
@@ -31,7 +31,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/cashier/',
-            'icon_url' => 'fa-cash-register',
+            'icon_url' => 'fas fa-cash-register',
             'android_icon' => '@drawable/ic_cash_register_solid',
             'order' => 1
         ]);
@@ -41,7 +41,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 0,
             'menu_type_id' => 2,
             'navigation_to' => '/other-transaction/',
-            'icon_url' => 'fa-shopping-cart',
+            'icon_url' => 'fas fa-shopping-cart',
             'android_icon' => '@drawable/ic_cash_register_solid',
             'order' => 0
         ]);
@@ -51,7 +51,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/customer/',
-            'icon_url' => 'fa-users',
+            'icon_url' => 'fas fa-users',
             'android_icon' => '@drawable/ic_users_solid',
             'order' => 2,
             'description' => '
@@ -68,7 +68,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 0,
             'menu_type_id' => 2,
             'navigation_to' => '/message/',
-            'icon_url' => 'fa-envelope',
+            'icon_url' => 'fas fa-envelope',
             'android_icon' => '',
             'order' => 0
         ]);
@@ -78,7 +78,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 3,
             'menu_type_id' => 2,
             'navigation_to' => '/product/',
-            'icon_url' => 'fa-shopping-basket',
+            'icon_url' => 'fas fa-shopping-basket',
             'android_icon' => '@drawable/ic_shopping_basket_solid',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -94,7 +94,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 4,
             'menu_type_id' => 2,
             'navigation_to' => '/product-material/',
-            'icon_url' => 'fa-archive',
+            'icon_url' => 'fas fa-archive',
             'android_icon' => '@drawable/ic_archive_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -109,7 +109,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/promo/',
-            'icon_url' => 'fa-tags',
+            'icon_url' => 'fas fa-tags',
             'android_icon' => '@drawable/ic_tags_solid',
             'order' => 4,
             'description' => '
@@ -127,7 +127,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 12,
             'menu_type_id' => 2,
             'navigation_to' => '/promo-type/',
-            'icon_url' => 'fa-tag',
+            'icon_url' => 'fas fa-tag',
             'android_icon' => '@drawable/ic_tag_solid',
             'order' => 4,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -144,7 +144,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/coupon/',
-            'icon_url' => 'fa-percent',
+            'icon_url' => 'fas fa-percent',
             'android_icon' => '@drawable/ic_percent_solid',
             'order' => 5,
             'description' => '
@@ -160,7 +160,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 8,
             'menu_type_id' => 2,
             'navigation_to' => '/cashflow/',
-            'icon_url' => 'fa-money-bill-wave',
+            'icon_url' => 'fas fa-money-bill-wave',
             'android_icon' => '@drawable/ic_money_bill_wave_solid',
             'order' => 1
         ]);
@@ -170,7 +170,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 4,
             'menu_type_id' => 2,
             'navigation_to' => '/po/',
-            'icon_url' => 'fa-box',
+            'icon_url' => 'fas fa-box',
             'android_icon' => '@drawable/ic_box_solid',
             'order' => 4,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -187,7 +187,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 8,
             'menu_type_id' => 2,
             'navigation_to' => '/expense/',
-            'icon_url' => 'fa-receipt',
+            'icon_url' => 'fas fa-receipt',
             'android_icon' => '@drawable/ic_receipt_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -202,7 +202,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 8,
             'menu_type_id' => 2,
             'navigation_to' => '/payroll/',
-            'icon_url' => 'fa-money-check-alt',
+            'icon_url' => 'fas fa-money-check-alt',
             'android_icon' => '@drawable/ic_money_check_alt_solid',
             'order' => 3,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -217,7 +217,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/absence/',
-            'icon_url' => 'fa-user-check',
+            'icon_url' => 'fas fa-user-check',
             'android_icon' => '@drawable/ic_user_check_solid',
             'order' => 8
         ]);
@@ -227,7 +227,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 10,
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/selling-report-variance.php',
-            'icon_url' => 'fa-file',
+            'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -242,7 +242,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 10,
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/cogs-report.php',
-            'icon_url' => 'fa-file',
+            'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
             'order' => 2
         ]);
@@ -252,7 +252,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 10,
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/expense-report.php',
-            'icon_url' => 'fa-file',
+            'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
             'order' => 3,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -266,7 +266,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 10,
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/profit-defisit-report.php',
-            'icon_url' => 'fa-file',
+            'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
             'order' => 5,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -281,7 +281,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 10,
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/product-material-report.php',
-            'icon_url' => 'fa-file',
+            'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
             'order' => 4,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -296,7 +296,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 10,
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/absence-report.php',
-            'icon_url' => 'fa-file',
+            'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
             'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -311,7 +311,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/outlet/',
-            'icon_url' => 'fa-store',
+            'icon_url' => 'fas fa-store',
             'android_icon' => '@drawable/ic_store_solid',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -326,7 +326,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/subscription-bill/',
-            'icon_url' => 'fa-handshake',
+            'icon_url' => 'fas fa-handshake',
             'android_icon' => '@drawable/ic_handshake_solid',
             'order' => 3
         ]);
@@ -336,7 +336,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/billing/',
-            'icon_url' => 'fa-receipt',
+            'icon_url' => 'fas fa-receipt',
             'android_icon' => '@drawable/ic_receipt_solid',
             'order' => 4
         ]);
@@ -346,7 +346,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/user-management/',
-            'icon_url' => 'fa-users',
+            'icon_url' => 'fas fa-users',
             'android_icon' => '@drawable/ic_users_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -361,7 +361,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 12,
             'menu_type_id' => 2,
             'navigation_to' => '/struct/',
-            'icon_url' => 'fa-file-invoice',
+            'icon_url' => 'fas fa-file-invoice',
             'android_icon' => '@drawable/ic_file_invoice_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -376,7 +376,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 12,
             'menu_type_id' => 2,
             'navigation_to' => '/table/',
-            'icon_url' => 'fa-chair',
+            'icon_url' => 'fas fa-chair',
             'android_icon' => '@drawable/ic_chair_solid',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -390,7 +390,7 @@ class MenuSeeder extends Seeder
             'name' => 'Satuan Ukur',
             'menu_type_id' => 1,
             'navigation_to' => '/unit-of-measurement/',
-            'icon_url' => 'fa-balance-scale',
+            'icon_url' => 'fas fa-balance-scale',
             'android_icon' => '@drawable/ic_balance_scale_solid',
             'order' => 28
         ]);
@@ -399,7 +399,7 @@ class MenuSeeder extends Seeder
             'name' => 'Bank',
             'menu_type_id' => 1,
             'navigation_to' => '/bank/',
-            'icon_url' => 'fa-credit-card',
+            'icon_url' => 'fas fa-credit-card',
             'android_icon' => '',
             'order' => 29
         ]);
@@ -408,7 +408,7 @@ class MenuSeeder extends Seeder
             'name' => 'Jenis Penjualan',
             'menu_type_id' => 1,
             'navigation_to' => '/selling-type/',
-            'icon_url' => 'fa-ticket-alt',
+            'icon_url' => 'fas fa-ticket-alt',
             'android_icon' => '',
             'order' => 30
         ]);
@@ -418,7 +418,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 3,
             'menu_type_id' => 2,
             'navigation_to' => '/product-category/',
-            'icon_url' => 'fa-clipboard-list',
+            'icon_url' => 'fas fa-clipboard-list',
             'android_icon' => '@drawable/ic_clipboard_list_solid',
             'order' => 4,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -433,7 +433,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 12,
             'menu_type_id' => 2,
             'navigation_to' => '/vehicle/',
-            'icon_url' => 'fa-truck',
+            'icon_url' => 'fas fa-truck',
             'android_icon' => '@drawable/ic_truck_solid',
             'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -447,7 +447,7 @@ class MenuSeeder extends Seeder
             'name' => 'Tipe Kendaraan',
             'menu_type_id' => 1,
             'navigation_to' => '/vehicle-type/',
-            'icon_url' => 'fa-truck',
+            'icon_url' => 'fas fa-truck',
             'android_icon' => '',
             'order' => 33
         ]);
@@ -457,7 +457,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/customer-type/',
-            'icon_url' => 'fa-users',
+            'icon_url' => 'fas fa-users',
             'android_icon' => '@drawable/ic_users_solid',
             'order' => 3,
             'description' => '
@@ -473,7 +473,7 @@ class MenuSeeder extends Seeder
             'name' => 'Metode Pembayaran',
             'menu_type_id' => 1,
             'navigation_to' => '/payment-method/',
-            'icon_url' => 'fa-money-bill-wave',
+            'icon_url' => 'fas fa-money-bill-wave',
             'android_icon' => '',
             'order' => 35
         ]);
@@ -483,7 +483,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 13,
             'menu_type_id' => 2,
             'navigation_to' => '/profile-management/',
-            'icon_url' => 'fa-user-tie',
+            'icon_url' => 'fas fa-user-tie',
             'android_icon' => '@drawable/ic_user_tie_solid',
             'order' => 1
         ]);
@@ -504,7 +504,7 @@ class MenuSeeder extends Seeder
             'name' => 'Billing Outlet',
             'menu_type_id' => 1,
             'navigation_to' => '/manage-billing/',
-            'icon_url' => 'fa-file-invoice-dollar',
+            'icon_url' => 'fas fa-file-invoice-dollar',
             'order' => 1
         ]);
 
@@ -512,7 +512,7 @@ class MenuSeeder extends Seeder
             'name' => 'Pesan',
             'menu_type_id' => 1,
             'navigation_to' => '/message-vendor/',
-            'icon_url' => 'fa-envelope',
+            'icon_url' => 'fas fa-envelope',
             'order' => 3
         ]);
 
@@ -520,7 +520,7 @@ class MenuSeeder extends Seeder
             'name' => 'Manage Outlet',
             'menu_type_id' => 1,
             'navigation_to' => '/manage-outlet/',
-            'icon_url' => 'fa-store-alt',
+            'icon_url' => 'fas fa-store-alt',
             'order' => 2
         ]);
 
@@ -528,7 +528,7 @@ class MenuSeeder extends Seeder
             'name' => 'Login Image',
             'menu_type_id' => 1,
             'navigation_to' => '/splash-screen-image/',
-            'icon_url' => 'fa-file-image',
+            'icon_url' => 'fas fa-file-image',
             'order' => 4
         ]);
         // ============== setting vendor ================
@@ -536,7 +536,7 @@ class MenuSeeder extends Seeder
             'name' => 'Info Outlet',
             'menu_type_id' => 1,
             'navigation_to' => '/outlet/',
-            'icon_url' => 'fa-store',
+            'icon_url' => 'fas fa-store',
             'order' => 5,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu Info Outlet</b> bertujuan untuk menampilkan informasi terkait outlet, mulai dari gambar outlet,nama outlet, nama perusahaan, telepon, alamat outlet, deskripsi, pajak, dan status berlangganan. di menu ini kita juga bisa edit info terkait outlet, dan bisa membuat kode QR outlet.</p>
@@ -549,7 +549,7 @@ class MenuSeeder extends Seeder
             'name' => 'Profil Akun',
             'menu_type_id' => 1,
             'navigation_to' => '/profile-management/',
-            'icon_url' => 'fa-user-tie',
+            'icon_url' => 'fas fa-user-tie',
             'order' => 6
         ]);
 
@@ -557,7 +557,7 @@ class MenuSeeder extends Seeder
             'name' => 'Bank',
             'menu_type_id' => 1,
             'navigation_to' => '/bank/',
-            'icon_url' => 'fa-credit-card',
+            'icon_url' => 'fas fa-credit-card',
             'order' => 7
         ]);
 
@@ -566,7 +566,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/open-close-outlet/',
-            'icon_url' => 'fa-store',
+            'icon_url' => 'fas fa-store',
             'android_icon' => '@drawable/ic_store_solid',
             'order' => 9,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -579,7 +579,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/delivery-list/',
-            'icon_url' => 'fa-shipping-fast',
+            'icon_url' => 'fas fa-shipping-fast',
             'android_icon' => '@drawable/ic_shipping_fast_solid',
             'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -593,7 +593,7 @@ class MenuSeeder extends Seeder
             'name' => 'Riwayat Pengeluaran Stok Produk',
             'menu_type_id' => 2,
             'navigation_to' => '/sale-order-material/',
-            'icon_url' => 'fa-clipboard-list',
+            'icon_url' => 'fas fa-clipboard-list',
             'android_icon' => '@drawable/ic_clipboard_list_solid',
             'order' => 16,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -612,7 +612,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 6,
             'menu_type_id' => 2,
             'navigation_to' => '/membership/',
-            'icon_url' => 'fa-id-card-alt',
+            'icon_url' => 'fas fa-id-card-alt',
             'android_icon' => '@drawable/ic_id_card_alt_solid',
             'order' => 1,
             'description' => '<span <a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a>> Hai sobat UMKM </span>
@@ -628,7 +628,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 7,
             'menu_type_id' => 2,
             'navigation_to' => '/product-status/',
-            'icon_url' => 'fa-tasks',
+            'icon_url' => 'fas fa-tasks',
             'android_icon' => '@drawable/ic_tasks_solid',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -644,7 +644,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 7,
             'menu_type_id' => 2,
             'navigation_to' => '/split-printer/',
-            'icon_url' => 'fa-print',
+            'icon_url' => 'fas fa-print',
             'android_icon' => '@drawable/ic_baseline_print_24',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -660,7 +660,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 3,
             'menu_type_id' => 2,
             'navigation_to' => '/product-variance/',
-            'icon_url' => 'fa-shopping-basket',
+            'icon_url' => 'fas fa-shopping-basket',
             'android_icon' => '@drawable/ic_shopping_basket_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -675,7 +675,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 0,
             'menu_type_id' => 2,
             'navigation_to' => '/sale-order/',
-            'icon_url' => 'fa-box-tissue',
+            'icon_url' => 'fas fa-box-tissue',
             'android_icon' => '@drawable/ic_box_tissue_solid',
             'order' => 0
         ]);
@@ -686,7 +686,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'navigation_to' => '/reporting/selling-report-variance.php',
             'android_icon' => '@drawable/ic_file_solid',
-            'icon_url' => 'fa-file',
+            'icon_url' => 'fas fa-file',
             'order' => 0,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu Laporan COGS</b>  bertujuan untuk melihat laporan COGS pada outlet, Ddisini kita dapat menyaringnya berdasarkan waktu yaitu seminggu terakhir, hari ini, bulan ini, bulan kemarin, tahun ini, dan periode. kita juga dapat melihat total penjuan, produk tertinggi, produk terendah, order tertinggi, order terendah, dan total laba. tidak lupa juga kita bisa mengekspor laporan COGS dalam berbagai format, mulai dari format Excel, PDF, dan Print.   </p>
@@ -699,7 +699,7 @@ class MenuSeeder extends Seeder
         //     'name' => 'Laporan Pengeluaran',
         //     'menu_type_id' => 2,
         //     'navigation_to' => '/reporting/expense-report.php',
-        //     'icon_url' => 'fa-file',
+        //     'icon_url' => 'fas fa-file',
         //     'order' => 11
         // ]);
 
@@ -709,7 +709,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 6,
             'menu_type_id' => 2,
             'navigation_to' => '/referal-code/',
-            'icon_url' => 'fa-ad',
+            'icon_url' => 'fas fa-ad',
             'android_icon' => '@drawable/ic_ad_solid',
             'order' => 3,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -725,7 +725,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 6,
             'menu_type_id' => 2,
             'navigation_to' => '/marketing-partner/',
-            'icon_url' => 'fa-handshake',
+            'icon_url' => 'fas fa-handshake',
             'android_icon' => '@drawable/ic_handshake_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -740,7 +740,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 3,
             'menu_type_id' => 2,
             'navigation_to' => '/product-stock/',
-            'icon_url' => 'fa-boxes',
+            'icon_url' => 'fas fa-boxes',
             'android_icon' => '@drawable/ic_boxes_solid',
             'order' => 5,
             'description' => '<h3> Hai sobat UMKM </h3>
@@ -758,7 +758,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 3,
             'menu_type_id' => 2,
             'navigation_to' => '/purchase-order-material/',
-            'icon_url' => 'fa-clipboard-list',
+            'icon_url' => 'fas fa-clipboard-list',
             'android_icon' => '@drawable/ic_clipboard_list_solid',
             'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -771,7 +771,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 4,
             'menu_type_id' => 2,
             'navigation_to' => '/supplier/',
-            'icon_url' => 'fa-people-carry',
+            'icon_url' => 'fas fa-people-carry',
             'android_icon' => '@drawable/ic_people_carry_solid',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -786,7 +786,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 4,
             'menu_type_id' => 2,
             'navigation_to' => '/product-recipe/',
-            'icon_url' => 'fa-clipboard-list',
+            'icon_url' => 'fas fa-clipboard-list',
             'android_icon' => '@drawable/ic_clipboard_list_solid',
             'order' => 3,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -803,7 +803,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 0,
             'menu_type_id' => 2,
             'navigation_to' => '/cashflow/',
-            'icon_url' => 'fa-money-bill-wave',
+            'icon_url' => 'fas fa-money-bill-wave',
             'android_icon' => '@drawable/ic_money_bill_wave_solid',
             'order' => 0,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -818,7 +818,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 9,
             'menu_type_id' => 2,
             'navigation_to' => '/form-template/',
-            'icon_url' => 'fa-pager',
+            'icon_url' => 'fas fa-pager',
             'android_icon' => '@drawable/ic_pager_solid',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -833,7 +833,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 9,
             'menu_type_id' => 2,
             'navigation_to' => '/print-qrcode/',
-            'icon_url' => 'fa-qrcode',
+            'icon_url' => 'fas fa-qrcode',
             'android_icon' => '@drawable/ic_qrcode_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -848,7 +848,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 12,
             'menu_type_id' => 2,
             'navigation_to' => '/printer-setting/',
-            'icon_url' => 'fa-print',
+            'icon_url' => 'fas fa-print',
             'android_icon' => '@drawable/ic_baseline_print_24',
             'order' => 3,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -863,7 +863,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 12,
             'menu_type_id' => 2,
             'navigation_to' => '/outlet-pin/',
-            'icon_url' => 'fa-lock',
+            'icon_url' => 'fas fa-lock',
             'android_icon' => '@drawable/ic_lock_solid',
             'order' => 5,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -878,7 +878,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 12,
             'menu_type_id' => 2,
             'navigation_to' => '/outlet-features/',
-            'icon_url' => 'fa-cogs',
+            'icon_url' => 'fas fa-cogs',
             'android_icon' => '@drawable/ic_cogs_solid',
             'order' => 7,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -892,7 +892,7 @@ class MenuSeeder extends Seeder
             'name' => 'Interaksi',
             'menu_type_id' => 1,
             'navigation_to' => '/interaction/',
-            'icon_url' => 'fa-headset',
+            'icon_url' => 'fas fa-headset',
             'order' => 2
         ]);
 
@@ -901,7 +901,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 5,
             'menu_type_id' => 2,
             'navigation_to' => '/quotation/',
-            'icon_url' => 'fa-file-signature',
+            'icon_url' => 'fas fa-file-signature',
             'android_icon' => '@drawable/ic_file_signature_solid',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -916,7 +916,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 5,
             'menu_type_id' => 2,
             'navigation_to' => '/order-transaction/',
-            'icon_url' => 'fa-file-contract',
+            'icon_url' => 'fas fa-file-contract',
             'android_icon' => '@drawable/ic_file_contract_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -931,7 +931,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 5,
             'menu_type_id' => 2,
             'navigation_to' => '/delivery-order/',
-            'icon_url' => 'fa-file-invoice',
+            'icon_url' => 'fas fa-file-invoice',
             'android_icon' => '@drawable/ic_file_invoice_solid',
             'order' => 3,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -946,7 +946,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 5,
             'menu_type_id' => 2,
             'navigation_to' => '/invoice/',
-            'icon_url' => 'fa-file-invoice-dollar',
+            'icon_url' => 'fas fa-file-invoice-dollar',
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 4,
             'description' => '<span style="font-size: 17px;font-weight: 600;">Hai sobat UMKM </span>
@@ -959,7 +959,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 8,
             'menu_type_id' => 2,
             'navigation_to' => '/bank-account/',
-            'icon_url' => 'fa-money-bill-wave',
+            'icon_url' => 'fas fa-money-bill-wave',
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 4,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -974,7 +974,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/employee-commission/',
-            'icon_url' => 'fa-file-invoice-dollar',
+            'icon_url' => 'fas fa-file-invoice-dollar',
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -987,7 +987,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 3,
             'menu_type_id' => 2,
             'navigation_to' => '/product-commission/',
-            'icon_url' => 'fa-file-invoice-dollar',
+            'icon_url' => 'fas fa-file-invoice-dollar',
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
             'order' => 3
         ]);
@@ -997,7 +997,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 1,
             'menu_type_id' => 2,
             'navigation_to' => '/company-page/',
-            'icon_url' => 'fa-home',
+            'icon_url' => 'fas fa-home',
             'android_icon' => '@drawable/ic_home',
             'order' => 1
         ]);
@@ -1008,7 +1008,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 13,
             'menu_type_id' => 2,
             'navigation_to' => '/log-out/',
-            'icon_url' => 'fa-sign-out-alt text-danger',
+            'icon_url' => 'fas fa-sign-out-alt text-danger',
             'android_icon' => '@drawable/ic_sign_out_alt_solid',
             'order' => 4
         ]);
@@ -1018,7 +1018,7 @@ class MenuSeeder extends Seeder
             'name' => 'Logout',
             'menu_type_id' => 1,
             'navigation_to' => '/log-out/',
-            'icon_url' => 'fa-sign-out-alt text-danger',
+            'icon_url' => 'fas fa-sign-out-alt text-danger',
             'android_icon' => '@drawable/ic_sign_out_alt_solid',
             'order' => 50
         ]);
@@ -1029,7 +1029,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => 3,
             'menu_type_id' => 2,
             'navigation_to' => '/stock-opname/',
-            'icon_url' => 'fa-warehouse',
+            'icon_url' => 'fas fa-warehouse',
             'android_icon' => '@drawable/ic_warehouse_solid',
             'order' => 7,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -1045,7 +1045,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => Constant::$GROUP_OUTLET,
             'menu_type_id' => 2,
             'navigation_to' => '/subscription-voucher/',
-            'icon_url' => 'fa-ticket-alt',
+            'icon_url' => 'fas fa-ticket-alt',
             'android_icon' => '@drawable/ic_ticket_alt_solid',
             'order' => 5
         ]);
@@ -1055,7 +1055,7 @@ class MenuSeeder extends Seeder
             'name' => 'Komisi Outlet',
             'menu_type_id' => 1,
             'navigation_to' => '/manage-company-referal/',
-            'icon_url' => 'fa-store',
+            'icon_url' => 'fas fa-store',
             'order' => 2
         ]);
 
@@ -1065,7 +1065,7 @@ class MenuSeeder extends Seeder
             'menu_type_id' => 2,
             'menu_group_id' => Constant::$GROUP_BISNIS,
             'navigation_to' => '/selling-return/',
-            'icon_url' => 'fa-cart-arrow-down',
+            'icon_url' => 'fas fa-cart-arrow-down',
             'android_icon' => '@drawable/ic_cart_arrow_down_solid',
             'order' => 7
         ]);

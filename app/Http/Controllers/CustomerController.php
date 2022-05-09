@@ -13,8 +13,6 @@ use App\Rules\EmailUnique;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
 
-use function Clue\StreamFilter\fun;
-
 class CustomerController extends Controller
 {
 
@@ -52,8 +50,6 @@ class CustomerController extends Controller
     public function index(Request $req)
     {
         try {
-            // $data = Customer::with('payments')->get();
-            // dd($data);
             $data = Customer::where([
                 ['customers.outlet_id', $req->outlet_id],
                 ['customers.id', '!=', 1]
@@ -72,10 +68,6 @@ class CustomerController extends Controller
             }
             if (is_numeric($req->loyalFilter)) {
                 if ($req->loyalFilter == 1) {
-                    // $data = $data->whereHas('payments', function(Builder $query){
-                    //     $query->selectRaw('SUM(final_amount) as total_amount')->groupBy('customer_id')->get();
-                    // });
-                    // dd($data);
                     $data = $data->join('payments', 'payments.customer_id', 'customers.id')
                     ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
                     ->orderBy('shopping_amount', 'DESC')->take(20);
@@ -93,10 +85,10 @@ class CustomerController extends Controller
                     ->orderBy('shopping_amount', 'DESC')->take(100);
                 }
             } else {
-                $data->orderBy('created_at', 'DESC');
+                $data = $data->orderBy('created_at', 'DESC');
             }
             // Query Data
-            return DataTables::of($data->get())
+            return DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
