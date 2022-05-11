@@ -37,7 +37,6 @@ class ProductController extends Controller
         $this->rules = [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
-            // 'code' => 'nullable|unique:products,code,' . $req->outlet_id . ',outlet_id,deleted_at,NULL',
             'code' => ['nullable', new ProductCode($req->outlet_id)],
             'uom_id' => 'required|exists:uom,id',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
@@ -237,7 +236,13 @@ class ProductController extends Controller
                     ['code', 'like', "%$req->search%"]
                 ]);
             }
-            $data = $data->with('productXProductVariances')->orderBy('created_at', 'ASC')->get();
+            $data = $data->with('productXProductVariances')->orderBy('created_at', 'ASC');
+            if ($req->has('paginate') && $req->paginate == "true") {
+                $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+                $data = $data->skip($skip)->take($req->limit)->get();
+            } else {
+                $data = $data->get();
+            }
             $data->transform(function (Product $item) {
                 return ProductHelper::addAttribute($item);
             });

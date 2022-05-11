@@ -30,6 +30,8 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('is_employee_commission')->default(0);
             $table->integer('is_commission_percent')->default(0);
             $table->decimal('commission_amount', 19, 2)->default(0);
+            $table->integer('allow_quote_price')->default(0);
+            $table->integer('allow_quote_quantity')->default(0);
             $table->string('product_name');
             $table->decimal('quantity',19, 2);
             $table->decimal('unit_amount', 19, 2);
