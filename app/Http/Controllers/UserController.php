@@ -386,7 +386,7 @@ class UserController extends Controller
         })->get()->pluck('commission_id');
         $commissionXEmployee = CommissionXEmployee::whereIn('commission_id', $commissionXProduct)->with('employee');
         if ($req->has('paginate') && $req->paginate == "true") {
-            $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $commissionXEmployee = $commissionXEmployee->skip($skip)->take($req->limit)->get();
         } else {
             $commissionXEmployee = $commissionXEmployee->get();
@@ -407,7 +407,7 @@ class UserController extends Controller
             $query->where('role_id', '!=', 1);
         });
         if ($req->has('paginate') && $req->paginate == "true") {
-            $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->skip($skip)->take($req->limit)->get();
         } else {
             $data = $data->get();
@@ -432,7 +432,7 @@ class UserController extends Controller
                 $query->where('role_id', $this->pengantarRoleId);
             });
             if ($req->has('paginate') && $req->paginate == "true") {
-                $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+                $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
                 $data = $data->skip($skip)->take($req->page)->get();
             } else {
                 $data = $data->get();

@@ -119,7 +119,7 @@ class OrderReservationController extends Controller
             if ($req->search_customer) {
                 $data = $data->where("customer_name", "LIKE", "%$req->search_customer%");
             }
-            $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->orderBy('reservation_date')
                 ->skip($skip)
                 ->take($req->limit)

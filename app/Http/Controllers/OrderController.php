@@ -151,7 +151,7 @@ class OrderController extends Controller
         if ($req->workstate_id) {
             $data->where('workstate_id', $req->workstate_id);
         }
-        $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')
             ->skip($skip)
@@ -280,7 +280,7 @@ class OrderController extends Controller
                 $query->where('agent_id', $req->user_id);
             });
         }
-        $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->where('order_type_id', 3)
             ->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')
@@ -440,7 +440,7 @@ class OrderController extends Controller
         if ($req->workstate_id) {
             $data->where('workstate_id', $req->workstate_id);
         }
-        $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->where('order_type_id', 5)
             ->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')

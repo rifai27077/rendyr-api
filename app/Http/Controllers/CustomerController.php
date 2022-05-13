@@ -119,7 +119,7 @@ class CustomerController extends Controller
                 ['name', 'like', "%$req->search%"],
             ])->with('customerType:id,name', 'membership:customer_id,id');
             if ($req->has('paginate') && $req->paginate == "true") {
-                $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+                $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
                 $data = $data->skip($skip)->take($req->limit)->get();
             } else {
                 $data = $data->get();
