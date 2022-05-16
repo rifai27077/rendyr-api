@@ -74,7 +74,11 @@ class ProductMaterialController extends Controller
                     }
                 })
                 ->addColumn('stock', function ($data) {
-                    return $data->inventory->quantity ?? 0;
+                    if (fmod($data->inventory->quantity, 1) !== 0.00) {
+                        return number_format($data->inventory->quantity, 1);
+                    } else {
+                        return intval($data->inventory->quantity);
+                    }
                 })
                 ->addColumn('is_expired', function ($data) {
                     if ($data->expired_date != null) {
@@ -141,7 +145,11 @@ class ProductMaterialController extends Controller
                     }
                 })
                 ->addColumn('stock', function ($data) {
-                    return $data->inventory->quantity ?? 0;
+                    if (fmod($data->inventory->quantity, 1) !== 0.00) {
+                        return number_format($data->inventory->quantity, 1);
+                    } else {
+                        return intval($data->inventory->quantity);
+                    }
                 })
                 ->addColumn('is_expired', function ($data) {
                     if ($data->expired_date != null) {
@@ -563,7 +571,7 @@ class ProductMaterialController extends Controller
         }
     }
 
-    // 
+    //
     public function getCode(Request $req)
     {
         try {

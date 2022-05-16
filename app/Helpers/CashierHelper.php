@@ -388,6 +388,7 @@ class CashierHelper
                     $orderDetail->quantity = $item['quantity'];
                 }
                 $orderDetail->amount = $item['product_price'];
+                $orderDetail->default_amount = $item['default_price'];
                 $unitAmount = 0;
                 $productXProductMaterials = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
                 foreach ($productXProductMaterials as $key => $material) {
