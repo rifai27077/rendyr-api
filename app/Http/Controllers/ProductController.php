@@ -205,51 +205,59 @@ class ProductController extends Controller
         }
     }
 
-    // fetch (cashier grid mode)
+    // fetch
     public function fetch(Request $req)
     {
-        try {
-            $whereArr = [
-                ['outlet_id', $req->outlet_id],
-                ['selling_type_id', 1],
-                ['is_sales', 1],
-            ];
-            if ($req->categoryId == 'favourite') {
-                array_push($whereArr, ['rate', '>=', 3]);
-            }
-            $data = Product::has('productXProductMaterials')->has('productCategory')->where($whereArr);
-            // filter category
-            if ($req->categoryId != null && $req->categoryId != 'all' && $req->categoryId != 'favourite') {
-                $data->where('product_category_id', $req->categoryId);
-            }
-            // search
-            if ($req->search != null) {
-                $data->where([
-                    ['outlet_id', $req->outlet_id],
-                    ['is_sales', 1],
-                    ['selling_type_id', 1],
-                    ['name', 'like', "%$req->search%"]
-                ])->orWhere([
-                    ['outlet_id', $req->outlet_id],
-                    ['is_sales', 1],
-                    ['selling_type_id', 1],
-                    ['code', 'like', "%$req->search%"]
-                ]);
-            }
-            $data = $data->with('productXProductVariances')->orderBy('created_at', 'ASC');
-            if ($req->has('paginate') && $req->paginate == "true") {
-                $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-                $data = $data->skip($skip)->take($req->limit)->get();
-            } else {
-                $data = $data->get();
-            }
-            $data->transform(function (Product $item) {
-                return ProductHelper::addAttribute($item);
-            });
-            return response()->json($data, 200);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        $whereArr = [
+            ['outlet_id', $req->outlet_id],
+            ['selling_type_id', 1],
+            ['is_sales', 1],
+        ];
+        // category favourite
+        if ($req->categoryId == 'favourite') {
+            array_push($whereArr, ['rate', '>=', 3]);
         }
+        // filter category
+        if ($req->categoryId != null && $req->categoryId != 'all' && $req->categoryId != 'favourite') {
+            array_push($whereArr, ['product_category_id', $req->categoryId]);
+        }
+        $data = Product::with('productXProductVariances')
+            ->has('productXProductMaterials')
+            ->has('productCategory')
+            ->where($whereArr);
+        // search
+        if ($req->search != null) {
+            $data->where([
+                ['outlet_id', $req->outlet_id],
+                ['is_sales', 1],
+                ['selling_type_id', 1],
+                ['name', 'like', "%$req->search%"]
+            ])->orWhere([
+                ['outlet_id', $req->outlet_id],
+                ['is_sales', 1],
+                ['selling_type_id', 1],
+                ['code', 'like', "%$req->search%"]
+            ]);
+        }
+        $data = $data->orderBy('created_at', 'ASC');
+        // get count
+        $count = $data->count();
+        // paginate data
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
+        }
+        // add more attribute
+        $data = $data->transform(function (Product $item) {
+            return ProductHelper::addAttribute($item);
+        });
+        // return response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // fetch productXProductVariance data
@@ -1017,7 +1025,9 @@ class ProductController extends Controller
                 $product->product_category_id = $req->product_category_id;
                 $product->code = $req->code;
                 $product->name = $req->name;
-                $product->is_bundle = $req->is_bundle ?? 0;
+                $product->is_bundle = $req->is_bundle ?? $product->is_bundle;
+                $product->allow_quote_price = $req->allow_quote_price ?? $product->allow_quote_price;
+                $product->allow_quote_quantity = $req->allow_quote_quantity ?? $product->allow_quote_quantity;
                 $maintain_stock = $req->maintain_stock ?? 0;
                 if ($product->is_bundle == 1) {
                     $bundleData = json_decode($req->bundle_data);
@@ -1325,6 +1335,7 @@ class ProductController extends Controller
             $data = Product::has('productCategory')->where([
                 ['is_retail', 1],
                 ['is_bundle', 0],
+                ['allow_quote_quantity', 0],
                 ['outlet_id', $req->outlet_id]
             ]);
             return DataTables::of($data->get())

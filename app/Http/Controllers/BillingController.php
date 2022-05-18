@@ -21,6 +21,42 @@ class BillingController extends Controller
 {
 
     // Get Billing Info for Outlet
+    public function getDataBilling($xendit_id)
+    {
+        try {
+
+            $data = Billing::where([
+                ['xendit_invoice_id', $xendit_id],
+            ])->first();
+
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    
+    // Get Billing Info for Outlet
+    public function getDataBillingById($id)
+    {
+        try {
+
+            $data = Billing::where([
+                ['id', $id],
+            ])->with('xenditPaymentMethod')->first();
+
+            // return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    
+    // Get Billing Info for Outlet
     public function getBillingInfo(Request $req, $outlet_id)
     {
         try {
@@ -44,6 +80,7 @@ class BillingController extends Controller
     {
         try {
 
+            // $data = Billing::where('outlet_id', $outlet_id)->where('end_date' , ">", Carbon::now()->format('Y-m-d H:i:s'));
             $data = Billing::where('outlet_id', $outlet_id);
 
             if ($req->startDate && $req->endDate) {
@@ -51,7 +88,7 @@ class BillingController extends Controller
             }
 
             // Generate DataTable
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+            return DataTables::of($data->orderBy('end_date', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'billing';
@@ -61,6 +98,13 @@ class BillingController extends Controller
                 })
                 ->addColumn('package_name', function ($data) {
                     return $data->subscriptionPackage->name ?? '';
+                })
+                ->addColumn('isExpired', function ($data) {
+                    if($data->end_date < Carbon::now()->format('Y-m-d H:i:s')){
+                        return 1;
+                    }else{
+                        return 0;
+                    }
                 })
                 ->addColumn('code', function ($data) {
                     return '#' . strtotime($data->created_at);

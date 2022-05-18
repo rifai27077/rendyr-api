@@ -23,7 +23,7 @@ class CreateStockJournalsTable extends Migration
             $table->integer('reference_id');
 
             //
-            $table->integer('quantity');
+            $table->decimal('quantity', 19, 2);
             $table->decimal('unit_price', 19, 2);
             $table->integer('in_out');
             $table->text('description')->nullable();

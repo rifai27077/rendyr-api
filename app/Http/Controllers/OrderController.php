@@ -82,7 +82,12 @@ class OrderController extends Controller
             ->addColumn('order_items', function ($data) {
                 $arr = [];
                 foreach ($data->orderDetails as $index => $value) {
-                    array_push($arr, "$value->quantity x $value->product_name");
+                    if (fmod($value->quantity, 1) !== 0.00) {
+                        $realQuantity = number_format($value->quantity, 1);
+                    } else {
+                        $realQuantity = intVal($value->quantity);
+                    }
+                    array_push($arr, "$realQuantity x $value->product_name");
                 }
                 return $arr;
             })
@@ -167,7 +172,12 @@ class OrderController extends Controller
             $item['second_printer_is_disabled'] = $item->outlet->second_printer_is_disabled ?? 1;
             $orderItems = [];
             foreach ($item->orderDetails as $value) {
-                array_push($orderItems, "$value->quantity x $value->product_name");
+                if (fmod($value->quantity, 1) !== 0.00) {
+                    $realQuantity = number_format($value->quantity, 1);
+                } else {
+                    $realQuantity = intVal($value->quantity);
+                }
+                array_push($orderItems, "$realQuantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
             return collect($item)->forget('order_details')
@@ -817,12 +827,10 @@ class OrderController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -987,8 +995,4 @@ class OrderController extends Controller
             200
         );
     }
-
-
-
-
 }
