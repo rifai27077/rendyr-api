@@ -1063,11 +1063,11 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Sales Retur',
             'menu_type_id' => 2,
-            'menu_group_id' => Constant::$GROUP_BISNIS,
+            'menu_group_id' => Constant::$GROUP_PENJUALAN,
             'navigation_to' => '/selling-return/',
             'icon_url' => 'fas fa-cart-arrow-down',
             'android_icon' => '@drawable/ic_cart_arrow_down_solid',
-            'order' => 7
+            'order' => 5
         ]);
 
         // tutorial
