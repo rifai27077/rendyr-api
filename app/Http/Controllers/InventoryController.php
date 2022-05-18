@@ -6,6 +6,7 @@ use App\Models\Inventory;
 use App\Models\Product;
 use App\Models\ProductMaterial;
 use App\Models\StockJournal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -30,7 +31,19 @@ class InventoryController extends Controller
     {
         try {
             // Query Data
-            $data = Inventory::has('productMaterial')->where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
+            $data = Inventory::has('productMaterial')->where('outlet_id', $req->outlet_id);
+            
+            if($req->maintain_stock){
+                $data = $data->whereHas('productMaterial', function(Builder $query) {
+                    $query->whereHas('productXProductMaterial', function(Builder $q) {
+                        $q->whereHas('product', function(Builder $item){
+                            $item->where('maintain_stock', 1);
+                        });
+                    });
+                });
+            }
+
+            $data = $data->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {

@@ -806,7 +806,7 @@ class ProductController extends Controller
             $product = DB::transaction(function () use ($req) {
                 $product = new Product();
                 $filePath = "kasair/image/product/default-product.svg";
-                $productSample = Product::whereId($req->product_sample_id)->first();
+                $productSample = Product::whereId($req->sample_product_id)->first();
                 if ($productSample) {
                     $filePath = $productSample->image;
                 }
@@ -834,9 +834,12 @@ class ProductController extends Controller
                 $product->code = $req->code;
                 $product->name = $req->name;
                 $product->image = $filePath;
+                // dd($product->image);
                 $product->is_sales = $req->is_sales ?? 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
                 $product->is_retail = $req->is_retail ?? 1;
+                $product->allow_quote_price = $req->allow_quote_price ?? 0;
+                $product->allow_quote_quantity = $req->allow_quote_quantity ?? 0;
                 $maintain_stock = $req->maintain_stock ?? 0;
                 if ($product->is_bundle == 1) {
                     $bundleData = json_decode($req->bundle_data);
