@@ -146,9 +146,9 @@ class ProductMaterialController extends Controller
                 })
                 ->addColumn('stock', function ($data) {
                     if (fmod($data->inventory->quantity, 1) !== 0.00) {
-                        return number_format($data->inventory->quantity, 1);
+                        return number_format($data->inventory->quantity, 1) . ' ' . $data->uom->name;
                     } else {
-                        return intval($data->inventory->quantity);
+                        return intval($data->inventory->quantity) . ' ' . $data->uom->name;
                     }
                 })
                 ->addColumn('is_expired', function ($data) {
