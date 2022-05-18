@@ -437,7 +437,11 @@ class ProductMaterialController extends Controller
                 })
                 ->addColumn('available_stock', function ($data) {
                     if (isset($data->inventory->quantity)) {
-                        return $data->inventory->quantity . ' ' . $data->uom->name;
+                        if (fmod($data->inventory->quantity, 1) !== 0.00) {
+                            return number_format($data->inventory->quantity, 1) . ' ' . $data->uom->name;
+                        } else {
+                            return intval($data->inventory->quantity) . ' ' . $data->uom->name;
+                        }
                     } else {
                         return '0 ' . $data->uom->name;
                     }
@@ -481,7 +485,11 @@ class ProductMaterialController extends Controller
                     return round($data->quantity) . ' ' . $data->productMaterial->uom->name;
                 })
                 ->addColumn('available_stock', function ($data) {
-                    return $data->productMaterial->inventory->quantity . ' ' . $data->productMaterial->uom->name;
+                    if (fmod($data->productMaterial->inventory->quantity, 1) !== 0.00) {
+                        return number_format($data->productMaterial->inventory->quantity, 1) . ' ' . $data->productMaterial->uom->name;
+                    } else {
+                        return intval($data->productMaterial->inventory->quantity) . ' ' . $data->productMaterial->uom->name;
+                    }
                 })
                 ->addColumn('description', function ($data) {
                     return $data->productMaterial->description;
