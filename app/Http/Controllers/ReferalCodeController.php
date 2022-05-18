@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MarketingFeeHistory;
 use App\Models\MarketingPartner;
 use App\Models\ReferalCode;
+use App\Rules\MarketingReferalCode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -18,7 +19,7 @@ class ReferalCodeController extends Controller
         $rules = [
             'outlet_id' => 'required|exists:outlets,id',
             'marketing_partner_id' => 'required|exists:marketing_partners,id',
-            'referal_code' => 'required|unique:marketing_referal_codes,referal_code,NULL,id,deleted_at,NULL',
+            'referal_code' => ['required', new MarketingReferalCode($req->outlet_id)],
             'customer_discount' => 'required|numeric',
             'marketing_cashback' => 'required|numeric',
             'marketing_cashback_type' => 'required'
@@ -27,7 +28,7 @@ class ReferalCodeController extends Controller
             $rules['marketing_cashback'] = 'required|digits_between:1,2';
         }
         if ($id) {
-            $rules['referal_code'] = 'required|unique:marketing_referal_codes,referal_code,' . $id . ',id,deleted_at,NULL';
+            $rules['referal_code'] = 'required|unique:marketing_referal_codes,referal_code,' . $id . ',id,outlet_id,' . $req->outlet_id .  ',deleted_at,NULL';
         }
         return Validator::make($req->all(), $rules, [
             'required' => 'Kolom :attribute tidak boleh kosong',

@@ -82,7 +82,12 @@ class OrderController extends Controller
             ->addColumn('order_items', function ($data) {
                 $arr = [];
                 foreach ($data->orderDetails as $index => $value) {
-                    array_push($arr, "$value->quantity x $value->product_name");
+                    if (fmod($value->quantity, 1) !== 0.00) {
+                        $realQuantity = number_format($value->quantity, 1);
+                    } else {
+                        $realQuantity = intVal($value->quantity);
+                    }
+                    array_push($arr, "$realQuantity x $value->product_name");
                 }
                 return $arr;
             })
@@ -151,7 +156,7 @@ class OrderController extends Controller
         if ($req->workstate_id) {
             $data->where('workstate_id', $req->workstate_id);
         }
-        $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')
             ->skip($skip)
@@ -167,7 +172,12 @@ class OrderController extends Controller
             $item['second_printer_is_disabled'] = $item->outlet->second_printer_is_disabled ?? 1;
             $orderItems = [];
             foreach ($item->orderDetails as $value) {
-                array_push($orderItems, "$value->quantity x $value->product_name");
+                if (fmod($value->quantity, 1) !== 0.00) {
+                    $realQuantity = number_format($value->quantity, 1);
+                } else {
+                    $realQuantity = intVal($value->quantity);
+                }
+                array_push($orderItems, "$realQuantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
             return collect($item)->forget('order_details')
@@ -280,7 +290,7 @@ class OrderController extends Controller
                 $query->where('agent_id', $req->user_id);
             });
         }
-        $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->where('order_type_id', 3)
             ->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')
@@ -440,7 +450,7 @@ class OrderController extends Controller
         if ($req->workstate_id) {
             $data->where('workstate_id', $req->workstate_id);
         }
-        $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->where('order_type_id', 5)
             ->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')
@@ -538,11 +548,17 @@ class OrderController extends Controller
             // product commission
             $employees = [];
             if ($item->is_employee_commission == 1) {
-                $employees = User::whereHas('employeeCommission', function (Builder $query) use ($item) {
-                    $query->where('order_detail_id', $item['id']);
-                })->get()->makeHidden(['absence_pin']);
+                if ($item->employees_id == '[]') {
+                    $employees = User::whereHas('employeeCommission', function (Builder $query) use ($item) {
+                        $query->where('order_detail_id', $item['id']);
+                    })->get()->makeHidden(['absence_pin']);
+                    $item['employees'] = $employees;
+                } else {
+                    $item['employees'] = json_decode($item->employees_id);
+                }
+            } else {
+                $item['employees'] = json_decode($item->employees_id);
             }
-            $item['employees'] = $employees;
             return collect($item)->forget('product')
                 ->forget('promo');
         });
@@ -633,12 +649,12 @@ class OrderController extends Controller
                 $order->order_type_description = $originOrder->order_type_description;
                 $order->description = $originOrder->description;
                 $order->save();
-                // Query Insert Data To `order_details` Table
+                // insert split result order detail
                 $req->tax_amount = $req->new_tax_amount;
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'split_order');
-                // Delete Old `order_details` Data
+                // delete old origin order detail
                 OrderDetail::where('order_id', $originOrder->id)->forceDelete();
-                // Query Insert Data To `order_details` Table
+                // insert origin order detail
                 $req['request'] = $req->origin_order_items;
                 $req->tax_amount = $req->origin_tax_amount;
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'split_order');
@@ -811,12 +827,10 @@ class OrderController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -981,8 +995,4 @@ class OrderController extends Controller
             200
         );
     }
-
-    
-
-  
 }

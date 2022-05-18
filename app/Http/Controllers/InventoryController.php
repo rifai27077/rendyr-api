@@ -156,6 +156,9 @@ class InventoryController extends Controller
                     else if ($data->source_ref == 2) return 'Kasir';
                     else return '';
                 })
+                ->addColumn('note', function($data) {
+                    return $data->po->description ?? 'Tidak ada catatan';
+                })
                 ->addColumn('status', function($data) {
                     return $data->in_out == 0 ? 'Masuk' : 'Keluar';
                 })

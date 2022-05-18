@@ -29,12 +29,12 @@ class OnlineResellerSeeder extends Seeder
 
         $db = new OnlineReseller;
         $db->name = 'Traveloka Eats';
-        $db->image ='kasair/image/payment-method-logo/traveloka-eats.png';
+        $db->image ='kasair/image/ojek-online-logo/traveloka-eats.png';
         $db->save();
 
         $db = new OnlineReseller;
         $db->name = 'Shopee Food';
-        $db->image ='kasair/image/payment-method-logo/shopee-food-logo.png';
+        $db->image ='kasair/image/ojek-online-logo/shopee-food-logo.png';
         $db->save();
     }
 

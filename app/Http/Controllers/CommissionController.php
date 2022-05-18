@@ -56,6 +56,9 @@ class CommissionController extends Controller
             }
             return DataTables::of($data->get())
                 ->addIndexColumn()
+                ->addColumn('type', function ($item) {
+                    return $item->is_online_reseller == 1 ? 'Komisi Online Reseller' : 'Komisi Pegawai';
+                })
                 ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -68,7 +71,7 @@ class CommissionController extends Controller
         try {
             $data = Commission::where('outlet_id', $req->outlet_id);
             if ($req->has('paginate') && $req->paginate == "true") {
-                $req->page == 1 ? $skip = 0 : $skip = $req->page * $req->limit;
+                $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
                 $data = $data->skip($skip)->take($req->limit)->get();
             } else {
                 $data = $data->get();

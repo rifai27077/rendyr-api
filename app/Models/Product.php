@@ -71,12 +71,12 @@ class Product extends Model
 
     public function inventory()
     {
-        return $this->hasOne(Inventory::class)->withTrashed();
+        return $this->hasOne(Inventory::class);
     }
 
     public function productXProductMaterials()
     {
-        return $this->hasMany(ProductXProductMaterial::class)->withTrashed();
+        return $this->hasMany(ProductXProductMaterial::class);
     }
 
     public function getDefaultMaterial()
@@ -99,11 +99,17 @@ class Product extends Model
     {
         return $this->hasMany(CommissionXProduct::class);
     }
-    
+
+    public function commissionXOnlineReseller()
+    {
+        return $this->hasManyThrough(CommissionXOnlineReseller::class, CommissionXProduct::class, 'product_id', 'id', 'id', 'commission_id');
+    }
+
     public function sellingReturn()
     {
         return $this->hasMany(SellingReturn::class);
     }
+
     public function ExchangeReturn()
     {
         return $this->hasMany(ExchangeReturn::class);

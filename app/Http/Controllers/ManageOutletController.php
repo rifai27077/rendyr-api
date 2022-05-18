@@ -88,27 +88,26 @@ class ManageOutletController extends Controller
                 })
                 ->editColumn('interaction_status', function ($data) {
                     $interactionStatus = json_decode($data->interaction_status);
-                    // return sort($interactionStatus);
                     return $interactionStatus;
                 })
                 ->addColumn('interaction_status_display', function ($data) {
                     $interactionStatus = json_decode($data->interaction_status);
                     sort($interactionStatus);
                     $interactionStatusDisplay = [];
-                    for($a = 0; $a < count($interactionStatus); $a++){
-                        if($interactionStatus[$a] == 1){
+                    for ($a = 0; $a < count($interactionStatus); $a++) {
+                        if ($interactionStatus[$a] == 1) {
                             array_push($interactionStatusDisplay, "Sapaan 1");
                         }
-                        if($interactionStatus[$a] == 2){
+                        if ($interactionStatus[$a] == 2) {
                             array_push($interactionStatusDisplay, "Sapaan 2");
                         }
-                        if($interactionStatus[$a] == 3){
+                        if ($interactionStatus[$a] == 3) {
                             array_push($interactionStatusDisplay, "Sapaan 3");
                         }
-                        if($interactionStatus[$a] == 4){
+                        if ($interactionStatus[$a] == 4) {
                             array_push($interactionStatusDisplay, "Sapaan 4");
                         }
-                        if($interactionStatus[$a] == 5){
+                        if ($interactionStatus[$a] == 5) {
                             array_push($interactionStatusDisplay, "Sapaan 5");
                         }
                     }
@@ -413,31 +412,31 @@ class ManageOutletController extends Controller
     public function giveBonusPackage(Request $req)
     {
         try {
-           $data = DB::transaction(function () use ($req) {
-            // Query Insert Data
-            $package = SubscriptionPackage::whereId($req->package_id)->first();
+            $data = DB::transaction(function () use ($req) {
+                // Query Insert Data
+                $package = SubscriptionPackage::whereId($req->package_id)->first();
 
-            $data = new Billing;
-            $data->company_id = $req->company_id;
+                $data = new Billing;
+                $data->company_id = $req->company_id;
 
-            $data->outlet_id = $req->outlet_id;
-            $data->subscription_package_id = $package->id;
-            $data->outlet_name = $req->outlet_name;
-            $data->subscription_package_name = $package->name;
-            $data->subscription_package_duration = $package->days;
-            $data->subscription_package_price = $package->price;
-            // $data->subscription_package_price = ($package->price*$package->days) - $referalDiscount;
-            // $data->tax_amount = $req->ppn;
-            $data->workstate_id = 14;
-            $data->workstate_name = 'Confirmed';
-            $data->save();
+                $data->outlet_id = $req->outlet_id;
+                $data->subscription_package_id = $package->id;
+                $data->outlet_name = $req->outlet_name;
+                $data->subscription_package_name = $package->name;
+                $data->subscription_package_duration = $package->days;
+                $data->subscription_package_price = $package->price;
+                // $data->subscription_package_price = ($package->price*$package->days) - $referalDiscount;
+                // $data->tax_amount = $req->ppn;
+                $data->workstate_id = 14;
+                $data->workstate_name = 'Confirmed';
+                $data->save();
 
-            $outlet = Outlet::find($req->outlet_id);
-            $outlet->active_period += $package->days;
-            $outlet->save();
+                $outlet = Outlet::find($req->outlet_id);
+                $outlet->active_period += $package->days;
+                $outlet->save();
 
-            return $data;
-        });
+                return $data;
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -455,16 +454,16 @@ class ManageOutletController extends Controller
     public function setInteractionStatus(Request $req)
     {
         try {
-           $data = DB::transaction(function () use ($req) {
-            $interactionStatus = json_decode($req->interaction_status);
-            sort($interactionStatus);
-            // Query Insert Data
-            $outlet = Outlet::find($req->outlet_id);
-            $outlet->interaction_status = json_encode($interactionStatus);
-            $outlet->save();
+            $data = DB::transaction(function () use ($req) {
+                $interactionStatus = json_decode($req->interaction_status);
+                sort($interactionStatus);
+                // Query Insert Data
+                $outlet = Outlet::find($req->outlet_id);
+                $outlet->interaction_status = json_encode($interactionStatus);
+                $outlet->save();
 
-            return $outlet;
-        });
+                return $outlet;
+            });
             // Return Success Message
             return response()->json([
                 'title' => 'success',

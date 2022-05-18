@@ -170,6 +170,7 @@ class SaleOrderController extends Controller
     // Store
     public function store(Request $req)
     {
+        // dd('sadasd');
         // Validasi Data
         $validator = $this->validation($req);
         if ($validator->fails()) {
@@ -181,6 +182,7 @@ class SaleOrderController extends Controller
             }
             // Query Insert Data
             $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();
+            // dd($inventory);
             $so = new SaleOrder;
             $so->outlet_id = $req->outlet_id;
             $so->customer_id = $req->customer_id;

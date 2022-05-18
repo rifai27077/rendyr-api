@@ -42,8 +42,8 @@ class CreateOutletsTable extends Migration
             $table->string('qr_code_url')->nullable();
             $table->string('code', 5);
             $table->string('phone');
-            $table->string('tax_name')->default('');
-            $table->decimal('tax_amount')->default(0);
+            $table->string('tax_name')->default('PPN 11%');
+            $table->decimal('tax_amount')->default(11);
             $table->decimal('membership_discount')->default(0);
             $table->integer('enable_tax')->default(0);      // 1 or 0
             $table->text('address')->default('');

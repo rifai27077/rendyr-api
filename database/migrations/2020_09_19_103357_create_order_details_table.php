@@ -23,14 +23,19 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('product_status_id');
             $table->integer('promo_id');
             $table->integer('product_variance_id')->default(0);
+            $table->integer('online_reseller_id')->default(0);
+            $table->text('employees_id')->default('[]');
 
             //
             $table->integer('is_employee_commission')->default(0);
             $table->integer('is_commission_percent')->default(0);
             $table->decimal('commission_amount', 19, 2)->default(0);
+            $table->integer('allow_quote_price')->default(0);
+            $table->integer('allow_quote_quantity')->default(0);
             $table->string('product_name');
-            $table->integer('quantity');
+            $table->decimal('quantity',19, 2);
             $table->decimal('unit_amount', 19, 2);
+            $table->decimal('default_amount', 19, 2);
             $table->decimal('amount', 19, 2);
             $table->integer('product_variance_amount');
             $table->decimal('promo_amount', 19, 2)->default(0);

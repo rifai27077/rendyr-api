@@ -18,7 +18,7 @@ class Password implements Rule
      */
     public function __construct($userId)
     {
-      $this->userId = $userId;    
+      $this->userId = $userId;
     }
 
     /**

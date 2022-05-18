@@ -23,7 +23,7 @@ class CreateInventoriesTable extends Migration
             $table->integer('uom_id');
 
             //
-            $table->integer('quantity')->default(0);
+            $table->decimal('quantity', 19, 2)->default(0);
             $table->decimal('unit_price', 19, 2);
             $table->softDeletes();
             $table->timestamps();

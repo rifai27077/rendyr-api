@@ -22,7 +22,7 @@ class StockOpnameController extends Controller
             'checking_date' => 'date|required',
             // 'loss_quantity' => 'required|numeric',
             // 'loss_amount' => 'nullable|numeric'
-            
+
         ],[
             'required' => 'Kolom :attribute tidak boleh kosong',
             'min' => 'Kolom :attribute minimal 3 digit',
@@ -43,8 +43,7 @@ class StockOpnameController extends Controller
         try {
 
             // Query
-            $data = StockOpname::with('employee');
-            $data = $data->where('outlet_id', $req->outlet_id);
+            $data = StockOpname::with('employee')->where('outlet_id', $req->outlet_id);
             if ($req->startDate && $req->endDate) {
                 $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }
@@ -62,12 +61,12 @@ class StockOpnameController extends Controller
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
                 ->addColumn('employee_name', function($data) use($req) {
-                    
+
                     $name = $data->employee->name;
                     return $name;
                 })
                 ->addColumn('status_name', function($data) use($req) {
-                    
+
                     $status = "Open";
                     if($data->status == 0){
                         $status = "Open";
@@ -77,7 +76,7 @@ class StockOpnameController extends Controller
                     return $status;
                 })
                 ->addColumn('quantity', function($data) use($req) {
-                    
+
                    $qty = DetailStockOpname::where('stock_opname_id',$data->id)->count();
                    $qty = $qty . " Item";
                    return $qty;
@@ -138,7 +137,7 @@ class StockOpnameController extends Controller
 
     public function getSummary(Request $req){
 
-        
+
         $data = new DetailStockOpname();
         $data = $data->where('outlet_id', $req->outlet_id);
 
@@ -150,7 +149,7 @@ class StockOpnameController extends Controller
         $amount = 0;
         $qtyPlus = 0 ;
         $qtyMinus = 0 ;
-        for ($i=0; $i < count($data) ; $i++) { 
+        for ($i=0; $i < count($data) ; $i++) {
             if($data[$i]->difference_stock < 0){
                 $amount = $amount + ($data[$i]->sale_price*$data[$i]->difference_stock);
                 $qtyMinus = $qtyMinus + $data[$i]->difference_stock;
@@ -158,7 +157,7 @@ class StockOpnameController extends Controller
                 $qtyPlus = $qtyPlus + $data[$i]->difference_stock;
             }
         }
-        
+
         // dd($amount,$qty);
         $items = [
             'amount' => $amount,
@@ -208,7 +207,7 @@ class StockOpnameController extends Controller
             $detailStockOpname = DetailStockOpname::where('stock_opname_id',$id)->count();
 
             $data->item_amount = $detailStockOpname;
-            
+
             if($data->status == 0){
                 $data->status_name = "Open";
             }else{
@@ -255,7 +254,7 @@ class StockOpnameController extends Controller
 
             $product = json_decode($req->product);
 
-            for ($a=0; $a < count($product); $a++) { 
+            for ($a=0; $a < count($product); $a++) {
 
                 $productMaterial = Inventory::where('id',$product[$a]->inventory_id)->with('productMaterial')->first();
                 // dd($product);
@@ -372,7 +371,7 @@ class StockOpnameController extends Controller
             // $inventory->save();
 
             $stock->delete();
-            
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',

@@ -66,6 +66,36 @@ class CompanyController extends Controller
                 $subscriptionStatus = BillingHelper::outletStatus($item->id);
                 $dayDiff = $subscriptionStatus['day_diff'];
                 $item['day_diff'] = $dayDiff;
+                $item['subscribe_status'] = $subscriptionStatus['status'];
+                $hasPendingBill = 0;
+                if ($item->latestBill) {
+                    $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
+                }
+                $item['has_pending_bill'] = $hasPendingBill;
+                return $item;
+            });
+            // Return Response
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // get outlet list except
+    public function getOutletListExcept(Request $req, $id)
+    {
+        try {
+            // Get Outlet
+            $data = Outlet::where('company_id', $id);
+            if($req->except){
+                $data = $data->whereNotIn('id', [$req->except]);
+            }
+            $data = $data->get();
+            $data->transform(function (Outlet $item) {
+                $subscriptionStatus = BillingHelper::outletStatus($item->id);
+                $dayDiff = $subscriptionStatus['day_diff'];
+                $item['day_diff'] = $dayDiff;
                 $hasPendingBill = 0;
                 if ($item->latestBill) {
                     $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;

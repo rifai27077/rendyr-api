@@ -12,16 +12,17 @@ class BillingHelper
 {
 
     // Get day between now and outlet end_date
-    public static function getEndDate($outlet_id)
+    public static function getEndDate($outlet_id, $subscribe)
     {
         $outlet = Outlet::whereId($outlet_id)->first();
-        $outletStartDate = $outlet->start_date;
         $outletEndDate = $outlet->end_date;
-
-        // $compareDate = strtotime($outletEndDate) - strtotime(Carbon::now()->format('Y-m-d'));
-        // $dayDiff = round($compareDate / (60 * 60 * 24));
-
-        return $outlet->active_period;
+        if ($subscribe) {
+            return $outlet->active_period;
+        } else {
+            $compareDate = strtotime($outletEndDate) - strtotime(Carbon::now()->format('Y-m-d'));
+            $dayDiff = round($compareDate / (60 * 60 * 24));
+            return $dayDiff;
+        }
     }
 
     // outlet subscribe payment status
@@ -53,15 +54,14 @@ class BillingHelper
     public static function outletStatus($outlet_id)
     {
         $response = [];
-        // day to outlet end_date
-        $dayDiff = BillingHelper::getEndDate($outlet_id);
         // Check is Outlet been subscribe
         $isSubscribe = Billing::where([
             ['outlet_id', $outlet_id],
             ['workstate_id', 14]
         ]);
         $isSubscribe->count() != 0 ? $subscribe = true : $subscribe = false;
-
+        // day to outlet end_date
+        $dayDiff = BillingHelper::getEndDate($outlet_id, $subscribe);
         if (!$subscribe) { // Not Subscribed
             if ($dayDiff == 0) {
                 $message = 'Masa coba gratis akan berakhir hari ini';

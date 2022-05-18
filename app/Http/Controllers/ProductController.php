@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Rules\ProductCode;
 use Maatwebsite\Excel\Facades\Excel;
 use Intervention\Image\ImageManagerStatic as Image;
 
@@ -36,7 +37,7 @@ class ProductController extends Controller
         $this->rules = [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'product_category_id' => 'required|exists:App\Models\ProductCategory,id',
-            'code' => 'nullable|unique:products,code,NULL,id,deleted_at,NULL',
+            'code' => ['nullable', new ProductCode($req->outlet_id)],
             'uom_id' => 'required|exists:uom,id',
             'product_image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'name' => 'required|max:255',
@@ -60,7 +61,7 @@ class ProductController extends Controller
             'sales_price' => 'Harga Jual',
         ];
         if ($id) {
-            $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,deleted_at,NULL';
+            $this->rules['code'] = 'nullable|unique:products,code,' . $id . ',id,outlet_id,' . $req->outlet_id .  ',deleted_at,NULL';
         }
         return Validator::make($req->all(), $this->rules, $this->messages, $this->attributes);
     }
@@ -92,11 +93,20 @@ class ProductController extends Controller
             if ($req->excepts) {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
+            if ($req->onlineResellers) {
+                $data = $data->whereDoesntHave('commissions.commisionXOnlineReseller', function (Builder $query) use ($req) {
+                    $query->whereIn('online_reseller_id', $req->onlineResellers);
+                    if ($req->deleted) {
+                        $query->whereNotIn('product_id', $req->deleted);
+                    }
+                });
+            }
             if ($req->category_id != "") {
                 $category = json_decode($req->category_id);
                 $data = $data->whereIn('product_category_id', $category);
             }
-            $dataTable = DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
+            $data = $data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC');
+            $dataTable = DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('category_name', function ($data) {
                     return $data->productCategory->name;
@@ -126,7 +136,7 @@ class ProductController extends Controller
                 ->addColumn('stock', function ($data) {
                     return ProductHelper::getStock($data);
                 });
-            // add product variant count
+            // add product variant count column
             if ($req->with_variant_count && $req->with_variant_count == 1) {
                 $dataTable->addColumn('variant_count', function (Product $data) {
                     return $data->variantCount();
@@ -195,45 +205,59 @@ class ProductController extends Controller
         }
     }
 
-    // fetch (cashier grid mode)
+    // fetch
     public function fetch(Request $req)
     {
-        try {
-            $whereArr = [
-                ['outlet_id', $req->outlet_id],
-                ['selling_type_id', 1],
-                ['is_sales', 1],
-            ];
-            if ($req->categoryId == 'favourite') {
-                array_push($whereArr, ['rate', '>=', 3]);
-            }
-            $data = Product::has('productXProductMaterials')->has('productCategory')->where($whereArr);
-            // filter category
-            if ($req->categoryId != null && $req->categoryId != 'all' && $req->categoryId != 'favourite') {
-                $data->where('product_category_id', $req->categoryId);
-            }
-            // search
-            if ($req->search != null) {
-                $data->where([
-                    ['outlet_id', $req->outlet_id],
-                    ['is_sales', 1],
-                    ['selling_type_id', 1],
-                    ['name', 'like', "%$req->search%"]
-                ])->orWhere([
-                    ['outlet_id', $req->outlet_id],
-                    ['is_sales', 1],
-                    ['selling_type_id', 1],
-                    ['code', 'like', "%$req->search%"]
-                ]);
-            }
-            $data = $data->with('productXProductVariances')->orderBy('created_at', 'ASC')->get();
-            $data->transform(function (Product $item) {
-                return ProductHelper::addAttribute($item);
-            });
-            return response()->json($data, 200);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        $whereArr = [
+            ['outlet_id', $req->outlet_id],
+            ['selling_type_id', 1],
+            ['is_sales', 1],
+        ];
+        // category favourite
+        if ($req->categoryId == 'favourite') {
+            array_push($whereArr, ['rate', '>=', 3]);
         }
+        // filter category
+        if ($req->categoryId != null && $req->categoryId != 'all' && $req->categoryId != 'favourite') {
+            array_push($whereArr, ['product_category_id', $req->categoryId]);
+        }
+        $data = Product::with('productXProductVariances')
+            ->has('productXProductMaterials')
+            ->has('productCategory')
+            ->where($whereArr);
+        // search
+        if ($req->search != null) {
+            $data->where([
+                ['outlet_id', $req->outlet_id],
+                ['is_sales', 1],
+                ['selling_type_id', 1],
+                ['name', 'like', "%$req->search%"]
+            ])->orWhere([
+                ['outlet_id', $req->outlet_id],
+                ['is_sales', 1],
+                ['selling_type_id', 1],
+                ['code', 'like', "%$req->search%"]
+            ]);
+        }
+        $data = $data->orderBy('created_at', 'ASC');
+        // get count
+        $count = $data->count();
+        // paginate data
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
+        }
+        // add more attribute
+        $data = $data->transform(function (Product $item) {
+            return ProductHelper::addAttribute($item);
+        });
+        // return response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // fetch productXProductVariance data
@@ -425,7 +449,7 @@ class ProductController extends Controller
     public function get(Request $req, $id)
     {
         try {
-            $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory','outlet')->find($id);
+            $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory', 'outlet')->find($id);
             $removeProductXProductMaterials = false;
             $data = ProductHelper::addAttribute($data, $removeProductXProductMaterials);
             return response()->json($data);
@@ -703,6 +727,8 @@ class ProductController extends Controller
                 $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
                 $product->is_retail = 1;
+                $product->allow_quote_price = $req->allow_quote_price ?? 0;
+                $product->allow_quote_quantity = $req->allow_quote_quantity ?? 0;
                 $maintain_stock = $req->maintain_stock ?? 0;
                 if ($product->is_bundle == 1) {
                     $bundleData = json_decode($req->bundle_data);
@@ -781,7 +807,7 @@ class ProductController extends Controller
                 $product = new Product();
                 $filePath = "kasair/image/product/default-product.svg";
                 $productSample = Product::whereId($req->product_sample_id)->first();
-                if($productSample){
+                if ($productSample) {
                     $filePath = $productSample->image;
                 }
                 // upload image s3
@@ -894,8 +920,8 @@ class ProductController extends Controller
                 // $data->additional_price = $req->additional_price;
                 // $data->save();
                 $productXProductVarianceSample = ProductXProductVariance::where('product_id', $req->sample_product_id)->get();
-                if($productXProductVarianceSample){
-                    $productXProductVarianceSample->transform(function($item) use($product){
+                if ($productXProductVarianceSample) {
+                    $productXProductVarianceSample->transform(function ($item) use ($product) {
                         unset($item['id']);
                         unset($item['deleted_at']);
                         unset($item['created_at']);
@@ -999,7 +1025,9 @@ class ProductController extends Controller
                 $product->product_category_id = $req->product_category_id;
                 $product->code = $req->code;
                 $product->name = $req->name;
-                $product->is_bundle = $req->is_bundle ?? 0;
+                $product->is_bundle = $req->is_bundle ?? $product->is_bundle;
+                $product->allow_quote_price = $req->allow_quote_price ?? $product->allow_quote_price;
+                $product->allow_quote_quantity = $req->allow_quote_quantity ?? $product->allow_quote_quantity;
                 $maintain_stock = $req->maintain_stock ?? 0;
                 if ($product->is_bundle == 1) {
                     $bundleData = json_decode($req->bundle_data);
@@ -1307,6 +1335,7 @@ class ProductController extends Controller
             $data = Product::has('productCategory')->where([
                 ['is_retail', 1],
                 ['is_bundle', 0],
+                ['allow_quote_quantity', 0],
                 ['outlet_id', $req->outlet_id]
             ]);
             return DataTables::of($data->get())
@@ -1326,17 +1355,20 @@ class ProductController extends Controller
     public function activateRecipe(Request $req)
     {
         try {
-            $products = json_decode($req->products_id, true);
-            foreach ($products as $value) {
-                $product = Product::find($value['id']);
-                $product->is_retail = 0;
-                $product->save();
-            }
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Produk!'
-            ]);
+            return DB::transaction(function ($item) use ($req) {
+                $products = json_decode($req->products_id, true);
+                foreach ($products as $value) {
+                    $product = Product::find($value['id']);
+                    $product->is_retail = 0;
+                    $product->save();
+                    ProductXProductMaterial::where('product_id', $value['id'])->delete();
+                }
+                // Return Success Message
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Berhasil Menambah Produk!'
+                ]);
+            });
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
@@ -1345,14 +1377,22 @@ class ProductController extends Controller
     public function nonActivateRecipe(Request $req, $id)
     {
         try {
-            $product = Product::find($id);
-            $product->is_retail = 1;
-            $product->save();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menonaktifkan Resep!'
-            ]);
+            return DB::transaction(function ($item) use ($req, $id) {
+                $product = Product::find($id);
+                $product->is_retail = 1;
+                $product->save();
+                ProductXProductMaterial::where('product_id', $id)->whereHas('productMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })->onlyTrashed()->restore();
+                ProductXProductMaterial::where('product_id', $id)->whereHas('productMaterial', function (Builder $query) {
+                    $query->where('is_retail', 0);
+                })->forceDelete();
+                // Return Success Message
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Berhasil Menonaktifkan Resep!'
+                ]);
+            });
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }

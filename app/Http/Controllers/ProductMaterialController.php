@@ -49,7 +49,7 @@ class ProductMaterialController extends Controller
             }
             $data = $data->where([
                 ['is_retail', 0],
-                ['is_bundle', 0]
+                ['is_bundle', 0],
             ])->orderBy('created_at', 'DESC')
                 ->get();
             // Query Data
@@ -74,7 +74,11 @@ class ProductMaterialController extends Controller
                     }
                 })
                 ->addColumn('stock', function ($data) {
-                    return $data->inventory->quantity ?? 0;
+                    if (fmod($data->inventory->quantity, 1) !== 0.00) {
+                        return number_format($data->inventory->quantity, 1);
+                    } else {
+                        return intval($data->inventory->quantity);
+                    }
                 })
                 ->addColumn('is_expired', function ($data) {
                     if ($data->expired_date != null) {
@@ -127,6 +131,12 @@ class ProductMaterialController extends Controller
                 ->addColumn('po_number', function ($data) {
                     return $data->purchaseOrder->first()->po_number ?? '';
                 })
+                ->addColumn('code', function ($data) {
+                    return $data->productXProductMaterial->product->code ? $data->productXProductMaterial->product->code : null;
+                })
+                ->addColumn('product_id', function ($data) {
+                    return $data->productXProductMaterial->product->code ? $data->productXProductMaterial->product->id : null;
+                })
                 ->editColumn('expired_date', function ($data) {
                     if ($data->expired_date) {
                         return date('d-m-Y', strtotime($data->expired_date));
@@ -135,7 +145,11 @@ class ProductMaterialController extends Controller
                     }
                 })
                 ->addColumn('stock', function ($data) {
-                    return $data->inventory->quantity ?? 0;
+                    if (fmod($data->inventory->quantity, 1) !== 0.00) {
+                        return number_format($data->inventory->quantity, 1);
+                    } else {
+                        return intval($data->inventory->quantity);
+                    }
                 })
                 ->addColumn('is_expired', function ($data) {
                     if ($data->expired_date != null) {
@@ -402,7 +416,8 @@ class ProductMaterialController extends Controller
             // Query Data
             $data = ProductMaterial::where([
                 ['outlet_id', $req->outlet_id],
-                ['is_bundle', 0]
+                ['is_bundle', 0],
+                ['is_retail', 0]
             ])->whereDoesntHave('productXProductMaterial', function (Builder $query) use ($req) {
                 $query->where([
                     ['product_id', $req->id],
@@ -441,11 +456,9 @@ class ProductMaterialController extends Controller
     {
         try {
             // Query Data
-            $data = ProductXProductMaterial::where([
-                ['product_id', $id],
-                ['outlet_id', $req->outlet_id]
-            ])->get();
-            $isRetail = Product::whereId($id)->first()->is_retail;
+            $data = ProductXProductMaterial::where('product_id', $id)->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('unit_price', function ($data) {
@@ -465,11 +478,6 @@ class ProductMaterialController extends Controller
                 })
                 ->addColumn('description', function ($data) {
                     return $data->productMaterial->description;
-                })
-                ->addColumn('action', function ($data) use ($id, $isRetail) {
-                    $productId = $id;
-                    $purpose = 'display';
-                    return view('component.product_material_action_column', compact('data', 'productId', 'purpose', 'isRetail'))->render();
                 })
                 ->make(true);
         } catch (\Exception $e) {
@@ -557,6 +565,23 @@ class ProductMaterialController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!'
             ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    //
+    public function getCode(Request $req)
+    {
+        try {
+            // Sum Data
+            $data = Product::where([
+                ['code', $req->code],
+                ['outlet_id', $req->destination_outlet]
+            ])->first();
+            // Return Response JSON
+            return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);

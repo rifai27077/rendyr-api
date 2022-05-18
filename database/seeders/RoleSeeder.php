@@ -45,5 +45,10 @@ class RoleSeeder extends Seeder
         $db->description = 'Staf Admin';
         $db->save();
 
+        $db = new Role;
+        $db->name = 'Marketing Vendor';
+        $db->description = 'Marketing Vendor';
+        $db->save();
+
     }
 }

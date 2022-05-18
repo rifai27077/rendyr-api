@@ -379,6 +379,16 @@ class MenuXRoleSeeder extends Seeder
             'role_id' => 1
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 80,
+            'role_id' => 1
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 81,
+            'role_id' => 1
+        ]);
+
         // DB::table('menu_x_role')->insert([
         //     'menu_id' => 66,
         //     'role_id' => 1
@@ -666,6 +676,16 @@ class MenuXRoleSeeder extends Seeder
             'role_id' => 6
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 80,
+            'role_id' => 6
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 81,
+            'role_id' => 6
+        ]);
+
         // ================== Staf Kasir =============
 
         DB::table('menu_x_role')->insert([
@@ -743,6 +763,16 @@ class MenuXRoleSeeder extends Seeder
             'role_id' => 2
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 80,
+            'role_id' => 2
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 81,
+            'role_id' => 2
+        ]);
+
         // ============= Staf Umum =================
 
         DB::table('menu_x_role')->insert([
@@ -767,6 +797,11 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 46,
+            'role_id' => 3
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 81,
             'role_id' => 3
         ]);
 
@@ -795,6 +830,38 @@ class MenuXRoleSeeder extends Seeder
         DB::table('menu_x_role')->insert([
             'menu_id' => 37,
             'role_id' => 5
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 81,
+            'role_id' => 5
+        ]);
+
+        // ============= Marketing Vendor =================
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 38,
+            'role_id' => 7
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 40,
+            'role_id' => 7
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 66,
+            'role_id' => 7
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 43,
+            'role_id' => 7
+        ]);
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 76,
+            'role_id' => 7
         ]);
 
     }
