@@ -41,7 +41,9 @@ class CreateBillingsTable extends Migration
             $table->string('code',255)->nullable();
             
             // end date payment 
-            $table->date('end_date')->default($dateEnd);
+            $table->date('end_date')->nullable();
+            
+            $table->text('qris_encode')->nullable();
             
             // Tanggal Kirim bukti transfer
             $table->string('invoice_id')->nullable();

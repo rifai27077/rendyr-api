@@ -120,8 +120,12 @@ class ProductHelper
         $manageStock = $item->maintain_stock;
         if ($item->is_bundle == 0) {
             foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                array_push($arr, $stock);
+                if ($item->is_retail == 1) {
+                    array_push($arr, number_format($productXProductMaterial->productMaterial->inventory->quantity, 1));
+                } else {
+                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    array_push($arr, $stock);
+                }
                 $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                 if ($currentExpiredDate != null) {
                     $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));

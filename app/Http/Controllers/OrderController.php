@@ -500,8 +500,12 @@ class OrderController extends Controller
                 foreach ($item->product->productXProductMaterials as $productXProductMaterial) {
                     if ($productXProductMaterial->product->maintain_stock == 1) {
                         $manageStock = 1;
-                        $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                        array_push($arr, $stock);
+                        if ($item->product->is_retail == 1) {
+                            array_push($arr, number_format($productXProductMaterial->productMaterial->inventory->quantity, 1));
+                        } else {
+                            $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                            array_push($arr, $stock);
+                        }
                     }
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                     if ($currentExpiredDate != null) {
