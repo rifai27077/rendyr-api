@@ -5,18 +5,16 @@ namespace App\Http\Controllers;
 use App\Helpers\StockJournalHelper;
 use App\Models\Inventory;
 use App\Models\Po;
-use App\Models\SaleOrder;
 use App\Models\Product;
 use App\Models\ProductXProductMaterial;
 use App\Models\StockJournal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use App\Rules\QuantityIsDecimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
-
-use function PHPUnit\Framework\isNull;
 
 class PoController extends Controller
 {
@@ -30,7 +28,7 @@ class PoController extends Controller
             'product_material_id' => 'required|numeric|exists:App\Models\ProductMaterial,id',
             'po_date' => 'required|date',
             'po_number' => 'nullable',
-            'quantity' => 'required|numeric',
+            'quantity' => ['required', 'numeric', new QuantityIsDecimal($req->product_material_id)],
             'unit_price' => 'nullable',
             'total_price' => 'nullable'
         ], [
