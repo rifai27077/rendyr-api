@@ -88,12 +88,31 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/bank/{id}', 'BankController@update');
     // Delete Data
     $router->delete('/bank/{id}', 'BankController@delete');
+    
+    /**
+     * Xendit Payment Method Route
+     */
+
+    // Index Page
+    $router->get('/xendit-payment-methods', 'XenditPaymentMethodController@index');
+    // Get All Bank Data
+    $router->get('/xendit-payment-methods/fetch', 'XenditPaymentMethodController@fetch');
+    // Get One Row Data
+    $router->get('/xendit-payment-method/{id}', 'XenditPaymentMethodController@get');
+    // Store Data
+    $router->post('/xendit-payment-method', 'XenditPaymentMethodController@store');
+    // Update Data
+    $router->put('/xendit-payment-method/{id}', 'XenditPaymentMethodController@update');
+    // Delete Data
+    $router->delete('/xendit-payment-method/{id}', 'XenditPaymentMethodController@delete');
 
 
     /**
      * Billing Route
      */
 
+    //  get billing by xendit id
+    // $router->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
     // Get Unconfirmed Billing For vendor
     $router->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
     // Get Detail of Billing Vendor
@@ -1513,6 +1532,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
  */
 // matter not inside authorized endpoint
 $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
+$router->get('/xendit/get/{id}', 'XenditController@getInvoice');
+$router->get('/billing/xendit/{xendit_id}', 'BillingController@getDataBilling');
+$router->get('/billing/xendit/by-id/{id}', 'BillingController@getDataBillingById');
 
 // Test Route
 $router->get('/', 'Controller@welcome');
