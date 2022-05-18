@@ -36,8 +36,15 @@ class CreateBillingsTable extends Migration
             $table->integer('subscription_package_price');
             $table->string('workstate_name');
             $table->string('billing_image')->nullable();
-            // Batas Waktu Untuk Membayar
-            // $table->date('end_date')->default($dateEnd);
+            
+            // xendit payment code
+            $table->string('code',255)->nullable();
+            
+            // end date payment 
+            $table->date('end_date')->nullable();
+            
+            $table->text('qris_encode')->nullable();
+            
             // Tanggal Kirim bukti transfer
             $table->string('invoice_id')->nullable();
             $table->string('xendit_invoice_id')->nullable();

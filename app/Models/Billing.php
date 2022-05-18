@@ -47,5 +47,10 @@ class Billing extends Model
     {
         return $this->belongsTo(Workstate::class);
     }
+    
+    public function xenditPaymentMethod()
+    {
+        return $this->belongsTo(XenditPaymentMethod::class,'payment_bank','code');
+    }
 
 }
