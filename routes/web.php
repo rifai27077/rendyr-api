@@ -72,6 +72,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
 
+    // Authorize Void Route
+    $router->post('/auth/authorize-void/{outletId}', 'AuthController@authorizeVoid');
+
+
     /**
      * Bank Route
      */
@@ -88,7 +92,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/bank/{id}', 'BankController@update');
     // Delete Data
     $router->delete('/bank/{id}', 'BankController@delete');
-    
+
     /**
      * Xendit Payment Method Route
      */
