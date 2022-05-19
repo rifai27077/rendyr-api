@@ -251,6 +251,42 @@ class AuthController extends Controller
         }
     }
 
+
+    // authorize void
+    public function authorizeVoid(Request $req, $outletId)
+    {
+        // validation
+        $validator = Validator::make($req->all(), [
+            'email' => 'required|email:rfc,dns|exists:users,email',
+            'password' => 'required',
+        ], [
+            'required' => 'Kolom :attribute tidak boleh kosong',
+            'email' => 'Email tidak valid',
+            'exists' => 'Email tidak ditemukan'
+        ]);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        $authorizedUser = User::where([
+            ['outlet_id', $outletId],
+            ['email', $req->email]
+        ])->first();
+        if ($authorizedUser) {
+            if (password_verify($req->password, $authorizedUser->password)) {
+                return response()->json([
+                    "status" => true,
+                    "title" => "Akses diterima",
+                ], 200);
+            }
+        } else {
+            return response()->json([
+                "status" => false,
+                "title" => 'Akses ditolak',
+                "message" => "Email tidak ditemukan",
+            ], 422);
+        }
+    }
+
     // sign out
     public function logout(Request $req, $user_id)
     {
