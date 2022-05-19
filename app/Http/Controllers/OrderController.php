@@ -53,12 +53,8 @@ class OrderController extends Controller
         if ($req->order_type_id) {
             $data = $data->where('order_type_id', $req->order_type_id);
         }
-        // get count
-        $count = Order::where([
-            ['order_type_id', 1],
-            ['order_type_name', 'Self Service']
-        ])->count();
-        return DataTables::of($data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
+        $data = $data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC');
+        return DataTables::eloquent($data)
             ->addIndexColumn()
             ->editColumn('final_amount', function ($data) {
                 return 'Rp ' .  number_format($data->final_amount, 0, null, '.');
@@ -208,7 +204,7 @@ class OrderController extends Controller
                 $query->where('agent_id', $req->user_id);
             });
         }
-        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+        return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
             ->addIndexColumn()
             ->editColumn('customer_name', function ($data) {
                 return $data->orderDelivery->recipient_name ?? '';
@@ -374,7 +370,7 @@ class OrderController extends Controller
         if ($req->workstate_id) {
             $data = $data->where('workstate_id', $req->workstate_id);
         }
-        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+        return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
             ->addIndexColumn()
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name ?? '';

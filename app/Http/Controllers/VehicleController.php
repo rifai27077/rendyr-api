@@ -32,26 +32,18 @@ class VehicleController extends Controller
     public function index(Request $req)
     {
         try {
-
             // Query Data
-            $data = Vehicle::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
-            return DataTables::of($data)
+            $data = Vehicle::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC');
+            return DataTables::eloquent($data)
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'vehicle';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
                 ->addColumn('vehicle_type_name', function ($data) {
-                    return $data->vehicleType->name;
+                    return $data->vehicleType->name ?? '';
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

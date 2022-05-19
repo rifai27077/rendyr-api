@@ -75,12 +75,11 @@ class UserController extends Controller
             ])->whereHas('userXRole', function (Builder $query) {
                 $query->where('role_id', 3);
             });
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+            return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
                 ->addIndexColumn()
                 ->addColumn('user_role_name', function ($data) {
                     return $data->userXRole->role->name ?? '';
                 })
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
