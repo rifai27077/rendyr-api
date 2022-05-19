@@ -272,11 +272,17 @@ class AuthController extends Controller
             ['email', $req->email]
         ])->first();
         if ($authorizedUser) {
-            if (password_verify($req->password, $authorizedUser->password)) {
+            if (password_verify($req->password, $authorizedUser->password) && $authorizedUser->userXRole->role_id == Constant::$ROLE_ADMIN || $authorizedUser->userXRole->role_id == Constant::$ROLE_OWNER) {
                 return response()->json([
                     "status" => true,
                     "title" => "Akses diterima",
                 ], 200);
+            } else {
+                return response()->json([
+                    "status" => false,
+                    "title" => 'Akses ditolak',
+                    "message" => "Email tidak ditemukan",
+                ], 422);
             }
         } else {
             return response()->json([
