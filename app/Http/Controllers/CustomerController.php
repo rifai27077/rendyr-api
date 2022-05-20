@@ -112,12 +112,13 @@ class CustomerController extends Controller
     public function fetch(Request $req)
     {
         try {
-            // Query Data
             $data = Customer::where([
                 ['id', '!=', 1],
                 ['outlet_id', $req->outlet_id],
                 ['name', 'like', "%$req->search%"],
             ])->with('customerType:id,name', 'membership:customer_id,id');
+            // get count
+            $count = $data->count();
             if ($req->has('paginate') && $req->paginate == "true") {
                 $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
                 $data = $data->skip($skip)->take($req->limit)->get();
@@ -125,7 +126,10 @@ class CustomerController extends Controller
                 $data = $data->get();
             }
             // Return JSON
-            return response()->json($data);
+            return response()->json([
+                'total_row' => $count,
+                'data' => $data
+            ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }

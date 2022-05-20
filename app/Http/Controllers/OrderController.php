@@ -152,6 +152,8 @@ class OrderController extends Controller
         if ($req->workstate_id) {
             $data->where('workstate_id', $req->workstate_id);
         }
+        // get count
+        $count = $data->count();
         $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')
@@ -180,7 +182,10 @@ class OrderController extends Controller
                 ->forget('customer')
                 ->forget('outlet');
         });
-        return response()->json($data, 200);
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // Get Order Delivery
@@ -446,6 +451,8 @@ class OrderController extends Controller
         if ($req->workstate_id) {
             $data->where('workstate_id', $req->workstate_id);
         }
+        // get count
+        $count = $data->count();
         $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->where('order_type_id', 5)
             ->orderBy('workstate_id', 'ASC')
@@ -479,7 +486,10 @@ class OrderController extends Controller
                 ->forget('customer')
                 ->forget('outlet');
         });
-        return response()->json($data, 200);
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // Get Saved Order Details
