@@ -69,20 +69,16 @@ class CustomerController extends Controller
             if (is_numeric($req->loyalFilter)) {
                 if ($req->loyalFilter == 1) {
                     $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                    ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
-                    ->orderBy('shopping_amount', 'DESC')->take(20);
-                    // dd($data);
-                    $data = $data->orderBy('shopping_amount', 'DESC')->take(20);
+                    ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
+                    ->orderBy('total_spending', 'DESC')->take(20);
                 } else if ($req->loyalFilter == 2) {
-                    // $data = $data->orderBy('shopping_amount', 'DESC')->take(50);
                     $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                    ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
-                    ->orderBy('shopping_amount', 'DESC')->take(50);
+                    ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
+                    ->orderBy('total_spending', 'DESC')->take(50);
                 } else if ($req->loyalFilter == 3) {
-                    // $data = $data->orderBy('shopping_amount', 'DESC')->take(100);
                     $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                    ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.*')->groupBy('customer_id')
-                    ->orderBy('shopping_amount', 'DESC')->take(100);
+                    ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
+                    ->orderBy('total_spending', 'DESC')->take(100);
                 }
             } else {
                 $data = $data->orderBy('created_at', 'DESC');
