@@ -30,7 +30,6 @@ class InventoryController extends Controller
     public function index(Request $req)
     {
         try {
-
             // Query Data
             $data = Inventory::has('productMaterial')->where('outlet_id', $req->outlet_id);
             
@@ -46,42 +45,40 @@ class InventoryController extends Controller
 
             $data = $data->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'inventory';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->addColumn('stock_with_uom', function($data) {
-                return $data->quantity . ' ' . $data->uom->name;
-            })
-            ->addColumn('minimal_stock', function($data) {
-                return $data->productMaterial->min_stock . ' ' . $data->uom->name;
-            })
-            ->addColumn('min_stock', function($data) {
-                return $data->productMaterial->min_stock ?? 1;
-            })
-            ->addColumn('material_name', function($data) {
-                return $data->productMaterial->name;
-            })
-            ->addColumn('unit_price', function($data) {
-                return 'Rp ' . number_format($data->unit_price, null, null, '.');
-            })
-            ->addColumn('stock', function($data) {
-                return $data->quantity;
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'inventory';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('stock_with_uom', function ($data) {
+                    return $data->quantity . ' ' . $data->uom->name;
+                })
+                ->addColumn('minimal_stock', function ($data) {
+                    return $data->productMaterial->min_stock . ' ' . $data->uom->name;
+                })
+                ->addColumn('min_stock', function ($data) {
+                    return $data->productMaterial->min_stock ?? 1;
+                })
+                ->addColumn('material_name', function ($data) {
+                    return $data->productMaterial->name;
+                })
+                ->addColumn('unit_price', function ($data) {
+                    return 'Rp ' . number_format($data->unit_price, 0, null, '.');
+                })
+                ->addColumn('stock', function ($data) {
+                    return $data->quantity;
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
 
-            ->rawColumns(['action'])
-            ->make(true);
-
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -96,12 +93,10 @@ class InventoryController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -116,12 +111,10 @@ class InventoryController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -130,16 +123,14 @@ class InventoryController extends Controller
         try {
 
             // Query Data
-            $data = ProductMaterial::has('inventory')->with('inventory')->where('outlet_id',$req->outlet_id)->get();
+            $data = ProductMaterial::has('inventory')->with('inventory')->where('outlet_id', $req->outlet_id)->get();
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -154,25 +145,29 @@ class InventoryController extends Controller
             ])->orderBy('created_at', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->editColumn('created_at', function($data) {
+                ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->editColumn('quantity', function($data) {
-                    return $data->quantity . ' ' . $data->productMaterial->uom->name;
+                ->editColumn('quantity', function ($data) {
+                    if (fmod($data->quantity, 1) != 0.00) {
+                        return number_format($data->quantity, 1) . ' ' . $data->productMaterial->uom->name;
+                    } else {
+                        return intval($data->quantity) . ' ' . $data->productMaterial->uom->name;
+                    }
                 })
-                ->addColumn('product_material_name', function($data) {
+                ->addColumn('product_material_name', function ($data) {
                     return $data->productMaterial->name ?? '';
                 })
-                ->addColumn('source_name', function($data) {
+                ->addColumn('source_name', function ($data) {
                     if ($data->source_ref == 0) return 'Pembelian Stok';
                     else if ($data->source_ref == 1) return 'Pengeluaran Stok';
                     else if ($data->source_ref == 2) return 'Kasir';
                     else return '';
                 })
-                ->addColumn('note', function($data) {
+                ->addColumn('note', function ($data) {
                     return $data->po->description ?? 'Tidak ada catatan';
                 })
-                ->addColumn('status', function($data) {
+                ->addColumn('status', function ($data) {
                     return $data->in_out == 0 ? 'Masuk' : 'Keluar';
                 })
                 ->make(true);
@@ -204,12 +199,10 @@ class InventoryController extends Controller
                 'message' => 'Berhasil Menambah Data',
                 'id' => $inventory->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -238,12 +231,10 @@ class InventoryController extends Controller
                 'message' => 'Berhasil Mengubah Data',
                 'id' => $inventory->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -261,13 +252,10 @@ class InventoryController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }
