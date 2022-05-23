@@ -423,13 +423,15 @@ class UserController extends Controller
     public function fetchDeliveryAgent(Request $req)
     {
         try {
-            // Query Data
             $data = User::where([
                 ['outlet_id', $req->outlet_id],
                 ['name', 'LIKE', "%$req->search%"]
             ])->whereHas('userXRole', function (Builder $query) {
                 $query->where('role_id', $this->pengantarRoleId);
             });
+            // get count
+            $count = $data->count();
+            // paginate
             if ($req->has('paginate') && $req->paginate == "true") {
                 $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
                 $data = $data->skip($skip)->take($req->page)->get();
@@ -437,7 +439,10 @@ class UserController extends Controller
                 $data = $data->get();
             }
             // Return JSON
-            return response()->json($data);
+            return response()->json([
+                'total_row' => $count,
+                'data' => $data
+            ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }

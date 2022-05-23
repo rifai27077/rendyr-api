@@ -54,12 +54,21 @@ class VehicleController extends Controller
     public function fetch(Request $req)
     {
         try {
-            // Query Data
             $data = Vehicle::where([
                 ['outlet_id', $req->outlet_id],
                 ['name', 'LIKE', "%$req->search%"]
-            ])->get();
-            $data->transform(function ($item) {
+            ]);
+            // get count
+            $count = $data->count();
+            // paginate
+            if ($req->has('paginate') && $req->paginate == "true") {
+                $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+                $data = $data->skip($skip)->take($req->limit)->get();
+            } else {
+                $data = $data->get();
+            }
+            // transform
+            $data = $data->transform(function ($item) {
                 $item['vehicle_type_name'] = $item->vehicleType->name ?? '';
                 return $item;
             });
@@ -67,11 +76,11 @@ class VehicleController extends Controller
             $data = $data->map(function ($item) {
                 return collect($item)->forget('vehicle_type');
             });
-            if ($req->has('paginate') && $req->paginate == "true") {
-                $data = collect($data)->forPage($req->page, $req->limit)->values()->all();
-            }
             // Return JSON
-            return response()->json($data);
+            return response()->json([
+                'total_row' => $count,
+                'data' => $data
+            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
