@@ -77,6 +77,7 @@ class EmailActivationHelper
 
             // create user, owner account
             $user->is_owner = 1;
+            $user->absence_pin = random_int(100000, 999999);
             $user->outlet_id = $outlet->id;
             $user->name = $req->name;
             $user->email = $req->email;
@@ -172,6 +173,7 @@ class EmailActivationHelper
 
             // create user, owner account
             $user->is_owner = 1;
+            $user->absence_pin = random_int(100000, 999999);
             $user->outlet_id = $outlet->id;
             $user->name = $req->name;
             $user->email = $req->email;
