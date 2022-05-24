@@ -21,16 +21,18 @@
                     <h4>Hai {{ $data['name'] }}</h4>
                     @if ($data['purpose'] == 'new-account')
                         <div class="mb-2">Selamat Anda berhasil mengaktifkan akun <span style="font-weight: 800">KASAIR - Aplikasi Kasir Online Andalan UMKM</span>. Saatnya mengelola toko dan bisnis Anda jadi lebih mudah dan optimal.</div>
-                        <div>Berikut PIN toko kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
+                        <div>Berikut PIN absensi kamu <span style="font-weight: 800">{{ $data['absence_pin'] }}</span></div>
+                        <div>Berikut PIN outlet kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
                     @else
                         <div>Outlet kamu berhasil dibuat</div>
                         <div>Berikut PIN outlet kamu <span style="font-weight: 800">{{ $data['outlet_pin'] }}</span></div>
                     @endif
                     <ul>
-                        <li>PIN diatas digunakan untuk menjalankan fitur <span style="font-weight: 800">Buka / Tutup</span> toko</li>
-                        <li>PIN dapat diubah didalam menu outlet</li>
+                        <li>PIN absensi digunakan untuk melakukan absensi kehadiran di halaman <span style="font-weight: 800">Absensi Pegawai</span></li>
+                        <li>PIN outlet digunakan untuk menjalankan fitur <span style="font-weight: 800">Buka / Tutup</span> toko</li>
+                        <li>PIN outlet dapat diubah didalam menu outlet</li>
                     </ul>
-                    <div>Klik <a href="https://kasair.id/app">https://kasair.id/app</a> untuk login.</div>
+                    <div>Klik <a href="{{ env('APP_URL') }}">{{ env('APP_URL') }}</a> untuk login.</div>
                 </div>
             </div>
         @endcomponent

@@ -67,58 +67,40 @@ class SellingReportHelper
             ['is_void', 0]
         ]);
 
-        $top = $top->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
-        $bottom = $bottom->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
+        // $top = $top->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
+        // $bottom = $bottom->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
+
+        $top = $top->where('outlet_id', $outlet_id);
+        $bottom = $bottom->where('outlet_id', $outlet_id);
 
         $topCountAmount = 0;
+        $topCountQty = 0;
         $top = $top->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->select('product_name', 'final_amount', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) DESC')->where('deleted_at', null)->limit(1)->first();
+        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount) as final_amount ,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) DESC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
 
-        // if (isset($top->product_id)) {
-        //     $topCount = OrderDetail::where('product_id', $top->product_id)->whereHas('order', function (Builder $query) {
-        //         $query->where('workstate_id', 2);
-        //     })->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->count();
-        //     $topCountAmount = $top->product->sales_price * $topCount;
-        // } else {
-        //     $topCount = 0;
-        // }
-        if (isset($top->product_id)) {
-            $topCount = OrderDetail::where('product_id', $top->product_id)->whereHas('order', function (Builder $query) {
-                $query->where('workstate_id', 2);
-            })->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->count();
-            $topCountAmount = $top->final_amount * $topCount;
-        } else {
-            $topCount = 0;
+        if ($top !== null) {
+            $topCountAmount = $top['final_amount'];
+            $topCountQty = $top['quantity'];
         }
 
         $bottomCountAmount = 0;
+        $bottomCountQty = 0;
         $bottom = $bottom->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->select('product_name', 'final_amount', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
-        // if (isset($bottom->product_id)) {
-        //     $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->whereHas('order', function (Builder $query) {
-        //         $query->where('workstate_id', 2);
-        //     })->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->count();
-        //     $bottomCountAmount = $bottom->product->sales_price * $bottomCount;
-        // } else {
-        //     $bottomCount = 0;
-        // }
-        if (isset($bottom->product_id)) {
-            $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->whereHas('order', function (Builder $query) {
-                $query->where('workstate_id', 2);
-            })->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->count();
-            $bottomCountAmount = $bottom->final_amount * $bottomCount;
-        } else {
-            $bottomCount = 0;
+        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount) as final_amount,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) ASC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
+
+        if ($bottom !== null) {
+            $bottomCountAmount = $bottom['final_amount'];
+            $bottomCountQty = $bottom['quantity'];
         }
 
         $result = [
             'topOrder' => intval($order->max('final_amount')),
-            'topCount' => $topCount,
+            'topCount' => $topCountQty,
             'topCountAmount' => $topCountAmount,
             'bottomOrder' => intval($order->min('final_amount')),
-            'bottomCount' => $bottomCount,
+            'bottomCount' => $bottomCountQty,
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
             'bottom' => $bottom,
@@ -284,7 +266,8 @@ class SellingReportHelper
         ])->sum('final_amount');
     }
 
-    public static function getTodayVoidCount($outletId, $timeOpen) {
+    public static function getTodayVoidCount($outletId, $timeOpen)
+    {
         return Order::where([
             ['outlet_id', $outletId],
             ['created_at', '>=', $timeOpen],
