@@ -15,7 +15,7 @@ class XenditPaymentMethodSeeder extends Seeder
         XenditPaymentMethod::truncate();
 
         // Seed Table
-        
+
         // bank
         $db = new XenditPaymentMethod;
         $db->payment_method_name = 'BCA';
@@ -40,14 +40,14 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->category = 1;
 
         $db->save();
-        
-        $db = new XenditPaymentMethod;
-        $db->payment_method_name = 'BSI';
-        $db->url_image = 'kasair/image/payment-method-logo/bank-bsi.png';
-        $db->code = 'BSI';
-        $db->category = 1;
 
-        $db->save();
+        // $db = new XenditPaymentMethod;
+        // $db->payment_method_name = 'BSI';
+        // $db->url_image = 'kasair/image/payment-method-logo/bank-bsi.png';
+        // $db->code = 'BSI';
+        // $db->category = 1;
+
+        // $db->save();
 
         $db = new XenditPaymentMethod;
         $db->payment_method_name = 'Mandiri';
@@ -56,7 +56,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->category = 1;
 
         $db->save();
-        
+
         $db = new XenditPaymentMethod;
         $db->payment_method_name = 'Permata Bank';
         $db->url_image = 'kasair/image/payment-method-logo/permata-bank.png';
@@ -84,7 +84,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->category = 3;
 
         $db->save();
-        
+
         $db = new XenditPaymentMethod;
         $db->payment_method_name = 'GOPAY';
         $db->url_image = 'kasair/image/payment-method-logo/gopay.png';
@@ -92,7 +92,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->category = 3;
 
         $db->save();
-        
+
         $db = new XenditPaymentMethod;
         $db->payment_method_name = 'LinkAja';
         $db->url_image = 'kasair/image/payment-method-logo/linkaja.png';
@@ -100,7 +100,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->category = 3;
 
         $db->save();
-        
+
         $db = new XenditPaymentMethod;
         $db->payment_method_name = 'OVO';
         $db->url_image = 'kasair/image/payment-method-logo/ovo.png';
@@ -108,7 +108,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->category = 3;
 
         $db->save();
-        
+
         $db = new XenditPaymentMethod;
         $db->payment_method_name = 'ShopeePay';
         $db->url_image = 'kasair/image/payment-method-logo/shopeepay.png';
@@ -117,6 +117,5 @@ class XenditPaymentMethodSeeder extends Seeder
 
         $db->save();
 
-        
     }
 }
