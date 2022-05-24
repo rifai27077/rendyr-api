@@ -45,7 +45,7 @@ class OnlineResellerController extends Controller
         $commissionId = CommissionXProduct::where('product_id', $productId)->whereHas('commission', function (Builder $query) {
             $query->where('is_online_reseller', 1);
         })->get()->pluck('commission_id');
-        $onlineResellers = CommissionXOnlineReseller::where('commission_id', $commissionId)->get()->transform(function ($item) {
+        $onlineResellers = CommissionXOnlineReseller::whereIn('commission_id', $commissionId)->get()->transform(function ($item) {
             $item->name = $item->onlineReseller->name ?? '';
             $item->image = $item->onlineReseller->image ?? '';
             return collect($item)->forget('online_reseller');

@@ -177,12 +177,13 @@ class ProductMaterialController extends Controller
     public function get(Request $req, $id)
     {
         try {
-            // Query Data
-            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price,quantity')->whereId($id)->get()->transform(function ($item) {
-                $item['is_retail'] = $item->productXProductMaterial->product->is_retail ?? 0;
-                $item['image'] = $item->productXProductMaterial->product->image ?? 'default-product.svg';
-                return $item;
-            })[0];
+            $data = ProductMaterial::with('uom:id,name', 'inventory:product_material_id,unit_price,quantity')->find($id);
+            if (!$data) {
+                return response()->make('', 204);
+            }
+            $data->is_retail = $data->productXProductMaterial->product->is_retail ?? 0;
+            $data->image = $data->productXProductMaterial->product->image ?? 'default-product.svg';
+            $data->inventory->quantity = fmod($data->inventory->quantity, 1) == 0.00 ? intval($data->inventory->quantity) : number_format($data->inventory->quantity, 1);
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {

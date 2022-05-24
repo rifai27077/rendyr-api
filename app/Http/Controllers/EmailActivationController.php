@@ -153,7 +153,8 @@ class EmailActivationController extends Controller
             $data = [
                 'name' => $newUser->name,
                 'purpose' => 'new-account',
-                'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233')
+                'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233'),
+                'absence_pin' => $newUser->absence_pin
             ];
             Mail::to($activate->email)->send(new SuccessActivationEmail($data));
             // delete activation code

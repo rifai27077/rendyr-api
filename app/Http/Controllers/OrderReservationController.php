@@ -60,7 +60,7 @@ class OrderReservationController extends Controller
                 $data->where('workstate_id', $req->workstate_id);
             }
             // datatable
-            return DataTables::of($data->orderBy('reservation_date')->get())
+            return DataTables::eloquent($data->orderBy('reservation_date'))
                 ->addIndexColumn()
                 ->editColumn('time_begin', function ($data) {
                     return date('H:i', strtotime($data->time_begin));

@@ -240,6 +240,7 @@ class CompanyController extends Controller
                 'name' => $req->user_name,
                 'purpose' => 'new-outlet',
                 'outlet_pin' => Crypt::decrypt($outlet->outlet_pin),
+                'absence_pin' => ''
             ];
             Mail::to($req->user_email)->send(new SuccessActivationEmail($data));
             // response

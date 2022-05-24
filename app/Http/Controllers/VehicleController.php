@@ -32,26 +32,18 @@ class VehicleController extends Controller
     public function index(Request $req)
     {
         try {
-
             // Query Data
-            $data = Vehicle::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
-            return DataTables::of($data)
+            $data = Vehicle::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC');
+            return DataTables::eloquent($data)
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'vehicle';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
                 ->addColumn('vehicle_type_name', function ($data) {
-                    return $data->vehicleType->name;
+                    return $data->vehicleType->name ?? '';
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -62,12 +54,21 @@ class VehicleController extends Controller
     public function fetch(Request $req)
     {
         try {
-            // Query Data
             $data = Vehicle::where([
                 ['outlet_id', $req->outlet_id],
                 ['name', 'LIKE', "%$req->search%"]
-            ])->get();
-            $data->transform(function ($item) {
+            ]);
+            // get count
+            $count = $data->count();
+            // paginate
+            if ($req->has('paginate') && $req->paginate == "true") {
+                $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+                $data = $data->skip($skip)->take($req->limit)->get();
+            } else {
+                $data = $data->get();
+            }
+            // transform
+            $data = $data->transform(function ($item) {
                 $item['vehicle_type_name'] = $item->vehicleType->name ?? '';
                 return $item;
             });
@@ -75,11 +76,11 @@ class VehicleController extends Controller
             $data = $data->map(function ($item) {
                 return collect($item)->forget('vehicle_type');
             });
-            if ($req->has('paginate') && $req->paginate == "true") {
-                $data = collect($data)->forPage($req->page, $req->limit)->values()->all();
-            }
             // Return JSON
-            return response()->json($data);
+            return response()->json([
+                'total_row' => $count,
+                'data' => $data
+            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
