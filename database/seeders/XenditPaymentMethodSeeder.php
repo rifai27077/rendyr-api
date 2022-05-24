@@ -41,13 +41,13 @@ class XenditPaymentMethodSeeder extends Seeder
 
         $db->save();
         
-        $db = new XenditPaymentMethod;
-        $db->payment_method_name = 'BSI';
-        $db->url_image = 'kasair/image/payment-method-logo/bank-bsi.png';
-        $db->code = 'BSI';
-        $db->category = 1;
+        // $db = new XenditPaymentMethod;
+        // $db->payment_method_name = 'BSI';
+        // $db->url_image = 'kasair/image/payment-method-logo/bank-bsi.png';
+        // $db->code = 'BSI';
+        // $db->category = 1;
 
-        $db->save();
+        // $db->save();
 
         $db = new XenditPaymentMethod;
         $db->payment_method_name = 'Mandiri';
@@ -113,6 +113,13 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->payment_method_name = 'ShopeePay';
         $db->url_image = 'kasair/image/payment-method-logo/shopeepay.png';
         $db->code = 'SHOPEEPAY';
+        $db->category = 3;
+
+        $db->save();
+        $db = new XenditPaymentMethod;
+        $db->payment_method_name = 'QRIS';
+        $db->url_image = 'kasair/image/payment-method-logo/qris.png';
+        $db->code = 'QRIS';
         $db->category = 3;
 
         $db->save();
