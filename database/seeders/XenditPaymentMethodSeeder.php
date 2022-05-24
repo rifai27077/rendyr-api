@@ -116,6 +116,12 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->category = 3;
 
         $db->save();
+        $db = new XenditPaymentMethod;
+        $db->payment_method_name = 'QRIS';
+        $db->url_image = 'kasair/image/payment-method-logo/qris.png';
+        $db->code = 'QRIS';
+        $db->category = 3;
 
+        $db->save();
     }
 }
