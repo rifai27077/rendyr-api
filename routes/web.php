@@ -1523,7 +1523,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/selling-returns/{id}', 'SellingReturnController@delete');
 
 
-
     /**
      * Usage Route
      */
@@ -1547,3 +1546,9 @@ $router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 
+// get server time
+$router->get('/server-time', function () {
+    return response()->json([
+        "server_time" => date('Y-m-d H:i:s')
+    ]);
+});

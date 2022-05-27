@@ -95,24 +95,20 @@ class UserController extends Controller
                 ['id', '!=', $req->user_id],
                 ['is_owner', 0]
             ]);
-
-            // Filter start_date & end_date
+            // filter date
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-
-            // without
+            // except
             if ($req->excepts) {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
-
             if ($req->products) {
                 $data = $data->whereDoesntHave('commissionXProduct', function (Builder $query) use ($req) {
                     $query->whereIn('product_id', $req->products);
                 });
             }
-
-            // Query Data
+            // return datatable
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {

@@ -291,6 +291,9 @@ class OrderController extends Controller
                 $query->where('agent_id', $req->user_id);
             });
         }
+        // get count
+        $count = $data->count();
+        // paginate
         $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->where('order_type_id', 3)
             ->orderBy('workstate_id', 'ASC')
@@ -314,7 +317,10 @@ class OrderController extends Controller
             $item['order_items'] = $orderItems;
             return collect($item)->forget('order_delivery')->forget('order_details');
         });
-        return response()->json($data, 200);
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // Get Delivery Order Detail
@@ -453,6 +459,7 @@ class OrderController extends Controller
         }
         // get count
         $count = $data->count();
+        // paginate
         $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->where('order_type_id', 5)
             ->orderBy('workstate_id', 'ASC')
@@ -507,7 +514,12 @@ class OrderController extends Controller
                     if ($productXProductMaterial->product->maintain_stock == 1) {
                         $manageStock = 1;
                         if ($item->product->is_retail == 1) {
-                            array_push($arr, number_format($productXProductMaterial->productMaterial->inventory->quantity, 1));
+                            $invQuantity = $productXProductMaterial->productMaterial->inventory->quantity;
+                            if (fmod($invQuantity, 1) == 0.00) {
+                                array_push($arr, intval($invQuantity));
+                            } else {
+                                array_push($arr, number_format($productXProductMaterial->productMaterial->inventory->quantity, 1));
+                            }
                         } else {
                             $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
                             array_push($arr, $stock);

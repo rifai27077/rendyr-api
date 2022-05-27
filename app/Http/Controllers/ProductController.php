@@ -466,20 +466,27 @@ class ProductController extends Controller
             $data = OrderDetail::with('order')->where([
                 ['outlet_id', $req->outlet_id],
                 ['product_id', $id]
-            ])->orderBy('created_at', 'DESC')->get();
-            return DataTables::of($data)
+            ])->orderBy('created_at', 'DESC');
+            return DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('order_code', function ($data) {
-                    return $data->order->code;
+                    return $data->order->code ?? '';
                 })
                 ->addColumn('order_customer_name', function ($data) {
-                    return $data->order->customer_name;
+                    return $data->order->customer_name ?? 'Walk in Customer';
                 })
                 ->addColumn('order_amount', function ($data) {
                     return 'Rp ' . number_format($data->amount);
                 })
                 ->addColumn('order_total_amount', function ($data) {
                     return 'Rp ' . number_format($data->total_amount);
+                })
+                ->editColumn('quantity', function ($data) {
+                    if (fmod($data->quantity, 1) % 1 == 0) {
+                        return intval($data->quantity);
+                    } else {
+                        return number_format($data->quantity, 1);
+                    }
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));

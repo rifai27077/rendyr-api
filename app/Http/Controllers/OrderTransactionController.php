@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
-use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\ProductXProductMaterial;
@@ -20,7 +19,7 @@ class OrderTransactionController extends Controller
     // validation
     private function validation(Request $req)
     {
-        return $validator = Validator::make($req->all(), [
+        return Validator::make($req->all(), [
             'quotation_id' => 'nullable|exists:quotations,id',
             'customer_id' => 'required|exists:customers,id',
             'user_id' => 'required|exists:users,id',

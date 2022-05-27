@@ -20,7 +20,7 @@ class CustomerController extends Controller
 
     // validation
     private function validation($req, $id = null)
-    {
+    {        
         $this->rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'customer_type_id' => 'nullable|exists:App\Models\CustomerType,id',

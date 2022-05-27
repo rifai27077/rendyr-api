@@ -59,7 +59,7 @@ class trysort extends Controller
                         return $data->order_type_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount = "Rp " . number_format($data->total_amount, null, null, '.');
+                        $dataAmount = "Rp " . number_format($data->total_amount, 0, null, '.');
                         return $dataAmount;
                     })
 
