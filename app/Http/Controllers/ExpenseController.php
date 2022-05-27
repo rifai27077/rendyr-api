@@ -22,6 +22,7 @@ class ExpenseController extends Controller
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'explanation' => 'required|min:3',
             'amount' => 'required',
+            'fund_resource' => 'required',
             'expense_category_id' => 'required|exists:App\Models\ExpenseCategory,id',
             'expense_date' => 'required|date',
             'description' => 'nullable',
@@ -33,7 +34,8 @@ class ExpenseController extends Controller
             'explanation' => 'keterangan',
             'expense_date' => 'tanggal',
             'expense_category_id' => 'kategori',
-            'amount' => 'jumlah'
+            'amount' => 'jumlah',
+            'fund_resource' => 'sumber dana'
         ]);
     }
 

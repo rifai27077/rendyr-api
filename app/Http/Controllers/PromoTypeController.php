@@ -108,7 +108,8 @@ class PromoTypeController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
-                'id' => $promoType->id
+                'id' => $promoType->id,
+                'name' => $promoType->name
             ]);
         } catch (\Exception $e) {
 
