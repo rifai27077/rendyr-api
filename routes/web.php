@@ -1017,15 +1017,15 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     // Summary route
-    $router->get('/gross', 'ReportController@grossSales');
+    $router->get('/gross', 'ReportVarianceController@grossSales');
     // Summary route profit
     $router->get('/profit', 'ReportController@profitSales');
 
     // Selling Report
     // get all selling data
-    $router->get('/selling', 'ReportController@sellingIndex');
+    $router->get('/selling', 'ReportVarianceController@sellingIndex');
     // get selling report chart by product
-    $router->get('/selling-chart', 'ReportController@orderChart');
+    $router->get('/selling-chart', 'ReportVarianceController@orderChart');
     // get product report chart by product
     $router->get('/product-chart', 'ReportController@productChart');
     // get all selling data by order
