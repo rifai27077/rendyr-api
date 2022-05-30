@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AuthHelper;
+use App\Helpers\UsageHelper;
 use App\Helpers\BillingHelper;
 use App\Helpers\Constant;
 use App\Helpers\ProductHelper;
@@ -114,6 +116,11 @@ class AuthController extends Controller
             $expired = false;
             $user = User::where('email', $req->email)->first();
             if (!empty($user)) {
+                // set fcm token
+                if ($req->has('fcm_token') && $req->fcm_token != "" && $req->fcm_token != $user->fcm_token) {
+                    AuthHelper::setFcmToken($req->fcm_token ?? "", $user);
+                }
+                // get subscribe status
                 $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
                 $dayDiff = $subscriptionStatus['day_diff'];
                 if ($user->is_active == 0) {
@@ -125,50 +132,18 @@ class AuthController extends Controller
                 if ($dayDiff < 0) {
                     $expired = true;
                 }
+                // verify password
                 if (Hash::check($req->password, $user->password)) {
+                    // update product rate
                     ProductHelper::rated($user->outlet_id);
-                    $today = Carbon::now()->format('Y-m-d');
-                    // check if logged in today
-                    $outletLoginToday = Usage::where([
-                        ['outlet_id', $user->outlet_id],
-                        ['usage_date', $today],
-                    ])->first();
-                    if (!$outletLoginToday && $user->userXRole->role_id != Constant::$ROLE_OWNER) {
-                        // reduce active period
-                        $activePeriod = Outlet::find($user->outlet_id);
-                        if ($activePeriod->active_period >= 0) {
-                            $activePeriod->active_period -= 1;
-                            $activePeriod->save();
-                            // insert first person login
-                            $usage = new Usage();
-                            $usage->outlet_id = $user->outlet_id;
-                            $usage->user_id = $user->id;
-                            $usage->usage_date = $today;
-                            $usage->is_first_login = 1;
-                            $usage->save();
-                        }
-                    }
-
-                    $userLoginToday = Usage::where([
-                        ['outlet_id', $user->outlet_id],
-                        ['user_id', $user->id],
-                        ['usage_date', $today]
-                    ])->first();
-
-                    if (!$userLoginToday && $user->userXRole->role_id != Constant::$ROLE_OWNER) {
-                        $usage = new Usage();
-                        $usage->outlet_id = $user->outlet_id;
-                        $usage->user_id = $user->id;
-                        $usage->usage_date = $today;
-                        $usage->save();
-                    }
-
+                    // decrease voucher usage
+                    UsageHelper::decreaseSubscribeVoucher($user);
                     $token = $user->createToken('KasairToken');
                     $activePeriod = 0;
                     if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR) {
                         $activePeriod = $user->outlet->active_period ?? 0;
                     }
-
+                    // return response
                     return response()->json([
                         'title' => 'success',
                         'message' => 'Sign In Berhasil',

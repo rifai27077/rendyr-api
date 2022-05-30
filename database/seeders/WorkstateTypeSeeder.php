@@ -44,7 +44,7 @@ class WorkstateTypeSeeder extends Seeder
         $db->name = 'Billing';
         $db->description = 'Billing';
         $db->save();
-        
+
     }
 
 }

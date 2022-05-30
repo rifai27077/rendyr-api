@@ -29,6 +29,7 @@ class CreateUsersTable extends Migration
             $table->string('absence_pin')->default('000000');
             $table->string('is_active')->default(0);
             $table->text('description')->default('');
+            $table->text('fcm_token')->default('');
             $table->softDeletes();
             $table->timestamps();
         });
