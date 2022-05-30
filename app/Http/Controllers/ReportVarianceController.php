@@ -3099,25 +3099,37 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            $data = Order::selectRaw('date(order_details.created_at) as transaction_date, SUM(order_details.final_amount) as total')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->groupBy(DB::raw('date(order_details.updated_at)'))
-                ->orderBy('order_details.updated_at', 'ASC')
+                // ->where('orders.workstate_id', 2)
+                ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                ->join('order_details', 'orders.id', '=', 'order_details.id')
+                ->groupBy(DB::raw('date(order_details.created_at)'))
+                ->orderBy('order_details.created_at', 'ASC')
                 ->get();
+                // dd($data);
 
             return response()->json($data);
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            // $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            //     ->where('order_details.outlet_id', $req->id)
+            //     ->where('orders.workstate_id', 2)
+            //     ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            //     ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            //     ->groupBy(DB::raw('date(order_details.updated_at)'))
+            //     ->orderBy('order_details.updated_at', 'ASC')
+            //     ->get();
+
+            $data = Order::selectRaw('date(order_details.created_at) as transaction_date, SUM(order_details.final_amount) as total')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->groupBy(DB::raw('date(order_details.updated_at)'))
-                ->orderBy('order_details.updated_at', 'ASC')
+                // ->where('orders.workstate_id', 2)
+                ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                ->join('order_details', 'orders.id', '=', 'order_details.id')
+                ->groupBy(DB::raw('date(order_details.created_at)'))
+                ->orderBy('order_details.created_at', 'ASC')
                 ->get();
 
             return response()->json($data);
@@ -3125,12 +3137,22 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            // $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            //     ->where('order_details.outlet_id', $req->id)
+            //     ->where('orders.workstate_id', 2)
+            //     ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            //     ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            //     ->groupBy(DB::raw('date(order_details.updated_at)'))
+            //     ->orderBy('order_details.updated_at', 'ASC')
+            //     ->get();
+
+            $data = Order::selectRaw('date(order_details.created_at) as transaction_date, SUM(order_details.final_amount) as total')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->groupBy(DB::raw('date(order_details.updated_at)'))
-                ->orderBy('order_details.updated_at', 'ASC')
+                // ->where('orders.workstate_id', 2)
+                ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                ->join('order_details', 'orders.id', '=', 'order_details.id')
+                ->groupBy(DB::raw('date(order_details.created_at)'))
+                ->orderBy('order_details.created_at', 'ASC')
                 ->get();
 
             return response()->json($data);
@@ -3138,12 +3160,22 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            // $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            //     ->where('order_details.outlet_id', $req->id)
+            //     ->where('orders.workstate_id', 2)
+            //     ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            //     ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            //     ->groupBy(DB::raw('date(order_details.updated_at)'))
+            //     ->orderBy('order_details.updated_at', 'ASC')
+            //     ->get();
+
+            $data = Order::selectRaw('date(order_details.created_at) as transaction_date, SUM(order_details.final_amount) as total')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->groupBy(DB::raw('date(order_details.updated_at)'))
-                ->orderBy('order_details.updated_at', 'ASC')
+                // ->where('orders.workstate_id', 2)
+                ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                ->join('order_details', 'orders.id', '=', 'order_details.id')
+                ->groupBy(DB::raw('date(order_details.created_at)'))
+                ->orderBy('order_details.created_at', 'ASC')
                 ->get();
 
             return response()->json($data);
@@ -3151,12 +3183,22 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            // $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            //     ->where('order_details.outlet_id', $req->id)
+            //     ->where('orders.workstate_id', 2)
+            //     ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            //     ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            //     ->groupBy(DB::raw('date(order_details.updated_at)'))
+            //     ->orderBy('order_details.updated_at', 'ASC')
+            //     ->get();
+
+            $data = Order::selectRaw('date(order_details.created_at) as transaction_date, SUM(order_details.final_amount) as total')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->groupBy(DB::raw('date(order_details.updated_at)'))
-                ->orderBy('order_details.updated_at', 'ASC')
+                // ->where('orders.workstate_id', 2)
+                ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                ->join('order_details', 'orders.id', '=', 'order_details.id')
+                ->groupBy(DB::raw('date(order_details.created_at)'))
+                ->orderBy('order_details.created_at', 'ASC')
                 ->get();
 
             return response()->json($data);
@@ -3164,12 +3206,22 @@ class ReportVarianceController extends Controller
             $dateStart = $req->start;
             $dateEnd = $req->end;
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            // $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            //     ->where('order_details.outlet_id', $req->id)
+            //     ->where('orders.workstate_id', 2)
+            //     ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            //     ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            //     ->groupBy(DB::raw('date(order_details.updated_at)'))
+            //     ->orderBy('order_details.updated_at', 'ASC')
+            //     ->get();
+
+            $data = Order::selectRaw('date(order_details.created_at) as transaction_date, SUM(order_details.final_amount) as total')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->groupBy(DB::raw('date(order_details.updated_at)'))
-                ->orderBy('order_details.updated_at', 'ASC')
+                // ->where('orders.workstate_id', 2)
+                ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                ->join('order_details', 'orders.id', '=', 'order_details.id')
+                ->groupBy(DB::raw('date(order_details.created_at)'))
+                ->orderBy('order_details.created_at', 'ASC')
                 ->get();
 
             return response()->json($data);
@@ -3177,12 +3229,22 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            // $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            //     ->where('order_details.outlet_id', $req->id)
+            //     ->where('orders.workstate_id', 2)
+            //     ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
+            //     ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
+            //     ->groupBy(DB::raw('date(order_details.updated_at)'))
+            //     ->orderBy('order_details.updated_at', 'ASC')
+            //     ->get();
+
+            $data = Order::selectRaw('date(order_details.created_at) as transaction_date, SUM(order_details.final_amount) as total')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
-                ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
-                ->groupBy(DB::raw('date(order_details.updated_at)'))
-                ->orderBy('order_details.updated_at', 'ASC')
+                // ->where('orders.workstate_id', 2)
+                ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                ->join('order_details', 'orders.id', '=', 'order_details.id')
+                ->groupBy(DB::raw('date(order_details.created_at)'))
+                ->orderBy('order_details.created_at', 'ASC')
                 ->get();
 
             return response()->json($data);
