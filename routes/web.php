@@ -1017,7 +1017,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     // Summary route
-    $router->get('/gross', 'ReportController@grossSales');
+    $router->get('/gross', 'ReportVarianceController@grossSales');
     // Summary route profit
     $router->get('/profit', 'ReportController@profitSales');
 

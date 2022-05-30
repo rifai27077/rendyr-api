@@ -322,11 +322,10 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0];
-                            return $name;
-                        
+
+                        $dataName = explode("#", $data->product_names);
+                        $name = $dataName[0];
+                        return $name;
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -393,11 +392,10 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0];
-                            return $name;
-                        
+
+                        $dataName = explode("#", $data->product_names);
+                        $name = $dataName[0];
+                        return $name;
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -463,11 +461,10 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0];
-                            return $name;
-                        
+
+                        $dataName = explode("#", $data->product_names);
+                        $name = $dataName[0];
+                        return $name;
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -534,11 +531,10 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0];
-                            return $name;
-                        
+
+                        $dataName = explode("#", $data->product_names);
+                        $name = $dataName[0];
+                        return $name;
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -605,11 +601,10 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                        
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0];
-                            return $name;
-                        
+
+                        $dataName = explode("#", $data->product_names);
+                        $name = $dataName[0];
+                        return $name;
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -675,11 +670,10 @@ class ReportVarianceController extends Controller
                         return date('d-m-Y', strtotime($data->created_at));
                     })
                     ->addColumn('product_name', function ($data) {
-                       
-                            $dataName = explode("#", $data->product_names);
-                            $name = $dataName[0];
-                            return $name;
-                       
+
+                        $dataName = explode("#", $data->product_names);
+                        $name = $dataName[0];
+                        return $name;
                     })
                     ->addColumn('product_category_name', function ($data) {
                         return $data->product_category_name;
@@ -2106,7 +2100,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
-                    dd($data);
+                dd($data);
 
                 return DataTables::of($data)
                     ->addIndexColumn()
@@ -2146,7 +2140,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
-                    dd($data);
+                dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2185,7 +2179,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
-                    dd($data);
+                dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2224,7 +2218,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
-                    dd($data);
+                dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2263,7 +2257,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
-                    dd($data);
+                dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2302,7 +2296,7 @@ class ReportVarianceController extends Controller
                     ->groupBy('orders.order_type_name')
                     ->get();
 
-                    dd($data);
+                dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('nameDetail', function ($data) {
@@ -2611,10 +2605,16 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            $data = Order::selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount) as total,order_details.product_variance_id')
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])->where('orders.outlet_id', $req->id)
+                ->where('orders.workstate_id', 2)
                 ->groupBy('product_names')
                 ->get();
+            // $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
+            //     ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            //     ->groupBy('product_names')
+            //     ->get();
             for ($a = 0; $a < count($data); $a++) {
                 if ($data[$a]['product_variance_id'] != 0) {
                     $dataVariance = ProductVariance::where('id', $data[$a]['product_variance_id'])->get('name');
@@ -2629,8 +2629,15 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            // $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
+            //     ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            //     ->groupBy('product_names')
+            //     ->get();
+
+            $data = Order::selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount) as total,order_details.product_variance_id')
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])->where('orders.outlet_id', $req->id)
+                ->where('orders.workstate_id', 2)
                 ->groupBy('product_names')
                 ->get();
 
@@ -2648,8 +2655,15 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            // $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
+            //     ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            //     ->groupBy('product_names')
+            //     ->get();
+            
+            $data = Order::selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount) as total,order_details.product_variance_id')
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])->where('orders.outlet_id', $req->id)
+                ->where('orders.workstate_id', 2)
                 ->groupBy('product_names')
                 ->get();
 
@@ -2667,8 +2681,15 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            // $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
+            //     ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            //     ->groupBy('product_names')
+            //     ->get();
+
+            $data = Order::selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount) as total,order_details.product_variance_id')
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])->where('orders.outlet_id', $req->id)
+                ->where('orders.workstate_id', 2)
                 ->groupBy('product_names')
                 ->get();
 
@@ -2686,8 +2707,15 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            // $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
+            //     ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            //     ->groupBy('product_names')
+            //     ->get();
+
+            $data = Order::selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount) as total,order_details.product_variance_id')
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])->where('orders.outlet_id', $req->id)
+                ->where('orders.workstate_id', 2)
                 ->groupBy('product_names')
                 ->get();
 
@@ -2705,8 +2733,15 @@ class ReportVarianceController extends Controller
             $dateStart = $req->start;
             $dateEnd = $req->end;
 
-            $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            // $data = OrderDetail::selectRaw('concat(product_name,"#",product_variance_id) as product_names,SUM(final_amount) as total,product_variance_id')
+            //     ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            //     ->groupBy('product_names')
+            //     ->get();
+
+            $data = Order::selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount) as total,order_details.product_variance_id')
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])->where('orders.outlet_id', $req->id)
+                ->where('orders.workstate_id', 2)
                 ->groupBy('product_names')
                 ->get();
 
@@ -2724,9 +2759,16 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total,product_variance_id')
-                ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
-                ->groupBy('product_id')
+            // $data = OrderDetail::selectRaw('product_name,SUM(total_amount) as total,product_variance_id')
+            //     ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
+            //     ->groupBy('product_id')
+            //     ->get();
+
+            $data = Order::selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount) as total,order_details.product_variance_id')
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])->where('orders.outlet_id', $req->id)
+                ->where('orders.workstate_id', 2)
+                ->groupBy('product_names')
                 ->get();
 
             for ($a = 0; $a < count($data); $a++) {
@@ -2755,7 +2797,7 @@ class ReportVarianceController extends Controller
 
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
 
-                if($orderDetail){
+                if ($orderDetail) {
                     $dateStart = Carbon::parse($orderDetail->created_at)->format('Y-m-d H:i:s');
                 }
 
@@ -2766,18 +2808,18 @@ class ReportVarianceController extends Controller
                     ->orderBy('hour')->orderBy('product_id')
                     ->get();
 
-                foreach($data as $val){
+                foreach ($data as $val) {
                     $val['final_amount'] = round($val['final_amount']);
                 }
 
                 $categories = $data->pluck('hour')->toArray();
                 $categories = array_unique($categories);
-            } else if($req->date_type == "yesterday"){
+            } else if ($req->date_type == "yesterday") {
                 // Query Data
                 $orderDetail = OrderDetail::whereDate('created_at', Carbon::today()->subDay())->first();
 
                 $dateStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
-                if($orderDetail){
+                if ($orderDetail) {
                     $dateStart = Carbon::parse($orderDetail->created_at)->format('Y-m-d H:i:s');
                 }
                 $dateEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
@@ -2787,9 +2829,9 @@ class ReportVarianceController extends Controller
                     ->orderBy('hour')->orderBy('product_id')
                     ->get();
 
-                    foreach($data as $val){
-                        $val['final_amount'] = round($val['final_amount']);
-                    }
+                foreach ($data as $val) {
+                    $val['final_amount'] = round($val['final_amount']);
+                }
 
                 $categories = $data->pluck('hour')->toArray();
                 $categories = array_unique($categories);
