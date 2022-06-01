@@ -492,7 +492,7 @@ class MenuSeeder extends Seeder
             'name' => 'Helpdesk',
             'menu_group_id' => 13,
             'menu_type_id' => 2,
-            'navigation_to' => 'https://api.whatsapp.com/send/?phone=6281211311926',
+            'navigation_to' => 'https://api.whatsapp.com/send/?phone=6281211177447',
             'icon_url' => 'fab fa-whatsapp text-success',
             'android_icon' => '@drawable/ic_whatsapp_brands',
             'order' => 2
