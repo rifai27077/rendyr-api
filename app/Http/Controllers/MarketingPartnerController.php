@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MarketingFeeHistory;
 use App\Models\MarketingPartner;
+use App\Rules\EmailUnique;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -15,13 +16,13 @@ use Intervention\Image\ImageManagerStatic as Image;
 class MarketingPartnerController extends Controller
 {
 
-    // Validation
-    public function validation($req, $id = null)
+    // validation
+    public function validation(Request $req, $id = null)
     {
         $rules = [
             'outlet_id' => 'required|exists:outlets,id',
             'profile_image' => 'nullable|mimes:jpeg,jpg,png|max:1024',
-            'email' => 'required|email:rfc,dns|unique:marketing_partners,email,NULL,id,deleted_at,NULL',
+            'email' => ['required', 'email:rfc,dns', new EmailUnique($req->outlet_id, new MarketingPartner)],
             'name' => 'required|string',
             'phone' => 'required|numeric',
         ];
@@ -42,7 +43,7 @@ class MarketingPartnerController extends Controller
         ]);
     }
 
-    // DataTable
+    // datatable index page
     public function index(Request $req)
     {
         try {
@@ -63,20 +64,19 @@ class MarketingPartnerController extends Controller
         }
     }
 
-    // Get All
+    // get all
     public function fetch(Request $req)
     {
         try {
             $data = MarketingPartner::where('outlet_id', $req->outlet_id)->get();
-            // Return JSON
+            // return json
             return response()->json($data);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Get
+    // get
     public function get($id)
     {
         try {
@@ -84,14 +84,14 @@ class MarketingPartnerController extends Controller
             if (!$data) {
                 return response()->make('', 204);
             }
-            // Return JSON
+            // return json
             return response()->json($data);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    // Store
+    // store
     public function store(Request $req)
     {
         $validator = $this->validation($req);
@@ -123,8 +123,7 @@ class MarketingPartnerController extends Controller
             $data->facebook = $req->has('facebook') ? $req->facebook : '';
             $data->description = $req->description;
             $data->save();
-
-            // Return Success Message
+            // return response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
@@ -135,7 +134,7 @@ class MarketingPartnerController extends Controller
         }
     }
 
-    // Update
+    // update
     public function update(Request $req, $id)
     {
         $validator = $this->validation($req, $id);
@@ -172,8 +171,7 @@ class MarketingPartnerController extends Controller
             $data->facebook = $req->has('facebook') ? $req->facebook : $data->facebook;
             $data->description = $req->description;
             $data->save();
-
-            // Return Success Message
+            // return response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
@@ -184,7 +182,7 @@ class MarketingPartnerController extends Controller
         }
     }
 
-    // Delete
+    // delete
     public function delete($id)
     {
         try {

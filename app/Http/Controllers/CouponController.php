@@ -75,18 +75,33 @@ class CouponController extends Controller
     }
 
 
-    // Get Data
-    public function fetch()
+    // fetch
+    public function fetch(Request $req)
     {
-        try {
-            // Query Data
-            $data = Coupon::all();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+        $data = Coupon::where([
+            ['outlet_id', $req->outlet_id],
+            ['name', 'like', "%$req->search%"]
+        ])->orderBy('end_date', 'DESC');
+        // get count
+        $count = $data->count();
+        // paginate
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
         }
+        // with server time
+        $serverTime = "";
+        if ($req->has('with_server_time') && $req->with_server_time == 'true') {
+            $serverTime = date("Y-m-d H:i:s");
+        }
+        // return json
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data,
+            'server_time' => $serverTime
+        ]);
     }
 
 

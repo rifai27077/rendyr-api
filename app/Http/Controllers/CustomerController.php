@@ -16,24 +16,25 @@ use Illuminate\Database\Eloquent\Builder;
 class CustomerController extends Controller
 {
 
-    private $rules;
-
     // validation
-    private function validation($req, $id = null)
-    {        
-        $this->rules = [
+    private function validation(Request $req, $id = null)
+    {
+        $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'customer_type_id' => 'nullable|exists:App\Models\CustomerType,id',
+            'email' => ['nullable', 'email:rfc,dns', new EmailUnique($req->outlet_id, new Customer)],
             'name' => 'required|min:3',
-            'email' => 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL',
+            'phone' => 'required|numeric',
+            'customer_type_id' => 'nullable',
             'description' => 'nullable',
             'address' => 'nullable',
-            'phone' => 'required|numeric'
         ];
-        if ($id) {
-            $this->rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,' . $id . ',id,deleted_at,NULL';
+        if ($req->customer_type_id != 0 && $req->customer_type_id != '') {
+            $rules['customer_type_id'] = 'nullable|exists:App\Models\CustomerType,id';
         }
-        return Validator::make($req->all(), $this->rules, [
+        if ($id) {
+            $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,' . $id . ',id,deleted_at,NULL';
+        }
+        return Validator::make($req->all(), $rules, [
             'required' => 'Kolom :attribute tidak boleh kosong',
             'numeric' => 'Kolom :attibute harus berupa angka',
             'min' => 'Kolom :attribute minimal 3 digit',
@@ -69,16 +70,16 @@ class CustomerController extends Controller
             if (is_numeric($req->loyalFilter)) {
                 if ($req->loyalFilter == 1) {
                     $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                    ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
-                    ->orderBy('total_spending', 'DESC')->take(20);
+                        ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
+                        ->orderBy('total_spending', 'DESC')->take(20);
                 } else if ($req->loyalFilter == 2) {
                     $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                    ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
-                    ->orderBy('total_spending', 'DESC')->take(50);
+                        ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
+                        ->orderBy('total_spending', 'DESC')->take(50);
                 } else if ($req->loyalFilter == 3) {
                     $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                    ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
-                    ->orderBy('total_spending', 'DESC')->take(100);
+                        ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
+                        ->orderBy('total_spending', 'DESC')->take(100);
                 }
             } else {
                 $data = $data->orderBy('created_at', 'DESC');
@@ -215,14 +216,14 @@ class CustomerController extends Controller
             //     ->get();
 
             $customer = Payment::where('payments.outlet_id', $outletId);
-            $customer = $customer->whereHas('customer', function(Builder $query) {
+            $customer = $customer->whereHas('customer', function (Builder $query) {
                 $query->where('name', '!=', 'Walk in Customer');
             });
 
 
             $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
             $customer = $customer->selectRaw('COUNT(*) as total_order, customer_id, customers.name')
-                        ->groupBy('customer_id')->orderBy('total_order', 'DESC')->take(50)->get();
+                ->groupBy('customer_id')->orderBy('total_order', 'DESC')->take(50)->get();
 
             // $customer = $customer->orderBy('order', 'DESC')->take(50)->get();
             $data = ['value' => [], 'data' => $customer->pluck('total_order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
@@ -241,14 +242,14 @@ class CustomerController extends Controller
             // $customer = $customer->orderBy('shopping_amount', 'DESC')->take(50)->get();
 
             $customer = Payment::where('payments.outlet_id', $outletId);
-            $customer = $customer->whereHas('customer', function(Builder $query) {
+            $customer = $customer->whereHas('customer', function (Builder $query) {
                 $query->where('name', '!=', 'Walk in Customer');
             });
 
 
             $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
             $customer = $customer->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.name')
-                        ->groupBy('customer_id')->orderBy('shopping_amount', 'DESC')->take(50)->get();
+                ->groupBy('customer_id')->orderBy('shopping_amount', 'DESC')->take(50)->get();
 
             $data = ['value' => [], 'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
             return $data;
@@ -261,14 +262,15 @@ class CustomerController extends Controller
     public function store(Request $req)
     {
         // validation
-        $this->rules['email'] = ['email:rfc,dns', new EmailUnique($req->outlet_id)];
         $validator = $this->validation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             // insert
             $customer = new Customer;
             $customer->outlet_id = $req->outlet_id;
-            $customer->customer_type_id = $req->customer_type_id == '' ? null : $req->customer_type_id;
+            if ($req->customer_type_id != 0 && $req->customer_type_id != '') {
+                $customer->customer_type_id = $req->customer_type_id;
+            }
             $customer->name = $req->name;
             $customer->email = $req->email;
             $customer->phone = $req->phone;

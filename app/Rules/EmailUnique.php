@@ -4,47 +4,58 @@ namespace App\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
 use App\Models\Customer;
+use App\Models\MarketingPartner;
+use Illuminate\Database\Eloquent\Model;
 
 class EmailUnique implements Rule
 {
 
     private $outlet_id;
+    private Model $obj;
 
-    /**
-     * Create a new rule instance.
-     *
-     * @return void
-     */
-    public function __construct($outlet_id)
+    public function __construct($outlet_id, Model $obj)
     {
-      $this->outlet_id = $outlet_id;
+        $this->outlet_id = $outlet_id;
+        $this->obj = $obj;
     }
 
-    /**
-     * Determine if the validation rule passes.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @return bool
-     */
     public function passes($attribute, $value)
     {
-        $customer = Customer::where([
-            ['outlet_id', $this->outlet_id],
-            ['email', $value]
-        ]);
-        if ($customer->count() == 0) {
-            return true;
-        } else {
-            return false;
+        switch (true) {
+
+                // if customer
+            case $this->obj instanceof Customer:
+                $customer = Customer::where([
+                    ['outlet_id', $this->outlet_id],
+                    ['email', $value]
+                ]);
+                if ($customer->count() == 0) {
+                    return true;
+                } else {
+                    return false;
+                }
+                break;
+
+                // if marketing partner
+            case $this->obj instanceof MarketingPartner:
+                $marketingPartner = MarketingPartner::where([
+                    ['outlet_id', $this->outlet_id],
+                    ['email', $value]
+                ]);
+                if ($marketingPartner->count() == 0) {
+                    return true;
+                } else {
+                    return false;
+                }
+                break;
+
+            default:
+                return true;
+                break;
         }
     }
 
-    /**
-     * Get the validation error message.
-     *
-     * @return string
-     */
+
     public function message()
     {
         return 'Email Sudah Terdaftar';
