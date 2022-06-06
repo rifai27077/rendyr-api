@@ -35,5 +35,10 @@ class OnlineReseller extends Model
     {
         return $this->hasManyThrough(Commission::class, CommissionXOnlineReseller::class, 'online_reseller_id', 'id', 'id', 'commission_id');
     }
+    
+    public function OrderDetail()
+    {
+        return $this->hasMany(OrderDetail::class);
+    }
 
 }

@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\Models\CashFlow;
 use App\Models\ClosingReport;
+use App\Models\OnlineReseller;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Payment;
@@ -67,9 +68,6 @@ class SellingReportHelper
             ['is_void', 0]
         ]);
 
-        // $top = $top->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
-        // $bottom = $bottom->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd]);
-
         $top = $top->where('outlet_id', $outlet_id);
         $bottom = $bottom->where('outlet_id', $outlet_id);
 
@@ -104,6 +102,99 @@ class SellingReportHelper
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
             'bottom' => $bottom,
+        ];
+        return $result;
+    }
+    
+    public static function getMaxOrMinProductCommission($dateType, $dateStart, $dateEnd, $outlet_id)
+    {
+        $top = new OrderDetail;
+        $bottom = new OrderDetail;
+        $order = new Payment;
+
+        if ($dateType == 'days') { // Sum last 7 days
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+        } else if ($dateType == 'thisDay') { // Sum this Day
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        } else if ($dateType == 'yesterday') { // Sum this Day
+
+            $dateStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
+        } else if ($dateType == 'thisMonth') { // Sum this month
+
+            $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+        } else if ($dateType == 'lastMonth') { // Sum last month
+
+            $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
+        } else if ($dateType == 'year') { // Sum this year
+
+            $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+        } else if ($dateType == 'custom') { // Sum custom date
+
+            $dateStart = Carbon::parse($dateStart)
+                ->startOfDay()
+                ->toDateTimeString();
+            $dateEnd = Carbon::parse($dateEnd)
+                ->endOfDay()
+                ->toDateTimeString();
+        }
+
+        $order = $order->whereBetween('created_at', [$dateStart, $dateEnd])->where([
+            ['outlet_id', $outlet_id],
+            ['is_void', 0]
+        ]);
+
+        $top = $top->where('outlet_id', $outlet_id);
+        $bottom = $bottom->where('outlet_id', $outlet_id);
+
+        $topCountAmount = 0;
+        $topCountQty = 0;
+        $top = $top->whereHas('order', function (Builder $query) {
+            $query->where('workstate_id', 2);
+        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount - commission_amount) as final_amount ,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) DESC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
+
+        if ($top !== null) {
+            $topCountAmount = $top['final_amount'];
+            $topCountQty = $top['quantity'];
+        }
+
+        $bottomCountAmount = 0;
+        $bottomCountQty = 0;
+        $bottom = $bottom->whereHas('order', function (Builder $query) {
+            $query->where('workstate_id', 2);
+        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount - commission_amount) as final_amount,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) ASC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
+
+        if ($bottom !== null) {
+            $bottomCountAmount = $bottom['final_amount'];
+            $bottomCountQty = $bottom['quantity'];
+        }
+
+        $onlineReseller = OnlineReseller::get();
+        $arr = [];
+        foreach ($onlineReseller as $key => $value) {
+            $amountArr = 0;
+            $detail = OrderDetail::where('online_reseller_id',$value->id)->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+            foreach ($detail as $in => $val) {
+                $amountArr = $amountArr + $val->commission_amount;
+            }
+            array_push($arr,$amountArr);
+        }
+
+        $result = [
+            'topOrder' => intval($order->max('final_amount')),
+            'topCount' => $topCountQty,
+            'topCountAmount' => $topCountAmount,
+            'bottomOrder' => intval($order->min('final_amount')),
+            'bottomCount' => $bottomCountQty,
+            'bottomCountAmount' => $bottomCountAmount,
+            'top' => $top,
+            'bottom' => $bottom,
+            'online_reseller' => $arr
         ];
         return $result;
     }
