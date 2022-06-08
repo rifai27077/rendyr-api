@@ -114,7 +114,7 @@ class CashierController extends Controller
     // Use Referal Code
     public function useReferalCode(Request $req)
     {
-        // Validasi Data
+        // validation
         $validator = Validator::make($req->all(), [
             'code' => 'required',
             'total' => 'required'
@@ -125,7 +125,7 @@ class CashierController extends Controller
             return response()->json($validator->errors(), 422);
         }
         try {
-            // Check Referal Code
+            // check referal code
             $referalCode = ReferalCode::where([
                 ['referal_code', $req->code],
                 ['outlet_id', $req->outlet_id]
@@ -146,7 +146,6 @@ class CashierController extends Controller
                 'max_amount' => 0
             ]);
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

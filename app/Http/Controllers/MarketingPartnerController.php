@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\MarketingFeeHistoryHelper;
 use App\Models\MarketingFeeHistory;
 use App\Models\MarketingPartner;
 use App\Rules\EmailUnique;
@@ -51,8 +52,8 @@ class MarketingPartnerController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('balance', function ($data) {
-                    $lastSaldo = MarketingFeeHistory::where('marketing_partner_id', $data->id)->first()->saldo ?? 0;
-                    return 'Rp ' . number_format($lastSaldo, 0, '.', '.');
+                    $balance = MarketingFeeHistoryHelper::getMarketingPartnerBalance($data->id);
+                    return 'Rp ' . number_format($balance, 0, '.', '.');
                 })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
@@ -207,5 +208,4 @@ class MarketingPartnerController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
