@@ -193,7 +193,7 @@ class CashierController extends Controller
                 $order->final_amount = $req->final_total_after_tax;
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
+                $order->tax_amount = $req->tax_amount;
                 $order->coupon_amount = $finalCoupon;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;
@@ -293,7 +293,7 @@ class CashierController extends Controller
                 $order->final_amount = $req->final_total_after_tax;
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
+                $order->tax_amount = $req->tax_amount;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;
                 $order->order_type_description = $req->order_type_description;

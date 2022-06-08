@@ -397,7 +397,7 @@ class CashierHelper
                 $orderDetail->unit_amount = $unitAmount;
                 $orderDetail->promo_amount = $item['product_promo'];
                 $orderDetail->total_amount = $item['subtotal'];
-                $orderDetail->tax_amount = ($req->tax_amount / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                $orderDetail->tax_amount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 // coupon
                 if ($order->coupon) {
                     $couponAmount = $order->coupon->amount;
@@ -415,7 +415,7 @@ class CashierHelper
                 }
                 $orderDetail->allow_quote_price = array_key_exists('allow_quote_price', $item) ? $item['allow_quote_price'] : 0;
                 $orderDetail->allow_quote_quantity = array_key_exists('allow_quote_quantity', $item) ? $item['allow_quote_quantity'] : 0;
-                $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_percentage - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->item_notes = $item['notes'];
                 // if checkout
                 if ($purpose == 'checkout') {
@@ -517,7 +517,7 @@ class CashierHelper
         $payment->final_amount = $req->final_total_after_tax;
         $payment->coupon_amount = $req->coupon_amount;
         $payment->total_promo_amount = $req->total_promo_amount;
-        $payment->tax_amount = ($req->tax_amount / 100) * $req->total;
+        $payment->tax_amount = $req->tax_amount;
         $payment->change_amount = $req->change_amount;
         $payment->description = $req->description;
         $payment->save();
