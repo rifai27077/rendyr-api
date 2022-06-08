@@ -113,7 +113,7 @@ class XenditController extends Controller
 
         if ($bill->payment_method == "BANK_TRANSFER") {
             $tutor = XenditText::where('code', $bill->payment_bank)->get();
-            
+
             // set text tutorial
             foreach ($tutor as $key => $val) {
                 if ($val->type_payment == 1) {
@@ -129,7 +129,7 @@ class XenditController extends Controller
             foreach ($tutor as $key => $val) {
                 array_push($dataDisplay['tutorialRetail'], $val->text_display);
             }
-        }else{
+        } else {
             $dataDisplay['tutorialEwallet'] = [
                 'Buka aplikasi dompet online atau E-wallet pada ponsel anda',
                 'Pilih menu scan code QR',
@@ -252,6 +252,8 @@ class XenditController extends Controller
     // confirm payment from xendit
     public function paymentConfirm(Request $req)
     {
+
+        // dd($req);
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
 
             try {
@@ -293,11 +295,14 @@ class XenditController extends Controller
                     'paid_at' => Carbon::parse($req->paid_at)->format('Y-m-d H:i:s'),
                     // 'payment_method' => $req->payment_method,
                     // 'payment_bank' => $req->bank_code,
-                    'adjusted_received_amount' => $req->adjusted_received_amount,
-                    'payment_channel' => $req->payment_channel,
+                    'adjusted_received_amount' => $req->adjusted_received_amount ?? 0,
+                    'payment_channel' => $req->payment_channel ?? '',
                     'workstate_id' => 14,
                     'workstate_name' => 'Paid'
                 ]);
+
+                return response()->json("Success", 200);
+
             } catch (\Exception $e) {
 
                 // Return Exception Message

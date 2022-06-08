@@ -36,4 +36,5 @@ class AuthServiceProvider extends ServiceProvider
             }
         });
     }
+
 }

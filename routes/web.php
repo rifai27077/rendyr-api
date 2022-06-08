@@ -183,7 +183,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     // Index Page
-    $router->get('/coupons', 'CouponController@index');
+    $router->get('/coupons', 'CouponController@datatable');
     // Create Page
     $router->post('/coupon', 'CouponController@store');
     // Update Page
@@ -1017,21 +1017,25 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     // Summary route
-    $router->get('/gross', 'ReportController@grossSales');
+    $router->get('/gross', 'ReportVarianceController@grossSales');
+    // summary for commission report
+    $router->get('/gross/commission', 'ReportVarianceController@grossSalesCommission');
     // Summary route profit
     $router->get('/profit', 'ReportController@profitSales');
 
     // Selling Report
     // get all selling data
-    $router->get('/selling', 'ReportController@sellingIndex');
+    $router->get('/selling', 'ReportVarianceController@sellingIndex');
     // get selling report chart by product
-    $router->get('/selling-chart', 'ReportController@orderChart');
+    $router->get('/selling-chart', 'ReportVarianceController@orderChart');
     // get product report chart by product
     $router->get('/product-chart', 'ReportController@productChart');
     // get all selling data by order
     $router->get('/selling-order', 'ReportController@sellingOrder');
     // Get Aggregates Value From Selling Category
     $router->get('/report/selling-get-aggregate-value', 'ReportController@getAggregateValue');
+    // Get Aggregates Value From Selling Category for selling report
+    $router->get('/report/selling-get-aggregate-value/commission', 'ReportController@getAggregateValueCommission');
     // selling by category
     $router->get('/selling-category', 'ReportController@sellingCategory');
     // selling by payment method
@@ -1058,39 +1062,56 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/selling-payment-chart', 'ReportController@paymentChart');
 
     // Selling Report variance
+
     // get all selling data
     $router->get('/selling-variance', 'ReportVarianceController@sellingIndex');
-    // get selling report chart by product
-    // $router->get('/selling-chart', 'ReportVarianceController@orderChart');
+
+    // get all selling data for online resealer commision
+    $router->get('/selling-variance/online-commision', 'ReportVarianceController@sellingIndexCommission');
+
     // get product report chart by product
     $router->get('/product-chart-variance', 'ReportVarianceController@productChart');
     $router->get('/product-chart-variance-today', 'ReportVarianceController@productChartToday');
+
     // // get all selling data by order
     // $router->get('/selling-order', 'ReportVarianceController@sellingOrder');
+
     // // Get Aggregates Value From Selling Category
     // $router->get('/report/selling-get-aggregate-value', 'ReportVarianceController@getAggregateValue');
+
     // // selling by category
     // $router->get('/selling-category', 'ReportVarianceController@sellingCategory');
+
     // // selling by payment method
     // $router->get('/selling-payment', 'ReportVarianceController@sellingPayment');
+
     // selling by product detail
     $router->get('/selling-product-detail-variance', 'ReportVarianceController@sellingProductDetail');
+
     // // selling pop up detail order
     // $router->get('/selling-order-detail', 'ReportVarianceController@detailOrder');
+
     // // selling pop up detail orderType
     // $router->get('/selling-orderType-detail', 'ReportVarianceController@detailOrderType');
+
     // // selling pop up detail Category
     // $router->get('/selling-category-detail', 'ReportVarianceController@detailCategory');
+
     // // selling pop up detail Payment
     // $router->get('/selling-payment-detail', 'ReportVarianceController@detailPayment');
+
     // // selling COGS report
     // $router->get('/selling-cogs', 'ReportVarianceController@sellingCogs');
+
     // // selling by category chart
     // $router->get('/selling-category-chart', 'ReportVarianceController@CategoryChart');
+
     // // selling by order_type
     // $router->get('/selling-order-type', 'ReportVarianceController@sellingOrderType');
+
     // // selling by order_type chart
     // $router->get('/selling-order-type-chart', 'ReportVarianceController@OrderTypeChart');
+
     // // selling payment chart
     // $router->get('/selling-payment-chart', 'ReportVarianceController@paymentChart');
 
@@ -1542,7 +1563,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->delete('/selling-returns/{id}', 'SellingReturnController@delete');
 
 
-
     /**
      * Usage Route
      */
@@ -1566,3 +1586,9 @@ $router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');
 
+// get server time
+$router->get('/server-time', function () {
+    return response()->json([
+        "server_time" => date('Y-m-d H:i:s')
+    ]);
+});

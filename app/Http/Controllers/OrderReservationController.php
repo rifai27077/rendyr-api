@@ -119,6 +119,9 @@ class OrderReservationController extends Controller
             if ($req->search_customer) {
                 $data = $data->where("customer_name", "LIKE", "%$req->search_customer%");
             }
+            // get count
+            $count = $data->count();
+            // paginate
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->orderBy('reservation_date')
                 ->skip($skip)
@@ -133,7 +136,10 @@ class OrderReservationController extends Controller
                 return collect($item)->forget('order')->forget('orderDetails');
             });
             // response
-            return response()->json($data, 200);
+            return response()->json([
+                'total_row' => $count,
+                'data' => $data
+            ], 200);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
