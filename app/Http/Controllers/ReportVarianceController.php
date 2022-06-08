@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\SellingReportHelper;
+use App\Models\OnlineReseller;
 use Carbon\CarbonPeriod;
 use Yajra\DataTables\DataTables;
 
@@ -45,7 +46,7 @@ class ReportVarianceController extends Controller
                 // $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)
                 //     ->sum("total_amount");
                 $data = Order::selectRaw('
-                      sum(order_details.final_amount) as total_amount')
+                sum(order_details.final_amount) as total_amount')
                     ->where('order_details.outlet_id', $req->outlet_id)
                     ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
                     ->join('order_details', 'order_details.order_id', '=', 'orders.id')
@@ -107,7 +108,113 @@ class ReportVarianceController extends Controller
                     ->toDateTimeString();
 
                 $data = Order::selectRaw('
-                    sum(order_details.final_amount) as total_amount')
+                sum(order_details.final_amount) as total_amount')
+                    ->where('order_details.outlet_id', $req->outlet_id)
+                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->where('orders.workstate_id', 2)
+                    ->get();
+                return response()->json($data);
+            }
+
+            // Return JSON
+
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function grossSalesCommission(Request $req)
+    {
+        try {
+            // Query Data
+
+            //if 7 day
+            if ($req->date_type == "days") {
+                $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfDay();
+
+                $data = Order::selectRaw('
+                      sum(order_details.total_amount - (order_details.commission_amount*order_details.quantity)) as total_amount')
+                    ->where('order_details.outlet_id', $req->outlet_id)
+                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->where('orders.workstate_id', 2)
+                    ->get();
+                return response()->json($data);
+            }
+            // if this month
+            else if ($req->date_type == "thisDay") {
+                $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+                // $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)
+                //     ->sum("total_amount");
+                $data = Order::selectRaw('
+                sum(order_details.total_amount - (order_details.commission_amount*order_details.quantity)) as total_amount')
+                    ->where('order_details.outlet_id', $req->outlet_id)
+                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->where('orders.workstate_id', 2)
+                    ->get();
+                return response()->json($data);
+            }
+            // if this month
+            else if ($req->date_type == "thisMonth") {
+                $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+
+                $data = Order::selectRaw('
+                sum(order_details.total_amount - (order_details.commission_amount*order_details.quantity)) as total_amount')
+                    ->where('order_details.outlet_id', $req->outlet_id)
+                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->where('orders.workstate_id', 2)
+                    ->get();
+
+                return response()->json($data);
+            }
+            // if last month
+            else if ($req->date_type == "lastMonth") {
+                $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
+
+                $data = Order::selectRaw('
+                sum(order_details.total_amount - (order_details.commission_amount*order_details.quantity)) as total_amount')
+                    ->where('order_details.outlet_id', $req->outlet_id)
+                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->where('orders.workstate_id', 2)
+                    ->get();
+
+                return response()->json($data);
+            }
+            // if this year
+            else if ($req->date_type == "year") {
+                $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+
+                $data = Order::selectRaw('
+                sum(order_details.total_amount - (order_details.commission_amount*order_details.quantity)) as total_amount')
+                    ->where('order_details.outlet_id', $req->outlet_id)
+                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->where('orders.workstate_id', 2)
+                    ->get();
+                return response()->json($data);
+            } else if ($req->date_type == "custom") {
+
+                $dateStart = Carbon::parse($req->dateStart)
+                    ->startOfDay()
+                    ->toDateTimeString();
+
+                $dateEnd = Carbon::parse($req->dateEnd)
+                    ->endOfDay()
+                    ->toDateTimeString();
+
+                $data = Order::selectRaw('
+                sum(order_details.total_amount - (order_details.commission_amount*order_details.quantity)) as total_amount')
                     ->where('order_details.outlet_id', $req->outlet_id)
                     ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
                     ->join('order_details', 'order_details.order_id', '=', 'orders.id')
@@ -267,7 +374,7 @@ class ReportVarianceController extends Controller
         }
     }
 
-    // ====================== Selling Product  ===================
+    // ====================== Selling Product ===================
 
     public function sellingIndex(Request $req)
     {
@@ -704,6 +811,631 @@ class ReportVarianceController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // ====================== Selling Product Detail for commission ===================
+
+    public function sellingIndexCommission(Request $req)
+    {
+        try {
+
+            // Query Data
+            // Where Day Custom
+            if ($req->date_type == "custom") {
+
+
+                $dateStart = Carbon::parse($req->dateStart)
+                    ->startOfDay()
+                    ->toDateTimeString();
+
+                $dateEnd = Carbon::parse($req->dateEnd)
+                    ->endOfDay()
+                    ->toDateTimeString();
+
+                $data = Order::selectRaw('
+                    orders.transaction_date     as created_at,
+                    orders.order_type_name      as order_type_name,
+                    order_details.product_name  as product_name,
+                    order_details.commission_amount  as commission_amount,
+                    order_details.online_reseller_id  as online_reseller_id,
+                    order_details.tax_amount  as tax_amount,
+                    product_categories.name     as product_category_name,
+                    order_details.product_variance_id   as variance,
+    
+                    (order_details.total_amount / order_details.quantity) as amount,
+                    order_details.total_amount - (order_details.commission_amount*order_details.quantity) as total_amount,
+                    order_details.quantity as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
+                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->Join('products', 'products.id', '=', 'order_details.product_id')
+                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                    ->get();
+
+                for ($a = 0; $a < count($data); $a++) {
+                    if ($data[$a]["variance"] != 0) {
+                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    } else {
+                        $data[$a]["variance"] = $data[$a]["variance"];
+                    }
+                }
+
+
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->editColumn('created_at', function ($data) {
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
+                    })
+                    ->addColumn('product_name', function ($data) {
+                        if ($data->variance != 0) {
+                            return $data->product_name . " (" . $data->varianceName . ")";
+                        } else {
+                            return $data->product_name;
+                        }
+                    })
+                    ->addColumn('product_category_name', function ($data) {
+                        return $data->product_category_name;
+                    })
+                    ->addColumn('order_type', function ($data) {
+                        return $data->order_type_name;
+                    })
+                    ->addColumn('amount', function ($data) {
+                        if ($data->commission_amount != 0) {
+                            $amount = $data->amount - $data->commission_amount;
+                        } else {
+                            $amount = $data->amount;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('quantity', function ($data) {
+                        return $data->quantity;
+                    })
+                    ->addColumn('total_amount', function ($data) {
+                        $dataAmount =  number_format($data->total_amount);
+                        return $dataAmount;
+                    })
+                    ->addColumn('online_reseller_name', function ($data) {
+                        if ($data->online_reseller_id != 0) {
+                            $name = OnlineReseller::find($data->online_reseller_id);
+                            $name = $name->name;
+                        } else {
+                            $name = "";
+                        }
+                        return $name;
+                    })
+                    ->addColumn('final_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+
+                        $dataAmount =  number_format($data->total_amount + $amount);
+                        return $dataAmount;
+                    })
+                    //
+                    ->make(true);
+            }
+            // Where this days
+            else if ($req->date_type == "thisDay") {
+                $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+
+                $data = Order::selectRaw('
+                orders.transaction_date     as created_at,
+                orders.order_type_name      as order_type_name,
+                order_details.product_name  as product_name,
+                order_details.commission_amount  as commission_amount,
+                order_details.online_reseller_id  as online_reseller_id,
+                order_details.tax_amount  as tax_amount,
+                product_categories.name     as product_category_name,
+                order_details.product_variance_id   as variance,
+
+                (order_details.total_amount / order_details.quantity) as amount,
+                order_details.total_amount - (order_details.commission_amount*order_details.quantity) as total_amount,
+                order_details.quantity as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
+                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->Join('products', 'products.id', '=', 'order_details.product_id')
+                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                    ->get();
+
+                for ($a = 0; $a < count($data); $a++) {
+                    if ($data[$a]["variance"] != 0) {
+                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    } else {
+                        $data[$a]["variance"] = $data[$a]["variance"];
+                    }
+                }
+
+
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->editColumn('created_at', function ($data) {
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
+                    })
+                    ->addColumn('product_name', function ($data) {
+                        if ($data->variance != 0) {
+                            return $data->product_name . " (" . $data->varianceName . ")";
+                        } else {
+                            return $data->product_name;
+                        }
+                    })
+                    ->addColumn('product_category_name', function ($data) {
+                        return $data->product_category_name;
+                    })
+                    ->addColumn('order_type', function ($data) {
+                        return $data->order_type_name;
+                    })
+                    ->addColumn('amount', function ($data) {
+                        if ($data->commission_amount != 0) {
+                            $amount = $data->amount - $data->commission_amount;
+                        } else {
+                            $amount = $data->amount;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('quantity', function ($data) {
+                        return $data->quantity;
+                    })
+                    ->addColumn('total_amount', function ($data) {
+                        $dataAmount =  number_format($data->total_amount);
+                        return $dataAmount;
+                    })
+                    ->addColumn('online_reseller_name', function ($data) {
+                        if ($data->online_reseller_id != 0) {
+                            $name = OnlineReseller::find($data->online_reseller_id);
+                            $name = $name->name;
+                        } else {
+                            $name = "";
+                        }
+                        return $name;
+                    })
+                    ->addColumn('final_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+
+                        $dataAmount =  number_format($data->total_amount + $amount);
+                        return $dataAmount;
+                    })
+                    //
+                    ->make(true);
+            } else if ($req->date_type == "days") {
+                $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+
+                $data = Order::selectRaw('
+                orders.transaction_date     as created_at,
+                orders.order_type_name      as order_type_name,
+                order_details.product_name  as product_name,
+                order_details.commission_amount  as commission_amount,
+                order_details.online_reseller_id  as online_reseller_id,
+                order_details.tax_amount  as tax_amount,
+                product_categories.name     as product_category_name,
+                order_details.product_variance_id   as variance,
+
+                (order_details.total_amount / order_details.quantity) as amount,
+                order_details.total_amount - (order_details.commission_amount*order_details.quantity) as total_amount,
+                order_details.quantity as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
+                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->Join('products', 'products.id', '=', 'order_details.product_id')
+                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                    ->get();
+
+                for ($a = 0; $a < count($data); $a++) {
+                    if ($data[$a]["variance"] != 0) {
+                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    } else {
+                        $data[$a]["variance"] = $data[$a]["variance"];
+                    }
+                }
+
+
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->editColumn('created_at', function ($data) {
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
+                    })
+                    ->addColumn('product_name', function ($data) {
+                        if ($data->variance != 0) {
+                            return $data->product_name . " (" . $data->varianceName . ")";
+                        } else {
+                            return $data->product_name;
+                        }
+                    })
+                    ->addColumn('product_category_name', function ($data) {
+                        return $data->product_category_name;
+                    })
+                    ->addColumn('order_type', function ($data) {
+                        return $data->order_type_name;
+                    })
+                    ->addColumn('amount', function ($data) {
+                        if ($data->commission_amount != 0) {
+                            $amount = $data->amount - $data->commission_amount;
+                        } else {
+                            $amount = $data->amount;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('quantity', function ($data) {
+                        return $data->quantity;
+                    })
+                    ->addColumn('total_amount', function ($data) {
+                        $dataAmount =  number_format($data->total_amount);
+                        return $dataAmount;
+                    })
+                    ->addColumn('online_reseller_name', function ($data) {
+                        if ($data->online_reseller_id != 0) {
+                            $name = OnlineReseller::find($data->online_reseller_id);
+                            $name = $name->name;
+                        } else {
+                            $name = "";
+                        }
+                        return $name;
+                    })
+                    ->addColumn('final_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+
+                        $dataAmount =  number_format($data->total_amount + $amount);
+                        return $dataAmount;
+                    })
+                    //
+                    ->make(true);
+            }
+            // Where This Month
+            else if ($req->date_type == "thisMonth") {
+                $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+
+                $data = Order::selectRaw('
+                orders.transaction_date     as created_at,
+                orders.order_type_name      as order_type_name,
+                order_details.product_name  as product_name,
+                order_details.commission_amount  as commission_amount,
+                order_details.online_reseller_id  as online_reseller_id,
+                order_details.tax_amount  as tax_amount,
+                product_categories.name     as product_category_name,
+                order_details.product_variance_id   as variance,
+
+                (order_details.total_amount / order_details.quantity) as amount,
+                order_details.total_amount - (order_details.commission_amount*order_details.quantity) as total_amount,
+                order_details.quantity as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
+                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->Join('products', 'products.id', '=', 'order_details.product_id')
+                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                    ->get();
+
+                for ($a = 0; $a < count($data); $a++) {
+                    if ($data[$a]["variance"] != 0) {
+                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    } else {
+                        $data[$a]["variance"] = $data[$a]["variance"];
+                    }
+                }
+
+
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->editColumn('created_at', function ($data) {
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
+                    })
+                    ->addColumn('product_name', function ($data) {
+                        if ($data->variance != 0) {
+                            return $data->product_name . " (" . $data->varianceName . ")";
+                        } else {
+                            return $data->product_name;
+                        }
+                    })
+                    ->addColumn('product_category_name', function ($data) {
+                        return $data->product_category_name;
+                    })
+                    ->addColumn('order_type', function ($data) {
+                        return $data->order_type_name;
+                    })
+                    ->addColumn('amount', function ($data) {
+                        if ($data->commission_amount != 0) {
+                            $amount = $data->amount - $data->commission_amount;
+                        } else {
+                            $amount = $data->amount;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('quantity', function ($data) {
+                        return $data->quantity;
+                    })
+                    ->addColumn('total_amount', function ($data) {
+                        $dataAmount =  number_format($data->total_amount);
+                        return $dataAmount;
+                    })
+                    ->addColumn('online_reseller_name', function ($data) {
+                        if ($data->online_reseller_id != 0) {
+                            $name = OnlineReseller::find($data->online_reseller_id);
+                            $name = $name->name;
+                        } else {
+                            $name = "";
+                        }
+                        return $name;
+                    })
+                    ->addColumn('final_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+
+                        $dataAmount =  number_format($data->total_amount + $amount);
+                        return $dataAmount;
+                    })
+                    //
+                    ->make(true);
+            }
+            // where last month
+            else if ($req->date_type == "lastMonth") {
+                $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
+
+                $data = Order::selectRaw('
+                orders.transaction_date     as created_at,
+                orders.order_type_name      as order_type_name,
+                order_details.product_name  as product_name,
+                order_details.commission_amount  as commission_amount,
+                order_details.online_reseller_id  as online_reseller_id,
+                order_details.tax_amount  as tax_amount,
+                product_categories.name     as product_category_name,
+                order_details.product_variance_id   as variance,
+
+                (order_details.total_amount / order_details.quantity) as amount,
+                order_details.total_amount - (order_details.commission_amount*order_details.quantity) as total_amount,
+                order_details.quantity as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
+                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->Join('products', 'products.id', '=', 'order_details.product_id')
+                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                    ->get();
+
+                for ($a = 0; $a < count($data); $a++) {
+                    if ($data[$a]["variance"] != 0) {
+                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    } else {
+                        $data[$a]["variance"] = $data[$a]["variance"];
+                    }
+                }
+
+
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->editColumn('created_at', function ($data) {
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
+                    })
+                    ->addColumn('product_name', function ($data) {
+                        if ($data->variance != 0) {
+                            return $data->product_name . " (" . $data->varianceName . ")";
+                        } else {
+                            return $data->product_name;
+                        }
+                    })
+                    ->addColumn('product_category_name', function ($data) {
+                        return $data->product_category_name;
+                    })
+                    ->addColumn('order_type', function ($data) {
+                        return $data->order_type_name;
+                    })
+                    ->addColumn('amount', function ($data) {
+                        if ($data->commission_amount != 0) {
+                            $amount = $data->amount - $data->commission_amount;
+                        } else {
+                            $amount = $data->amount;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('quantity', function ($data) {
+                        return $data->quantity;
+                    })
+                    ->addColumn('total_amount', function ($data) {
+                        $dataAmount =  number_format($data->total_amount);
+                        return $dataAmount;
+                    })
+                    ->addColumn('online_reseller_name', function ($data) {
+                        if ($data->online_reseller_id != 0) {
+                            $name = OnlineReseller::find($data->online_reseller_id);
+                            $name = $name->name;
+                        } else {
+                            $name = "";
+                        }
+                        return $name;
+                    })
+                    ->addColumn('final_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+
+                        $dataAmount =  number_format($data->total_amount + $amount);
+                        return $dataAmount;
+                    })
+                    //
+                    ->make(true);
+            }
+            // where this year
+            else if ($req->date_type == "year") {
+                $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+
+                $data = Order::selectRaw('
+                orders.transaction_date     as created_at,
+                orders.order_type_name      as order_type_name,
+                order_details.product_name  as product_name,
+                order_details.commission_amount  as commission_amount,
+                order_details.online_reseller_id  as online_reseller_id,
+                order_details.tax_amount  as tax_amount,
+                product_categories.name     as product_category_name,
+                order_details.product_variance_id   as variance,
+
+                (order_details.total_amount / order_details.quantity) as amount,
+                order_details.total_amount - (order_details.commission_amount*order_details.quantity) as total_amount,
+                order_details.quantity as quantity')
+                    ->where('orders.outlet_id', $req->id)
+                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->where('orders.workstate_id', 2)
+                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                    ->Join('products', 'products.id', '=', 'order_details.product_id')
+                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                    ->get();
+
+                for ($a = 0; $a < count($data); $a++) {
+                    if ($data[$a]["variance"] != 0) {
+                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+                        $data[$a]["varianceName"] = $variance[0]["name"];
+                    } else {
+                        $data[$a]["variance"] = $data[$a]["variance"];
+                    }
+                }
+
+
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->editColumn('created_at', function ($data) {
+                        return date('d-m-Y H:i ', strtotime($data->created_at));
+                    })
+                    ->addColumn('product_name', function ($data) {
+                        if ($data->variance != 0) {
+                            return $data->product_name . " (" . $data->varianceName . ")";
+                        } else {
+                            return $data->product_name;
+                        }
+                    })
+                    ->addColumn('product_category_name', function ($data) {
+                        return $data->product_category_name;
+                    })
+                    ->addColumn('order_type', function ($data) {
+                        return $data->order_type_name;
+                    })
+                    ->addColumn('amount', function ($data) {
+                        if ($data->commission_amount != 0) {
+                            $amount = $data->amount - $data->commission_amount;
+                        } else {
+                            $amount = $data->amount;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('tax_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+                        return number_format($amount);
+                    })
+                    ->addColumn('quantity', function ($data) {
+                        return $data->quantity;
+                    })
+                    ->addColumn('total_amount', function ($data) {
+                        $dataAmount =  number_format($data->total_amount);
+                        return $dataAmount;
+                    })
+                    ->addColumn('online_reseller_name', function ($data) {
+                        if ($data->online_reseller_id != 0) {
+                            $name = OnlineReseller::find($data->online_reseller_id);
+                            $name = $name->name;
+                        } else {
+                            $name = "";
+                        }
+                        return $name;
+                    })
+                    ->addColumn('final_amount', function ($data) {
+                        if ($data->tax_amount != 0) {
+                            $amount = $data->total_amount - ($data->commission_amount * $data->quantity);
+                            $amount = $amount * 11 / 100;
+                        } else {
+                            $amount = 0;
+                        }
+
+                        $dataAmount =  number_format($data->total_amount + $amount);
+                        return $dataAmount;
+                    })
+                    //
+                    ->make(true);
+            }
+        } catch (\Exception $e) {
+
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // ====================== Selling Product Detail  ===================
 
     public function sellingProductDetail(Request $req)
@@ -2659,7 +3391,7 @@ class ReportVarianceController extends Controller
             //     ->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $req->id)
             //     ->groupBy('product_names')
             //     ->get();
-            
+
             $data = Order::selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount) as total,order_details.product_variance_id')
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->whereBetween('orders.created_at', [$dateStart, $dateEnd])->where('orders.outlet_id', $req->id)
@@ -3107,7 +3839,7 @@ class ReportVarianceController extends Controller
                 ->groupBy(DB::raw('date(order_details.created_at)'))
                 ->orderBy('order_details.created_at', 'ASC')
                 ->get();
-                // dd($data);
+            // dd($data);
 
             return response()->json($data);
         } else if ($req->date_type == "thisMonth") {

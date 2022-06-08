@@ -3185,6 +3185,28 @@ class ReportController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+   
+    // Get Aggregates Value From Expense Category
+    public function getAggregateValueCommission(Request $req)
+    {
+        try {
+
+            // Get Top And Bottom Product From Helper
+            $aggregate = SellingReportHelper::getMaxOrMinProductCommission(
+                $req->date_type,
+                $req->dateStart,
+                $req->dateEnd,
+                $req->outlet_id
+            );
+
+            // Return Response JSON
+            return response()->json($aggregate);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
     public function detailOrder(Request $req){
         try{

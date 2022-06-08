@@ -45,7 +45,7 @@ class CorsMiddleware
     // for production server
     // public function handle($request, Closure $next)
     // {
-    //     $allowedOrigin = ['https://app.kasair.id', 'https://self-service.kasair.id'];
+    //     $allowedOrigin = ['https://app.kasair.id', 'https://self-service.kasair.id', 'https://payment.wellmagicmediadigital.com/'];
     //     $origin = $_SERVER['HTTP_ORIGIN'];
     //     $headers = [
     //         'Access-Control-Allow-Origin'      => $origin,
