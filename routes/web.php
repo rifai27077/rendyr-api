@@ -1419,6 +1419,25 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/interactions/fetch', 'InteractionController@fetch');
 
     /**
+     * Announcement Route
+     */
+
+    // Index Page
+    $router->get('/announcements', 'AnnouncementController@index');
+    // Detail Page
+    $router->get('/announcement/{id}', 'AnnouncementController@get');
+    // Create Page
+    $router->post('/announcement', 'AnnouncementController@store');
+    // Update Page
+    $router->put('/announcement/{id}', 'AnnouncementController@update');
+    // Delete Data
+    $router->delete('/announcement/{id}', 'AnnouncementController@delete');
+    // Other
+    $router->get('/announcements/fetch', 'AnnouncementController@fetch');
+    // Send Notification
+    $router->post('/announcement/send-notification/{id}', 'AnnouncementController@sendNotification');
+
+    /**
      * Stock Opname Route
      */
 
