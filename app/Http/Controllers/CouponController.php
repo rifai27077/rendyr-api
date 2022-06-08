@@ -8,12 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\DB;
 
 class CouponController extends Controller
 {
 
-    // Validation
+    // validation
     private function validation($req)
     {
         return Validator::make($req->all(), [
@@ -41,37 +40,56 @@ class CouponController extends Controller
     }
 
 
-    // Get All Data
-    public function index(Request $req)
+    // get datatable
+    public function datatable(Request $req)
     {
-        try {
-            $data = Coupon::where('id', '!=', 1)->where('outlet_id', $req->outlet_id);
-            // Filter start_date & end_date
-            if ($req->startDate && $req->endDate) {
-                $data = Coupon::where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate)->get();
-            }
-            // Query Data
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
-                ->addIndexColumn()
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->editColumn('start_date', function ($data) {
-                    return date('d-m-Y', strtotime($data->start_date));
-                })
-                ->editColumn('end_date', function ($data) {
-                    return date('d-m-Y', strtotime($data->end_date));
-                })
-                ->editColumn('amount', function ($data) {
-                    $coupon = ($data->amount * 100) . '%';
-                    $data->is_percent != 1 ? $coupon = 'Rp ' . number_format($data->amount, 0, null, '.') : false;
-                    return $coupon;
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Coupon::where([
+            ['id', '!=', 1],
+            ['outlet_id', $req->outlet_id],
+        ])->orderBy('end_date', 'DESC');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->editColumn('valid_date', function ($data) {
+                return date('d-m-Y', strtotime($data->start_date)) . " s/d " . date('d-m-Y', strtotime($data->end_date));
+            })
+            ->editColumn('display_amount', function ($data) {
+                $coupon = ($data->amount * 100) . '%';
+                $data->is_percent != 1 ? $coupon = 'Rp ' . number_format($data->amount, 0, null, '.') : false;
+                return $coupon;
+            })
+            ->editColumn('is_expired', function ($data) {
+                $endDate = date('Y-m-d', strtotime($data->end_date));
+                $now = date('Y-m-d');
+                if ($endDate < $now) {
+                    return 1;
+                }
+                return 0;
+            })
+            ->orderColumn('name', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('name', $order);
+            })
+            ->orderColumn('display_amount', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('amount', $order);
+            })
+            ->orderColumn('valid_date', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('end_date', $order);
+            })
+            ->filter(function ($query) use ($req) {
+                if ($req->search) {
+                    $query->where('name', 'like', "%$req->search%");
+                }
+                if ($req->startDate && $req->endDate) {
+                    $query->whereDate('start_date', '>=', $req->startDate)
+                        ->whereDate('end_date', '<=', $req->endDate);
+                }
+            }, true)
+            ->make(true);
     }
 
 
@@ -135,7 +153,7 @@ class CouponController extends Controller
                 ->groupBy('coupon_id')
                 ->get();
 
-            $data = ['value' => [],'data' => $order->pluck('count_id', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];
+            $data = ['value' => [], 'data' => $order->pluck('count_id', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];
             return $data;
         } catch (\Exception $e) {
             // Return Exception Message

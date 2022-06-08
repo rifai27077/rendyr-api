@@ -113,7 +113,7 @@ class XenditController extends Controller
 
         if ($bill->payment_method == "BANK_TRANSFER") {
             $tutor = XenditText::where('code', $bill->payment_bank)->get();
-            
+
             // set text tutorial
             foreach ($tutor as $key => $val) {
                 if ($val->type_payment == 1) {
@@ -129,7 +129,7 @@ class XenditController extends Controller
             foreach ($tutor as $key => $val) {
                 array_push($dataDisplay['tutorialRetail'], $val->text_display);
             }
-        }else{
+        } else {
             $dataDisplay['tutorialEwallet'] = [
                 'Buka aplikasi dompet online atau E-wallet pada ponsel anda',
                 'Pilih menu scan code QR',

@@ -62,53 +62,50 @@ class CashierController extends Controller
     // use coupon
     public function useCoupon(Request $req)
     {
-        // Validasi Data
+        // validasi data
         $validator = Validator::make($req->all(), [
-            'code' => 'required',
+            'id' => 'required',
             'total' => 'required'
-        ], [
-            'required' => 'Harap input kode kupon'
-        ]);
+        ], ['required' => 'Harap input kode kupon']);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        try {
-            // Check Coupon Name
-            $coupon = Coupon::where([
-                ['name', $req->code],
-                ['outlet_id', $req->outlet_id]
-            ]);
-            if (empty($coupon->first())) {
-                return response()->json([
-                    'code' => 'Kupon Tidak Terdaftar',
-                ], 422);
-            }
-            if ($coupon->first()->is_percent == '0' && $coupon->first()->amount >= $req->total) {
-                return response()->json([
-                    'code' => 'Total Belanja Minimal Rp ' . number_format($coupon->first()->amount, 0, '.', '.'),
-                ], 422);
-            }
-            // Check Coupon Expired
-            $coupon->whereDate('start_date', '<=', date('Y-m-d H:i:s'))->whereDate('end_date', '>=', date('Y-m-d H:i:s'));
-            if (empty($coupon->first())) {
-                return response()->json([
-                    'code' => 'Kupon Kadaluarsa',
-                ], 422);
-            }
-            // Return Success Message
+        // find coupon
+        $coupon = Coupon::find($req->id);
+        if (!$coupon) {
             return response()->json([
-                "title" => "success",
-                "message" => "Kupon Digunakan",
-                "id" => $coupon->first()->id,
-                "is_percent" => $coupon->first()->is_percent,
-                "name" => $coupon->first()->name,
-                "amount" => $coupon->first()->amount,
-                "max_amount" => $coupon->first()->max_amount
-            ], 200);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+                'code' => 'Kupon Tidak Terdaftar',
+            ], 422);
         }
+        // is coupon started
+        $now = date('Y-m-d H:i:s');
+        if ($coupon->start_date >= $now) {
+            return response()->json([
+                'code' => 'Kupon Belum Berlaku',
+            ], 422);
+        }
+        // is coupon expired
+        if ($coupon->end_date <= $now) {
+            return response()->json([
+                'code' => 'Kupon Kadaluarsa',
+            ], 422);
+        }
+        // coupon amount exceeded total payment
+        if ($coupon->is_percent == 0 && $coupon->amount >= $req->total) {
+            return response()->json([
+                'code' => 'Total Belanja Minimal Rp ' . number_format($coupon->amount, 0, '.', '.'),
+            ], 422);
+        }
+        // return json
+        return response()->json([
+            "title" => "success",
+            "message" => "Kupon Digunakan",
+            "id" => $coupon->id,
+            "is_percent" => $coupon->is_percent,
+            "name" => $coupon->name,
+            "amount" => $coupon->amount,
+            "max_amount" => $coupon->max_amount
+        ]);
     }
 
     // Use Referal Code
@@ -493,5 +490,4 @@ class CashierController extends Controller
         // $data = Payment::where('order_id', )
 
     }
-
 }
