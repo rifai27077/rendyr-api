@@ -92,7 +92,6 @@ class ManageOutletController extends Controller
                 })
                 ->addColumn('interaction_status_display', function ($data) {
                     $interactionStatus = json_decode($data->interaction_status);
-                    dd($data->interaction_status);
                     sort($interactionStatus);
                     $interactionStatusDisplay = [];
                     for ($a = 0; $a < count($interactionStatus); $a++) {
