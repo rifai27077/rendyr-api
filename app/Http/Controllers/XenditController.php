@@ -289,8 +289,6 @@ class XenditController extends Controller
                     BillingHelper::addReferalFee($bill);
                 }
 
-                
-
                 // Set Billing Status
                 $bill->update([
                     'approved_at' => date('Y-m-d H:i:s'),
@@ -303,7 +301,8 @@ class XenditController extends Controller
                     'workstate_name' => 'Paid'
                 ]);
 
-                dd($bill);
+                return response()->json("Success", 200);
+
             } catch (\Exception $e) {
 
                 // Return Exception Message
