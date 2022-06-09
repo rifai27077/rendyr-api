@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vehicle;
+use App\Models\VehicleType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -98,6 +99,11 @@ class VehicleController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->first();
+            
+            if($data){
+                $vehicleType = VehicleType::whereId($data->vehicle_type_id)->first();
+                $data->vehicle_type_name = $vehicleType->name ?? '';
+            }
 
             // Return JSON
             return response()->json($data);

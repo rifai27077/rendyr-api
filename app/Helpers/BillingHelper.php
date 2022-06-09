@@ -141,18 +141,20 @@ class BillingHelper
     // add fee to referal code owner
     public static function addReferalFee(Billing $bill)
     {
-        $latestTotalFee = 0;
-        $latestData = CompanyReferal::where('company_id', $bill->company_id)->orderBy('id', 'DESC');
-        if ($latestData->count() != 0) {
-            $latestTotalFee = $latestData->first()->total_fee;
+        if ($bill->referal_owner_company_id) {
+            $latestTotalFee = 0;
+            $latestData = CompanyReferal::where('company_id', $bill->company_id)->orderBy('id', 'DESC');
+            if ($latestData->count() != 0) {
+                $latestTotalFee = $latestData->first()->total_fee;
+            }
+            $data = new CompanyReferal();
+            $data->company_id = $bill->referal_owner_company_id;
+            $data->outlet_member_id = $bill->outlet_id;
+            $data->fee = Constant::$COMPANY_REFERAL_FEE;
+            $data->total_fee = ($latestTotalFee + $data->fee);
+            $data->used_date = Carbon::now()->format('Y-m-d H:i:s');
+            $data->save();
         }
-        $data = new CompanyReferal();
-        $data->company_id = $bill->referal_owner_company_id;
-        $data->outlet_member_id = $bill->outlet_id;
-        $data->fee = Constant::$COMPANY_REFERAL_FEE;
-        $data->total_fee = ($latestTotalFee + $data->fee);
-        $data->used_date = Carbon::now()->format('Y-m-d H:i:s');
-        $data->save();
     }
 
 }
