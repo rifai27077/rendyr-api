@@ -113,7 +113,7 @@ class XenditController extends Controller
 
         if ($bill->payment_method == "BANK_TRANSFER") {
             $tutor = XenditText::where('code', $bill->payment_bank)->get();
-            
+
             // set text tutorial
             foreach ($tutor as $key => $val) {
                 if ($val->type_payment == 1) {
@@ -129,7 +129,7 @@ class XenditController extends Controller
             foreach ($tutor as $key => $val) {
                 array_push($dataDisplay['tutorialRetail'], $val->text_display);
             }
-        }else{
+        } else {
             $dataDisplay['tutorialEwallet'] = [
                 'Buka aplikasi dompet online atau E-wallet pada ponsel anda',
                 'Pilih menu scan code QR',
@@ -249,7 +249,88 @@ class XenditController extends Controller
         return response()->json($dataDisplay);
     }
 
-    // confirm payment from xendit
+    // confirm payment from xendit PLAN B
+    public function paymentConfirmFromXendit(Request $req)
+    {
+
+        $xCallbackToken = $req->header('X-CALLBACK-TOKEN');
+
+        if ($xCallbackToken === config('app.xnd_callback_verification_token')) {
+
+            $params = [
+                'invoice_id' => $req->input('external_id'),
+                'payment_method' => $req->input('payment_method'),
+                'bank_code' => $req->input('bank_code'),
+                'paid_at' => $req->input('paid_at'),
+                'adjusted_received_amount' => $req->input('adjusted_received_amount'),
+                'payment_channel' => $req->input('payment_channel')
+            ];
+
+            if ($req->input('status') === "PAID" || $req->input('status') === "COMPLETED") {
+
+                try {
+                    // get billing
+                    $bill = Billing::where('invoice_id', $params['invoice_id'])->first();
+
+                    if($bill != null){
+
+                        // Query Insert Data
+                        $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
+                        $outlet = Outlet::whereId($bill->outlet_id)->first();
+        
+                        if ($outlet->end_date <= Carbon::now()->format('Y-m-d')) {
+                            $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
+                        } else {
+                            $now = Carbon::now();
+                            $dateDiff = Carbon::parse($outlet->end_date)->diffInDays($now);
+                            $endDate = Carbon::now()->addDays($subscription->days + $dateDiff + 1)->format('Y-m-d');
+                        }
+        
+                        // Set Outlet End Date
+                        $newActivePeriod = $outlet->active_period;
+                        if ($newActivePeriod < 0) {
+                            $newActivePeriod = 0;
+                        }
+                        $outlet->update([
+                            'end_date' => $endDate,
+                            'active_period' => $newActivePeriod + $subscription->days,
+                            'is_suspended' => 0
+                        ]);
+        
+                        // give fee to referal code owner - TODO
+                        if ($bill->subscription_package_id != 1) {
+                            BillingHelper::addReferalFee($bill);
+                        }
+        
+                        // Set Billing Status
+                        $bill->update([
+                            'approved_at' => date('Y-m-d H:i:s'),
+                            'paid_at' => Carbon::parse($params['paid_at'])->format('Y-m-d H:i:s') ?? Carbon::now()->format('Y-m-d H:i:s'),
+                            'adjusted_received_amount' => $params['adjusted_received_amount'] ?? 0,
+                            'payment_channel' => $params['payment_channel'] ?? '',
+                            'workstate_id' => 14,
+                            'workstate_name' => 'Paid'
+                        ]);
+        
+                        // return 
+                        return response()->json("Success", 200);
+                    }else{
+                        return response()->json("Data Invoice Undefined", 404);
+                    }
+
+                } catch (\Exception $e) {
+    
+                    // Return Exception Message
+                    return response()->json($e->getMessage(), 500);
+                }
+            }
+
+        } else {
+            return response()->json('Forbidden', 403);
+        }
+    }
+
+    // confirm payment from xendit PLAN A
     public function paymentConfirm(Request $req)
     {
 
@@ -259,50 +340,54 @@ class XenditController extends Controller
             try {
                 // get billing
                 $bill = Billing::where('invoice_id', $req->invoice_id)->first();
-
-                // Query Insert Data
-                $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
-                $outlet = Outlet::whereId($bill->outlet_id)->first();
-
-                // $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
-                if ($outlet->end_date <= Carbon::now()->format('Y-m-d')) {
-                    $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
-                } else {
-                    $now = Carbon::now();
-                    $dateDiff = Carbon::parse($outlet->end_date)->diffInDays($now);
-                    $endDate = Carbon::now()->addDays($subscription->days + $dateDiff + 1)->format('Y-m-d');
+                
+                if($bill != null){
+                 
+                    // Query Insert Data
+                    $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
+                    $outlet = Outlet::whereId($bill->outlet_id)->first();
+    
+                    // $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
+                    if ($outlet->end_date <= Carbon::now()->format('Y-m-d')) {
+                        $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
+                    } else {
+                        $now = Carbon::now();
+                        $dateDiff = Carbon::parse($outlet->end_date)->diffInDays($now);
+                        $endDate = Carbon::now()->addDays($subscription->days + $dateDiff + 1)->format('Y-m-d');
+                    }
+    
+                    // Set Outlet End Date
+                    $newActivePeriod = $outlet->active_period;
+                    if ($newActivePeriod < 0) {
+                        $newActivePeriod = 0;
+                    }
+                    $outlet->update([
+                        'end_date' => $endDate,
+                        'active_period' => $newActivePeriod + $subscription->days,
+                        'is_suspended' => 0
+                    ]);
+    
+                    // give fee to referal code owner - TODO
+                    if ($bill->subscription_package_id != 1) {
+                        BillingHelper::addReferalFee($bill);
+                    }
+    
+                    // Set Billing Status
+                    $bill->update([
+                        'approved_at' => date('Y-m-d H:i:s'),
+                        'paid_at' => Carbon::parse($req['paid_at'])->format('Y-m-d H:i:s') ?? Carbon::now()->format('Y-m-d H:i:s'),
+                        // 'payment_method' => $req->payment_method,
+                        // 'payment_bank' => $req->bank_code,
+                        'adjusted_received_amount' => $req->adjusted_received_amount ?? 0,
+                        'payment_channel' => $req->payment_channel ?? '',
+                        'workstate_id' => 14,
+                        'workstate_name' => 'Paid'
+                    ]);
+    
+                    return response()->json("Success", 200);
+                }else{
+                    return response()->json("Data Invoice Undefined", 404);
                 }
-
-                // Set Outlet End Date
-                $newActivePeriod = $outlet->active_period;
-                if ($newActivePeriod < 0) {
-                    $newActivePeriod = 0;
-                }
-                $outlet->update([
-                    'end_date' => $endDate,
-                    'active_period' => $newActivePeriod + $subscription->days,
-                    'is_suspended' => 0
-                ]);
-
-                // give fee to referal code owner - TODO
-                if ($bill->subscription_package_id != 1) {
-                    BillingHelper::addReferalFee($bill);
-                }
-
-                // Set Billing Status
-                $bill->update([
-                    'approved_at' => date('Y-m-d H:i:s'),
-                    'paid_at' => Carbon::parse($req->paid_at)->format('Y-m-d H:i:s'),
-                    // 'payment_method' => $req->payment_method,
-                    // 'payment_bank' => $req->bank_code,
-                    'adjusted_received_amount' => $req->adjusted_received_amount ?? 0,
-                    'payment_channel' => $req->payment_channel ?? '',
-                    'workstate_id' => 14,
-                    'workstate_name' => 'Paid'
-                ]);
-
-                return response()->json("Success", 200);
-
             } catch (\Exception $e) {
 
                 // Return Exception Message
