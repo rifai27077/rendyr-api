@@ -146,10 +146,6 @@ class PromoController extends Controller
                 $query->getQuery()->orders = [];
                 $query->orderBy('name', $order);
             })
-            ->orderColumn('category_name', function ($query, $order) {
-                $query->getQuery()->orders = [];
-                $query->orderBy('category_name', $order);
-            })
             ->orderColumn('display_sales_price', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('sales_price', $order);
