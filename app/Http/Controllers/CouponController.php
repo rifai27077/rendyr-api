@@ -109,6 +109,14 @@ class CouponController extends Controller
         } else {
             $data = $data->get();
         }
+        $data->transform(function ($item) {
+            if (date('Y-m-d', strtotime($item->end_date)) < date('Y-m-d')) {
+                $item->is_expired = 1;
+            } else {
+                $item->is_expired = 0;
+            }
+            return $item;
+        });
         // with server time
         $serverTime = "";
         if ($req->has('with_server_time') && $req->with_server_time == 'true') {

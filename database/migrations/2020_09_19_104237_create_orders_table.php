@@ -42,6 +42,7 @@ class CreateOrdersTable extends Migration
             $table->decimal('total_promo_amount', 19, 2)->default(0);
             $table->decimal('membership_discount_amount', 19, 2)->default(0);
             $table->decimal('tax_amount', 19, 2)->default(0);
+            $table->decimal('tax_percentage', 19, 2)->default(0);
             $table->string('workstate_name');
             $table->string('order_type_name')->default('');
             $table->string('order_type_description')->default(''); // order type => ojek online dan bungkus

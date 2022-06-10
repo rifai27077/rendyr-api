@@ -954,7 +954,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      */
 
     // Index Page
-    $router->get('/promos', 'PromoController@index');
+    $router->get('/promos', 'PromoController@datatable');
     // Create Page
     $router->post('/promo', 'PromoController@store');
     // Add Product
