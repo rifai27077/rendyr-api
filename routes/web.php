@@ -1574,11 +1574,18 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
 /**
  * Xendit Api
+ * matter not inside authorized endpoint
  */
-// matter not inside authorized endpoint
+
+// plan A
 $router->post('/xendit/confirm-payment', 'XenditController@paymentConfirm');
+// plan B
+$router->post('/xendit/confirm-response', 'XenditController@paymentConfirmFromXendit');
+// get Invoice
 $router->get('/xendit/get/{id}', 'XenditController@getInvoice');
+// get Data billing from xendit
 $router->get('/billing/xendit/{xendit_id}', 'BillingController@getDataBilling');
+// get data billing on our server
 $router->get('/billing/xendit/by-id/{id}', 'BillingController@getDataBillingById');
 
 // Test Route
