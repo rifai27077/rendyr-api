@@ -63,7 +63,7 @@ class CouponController extends Controller
             ->editColumn('is_expired', function ($data) {
                 $endDate = date('Y-m-d', strtotime($data->end_date));
                 $now = date('Y-m-d');
-                if ($endDate < $now) {
+                if ($endDate <= $now) {
                     return 1;
                 }
                 return 0;
@@ -110,7 +110,7 @@ class CouponController extends Controller
             $data = $data->get();
         }
         $data->transform(function ($item) {
-            if (date('Y-m-d', strtotime($item->end_date)) < date('Y-m-d')) {
+            if (date('Y-m-d', strtotime($item->end_date)) <= date('Y-m-d')) {
                 $item->is_expired = 1;
             } else {
                 $item->is_expired = 0;

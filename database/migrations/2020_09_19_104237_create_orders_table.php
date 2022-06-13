@@ -32,6 +32,7 @@ class CreateOrdersTable extends Migration
             $table->string('payment_method_name')->nullable();
             $table->string('code');
             $table->dateTime('transaction_date');
+            $table->integer('is_customer_member')->default(0);
             $table->string('customer_type_name');
             $table->string('customer_name');
             $table->string('customer_address')->nullable();     // for sales order

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Crypt;
+
 class TestController extends Controller
 {
 
@@ -29,7 +31,6 @@ class TestController extends Controller
         // $query = DB::raw("
         //     update `outlets` set `end_date` = DATE_ADD(`start_date`, INTERVAL `active_period` DAY), `outlets`.`updated_at` = 2022-04-21 19:59:51 where not exists (select * from `billings` where `outlets`.`id` = `billings`.`outlet_id` and `billings`.`deleted_at` is null) and `outlets`.`deleted_at` is null)
         // ");
-        return date('d-m-Y h:i:s');
         // return OnlineReseller::whereDoesntHave('commissionXOnlineReseller')->get();
         // return 'API TEST';
     }

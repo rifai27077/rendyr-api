@@ -658,6 +658,7 @@ class OrderController extends Controller
                 $order->order_type_id = $originOrder->order_type_id;
                 $order->code = CashierHelper::generateCode($req);
                 $order->transaction_date = date("Y-m-d H:i:s");
+                $order->is_customer_member = $originOrder->is_customer_member;
                 $order->customer_type_name = $originOrder->customer_type_name;
                 $order->customer_name = $originOrder->customer_name;
                 $order->coupon_name = 'Tanpa Kupon';
@@ -716,6 +717,7 @@ class OrderController extends Controller
                 $order->order_type_id = 1;
                 $order->code = CashierHelper::generateCode($req);
                 $order->transaction_date = date("Y-m-d H:i:s");
+                $order->is_customer_member = $originOrder->is_customer_member;
                 $order->customer_type_name = $originOrder->customer_type_name;
                 $order->customer_name = $originOrder->customer_name;
                 $order->coupon_name = 'Tanpa Kupon';
