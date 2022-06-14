@@ -126,8 +126,8 @@ class CashierController extends Controller
             $referalCode = ReferalCode::where([
                 ['referal_code', $req->code],
                 ['outlet_id', $req->outlet_id]
-            ]);
-            if (empty($referalCode->first())) {
+            ])->first();
+            if (!$referalCode) {
                 return response()->json([
                     'code' => 'Kode Tidak Terdaftar',
                 ], 422);
@@ -136,10 +136,10 @@ class CashierController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Kode Referal Digunakan',
-                'id' => $referalCode->first()->id,
+                'id' => $referalCode->id,
                 'is_percent' => 1,
-                'name' => $referalCode->first()->referal_code,
-                'amount' => $referalCode->first()->customer_discount / 100,
+                'name' => $referalCode->referal_code,
+                'amount' => $referalCode->customer_discount / 100,
                 'max_amount' => 0
             ]);
         } catch (\Exception $e) {
@@ -186,6 +186,7 @@ class CashierController extends Controller
                 } else {
                     $order->transaction_date = date("Y-m-d H:i:s");
                 }
+                $order->is_customer_member = $req->is_customer_member;
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
                 $order->coupon_name = $coupon->name;
@@ -193,7 +194,8 @@ class CashierController extends Controller
                 $order->final_amount = $req->final_total_after_tax;
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
+                $order->tax_amount = $req->tax_amount;
+                $order->tax_percentage = $req->tax_percentage;
                 $order->coupon_amount = $finalCoupon;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;
@@ -234,6 +236,7 @@ class CashierController extends Controller
                     'structNumber' => $order->payment->payment_code,
                     'changeAmount' => $order->payment->change_amount,
                     'couponAmount' => $order->coupon_amount,
+                    'membershipDiscountAmount' => $order->membership_discount_amount,
                     'taxAmount' => $order->tax_amount,
                     'paymentAmount' => $order->payment->payment_amount,
                     'voucherName' => $order->coupon_name,
@@ -285,6 +288,7 @@ class CashierController extends Controller
                 } else {
                     $order->transaction_date = date("Y-m-d H:i:s");
                 }
+                $order->is_customer_member = $req->is_customer_member;
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
                 $order->coupon_name = $req->coupon_name;
@@ -293,7 +297,8 @@ class CashierController extends Controller
                 $order->final_amount = $req->final_total_after_tax;
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = ($req->tax_amount / 100) * ($req->total - $req->total_promo_amount);
+                $order->tax_amount = $req->tax_amount;
+                $order->tax_percentage = $req->tax_percentage;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;
                 $order->order_type_description = $req->order_type_description;
@@ -337,6 +342,7 @@ class CashierController extends Controller
                     'structNumber' => $order->payment->payment_code,
                     'changeAmount' => $order->payment->change_amount,
                     'couponAmount' => $order->coupon_amount,
+                    'membershipDiscountAmount' => $order->membership_discount_amount,
                     'taxAmount' => $order->tax_amount,
                     'paymentAmount' => $order->payment->payment_amount,
                     'voucherName' => $order->coupon_name,
@@ -374,6 +380,7 @@ class CashierController extends Controller
                 $order->order_type_id = $req->order_type_id;
                 $order->code = CashierHelper::generateCode($req);
                 $order->transaction_date = date("Y-m-d H:i:s");
+                $order->is_customer_member = $req->is_customer_member;
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
                 $order->coupon_name = $req->coupon_name;
@@ -382,6 +389,7 @@ class CashierController extends Controller
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
                 $order->tax_amount = $req->tax_amount;
+                $order->tax_percentage = $req->tax_percentage;
                 $order->coupon_amount = $finalCoupon;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;
@@ -437,6 +445,7 @@ class CashierController extends Controller
                 $order->workstate_id = $workstate->id;
                 $order->order_type_id = $req->order_type_id;
                 $order->transaction_date = date("Y-m-d H:i:s");
+                $order->is_customer_member = $req->is_customer_member;
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
                 $order->coupon_name = $req->coupon_name;
@@ -445,6 +454,7 @@ class CashierController extends Controller
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
                 $order->tax_amount = $req->tax_amount;
+                $order->tax_percentage = $req->tax_percentage;
                 $order->coupon_amount = $req->coupon_amount;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;

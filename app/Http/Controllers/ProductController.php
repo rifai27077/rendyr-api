@@ -1358,26 +1358,45 @@ class ProductController extends Controller
     // Get Product With No Promo
     public function getNoPromo(Request $req, $promo_id)
     {
-        try {
-            $data = Product::has('productCategory')->where([
-                ['promo_id', null],
-                ['outlet_id', $req->outlet_id]
-            ])->orWhere([
-                ['promo_id', 1],
-                ['outlet_id', $req->outlet_id]
-            ]);
-            return DataTables::of($data->get())
-                ->addIndexColumn()
-                ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Product::has('productCategory')->where([
+            ['promo_id', null],
+            ['outlet_id', $req->outlet_id],
+            ['name', 'like', "%$req->search%"]
+        ])->orWhere([
+            ['promo_id', 1],
+            ['outlet_id', $req->outlet_id],
+            ['name', 'like', "%$req->search%"]
+        ])->orderBy('name');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('display_sales_price', function ($data) {
+                return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
+            })
+            ->editColumn('category_name', function ($data) {
+                return $data->productCategory->name ?? '-';
+            })
+            ->orderColumn('DT_RowIndex', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('id', $order);
+            })
+            ->orderColumn('name', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('name', $order);
+            })
+            ->orderColumn('code', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('code', $order);
+            })
+            ->orderColumn('display_sales_price', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('sales_price', $order);
+            })
+            ->filter(function ($query) use ($req) {
+                if ($req->search) {
+                    $query->where('name', 'like', "%$req->search%");
+                }
+            }, true)
+            ->make(true);
     }
 
     public function getProductHasProductMaterial(Request $req)
