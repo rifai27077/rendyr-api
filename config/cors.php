@@ -31,15 +31,13 @@ return [
     /*
      * Matches the request origin. `['*']` allows all origins. Wildcards can be used, eg `*.mydomain.com`
      */
+    // 'allowed_origins' => ['*'],
     'allowed_origins' => [
-        'https://app.kasair.id',
+        env('CORS'),
         'https://self-service.kasair.id',
         'https://payment.wellmagicmediadigital.com/',
-        'http://localhost:8080',
-        'http://172.30.161.126:8080',
-        'http://192.168.1.14:8000'
+        'http://localhost',
     ],
-    // 'allowed_origins' => ['*'],
 
     /*
      * Patterns that can be used with `preg_match` to match the origin.
