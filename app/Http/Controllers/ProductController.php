@@ -147,6 +147,71 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+    
+    public function indexSellingReturn(Request $req)
+    {
+        try {
+            $data = Product::where('outlet_id', $req->outlet_id);
+            if ($req->from_sales_order) {
+                $data = $data->with('productXProductVariances');
+            }
+            if ($req->excepts) {
+                $data = $data->whereNotIn('id', $req->excepts);
+            }
+            if ($req->onlineResellers) {
+                $data = $data->whereDoesntHave('commissions.commisionXOnlineReseller', function (Builder $query) use ($req) {
+                    $query->whereIn('online_reseller_id', $req->onlineResellers);
+                    if ($req->deleted) {
+                        $query->whereNotIn('product_id', $req->deleted);
+                    }
+                });
+            }
+            if ($req->category_id != "") {
+                $category = json_decode($req->category_id);
+                $data = $data->whereIn('product_category_id', $category);
+            }
+            $data = $data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC');
+            $dataTable = DataTables::eloquent($data)
+                ->addIndexColumn()
+                ->addColumn('category_name', function ($data) {
+                    return $data->productCategory->name;
+                })
+                ->addColumn('is_category_deleted', function ($data) {
+                    return $data->productCategory->trashed();
+                })
+                ->addColumn('selling_type_name', function ($data) {
+                    return $data->sellingType->name ?? '';
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('uom_name', function ($data) {
+                    if ($data->uom_name != null) return $data->uom_name;
+                    else return "Pcs";
+                })
+                ->editColumn('sales_price', function ($data) {
+                    return number_format($data->sales_price, 0, '.', '.');
+                })
+                ->addColumn('int_sales_price', function ($data) {
+                    return intval($data->sales_price);
+                })
+                ->addColumn('is_bundle_content', function ($data) {
+                    return $data->contentProductBundle == null ? 0 : 1;
+                })
+                ->addColumn('stock', function ($data) {
+                    return ProductHelper::getStock($data);
+                });
+            // add product variant count column
+            if ($req->with_variant_count && $req->with_variant_count == 1) {
+                $dataTable->addColumn('variant_count', function (Product $data) {
+                    return $data->variantCount();
+                });
+            }
+            return $dataTable->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
     // look up datatable
     public function indexLookUp(Request $req)
@@ -1293,26 +1358,45 @@ class ProductController extends Controller
     // Get Product With No Promo
     public function getNoPromo(Request $req, $promo_id)
     {
-        try {
-            $data = Product::has('productCategory')->where([
-                ['promo_id', null],
-                ['outlet_id', $req->outlet_id]
-            ])->orWhere([
-                ['promo_id', 1],
-                ['outlet_id', $req->outlet_id]
-            ]);
-            return DataTables::of($data->get())
-                ->addIndexColumn()
-                ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Product::has('productCategory')->where([
+            ['promo_id', null],
+            ['outlet_id', $req->outlet_id],
+            ['name', 'like', "%$req->search%"]
+        ])->orWhere([
+            ['promo_id', 1],
+            ['outlet_id', $req->outlet_id],
+            ['name', 'like', "%$req->search%"]
+        ])->orderBy('name');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('display_sales_price', function ($data) {
+                return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
+            })
+            ->editColumn('category_name', function ($data) {
+                return $data->productCategory->name ?? '-';
+            })
+            ->orderColumn('DT_RowIndex', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('id', $order);
+            })
+            ->orderColumn('name', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('name', $order);
+            })
+            ->orderColumn('code', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('code', $order);
+            })
+            ->orderColumn('display_sales_price', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('sales_price', $order);
+            })
+            ->filter(function ($query) use ($req) {
+                if ($req->search) {
+                    $query->where('name', 'like', "%$req->search%");
+                }
+            }, true)
+            ->make(true);
     }
 
     public function getProductHasProductMaterial(Request $req)

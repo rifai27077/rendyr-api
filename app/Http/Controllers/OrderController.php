@@ -647,6 +647,7 @@ class OrderController extends Controller
                 $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
                 $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
                 $originOrder->tax_amount = $req->origin_tax_amount;
+                $originOrder->tax_percentage = $req->origin_tax_percentage;
                 $originOrder->save();
                 $order = new Order;
                 $order->outlet_id = $originOrder->outlet_id;
@@ -657,6 +658,7 @@ class OrderController extends Controller
                 $order->order_type_id = $originOrder->order_type_id;
                 $order->code = CashierHelper::generateCode($req);
                 $order->transaction_date = date("Y-m-d H:i:s");
+                $order->is_customer_member = $originOrder->is_customer_member;
                 $order->customer_type_name = $originOrder->customer_type_name;
                 $order->customer_name = $originOrder->customer_name;
                 $order->coupon_name = 'Tanpa Kupon';
@@ -665,6 +667,7 @@ class OrderController extends Controller
                 $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total + $req->new_tax_amount);
                 $order->membership_discount_amount = 0;
                 $order->tax_amount = $req->new_tax_amount;
+                $order->tax_percentage = $req->new_tax_percentage;
                 $order->coupon_amount = 0;
                 $order->workstate_name = $originOrder->workstate_name;
                 $order->order_type_name = $originOrder->order_type_name;
@@ -673,12 +676,14 @@ class OrderController extends Controller
                 $order->save();
                 // insert split result order detail
                 $req->tax_amount = $req->new_tax_amount;
+                $req->tax_percentage = $req->new_tax_percentage;
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'split_order');
                 // delete old origin order detail
                 OrderDetail::where('order_id', $originOrder->id)->forceDelete();
                 // insert origin order detail
                 $req['request'] = $req->origin_order_items;
                 $req->tax_amount = $req->origin_tax_amount;
+                $req->tax_percentage = $req->origin_tax_percentage;
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'split_order');
             });
             // Return Success Message
@@ -701,6 +706,7 @@ class OrderController extends Controller
                 $originOrder->total_promo_amount = str_replace(['.', ','], ['', ''], $req->origin_total_promo);
                 $originOrder->final_amount = (str_replace(['.', ','], ['', ''], $req->origin_final_total) + $req->origin_tax_amount);
                 $originOrder->tax_amount = $req->origin_tax_amount;
+                $originOrder->tax_percentage = $req->origin_tax_percentage;
                 $originOrder->save();
                 $order = new Order;
                 $order->outlet_id = $originOrder->outlet_id;
@@ -711,6 +717,7 @@ class OrderController extends Controller
                 $order->order_type_id = 1;
                 $order->code = CashierHelper::generateCode($req);
                 $order->transaction_date = date("Y-m-d H:i:s");
+                $order->is_customer_member = $originOrder->is_customer_member;
                 $order->customer_type_name = $originOrder->customer_type_name;
                 $order->customer_name = $originOrder->customer_name;
                 $order->coupon_name = 'Tanpa Kupon';
@@ -719,6 +726,7 @@ class OrderController extends Controller
                 $order->final_amount = str_replace(['.', ','], ['', ''], $req->new_final_total + $req->new_tax_amount);
                 $order->membership_discount_amount = 0;
                 $order->tax_amount = $req->new_tax_amount;
+                $order->tax_percentage = $req->new_tax_percentage;
                 $order->coupon_amount = 0;
                 $order->workstate_name = $originOrder->workstate_name;
                 $order->order_type_name = $originOrder->order_type_name;
@@ -730,6 +738,7 @@ class OrderController extends Controller
                 $newOrderRequest = $req['request'];
                 // Query Insert Data To `order_details` Table
                 $req->tax_amount = $req->new_tax_amount;
+                $req->tax_percentage = $req->new_tax_percentage;
                 foreach ($newOrderRequest as $key => $field) {
                     $newOrderRequest[$key]['quantity'] = $field['divided_quantity'];
                 }
@@ -746,6 +755,7 @@ class OrderController extends Controller
                 );
                 // Query Insert Data To `order_details` Table
                 $req->tax_amount = $req->origin_tax_amount;
+                $req->tax_percentage = $req->origin_tax_percentage;
                 $req->merge([
                     'request' => $originOrderRequest
                 ]);

@@ -40,63 +40,70 @@ class PromoController extends Controller
         ]);
     }
 
-
-    // datatable
-    public function index(Request $req)
+    // get datatable
+    public function datatable(Request $req)
     {
-        try {
-            $data = Promo::where([
-                ['id', '!=', 1],
-                ['outlet_id', $req->outlet_id]
-            ]);
-            // Filter start_date & end_date
-            if ($req->startDate && $req->endDate) {
-                $data->where('start_date', '>=', $req->startDate)->where('end_date', '<=', $req->endDate);
-            }
-            // Query Data
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
-                ->addIndexColumn()
-                ->addColumn('promo_type_name', function ($data) {
-                    if ($data->promoType) {
-                        return $data->promoType->name;
-                    } else {
-                        return '';
-                    }
-                })
-                ->editColumn('amount', function ($data) {
-                    if ($data->is_percent == 1) {
-                        return ($data->amount * 100) . '%';
-                    } else {
-                        return 'Rp ' . number_format($data->amount, 0, null, '.');
-                    }
-                })
-                ->editColumn('start_date', function ($data) {
-                    return date('d-m-Y', strtotime($data->start_date));
-                })
-                ->editColumn('end_date', function ($data) {
-                    return date('d-m-Y', strtotime($data->end_date));
-                })
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Promo::where([
+            ['id', '!=', 1],
+            ['outlet_id', $req->outlet_id]
+        ])->orderBy('end_date', 'DESC');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('promo_type_name', function ($data) {
+                if ($data->promoType) {
+                    return $data->promoType->name ?? '-';
+                } else {
+                    return '-';
+                }
+            })
+            ->editColumn('valid_date', function ($data) {
+                return date('d-m-Y', strtotime($data->start_date)) . " s/d " . date('d-m-Y', strtotime($data->end_date));
+            })
+            ->editColumn('display_amount', function ($data) {
+                if ($data->is_percent == 1) {
+                    return ($data->amount * 100) . '%';
+                } else {
+                    return 'Rp ' . number_format($data->amount, 0, null, '.');
+                }
+            })
+            ->editColumn('is_expired', function ($data) {
+                $endDate = date('Y-m-d', strtotime($data->end_date));
+                $now = date('Y-m-d');
+                if ($endDate < $now) {
+                    return 1;
+                }
+                return 0;
+            })
+            ->orderColumn('name', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('name', $order);
+            })
+            ->orderColumn('display_amount', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('amount', $order);
+            })
+            ->orderColumn('valid_date', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('end_date', $order);
+            })
+            ->filter(function ($query) use ($req) {
+                if ($req->search) {
+                    $query->where('name', 'like', "%$req->search%");
+                }
+                if ($req->startDate && $req->endDate) {
+                    $query->whereDate('start_date', '>=', $req->startDate)
+                        ->whereDate('end_date', '<=', $req->endDate);
+                }
+            }, true)
+            ->make(true);
     }
-
 
     // fetch
     public function fetch(Request $req)
     {
-        try {
-            $data = Promo::where('outlet_id', $req->outlet_id)->get();
-            return response()->json($data);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Promo::where('outlet_id', $req->outlet_id)->get();
+        return response()->json($data);
     }
-
 
     // get
     public function get(Request $req, $id)
@@ -118,32 +125,37 @@ class PromoController extends Controller
         }
     }
 
-
     // product using this promo
     public function detail(Request $req, $id)
     {
-        try {
-            // Query Data
-            $data = Product::has('productCategory')->where('promo_id', $id)->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->editColumn('sales_price', function ($data) {
-                    return 'Rp ' . number_format($data->sales_price);
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->addColumn('product_image', function ($data) use ($req) {
-                    $image = $req->getSchemeAndHttpHost() . '/image/product/' . $data->image;
-                    return view('component.image_column', compact('data', 'image'));
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        // Query Data
+        $data = Product::has('productCategory')->where('promo_id', $id)->orderBy('name');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('display_sales_price', function ($data) {
+                return 'Rp ' . number_format($data->sales_price, 0, '.', '.');
+            })
+            ->editColumn('category_name', function ($data) {
+                return $data->productCategory->name ?? '-';
+            })
+            ->orderColumn('DT_RowIndex', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('id', $order);
+            })
+            ->orderColumn('name', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('name', $order);
+            })
+            ->orderColumn('display_sales_price', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('sales_price', $order);
+            })
+            ->filter(function ($query) use ($req) {
+                if ($req->search) {
+                    $query->where('name', 'like', "%$req->search%");
+                }
+            }, true)
+            ->make(true);
     }
 
     // chart

@@ -8,6 +8,8 @@ use App\Models\OrderDetail;
 use App\Models\ProductXProductMaterial;
 use App\Models\Quotation;
 use App\Models\Workstate;
+use App\Helpers\ProductHelper;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -97,6 +99,19 @@ class OrderTransactionController extends Controller
                 'id' => $id
             ], 204);
         }
+        $data->orderDetails->transform(function ($item) {
+            $product = Product::find($item->product_id);
+            $item->insufficient_stock = false;
+            if ($product) {
+                $stock = ProductHelper::getStock($product);
+                if (is_numeric($stock) && $product->maintain_stock == 1 && $item->quantity > $stock) {
+                    $item->insufficient_stock = true;
+                } else {
+                    $item->insufficient_stock = false;
+                }
+            }
+            return $item;
+        });
         return response()->json($data, 200);
     }
 
@@ -153,7 +168,6 @@ class OrderTransactionController extends Controller
             // insert order details
             foreach (json_decode($req->items) as $item) {
                 // new order details
-                $productMaterial = ProductXProductMaterial::where('product_id', $item->product_id)->first();
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
@@ -163,6 +177,7 @@ class OrderTransactionController extends Controller
                 $orderDetail->product_variance_id = $item->product_variant_id ?? 0;
                 $orderDetail->product_name = trim($item->product_name);
                 $orderDetail->amount = str_replace('.', '', $item->product_price);
+                $orderDetail->default_amount = $orderDetail->amount;
                 $orderDetail->quantity = $item->quantity;
                 $unitAmount = 0;
                 $productXProductMaterials = ProductXProductMaterial::where('product_id', $item->product_id)->get();
@@ -173,7 +188,8 @@ class OrderTransactionController extends Controller
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
                 $orderDetail->coupon_amount = 0;
-                $orderDetail->tax_amount = $req->tax_amount;
+                $taxPercentage = $order->tax_amount / $order->total_amount;
+                $orderDetail->tax_amount = $orderDetail->total_amount * $taxPercentage;
                 $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->discount_amount = $item->discount_amount;
                 $orderDetail->discount_percentage = $item->discount_percentage;
@@ -236,7 +252,6 @@ class OrderTransactionController extends Controller
             OrderDetail::where('order_id', $id)->forceDelete();
             // new order details
             foreach (json_decode($req->items) as $item) {
-                $productMaterial = ProductXProductMaterial::where('product_id', $item->product_id)->first();
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
@@ -246,6 +261,7 @@ class OrderTransactionController extends Controller
                 $orderDetail->product_variance_id = $item->product_variant_id ?? 0;
                 $orderDetail->product_name = trim($item->product_name);
                 $orderDetail->amount = str_replace('.', '', $item->product_price);
+                $orderDetail->default_amount = $orderDetail->amount;
                 $orderDetail->quantity = $item->quantity;
                 $unitAmount = 0;
                 $productXProductMaterials = ProductXProductMaterial::where('product_id', $item->product_id)->get();
@@ -255,7 +271,10 @@ class OrderTransactionController extends Controller
                 $orderDetail->unit_amount = $unitAmount;
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
-                $orderDetail->final_amount = $orderDetail->total_amount;
+                $orderDetail->coupon_amount = 0;
+                $taxPercentage = $order->tax_amount / $order->total_amount;
+                $orderDetail->tax_amount = $orderDetail->total_amount * $taxPercentage;
+                $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->discount_amount = $item->discount_amount;
                 $orderDetail->discount_percentage = $item->discount_percentage;
                 $orderDetail->item_notes = "";
@@ -293,5 +312,4 @@ class OrderTransactionController extends Controller
             'id' => $id
         ], 200);
     }
-
 }

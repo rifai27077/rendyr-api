@@ -1078,37 +1078,37 @@ class XenditTextSeeder extends Seeder
         // =================== QRIS =====================    
        
         $db = new XenditText;
-        $db->code = 'ALFAMART';
+        $db->code = 'QRIS';
         $db->type_payment = '1'; // Mbanking
         $db->text_display = 'Buka Aplikasi E-Wallet Anda';
         $db->save();
         
         $db = new XenditText;
-        $db->code = 'ALFAMART';
+        $db->code = 'QRIS';
         $db->type_payment = '1'; // Mbanking
         $db->text_display = 'Pilih bagian scan code QR';
         $db->save();
         
         $db = new XenditText;
-        $db->code = 'ALFAMART';
+        $db->code = 'QRIS';
         $db->type_payment = '1'; // Mbanking
         $db->text_display = 'Scan Code QR diatas dengan cara mengarahkan kamera scan pada code QR';
         $db->save();
         
         $db = new XenditText;
-        $db->code = 'ALFAMART';
+        $db->code = 'QRIS';
         $db->type_payment = '1'; // Mbanking
         $db->text_display = 'Nominal tagihan akan ditampilkan , kemudia klik "BAYAR"';
         $db->save();
         
         $db = new XenditText;
-        $db->code = 'ALFAMART';
+        $db->code = 'QRIS';
         $db->type_payment = '1'; // Mbanking
         $db->text_display = 'Masukkan PIN otentikasi anda';
         $db->save();
         
         $db = new XenditText;
-        $db->code = 'ALFAMART';
+        $db->code = 'QRIS';
         $db->type_payment = '1'; // Mbanking
         $db->text_display = 'Pembayaran anda selesai';
         $db->save();

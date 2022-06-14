@@ -58,7 +58,7 @@ class PaymentController extends Controller
         try {
             
             // Query Data
-            $data = Payment::where('outlet_id',$req->outlet_id);
+            $data = Payment::where('outlet_id',$req->outlet_id)->orderBy('id',"DESC");
 
             if ($req->endDate && $req->startDate) {
                 $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
