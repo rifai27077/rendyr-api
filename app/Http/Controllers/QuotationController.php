@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
+use App\Helpers\ProductHelper;
 use App\Helpers\QuotationHelper;
 use App\Models\CustomerType;
 use App\Models\Quotation;
@@ -265,6 +266,10 @@ class QuotationController extends Controller
             ->with('customerType:id,name')
             ->find($id);
         $data->transaction_date = date('Y-m-d', strtotime($data->transaction_date));
+        $data->quotationDetails->transform(function($item) {
+            $item->stock = ProductHelper::getStock($item->product);
+            return $item;
+        });
         if (!$data) {
             // data not found response
             return response()->json([

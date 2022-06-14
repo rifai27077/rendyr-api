@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ProductHelper;
+use App\Models\Product;
 use App\Models\QuotationDetail;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -59,7 +61,10 @@ class QuotationDetailController extends Controller
     // get by quotation id
     public function getByQuotationId(Request $req, $quotationId)
     {
-        $data = QuotationDetail::where('quotation_id', $quotationId)->with('product')->get();
+        $data = QuotationDetail::where('quotation_id', $quotationId)->with('product')->get()->transform(function($item) {
+            $item->stock = ProductHelper::getStock($item->product);
+            return $item;
+        });
         return response()->json(['data' => $data], 200);
     }
 
