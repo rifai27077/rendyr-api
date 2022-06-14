@@ -382,9 +382,11 @@ class ReportVarianceController extends Controller
 
             // Query Data
             // Where Day Custom
+
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+
             if ($req->date_type == "custom") {
-
-
                 $dateStart = Carbon::parse($req->dateStart)
                     ->startOfDay()
                     ->toDateTimeString();
@@ -392,420 +394,106 @@ class ReportVarianceController extends Controller
                 $dateEnd = Carbon::parse($req->dateEnd)
                     ->endOfDay()
                     ->toDateTimeString();
-
-                $data = Order::selectRaw('
-                    orders.transaction_date     as created_at,
-                    orders.order_type_name      as order_type_name,
-                    concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
-                    order_details.amount        as amount,
-                    order_details.product_variance_id as variance,
-                    product_categories.name     as product_category_name,
-                    sum(order_details.tax_amount) as tax_amount,
-                    sum(order_details.final_amount) as total_amount,
-                    sum(order_details.total_amount) as total,
-                    sum( order_details.quantity) as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->groupBy('product_names')
-                    ->get();
-
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] == 0) {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    } else {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    }
-                }
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-
-                        $dataName = explode("#", $data->product_names);
-                        $name = $dataName[0];
-                        return $name;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('amount', function ($data) {
-                        $amount =  number_format($data->amount);
-                        return $amount;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total', function ($data) {
-                        $amount =  number_format($data->total);
-                        return $amount;
-                    })
-                    ->addColumn('tax_amount', function ($data) {
-                        $amount =  number_format($data->tax_amount);
-                        return $amount;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =   number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
             // Where this days
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    orders.transaction_date     as created_at,
-                    orders.order_type_name      as order_type_name,
-                    concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
-                    order_details.amount        as amount,
-                    order_details.product_variance_id as variance,
-                    product_categories.name     as product_category_name,
-                    sum(order_details.tax_amount) as tax_amount,
-                    sum(order_details.final_amount) as total_amount,
-                    sum(order_details.total_amount) as total,
-                    sum( order_details.quantity) as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->groupBy('product_names')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] == 0) {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    } else {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    }
-                }
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-
-                        $dataName = explode("#", $data->product_names);
-                        $name = $dataName[0];
-                        return $name;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('amount', function ($data) {
-                        $amount =  number_format($data->amount);
-                        return $amount;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total', function ($data) {
-                        $amount =  number_format($data->total);
-                        return $amount;
-                    })
-                    ->addColumn('tax_amount', function ($data) {
-                        $amount =  number_format($data->tax_amount);
-                        return $amount;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =   number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             } else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    orders.transaction_date     as created_at,
-                    orders.order_type_name      as order_type_name,
-                    concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
-                    order_details.amount        as amount,
-                    order_details.product_variance_id as variance,
-                    product_categories.name     as product_category_name,
-                    sum(order_details.tax_amount) as tax_amount,
-                    sum(order_details.final_amount) as total_amount,
-                    sum(order_details.total_amount) as total,
-                    sum( order_details.quantity) as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->groupBy('product_names')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] == 0) {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    } else {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    }
-                }
-
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-
-                        $dataName = explode("#", $data->product_names);
-                        $name = $dataName[0];
-                        return $name;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('amount', function ($data) {
-                        $amount =  number_format($data->amount);
-                        return $amount;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total', function ($data) {
-                        $amount =  number_format($data->total);
-                        return $amount;
-                    })
-                    ->addColumn('tax_amount', function ($data) {
-                        $amount =  number_format($data->tax_amount);
-                        return $amount;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =   number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    orders.transaction_date     as created_at,
-                    orders.order_type_name      as order_type_name,
-                    concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
-                    order_details.amount        as amount,
-                    order_details.product_variance_id as variance,
-                    product_categories.name     as product_category_name,
-                    sum(order_details.tax_amount) as tax_amount,
-                    sum(order_details.final_amount) as total_amount,
-                    sum(order_details.total_amount) as total,
-                    sum( order_details.quantity) as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->groupBy('product_names')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] == 0) {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    } else {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    }
-                }
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-
-                        $dataName = explode("#", $data->product_names);
-                        $name = $dataName[0];
-                        return $name;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('amount', function ($data) {
-                        $amount =  number_format($data->amount);
-                        return $amount;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total', function ($data) {
-                        $amount =  number_format($data->total);
-                        return $amount;
-                    })
-                    ->addColumn('tax_amount', function ($data) {
-                        $amount =  number_format($data->tax_amount);
-                        return $amount;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =   number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    orders.transaction_date     as created_at,
-                    orders.order_type_name      as order_type_name,
-                    concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
-                    order_details.amount        as amount,
-                    order_details.product_variance_id as variance,
-                    product_categories.name     as product_category_name,
-                    sum(order_details.tax_amount) as tax_amount,
-                    sum(order_details.final_amount) as total_amount,
-                    sum(order_details.total_amount) as total,
-                    sum( order_details.quantity) as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->groupBy('product_names')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] == 0) {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    } else {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    }
-                }
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-
-                        $dataName = explode("#", $data->product_names);
-                        $name = $dataName[0];
-                        return $name;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('amount', function ($data) {
-                        $amount =  number_format($data->amount);
-                        return $amount;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total', function ($data) {
-                        $amount =  number_format($data->total);
-                        return $amount;
-                    })
-                    ->addColumn('tax_amount', function ($data) {
-                        $amount =  number_format($data->tax_amount);
-                        return $amount;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =   number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    orders.transaction_date     as created_at,
-                    orders.order_type_name      as order_type_name,
-                    concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
-                    order_details.amount        as amount,
-                    order_details.product_variance_id as variance,
-                    product_categories.name     as product_category_name,
-                    sum(order_details.tax_amount) as tax_amount,
-                    sum(order_details.final_amount) as total_amount,
-                    sum(order_details.total_amount) as total,
-                    sum( order_details.quantity) as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->groupBy('product_names')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] == 0) {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    } else {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    }
-                }
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-
-                        $dataName = explode("#", $data->product_names);
-                        $name = $dataName[0];
-                        return $name;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('amount', function ($data) {
-                        return $data->amount;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total', function ($data) {
-                        $amount =  number_format($data->total);
-                        return $amount;
-                    })
-                    ->addColumn('tax_amount', function ($data) {
-                        $amount =  number_format($data->tax_amount);
-                        return $amount;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
+
+            $data = Order::selectRaw('
+                    orders.transaction_date                 as created_at,
+                    orders.order_type_name                  as order_type_name,
+                    concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
+                    order_details.amount                    as amount,
+                    sum(order_details.promo_amount)         as promo_amount,
+                    sum(order_details.coupon_amount)        as coupon_amount,
+                    order_details.product_variance_id       as variance,
+                    product_categories.name                 as product_category_name,
+                    sum(order_details.tax_amount)           as tax_amount,
+                    sum(order_details.final_amount)         as total_amount,
+                    sum(order_details.total_amount)         as total,
+                    sum( order_details.quantity)            as quantity')
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->groupBy('product_names')
+                ->get();
+
+
+            for ($a = 0; $a < count($data); $a++) {
+                if ($data[$a]["variance"] == 0) {
+                    $data[$a]["variance"] = $data[$a]["variance"];
+                } else {
+                    $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+                    $data[$a]["varianceName"] = $variance[0]["name"];
+                }
+            }
+
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('product_name', function ($data) {
+
+                    $dataName = explode("#", $data->product_names);
+                    $name = $dataName[0];
+                    return $name;
+                })
+                ->addColumn('product_category_name', function ($data) {
+                    return $data->product_category_name;
+                })
+                ->addColumn('amount', function ($data) {
+                    $amount =  number_format($data->amount);
+                    return $amount;
+                })
+                ->addColumn('quantity', function ($data) {
+                    return $data->quantity;
+                })
+                ->addColumn('total', function ($data) {
+                    $amount =  number_format($data->total - ($data->promo_amount + $data->coupon_amount));
+                    return $amount;
+                })
+                ->addColumn('tax_amount', function ($data) {
+                    $amount =  number_format($data->tax_amount);
+                    return $amount;
+                })
+                ->addColumn('promo_amount', function ($data) {
+                    $amount =  number_format($data->promo_amount);
+                    return $amount;
+                })
+                ->addColumn('coupon_amount', function ($data) {
+                    $amount =  number_format($data->coupon_amount);
+                    return $amount;
+                })
+                ->addColumn('total_amount', function ($data) {
+                    $dataAmount =   number_format($data->total_amount);
+                    return $dataAmount;
+                })
+                //
+                ->make(true);
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
@@ -1444,6 +1132,9 @@ class ReportVarianceController extends Controller
 
             // Query Data
             // Where Day Custom
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+            
             if ($req->date_type == "custom") {
 
 
@@ -1454,352 +1145,99 @@ class ReportVarianceController extends Controller
                 $dateEnd = Carbon::parse($req->dateEnd)
                     ->endOfDay()
                     ->toDateTimeString();
-
-                $data = Order::selectRaw('
-                orders.transaction_date     as created_at,
-                orders.order_type_name      as order_type_name,
-                order_details.product_name  as product_name,
-                product_categories.name     as product_category_name,
-                order_details.product_variance_id   as variance,
-                order_details.final_amount as total_amount,
-                order_details.quantity as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] != 0) {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    } else {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    }
-                }
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y H:i ', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-                        return $data->product_name;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        if ($data->variance != 0) {
-                            return $data->product_name . " (" . $data->varianceName . ")";
-                        } else {
-                            return $data->product_name;
-                        }
-                    })
-                    ->addColumn('order_type', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
             // Where this days
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                orders.transaction_date     as created_at,
-                orders.order_type_name      as order_type_name,
-                order_details.product_name  as product_name,
-                product_categories.name     as product_category_name,
-                order_details.product_variance_id   as variance,
-                order_details.final_amount as total_amount,
-                order_details.quantity as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] != 0) {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    } else {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    }
-                }
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y H:i ', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-                        if ($data->variance != 0) {
-                            return $data->product_name . " (" . $data->varianceName . ")";
-                        } else {
-                            return $data->product_name;
-                        }
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('order_type', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             } else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                orders.transaction_date     as created_at,
-                orders.order_type_name      as order_type_name,
-                order_details.product_name  as product_name,
-                product_categories.name     as product_category_name,
-                order_details.product_variance_id   as variance,
-                order_details.final_amount as total_amount,
-                order_details.quantity as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] != 0) {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    } else {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    }
-                }
-
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y H:i ', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-                        if ($data->variance != 0) {
-                            return $data->product_name . " (" . $data->varianceName . ")";
-                        } else {
-                            return $data->product_name;
-                        }
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('order_type', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                orders.transaction_date     as created_at,
-                orders.order_type_name      as order_type_name,
-                order_details.product_name  as product_name,
-                product_categories.name     as product_category_name,
-                order_details.product_variance_id   as variance,
-                order_details.final_amount as total_amount,
-                order_details.quantity as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] != 0) {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    } else {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    }
-                }
-
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y H:i ', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-                        if ($data->variance != 0) {
-                            return $data->product_name . " (" . $data->varianceName . ")";
-                        } else {
-                            return $data->product_name;
-                        }
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('order_type', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                orders.transaction_date     as created_at,
-                orders.order_type_name      as order_type_name,
-                order_details.product_name  as product_name,
-                product_categories.name     as product_category_name,
-                order_details.product_variance_id   as variance,
-                order_details.final_amount as total_amount,
-                order_details.quantity as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->get();
-
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] != 0) {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    } else {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    }
-                }
-
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y H:i ', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-                        if ($data->variance != 0) {
-                            return $data->product_name . " (" . $data->varianceName . ")";
-                        } else {
-                            return $data->product_name;
-                        }
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('order_type', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+            }
 
-                $data = Order::selectRaw('
-
+            $data = Order::selectRaw('
                 orders.transaction_date     as created_at,
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
                 order_details.product_variance_id   as variance,
+                order_details.promo_amount         as promo_amount,
+                order_details.coupon_amount        as coupon_amount,
+                order_details.tax_amount           as tax_amount,
                 order_details.final_amount as total_amount,
                 order_details.quantity as quantity')
-                    ->where('orders.outlet_id', $req->id)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->where('orders.workstate_id', 2)
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->get();
+                ->where('orders.outlet_id', $req->id)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.workstate_id', 2)
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->get();
 
-                for ($a = 0; $a < count($data); $a++) {
-                    if ($data[$a]["variance"] != 0) {
-                        $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                        $data[$a]["varianceName"] = $variance[0]["name"];
-                    } else {
-                        $data[$a]["variance"] = $data[$a]["variance"];
-                    }
+            for ($a = 0; $a < count($data); $a++) {
+                if ($data[$a]["variance"] != 0) {
+                    $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+                    $data[$a]["varianceName"] = $variance[0]["name"];
+                } else {
+                    $data[$a]["variance"] = $data[$a]["variance"];
                 }
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($data) {
-                        return date('d-m-Y H:i ', strtotime($data->created_at));
-                    })
-                    ->addColumn('product_name', function ($data) {
-                        if ($data->variance != 0) {
-                            return $data->product_name . " (" . $data->varianceName . ")";
-                        } else {
-                            return $data->product_name;
-                        }
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('order_type', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-                    //
-                    ->make(true);
             }
+
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y H:i ', strtotime($data->created_at));
+                })
+                ->addColumn('product_name', function ($data) {
+                    return $data->product_name;
+                })
+                ->addColumn('product_category_name', function ($data) {
+                    if ($data->variance != 0) {
+                        return $data->product_name . " (" . $data->varianceName . ")";
+                    } else {
+                        return $data->product_name;
+                    }
+                })
+
+                ->addColumn('order_type', function ($data) {
+                    return $data->order_type_name;
+                })
+                ->addColumn('quantity', function ($data) {
+                    return $data->quantity;
+                })
+                ->addColumn('promo_amount', function ($data) {
+                    $amount =  number_format($data->promo_amount);
+                    return $amount;
+                })
+                ->addColumn('coupon_amount', function ($data) {
+                    $amount =  number_format($data->coupon_amount);
+                    return $amount;
+                })
+                ->addColumn('tax_amount', function ($data) {
+                    $amount =  number_format($data->tax_amount);
+                    return $amount;
+                })
+                ->addColumn('total_amount', function ($data) {
+                    $dataAmount =  number_format($data->total_amount);
+                    return $dataAmount;
+                })
+                //
+                ->make(true);
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);

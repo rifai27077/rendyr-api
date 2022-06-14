@@ -801,6 +801,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Index Page
     $router->get('/products', 'ProductController@index');
+    // look up product for selling return
+    $router->get('/products/selling-return', 'ProductController@indexSellingReturn');
     // index look up
     $router->get('/product-look-up', 'ProductController@indexLookUp');
     // Create Page

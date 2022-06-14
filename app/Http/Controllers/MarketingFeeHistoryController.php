@@ -62,7 +62,8 @@ class MarketingFeeHistoryController extends Controller
         }
         try {
             $claimAmount = str_replace(['.', ','], ['', ''], $req->claim_amount);
-            $saldoBefore = MarketingFeeHistory::where('outlet_id', $req->outlet_id)->orderBy('id', 'DESC')->first()->saldo ?? 0;
+            $saldoBefore = MarketingFeeHistory::where('outlet_id', $req->outlet_id)->where('marketing_partner_id', $marketing_partner_id)
+            ->orderBy('id', 'DESC')->first()->saldo ?? 0;
             $referalCode = ReferalCode::where('marketing_partner_id', $marketing_partner_id)->first();
             if ($claimAmount > $saldoBefore) {
                 return response()->json([
@@ -80,7 +81,7 @@ class MarketingFeeHistoryController extends Controller
             $feeHistory->notes = '';
             $feeHistory->save();
 
-            $referalCode = $referalCode->first();
+            // $referalCode = $referalCode->first();
             $referalCode->marketing_fee_saldo = $feeHistory->saldo;
             $referalCode->save();
 

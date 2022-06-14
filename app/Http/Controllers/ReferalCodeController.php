@@ -66,7 +66,8 @@ class ReferalCodeController extends Controller
                     }
                 })
                 ->editColumn('marketing_fee_saldo', function ($data) {
-                    $balance = MarketingFeeHistoryHelper::getMarketingPartnerBalance($data->id);
+                    $balance = MarketingFeeHistoryHelper::getMarketingPartnerSaldo($data->marketing_partner_id);
+                    // dd($balance);
                     return 'Rp ' . number_format($balance, 0, '.', '.');
                 })
                 ->editColumn('created_at', function ($data) {

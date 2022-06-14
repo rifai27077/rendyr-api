@@ -333,6 +333,8 @@ class SellingReturnController extends Controller
             }
 
             foreach ($data_item_exchange as $key => $val) {
+
+                
                 $itemExchange = new ExchangeReturn();
                 $itemExchange->selling_return_id = $parent->id;
                 $itemExchange->outlet_id = $req->outlet_id;
@@ -472,11 +474,13 @@ class SellingReturnController extends Controller
             }
 
             foreach ($data_item_exchange as $key => $val) {
+                $qty = $val->qty_exchange - $val->old_stock;
+
                 $itemExchange = new ExchangeReturn();
                 $itemExchange->selling_return_id = $parent->id;
                 $itemExchange->outlet_id = $req->outlet_id;
                 $itemExchange->product_id = $val->product_id;
-                $itemExchange->quantity = $val->qty_exchange;
+                $itemExchange->quantity = $qty;
                 $itemExchange->amount = $val->final_amount_exchange;
                 $itemExchange->save();
 
@@ -490,7 +494,7 @@ class SellingReturnController extends Controller
                         "outlet_id" => $req->outlet_id,
                         "product_material_id" => $value->product_material_id,
                         "reference_id" => $value->id,
-                        "quantity" => $val->qty_exchange,
+                        "quantity" => $qty,
                         "sale_price" => $product->sales_price,
                     ];
 
@@ -500,7 +504,7 @@ class SellingReturnController extends Controller
                     $inventory->product_material_id = $value->product_material_id;
                     $inventory->uom_id = $inventory->uom_id;
                     $inventory->unit_price = $product->sales_price;
-                    $inventory->quantity = intVal($inventory->quantity) - (intVal($val->qty_exchange) * intVal($value->quantity));
+                    $inventory->quantity = intVal($inventory->quantity) - (intVal($qty) * intVal($value->quantity));
                     $inventory->save();
 
                     StockJournalHelper::storeFromExchangeReturn($dataStore);
