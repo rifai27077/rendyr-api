@@ -51,7 +51,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     // Has
     public function userXRole()
     {
-        return $this->hasOne(UserXRole::class);
+        return $this->hasOne(UserXRole::class)->orderBy('created_at', 'DESC');
     }
 
     public function role() {
