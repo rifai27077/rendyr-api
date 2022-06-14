@@ -29,6 +29,7 @@ class SellingReportHelper
     {
         $top = new OrderDetail;
         $bottom = new OrderDetail;
+        $orderDetail = new OrderDetail;
         $order = new Payment;
 
         if ($dateType == 'days') { // Sum last 7 days
@@ -93,6 +94,11 @@ class SellingReportHelper
             $bottomCountQty = $bottom['quantity'];
         }
 
+        // promo , kupon and membership
+        $coupon = $orderDetail->selectRaw('SUM(coupon_amount) as coupon')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+        $promo = $orderDetail->selectRaw('SUM(promo_amount) as promo')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+        $membership = $orderDetail->selectRaw('SUM(membership_discount_amount) as membership')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+
         $result = [
             'topOrder' => intval($order->max('final_amount')),
             'topCount' => $topCountQty,
@@ -102,6 +108,9 @@ class SellingReportHelper
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
             'bottom' => $bottom,
+            'membership' => $membership[0]["membership"],
+            'promo' => $promo[0]["promo"],
+            'coupon' => $coupon[0]["coupon"]
         ];
         return $result;
     }
@@ -110,6 +119,7 @@ class SellingReportHelper
     {
         $top = new OrderDetail;
         $bottom = new OrderDetail;
+        $orderDetail = new OrderDetail;
         $order = new Payment;
 
         if ($dateType == 'days') { // Sum last 7 days
@@ -185,6 +195,11 @@ class SellingReportHelper
             array_push($arr,$amountArr);
         }
 
+        // promo , kupon and membership
+        $coupon = $orderDetail->selectRaw('SUM(coupon_amount) as coupon')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+        $promo = $orderDetail->selectRaw('SUM(promo_amount) as promo')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+        $membership = $orderDetail->selectRaw('SUM(membership_diskon_amount) as membership')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+
         $result = [
             'topOrder' => intval($order->max('final_amount')),
             'topCount' => $topCountQty,
@@ -194,7 +209,10 @@ class SellingReportHelper
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
             'bottom' => $bottom,
-            'online_reseller' => $arr
+            'online_reseller' => $arr,
+            'membership' => $membership,
+            'promo' => $promo,
+            'coupon' => $coupon
         ];
         return $result;
     }
