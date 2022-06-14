@@ -31,7 +31,7 @@ return [
     /*
      * Matches the request origin. `['*']` allows all origins. Wildcards can be used, eg `*.mydomain.com`
      */
-    'allowed_origins' => ['https://app.kasair.id', 'https://self-service.kasair.id', 'https://payment.wellmagicmediadigital.com/', 'http://localhost:8080'],
+    'allowed_origins' => ['https://app.kasair.id', 'https://self-service.kasair.id', 'https://payment-gateway.wellmagicmediadigital.com/api/xendit/invoice', 'http://localhost:8080','http://localhost'],
     // 'allowed_origins' => ['*'],
 
     /*
