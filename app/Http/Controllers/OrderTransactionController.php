@@ -100,15 +100,10 @@ class OrderTransactionController extends Controller
             ], 204);
         }
         $data->orderDetails->transform(function ($item) {
-            $product = Product::find($item->product_id);
+            $item->stock = ProductHelper::getStock($item->product);
             $item->insufficient_stock = false;
-            if ($product) {
-                $stock = ProductHelper::getStock($product);
-                if (is_numeric($stock) && $product->maintain_stock == 1 && $item->quantity > $stock) {
-                    $item->insufficient_stock = true;
-                } else {
-                    $item->insufficient_stock = false;
-                }
+            if (is_numeric($item->stock) && $item->product->maintain_stock == 1 && $item->quantity > $item->stock) {
+                $item->insufficient_stock = true;
             }
             return $item;
         });
@@ -147,6 +142,7 @@ class OrderTransactionController extends Controller
             $order->total_amount = $req->total_amount;
             $order->surcharge_amount = $req->surcharge == '' ? 0 : str_replace('.', '', $req->surcharge);
             $order->tax_amount = $req->tax_amount;
+            $order->tax_percentage = 10;
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $req->final_amount;
@@ -234,6 +230,7 @@ class OrderTransactionController extends Controller
             $order->total_amount = $req->total_amount;
             $order->surcharge_amount = $req->surcharge == '' ? 0 : str_replace('.', '', $req->surcharge);
             $order->tax_amount = $req->tax_amount;
+            $order->tax_percentage = 10;
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $req->final_amount;

@@ -25,12 +25,13 @@ class InvoiceController extends Controller
         return $validator = Validator::make($req->all(), [
             'order_id' => 'nullable|exists:orders,id',
             'invoice_date' => 'required|date',
-            'due_date' => 'nullable|date',
+            'due_date' => 'nullable|date|after:invoice_date',
             'total' => 'nullable',
         ], [
             'required' => ':attribute harus diisi',
             'exists' => 'data tidak valid',
-            'date' => ':attribute harus berupa tanggal'
+            'date' => ':attribute harus berupa tanggal',
+            'after' => ':attribute harus sesudah tanggal invoice'
         ], [
             'order_id' => 'Sale order',
             'due_date' => 'Jatuh tempo',
@@ -159,12 +160,9 @@ class InvoiceController extends Controller
     // store
     public function store(Request $req)
     {
-        // dd($req);
         // validate form
         $validator = $this->validation($req);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
         return DB::transaction(function () use ($req) {
             $invoice = new Invoice;
             $invoice->outlet_id = $req->outlet_id;
