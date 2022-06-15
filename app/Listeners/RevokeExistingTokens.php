@@ -4,8 +4,6 @@ namespace App\Listeners;
 
 use \Laravel\Passport\Events\AccessTokenCreated;
 use App\Models\User;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 
 class RevokeExistingTokens
 {
@@ -32,4 +30,5 @@ class RevokeExistingTokens
         //     $token->delete();
         // });
     }
+
 }
