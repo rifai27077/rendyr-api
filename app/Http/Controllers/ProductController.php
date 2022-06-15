@@ -147,7 +147,7 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
     public function indexSellingReturn(Request $req)
     {
         try {
@@ -907,7 +907,7 @@ class ProductController extends Controller
                 $product->name = $req->name;
                 $product->image = $filePath;
                 // dd($product->image);
-                $product->is_sales = $req->is_sales ?? 1;
+                $product->is_sales = 1;
                 $product->is_bundle = $req->is_bundle ?? 0;
                 $product->is_retail = $req->is_retail ?? 1;
                 $product->allow_quote_price = $req->allow_quote_price ?? 0;
