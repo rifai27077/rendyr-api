@@ -198,7 +198,8 @@ class OrderController extends Controller
         ])->whereNull('source_input');
         // filter periode
         if ($req->startDate && $req->endDate) {
-            $data->where('transaction_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('transaction_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
+            $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime($req->startDate)))
+                ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
         if ($req->workstate_id) {
@@ -376,7 +377,8 @@ class OrderController extends Controller
             ->with('orderReservation');
         // filter periode
         if ($req->startDate && $req->endDate) {
-            $data->where('transaction_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('transaction_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
+            $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime($req->startDate)))
+                ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
         if ($req->workstate_id) {
