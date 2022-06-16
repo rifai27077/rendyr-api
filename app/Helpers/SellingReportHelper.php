@@ -71,6 +71,7 @@ class SellingReportHelper
 
         $top = $top->where('outlet_id', $outlet_id);
         $bottom = $bottom->where('outlet_id', $outlet_id);
+        $orderDetail = $orderDetail->where('outlet_id', $outlet_id);
 
         $topCountAmount = 0;
         $topCountQty = 0;
@@ -108,9 +109,9 @@ class SellingReportHelper
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
             'bottom' => $bottom,
-            'membership' => $membership[0]["membership"],
-            'promo' => $promo[0]["promo"],
-            'coupon' => $coupon[0]["coupon"]
+            'membership' => $membership[0]["membership"] ?? 0,
+            'promo' => $promo[0]["promo"] ?? 0,
+            'coupon' => $coupon[0]["coupon"] ?? 0
         ];
         return $result;
     }
