@@ -59,7 +59,7 @@ class ProfitDefisitReportController extends Controller
         // promo , coupon , membership and discounting
         $coupon = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(coupon_amount) as coupon')->first();
         $membership = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(membership_discount_amount) as membership')->first();
-        $promo = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(promo_amount) as promo')->first();
+        $promo = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(promo_amount*quantity) as promo')->first();
         $discounting = $coupon['coupon'] + $membership['membership'] + $promo['promo'];
 
         // employee commission 
