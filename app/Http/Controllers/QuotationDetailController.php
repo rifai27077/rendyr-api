@@ -27,11 +27,11 @@ class QuotationDetailController extends Controller
                         return $data->product_name;
                     }
                 })
-                ->addColumn('quantity', function ($data) {
+                ->addColumn('uom_name', function ($data) {
                     if ($data->product->uom_id == 0) {
-                        return $data->quantity . ' Pcs';
+                        return "Pcs";
                     } else {
-                        return $data->quantity . ' ' . $data->product->uom_name;
+                        return $data->product->uom_name;
                     }
                 })
                 ->editColumn('unit_amount', function ($data) {
@@ -61,7 +61,7 @@ class QuotationDetailController extends Controller
     // get by quotation id
     public function getByQuotationId(Request $req, $quotationId)
     {
-        $data = QuotationDetail::where('quotation_id', $quotationId)->with('product')->get()->transform(function($item) {
+        $data = QuotationDetail::where('quotation_id', $quotationId)->with('product')->get()->transform(function ($item) {
             $item->stock = ProductHelper::getStock($item->product);
             return $item;
         });
@@ -78,5 +78,4 @@ class QuotationDetailController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
