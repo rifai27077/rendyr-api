@@ -1119,7 +1119,11 @@ class ProductController extends Controller
                 $product->description = $req->description;
                 $product->save();
                 if ($product->is_retail == 1) {
+                    $unitPrice = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
                     $productXProductMaterial = ProductXProductMaterial::where('product_id', $product->id)->first();
+                    // Update ProductXProductMaterial
+                    $productXProductMaterial->total_unit_price = $unitPrice;
+                    $productXProductMaterial->save();
                     // Update ProductMaterial
                     $material = ProductMaterial::find($productXProductMaterial->product_material_id);
                     $material->is_bundle = $product->is_bundle;
@@ -1130,7 +1134,7 @@ class ProductController extends Controller
                     $material->save();
                     // Update Inventory
                     $inventory = Inventory::where('product_material_id', $material->id)->first();
-                    $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
+                    $inventory->unit_price = $unitPrice;
                     $inventory->save();
                 }
                 // Update Parent Product Bundle
