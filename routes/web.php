@@ -698,6 +698,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/outlet/change-pin/{id}', 'OutletController@changePin');
     // Validate Outlet Pin
     $router->post('/outlet/validate-pin/{id}', 'OutletController@validatePin');
+    $router->put('/outlet/tax-and-discount-setting/{id}', 'OutletController@taxAndDiscountSetting');
     $router->put('/outlet/change-website-image/{id}', 'OutletController@changeWebsiteImage');
     $router->put('/outlet/set-feature/{id}', 'OutletController@setFeature');
     $router->put('/outlet/delete-website-image/{id}', 'OutletController@deleteWebsiteImage');

@@ -36,20 +36,25 @@ class OutletController extends Controller
         return Validator::make($req->all(), $rules, ['required' => ':attribute harus diisi'], $attr);
     }
 
-    public function validation(Request $req)
+    public function validation(Request $req, $id = null)
     {
-        return Validator::make($req->all(), [
+        $rules = [
             'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
             'phone' => 'required|numeric',
             'address' => 'required|min:3',
-            'enable_tax' => 'nullable',
-            'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
-            'tax_amount' => [Rule::requiredIf($req->enable_tax == 1), 'numeric', 'min:5'],
-            'membership_discount' => 'required',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
             'description' => 'nullable',
-        ], [
+        ];
+        if ($id == null) {
+            array_push($rules, [
+                'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
+                'enable_tax' => 'nullable',
+                'tax_amount' => [Rule::requiredIf($req->enable_tax == 1), 'numeric', 'min:5'],
+                'membership_discount' => 'required',
+            ]);
+        }
+        return Validator::make($req->all(), $rules, [
             'required' => 'Kolom :attribute tidak boleh kosong',
             'min' => 'Kolom :attribute minimal 3 digit',
             'numeric' => 'Kolom :attribute harus berupa angka',
@@ -354,7 +359,7 @@ class OutletController extends Controller
     public function update(Request $req, $id)
     {
         // validation
-        $validator = $this->validation($req);
+        $validator = $this->validation($req, $id);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         try {
             $outlet = Outlet::findOrFail($id);
@@ -378,22 +383,12 @@ class OutletController extends Controller
                 $outlet->image = $filePath;
                 $outlet->splash_screen = $filePath;
             }
-            // Set Default tax if null
-            if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
-                $req->enable_tax = '0';
-                $req->tax_name = 'Tidak Ada Pajak';
-                $req->tax_amount = 0;
-            }
             // Update outlet
             $outlet->company_id = $req->company_id;
             $outlet->name = $req->name;
             $outlet->phone = $req->phone;
             $outlet->address = $req->address;
-            $outlet->tax_name = $req->tax_name;
-            $outlet->tax_amount = $req->tax_amount;
-            $outlet->enable_tax = $req->enable_tax;
             $outlet->description = $req->description;
-            $outlet->membership_discount = $req->membership_discount;
             $outlet->save();
             // Return Success Message
             return response()->json([
@@ -484,7 +479,7 @@ class OutletController extends Controller
                     // get owner email
                     $owner = User::where([
                         ['outlet_id', $outlet->id],
-                    ])->whereHas('userXRole', function(Builder $query) {
+                    ])->whereHas('userXRole', function (Builder $query) {
                         $query->where('role_id', Constant::$ROLE_OWNER);
                     })->orderBy('created_at', 'ASC')->limit(1)->first();
                     // send mail to owner
@@ -581,6 +576,38 @@ class OutletController extends Controller
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+
+    // change tax and discount setting
+    public function taxAndDiscountSetting(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'tax_amount' => 'required|numeric|max:99',
+            'back_office_tax_amount' => 'required|numeric|max:99',
+            'membership_discount_amount' => 'required|numeric|max:99'
+        ], [
+            'required' => ':attribute tidak boleh kosong',
+            'max' => 'Maksimal :attribute tidak boleh melebihi 100%'
+        ], [
+            'tax_amount' => 'Pajak transaksi kasir',
+            'back_office_tax_amount' => 'Pajak back office',
+            'membership_discount_amount' => 'Diskon pelanggan member'
+        ]);
+        if ($validator->fails())  return response()->json($validator->errors(), 422);
+        $outlet = Outlet::find($id);
+        if (!$outlet) {
+            return response()->make('', 204);
+        }
+        $outlet->tax_amount = $req->tax_amount;
+        $outlet->back_office_tax_amount = $req->back_office_tax_amount;
+        $outlet->membership_discount = $req->membership_discount_amount;
+        $outlet->save();
+        // return response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Pengaturan berhasil disimpan!',
+        ]);
     }
 
 
