@@ -8,6 +8,7 @@ use App\Models\Expense;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Payroll;
+use App\Models\Po;
 use App\Models\Product;
 use App\Models\ReturnStock;
 use App\Models\SellingReturn;
@@ -73,8 +74,11 @@ class ProfitDefisitReportController extends Controller
         // selling
 
         // pendapatan
-        $sellingTotal = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(total_amount) as totalHargaJual')->first();
-        $sellingFinal = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(final_amount) as totalPendapatan')->first();
+        // $sellingTotal = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(total_amount) as totalHargaJual')->first();
+        $sellingFinal = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(final_amount) as totalPendapatan')->whereHas('order', function(Builder $q){
+            $q->where('workstate_id',2);
+        })->first();
+        $po = Po::where('outlet_id', $req->id)->whereBetween('po_date', [$dateStart, $dateEnd])->selectRaw('SUM(total_amount) as pembelianStok')->first();
 
         // modal produk retail 
         $mProduct = OrderDetail::where('order_details.outlet_id', $req->id)
@@ -129,7 +133,8 @@ class ProfitDefisitReportController extends Controller
                 // "Produk" => 0,
                 "TotalDiscounting" => $discounting,
                 "TotalHargaBeli" => $modalProduct,
-                "TotalHargaJual" => $sellingTotal['totalHargaJual'],
+                // "TotalHargaJual" => $sellingTotal['totalHargaJual'],
+                "TotalHargaJual" => intVal($sellingFinal['totalPendapatan']) - intVal($tax['tax']) ,
                 "TotalPendapatan" => $sellingFinal['totalPendapatan'],
                 "UntungRugi" => 0,
                 "coupon" => $coupon['coupon'] ?? 0,
@@ -139,6 +144,7 @@ class ProfitDefisitReportController extends Controller
                 "employeeCommission" => $employeeCom['komisiPegawai'] ?? 0,
                 "return_stock" => $return['retur'] ?? 0,
                 "pajak" => $tax['tax'],
+                "pembelianStok" => $po['pembelianStok'],
                 "periode" => "Tanggal ". Carbon::parse($dateStart)->format('d-m-Y') . " s/d " . Carbon::parse($dateEnd)->format('d-m-Y')
 
             ]
