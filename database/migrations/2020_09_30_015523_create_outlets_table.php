@@ -44,8 +44,10 @@ class CreateOutletsTable extends Migration
             $table->string('phone');
             $table->string('tax_name')->default('PPN 11%');
             $table->decimal('tax_amount')->default(11);
+            $table->integer('back_office_enable_tax')->default(0);
+            $table->decimal('back_office_tax_amount')->default(0);
             $table->decimal('membership_discount')->default(0);
-            $table->integer('enable_tax')->default(0);      // 1 or 0
+            $table->integer('enable_tax')->default(0);
             $table->text('address')->default('');
             $table->string('longitude')->default('');
             $table->string('latitude')->default('');
