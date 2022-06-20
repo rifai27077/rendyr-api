@@ -49,6 +49,7 @@ class CreateOrdersTable extends Migration
             $table->string('order_type_description')->default(''); // order type => ojek online dan bungkus
             // for sales order
             $table->integer('source_input')->nullable();
+            $table->varchar('surcharge_name')->default('');
             $table->decimal('surcharge_amount', 19, 2)->default(0);
             $table->decimal('shipping_fee', 19, 2)->default(0);
             $table->decimal('total_discount_amount', 19, 2)->default(0);
