@@ -41,7 +41,7 @@ class ProductVariance extends Model
 
     public function productXProductVariance()
     {
-        return $this->hasOne(ProductXProductVariance::class);
+        return $this->hasMany(ProductXProductVariance::class);
     }
 
 

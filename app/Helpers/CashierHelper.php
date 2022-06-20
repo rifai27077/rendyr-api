@@ -522,7 +522,7 @@ class CashierHelper
         $payment->coupon_amount = $req->coupon_amount;
         $payment->total_promo_amount = $req->total_promo_amount;
         $payment->membership_discount_amount = $req->membership_discount;
-        $payment->tax_amount = $req->tax_amount;
+        $payment->tax_amount = $req->tax_amount ?? 0;
         $payment->change_amount = $req->change_amount;
         $payment->description = $req->description;
         $payment->save();

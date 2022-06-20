@@ -474,7 +474,7 @@ class SellingReturnController extends Controller
             }
 
             foreach ($data_item_exchange as $key => $val) {
-                $qty = $val->qty_exchange - $val->old_stock;
+                $qty = $val->qty_exchange ;
 
                 $itemExchange = new ExchangeReturn();
                 $itemExchange->selling_return_id = $parent->id;

@@ -50,12 +50,6 @@ class UserXRoleSeeder extends Seeder
         $db->user_id = 6;
         $db->role_id = 6;
         $db->save();
-
-        $db = new UserXRole;
-        $db->outlet_id = 3;
-        $db->user_id = 7;
-        $db->role_id = 1;
-        $db->save();
     }
 
 }

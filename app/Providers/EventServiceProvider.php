@@ -14,9 +14,10 @@ class EventServiceProvider extends ServiceProvider
     protected $listen = [
         \Laravel\Passport\Events\AccessTokenCreated::class => [
             \App\Listeners\RevokeExistingTokens::class
-        ]
-        // \App\Events\ExampleEvent::class => [
-        //     \App\Listeners\ExampleListener::class,
-        // ],
+        ],
+        \App\Events\ExampleEvent::class => [
+            \App\Listeners\ExampleListener::class,
+        ],
     ];
+
 }

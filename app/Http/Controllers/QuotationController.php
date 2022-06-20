@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
+use App\Helpers\ProductHelper;
 use App\Helpers\QuotationHelper;
 use App\Models\CustomerType;
 use App\Models\Quotation;
@@ -186,7 +187,8 @@ class QuotationController extends Controller
                 $quotation->final_amount = $req->final_amount;
                 $quotation->total_discount_amount = $req->total_discount_amount;
                 $quotation->tax_amount = str_replace(['.', ','], ['', ''], $req->tax_amount);
-                $quotation->tax_percentage = 10;
+                $quotation->tax_percentage = $req->tax_percentage;
+                $quotation->surcharge_name = $req->surcharge_name ?? '';
                 $quotation->surcharge_amount = str_replace(['.', ','], ['', ''], $req->surcharge_amount);
                 $quotation->shipping_payment = str_replace(['.', ','], ['', ''], $req->shipping_payment);
                 $quotation->description = $req->description;
@@ -237,6 +239,8 @@ class QuotationController extends Controller
                 $quotation->final_amount = $req->final_amount;
                 $quotation->total_discount_amount = $req->total_discount_amount;
                 $quotation->tax_amount = str_replace(['.', ','], ['', ''], $req->tax_amount);
+                $quotation->tax_percentage = $req->tax_percentage ?? 0;
+                $quotation->surcharge_name = $req->surcharge_name ?? '';
                 $quotation->surcharge_amount = str_replace(['.', ','], ['', ''], $req->surcharge_amount);
                 $quotation->shipping_payment = str_replace(['.', ','], ['', ''], $req->shipping_payment);
                 $quotation->description = $req->description;
@@ -264,15 +268,19 @@ class QuotationController extends Controller
             ->with('quotationDetails.product')
             ->with('customerType:id,name')
             ->find($id);
+            if (!$data) {
+                // data not found response
+                return response()->json([
+                    'title' => 'not found',
+                    'message' => 'data tidak ditemukan',
+                    'id' => $id
+                ], 204);
+            }
         $data->transaction_date = date('Y-m-d', strtotime($data->transaction_date));
-        if (!$data) {
-            // data not found response
-            return response()->json([
-                'title' => 'not found',
-                'message' => 'data tidak ditemukan',
-                'id' => $id
-            ], 204);
-        }
+        $data->quotationDetails->transform(function($item) {
+            $item->stock = ProductHelper::getStock($item->product);
+            return $item;
+        });
         return response()->json($data, 200);
     }
 
