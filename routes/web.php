@@ -1332,6 +1332,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Delete Data
     $router->delete('/uom/{id}', 'UomController@delete');
 
+    /**
+     * Outlet X Uom Route
+     */
+    $router->get('/uoms/get-by-outlet-x-uom', 'UomController@getByOutletXUom');
+    $router->get('/uoms/outlet-x-uom', 'UomController@fetchOutletXUom');
+    $router->post('/uom/outlet-x-uom', 'UomController@storeOutletXUom');
+    $router->delete('/uom/outlet-x-uom/{uom_id}/{outlet_id}', 'UomController@deleteOutletXUom');
+
 
     /**
      * User Route
@@ -1572,6 +1580,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Index Page
     $router->get('/usages', 'UsageController@index');
     $router->post('/usage', 'UsageController@store');
+
 });
 
 /**
