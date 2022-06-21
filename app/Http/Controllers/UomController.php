@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Uom;
+use App\Models\OutletXUom;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -16,6 +18,14 @@ class UomController extends Controller
         return Validator::make($req->all(), [
             'name' => 'required|min:3',
             'description' => 'nullable',
+        ]);
+    }
+
+    public function validationOutletXUom($req)
+    {
+        return Validator::make($req->all(), [
+            'outlet_id' => 'required',
+            'uom_id' => 'required',
         ]);
     }
 
@@ -164,6 +174,82 @@ class UomController extends Controller
         } catch (\Exception $e) {
 
             // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get All Uom Data
+    public function fetchOutletXUom(Request $req)
+    {
+        try {
+
+            // Query Data
+            $data = OutletXUom::where('outlet_id', $req->outlet_id)->get();
+
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function getByOutletXUom(Request $req)
+    {
+        try {
+
+            // Query Data
+            $data = Uom::whereHas('outletXUom', function(Builder $query) use ($req){
+                $query->where('outlet_id', $req->outlet_id);
+            })->get();
+
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Store Data
+    public function storeOutletXUom(Request $req)
+    {
+        $validator = $this->validationOutletXUom($req);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        try {
+            $data = new OutletXUom();
+            $data->outlet_id = $req->outlet_id;
+            $data->uom_id = $req->uom_id;
+            $data->save();
+            // return response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Jenis Satuan!',
+                'id' => $data->id
+            ]);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function deleteOutletXUom($uom_id, $outlet_id)
+    {
+        try {
+            $data = OutletXUom::where('uom_id', $uom_id)->where('outlet_id', $outlet_id)->first();
+            if (!$data) {
+                return response()->make('', 204);
+            }
+            $data->delete();
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menghapus Jenis Satuan!'
+            ]);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }
