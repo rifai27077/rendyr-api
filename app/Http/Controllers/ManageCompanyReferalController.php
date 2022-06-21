@@ -34,6 +34,7 @@ class ManageCompanyReferalController extends Controller
     // Index Page
     public function index(Request $req)
     {
+        // dd('adasd');
         try {
 
             // Query Data
@@ -49,7 +50,7 @@ class ManageCompanyReferalController extends Controller
             //     $data->where('company_id', $req->company_id);
             // }
 
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+            return DataTables::of($data->orderBy('id', 'DESC')->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $now = date('Y-m-d');

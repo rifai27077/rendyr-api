@@ -159,12 +159,11 @@ class BillingController extends Controller
     }
 
 
-    // Get Unconfirmed Billing DataTable for Vendor
+    // Get Billing DataTable for Vendor
     public function getVendorBilling(Request $req)
     {
         try {
             $data = new Billing();
-            $data = $data->where('subscription_package_price', '!=', 0);
 
             if ($req->startDate && $req->endDate) {
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
@@ -172,15 +171,16 @@ class BillingController extends Controller
             if ($req->workstate_id) {
                 if ($req->workstate_id == '13') {
                     $data = $data->whereIn('workstate_id', [13, 14]);
-                } else {
+                } else if($req->workstate_id == 'bonus'){
+                    $data = $data->where('subscription_package_price', 0);
+                }  else {
                     $data = $data->where('workstate_id', $req->workstate_id);
                 }
             }
 
-            if ($req->outlet_id) {
-                // dd($req->outlet_id);
-                $data = $data->where('outlet_id', $req->outlet_id);
-            }
+            // if ($req->outlet_id) {
+            //     $data = $data->where('outlet_id', $req->outlet_id);
+            // }
 
             $data = $data->orderBy('created_at', 'DESC');
             return DataTables::of($data->get())
@@ -222,6 +222,38 @@ class BillingController extends Controller
         }
     }
 
+    public function getVendorBillingCount(Request $req)
+    {
+        try {
+            $data = new Billing();
+
+            if ($req->startDate && $req->endDate) {
+                $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
+            }
+            if ($req->workstate_id) {
+                if ($req->workstate_id == '13') {
+                    $data = $data->whereIn('workstate_id', [13, 14]);
+                } else if($req->workstate_id == 'bonus'){
+                    $data = $data->where('subscription_package_price', 0);
+                }  else {
+                    $data = $data->where('workstate_id', $req->workstate_id);
+                }
+            }
+
+            // if ($req->outlet_id) {
+            //     $data = $data->where('outlet_id', $req->outlet_id);
+            // }
+
+            $data = $data->orderBy('created_at', 'DESC')->get();
+            $totalPaid = $data->where('workstate_id', 14)->where('subscription_package_price', 0)->count();
+            $totalUnPaid = $data->where('workstate_id', 12)->count();
+            $totalUnBonus = $data->where('subscription_package_price', 0)->count();
+            // $item['']
+            return array('total_paid' => $totalPaid, 'total_unpaid' => $totalUnPaid, 'total_bonus' => $totalUnBonus);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }    
 
     // Get Detail of Billing Vendor
     public function getDetailVendorBilling(Request $req, $id)
