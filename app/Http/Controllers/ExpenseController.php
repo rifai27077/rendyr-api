@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -18,15 +17,19 @@ class ExpenseController extends Controller
     // Validations
     public function validation($req)
     {
-        return Validator::make($req->all(), [
+        $rules = [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'explanation' => 'required|min:3',
             'amount' => 'required',
             'fund_resource' => 'required',
-            'expense_category_id' => 'required|exists:App\Models\ExpenseCategory,id',
+            'expense_category_id' => 'required',
             'expense_date' => 'required|date',
             'description' => 'nullable',
-        ], [
+        ];
+        if ($req->expense_category_id == 0) {
+            $rules['expense_category_name'] = 'required';
+        }
+        return Validator::make($req->all(), $rules, [
             'required' => 'Kolom :attribute tidak boleh kosong',
             'min' => 'Kolom :attribute minimal 3 digit',
             'numeric' => 'Kolom :attribute harus berupa angka'
@@ -34,6 +37,7 @@ class ExpenseController extends Controller
             'explanation' => 'keterangan',
             'expense_date' => 'tanggal',
             'expense_category_id' => 'kategori',
+            'expense_category_name' => 'kategori',
             'amount' => 'jumlah',
             'fund_resource' => 'sumber dana'
         ]);
@@ -63,7 +67,10 @@ class ExpenseController extends Controller
                 return view('component.expense_action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->addColumn('expense_category', function ($data) {
-                return $data->expenseCategory->name;
+                if ($data->expenseCategory) {
+                    return $data->expenseCategory->name ?? '';
+                }
+                return $data->expense_category_name;
             })
             ->addColumn('fund_resource_display', function ($data) {
                 $fund_resource = "";
@@ -317,18 +324,19 @@ class ExpenseController extends Controller
 
         // Berhasil
         try {
-
             // Query Insert Data
             $expense = new Expense();
             $expense->outlet_id = $req->outlet_id;
             $expense->expense_category_id = $req->expense_category_id;
+            if ($req->expense_category_id == 0) {
+                $expense->expense_category_name = $req->expense_category_name;
+            }
             $expense->explanation = $req->explanation;
             $expense->description = $req->description;
             $expense->amount = str_replace(['.', ','], ['', ''], $req->amount);
             $expense->fund_resource = $req->fund_resource;
             $expense->expense_date = $req->expense_date;
             $expense->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -336,7 +344,6 @@ class ExpenseController extends Controller
                 'id' => $expense->id
             ]);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
@@ -361,6 +368,11 @@ class ExpenseController extends Controller
             $expense = Expense::whereId($id)->first();
             $expense->outlet_id = $req->outlet_id;
             $expense->expense_category_id = $req->expense_category_id;
+            if ($req->expense_category_id == 0) {
+                $expense->expense_category_name = $req->expense_category_name;
+            } else {
+                $expense->expense_category_name = '';
+            }
             $expense->explanation = $req->explanation;
             $expense->description = $req->description;
             $expense->amount = str_replace(['.', ','], ['', ''], $req->amount);

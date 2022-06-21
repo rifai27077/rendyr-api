@@ -18,7 +18,8 @@ class CreateExpensesTable extends Migration
 
             // Foreign
             $table->integer('outlet_id');
-            $table->integer('expense_category_id')->default(4);
+            $table->integer('expense_category_id')->default(1);
+            $table->string('expense_category_name')->default('');
             $table->string('explanation');
             $table->text('description')->default('');
             $table->integer('amount');
