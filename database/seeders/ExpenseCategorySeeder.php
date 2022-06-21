@@ -39,13 +39,13 @@ class ExpenseCategorySeeder extends Seeder
         $db->is_general = 1;
         $db->description = 'listrik dan internet';
         $db->save();
-       
+
         $db = new ExpenseCategory;
         $db->name = 'Alat Tulis Kantor';
         $db->is_general = 1;
         $db->description ='alat tulis' ;
         $db->save();
-      
+
         $db = new ExpenseCategory;
         $db->name = 'Rumah Tangga dan Peralatan';
         $db->is_general = 1;
