@@ -119,6 +119,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // $router->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
     // Get Unconfirmed Billing For vendor
     $router->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
+    $router->get('/billing/get-vendor-billing-count/', 'BillingController@getVendorBillingCount');
     // Get Detail of Billing Vendor
     $router->get('/billing/get-vendor-billing-detail/{id}', 'BillingController@getDetailVendorBilling');
     // Vendor Confirm Billing
