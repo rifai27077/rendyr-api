@@ -170,7 +170,7 @@ class BillingController extends Controller
             }
             if ($req->workstate_id) {
                 if ($req->workstate_id == '13') {
-                    $data = $data->whereIn('workstate_id', [13, 14]);
+                    $data = $data->whereIn('workstate_id', [13, 14])->where('subscription_package_price', '!=', 0);
                 } else if($req->workstate_id == 'bonus'){
                     $data = $data->where('subscription_package_price', 0);
                 }  else {
@@ -232,7 +232,7 @@ class BillingController extends Controller
             }
             if ($req->workstate_id) {
                 if ($req->workstate_id == '13') {
-                    $data = $data->whereIn('workstate_id', [13, 14]);
+                    $data = $data->whereIn('workstate_id', [13, 14])->where('subscription_package_price', '!=', 0);
                 } else if($req->workstate_id == 'bonus'){
                     $data = $data->where('subscription_package_price', 0);
                 }  else {
