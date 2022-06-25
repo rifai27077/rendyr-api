@@ -95,7 +95,7 @@ class ProductController extends Controller
             }
             if ($req->users) {
                 $data = $data->whereDoesntHave('commissionXEmployee', function (Builder $query) use ($req) {
-                    $query->whereIn('employee_id', $req->users);
+                    $query->whereNotIn('employee_id', $req->users);
                 });
             }
             if ($req->onlineResellers) {
