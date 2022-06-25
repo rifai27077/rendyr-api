@@ -90,7 +90,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 
     public function commissionXProduct()
     {
-        return $this->hasOneThrough(CommissionXProduct::class, CommissionXEmployee::class, 'employee_id', 'commission_id', 'id', 'commission_id');
+        return $this->hasManyThrough(CommissionXProduct::class, CommissionXEmployee::class, 'employee_id', 'commission_id', 'id', 'commission_id');
     }
 
 }

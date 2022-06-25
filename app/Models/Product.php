@@ -117,7 +117,7 @@ class Product extends Model
 
     public function commissionXEmployee()
     {
-        return $this->hasOneThrough(CommissionXEmployee::class, CommissionXProduct::class, 'product_id', 'commission_id', 'id', 'commission_id');
+        return $this->hasManyThrough(CommissionXEmployee::class, CommissionXProduct::class, 'product_id', 'commission_id', 'id', 'commission_id');
     }
 
     public function commissions()
