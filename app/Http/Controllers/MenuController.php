@@ -8,9 +8,26 @@ use App\Models\Menu;
 use App\Models\MenuGroup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 
 class MenuController extends Controller
 {
+
+    // datatable
+    public function index(Request $req)
+    {
+        try {
+            $data = Menu::where('outlet_id', $req->outlet_id);
+            return DataTables::of($data->get())
+                ->addIndexColumn()
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
     // Master
     public function get_vendor($roleId)

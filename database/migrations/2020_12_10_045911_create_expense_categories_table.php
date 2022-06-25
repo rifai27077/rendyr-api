@@ -16,6 +16,7 @@ class CreateExpenseCategoriesTable extends Migration
             $table->id();
 
             // 
+            $table->integer('outlet_id')->default(0);
             $table->string('name');
             $table->integer('is_general')->default(0);
             $table->text('description')->default('');

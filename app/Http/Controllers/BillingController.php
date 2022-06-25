@@ -178,9 +178,9 @@ class BillingController extends Controller
                 }
             }
 
-            // if ($req->outlet_id) {
-            //     $data = $data->where('outlet_id', $req->outlet_id);
-            // }
+            if ($req->outlet_id) {
+                $data = $data->where('outlet_id', $req->outlet_id);
+            }
 
             $data = $data->orderBy('created_at', 'DESC');
             return DataTables::of($data->get())

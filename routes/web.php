@@ -347,12 +347,23 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Expense Category Route
      */
 
+    // Expense Index Page
+    $router->get('/expense-categories', 'ExpenseCategoryController@index');
     // Get All Data
     $router->get('/expense-categories/fetch', 'ExpenseCategoryController@fetch');
+    // Get One Row Data
+    $router->get('/expense-category/{id}', 'ExpenseCategoryController@getById');
     // Get General Data
     $router->get('/expense-categories/fetch-general-categories', 'ExpenseCategoryController@fetchGeneralCategories');
     // get category by id
     $router->get('/get-category', 'ExpenseCategoryController@get');
+    // Store Data
+    $router->post('/expense-category', 'ExpenseCategoryController@store');
+    // Update Data
+    $router->put('/expense-category/{id}', 'ExpenseCategoryController@update');
+    // Delete Data
+    $router->delete('/expense-category/{id}', 'ExpenseCategoryController@delete');
+    
 
     /**
      * Inventory Route
@@ -498,6 +509,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menu-report/{id}', 'MenuController@get_report');
     // Get Vendor Menu
     $router->get('/menu-vendor/{roleId}', 'MenuController@get_vendor');
+
     // get Vendor Setting aside
     $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
     $router->get('/menus/get-product-menu', 'MenuController@getProductMenu');
@@ -516,6 +528,20 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Check User Access
     // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
     $router->get('/get-absence', 'AbsenceReportController@getPresence');
+
+    /**
+     * Access Right Route
+     */
+    // Access Right Index Page
+    $router->get('/access-rights', 'AccessRightController@index');
+    // Access Right Get Menu By Menu X Role
+    $router->get('/access-right/get-by-menu-x-role', 'AccessRightController@getByMenuXRole');
+    // Access Right Get Default Role Access
+    $router->get('/access-right/get-default-role-access', 'AccessRightController@getDefaultRoleAccess');
+    // Access Right Store
+    $router->post('/access-right', 'AccessRightController@store');
+    // Access Right Delete
+    $router->post('/access-right/{menu_id}/{role_id}/{outlet_id}', 'AccessRightController@delete');
 
     /**
      * Message Route
@@ -1196,6 +1222,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Role Route
      */
 
+    // Role Index Page
+    $router->get('/roles', 'RoleController@index');
     // Get All Role Data
     $router->get('/roles/fetch', 'RoleController@fetch');
 

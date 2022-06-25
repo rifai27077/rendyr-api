@@ -36,8 +36,16 @@ class UomController extends Controller
         try {
 
             // Query Data
-            $data = Uom::all();
-            return DataTables::of($data)
+            $data = new Uom();
+            if($req->outlet_id){
+                $data = $data->whereHas('outletXUom', function(Builder $query) use ($req){
+                    $query->where('outlet_id', $req->outlet_id);
+                });
+            }
+
+            // dd($data->get());
+
+            return DataTables::of($data->get())
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $url = 'uom';

@@ -119,6 +119,7 @@ class ManageCompanyReferalController extends Controller
             $companyReferal->fee = $claimAmount;
             $companyReferal->total_fee = $saldoBefore - $claimAmount;
             $companyReferal->is_out = 1;
+            $companyReferal->description = $req->description ?? '';
             $companyReferal->save();
 
             // Return Success Message
