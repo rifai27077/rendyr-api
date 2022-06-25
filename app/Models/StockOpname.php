@@ -18,12 +18,17 @@ class StockOpname extends Model
     // Definisikan Table
     protected $table = 'stock_opname';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
     public function employee()
     {
-        return $this->belongsTo(User::class,'employee_id');
+        return $this->belongsTo(User::class, 'employee_id');
+    }
+
+    public function outlet()
+    {
+        return $this->belongsTo(Outlet::class);
     }
 
 }
