@@ -37,6 +37,7 @@ class CreateQuotationsTable extends Migration
             $table->decimal('total_discount_amount', 19, 2)->default(0);
             $table->decimal('freight', 19, 2)->default(0);
             $table->integer('tax_percentage');
+            $table->varchar('surcharge_name')->default('');
             $table->decimal('surcharge_amount', 19, 2)->default(0);
             $table->decimal('shipping_payment', 19, 2)->default(0);
             $table->integer('status_id')->default(0);

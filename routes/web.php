@@ -119,6 +119,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // $router->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
     // Get Unconfirmed Billing For vendor
     $router->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
+    $router->get('/billing/get-vendor-billing-count/', 'BillingController@getVendorBillingCount');
     // Get Detail of Billing Vendor
     $router->get('/billing/get-vendor-billing-detail/{id}', 'BillingController@getDetailVendorBilling');
     // Vendor Confirm Billing
@@ -346,12 +347,23 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Expense Category Route
      */
 
+    // Expense Index Page
+    $router->get('/expense-categories', 'ExpenseCategoryController@index');
     // Get All Data
     $router->get('/expense-categories/fetch', 'ExpenseCategoryController@fetch');
+    // Get One Row Data
+    $router->get('/expense-category/{id}', 'ExpenseCategoryController@getById');
     // Get General Data
     $router->get('/expense-categories/fetch-general-categories', 'ExpenseCategoryController@fetchGeneralCategories');
     // get category by id
     $router->get('/get-category', 'ExpenseCategoryController@get');
+    // Store Data
+    $router->post('/expense-category', 'ExpenseCategoryController@store');
+    // Update Data
+    $router->put('/expense-category/{id}', 'ExpenseCategoryController@update');
+    // Delete Data
+    $router->delete('/expense-category/{id}', 'ExpenseCategoryController@delete');
+    
 
     /**
      * Inventory Route
@@ -497,6 +509,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menu-report/{id}', 'MenuController@get_report');
     // Get Vendor Menu
     $router->get('/menu-vendor/{roleId}', 'MenuController@get_vendor');
+
     // get Vendor Setting aside
     $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
     $router->get('/menus/get-product-menu', 'MenuController@getProductMenu');
@@ -515,6 +528,20 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Check User Access
     // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
     $router->get('/get-absence', 'AbsenceReportController@getPresence');
+
+    /**
+     * Access Right Route
+     */
+    // Access Right Index Page
+    $router->get('/access-rights', 'AccessRightController@index');
+    // Access Right Get Menu By Menu X Role
+    $router->get('/access-right/get-by-menu-x-role', 'AccessRightController@getByMenuXRole');
+    // Access Right Get Default Role Access
+    $router->get('/access-right/get-default-role-access', 'AccessRightController@getDefaultRoleAccess');
+    // Access Right Store
+    $router->post('/access-right', 'AccessRightController@store');
+    // Access Right Delete
+    $router->post('/access-right/{menu_id}/{role_id}/{outlet_id}', 'AccessRightController@delete');
 
     /**
      * Message Route
@@ -698,6 +725,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/outlet/change-pin/{id}', 'OutletController@changePin');
     // Validate Outlet Pin
     $router->post('/outlet/validate-pin/{id}', 'OutletController@validatePin');
+    $router->put('/outlet/tax-and-discount-setting/{id}', 'OutletController@taxAndDiscountSetting');
     $router->put('/outlet/change-website-image/{id}', 'OutletController@changeWebsiteImage');
     $router->put('/outlet/set-feature/{id}', 'OutletController@setFeature');
     $router->put('/outlet/delete-website-image/{id}', 'OutletController@deleteWebsiteImage');
@@ -1194,6 +1222,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Role Route
      */
 
+    // Role Index Page
+    $router->get('/roles', 'RoleController@index');
     // Get All Role Data
     $router->get('/roles/fetch', 'RoleController@fetch');
 
@@ -1331,6 +1361,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/uom/{id}', 'UomController@update');
     // Delete Data
     $router->delete('/uom/{id}', 'UomController@delete');
+
+    /**
+     * Outlet X Uom Route
+     */
+    $router->get('/uoms/get-by-outlet-x-uom', 'UomController@getByOutletXUom');
+    $router->get('/uoms/outlet-x-uom', 'UomController@fetchOutletXUom');
+    $router->post('/uom/outlet-x-uom', 'UomController@storeOutletXUom');
+    $router->delete('/uom/outlet-x-uom/{uom_id}/{outlet_id}', 'UomController@deleteOutletXUom');
 
 
     /**
@@ -1572,6 +1610,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Index Page
     $router->get('/usages', 'UsageController@index');
     $router->post('/usage', 'UsageController@store');
+
 });
 
 /**

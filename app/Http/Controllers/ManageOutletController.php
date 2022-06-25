@@ -53,13 +53,15 @@ class ManageOutletController extends Controller
             if ($req->active) {
                 if ($req->active == '1') {
                     // outlet yang aktif
-                    $data = $data->where('active_period', '>=', 0);
+                    // $data = $data->where('active_period', '>=', 0);
+                    $data = $data->where('is_suspended', 0);
                 } else if ($req->active == '2') {
                     // outlet yang seminggu lagi expired
                     $data = $data->where('active_period', '<=', 7)->where('active_period', '>=', 0);
                 } else if ($req->active == '3') {
                     // outlet yang sudah expired
-                    $data = $data->where('active_period', '<', 0);
+                    // $data = $data->where('active_period', '<', 0);
+                    $data = $data->where('is_suspended', 1);
                 }
             }
             if ($req->is_approach && $req->is_approach != '') {

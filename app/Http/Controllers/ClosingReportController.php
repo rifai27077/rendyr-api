@@ -15,7 +15,7 @@ class ClosingReportController extends Controller
     {
         try {
             // Query Data
-            $data = ClosingReport::where('outlet_id', $req->outlet_id)->where('system_total_amount', '!=', null)->get();
+            $data = ClosingReport::where('outlet_id', $req->outlet_id)->where('system_total_amount', '!=', null)->orderBy('created_at', 'DESC')->get();
             // dd($data);
             return DataTables::of($data)
                 ->addIndexColumn()

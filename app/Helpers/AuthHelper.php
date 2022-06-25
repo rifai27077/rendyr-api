@@ -41,6 +41,8 @@ class AuthHelper
                     'outlet_phone' => $user->outlet->phone,
                     'tax' => $user->outlet->enable_tax,
                     'tax_amount' => $user->outlet->tax_amount,
+                    'back_office_tax' => $user->outlet->back_office_enable_tax,
+                    'back_office_tax_amount' => $user->outlet->back_office_tax_amount,
                     'membership_discount' => $user->outlet->membership_discount,
                     'is_open' => $user->outlet->is_open,
                     'end_date' => $user->outlet->end_date,

@@ -43,4 +43,9 @@ class Uom extends Model
 		return $this->hasMany(SubscriptionPackage::class);
 	}
 
+	public function outletXUom()
+	{
+		return $this->hasMany(OutletXUom::class);
+	}
+
 }

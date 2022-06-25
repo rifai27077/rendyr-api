@@ -36,7 +36,7 @@ class CreateOutletClosingReportsTable extends Migration
             $table->decimal('refund_amount', 19, 2)->nullable();
             $table->integer('paid_transaction_count')->nullable();
             $table->integer('unpaid_transaction_count')->nullable();
-            $table->decimal('unpaid_order_amount')->nullable();
+            $table->decimal('unpaid_order_amount', 19, 2)->nullable();
             $table->integer('void_count')->nullable();
             $table->decimal('system_total_amount', 19, 2)->nullable();
             $table->decimal('actual_total_amount', 19, 2)->nullable();

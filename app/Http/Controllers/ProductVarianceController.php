@@ -82,11 +82,10 @@ class ProductVarianceController extends Controller
     // fetch by product
     public function fetchByProduct(Request $req, $productId)
     {
-        $data = ProductVariance::whereHas("productXProductVariance", function (Builder $query) use ($productId) {
-            $query->where('product_id', $productId);
-        })->get()->transform(function (ProductVariance $item) {
-            $item['additional_price'] = $item->productXProductVariance->additional_price ?? 0;
-            return collect($item)->forget('product_x_product_variance');
+        $data = ProductXProductVariance::with('productVariance')->where('product_id', $productId)->get()->transform(function ($item) {
+            $item->name = $item->productVariance->name ?? '';
+            $item->description = $item->productVariance->description ?? '';
+            return collect($item)->forget('product_variance');
         });
         // return JSON
         return response()->json($data, 200);
