@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Outlet;
 use App\Models\Role;
 use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 
 class RoleController extends Controller
 {
@@ -20,6 +21,21 @@ class RoleController extends Controller
         $this->outletId = Outlet::where('name', 'Vendor Kasair')->first()->id;
     }
 
+    // datatable
+    public function index(Request $req)
+    {
+        try {
+            $data = Role::all();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->make(true);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
     // Get All Role Data
     public function fetch(Request $req)

@@ -45,7 +45,7 @@ class Uom extends Model
 
 	public function outletXUom()
 	{
-		return $this->hasOne(OutletXUom::class);
+		return $this->hasMany(OutletXUom::class);
 	}
 
 }
