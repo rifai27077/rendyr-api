@@ -199,7 +199,7 @@ class SellingReportHelper
         // promo , kupon and membership
         $coupon = $orderDetail->selectRaw('SUM(coupon_amount) as coupon')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
         $promo = $orderDetail->selectRaw('SUM(promo_amount) as promo')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
-        $membership = $orderDetail->selectRaw('SUM(membership_diskon_amount) as membership')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+        $membership = $orderDetail->selectRaw('SUM(membership_discount_amount) as membership')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
 
         $result = [
             'topOrder' => intval($order->max('final_amount')),
