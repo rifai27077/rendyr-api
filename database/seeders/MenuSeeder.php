@@ -124,7 +124,7 @@ class MenuSeeder extends Seeder
         // hide
         DB::table('menus')->insert([
             'name' => 'Atur Tipe Promo',
-            'menu_group_id' => 12,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
             'menu_type_id' => 2,
             'navigation_to' => '/promo-type/',
             'icon_url' => 'fas fa-tag',
@@ -358,7 +358,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Atur Struk',
-            'menu_group_id' => 12,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
             'menu_type_id' => 2,
             'navigation_to' => '/struct/',
             'icon_url' => 'fas fa-file-invoice',
@@ -373,7 +373,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Atur Meja',
-            'menu_group_id' => 12,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
             'menu_type_id' => 2,
             'navigation_to' => '/table/',
             'icon_url' => 'fas fa-chair',
@@ -430,7 +430,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Atur Kendaraan',
-            'menu_group_id' => 12,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
             'menu_type_id' => 2,
             'navigation_to' => '/vehicle/',
             'icon_url' => 'fas fa-truck',
@@ -845,7 +845,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Atur Printer',
-            'menu_group_id' => 12,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
             'menu_type_id' => 2,
             'navigation_to' => '/printer-setting/',
             'icon_url' => 'fas fa-print',
@@ -860,7 +860,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Atur Pin Outlet',
-            'menu_group_id' => 12,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
             'menu_type_id' => 2,
             'navigation_to' => '/outlet-pin/',
             'icon_url' => 'fas fa-lock',
@@ -875,7 +875,7 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Atur Fitur Outlet',
-            'menu_group_id' => 12,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
             'menu_type_id' => 2,
             'navigation_to' => '/outlet-features/',
             'icon_url' => 'fas fa-cogs',
@@ -1079,6 +1079,17 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fab fa-youtube',
             'android_icon' => '@drawable/ic_youtube_brands',
             'order' => 3
+        ]);
+
+        // tax & discount settings
+        DB::table('menus')->insert([
+            'name' => 'Atur Pajak & Diskon',
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
+            'menu_type_id' => 2,
+            'navigation_to' => '/tax-setting/',
+            'icon_url' => 'far fa-cogs',
+            'android_icon' => '@drawable/ic_cogs_solid',
+            'order' => 8
         ]);
 
     }

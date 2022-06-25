@@ -397,7 +397,11 @@ class CashierHelper
                 $orderDetail->unit_amount = $unitAmount;
                 $orderDetail->promo_amount = $item['product_promo'];
                 $orderDetail->total_amount = $item['subtotal'];
-                $orderDetail->tax_amount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                if ($order->tax_amount != 0) {
+                    $orderDetail->tax_amount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                } else {
+                    $orderDetail->tax_amount = $order->tax_amount;
+                }
                 // coupon
                 if ($order->coupon) {
                     $couponAmount = $order->coupon->amount;

@@ -111,11 +111,6 @@ class UserController extends Controller
             // return datatable
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'user';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.user_management_action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
                 ->addColumn('user_role_name', function ($data) {
                     return $data->userXRole->role->name ?? '';
                 })
