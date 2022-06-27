@@ -3,10 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\AuthHelper;
-use App\Helpers\UsageHelper;
-use App\Helpers\BillingHelper;
 use App\Helpers\Constant;
-use App\Helpers\ProductHelper;
 use App\Helpers\EmailActivationHelper;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -15,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Mail\ResetPasswordEmail;
 use App\Rules\EmailIsActive;
 use App\Models\EmailActivationCode;
-use App\Models\Outlet;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -74,114 +71,22 @@ class AuthController extends Controller
         // validation
         $validator = $this->registerValidation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            $user = User::where('email', $req->email)->first();
-            if ($user == null) {
-                $arr = EmailActivationHelper::createCompleteUserAccount($req, $user);
-            } else {
-                $arr = EmailActivationHelper::continueCompleteUserAccount($req, $user);
-            }
-            $token = $arr['user']->createToken('KasairToken');
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Pembuatan Akun Berhasil, Check Email Anda Untuk Aktivasi Akun',
-                'token' => $token->accessToken,
-                'user_id' => $arr['user']->id,
-                'user_name' => explode(' ', $arr['user']->name)[0],
-                'unique' => $arr['activation']->token,
-                'user_role_id' => $arr['user']->userXRole->role_id,
-                'user_role_name' => $arr['user']->userXRole->role->name,
-                'company_id' => $arr['user']->outlet->company_id ?? '',
-                'outlet_id' => $arr['user']->outlet_id,
-                'outlet_name' => $arr['user']->outlet->name ?? '',
-                'tax' => 0,
-                'tax_amount' => 0,
-                'is_open' => 1
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $user = User::where('email', $req->email)->first();
+        $arr = EmailActivationHelper::createCompleteUserAccount($req, $user);
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Pembuatan Akun Berhasil',
+            'company_id' => $arr['user']->outlet->company_id ?? '',
+            'unique' => $arr['activation']->token,
+        ]);
     }
 
     // sign in
     public function signIn(Request $req)
     {
-        // validation
         $validator = $this->signInvalidation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            // check user
-            $expired = false;
-            $user = User::where('email', $req->email)->first();
-            if (!empty($user)) {
-                // set fcm token
-                if ($req->has('fcm_token') && $req->fcm_token != "" && $req->fcm_token != $user->fcm_token) {
-                    AuthHelper::setFcmToken($req->fcm_token ?? "", $user);
-                }
-                // get subscribe status
-                $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
-                $dayDiff = $subscriptionStatus['day_diff'];
-                if ($user->is_active == 0) {
-                    return response()->json([
-                        'title' => 'error',
-                        'message' => 'Akun Belum Diaktivasi',
-                    ], 422);
-                }
-                if ($dayDiff < 0) {
-                    $expired = true;
-                }
-                // verify password
-                if (Hash::check($req->password, $user->password)) {
-                    // update product rate
-                    ProductHelper::rated($user->outlet_id);
-                    // decrease voucher usage
-                    UsageHelper::decreaseSubscribeVoucher($user);
-                    $token = $user->createToken('KasairToken');
-                    $activePeriod = 0;
-                    if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR) {
-                        $activePeriod = $user->outlet->active_period ?? 0;
-                    }
-                    // return response
-                    return response()->json([
-                        'title' => 'success',
-                        'message' => 'Sign In Berhasil',
-                        'token' => $token->accessToken,
-                        'user_id' => $user->id,
-                        'user_name' => explode(" ", $user->name)[0],
-                        'user_email' => $user->email,
-                        'user_role_id' => $user->userXRole->role_id,
-                        'user_role_name' => $user->userXRole->role->name,
-                        'outlet_id' => $user->outlet_id,
-                        'outlet_name' => $user->outlet->name,
-                        'outlet_phone' => $user->outlet->phone,
-                        'tax' => $user->outlet->enable_tax,
-                        'tax_amount' => $user->outlet->tax_amount,
-                        'back_office_tax' => $user->outlet->back_office_enable_tax,
-                        'back_office_tax_amount' => $user->outlet->back_office_tax_amount,
-                        'membership_discount' => $user->outlet->membership_discount,
-                        'is_open' => $user->outlet->is_open,
-                        'end_date' => $user->outlet->end_date,
-                        'company_id' => $user->outlet->company_id,
-                        'expired' => $expired,
-                        'active_period' => $activePeriod,
-                        'outlet_count' => Outlet::where('company_id', $user->outlet->company_id)->count(),
-                        'feature_setting' => $user->outlet->feature_setting,
-                        'feature_preset' => $user->outlet->feature_preset ?? 1
-                    ]);
-                }
-                return response()->json([
-                    'title' => 'error',
-                    'message' => 'Password tidak valid',
-                ], 422);
-            } else {
-                return response()->json([
-                    'title' => 'error',
-                    'message' => 'Email tidak terdaftar',
-                ], 422);
-            }
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        return AuthHelper::signIn($req, $req->email, $req->password, Constant::$AUTH_LOGIN);
     }
 
     // reset password
@@ -190,42 +95,38 @@ class AuthController extends Controller
         // validation
         $validator = $this->resetPasswordValidation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            $activate = EmailActivationCode::where('code', $req->verification_code)->first();
-            if ($activate != null) {
-                if (date('Y-m-d') > $activate->expired_at) {
-                    // Delete Code
-                    $activate->delete();
-                    return response()->json([
-                        'expired' => true,
-                        'title' => 'error',
-                        'message' => 'Kode Sudah Kadaluarsa',
-                    ], 422);
-                } else {
-                    // Update User Password
-                    User::whereId($activate->user_id)->update([
-                        'password' => Hash::make($req->password)
-                    ]);
-                    // Delete Code
-                    $activate->delete();
-                    // Return Success Message
-                    return response()->json([
-                        'title' => 'success',
-                        'message' => 'Penggantian Password Berhasil',
-                    ]);
-                }
-            } else {
-                return response()->json([
-                    'invalid' => true,
-                    'title' => 'Gagal',
-                    'message' => 'Kode Tidak Valid',
-                ], 422);
-            }
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        $activate = EmailActivationCode::where('code', $req->verification_code)->first();
+        if (!$activate) {
+            return response()->json([
+                'invalid' => true,
+                'title' => 'Gagal',
+                'message' => 'Kode Tidak Valid',
+            ], 422);
         }
+        if (date('Y-m-d') > $activate->expired_at) {
+            // delete code
+            $activate->delete();
+            return response()->json([
+                'expired' => true,
+                'title' => 'error',
+                'message' => 'Kode Sudah Kadaluarsa',
+            ], 422);
+        }
+        return DB::transaction(function () use ($req, $activate) {
+            $user = User::find($activate->user_id);
+            if (!$user)
+                return response()->make('', 204);
+            $user->password = Hash::make($req->password);
+            $user->save();
+            // delete code
+            $activate->delete();
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Penggantian Password Berhasil',
+            ]);
+        });
     }
-
 
     // authorize void
     public function authorizeVoid(Request $req, $outletId)
@@ -331,4 +232,5 @@ class AuthController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

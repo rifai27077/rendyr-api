@@ -363,7 +363,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/expense-category/{id}', 'ExpenseCategoryController@update');
     // Delete Data
     $router->delete('/expense-category/{id}', 'ExpenseCategoryController@delete');
-    
+
 
     /**
      * Inventory Route
@@ -501,10 +501,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Get Aside Menu
     $router->get('/menu-master/{id}', 'MenuController@get_master');
     // Get Sidebar Menu
-    $router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
-    $router->get('/new-menu-burger/{id}', 'MenuController@getNewSidebar');
+    $router->get('/menu-burger/{id}/{outletId}', 'MenuController@getSidebar');
+    $router->get('/new-menu-burger/{id}/{outletId}', 'MenuController@getSidebar');
     // Get Sidebar Menu
-    $router->get('/menu-android/{id}', 'MenuController@getSidebarAndroid');
+    $router->get('/menu-android/{id}/{outletId}', 'MenuController@getSidebar');
     // Get sidebar laporan/report
     $router->get('/menu-report/{id}', 'MenuController@get_report');
     // Get Vendor Menu

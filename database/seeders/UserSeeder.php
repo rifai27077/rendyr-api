@@ -28,16 +28,6 @@ class UserSeeder extends Seeder
         $db->description = 'Akun Vendor Kasair';
         $db->save();
 
-        // $db = new User;
-        $db->profile_image = 'kasair/image/profile/default-profile.svg';
-        // $db->outlet_id = 1;
-        // $db->name = 'Kasair Support';
-        // $db->is_active = 1;
-        // $db->email = 'support@email.com';
-        // $db->absence_pin = '111111';
-        // $db->description = 'Akun Vendor Kasair';
-        // $db->save();
-
         $db = new User;
         $db->profile_image = 'kasair/image/profile/default-profile.svg';
         $db->outlet_id = 2;
@@ -98,4 +88,5 @@ class UserSeeder extends Seeder
         $db->description = 'Akun siti';
         $db->save();
     }
+
 }

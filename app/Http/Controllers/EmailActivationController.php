@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\AuthHelper;
+use App\Helpers\Constant;
 use App\Helpers\EmailActivationHelper;
 use App\Mail\SuccessActivationEmail;
 use App\Models\Company;
@@ -13,13 +14,14 @@ use App\Models\User;
 use App\Rules\CompanyReferalCode;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class EmailActivationController extends Controller
 {
 
-    // Check Token
+    // check token
     public function checkToken(Request $req)
     {
         $data = EmailActivationCode::where('token', $req->unique)->first();
@@ -31,7 +33,19 @@ class EmailActivationController extends Controller
         return response()->json($return);
     }
 
-    // Password Validation
+    private function activateValidation(Request $req)
+    {
+        return Validator::make($req->all(), [
+            'password' => 'required|min:4|confirmed',
+            'referal_code' => ['nullable', new CompanyReferalCode($req->company_id)],
+        ], [
+            'password.required' => 'Password Harus Diisi',
+            'password.min' => 'Password Minimal 4 Digit',
+            'password.confirmed' => 'Konfirmasi Password Tidak Sesuai'
+        ]);
+    }
+
+    // password form validation
     public function passwordValidation(Request $req)
     {
         $validator = Validator::make($req->all(), [
@@ -47,7 +61,7 @@ class EmailActivationController extends Controller
         return response()->json(['title' => 'success']);
     }
 
-    // outlet pin validation
+    // outlet pin form validation
     public function outletPinValidation(Request $req)
     {
         $validator = Validator::make($req->all(), [
@@ -64,7 +78,7 @@ class EmailActivationController extends Controller
         return response()->json(['title' => 'success']);
     }
 
-    // Code Validation
+    // activation code form validation
     public function codeValidation(Request $req)
     {
         $validator = Validator::make($req->all(), [
@@ -107,23 +121,12 @@ class EmailActivationController extends Controller
         }
     }
 
-
-    // Activate Account
+    // activate account
     public function activate(Request $req)
     {
-        $validator = Validator::make($req->all(), [
-            'password' => 'required|min:4|confirmed',
-            'referal_code' => ['nullable', new CompanyReferalCode($req->company_id)],
-        ], [
-            'password.required' => 'Password Harus Diisi',
-            'password.min' => 'Password Minimal 4 Digit',
-            'password.confirmed' => 'Konfirmasi Password Tidak Sesuai'
-        ]);
-        // fail
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        try {
+        $validator = $this->activateValidation($req);
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
+        return DB::transaction(function () use ($req) {
             $activate = EmailActivationCode::where('token', $req->token)->first();
             // activate account
             $user = User::where('email', $activate->email)->first();
@@ -137,38 +140,33 @@ class EmailActivationController extends Controller
             $outlet->address = $req->address;
             $outlet->save();
             // update company referal code
-            $isReferalDiscount = 0;
             if ($req->referal_code != '') {
                 $company = Company::find($outlet->company_id);
                 $company->referal_code = $req->referal_code;
                 $company->save();
-                $isReferalDiscount = 1;
             }
             // delete not activated account
             $user = User::where([
                 ['email', $activate->email],
                 ['is_active', 0]
             ])->delete();
-            // inform user by email
-            $data = [
-                'name' => $newUser->name,
-                'purpose' => 'new-account',
-                'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233'),
-                'absence_pin' => $newUser->absence_pin
-            ];
-            Mail::to($activate->email)->send(new SuccessActivationEmail($data));
+            try {
+                // inform user via email
+                Mail::to($activate->email)->send(new SuccessActivationEmail([
+                    'name' => $newUser->name,
+                    'purpose' => 'new-account',
+                    'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233'),
+                    'absence_pin' => $newUser->absence_pin
+                ]));
+            } catch (\Exception $e) {
+                // TODO send email to cronjob
+            }
             // delete activation code
             $activate->delete();
             // response
-            $auth = AuthHelper::signIn($activate->email, $req->password);
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Kode Valid',
-                'data' => $auth,
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+            $auth = AuthHelper::signIn($req, $activate->email, $req->password, Constant::$AUTH_ACTIVATION);
+            return $auth;
+        });
     }
 
 }

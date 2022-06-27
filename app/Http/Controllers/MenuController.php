@@ -47,68 +47,24 @@ class MenuController extends Controller
         }
     }
 
-
-
-    //Master
+    // Master
     public function get_master($id)
     {
         try {
-
             $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
                 $role->where('role_id', $id);
             })->where('menu_type_id', 3)->orderBy('order', 'asc')->get();
-
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
 
-    public function get_sidebar($id)
+    public function getSidebar($id, $outletId)
     {
-        try {
-            // Query Data
-            $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
-                $role->where('role_id', $id);
-            })->where('menu_type_id', 2)->orderBy('order', 'ASC')->get();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function getNewSidebar($id)
-    {
-        try {
-            $data = MenuGroup::with(['menus' => function ($query) use ($id) {
-                MenuHelper::menuEagerLoad($query, $id);
-            }])->whereHas('menus', function (Builder $query) use ($id) {
-                MenuHelper::menuEagerLoad($query, $id);
-            })->get();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function getSidebarAndroid($id)
-    {
-        try {
-            $data = MenuGroup::with(['menus' => function ($query) use ($id) {
-                MenuHelper::menuEagerLoad($query, $id);
-            }])->whereHas('menus', function (Builder $query) use ($id) {
-                MenuHelper::menuEagerLoad($query, $id);
-            })->get();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        return response()->json(MenuHelper::getSidebar($id, $outletId));
     }
 
     public function get_report($id)
