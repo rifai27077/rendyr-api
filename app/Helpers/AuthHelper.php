@@ -74,6 +74,7 @@ class AuthHelper
                 'active_period' => $activePeriod,
                 'feature_setting' => $user->outlet->feature_setting,
                 'feature_preset' => $user->outlet->feature_preset ?? 1,
+                'accessable_menu_dir' => json_encode(MenuHelper::getAccessableMenuDir($user->userXRole->role_id))
             ]);
         }
         return response()->json([

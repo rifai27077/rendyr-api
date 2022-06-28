@@ -34,10 +34,8 @@ return [
     // 'allowed_origins' => ['*'],
     'allowed_origins' => [
         env('CORS'),
-        'https://app.kasair.id',
         'https://self-service.kasair.id',
         'https://payment.wellmagicmediadigital.com/',
-        'http://localhost',
     ],
 
     /*
