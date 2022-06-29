@@ -26,7 +26,6 @@ $router->post('/auth/reset-password', 'AuthController@resetPassword');
 // Logout Route
 $router->post('/logout/{user_id}', 'AuthController@logout');
 
-
 // SplashScreen Route
 $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
 $router->get('/splash-screen/get-selected-image-register-page', 'LoginSplashScreenController@getSelectedImageRegisterPage');
@@ -71,10 +70,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile');
     $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
-
     // Authorize Void Route
     $router->post('/auth/authorize-void/{outletId}', 'AuthController@authorizeVoid');
-
+    // Reset Outlet Pin
+    $router->post('/auth/reset-outlet-pin/verification-code', 'AuthController@getResetOutletPinCode');
+    $router->post('/auth/reset-outlet-pin', 'AuthController@resetOutletPin');
 
     /**
      * Bank Route
@@ -222,7 +222,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Company Route
      */
     $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
-    $router->get('/company/get-outlet-list-except/{id}', 'CompanyController@getOutletListExcept');
     $router->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
     $router->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
     $router->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');
@@ -541,7 +540,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Access Right Store
     $router->post('/access-right', 'AccessRightController@store');
     // Access Right Delete
-    $router->post('/access-right/{menu_id}/{role_id}/{outlet_id}', 'AccessRightController@delete');
+    $router->delete('/access-right/{menu_id}/{role_id}/{outlet_id}', 'AccessRightController@delete');
 
     /**
      * Message Route

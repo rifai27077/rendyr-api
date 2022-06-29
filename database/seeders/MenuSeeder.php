@@ -1136,5 +1136,16 @@ class MenuSeeder extends Seeder
             'order' => 9
         ]);
 
+        // access right
+        DB::table('menus')->insert([
+            'name' => 'Atur Satuan Produk',
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
+            'menu_type_id' => 2,
+            'navigation_to' => '/uom/',
+            'icon_url' => 'fas fa-balance-scale',
+            'android_icon' => '@drawable/ic_cogs_solid',
+            'order' => 10
+        ]);
+
     }
 }

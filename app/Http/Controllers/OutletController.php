@@ -455,51 +455,50 @@ class OutletController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        try {
-            // Change Outlet Status
-            $outlet = Outlet::find($id);
-            $outlet->is_open = $req->status;
-            $outlet->save();
-            $reportData = [];
-            if ($outlet->is_open == 1) {
-                $message = 'Outlet Berhasil Di Buka';
-                SellingReportHelper::insertOpeningReport($req, $id);
-            } else {
-                SellingReportHelper::insertClosingReport($req, $id);
-                if ($req->print_report == 1) {
-                    $reportData = SellingReportHelper::getClosingReport($id);
-                }
-                if ($req->send_report == 1) {
-                    $order = SellingReportHelper::getTodaySelling($outlet->id);
-                    $data = [
+        // Change Outlet Status
+        $outlet = Outlet::find($id);
+        $outlet->is_open = $req->status;
+        $outlet->save();
+        $reportData = [];
+        if ($outlet->is_open == 1) {
+            $message = 'Outlet Berhasil Di Buka';
+            SellingReportHelper::insertOpeningReport($req, $id);
+        } else {
+            SellingReportHelper::insertClosingReport($req, $id);
+            if ($req->print_report == 1) {
+                $reportData = SellingReportHelper::getClosingReport($id);
+            }
+            if ($req->send_report == 1) {
+                $order = SellingReportHelper::getTodaySelling($outlet->id);
+                // get owner email
+                $owner = User::where([
+                    ['outlet_id', $outlet->id],
+                ])->whereHas('userXRole', function (Builder $query) {
+                    $query->where('role_id', Constant::$ROLE_OWNER);
+                })->orderBy('created_at', 'ASC')->limit(1)->first();
+                try {
+                    // send mail to owner
+                    Mail::to($owner->email)->send(new DailyReportEmail([
                         'outlet_name' => $outlet->name,
                         'orders' => $order,
-                        'summary' => $order->sum('final_amount')
-                    ];
-                    // get owner email
-                    $owner = User::where([
-                        ['outlet_id', $outlet->id],
-                    ])->whereHas('userXRole', function (Builder $query) {
-                        $query->where('role_id', Constant::$ROLE_OWNER);
-                    })->orderBy('created_at', 'ASC')->limit(1)->first();
-                    // send mail to owner
-                    Mail::to($owner->email)->send(new DailyReportEmail($data));
-                    $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
-                } else {
-                    $message = 'Outlet Berhasil Di Tutup';
+                        'summary' => $order->sum('final_amount'),
+                        'kasair_logo' => env('KASAIR_LOGO')
+                    ]));
+                } catch (\Exception $e) {
+                    // cronjob email
                 }
+                $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
+            } else {
+                $message = 'Outlet Berhasil Di Tutup';
             }
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => $message,
-                'report_data' => $reportData,
-                'is_open' => $outlet->is_open
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
         }
+        // Return Success Message
+        return response()->json([
+            'title' => 'success',
+            'message' => $message,
+            'report_data' => $reportData,
+            'is_open' => $outlet->is_open
+        ]);
     }
 
     // Change Status Outlet

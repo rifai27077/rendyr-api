@@ -414,7 +414,17 @@ class MenuXRoleSeeder extends Seeder
             'role_id' => 1
         ]);
 
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 87,
+            'role_id' => 1
+        ]);
+
         // ===================== Staf Admin ==================
+
+        DB::table('menu_x_role')->insert([
+            'menu_id' => 87,
+            'role_id' => 6
+        ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 77,

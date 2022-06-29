@@ -25,7 +25,11 @@ class RoleController extends Controller
     public function index(Request $req)
     {
         try {
-            $data = Role::all();
+            $data = new Role;
+            if ($req->excepts) {
+                $data = $data->whereNotIn('id', $req->excepts);
+            }
+            $data = $data->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('created_at', function ($data) {

@@ -156,7 +156,8 @@ class EmailActivationController extends Controller
                     'name' => $newUser->name,
                     'purpose' => 'new-account',
                     'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233'),
-                    'absence_pin' => $newUser->absence_pin
+                    'absence_pin' => $newUser->absence_pin,
+                    'kasair_logo' => env('KASAIR_LOGO')
                 ]));
             } catch (\Exception $e) {
                 // TODO send email to cronjob

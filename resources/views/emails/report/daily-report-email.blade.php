@@ -4,6 +4,19 @@
         font-family: 'Poppins', sans-serif;
     }
 
+    .image {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        margin: auto;
+    }
+
     /* Main Layout Style */
     table.inner-body {
         width: 900px !important;
@@ -42,7 +55,6 @@
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
     }
-
 </style>
 @component('mail::layout')
 
@@ -75,7 +87,7 @@
                         </thead>
                         <tbody>
                             @php
-                            $i = 1
+                                $i = 1;
                             @endphp
                             @foreach ($data['orders'] as $order)
                                 <tr>
@@ -84,17 +96,19 @@
                                     <td>{{ $order->product_name }}</td>
                                     <td>{{ $order->quantity }}</td>
                                     <td>{{ number_format($order->amount - $order->promo_amount, null, null, '.') }}</td>
-                                    <td>{{ number_format(($order->total_amount - ($order->promo_amount * $order->quantity)), null, null, '.') }}</td>
+                                    <td>{{ number_format($order->total_amount - $order->promo_amount * $order->quantity, null, null, '.') }}
+                                    </td>
                                     <td>{{ number_format($order->tax_amount, null, null, '.') }}</td>
                                     <td>{{ number_format($order->final_amount, null, null, '.') }}</td>
                                 </tr>
                                 @php
-                                $i++
+                                    $i++;
                                 @endphp
                             @endforeach
                             <tr>
                                 <td style="color: black">Keseluruhan</td>
-                                <td style="color: black" colspan="7">Rp {{ number_format($data['summary'], null, null, '.') }}</td>
+                                <td style="color: black" colspan="7">Rp {{ number_format($data['summary'], null, null, '.') }}
+                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -111,7 +125,11 @@
     {{-- Footer --}}
     @slot('footer')
         @component('mail::footer')
-            <img src="http://dev-kasair-api.wellmagicteam.com/image/logo/kasair_header.png" alt="" srcset="" width="120px">
+            <div class="d-flex align-items-center image-container">
+                <div style='height: 150px; width: 150px; position: relative'>
+                    <img src="{{ $data['kasair_logo'] }}" alt="" class="image text-center">
+                </div>
+            </div>
             <div style="text-align: center">&copy; 2021 KASAIR ALL Rights Reserved</div>
         @endcomponent
     @endslot
