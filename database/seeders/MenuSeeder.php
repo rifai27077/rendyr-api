@@ -1127,7 +1127,7 @@ class MenuSeeder extends Seeder
 
         // access right
         DB::table('menus')->insert([
-            'name' => 'Atur Akses Menu',
+            'name' => 'Atur Hak Akses',
             'menu_group_id' => Constant::$GROUP_PENGATURAN,
             'menu_type_id' => 2,
             'navigation_to' => '/access-right/',

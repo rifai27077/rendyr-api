@@ -428,7 +428,8 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 77,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
@@ -443,22 +444,26 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 2,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 4,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1,
         ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 6,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1,
         ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 7,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
@@ -483,7 +488,8 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 12,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
@@ -498,7 +504,8 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 15,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
@@ -563,7 +570,8 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 31,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
@@ -618,13 +626,9 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 51,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
-
-        // DB::table('menu_x_role')->insert([
-        //     'menu_id' => 52,
-        //     'role_id' => 6
-        // ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 54,
@@ -638,22 +642,26 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 56,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 57,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 58,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 59,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
@@ -703,7 +711,8 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 73,
-            'role_id' => 6
+            'role_id' => 6,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
@@ -745,12 +754,14 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 2,
-            'role_id' => 2
+            'role_id' => 2,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 4,
-            'role_id' => 2
+            'role_id' => 2,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([
@@ -775,7 +786,8 @@ class MenuXRoleSeeder extends Seeder
 
         DB::table('menu_x_role')->insert([
             'menu_id' => 15,
-            'role_id' => 2
+            'role_id' => 2,
+            'is_default' => 1
         ]);
 
         DB::table('menu_x_role')->insert([

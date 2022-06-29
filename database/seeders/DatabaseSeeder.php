@@ -54,6 +54,7 @@ class DatabaseSeeder extends Seeder
         $this->call(MenuGroupSeeder::class);
         $this->call(MenuSeeder::class);
         $this->call(MenuXRoleSeeder::class);
+        $this->call(MenuXRoleAdvanceSeeder::class);
 
         // Master Outlet Seed
         $this->call(VehicleTypeSeeder::class);

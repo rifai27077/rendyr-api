@@ -235,7 +235,7 @@ class AuthController extends Controller
         $validator = Validator::make($req->all(), [
             'email' => 'required|email:rfc,dns|exists:users,email'
         ], [
-            'required' => 'Kolom harus diisi',
+            'required' => 'Email harus diisi',
             'email' => 'Email tidak valid',
             'exists' => 'Email tidak terdaftar'
         ]);

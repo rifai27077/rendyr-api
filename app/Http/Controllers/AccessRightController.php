@@ -31,11 +31,11 @@ class AccessRightController extends Controller
             $data = MenuGroup::all();
             $item = [];
             $menuGroup = MenuGroup::all();
-            foreach($menuGroup as $parent){
+            foreach ($menuGroup as $parent) {
                 array_push($item, $parent);
                 $parent['is_parent'] = 1;
                 $menu = Menu::where('menu_group_id', $parent->id)->get();
-                foreach($menu as $children){
+                foreach ($menu as $children) {
                     $children['is_parent'] = 0;
                     array_push($item, $children);
                 }
@@ -80,7 +80,7 @@ class AccessRightController extends Controller
         try {
 
             // Query Data
-            $data = Menu::whereHas('menuXRole', function(Builder $query) use ($req){
+            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
                 $query->where('outlet_id', $req->outlet_id)->where('role_id', $req->role_id);
             })->get();
 
@@ -113,20 +113,18 @@ class AccessRightController extends Controller
 
     public function getDefaultRoleAccess(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = Menu::whereHas('menuXRole', function(Builder $query) use ($req){
-                $query->where('role_id', $req->role_id)->where('outlet_id', 0);
-            })->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        // Query Data
+        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
+            $query->where('role_id', $req->role_id)->where('outlet_id', 0);
+        })->get()->transform(function ($item) use ($req) {
+            $item->is_default = MenuXRole::where([
+                ['menu_id', $item->id],
+                ['role_id', $req->role_id]
+            ])->first()->is_default;
+            return $item;
+        });
+        // Return JSON
+        return response()->json($data);
     }
 
 }
