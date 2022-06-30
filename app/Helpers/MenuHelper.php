@@ -10,18 +10,33 @@ use Illuminate\Database\Eloquent\Builder;
 class MenuHelper
 {
 
-    public static function menuEagerLoad($query, $roleId, $outletId, $exist)
+    public static function menuEagerLoad($query, $roleId, $outletId, $exist, $ids = null)
     {
-        $query->whereHas('menuXRole', function (Builder $role) use ($roleId, $outletId, $exist) {
-            if ($exist) {
+        if ($ids)
+            $query = $query->whereIn('id', $ids);
+        $query->where('menu_type_id', 2)->whereHas('menuXRole', function (Builder $role) use ($roleId, $outletId, $exist) {
+            if ($exist)
                 $role->where([
                     ['role_id', $roleId],
                     ['outlet_id', $outletId]
                 ]);
-            } else {
+            else
                 $role->where('role_id', $roleId);
-            }
-        })->where('menu_type_id', 2)->orderBy('order');
+        });
+        if ($ids)
+            return $query;
+        else
+            $query->orderBy('order');
+    }
+
+    public static function getAccessableMenuDir($roleId, $outletId)
+    {
+        return Menu::select('navigation_to')->where('menu_type_id', 2)->whereHas('menuXRole', function (Builder $query) use ($roleId, $outletId) {
+            $query->where([
+                ['role_id', $roleId],
+                ['outlet_id', $outletId]
+            ]);
+        })->get()->pluck('navigation_to');
     }
 
     public static function getSidebar($roleId, $outletId)
@@ -38,12 +53,4 @@ class MenuHelper
         })->get();
         return $data;
     }
-
-    public static function getAccessableMenuDir($roleId)
-    {
-        return Menu::select('navigation_to')->whereHas('menuXRole', function (Builder $query) use ($roleId) {
-            $query->where('role_id', $roleId);
-        })->get()->pluck('navigation_to');
-    }
-
 }

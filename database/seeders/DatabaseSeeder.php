@@ -53,6 +53,7 @@ class DatabaseSeeder extends Seeder
         $this->call(MenuTypeSeeder::class);
         $this->call(MenuGroupSeeder::class);
         $this->call(MenuSeeder::class);
+        $this->call(NavbarMenuSeeder::class);
         $this->call(MenuXRoleSeeder::class);
         $this->call(MenuXRoleAdvanceSeeder::class);
 

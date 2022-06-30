@@ -15,6 +15,10 @@ class TestController extends Controller
         return 'API TEST';
     }
 
+    public function testing3()
+    {
+    }
+
     public function testing()
     {
         $arr = [];

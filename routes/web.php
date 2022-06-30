@@ -20,9 +20,11 @@
 // Sign In Route
 $router->post('/auth/sign-in', 'AuthController@signIn');
 $router->post('/auth/register', 'AuthController@register');
+
 // Reset Password
-$router->post('/auth/reset-password/verification-code', 'AuthController@getResetPasswordCode');
-$router->post('/auth/reset-password', 'AuthController@resetPassword');
+$router->post('/auth/reset-password/verification-code', 'ResetPasswordController@sendVerificationCode');
+$router->post('/auth/reset-password', 'ResetPasswordController@resetPassword');
+
 // Logout Route
 $router->post('/logout/{user_id}', 'AuthController@logout');
 
@@ -37,6 +39,7 @@ $router->get('/splash-screen/get-selected-image-register-page', 'LoginSplashScre
 
 // Check Token
 $router->get('/email-activation/check-token', 'EmailActivationController@checkToken');
+
 // Activate Account
 $router->post('/email-activation', 'EmailActivationController@activate');
 $router->post('/email-activation/code-validation', 'EmailActivationController@codeValidation');
@@ -72,9 +75,10 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Authorize Void Route
     $router->post('/auth/authorize-void/{outletId}', 'AuthController@authorizeVoid');
+
     // Reset Outlet Pin
-    $router->post('/auth/reset-outlet-pin/verification-code', 'AuthController@getResetOutletPinCode');
-    $router->post('/auth/reset-outlet-pin', 'AuthController@resetOutletPin');
+    $router->post('/auth/reset-outlet-pin/verification-code', 'ResetOutletPinController@sendVerificationCode');
+    $router->post('/auth/reset-outlet-pin', 'ResetOutletPinController@resetOutletPin');
 
     /**
      * Bank Route
@@ -507,7 +511,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Get sidebar laporan/report
     $router->get('/menu-report/{id}', 'MenuController@get_report');
     // Get Vendor Menu
-    $router->get('/menu-vendor/{roleId}', 'MenuController@get_vendor');
+    $router->get('/menu-vendor/{roleId}/{outletId}', 'MenuController@get_vendor');
 
     // get Vendor Setting aside
     $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
@@ -523,6 +527,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menus/get-business-menu', 'MenuController@getBusinessMenu');
     $router->get('/menus/get-sales-menu', 'MenuController@getSalesMenu');
     $router->get('/menus/get-hint/{id}', 'MenuController@getHint');
+
+    // Navbar Menu
+    $router->get('/navbar-menus/{roleId}/{outletId}', 'NavbarMenuController@fetch');
 
     // Check User Access
     // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
