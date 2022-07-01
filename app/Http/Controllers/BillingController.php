@@ -100,7 +100,7 @@ class BillingController extends Controller
                     return $data->subscriptionPackage->name ?? '';
                 })
                 ->addColumn('isExpired', function ($data) {
-                    if ($data->end_date < Carbon::now()->format('Y-m-d H:i:s')) {
+                    if ($data->end_date < Carbon::now()->format('Y-m-d H:i:s') && $data->workstate_name != "Paid") {
                         return 1;
                     } else {
                         return 0;
