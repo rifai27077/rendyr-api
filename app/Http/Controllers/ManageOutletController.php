@@ -32,7 +32,7 @@ class ManageOutletController extends Controller
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }
             if ($req->interaction) {
-                $data->where(function ($query) use ($req){
+                $data->where(function ($query) use ($req) {
                     if ($req->interaction == "s1") {
                         $query->where('interaction_status', 'not like', '%1%');
                     }
@@ -46,7 +46,7 @@ class ManageOutletController extends Controller
                         $query->has('billings')->where('active_period', '>', 0)->where('interaction_status', 'not like', '%4%');
                     }
                     if ($req->interaction == "s5") {
-                        $query->has('billings')->where('active_period', 0);
+                        $query->has('billings')->where('active_period', -1);
                     }
                 });
             }
@@ -161,6 +161,69 @@ class ManageOutletController extends Controller
         }
     }
 
+    // Get By Id
+    public function getById(Request $req, $outlet_id)
+    {
+        try {
+            // Query data
+            $data = Outlet::with('company')->whereId($outlet_id)->get()->transform(function ($item) {
+                // $ownerEmail = User::where([
+                //     ['is_owner', 1],
+                //     ['outlet_id', $item->id]
+                // ])->first();
+                // $item['owner_email'] = $ownerEmail->email ?? '';
+
+                if ($item->has('users')) {
+                    $firstOutlet = Outlet::where('company_id', $item->company_id)->orderBy('id', 'ASC')->first();
+                } else {
+                    $firstOutlet = $item;
+                }
+                $owner = User::where([
+                    ['is_owner', 1],
+                    ['outlet_id', $firstOutlet->id]
+                ])->first();
+                if ($owner) {
+                    $item['owner_email'] = $owner->email ?? '';
+                } else {
+                    $item['owner_email'] = '-';
+                }
+
+                $item['total_interaction'] = $item->interactions->count();
+                $item->is_suspended == 1 ? $status = 'Diblokir' : $status = 'Aktif';
+                $item['suspend_status'] = $status;
+
+                $interactionStatus = json_decode($item->interaction_status);
+                sort($interactionStatus);
+                $interactionStatusDisplay = [];
+                for ($a = 0; $a < count($interactionStatus); $a++) {
+                    if ($interactionStatus[$a] == 1) {
+                        array_push($interactionStatusDisplay, "Sapaan 1");
+                    }
+                    if ($interactionStatus[$a] == 2) {
+                        array_push($interactionStatusDisplay, "Sapaan 2");
+                    }
+                    if ($interactionStatus[$a] == 3) {
+                        array_push($interactionStatusDisplay, "Sapaan 3");
+                    }
+                    if ($interactionStatus[$a] == 4) {
+                        array_push($interactionStatusDisplay, "Sapaan 4");
+                    }
+                    if ($interactionStatus[$a] == 5) {
+                        array_push($interactionStatusDisplay, "Sapaan 5");
+                    }
+                }
+                $item['interaction_status_display'] = $interactionStatusDisplay;
+
+                return $item;
+            });
+
+            // Response
+            return response()->json($data[0]);
+        } catch (\Exception $e) {
+            // return error
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
     // Suspend Outlet
     public function suspend(Request $req, $outlet_id)

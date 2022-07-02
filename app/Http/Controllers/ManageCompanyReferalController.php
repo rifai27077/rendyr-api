@@ -38,19 +38,20 @@ class ManageCompanyReferalController extends Controller
         try {
 
             // Query Data
-            // $data = CompanyReferal::where('id', '!=', 1);
+            // $companyReferal = CompanyReferal::groupBy('company_id')->orderBy('id', 'DESC')->get();     
+            // dd($companyReferal);
+
             $data = Company::where('id', '!=', 1);
-
-
-            if ($req->startDate && $req->endDate) {
-                $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
+            $data = [];
+            $original = Company::where('id', '!=', 1)->get();
+            foreach($original as $ori){
+                $ori['total_fee'] = $ori->totalFee()->first()->total_fee ?? 0;
+                if($ori['total_fee'] != 0){
+                    array_push($data, $ori);
+                }
             }
 
-            // if ($req->company_id) {
-            //     $data->where('company_id', $req->company_id);
-            // }
-
-            return DataTables::of($data->orderBy('id', 'DESC')->get())
+            return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $now = date('Y-m-d');
@@ -63,7 +64,7 @@ class ManageCompanyReferalController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->addColumn('total_fee', function ($data) {
-                    return number_format($data->totalFee()->first()->total_fee ?? 0, 0, '.', '.');
+                    return number_format($data->total_fee ?? 0, 0, '.', '.');
                 })
                 // ->editColumn('outlet_member_name', function ($data) {
                 //     return $data->outletMembers->name ?? '';

@@ -197,20 +197,22 @@ class BillingController extends Controller
                 ->addColumn('outlet_address', function ($data) {
                     return $data->outlet->address;
                 })
-                ->addColumn('total_paid', function ($data) {
-                    return $data->where('subscription_package_price', '!=', 0)->where('workstate_id', 14)->count();
-                })
-                ->addColumn('total_unpaid', function ($data) {
-                    return $data->where('subscription_package_price', '!=', 0)->where('workstate_id', 12)->count();
-                })
-                ->addColumn('total_bonus', function ($data) {
-                    return $data->where('subscription_package_price', '=', 0)->count();
+                ->addColumn('isExpired', function ($data) {
+                    if($data->end_date < Carbon::now()->format('Y-m-d H:i:s')){
+                        return 1;
+                    }else{
+                        return 0;
+                    }
                 })
                 ->editColumn('workstate_name', function ($data) {
-                    if ($data->workstate_id == 14) {
-                        return 'Lunas';
-                    } else {
+                    if ($data->workstate_name == 'Unpaid') {
                         return 'Menunggu Pembayaran';
+                    } else if ($data->workstate_name == 'Paid') {
+                        return 'Lunas';
+                    } else if ($data->workstate_name == 'Confirmed' && $data->subscription_package_price != 0) {
+                        return 'Terkonfirmasi Lunas';
+                    } else if ($data->workstate_name == 'Confirmed' && $data->subscription_package_price == 0) {
+                        return 'Bonus';
                     }
                 })
                 ->editColumn('created_at', function ($data) {
@@ -245,7 +247,7 @@ class BillingController extends Controller
             // }
 
             $data = $data->orderBy('created_at', 'DESC')->get();
-            $totalPaid = $data->where('workstate_id', 14)->where('subscription_package_price', 0)->count();
+            $totalPaid = $data->where('workstate_id', 14)->where('subscription_package_price', '!=', 0)->count();
             $totalUnPaid = $data->where('workstate_id', 12)->count();
             $totalUnBonus = $data->where('subscription_package_price', 0)->count();
             // $item['']

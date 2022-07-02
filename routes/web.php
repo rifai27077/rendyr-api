@@ -454,6 +454,8 @@ $router->group(['middleware' => 'client'], function () use ($router) {
 
     // Index Page
     $router->get('/manage-outlets', 'ManageOutletController@index');
+    // Get By Id
+    $router->get('/manage-outlet/{outlet_id}', 'ManageOutletController@getById');
     // Suspend Outlet
     $router->post('/manage-outlet/suspend/{outlet_id}', 'ManageOutletController@suspend');
     // Remind Outlet
