@@ -115,6 +115,11 @@ class Product extends Model
         return $this->hasMany(ExchangeReturn::class);
     }
 
+    public function commissionXEmployee()
+    {
+        return $this->hasManyThrough(CommissionXEmployee::class, CommissionXProduct::class, 'product_id', 'commission_id', 'id', 'commission_id');
+    }
+
     public function commissions()
     {
         return $this->hasManyThrough(Commission::class, CommissionXProduct::class, 'product_id', 'id', 'id', 'commission_id');

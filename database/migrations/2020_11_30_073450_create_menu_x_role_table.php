@@ -18,6 +18,7 @@ class CreateMenuXRoleTable extends Migration
             $table->integer('menu_id');
             $table->integer('role_id');
             $table->integer('outlet_id')->default(0);
+            $table->integer('is_default')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

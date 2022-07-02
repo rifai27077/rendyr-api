@@ -204,7 +204,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/payroll/',
             'icon_url' => 'fas fa-money-check-alt',
             'android_icon' => '@drawable/ic_money_check_alt_solid',
-            'order' => 3,
+            'order' => 4,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Kode Penggajian</b>bertujuan untuk menambahkan daftar penggajian staff/pekerja pada outlet kita. pada menu ini kita bisa melihat daftar staff/pekerja yang masuk dalam daftar penggajian seminggu terakhir, bulan ini, bulan kemarin, tahun ini, bahkan kustom. dan kita juga bisa mencari nama pegawai yang bersangkutan dengan cara klik tulisan cari lalu ketikan nama pegawai yang daftar penggajiannya ingin dilihat. </p>
             <p> <b> langkah menambahkan penggajian sebagai berikut:</b></p>
@@ -244,7 +244,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/reporting/cogs-report.php',
             'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
-            'order' => 2
+            'order' => 3
         ]);
 
         DB::table('menus')->insert([
@@ -254,7 +254,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/reporting/expense-report.php',
             'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
-            'order' => 3,
+            'order' => 4,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> menu Laporan Pengeluaran</b> bertujuan untuk melihat laporan Pengeluaran pada outlet, Ddisini kita dapat menyaringnya berdasarkan waktu yaitu seminggu terakhir, hari ini, bulan ini, bulan kemarin, tahun ini, dan periode. kita juga dapat melihat pengeluaran, teratas, dan terbawah. dan tampilan nya bisa diatur dengan format table atau grafik.  
             </p>
@@ -268,7 +268,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/reporting/profit-defisit-report.php',
             'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
-            'order' => 5,
+            'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu Laporan Laba Rugi Operasional</b> bertujuan untuk melihat laporan laba rugi operasional pada outlet, disini kita dapat menyaringnya berdasarkan waktu yaitu  bulan ini, bulan kemarin, tahun ini, dan periode. kita juga bisa mengekspor laporan laba rugi operasional dalam berbagai format, mulai dari format Excel, PDF, dan Print.  </p>
             <p> <b> langkah mengekspor laporan laba rugi operasional sebagai berikut:</b></p>
@@ -283,7 +283,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/reporting/product-material-report.php',
             'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
-            'order' => 4,
+            'order' => 5,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu Laporan Bahan Baku</b> bertujuan untuk melihat laporan bahan baku & material produk pada outlet, disini kita dapat menyaringnya berdasarkan waktu yaitu seminggu terakhir, hari ini, bulan ini, bulan kemarin, tahun ini, dan periode. kita juga bisa menyaring jenis laporannya yaitu bahan baku atau material produk. kita juga bisa mengekspor bahan baku & material produk dalam berbagai format, mulai dari format Excel, PDF, dan Print.</p>
             <p> <b> langkah mengekspor laporan bahan baku sebagai berikut: </b></p>
@@ -298,7 +298,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/reporting/absence-report.php',
             'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
-            'order' => 6,
+            'order' => 8,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu Laporan Absensi Pegawai</b>bertujuan untuk melihat laporan absensi pegawai pada outlet, disini kita dapat menyaringnya berdasarkan waktu yaitu seminggu terakhir, hari ini, bulan ini, bulan kemarin, tahun ini, dan periode. kita juga bisa mengekspor laporan absensi pegawai dalam berbagai format, mulai dari format Excel, PDF, dan Print.</p>
             <p> <b> langkah melihat laporan absensi pegawai sebagai berikut: </b></p>
@@ -961,7 +961,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/bank-account/',
             'icon_url' => 'fas fa-money-bill-wave',
             'android_icon' => '@drawable/ic_file_invoice_dollar_solid',
-            'order' => 4,
+            'order' => 5,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> menu Rekening Bank</b>bertujuan untuk menambah daftar rekening bank yang digunakan untuk mentransfer pembayaran dengan metode transfer bank pada menu kasir, jadi pilihan bank yang akan muncul adalah pilihan bank yang terdaftar pada menu daftar rekening bank ini.</p>
             <p> <b> langkah menambahkan Rekening Bank sebagai berikut:</b></p>
@@ -1090,6 +1090,61 @@ class MenuSeeder extends Seeder
             'icon_url' => 'far fa-cogs',
             'android_icon' => '@drawable/ic_cogs_solid',
             'order' => 8
+        ]);
+
+        // online reseller report
+        DB::table('menus')->insert([
+            'name' => 'Laporan Penjualan Online Reseller',
+            'menu_group_id' => Constant::$GROUP_LAPORAN,
+            'menu_type_id' => 2,
+            'navigation_to' => '/reporting/selling-commission-report.php',
+            'icon_url' => 'fas fa-file',
+            'android_icon' => '@drawable/ic_file_solid',
+            'order' => 2
+        ]);
+
+        // stock opname report
+        DB::table('menus')->insert([
+            'name' => 'Laporan Stock Opname',
+            'menu_group_id' => Constant::$GROUP_LAPORAN,
+            'menu_type_id' => 2,
+            'navigation_to' => '/stock-opname-report/',
+            'icon_url' => 'fas fa-file',
+            'android_icon' => '@drawable/ic_file_solid',
+            'order' => 7
+        ]);
+
+        // stock opname report
+        DB::table('menus')->insert([
+            'name' => 'Kategori Pengeluaran',
+            'menu_group_id' => Constant::$GROUP_KEUANGAN,
+            'menu_type_id' => 2,
+            'navigation_to' => '/expense-type/',
+            'icon_url' => 'fas fa-receipt',
+            'android_icon' => '@drawable/ic_receipt_solid',
+            'order' => 3
+        ]);
+
+        // access right
+        DB::table('menus')->insert([
+            'name' => 'Atur Hak Akses',
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
+            'menu_type_id' => 2,
+            'navigation_to' => '/access-right/',
+            'icon_url' => 'fas fa-tools',
+            'android_icon' => '@drawable/ic_cogs_solid',
+            'order' => 9
+        ]);
+
+        // access right
+        DB::table('menus')->insert([
+            'name' => 'Atur Satuan Produk',
+            'menu_group_id' => Constant::$GROUP_PENGATURAN,
+            'menu_type_id' => 2,
+            'navigation_to' => '/uom/',
+            'icon_url' => 'fas fa-balance-scale',
+            'android_icon' => '@drawable/ic_cogs_solid',
+            'order' => 10
         ]);
 
     }

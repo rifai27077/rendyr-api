@@ -4,6 +4,18 @@
         font-family: 'Poppins', sans-serif;
     }
 
+    .image {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        margin: auto;
+    }
 </style>
 
 @component('mail::layout')
@@ -48,7 +60,11 @@
     {{-- Footer --}}
     @slot('footer')
         @component('mail::footer')
-            <img src="http://dev-kasair-api.wellmagicteam.com/image/logo/kasair_header.png" alt="" srcset="" width="120px">
+            <div class="d-flex align-items-center image-container">
+                <div style='height: 150px; width: 150px; position: relative'>
+                    <img src="{{ $data['kasair_logo'] }}" alt="" class="image text-center">
+                </div>
+            </div>
             <div style="text-align: center">&copy; 2021 KASAIR ALL Rights Reserved</div>
         @endcomponent
     @endslot

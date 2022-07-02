@@ -20,12 +20,13 @@
 // Sign In Route
 $router->post('/auth/sign-in', 'AuthController@signIn');
 $router->post('/auth/register', 'AuthController@register');
+
 // Reset Password
-$router->post('/auth/reset-password/verification-code', 'AuthController@getResetPasswordCode');
-$router->post('/auth/reset-password', 'AuthController@resetPassword');
+$router->post('/auth/reset-password/verification-code', 'ResetPasswordController@sendVerificationCode');
+$router->post('/auth/reset-password', 'ResetPasswordController@resetPassword');
+
 // Logout Route
 $router->post('/logout/{user_id}', 'AuthController@logout');
-
 
 // SplashScreen Route
 $router->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
@@ -38,6 +39,7 @@ $router->get('/splash-screen/get-selected-image-register-page', 'LoginSplashScre
 
 // Check Token
 $router->get('/email-activation/check-token', 'EmailActivationController@checkToken');
+
 // Activate Account
 $router->post('/email-activation', 'EmailActivationController@activate');
 $router->post('/email-activation/code-validation', 'EmailActivationController@codeValidation');
@@ -71,10 +73,12 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->post('/absence-mobile/{id}', 'AbsenceController@storeMobile');
     $router->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
-
     // Authorize Void Route
     $router->post('/auth/authorize-void/{outletId}', 'AuthController@authorizeVoid');
 
+    // Reset Outlet Pin
+    $router->post('/auth/reset-outlet-pin/verification-code', 'ResetOutletPinController@sendVerificationCode');
+    $router->post('/auth/reset-outlet-pin', 'ResetOutletPinController@resetOutletPin');
 
     /**
      * Bank Route
@@ -222,7 +226,6 @@ $router->group(['middleware' => 'client'], function () use ($router) {
      * Company Route
      */
     $router->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
-    $router->get('/company/get-outlet-list-except/{id}', 'CompanyController@getOutletListExcept');
     $router->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
     $router->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
     $router->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');
@@ -363,7 +366,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->put('/expense-category/{id}', 'ExpenseCategoryController@update');
     // Delete Data
     $router->delete('/expense-category/{id}', 'ExpenseCategoryController@delete');
-    
+
 
     /**
      * Inventory Route
@@ -503,14 +506,14 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Get Aside Menu
     $router->get('/menu-master/{id}', 'MenuController@get_master');
     // Get Sidebar Menu
-    $router->get('/menu-burger/{id}', 'MenuController@get_sidebar');
-    $router->get('/new-menu-burger/{id}', 'MenuController@getNewSidebar');
+    $router->get('/menu-burger/{id}/{outletId}', 'MenuController@getSidebar');
+    $router->get('/new-menu-burger/{id}/{outletId}', 'MenuController@getSidebar');
     // Get Sidebar Menu
-    $router->get('/menu-android/{id}', 'MenuController@getSidebarAndroid');
+    $router->get('/menu-android/{id}/{outletId}', 'MenuController@getSidebar');
     // Get sidebar laporan/report
     $router->get('/menu-report/{id}', 'MenuController@get_report');
     // Get Vendor Menu
-    $router->get('/menu-vendor/{roleId}', 'MenuController@get_vendor');
+    $router->get('/menu-vendor/{roleId}/{outletId}', 'MenuController@get_vendor');
 
     // get Vendor Setting aside
     $router->get('/menu-vendor-settings', 'MenuController@get_vendorSetting');
@@ -526,6 +529,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/menus/get-business-menu', 'MenuController@getBusinessMenu');
     $router->get('/menus/get-sales-menu', 'MenuController@getSalesMenu');
     $router->get('/menus/get-hint/{id}', 'MenuController@getHint');
+
+    // Navbar Menu
+    $router->get('/navbar-menus/{roleId}/{outletId}', 'NavbarMenuController@fetch');
 
     // Check User Access
     // $router->get('/menu/check-user-access', 'MenuController@checkUserAccess');
@@ -543,7 +549,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Access Right Store
     $router->post('/access-right', 'AccessRightController@store');
     // Access Right Delete
-    $router->post('/access-right/{menu_id}/{role_id}/{outlet_id}', 'AccessRightController@delete');
+    $router->delete('/access-right/{menu_id}/{role_id}/{outlet_id}', 'AccessRightController@delete');
 
     /**
      * Message Route

@@ -99,7 +99,6 @@ class UserController extends Controller
             if ($req->startDate && $req->endDate) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-            // except
             if ($req->excepts) {
                 $data = $data->whereNotIn('id', $req->excepts);
             }

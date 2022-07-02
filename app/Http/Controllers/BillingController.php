@@ -37,7 +37,7 @@ class BillingController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
     // Get Billing Info for Outlet
     public function getDataBillingById($id)
     {
@@ -55,7 +55,7 @@ class BillingController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
     // Get Billing Info for Outlet
     public function getBillingInfo(Request $req, $outlet_id)
     {
@@ -100,9 +100,9 @@ class BillingController extends Controller
                     return $data->subscriptionPackage->name ?? '';
                 })
                 ->addColumn('isExpired', function ($data) {
-                    if($data->end_date < Carbon::now()->format('Y-m-d H:i:s')){
+                    if ($data->end_date < Carbon::now()->format('Y-m-d H:i:s') && $data->workstate_name != "Paid") {
                         return 1;
-                    }else{
+                    } else {
                         return 0;
                     }
                 })
@@ -171,9 +171,9 @@ class BillingController extends Controller
             if ($req->workstate_id) {
                 if ($req->workstate_id == '13') {
                     $data = $data->whereIn('workstate_id', [13, 14])->where('subscription_package_price', '!=', 0);
-                } else if($req->workstate_id == 'bonus'){
+                } else if ($req->workstate_id == 'bonus') {
                     $data = $data->where('subscription_package_price', 0);
-                }  else {
+                } else {
                     $data = $data->where('workstate_id', $req->workstate_id);
                 }
             }
@@ -235,9 +235,9 @@ class BillingController extends Controller
             if ($req->workstate_id) {
                 if ($req->workstate_id == '13') {
                     $data = $data->whereIn('workstate_id', [13, 14])->where('subscription_package_price', '!=', 0);
-                } else if($req->workstate_id == 'bonus'){
+                } else if ($req->workstate_id == 'bonus') {
                     $data = $data->where('subscription_package_price', 0);
-                }  else {
+                } else {
                     $data = $data->where('workstate_id', $req->workstate_id);
                 }
             }
@@ -255,7 +255,7 @@ class BillingController extends Controller
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
-    }    
+    }
 
     // Get Detail of Billing Vendor
     public function getDetailVendorBilling(Request $req, $id)
@@ -377,61 +377,48 @@ class BillingController extends Controller
     // Confirm Outlet Billing by Vendor
     public function confirmBilling(Request $req)
     {
-        try {
-
-            $subscription = SubscriptionPackage::whereId($req->subscription_package_id)->first();
-            $outlet = Outlet::whereId($req->outlet_id)->first();
-            $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->duration . ' days'));
-
-            // Set Outlet End Date
-            $outlet->update([
-                'end_date' => $endDate,
-                'is_suspended' => 0
-            ]);
-
-            // Set Billing Status
-            Billing::whereId($req->billing_id)->update([
-                'approved_at' => date('Y-m-d H:i:s'),
-                'workstate_id' => 14,
-                'workstate_name' => 'Confirmed'
-            ]);
-
-            // Send Email To Outlet Owner
-            $user = User::whereHas('userXRole', function (Builder $query) {
-                $query->where('role_id', 1);
-            })->where('outlet_id', $req->outlet_id)->first();
-            $data = [
-                'user_name' => $user->name,
-                'package_name' => $subscription->name,
-                'package_duration' => $subscription->duration,
-                'package_price' => number_format($subscription->price, 0, null, '.'),
-                'outlet_name' => $outlet->name
-            ];
-            Mail::to($user->email)->send(new BillingConfirmEmail($data));
-
-            // Send Message To Outlet Owner
-            $message = new Message;
-            $message->outlet_id_from = 1;
-            $message->outlet_id_to = $req->outlet_id;
-            $message->from = $req->vendor_user_id;
-            $message->to = $user->id;
-            $message->message = 'Transaksi Langganan Kamu Berhasil';
-            $message->is_read = 0;
-            $message->save();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Konfirmasi Tagihan',
-                'id' => $outlet->id
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $subscription = SubscriptionPackage::whereId($req->subscription_package_id)->first();
+        $outlet = Outlet::whereId($req->outlet_id)->first();
+        $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->duration . ' days'));
+        // Set Outlet End Date
+        $outlet->update([
+            'end_date' => $endDate,
+            'is_suspended' => 0
+        ]);
+        // Set Billing Status
+        Billing::whereId($req->billing_id)->update([
+            'approved_at' => date('Y-m-d H:i:s'),
+            'workstate_id' => 14,
+            'workstate_name' => 'Confirmed'
+        ]);
+        // Send Email To Outlet Owner
+        $user = User::whereHas('userXRole', function (Builder $query) {
+            $query->where('role_id', 1);
+        })->where('outlet_id', $req->outlet_id)->first();
+        Mail::to($user->email)->send(new BillingConfirmEmail([
+            'user_name' => $user->name,
+            'package_name' => $subscription->name,
+            'package_duration' => $subscription->duration,
+            'package_price' => number_format($subscription->price, 0, null, '.'),
+            'outlet_name' => $outlet->name,
+            'kasair_logo' => env('KASAIR_LOGO')
+        ]));
+        // Send Message To Outlet Owner
+        $message = new Message;
+        $message->outlet_id_from = 1;
+        $message->outlet_id_to = $req->outlet_id;
+        $message->from = $req->vendor_user_id;
+        $message->to = $user->id;
+        $message->message = 'Transaksi Langganan Kamu Berhasil';
+        $message->is_read = 0;
+        $message->save();
+        // Return Success Message
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Konfirmasi Tagihan',
+            'id' => $outlet->id
+        ]);
     }
-
 
     // Outlet Cancel Billing
     public function cancelBilling(Request $req, $id)
@@ -636,7 +623,7 @@ class BillingController extends Controller
 
         $billing = $billing->get()->transform(function ($item) {
             $workstate_name = "";
-            if ($item->workstate_id == 12 && $item->subscription_package_price != 0 ) {
+            if ($item->workstate_id == 12 && $item->subscription_package_price != 0) {
                 $workstate_name = "Jml invoice";
             } else if (($item->workstate_id == 13 || $item->workstate_id == 14) && $item->subscription_package_price != 0) {
                 $workstate_name = "Jml invoice terbayar";

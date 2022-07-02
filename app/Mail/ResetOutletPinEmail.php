@@ -3,11 +3,10 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class ActivationEmail extends Mailable
+class ResetOutletPinEmail extends Mailable
 {
     use Queueable, SerializesModels;
 
@@ -31,7 +30,7 @@ class ActivationEmail extends Mailable
 
     public function build()
     {
-        return $this->markdown('emails.activation.activation-email');
+        return $this->markdown('emails.reset-password.reset-outlet-pin-email');
     }
 
 }

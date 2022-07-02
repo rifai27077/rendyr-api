@@ -53,20 +53,5 @@ class OutletSeeder extends Seeder
         $data->feature_setting = json_encode($featureSetting);
         $data->save();
 
-        $data = new Outlet;
-        $data->company_id = 3;
-        $data->struct_id = 1;
-        $data->name = 'Toko Afuk Tangerang';
-        $data->phone = '9828292729';
-        $data->code = '00002';
-        $data->tax_name = 'Pajak Belanja';
-        $data->tax_amount = 10;
-        $data->enable_tax = 1;
-        $data->address = 'Pasar Lama, Tangerang';
-        $data->description = 'Outlet Afuk Cabang Pasar Baru, Tangerang';
-        $data->marque = $data->name;
-        $data->website_image = json_encode($websiteImage);
-        $data->feature_setting = json_encode($featureSetting);
-        $data->save();
     }
 }
