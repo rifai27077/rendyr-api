@@ -26,6 +26,7 @@ class MenuXRole extends Model
     {
         return $this->belongsTo(Role::class);
     }
+
     public function menu()
     {
         return $this->belongsTo(Menu::class);

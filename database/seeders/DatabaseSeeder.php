@@ -52,10 +52,11 @@ class DatabaseSeeder extends Seeder
         $this->call(PaymentMethodSeeder::class);
         $this->call(MenuTypeSeeder::class);
         $this->call(MenuGroupSeeder::class);
+        $this->call(FeaturePresetSeeder::class);
         $this->call(MenuSeeder::class);
         $this->call(NavbarMenuSeeder::class);
         $this->call(MenuXRoleSeeder::class);
-        $this->call(MenuXRoleAdvanceSeeder::class);
+        $this->call(OutletMenuAccessSeeder::class);
 
         // Master Outlet Seed
         $this->call(VehicleTypeSeeder::class);

@@ -233,4 +233,10 @@ class Outlet extends Model
     {
         return $this->hasOne(Billing::class)->latest();
     }
+
+    public function featurePreset()
+    {
+        return $this->belongsTo(FeaturePreset::class, 'feature_preset');
+    }
+
 }

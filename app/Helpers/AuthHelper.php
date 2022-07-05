@@ -50,6 +50,9 @@ class AuthHelper
                     $activePeriod = $user->outlet->active_period ?? 0;
                 }
             }
+            $accessableMenuDir = MenuHelper::getAccessableMenuDir($user->userXRole->role_id, $user->outlet_id);
+            $sidebarMenu = MenuHelper::getSidebar($user->userXRole->role_id, $user->outlet_id);
+            $navbarMenu = MenuHelper::getNavbar($user->userXRole->role_id, $user->outlet_id);
             return response()->json([
                 'title' => 'success',
                 'message' => 'Sign In Berhasil',
@@ -74,7 +77,9 @@ class AuthHelper
                 'active_period' => $activePeriod,
                 'feature_setting' => $user->outlet->feature_setting,
                 'feature_preset' => $user->outlet->feature_preset ?? 1,
-                'accessable_menu_dir' => json_encode(MenuHelper::getAccessableMenuDir($user->userXRole->role_id, $user->outlet_id))
+                'navbar_menu' => json_encode($navbarMenu),
+                'sidebar_menu' => json_encode($sidebarMenu),
+                'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : [])
             ]);
         }
         return response()->json([

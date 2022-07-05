@@ -389,6 +389,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Satuan Ukur',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN_VENDOR,
             'navigation_to' => '/unit-of-measurement/',
             'icon_url' => 'fas fa-balance-scale',
             'android_icon' => '@drawable/ic_balance_scale_solid',
@@ -398,6 +399,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Bank',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN_VENDOR,
             'navigation_to' => '/bank/',
             'icon_url' => 'fas fa-credit-card',
             'android_icon' => '',
@@ -407,6 +409,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Jenis Penjualan',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN_VENDOR,
             'navigation_to' => '/selling-type/',
             'icon_url' => 'fas fa-ticket-alt',
             'android_icon' => '',
@@ -446,6 +449,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Tipe Kendaraan',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN_VENDOR,
             'navigation_to' => '/vehicle-type/',
             'icon_url' => 'fas fa-truck',
             'android_icon' => '',
@@ -472,6 +476,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Metode Pembayaran',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN_VENDOR,
             'navigation_to' => '/payment-method/',
             'icon_url' => 'fas fa-money-bill-wave',
             'android_icon' => '',
@@ -503,6 +508,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Billing Outlet',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
             'navigation_to' => '/manage-billing/',
             'icon_url' => 'fas fa-file-invoice-dollar',
             'order' => 1
@@ -511,6 +517,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Pesan',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
             'navigation_to' => '/message-vendor/',
             'icon_url' => 'fas fa-envelope',
             'order' => 3
@@ -519,6 +526,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Manage Outlet',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
             'navigation_to' => '/manage-outlet/',
             'icon_url' => 'fas fa-store-alt',
             'order' => 2
@@ -527,6 +535,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Login Image',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN_VENDOR,
             'navigation_to' => '/splash-screen-image/',
             'icon_url' => 'fas fa-file-image',
             'order' => 4
@@ -535,6 +544,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Info Outlet',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
             'navigation_to' => '/outlet/',
             'icon_url' => 'fas fa-store',
             'order' => 5,
@@ -548,6 +558,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Profil Akun',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN_VENDOR,
             'navigation_to' => '/profile-management/',
             'icon_url' => 'fas fa-user-tie',
             'order' => 6
@@ -556,6 +567,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Bank',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN_VENDOR,
             'navigation_to' => '/bank/',
             'icon_url' => 'fas fa-credit-card',
             'order' => 7
@@ -891,6 +903,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Interaksi',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
             'navigation_to' => '/interaction/',
             'icon_url' => 'fas fa-headset',
             'order' => 2
@@ -1005,7 +1018,7 @@ class MenuSeeder extends Seeder
         // logout for user
         DB::table('menus')->insert([
             'name' => 'Logout',
-            'menu_group_id' => 13,
+            'menu_group_id' => Constant::$GROUP_OTHER,
             'menu_type_id' => 2,
             'navigation_to' => '/log-out/',
             'icon_url' => 'fas fa-sign-out-alt text-danger',
@@ -1017,6 +1030,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Logout',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_PENGATURAN_VENDOR,
             'navigation_to' => '/log-out/',
             'icon_url' => 'fas fa-sign-out-alt text-danger',
             'android_icon' => '@drawable/ic_sign_out_alt_solid',
@@ -1054,6 +1068,7 @@ class MenuSeeder extends Seeder
         DB::table('menus')->insert([
             'name' => 'Komisi Outlet',
             'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
             'navigation_to' => '/manage-company-referal/',
             'icon_url' => 'fas fa-store',
             'order' => 2

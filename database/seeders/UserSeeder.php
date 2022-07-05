@@ -12,11 +12,11 @@ class UserSeeder extends Seeder
     public function run()
     {
 
-        // Truncate Table
+        // truncate
         User::truncate();
         $i = 1;
 
-        // Seed Table
+        // seed
         $db = new User;
         $db->profile_image = 'kasair/image/profile/default-profile.svg';
         $db->outlet_id = 1;

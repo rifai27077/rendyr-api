@@ -14,8 +14,6 @@ use Illuminate\Support\Carbon;
 class trysort extends Controller
 {
 
-
-
     // Get All Data
     public function index(Request $req)
     {
@@ -72,8 +70,5 @@ class trysort extends Controller
 
         }
     }
-
-
-
 
 }

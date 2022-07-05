@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\Constant;
 use App\Helpers\MenuHelper;
 use App\Models\Menu;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,6 +10,24 @@ use Yajra\DataTables\Facades\DataTables;
 
 class MenuController extends Controller
 {
+
+    public function getSidebar($roleId, $outletId)
+    {
+        $data = MenuHelper::getSidebar($roleId, $outletId);
+        if (!$data) {
+            return response()->make('', 204);
+        }
+        return response()->json($data);
+    }
+
+    public function getByMenuGroupId($roleId, $outletId, $menuGroupId)
+    {
+        $data = MenuHelper::getSidebar($roleId, $outletId, $menuGroupId);
+        if (!$data) {
+            return response()->make('', 204);
+        }
+        return response()->json($data);
+    }
 
     // datatable
     public function index(Request $req)
@@ -45,11 +62,6 @@ class MenuController extends Controller
         return response()->json($data);
     }
 
-    public function getSidebar($id, $outletId)
-    {
-        return response()->json(MenuHelper::getSidebar($id, $outletId));
-    }
-
     public function get_report($id)
     {
         $data = Menu::whereHas('menuXRole', function (Builder $role) use ($id) {
@@ -66,142 +78,10 @@ class MenuController extends Controller
         return response()->json($data);
     }
 
-    public function getProductMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_PRODUK)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getInventoryMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_RESEP)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getMembershipMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_MEMBERSHIP)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getSplitPrinterMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_PRODUKSI)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getFinanceMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_KEUANGAN)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getSelfServiceMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_SELF_SERVICE)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getReportMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_LAPORAN)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getOutletMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_OUTLET)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getSettingMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_PENGATURAN)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getBusinessMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_BISNIS)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
-    public function getSalesMenu(Request $req)
-    {
-        $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-            $query->where([
-                ['role_id', $req->role_id],
-                ['outlet_id', $req->outlet_id]
-            ]);
-        })->where('menu_group_id', Constant::$GROUP_PENJUALAN)->orderBy('order')->get();
-        // return JSON
-        return response()->json($data);
-    }
-
     // Get hint
     public function getHint($id)
     {
-        $text = Menu::find($id)->description ?? 'Belum ada Info';
+        $text = Menu::select('description')->find($id)->description ?? 'Belum ada Info';
         return response()->json($text, 200);
     }
 
