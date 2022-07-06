@@ -35,6 +35,11 @@ class Company extends Model
         return $this->hasMany(CompanyReferal::class)->orderBy('id', 'DESC');
     }
 
+    public function companyReferal()
+    {
+        return $this->hasMany(CompanyReferal::class)->orderBy('id', 'DESC');
+    }
+
     public function getOutletCount() {
         return $this->outlets()->count();
     }
