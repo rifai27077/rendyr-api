@@ -544,7 +544,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Access Right Index Page
     $router->get('/access-rights', 'AccessRightController@index');
     // Access Right Get Menu By Menu X Role
-    $router->get('/access-right/get-by-menu-x-role', 'AccessRightController@getByMenuXRole');
+    $router->get('/access-right/get-access-by-outlet/{roleId}/{outletId}', 'AccessRightController@getAccessByOutletId');
     // Access Right Get Default Role Access
     $router->get('/access-right/get-default-role-access', 'AccessRightController@getDefaultRoleAccess');
     // Access Right Store

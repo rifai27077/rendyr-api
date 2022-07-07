@@ -10,17 +10,6 @@ use Yajra\DataTables\Facades\DataTables;
 class RoleController extends Controller
 {
 
-    private $ownerRoleId;
-    private $outletId;
-
-
-    // Construktor
-    public function __construct()
-    {
-        $this->ownerRoleId = Role::where('name', 'Owner')->first()->id;
-        $this->outletId = Outlet::where('name', 'Vendor Kasair')->first()->id;
-    }
-
     // datatable
     public function index(Request $req)
     {
@@ -41,25 +30,14 @@ class RoleController extends Controller
         }
     }
 
-    // Get All Role Data
+    // fetch
     public function fetch(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = Role::where([
-                ['id', '!=', 4],
-                ['id', '!=', 7]
-            ])->get();
-            // Return JSON
-            return response()->json($data);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
+        $data = Role::where([
+            ['id', '!=', 4],
+            ['id', '!=', 7]
+        ])->get();
+        return response()->json($data);
     }
 
 }

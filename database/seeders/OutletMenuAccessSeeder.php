@@ -28,7 +28,8 @@ class OutletMenuAccessSeeder extends Seeder
             foreach ($predefined as $value) {
                 array_push($arr, [
                     'menu_id' => $value->menu_id,
-                    'role_id' => $value->role_id
+                    'role_id' => $value->role_id,
+                    'is_default' => $value->is_default
                 ]);
             }
             $db = new OutletMenuAccess();
@@ -42,7 +43,8 @@ class OutletMenuAccessSeeder extends Seeder
         foreach ($predefined as $value) {
             array_push($arr, [
                 'menu_id' => $value->menu_id,
-                'role_id' => $value->role_id
+                'role_id' => $value->role_id,
+                'is_default' => $value->is_default
             ]);
         }
         $db = new OutletMenuAccess();

@@ -7,7 +7,6 @@ use App\Models\MenuGroup;
 use App\Models\NavbarMenu;
 use App\Models\OutletMenuAccess;
 use Illuminate\Database\Eloquent\Builder;
-use stdClass;
 
 class MenuHelper
 {
@@ -23,7 +22,7 @@ class MenuHelper
         if (!$outletMenuAccess)
             return false;
         $access = json_decode($outletMenuAccess->access);
-        $data = MenuGroup::select('id', 'name');
+        $data = MenuGroup::select('id', 'name', 'icon');
         if ($menuGroupId) {
             $data = $data->where('id', $menuGroupId);
         }
@@ -37,13 +36,26 @@ class MenuHelper
         return $data->get();
     }
 
+    public static function getAccess($roleId, $outletId)
+    {
+        $outletMenuAccess = MenuHelper::getOutletAccessMenu($outletId);
+        if (!$outletMenuAccess)
+            return false;
+        $arr = [];
+        $access = json_decode($outletMenuAccess->access);
+        foreach($access as $value) {
+            if ($value->role_id == $roleId) array_push($arr, $value);
+        }
+        return $arr;
+    }
+
     public static function getNavbar($roleId, $outletId)
     {
         $outletMenuAccess = MenuHelper::getOutletAccessMenu($outletId);
         if (!$outletMenuAccess)
             return false;
         $access = json_decode($outletMenuAccess->access);
-        $menuIds = NavbarMenu::select('menu_id')->get()->pluck('menu_id');
+        $menuIds = collect(NavbarMenu::select('menu_id')->get()->pluck('menu_id'))->toArray();
         $data = MenuHelper::menuEagerLoad(new Menu(), $access, $roleId, $menuIds, true)->get();
         return $data;
     }
@@ -62,11 +74,8 @@ class MenuHelper
     {
         $menuIds = [];
         if ($sentMenuIds) {
-            foreach ($sentMenuIds as $value) {
-                $obj = new stdClass();
-                $obj->menu_id = $value;
-                $obj->role_id = $roleId;
-                if (in_array($obj, $access)) array_push($menuIds, $value);
+            foreach ($access as $value) {
+                if (in_array($value->menu_id, $sentMenuIds) && $value->role_id == $roleId) array_push($menuIds, $value->menu_id);
             }
             $query = $query->whereIn('id', $menuIds)->orderBy('order');
         } else {
