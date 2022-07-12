@@ -43,4 +43,9 @@ class EmployeeCommission extends Model
         return $this->belongsTo(OrderDetail::class);
     }
 
+    public function commissionXEmployees()
+    {
+        return $this->hasMany(CommissionXEmployee::class, 'employee_id');
+    }
+
 }

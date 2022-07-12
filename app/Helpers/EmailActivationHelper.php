@@ -26,7 +26,7 @@ class EmailActivationHelper
         return Str::random(Constant::$COMPANY_REFERAL_LENGTH);
     }
 
-    private static function setWebsiteImages()
+    public static function setWebsiteImages()
     {
         $websiteImage = [];
         $a = 1;
@@ -37,12 +37,14 @@ class EmailActivationHelper
         return json_encode($websiteImage);
     }
 
-    private static function setfeatureSettings()
+    public static function setfeatureSettings()
     {
         $featureSetting = [];
         $a = 1;
-        while ($a <= 8) {
-            array_push($featureSetting, 1);
+        while ($a <= 12) {
+            array_push($featureSetting, [
+                'menu_group_id' => $a
+            ]);
             $a++;
         }
         return json_encode($featureSetting);

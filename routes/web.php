@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 | Application Routes
 |--------------------------------------------------------------------------
-|f
+|
 | Here is where you can register all of the routes for an application.
 | It is a breeze. Simply tell Lumen the URIs it should respond to
 | and give it the Closure to call when that URI is requested.
@@ -506,10 +506,11 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Get Aside Menu
     $router->get('/menu-master/{id}', 'MenuController@get_master');
     // Get Sidebar Menu
-    $router->get('/menu-burger/{id}/{outletId}', 'MenuController@getSidebar');
-    $router->get('/new-menu-burger/{id}/{outletId}', 'MenuController@getSidebar');
+    $router->get('/menu-burger/{roleId}/{outletId}', 'MenuController@getSidebar');
+    $router->get('/new-menu-burger/{roleId}/{outletId}', 'MenuController@getSidebar');
+    $router->get('/menu-burger-by-menu-group-id/{roleId}/{outletId}/{menuGroupId}', 'MenuController@getByMenuGroupId');
     // Get Sidebar Menu
-    $router->get('/menu-android/{id}/{outletId}', 'MenuController@getSidebar');
+    $router->get('/menu-android/{roleId}/{outletId}', 'MenuController@getSidebar');
     // Get sidebar laporan/report
     $router->get('/menu-report/{id}', 'MenuController@get_report');
     // Get Vendor Menu
@@ -543,7 +544,7 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     // Access Right Index Page
     $router->get('/access-rights', 'AccessRightController@index');
     // Access Right Get Menu By Menu X Role
-    $router->get('/access-right/get-by-menu-x-role', 'AccessRightController@getByMenuXRole');
+    $router->get('/access-right/get-access-by-outlet/{roleId}/{outletId}', 'AccessRightController@getAccessByOutletId');
     // Access Right Get Default Role Access
     $router->get('/access-right/get-default-role-access', 'AccessRightController@getDefaultRoleAccess');
     // Access Right Store
@@ -1619,6 +1620,9 @@ $router->group(['middleware' => 'client'], function () use ($router) {
     $router->get('/usages', 'UsageController@index');
     $router->post('/usage', 'UsageController@store');
 
+    // feature preset
+    $router->get('/feature-presets', 'FeaturePresetController@fetch');
+    $router->get('/feature-preset/{id}', 'FeaturePresetController@getById');
 });
 
 /**
@@ -1637,7 +1641,7 @@ $router->get('/billing/xendit/{xendit_id}', 'BillingController@getDataBilling');
 // get data billing on our server
 $router->get('/billing/xendit/by-id/{id}', 'BillingController@getDataBillingById');
 
-// Test Route
+// API test route
 $router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
 $router->get('/try', 'trysort@index');

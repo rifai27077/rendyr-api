@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Helpers\EmailActivationHelper;
 use App\Models\Outlet;
 use Illuminate\Database\Seeder;
 
@@ -10,25 +11,10 @@ class OutletSeeder extends Seeder
 
     public function run()
     {
-
-        // Truncate Table
+        // truncate
         Outlet::truncate();
 
-        $websiteImage = [];
-        $a = 1;
-        while ($a <= 8) {
-            array_push($websiteImage, 'kasair/image/outlet-website/default-slider.svg');
-            $a++;
-        }
-
-        $featureSetting = [];
-        $a = 1;
-        while ($a <= 8) {
-            array_push($featureSetting, 1);
-            $a++;
-        }
-
-        // Seed Table
+        // seed
         $data = new Outlet;
         $data->company_id = 1;
         $data->name = 'Vendor Kasair';
@@ -49,9 +35,9 @@ class OutletSeeder extends Seeder
         $data->address = 'Pasar Lama, Tangerang';
         $data->description = 'Outlet Ahong Cabang Pasar Lama, Tangerang';
         $data->marque = $data->name;
-        $data->website_image = json_encode($websiteImage);
-        $data->feature_setting = json_encode($featureSetting);
+        $data->website_image = EmailActivationHelper::setWebsiteImages();
+        $data->feature_setting = EmailActivationHelper::setfeatureSettings();
         $data->save();
-
     }
+
 }
