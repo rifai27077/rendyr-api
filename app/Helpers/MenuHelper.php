@@ -66,8 +66,8 @@ class MenuHelper
         if (!$outletMenuAccess)
             return false;
         $access = json_decode($outletMenuAccess->access);
-        $data = MenuHelper::menuEagerLoad(Menu::select('menu_group_id', 'navigation_to'), $access, $roleId, null, true)->get()->pluck('menu_group_id', 'navigation_to');
-        return collect($data)->toArray();
+        $data = MenuHelper::menuEagerLoad(Menu::select('menu_group_id', 'navigation_to'), $access, $roleId, null, true)->get();
+        return $data;
     }
 
     public function menuEagerLoad($query, $access, $roleId, $sentMenuIds = null, $returnValue = false)

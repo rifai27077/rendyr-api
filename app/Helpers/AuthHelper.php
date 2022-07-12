@@ -79,7 +79,7 @@ class AuthHelper
                 'feature_preset' => $user->outlet->feature_preset ?? 1,
                 'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
                 'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
-                'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : [])
+                'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
             ]);
         }
         return response()->json([
