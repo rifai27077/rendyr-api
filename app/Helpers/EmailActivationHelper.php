@@ -11,6 +11,7 @@ use App\Models\MenuXRole;
 use App\Models\UserXRole;
 use Illuminate\Support\Str;
 use App\Models\Outlet;
+use App\Models\OutletMenuAccess;
 use Illuminate\Support\Facades\DB;
 
 class EmailActivationHelper
@@ -50,12 +51,27 @@ class EmailActivationHelper
         return json_encode($featureSetting);
     }
 
+    public static function setOutletMenuAccess(Outlet $outlet)
+    {
+        $predefined = MenuXRole::whereNotIn('role_id', [4, 7])->get();
+            foreach ($predefined as $value) {
+                array_push($arr, [
+                    'menu_id' => $value->menu_id,
+                    'role_id' => $value->role_id,
+                    'is_default' => $value->is_default
+                ]);
+            }
+            $db = new OutletMenuAccess();
+            $db->outlet_id = $outlet->id;
+            $db->access = json_encode($arr);
+            $db->save();
+    }
+
     // create account data
     public static function createCompleteUserAccount($req, User $email = null)
     {
         return DB::transaction(function () use ($req, $email) {
             $expenseCategory = ExpenseCategory::where('outlet_id', 0)->get();
-            $menuXRole = MenuXRole::where('outlet_id', 0)->get();
             if ($email == null) {
                 $company = new Company;
                 $outlet = new Outlet;
@@ -101,6 +117,8 @@ class EmailActivationHelper
             $outlet->feature_setting = EmailActivationHelper::setfeatureSettings();
             $outlet->feature_preset = 1;
             $outlet->save();
+            // create outlet menu access
+            EmailActivationHelper::setOutletMenuAccess($outlet);
             // create user, owner account
             if (!$email) {
                 $user->password = "";
@@ -140,12 +158,6 @@ class EmailActivationHelper
                 $newValue->outlet_id = $outlet->id;
                 $newValue->save();
             }
-            // create menu x roles
-            foreach ($menuXRole as $value) {
-                $newValue = $value->replicate();
-                $newValue->outlet_id = $outlet->id;
-                $newValue->save();
-            }
             return $data;
         });
     }
@@ -164,4 +176,5 @@ class EmailActivationHelper
             UserXRole::where('user_id', $data->user_id)->delete();
         });
     }
+
 }
