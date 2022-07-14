@@ -322,7 +322,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Berlangganan Kasair',
+            'name' => 'Langganan Kasair',
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/subscription-bill/',
@@ -332,7 +332,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Tagihan Berlangganan',
+            'name' => 'Tagihan Langganan',
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/billing/',
@@ -1055,7 +1055,7 @@ class MenuSeeder extends Seeder
 
         // voucher berlangganan
         DB::table('menus')->insert([
-            'name' => 'Voucher Berlangganan',
+            'name' => 'Voucher Langganan',
             'menu_group_id' => Constant::$GROUP_OUTLET,
             'menu_type_id' => 2,
             'navigation_to' => '/subscription-voucher/',
