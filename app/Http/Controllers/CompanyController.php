@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Outlet;
 use App\Helpers\BillingHelper;
 use App\Helpers\EmailActivationHelper;
+use App\Helpers\ExpenseCategoryHelper;
 use App\Mail\SuccessActivationEmail;
 use App\Models\Company;
 use App\Models\CompanyReferal;
-use App\Models\ExpenseCategory;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -145,7 +145,6 @@ class CompanyController extends Controller
         $validator = $this->outletValidation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
         return DB::transaction(function () use ($req) {
-            $expenseCategory = ExpenseCategory::where('outlet_id', 0)->get();
             $filePath = 'kasair/image/outlet/dummy-img.png';
             // upload image s3
             $dt = Carbon::now();
@@ -205,11 +204,7 @@ class CompanyController extends Controller
             // create outlet menu access
             EmailActivationHelper::setOutletMenuAccess($outlet);
             // create expense categories
-            foreach ($expenseCategory as $value) {
-                $newValue = $value->replicate();
-                $newValue->outlet_id = $outlet->id;
-                $newValue->save();
-            }
+            ExpenseCategoryHelper::insertPredefinedData($outlet->id);
             try {
                 // Send E-mail
                 Mail::to($req->user_email)->send(new SuccessActivationEmail([

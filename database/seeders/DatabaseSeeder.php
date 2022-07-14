@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
         $this->call(OutletSeeder::class);
         $this->call(LoginSplashScreenSeeder::class);
         $this->call(UomSeeder::class);
+        $this->call(OutletXUomSeeder::class);
         $this->call(WorkstateTypeSeeder::class);
         $this->call(WorkstateSeeder::class);
         $this->call(SubscriptionPackageSeeder::class);
@@ -73,6 +74,7 @@ class DatabaseSeeder extends Seeder
         $this->call(ProductXProductMaterialSeeder::class);
         $this->call(ProductSeeder::class);
         $this->call(ExpenseCategorySeeder::class);
+        $this->call(ExpenseCategoryAdvanceSeeder::class);
         $this->call(ExpenseSeeder::class);
         $this->call(CustomerTypeSeeder::class);
         $this->call(CustomerSeeder::class);

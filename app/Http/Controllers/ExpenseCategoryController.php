@@ -10,7 +10,7 @@ use Yajra\DataTables\Facades\DataTables;
 class ExpenseCategoryController extends Controller
 {
 
-    // Validation
+    // validation
     public function validation($req)
     {
         return Validator::make($req->all(), [
@@ -29,33 +29,18 @@ class ExpenseCategoryController extends Controller
     // datatable
     public function index(Request $req)
     {
-        try {
-            $data = ExpenseCategory::where('outlet_id', $req->outlet_id);
-            return DataTables::of($data->get())
-                ->addIndexColumn()
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ExpenseCategory::where('outlet_id', $req->outlet_id);
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->make(true);
     }
 
     public function fetch()
     {
-        try {
-
-            // Query Data
-            $data = ExpenseCategory::all();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        // Query Data
+        $data = ExpenseCategory::all();
+        // Return JSON
+        return response()->json($data);
     }
 
     public function get(Request $req)
