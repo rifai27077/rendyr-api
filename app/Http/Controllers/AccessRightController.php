@@ -21,7 +21,14 @@ class AccessRightController extends Controller
         return Validator::make($req->all(), [
             'outlet_id' => 'required',
             'role_id' => 'required',
-            'menu_id' => 'required'
+            'menu_ids' => 'required|array'
+        ], [
+            'required' => ':attribute tidak boleh kosong',
+            'array' => 'Tipe data :attribute tidak sesuai'
+        ], [
+            'outlet_id' => 'Outlet',
+            'role_id' => 'Peran',
+            'menu_ids' => 'Data akses'
         ]);
     }
 
@@ -64,31 +71,30 @@ class AccessRightController extends Controller
         $outletMenuAccess = MenuHelper::getOutletAccessMenu($req->outlet_id);
         if (!$outletMenuAccess)
             return response()->make('', 204);
-        $access = json_decode($outletMenuAccess->access);
-        if ($req->checked == 'true') {
-            $obj = new stdClass;
-            $obj->menu_id = $req->menu_id;
-            $obj->role_id = $req->role_id;
-            $obj->is_default = 0;
-            array_push($access, $obj);
-            $outletMenuAccess->access = json_encode($access);
-            $outletMenuAccess->save();
-        } else {
-            $find = false;
-            foreach ($access as $key => $value) {
-                if ($value->menu_id == $req->menu_id && $value->role_id == $req->role_id) {
-                    $find = $key;
-                    break;
-                }
+        $accesses = json_decode($outletMenuAccess->access);
+        $arr = [];
+        foreach ($accesses as $access) {
+            if ($req->role_id != $access->role_id) {
+                $obj = new stdClass;
+                $obj->menu_id = $access->menu_id;
+                $obj->role_id = $access->role_id;
+                $obj->is_default = $access->is_default;
+                array_push($arr, $obj);
             }
-            if ($find) array_splice($access, $find);
-            $outletMenuAccess->access = json_encode($access);
-            $outletMenuAccess->save();
         }
+        foreach ($req->menu_ids as $menu) {
+            $obj = new stdClass;
+            $obj->menu_id = $menu['menu_id'];
+            $obj->role_id = $menu['role_id'];
+            $obj->is_default = $menu['is_default'];
+            array_push($arr, $obj);
+        }
+        $outletMenuAccess->access = json_encode($arr);
+        $outletMenuAccess->save();
         // return response
         return response()->json([
             'title' => 'success',
-            'message' => 'Berhasil Menambah Data!',
+            'message' => 'Berhasil Menerapkan Hak Akses!',
         ]);
     }
 
