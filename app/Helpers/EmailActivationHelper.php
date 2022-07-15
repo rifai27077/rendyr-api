@@ -6,7 +6,6 @@ use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use App\Models\EmailActivationCode;
-use App\Models\ExpenseCategory;
 use App\Models\MenuXRole;
 use App\Models\UserXRole;
 use Illuminate\Support\Str;
@@ -71,7 +70,6 @@ class EmailActivationHelper
     public static function createCompleteUserAccount($req, User $email = null)
     {
         return DB::transaction(function () use ($req, $email) {
-            $expenseCategory = ExpenseCategory::where('outlet_id', 0)->get();
             if ($email == null) {
                 $company = new Company;
                 $outlet = new Outlet;
@@ -119,6 +117,8 @@ class EmailActivationHelper
             $outlet->save();
             // create outlet menu access
             EmailActivationHelper::setOutletMenuAccess($outlet);
+            // create expense categories
+            ExpenseCategoryHelper::insertPredefinedData($outlet->id);
             // create user, owner account
             if (!$email) {
                 $user->password = "";
@@ -152,12 +152,6 @@ class EmailActivationHelper
                 'user' => $user,
                 'activation' => $activation,
             ];
-            // create expense categories
-            foreach ($expenseCategory as $value) {
-                $newValue = $value->replicate();
-                $newValue->outlet_id = $outlet->id;
-                $newValue->save();
-            }
             return $data;
         });
     }

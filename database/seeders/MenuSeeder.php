@@ -310,6 +310,7 @@ class MenuSeeder extends Seeder
             'name' => 'Info Outlet',
             'menu_group_id' => 11,
             'menu_type_id' => 2,
+            'is_disabled_when_expired' => 0,
             'navigation_to' => '/outlet/',
             'icon_url' => 'fas fa-store',
             'android_icon' => '@drawable/ic_store_solid',
@@ -322,9 +323,10 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Berlangganan Kasair',
+            'name' => 'Langganan Kasair',
             'menu_group_id' => 11,
             'menu_type_id' => 2,
+            'is_disabled_when_expired' => 0,
             'navigation_to' => '/subscription-bill/',
             'icon_url' => 'fas fa-handshake',
             'android_icon' => '@drawable/ic_handshake_solid',
@@ -332,9 +334,10 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Tagihan Berlangganan',
+            'name' => 'Tagihan Langganan',
             'menu_group_id' => 11,
             'menu_type_id' => 2,
+            'is_disabled_when_expired' => 0,
             'navigation_to' => '/billing/',
             'icon_url' => 'fas fa-receipt',
             'android_icon' => '@drawable/ic_receipt_solid',
@@ -485,8 +488,9 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Profil Akun',
-            'menu_group_id' => 13,
+            'menu_group_id' => Constant::$GROUP_OTHER,
             'menu_type_id' => 2,
+            'is_disabled_when_expired' => 0,
             'navigation_to' => '/profile-management/',
             'icon_url' => 'fas fa-user-tie',
             'android_icon' => '@drawable/ic_user_tie_solid',
@@ -495,8 +499,9 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Helpdesk',
-            'menu_group_id' => 13,
+            'menu_group_id' => Constant::$GROUP_OTHER,
             'menu_type_id' => 2,
+            'is_disabled_when_expired' => 0,
             'navigation_to' => 'https://api.whatsapp.com/send/?phone=6281211177447',
             'icon_url' => 'fab fa-whatsapp text-success',
             'android_icon' => '@drawable/ic_whatsapp_brands',
@@ -1007,8 +1012,9 @@ class MenuSeeder extends Seeder
 
         DB::table('menus')->insert([
             'name' => 'Central Dashboard',
-            'menu_group_id' => 1,
+            'menu_group_id' => Constant::$GROUP_DASHBOARD,
             'menu_type_id' => 2,
+            'is_disabled_when_expired' => 0,
             'navigation_to' => '/company-page/',
             'icon_url' => 'fas fa-home',
             'android_icon' => '@drawable/ic_home',
@@ -1020,6 +1026,7 @@ class MenuSeeder extends Seeder
             'name' => 'Logout',
             'menu_group_id' => Constant::$GROUP_OTHER,
             'menu_type_id' => 2,
+            'is_disabled_when_expired' => 0,
             'navigation_to' => '/log-out/',
             'icon_url' => 'fas fa-sign-out-alt text-danger',
             'android_icon' => '@drawable/ic_sign_out_alt_solid',
@@ -1055,9 +1062,10 @@ class MenuSeeder extends Seeder
 
         // voucher berlangganan
         DB::table('menus')->insert([
-            'name' => 'Voucher Berlangganan',
+            'name' => 'Voucher Langganan',
             'menu_group_id' => Constant::$GROUP_OUTLET,
             'menu_type_id' => 2,
+            'is_disabled_when_expired' => 0,
             'navigation_to' => '/subscription-voucher/',
             'icon_url' => 'fas fa-ticket-alt',
             'android_icon' => '@drawable/ic_ticket_alt_solid',
@@ -1088,8 +1096,9 @@ class MenuSeeder extends Seeder
         // tutorial
         DB::table('menus')->insert([
             'name' => 'Tutorial Kasair',
-            'menu_type_id' => 2,
             'menu_group_id' => Constant::$GROUP_OTHER,
+            'menu_type_id' => 2,
+            'is_disabled_when_expired' => 0,
             'navigation_to' => 'https://tinyurl.com/kasairtutorial',
             'icon_url' => 'fab fa-youtube',
             'android_icon' => '@drawable/ic_youtube_brands',

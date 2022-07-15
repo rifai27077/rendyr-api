@@ -22,13 +22,12 @@ class ProductVarianceSeeder extends Seeder
         $db->name = 'Regular';
         $db->description = 'reguler';
         $db->save();
-        
+
         $db = new ProductVariance;
         // $db->id = 1;
         $db->outlet_id = 2;
         $db->name = 'Large';
         $db->description = 'large';
         $db->save();
-
     }
 }
