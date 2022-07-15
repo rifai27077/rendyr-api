@@ -23,6 +23,7 @@ class CreateMenusTable extends Migration
             $table->string('name');
             $table->text('description')->default('');
             $table->integer('menu_type_id');
+            $table->integer('is_disabled_when_expired')->default(1);
             $table->string('navigation_to');
             $table->string('icon_url');
             $table->string('android_icon');

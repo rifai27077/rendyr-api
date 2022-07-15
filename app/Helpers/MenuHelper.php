@@ -27,7 +27,7 @@ class MenuHelper
             $data = $data->where('id', $menuGroupId);
         }
         $data = $data->with(['menus' => function ($query) use ($roleId, $access) {
-            $query->select('id', 'menu_group_id', 'name', 'navigation_to', 'icon_url', 'android_icon');
+            $query->select('id', 'menu_group_id', 'name', 'navigation_to', 'icon_url', 'android_icon', 'is_disabled_when_expired');
             MenuHelper::menuEagerLoad($query, $access, $roleId);
         }])->whereHas('menus', function (Builder $query) use ($roleId, $access) {
             MenuHelper::menuEagerLoad($query, $access, $roleId);

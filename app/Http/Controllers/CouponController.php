@@ -39,7 +39,6 @@ class CouponController extends Controller
         ]);
     }
 
-
     // get datatable
     public function datatable(Request $req)
     {
@@ -92,7 +91,6 @@ class CouponController extends Controller
             ->make(true);
     }
 
-
     // fetch
     public function fetch(Request $req)
     {
@@ -129,7 +127,6 @@ class CouponController extends Controller
             'server_time' => $serverTime
         ]);
     }
-
 
     // Get 1 Data
     public function get(Request $req, $id)
@@ -188,7 +185,6 @@ class CouponController extends Controller
         }
     }
 
-
     // Store Data
     public function store(Request $req)
     {
@@ -227,7 +223,6 @@ class CouponController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Update Data
     public function update(Request $req, $id)
@@ -268,7 +263,6 @@ class CouponController extends Controller
         }
     }
 
-
     // Delete Data
     public function delete($id)
     {
@@ -285,4 +279,5 @@ class CouponController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

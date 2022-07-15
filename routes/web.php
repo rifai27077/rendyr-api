@@ -1644,7 +1644,8 @@ $router->get('/billing/xendit/by-id/{id}', 'BillingController@getDataBillingById
 // API test route
 $router->get('/', 'Controller@welcome');
 $router->get('/test', 'TestController@index');
-$router->get('/seed-menu', 'TestController@seedExpenseCategory');
+$router->get('/seed-expense', 'TestController@seedExpenseCategory');
+$router->get('/seed-uom', 'TestController@seedOutletXUom');
 $router->get('/try', 'trysort@index');
 
 // get server time
