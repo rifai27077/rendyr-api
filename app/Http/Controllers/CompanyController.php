@@ -65,7 +65,7 @@ class CompanyController extends Controller
         try {
             // Get Outlet
             $data = Outlet::where('company_id', $id);
-            if ($req->except) {
+            if ($req->has('except')) {
                 $data = $data->whereNotIn('id', [$req->except]);
             }
             $data = $data->get();
@@ -159,7 +159,7 @@ class CompanyController extends Controller
                 Storage::disk('s3')->put($filePath, $compressedImg);
             }
             // Set Default tax if null
-            if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
+            if ($req->has('enable_tax') && $req->has('tax_name') && $req->has('tax_amount')) {
                 $req->enable_tax = '0';
                 $req->tax_name = 'Tidak Ada Pajak';
                 $req->tax_amount = 0;

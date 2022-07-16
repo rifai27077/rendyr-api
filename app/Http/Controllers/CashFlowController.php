@@ -44,34 +44,30 @@ class CashFlowController extends Controller
     // datatable
     public function index(Request $req)
     {
-        try {
-            // filter start date & end date
-            if ($req->startDate && $req->endDate) {
-                $data = CashflowHelper::getFilteredData($req->outlet_id, $req->startDate, $req->endDate);
-            } else {
-                $data = CashflowHelper::getFilteredData($req->outlet_id);
-            }
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->editColumn('account_balance', function ($data) {
-                    return 'Rp ' . number_format($data->account_balance);
-                })
-                ->editColumn('debit', function ($data) {
-                    return 'Rp ' . number_format($data->debit);
-                })
-                ->editColumn('kredit', function ($data) {
-                    return 'Rp ' . number_format($data->kredit);
-                })
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->editColumn('transaction_date', function ($data) {
-                    return date('d-m-Y', strtotime($data->transaction_date));
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        // filter start date & end date
+        if ($req->has('startDate') && $req->has('endDate')) {
+            $data = CashflowHelper::getFilteredData($req->outlet_id, $req->startDate, $req->endDate);
+        } else {
+            $data = CashflowHelper::getFilteredData($req->outlet_id);
         }
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->editColumn('account_balance', function ($data) {
+                return 'Rp ' . number_format($data->account_balance);
+            })
+            ->editColumn('debit', function ($data) {
+                return 'Rp ' . number_format($data->debit);
+            })
+            ->editColumn('kredit', function ($data) {
+                return 'Rp ' . number_format($data->kredit);
+            })
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->editColumn('transaction_date', function ($data) {
+                return date('d-m-Y', strtotime($data->transaction_date));
+            })
+            ->make(true);
     }
 
     // get
@@ -244,7 +240,7 @@ class CashFlowController extends Controller
                 ['outlet_id', $req->outlet_id]
             ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountDebit')->get();
             array_push($data, $kredit[0], $debit[0]);
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data = [];
                 $kredit = CashFlow::where([
                     ['is_debit', 0],

@@ -4,181 +4,79 @@ namespace App\Http\Controllers;
 
 use App\Models\Bank;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
+use App\Http\Requests\BankRequest;
 
 class BankController extends Controller
 {
 
-    // Validation
-    public function validation($req)
+    // datatable
+    public function index(Request $req)
     {
-        return Validator::make($req->all(), [
-            'name' => 'required|min:3',
-            'description' => 'nullable',
+        $data = new Bank;
+        return DataTables::eloquent($data->orderBy('name', 'ASC'))
+        ->addIndexColumn()
+        ->editColumn('created_at', function($data) {
+            return date('d-m-Y', strtotime($data->created_at));
+        })
+        ->make(true);
+    }
+
+    // fetch
+    public function fetch()
+    {
+        $data = Bank::all();
+        return response()->json($data);
+    }
+
+    // get
+    public function get($id)
+    {
+        $data = Bank::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
+    }
+
+    // store
+    public function store(BankRequest $req)
+    {
+        $bank = Bank::create($req->all());
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menambah Data!',
+            'id' => $bank->id
         ]);
     }
 
-
-    // Get All Data
-    public function index(Request $req)
+    // update
+    public function update(BankRequest $req, $id)
     {
-        try {
-
-            // Query Data
-            $data = Bank::all();
-            return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use ($req) {
-                $url = 'bank';
-                $outlet_id = $req->outlet_id;
-                $role_id = $req->role_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-
-            ->rawColumns(['action'])
-            ->make(true);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
+        $data = Bank::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        $data->update($req->except('_method'));
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Data!',
+            'id' => $data->id
+        ]);
     }
 
-
-    // Get All Bank Data
-    public function fetch()
-    {
-        try {
-
-            // Query Data
-            $data = Bank::all();
-
-            // Return JSON
-            return response()->json($data);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
-
-    // Get 1 Row Data
-    public function get($id)
-    {
-        try {
-
-            // Query Data
-            $data = Bank::whereId($id)->first();
-
-            // Return JSON
-            return response()->json($data);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
-
-    // Store Data
-    public function store(Request $req)
-    {
-
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
-        try {
-
-            // Query Insert Data
-            $bank = Bank::create($req->all());
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
-                'id' => $bank->id
-            ]);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
-
-    // Update Data
-    public function update(Request $req, $id)
-    {
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
-        try {
-
-            // Query Update Data
-            $bank = Bank::whereId($id)->first();
-            $bank->update($req->except('_method'));
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!',
-                'id' => $bank->id
-            ]);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
-
-    // Delete Data
+    // delete
     public function delete($id)
     {
-        try {
-
-            // Delete Data
-            Bank::whereId($id)->delete();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
-            ]);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
+        $data = Bank::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        $data->delete();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Data!'
+        ]);
     }
 
 }

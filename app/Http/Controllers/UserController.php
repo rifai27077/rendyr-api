@@ -96,13 +96,13 @@ class UserController extends Controller
                 ['is_owner', 0]
             ]);
             // filter date
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-            if ($req->excepts) {
+            if ($req->has('excepts')) {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
-            if ($req->products) {
+            if ($req->has('products')) {
                 $data = $data->whereDoesntHave('commissionXProduct', function (Builder $query) use ($req) {
                     $query->whereIn('product_id', $req->products);
                 });

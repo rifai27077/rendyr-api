@@ -37,26 +37,17 @@ class UomController extends Controller
 
             // Query Data
             $data = new Uom();
-            if($req->outlet_id){
-                $data = $data->whereHas('outletXUom', function(Builder $query) use ($req){
+            if ($req->has('outlet_id')) {
+                $data = $data->whereHas('outletXUom', function (Builder $query) use ($req) {
                     $query->where('outlet_id', $req->outlet_id);
                 });
             }
 
-            // dd($data->get());
-
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'uom';
-                    $outlet_id = $req->outlet_id;
-                    $role_id = $req->role_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-                })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
@@ -66,23 +57,14 @@ class UomController extends Controller
         }
     }
 
-    // Get All Uom Data
-    public function fetch()
+    // fetch
+    public function fetch($outletId)
     {
-        try {
-
-            // Query Data
-            $data = Uom::where('id', '!=', 6)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Uom::where('id', '!=', 6)->whereHas('outletXUom', function (Builder $query) use ($outletId) {
+            $query->where('outlet_id', $outletId);
+        })->get();
+        return response()->json($data);
     }
-
 
     // Get All Uom Data
     public function get($id)
@@ -208,7 +190,7 @@ class UomController extends Controller
         try {
 
             // Query Data
-            $data = Uom::whereHas('outletXUom', function(Builder $query) use ($req){
+            $data = Uom::whereHas('outletXUom', function (Builder $query) use ($req) {
                 $query->where('outlet_id', $req->outlet_id);
             })->get();
 
@@ -261,4 +243,5 @@ class UomController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

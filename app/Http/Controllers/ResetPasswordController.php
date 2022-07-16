@@ -2,50 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ResetPasswordRequest;
 use App\Mail\ResetPasswordEmail;
 use App\Models\EmailActivationCode;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use App\Http\Requests\SendResetPasswordEmailRequest;
 
 class ResetPasswordController extends Controller
 {
 
-    // reset password form validation
-    private function resetPasswordValidation(Request $req)
+    // send email
+    public function sendResetPasswordEmail(SendResetPasswordEmailRequest $req)
     {
-        return Validator::make($req->all(), [
-            'verification_code' => 'required',
-            'password' => 'required|min:4|confirmed',
-        ], [
-            'required' => 'Password harus diisi',
-            'min' => 'Password minimal 4 digit',
-            'confirmed' => 'Konfirmasi password tidak sesuai'
-        ]);
-    }
-
-    // send verification code form validation
-    private function sendVerificationCodeValidation(Request $req)
-    {
-        return Validator::make($req->all(), [
-            'email' => 'required|email:rfc,dns|exists:users,email'
-        ], [
-            'required' => 'Email harus diisi',
-            'email' => 'Email tidak valid',
-            'exists' => 'Email tidak terdaftar'
-        ]);
-    }
-
-    // send verification code
-    public function sendVerificationCode(Request $req)
-    {
-        $validator = $this->sendVerificationCodeValidation($req);
-        if ($validator->fails())
-            return response()->json($validator->errors(), 422);
         $user = User::where([
             ['email', $req->email],
             ['is_active', 1]
@@ -76,6 +48,7 @@ class ResetPasswordController extends Controller
         } catch (\Exception $e) {
             // TODO cron job resend email
         }
+        // response
         return response()->json([
             'title' => 'success',
             'message' => 'Kode Verifikasi Sudah Dikirim, Harap Periksa Email Anda',
@@ -83,12 +56,10 @@ class ResetPasswordController extends Controller
     }
 
     // reset password
-    public function resetPassword(Request $req)
+    public function resetPassword(ResetPasswordRequest $req)
     {
-        $validator = $this->resetPasswordValidation($req);
-        if ($validator->fails())
-            return response()->json($validator->errors(), 422);
         $activate = EmailActivationCode::where('code', $req->verification_code)->first();
+        // invalid code
         if (!$activate)
             return response()->json([
                 'invalid' => true,
@@ -97,7 +68,6 @@ class ResetPasswordController extends Controller
             ], 422);
         // code expired
         if (date('Y-m-d') > $activate->expired_at) {
-            // delete code
             $activate->delete();
             return response()->json([
                 'expired' => true,
@@ -111,8 +81,8 @@ class ResetPasswordController extends Controller
                 return response()->make('', 204);
             $user->password = Hash::make($req->password);
             $user->save();
-            // delete code
             $activate->delete();
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Penggantian Password Berhasil',

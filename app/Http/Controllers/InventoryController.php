@@ -32,8 +32,8 @@ class InventoryController extends Controller
         try {
             // Query Data
             $data = Inventory::has('productMaterial')->where('outlet_id', $req->outlet_id);
-            
-            if($req->maintain_stock){
+
+            if($req->has('maintain_stock')){
                 $data = $data->whereHas('productMaterial', function(Builder $query) {
                     $query->whereHas('productXProductMaterial', function(Builder $q) {
                         $q->whereHas('product', function(Builder $item){

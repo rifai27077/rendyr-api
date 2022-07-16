@@ -52,7 +52,7 @@ class SellingReturnController extends Controller
 
     //         // Query Data
     //         $data = new SellingReturn();
-    //         if ($req->startDate && $req->endDate) {
+    //         if ($req->has('startDate') && $req->has('endDate')) {
     //             // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
     //             $data = $data->whereDate('return_date', '>=', $req->startDate);
 
@@ -89,7 +89,7 @@ class SellingReturnController extends Controller
     //                 return $quantity . " " . $uom;
     //             })
     //             ->editColumn('return_reason_type', function ($data) {
-    //                 // reason type 
+    //                 // reason type
     //                 // 1 = rusak
     //                 // 2 = Tidak sesuai
     //                 // 3 = Lainnya (get from notes)
@@ -103,7 +103,7 @@ class SellingReturnController extends Controller
     //                 }
     //             })
     //             ->editColumn('return_solution_type_name', function ($data) {
-    //                 // solution type 
+    //                 // solution type
     //                 // 1 = penukaran dengan barang senilai
     //                 // 2 = voucher untuk transaksi selanjutanya
     //                 // 3 = pengebalian dana
@@ -134,7 +134,7 @@ class SellingReturnController extends Controller
             $data = new SellingReturn;
             $data = $data->where('outlet_id', $req->outlet_id);
             $data = $data->with('stockReturn');
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data = $data->whereDate('return_date', '>=', $req->startDate);
 
@@ -169,7 +169,7 @@ class SellingReturnController extends Controller
                     return number_format($data->return_amount, 0, null, '.');
                 })
                 ->editColumn('return_reason_type_name', function ($data) {
-                    // reason type 
+                    // reason type
                     // 1 = rusak
                     // 2 = Tidak sesuai
                     // 3 = Lainnya (get from notes)
@@ -183,7 +183,7 @@ class SellingReturnController extends Controller
                     }
                 })
                 ->editColumn('return_solution_type_name', function ($data) {
-                    // solution type 
+                    // solution type
                     // 1 = penukaran dengan barang senilai
                     // 2 = voucher untuk transaksi selanjutanya
                     // 3 = pengebalian dana
@@ -334,7 +334,7 @@ class SellingReturnController extends Controller
 
             foreach ($data_item_exchange as $key => $val) {
 
-                
+
                 $itemExchange = new ExchangeReturn();
                 $itemExchange->selling_return_id = $parent->id;
                 $itemExchange->outlet_id = $req->outlet_id;
@@ -402,9 +402,9 @@ class SellingReturnController extends Controller
             $detail = ExchangeReturn::where('selling_return_id', $id);
             $det = $detail->get();
 
-            // return back stock 
+            // return back stock
             foreach ($det as $index => $data) {
-                // get data product 
+                // get data product
                 $product = Product::find($data->product_id);
                 // get product material
                 $material = ProductXProductMaterial::where('product_id', $data->product_id)->get();
@@ -533,7 +533,7 @@ class SellingReturnController extends Controller
             $detail = DetailSellingReturn::where('selling_return_id', $id)->get();
 
             foreach ($detail as $index => $data) {
-                // get data product 
+                // get data product
                 $product = Product::find($data->product_id);
                 // get product material
                 $material = ProductXProductMaterial::where('product_id', $data->product_id)->get();
@@ -565,7 +565,7 @@ class SellingReturnController extends Controller
             $sr->is_return_to_stock = 1;
             $sr->update();
 
-            // get data return stock 
+            // get data return stock
             $rs = ReturnStock::where('selling_return_id', $id)->get();
 
             // update stock already back
@@ -604,7 +604,7 @@ class SellingReturnController extends Controller
             // $idParent = $parent->first();
             // $idParent = $idParent->id;
 
-            // // check data children form parent still exist 
+            // // check data children form parent still exist
             // $exist = SellingReturn::where('parent_selling_id', $idParent)->count();
             // if ($exist <= 1) {
             //     // delete parent
@@ -624,7 +624,7 @@ class SellingReturnController extends Controller
             $det = $detail->get();
 
             foreach ($det as $index => $data) {
-                // get data product 
+                // get data product
                 $product = Product::find($data->product_id);
                 // get product material
                 $material = ProductXProductMaterial::where('product_id', $data->product_id)->get();

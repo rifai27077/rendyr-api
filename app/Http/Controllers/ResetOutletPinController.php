@@ -74,7 +74,7 @@ class ResetOutletPinController extends Controller
             Mail::to($req->email)->send(new ResetOutletPinEmail([
                 'name' => $user->name,
                 'code' => $activation->code,
-                'url' => env('APP_URL') . '/reset-outlet-pin?verification_code=' . $activation->code,
+                'url' => env('APP_FRONTEND_URL') . '/reset-outlet-pin?verification_code=' . $activation->code,
                 'kasair_logo' => env('KASAIR_LOGO')
             ]));
         } catch (\Exception $e) {

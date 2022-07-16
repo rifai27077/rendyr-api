@@ -33,12 +33,12 @@ class AnnouncementController extends Controller
     {
         $data = new Announcement();
 
-        if ($req->startDate && $req->endDate) {
+        if ($req->has('startDate') && $req->has('endDate')) {
             $data = $data->where('show_time', '>=', $req->startDate);
             $data = $data->where('show_time', '<=', $req->endDate);
         }
 
-        if ($req->status) {
+        if ($req->has('status')) {
             $data = $data->where('status', $req->status);
         }
 
@@ -208,36 +208,36 @@ class AnnouncementController extends Controller
     {
         // $firebaseToken = User::whereNotNull('device_token')->pluck('device_token')->all();
         $firebaseToken = ['d8ZRGvuHkNpnis6iTrJtI6:APA91bGmUtLf_XdZ4X-rvGviGPdqAokQUw-_P75r0VbejRzja3FROS2PV2yJzll6nkCm4ET_xPNOpomD8SZgIcWNIylKgY0RjGwp7GRBiN6ygXUpoL2MWd4kvDrx6WvsRa3DxtfLjuHZ', 'f8Java6bRnPdjAX9oo5BLT:APA91bFERDdWm1Z81at7mq6Bm2ayTltBzIjgdrNFaFQajhViZnMMvmb1qoM2yAIchnnSrsappm9roijLeDNGMUZ2aSUb3utfmu0De_G_JAsHEOW5v1R7aDoHfZemcY2c0W9XMlGIA3Zt'];
-          
+
         $SERVER_API_KEY = 'AAAAgSQXduE:APA91bGGtNtb6FKm3Al7EBBqQz_vOtFco9e3xYLNQsSg-LPezrYkwhtuHshPfiQP2pF3Hn-8bWZs_yq9Ve04WTyf2ehy7Pa1aboIiyxXYv79_0bVLYfDw70rW4XwrKn865RO8szZ394v';
-        
+
         $announcement = Announcement::whereId($id)->first();
 
         $data = [
             "registration_ids" => $firebaseToken,
             "notification" => [
                 "title" => $announcement->title,
-                "body" => $announcement->description,  
+                "body" => $announcement->description,
             ]
         ];
         $dataString = json_encode($data);
-    
+
         $headers = [
             'Authorization: key=' . $SERVER_API_KEY,
             'Content-Type: application/json',
         ];
-    
+
         $ch = curl_init();
-      
+
         curl_setopt($ch, CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send');
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $dataString);
-               
+
         $response = curl_exec($ch);
-        
+
         $announcement->status = 2;
         $announcement->save();
 

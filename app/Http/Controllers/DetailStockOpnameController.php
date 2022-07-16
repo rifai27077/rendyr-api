@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DetailStockOpname;
 use App\Models\Inventory;
 use App\Models\StockOpname;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -55,7 +56,7 @@ class DetailStockOpnameController extends Controller
                     $name = $data->product->productMaterial->name;
                     return $name;
                 })
-                ->addColumn('uom', function($data) use($req) { 
+                ->addColumn('uom', function($data) use($req) {
                     return $data->product->uom->name;
                 })
                 ->addColumn('current_stock', function($data) use($req) {
@@ -65,11 +66,11 @@ class DetailStockOpnameController extends Controller
                 ->addColumn('checking_stock', function($data) use($req) {
                     return $data->checking_stock;
                 })
-                ->addColumn('difference_stock', function($data) use($req) { 
+                ->addColumn('difference_stock', function($data) use($req) {
                     return $data->difference_stock;
                 })
-               
-                // ->addColumn('description', function($data) use($req) { 
+
+                // ->addColumn('description', function($data) use($req) {
                 //     return $data->description;
                 // })
                 ->editColumn('checking_date', function($data) {
@@ -110,12 +111,12 @@ class DetailStockOpnameController extends Controller
     public function getSummary(Request $req,$id){
 
         $stock = StockOpname::find($id);
-        
+
         $data = new DetailStockOpname();
         $data = $data->where('outlet_id', $req->outlet_id);
         $data = $data->where('stock_opname_id', $id);
 
-        if ($req->startDate && $req->endDate) {
+        if ($req->has('startDate') && $req->has('endDate')) {
             $data = $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
         }
         $data = $data->get();
@@ -123,7 +124,7 @@ class DetailStockOpnameController extends Controller
         $amount = 0;
         $qtyPlus = 0 ;
         $qtyMinus = 0 ;
-        for ($i=0; $i < count($data) ; $i++) { 
+        for ($i=0; $i < count($data) ; $i++) {
             if($data[$i]->difference_stock < 0){
                 $amount = $amount + ($data[$i]->sale_price*abs($data[$i]->difference_stock));
                 $qtyMinus = $qtyMinus + $data[$i]->difference_stock;
@@ -131,7 +132,7 @@ class DetailStockOpnameController extends Controller
                 $qtyPlus = $qtyPlus + $data[$i]->difference_stock;
             }
         }
-        
+
         // dd($amount,$qty);
         $items = [
             'amount' => $amount,
@@ -167,7 +168,7 @@ class DetailStockOpnameController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
     // Get much Data
     public function getById(Request $req, $id)
     {
@@ -179,15 +180,15 @@ class DetailStockOpnameController extends Controller
                 ['outlet_id', $req->outlet_id]
             ])->get();
 
-            for ($a=0; $a < count($data) ; $a++) { 
+            for ($a=0; $a < count($data) ; $a++) {
                 $data[$a]->product_name = $data[$a]->product->productMaterial->name;
                 $data[$a]->uom_name = $data[$a]->product->uom->name;
                 $data[$a]->display_sale_price = number_format($data[$a]->sale_price);
                 $data[$a]->loss_sale =  number_format($data[$a]->sale_price* $data[$a]->difference_stock);
-                
+
             }
             // dd($data->product->productMaterial->name);
-            
+
 
             // Return JSON
             return response()->json($data);
@@ -197,7 +198,7 @@ class DetailStockOpnameController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
     // Get much Data
     public function getByStockId(Request $req, $id)
     {
@@ -210,7 +211,7 @@ class DetailStockOpnameController extends Controller
                 ['outlet_id', $req->outlet_id]
             ])->get();
 
-            for ($a=0; $a < count($data) ; $a++) { 
+            for ($a=0; $a < count($data) ; $a++) {
                 $data[$a]->product_name = $data[$a]->product->productMaterial->name;
                 $data[$a]->uom_name = $data[$a]->product->uom->name;
                 $data[$a]->display_sale_price = number_format($data[$a]->sale_price);
@@ -220,7 +221,7 @@ class DetailStockOpnameController extends Controller
                     $data[$a]->loss_sale = 0;
                 }
             }
-            
+
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -229,7 +230,7 @@ class DetailStockOpnameController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
     // Get much Data
     public function getByIdDataTable(Request $req, $id)
     {
@@ -241,12 +242,12 @@ class DetailStockOpnameController extends Controller
                 // ['outlet_id', $req->outlet_id]
             ]);
 
-            // for ($a=0; $a < count($data) ; $a++) { 
+            // for ($a=0; $a < count($data) ; $a++) {
             //     $data[$a]->product_name = $data[$a]->product->productMaterial->name;
             //     $data[$a]->uom_name = $data[$a]->product->uom->name;
             // }
             // dd($data->product->productMaterial->name);
-            
+
             return DataTables::of($data->get())
             ->addIndexColumn()
             ->addColumn('action', function($data) use($req) {
@@ -258,7 +259,7 @@ class DetailStockOpnameController extends Controller
                 $name = $data->product->productMaterial->name;
                 return $name;
             })
-            ->addColumn('uom', function($data) use($req) { 
+            ->addColumn('uom', function($data) use($req) {
                 return $data->product->uom->name;
             })
             ->addColumn('current_stock', function($data) use($req) {
@@ -268,19 +269,19 @@ class DetailStockOpnameController extends Controller
             ->addColumn('checking_stock', function($data) use($req) {
                 return $data->checking_stock;
             })
-            ->addColumn('difference_stock', function($data) use($req) { 
+            ->addColumn('difference_stock', function($data) use($req) {
                 return $data->difference_stock;
             })
-            ->addColumn('sale_price', function($data) use($req) { 
+            ->addColumn('sale_price', function($data) use($req) {
                 return number_format($data->sale_price);
             })
-            ->addColumn('loss_sale', function($data) use($req) { 
-                
+            ->addColumn('loss_sale', function($data) use($req) {
+
                 return number_format($data->sale_price* $data->difference_stock);
-                
+
             })
-           
-            // ->addColumn('description', function($data) use($req) { 
+
+            // ->addColumn('description', function($data) use($req) {
             //     return $data->description;
             // })
             ->editColumn('checking_date', function($data) {
@@ -363,7 +364,7 @@ class DetailStockOpnameController extends Controller
 
             // Query Update Data
             $productMaterial = Inventory::where('id',$req->inventory_id)->with('productMaterial')->first();
-            
+
             $productData = DetailStockOpname::find($id);
             $productData->outlet_id = $productData->outlet_id;
             $productData->stock_opname_id = $productData->stock_opname_id;
@@ -403,7 +404,7 @@ class DetailStockOpnameController extends Controller
             $stock = DetailStockOpname::whereId($id)->first();
 
             $stock->delete();
-            
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',

@@ -41,14 +41,14 @@ class InteractionController extends Controller
         $data = new Interaction();
         $data = Interaction::where('outlet_id', '!=', 1);
 
-        if ($req->startDate && $req->endDate) {
+        if ($req->has('startDate') && $req->has('endDate')) {
             // $paginator = $paginator->where('weighing_date', '>=', $request['start_date']);
             $data = $data->where('date', '>=', $req->startDate);
             $data = $data->where('date', '<=', $req->endDate);
             // $data->whereDate('date', [$req->startDate, $req->endDate]);
         }
 
-        if($req->status){
+        if ($req->has('status')) {
             $data = $data->where('status', $req->status);
         }
 
@@ -68,13 +68,13 @@ class InteractionController extends Controller
             })
             ->addColumn('status_display', function ($data) {
                 $status_display = "";
-                if($data->status == 1){
+                if ($data->status == 1) {
                     $status_display = "Baru";
-                }else if($data->status == 2){
+                } else if ($data->status == 2) {
                     $status_display = "Sedang ditangani";
-                }else if($data->status == 3){
+                } else if ($data->status == 3) {
                     $status_display = "Selesai";
-                }else if($data->status == 4){
+                } else if ($data->status == 4) {
                     $status_display = "Batal";
                 }
 
@@ -92,7 +92,7 @@ class InteractionController extends Controller
     {
         $data = Interaction::where('outlet_id', $outletId);
 
-        if ($req->startDate && $req->endDate) {
+        if ($req->has('startDate') && $req->has('endDate')) {
             $data = $data->where('date', '>=', $req->startDate);
             $data = $data->where('date', '<=', $req->endDate);
         }
@@ -113,13 +113,13 @@ class InteractionController extends Controller
             })
             ->addColumn('status_display', function ($data) {
                 $status_display = "";
-                if($data->status == 1){
+                if ($data->status == 1) {
                     $status_display = "Baru";
-                }else if($data->status == 2){
+                } else if ($data->status == 2) {
                     $status_display = "Sedang ditangani";
-                }else if($data->status == 3){
+                } else if ($data->status == 3) {
                     $status_display = "Selesai";
-                }else if($data->status == 4){
+                } else if ($data->status == 4) {
                     $status_display = "Batal";
                 }
 
@@ -163,13 +163,13 @@ class InteractionController extends Controller
             }
             $data->interaction_category_name = $data->interactionCategory->name ?? '';
             $status_display = '';
-            if($data->status == 1){
+            if ($data->status == 1) {
                 $status_display = "Baru";
-            }else if($data->status == 2){
+            } else if ($data->status == 2) {
                 $status_display = "Sedang ditangani";
-            }else if($data->status == 3){
+            } else if ($data->status == 3) {
                 $status_display = "Selesai";
-            }else if($data->status == 4){
+            } else if ($data->status == 4) {
                 $status_display = "Batal";
             }
             $data->status_display = $status_display;

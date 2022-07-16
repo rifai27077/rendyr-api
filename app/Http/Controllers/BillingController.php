@@ -83,7 +83,7 @@ class BillingController extends Controller
             // $data = Billing::where('outlet_id', $outlet_id)->where('end_date' , ">", Carbon::now()->format('Y-m-d H:i:s'));
             $data = Billing::where('outlet_id', $outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
@@ -165,10 +165,10 @@ class BillingController extends Controller
         try {
             $data = new Billing();
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }
-            if ($req->workstate_id) {
+            if ($req->has('workstate_id')) {
                 if ($req->workstate_id == '13') {
                     $data = $data->whereIn('workstate_id', [13, 14])->where('subscription_package_price', '!=', 0);
                 } else if ($req->workstate_id == 'bonus') {
@@ -178,7 +178,7 @@ class BillingController extends Controller
                 }
             }
 
-            if ($req->outlet_id) {
+            if ($req->has('outlet_id')) {
                 $data = $data->where('outlet_id', $req->outlet_id);
             }
 
@@ -229,10 +229,10 @@ class BillingController extends Controller
         try {
             $data = new Billing();
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }
-            if ($req->workstate_id) {
+            if ($req->has('workstate_id')) {
                 if ($req->workstate_id == '13') {
                     $data = $data->whereIn('workstate_id', [13, 14])->where('subscription_package_price', '!=', 0);
                 } else if ($req->workstate_id == 'bonus') {
@@ -242,7 +242,7 @@ class BillingController extends Controller
                 }
             }
 
-            // if ($req->outlet_id) {
+            // if ($req->has('outlet_id')) {
             //     $data = $data->where('outlet_id', $req->outlet_id);
             // }
 
@@ -446,7 +446,7 @@ class BillingController extends Controller
             // Query Data
             $outlet = new Billing();
 
-            if ($req->workstate_id) {
+            if ($req->has('workstate_id')) {
                 if ($req->workstate_id == '12') {
                     $outlet = $outlet->where('workstate_id', $req->workstate_id);
                 } else {

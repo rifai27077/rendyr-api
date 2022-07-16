@@ -30,7 +30,7 @@ class MembershipController extends Controller
     {
         try {
             $data = Membership::where('outlet_id', $req->outlet_id);
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('registration_date', [$req->startDate, $req->endDate]);
             }
             return DataTables::of($data->orderBy('registration_date', 'DESC')->get())

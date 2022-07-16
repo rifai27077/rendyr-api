@@ -24,14 +24,14 @@ class ManageOutletController extends Controller
         try {
             // Query Data
             $data = Outlet::where('id', '!=', 1);
-            if ($req->outlet_id) {
+            if ($req->has('outlet_id')) {
                 $data = $data->whereId($req->outlet_id);
             }
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 // $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }
-            if ($req->interaction) {
+            if ($req->has('interaction')) {
                 $data->where(function ($query) use ($req) {
                     if ($req->interaction == "s1") {
                         $query->where('interaction_status', 'not like', '%1%');
@@ -50,7 +50,7 @@ class ManageOutletController extends Controller
                     }
                 });
             }
-            if ($req->active) {
+            if ($req->has('active')) {
                 if ($req->active == '1') {
                     // outlet yang aktif
                     // $data = $data->where('active_period', '>=', 0);
@@ -64,7 +64,7 @@ class ManageOutletController extends Controller
                     $data = $data->where('is_suspended', 1);
                 }
             }
-            if ($req->is_approach && $req->is_approach != '') {
+            if ($req->has('is_approach') && $req->is_approach != '') {
                 if ($req->is_approach == 1) {
                     $data = $data->has('interactions');
                 } else {

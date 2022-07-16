@@ -80,10 +80,10 @@ class CouponController extends Controller
                 $query->orderBy('end_date', $order);
             })
             ->filter(function ($query) use ($req) {
-                if ($req->search) {
+                if ($req->has('search')) {
                     $query->where('name', 'like', "%$req->search%");
                 }
-                if ($req->startDate && $req->endDate) {
+                if ($req->has('startDate') && $req->has('endDate')) {
                     $query->whereDate('start_date', '>=', $req->startDate)
                         ->whereDate('end_date', '<=', $req->endDate);
                 }

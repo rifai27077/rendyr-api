@@ -19,7 +19,10 @@ date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Jakarta'));
 |
  */
 
-$app = new Laravel\Lumen\Application(
+// $app = new Laravel\Lumen\Application(
+//     dirname(__DIR__)
+// );
+$app = new \Dusterio\LumenPassport\Lumen7Application(
     dirname(__DIR__)
 );
 
@@ -64,7 +67,6 @@ $app->configure('auth');
 $app->configure('cors');
 $app->configure('filesystems');
 $app->configure('mail');
-$app->configure('datatables');
 
 /*
 |--------------------------------------------------------------------------
@@ -82,7 +84,8 @@ $app->middleware([
 ]);
 $app->routeMiddleware([
     'auth' => App\Http\Middleware\Authenticate::class,
-    'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class
+    'cors' => Fruitcake\Cors\HandleCors::class,
+    // 'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class,
 ]);
 
 /*

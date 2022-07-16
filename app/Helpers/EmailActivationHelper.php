@@ -52,6 +52,7 @@ class EmailActivationHelper
 
     public static function setOutletMenuAccess(Outlet $outlet)
     {
+        $arr = [];
         $predefined = MenuXRole::whereNotIn('role_id', [4, 7])->get();
             foreach ($predefined as $value) {
                 array_push($arr, [

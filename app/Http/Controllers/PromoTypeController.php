@@ -29,7 +29,7 @@ class PromoTypeController extends Controller
 
             $data = PromoType::where('outlet_id', $req->outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 

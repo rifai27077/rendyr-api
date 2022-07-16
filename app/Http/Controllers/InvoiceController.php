@@ -76,7 +76,7 @@ class InvoiceController extends Controller
     {
         $data = Invoice::where('outlet_id', $req->outlet_id);
         // filter date
-        if ($req->startDate && $req->endDate) {
+        if ($req->has('startDate') && $req->has('endDate')) {
             $data->whereBetween('invoice_date', [$req->startDate, $req->endDate]);
         }
         return DataTables::of($data->orderBy('created_at', 'DESC')->get())

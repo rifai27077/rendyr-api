@@ -6,7 +6,6 @@ use App\Helpers\MenuHelper;
 use App\Models\Menu;
 use App\Models\MenuGroup;
 use App\Models\MenuXRole;
-use App\Models\OutletMenuAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
