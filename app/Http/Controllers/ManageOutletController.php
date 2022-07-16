@@ -71,7 +71,8 @@ class ManageOutletController extends Controller
                     $data = $data->doesntHave('interactions');
                 }
             }
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+            $data = $data->orderBy('id', 'DESC');
+            return DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) use ($req) {
                     $now = date('Y-m-d');

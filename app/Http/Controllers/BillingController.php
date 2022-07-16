@@ -162,6 +162,7 @@ class BillingController extends Controller
     // Get Billing DataTable for Vendor
     public function getVendorBilling(Request $req)
     {
+        // return $req->all();
         try {
             $data = new Billing();
 
@@ -178,32 +179,40 @@ class BillingController extends Controller
                 }
             }
 
-            if ($req->has('outlet_id')) {
+
+            if ($req->name) {
+                $data = $data->whereHas('outlet', function (Builder $query) use ($req) {
+                    $query->where('name', 'LIKE', "%$req->name%");
+                });
+            }
+
+            if ($req->outlet_id) {
                 $data = $data->where('outlet_id', $req->outlet_id);
             }
 
-            $data = $data->orderBy('created_at', 'DESC');
-            return DataTables::of($data->get())
+            $data = $data->orderBy('id', 'DESC');
+            // dd($data->get());
+            return DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('company_name', function ($data) {
                     return $data->company->name;
                 })
-                ->addColumn('outlet_name', function ($data) {
-                    return $data->outlet->name;
-                })
+                // ->addColumn('outlet_name', function ($data) {
+                //     return $data->outlet->name;
+                // })
                 ->addColumn('package_name', function ($data) {
                     return $data->subscription_package_name;
                 })
                 ->addColumn('outlet_address', function ($data) {
                     return $data->outlet->address;
                 })
-                ->addColumn('isExpired', function ($data) {
-                    if($data->end_date < Carbon::now()->format('Y-m-d H:i:s')){
-                        return 1;
-                    }else{
-                        return 0;
-                    }
-                })
+                // ->addColumn('isExpired', function ($data) {
+                //     if($data->end_date < Carbon::now()->format('Y-m-d H:i:s')){
+                //         return 1;
+                //     }else{
+                //         return 0;
+                //     }
+                // })
                 ->editColumn('workstate_name', function ($data) {
                     if ($data->workstate_name == 'Unpaid') {
                         return 'Menunggu Pembayaran';
