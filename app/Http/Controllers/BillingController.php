@@ -180,13 +180,13 @@ class BillingController extends Controller
             }
 
 
-            if ($req->name) {
+            if ($req->has('name')) {
                 $data = $data->whereHas('outlet', function (Builder $query) use ($req) {
                     $query->where('name', 'LIKE', "%$req->name%");
                 });
             }
 
-            if ($req->outlet_id) {
+            if ($req->has('outlet_id')) {
                 $data = $data->where('outlet_id', $req->outlet_id);
             }
 
