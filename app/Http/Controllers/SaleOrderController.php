@@ -177,7 +177,7 @@ class SaleOrderController extends Controller
             return response()->json($validator->errors(), 422);
         }
         try {
-            if ($req->unit_price == "") {
+            if ($req->has('unit_price') && $req->unit_price == "") {
                 $req->unit_price = 0;
             }
             // Query Insert Data
@@ -185,14 +185,14 @@ class SaleOrderController extends Controller
             // dd($inventory);
             $so = new SaleOrder;
             $so->outlet_id = $req->outlet_id;
-            $so->customer_id = $req->customer_id;
+            $so->customer_id = $req->has('customer_id') ? $req->customer_id : null;
             $so->product_material_id = $req->product_material_id;
             $so->so_date = $req->so_date;
             $so->so_number = $req->so_number;
             $so->quantity = $req->quantity;
             $so->unit_price = $inventory->unit_price ?? 0;
             $so->total_amount = ($so->unit_price * $req->quantity);
-            $so->description = $req->description;
+            $so->description = $req->has('description') ? $req->description : '';
             $so->save();
             StockJournalHelper::storeFromSo($so);
             // Return Success Message
@@ -224,14 +224,14 @@ class SaleOrderController extends Controller
                 $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();
                 $so = SaleOrder::whereId($id)->first();
                 $so->outlet_id = $req->outlet_id;
-                $so->customer_id = $req->customer_id;
+                $so->customer_id = $req->has('customer_id') ? $req->customer_id : null;
                 $so->product_material_id = $req->product_material_id;
                 $so->so_date = $req->so_date;
                 $so->so_number = $req->so_number;
                 $so->quantity = $req->quantity;
                 $so->unit_price = $inventory->unit_price ?? 0;
                 $so->total_amount = ($so->unit_price * $req->quantity);
-                $so->description = $req->description ?? "";
+                $so->description = $req->has('description') ? $req->description : "";
                 $so->save();
                 // Update Inventory
                 $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();

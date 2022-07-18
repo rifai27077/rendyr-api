@@ -195,7 +195,7 @@ class CompanyController extends Controller
             $outlet->splash_screen = $filePath;
             $outlet->website_image = EmailActivationHelper::setWebsiteImages();
             $outlet->feature_setting = EmailActivationHelper::setfeatureSettings();
-            $outlet->description = $req->description;
+            $outlet->description = $req->has('description') ? $req->description : '';
             $outlet->start_date = $startDate;
             $outlet->end_date = $dateEnd;
             $outlet->feature_preset = 1;
@@ -258,7 +258,7 @@ class CompanyController extends Controller
             $outlet->name = $req->name;
             $outlet->address = $req->address;
             $outlet->phone = $req->phone;
-            $outlet->description = $req->description;
+            $outlet->description = $req->has('description') ? $req->description : '';
             $outlet->save();
             // response
             return response()->json([

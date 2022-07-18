@@ -217,7 +217,7 @@ class UserController extends Controller
                 $user->outlet_id = $req->outlet_id;
                 $user->name = $req->name;
                 $user->email = $req->email;
-                $user->phone = $req->phone ?? '';
+                $user->phone = $req->has('phone') ? $req->phone : '';
                 $user->profile_image = $filePath;
                 $user->save();
 

@@ -150,7 +150,7 @@ class OrderTransactionController extends Controller
             $order->total_promo_amount = 0;
             $order->membership_discount_amount = 0;
             $order->order_type_description = "";
-            $order->description = $req->description ?? '';
+            $order->description = $req->has('description') ? $req->description : '';
             $order->payment_method_id = $req->payment_method_id;
             $order->payment_method_name = $req->payment_method_name;
             $order->save();
@@ -237,7 +237,7 @@ class OrderTransactionController extends Controller
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $req->final_amount;
             $order->order_type_description = $req->order_type_description;
-            $order->description = $req->description ?? '';
+            $order->description = $req->has('description') ? $req->description : '';
             $order->save();
             // refert back quotation status
             if ($order->quotation_id == null) {

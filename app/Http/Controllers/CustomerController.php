@@ -268,11 +268,11 @@ class CustomerController extends Controller
             // insert
             $customer = new Customer;
             $customer->outlet_id = $req->outlet_id;
-            if ($req->customer_type_id != 0 && $req->customer_type_id != '') {
+            if ($req->has('customer_type_id') && $req->customer_type_id != 0 && $req->customer_type_id != '') {
                 $customer->customer_type_id = $req->customer_type_id;
             }
             $customer->name = $req->name;
-            $customer->email = $req->email;
+            $customer->email = $req->has('email') ? $req->email : '';
             $customer->phone = $req->phone;
             $customer->address = $req->has('address') ? $req->address : '';
             $customer->description = $req->has('description') ? $req->description : '';
@@ -298,12 +298,12 @@ class CustomerController extends Controller
         try {
             // update
             $customer = Customer::whereId($id)->first();
-            $customer->customer_type_id = $req->customer_type_id == '' ? null : $req->customer_type_id;
+            $customer->customer_type_id = $req->has('customer_type_id') && $req->customer_type_id != '' ? $req->customer_type_id : null;
             $customer->name = $req->name;
-            $customer->email = $req->email;
+            $customer->email = $req->has('email') ? $req->email : '';
             $customer->phone = $req->phone;
-            $customer->address = $req->address;
-            $customer->description = $req->description;
+            $customer->address = $req->has('address') ? $req->address : $customer->address;
+            $customer->description = $req->has('description') ? $req->description : $customer->description;
             $customer->save();
             // Return Success Message
             return response()->json([

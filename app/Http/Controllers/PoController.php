@@ -1427,18 +1427,18 @@ class PoController extends Controller
                 // Query Insert Data
                 $po = new Po;
                 $po->outlet_id = $req->outlet_id;
-                $po->supplier_id = $req->supplier_id;
+                $po->supplier_id = $req->has('supplier_id') ? $req->supplier_id : null;
                 $po->product_material_id = $req->product_material_id;
-                $po->is_consignment = $req->is_consignment ?? 0;
+                $po->is_consignment = $req->has('is_consignment') ? $req->is_consignment : 0;
                 $po->po_date = $req->po_date;
                 $po->po_number = $req->po_number;
                 $po->quantity = $req->quantity;
-                $po->total_amount = $req->total_price == "" ? 0 : str_replace(['.', ','], ['', ''], $req->total_price);
+                $po->total_amount = $req->has('total_price') && $req->total_price == "" ? 0 : str_replace(['.', ','], ['', ''], $req->total_price);
                 $po->unit_price = ($po->total_amount / $po->quantity);
-                $po->description = $req->description ?? "";
+                $po->description = $req->has('description') ? $req->description : "";
                 $po->save();
                 StockJournalHelper::storeFromPo($po);
-                if ($req->unit_price != 0) {
+                if ($req->has('unit_price') && $req->unit_price != 0) {
                     // Query Update Inventory unit_price field
                     Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
                     // Update ProductXProductMaterial total_unit_price
@@ -1516,7 +1516,7 @@ class PoController extends Controller
             return response()->json($validator->errors(), 422);
         }
         try {
-            if ($req->unit_price == "") {
+            if ($req->has('unit_price') && $req->unit_price == "") {
                 $req->unit_price = 0;
             }
             if (!isset($req->is_consignment)) {
@@ -1534,12 +1534,12 @@ class PoController extends Controller
                 $po->quantity = $req->quantity;
                 $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
                 $po->total_amount = ($req->unit_price * $req->quantity);
-                $po->description = $req->description ?? $po->description;
+                $po->description = $req->has('description') ? $req->description : $po->description;
                 $po->save();
                 // Update Inventory
                 $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();
                 $inventory->quantity = ($inventory->quantity - $inventory->quantity + $req->quantity);
-                if ($req->unit_price != 0) {
+                if ($req->has('unit_price') && $req->unit_price != 0) {
                     $inventory->unit_price = $po->unit_price;
                 }
                 $inventory->save();

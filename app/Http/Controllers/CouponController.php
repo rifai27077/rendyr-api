@@ -210,7 +210,7 @@ class CouponController extends Controller
                 $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $coupon->amount = $couponAmount;
-            $coupon->description = $req->description;
+            $coupon->description = $req->has('description') ? $req->description : '';
             $coupon->save();
             // Return Success Message
             return response()->json([
@@ -249,7 +249,7 @@ class CouponController extends Controller
                 $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
             }
             $coupon->amount = $couponAmount;
-            $coupon->description = $req->description;
+            $coupon->description = $req->has('description') ? $req->description : '';
             $coupon->save();
             // Return Success Message
             return response()->json([

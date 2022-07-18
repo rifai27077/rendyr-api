@@ -327,7 +327,7 @@ class DetailStockOpnameController extends Controller
             $productData->checking_stock = $req->checking_stock;
             $productData->difference_stock = $req->difference_stock;
             $productData->sale_price = $productMaterial["unit_price"];
-            $productData->description = $req->description;
+            $productData->description = $req->has('description') ? $req->description : '';
             $productData->save();
 
             // Return Success Message
@@ -374,7 +374,7 @@ class DetailStockOpnameController extends Controller
             $productData->checking_stock = $req->checking_stock;
             $productData->difference_stock = $req->difference_stock;
             $productData->sale_price = $productMaterial["unit_price"];
-            $productData->description = $req->description;
+            $productData->description = $req->has('description') ? $req->description : $productData->description;
             $productData->save();
             // dd($productData);
 
