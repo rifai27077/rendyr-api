@@ -52,11 +52,11 @@ class OrderReservationController extends Controller
         try {
             $data = OrderReservation::where('outlet_id', $req->outlet_id);
             // filter periode
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->where('created_at', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }
             // filter workstate
-            if ($req->workstate_id) {
+            if ($req->has('workstate_id')) {
                 $data->where('workstate_id', $req->workstate_id);
             }
             // datatable
@@ -90,7 +90,7 @@ class OrderReservationController extends Controller
         try {
             $data = OrderReservation::where('outlet_id', $req->outlet_id);
             // filter time
-            if ($req->time_filter_id && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+            if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
                 $timeFilter = $req->time_filter_id;
                 if ($timeFilter == Constant::$ORDER_TODAY) {
                     $data->whereDate('reservation_date', date('Y-m-d'));
@@ -105,18 +105,18 @@ class OrderReservationController extends Controller
                 }
             }
             // filter custom date
-            if ($req->startDate) {
+            if ($req->has('startDate')) {
                 $data->whereDate('reservation_date', '>=', $req->startDate);
             }
-            if ($req->endDate) {
+            if ($req->has('endDate')) {
                 $data->whereDate('reservation_date', '<=', $req->endDate);
             }
             // filter workstate
-            if ($req->workstate_id) {
+            if ($req->has('workstate_id')) {
                 $data->where('workstate_id', $req->workstate_id);
             }
             // filter customer name
-            if ($req->search_customer) {
+            if ($req->has('search_customer')) {
                 $data = $data->where("customer_name", "LIKE", "%$req->search_customer%");
             }
             // get count

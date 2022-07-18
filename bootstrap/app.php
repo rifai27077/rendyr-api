@@ -19,12 +19,14 @@ date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Jakarta'));
 |
  */
 
-$app = new Laravel\Lumen\Application(
+// $app = new Laravel\Lumen\Application(
+//     dirname(__DIR__)
+// );
+$app = new \Dusterio\LumenPassport\Lumen7Application(
     dirname(__DIR__)
 );
 
 $app->withFacades();
-
 $app->withEloquent();
 
 
@@ -65,7 +67,6 @@ $app->configure('auth');
 $app->configure('cors');
 $app->configure('filesystems');
 $app->configure('mail');
-$app->configure('broadcasting');
 
 /*
 |--------------------------------------------------------------------------
@@ -83,7 +84,8 @@ $app->middleware([
 ]);
 $app->routeMiddleware([
     'auth' => App\Http\Middleware\Authenticate::class,
-    'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class
+    'cors' => Fruitcake\Cors\HandleCors::class,
+    // 'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class,
 ]);
 
 /*
@@ -100,6 +102,8 @@ $app->routeMiddleware([
 $app->register(App\Providers\AppServiceProvider::class);
 $app->register(App\Providers\AuthServiceProvider::class);
 $app->register(App\Providers\EventServiceProvider::class);
+$app->register(Flipbox\LumenGenerator\LumenGeneratorServiceProvider::class);
+$app->register(Dingo\Api\Provider\LumenServiceProvider::class);
 $app->register(Geocoder\Laravel\Providers\GeocoderService::class);
 $app->register(Fruitcake\Cors\CorsServiceProvider::class);
 $app->register(Laravel\Passport\PassportServiceProvider::class);
@@ -108,6 +112,7 @@ $app->register(\Maatwebsite\Excel\ExcelServiceProvider::class);
 $app->register(SimpleSoftwareIO\QrCode\QrCodeServiceProvider::class);
 $app->register(Illuminate\Mail\MailServiceProvider::class);
 $app->register(\Intervention\Image\ImageServiceProvider::class);
+$app->register('Yajra\DataTables\DataTablesServiceProvider');
 
 Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'oauth']);
 $app->alias('mail.manager', Illuminate\Mail\MailManager::class);
@@ -118,8 +123,6 @@ $app->alias('mailer', Illuminate\Contracts\Mail\MailQueue::class);
 $app->alias('Image', \Intervention\Image\Facades\Image::class);
 $app->alias('QrCode', SimpleSoftwareIO\QrCode\Facades\QrCode::class);
 class_alias('Yajra\DataTables\DataTables', 'DataTables');
-$app->configure('datatables');
-$app->register('Yajra\DataTables\DataTablesServiceProvider');
 $app->make('queue');
 
 /*

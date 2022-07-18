@@ -52,7 +52,7 @@ class ExpenseController extends Controller
         //     $query->where('is_general', 1);
         // });
 
-        if ($req->endDate && $req->startDate) {
+        if ($req->has('endDate') && $req->has('startDate')) {
             // $data->whereBetween('expense_date', [$req->startDate && $req->endDate]);
             $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
         }

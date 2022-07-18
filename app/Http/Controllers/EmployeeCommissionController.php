@@ -26,65 +26,55 @@ class EmployeeCommissionController extends Controller
     // DataTable
     public function index(Request $req)
     {
-        try {
-            $data = EmployeeCommission::where([
-                ['outlet_id', $req->outlet_id],
-                ['order_workstate_id', 2]
-            ])->orderBy('created_at', 'DESC')->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->editColumn('fee_amount', function ($data) {
-                    return 'Rp ' . number_format($data->fee_amount, 0, '.', '.');
-                })
-                ->editColumn('claim_amount', function ($data) {
-                    return 'Rp ' . number_format($data->claim_amount, 0, '.', '.');
-                })
-                ->editColumn('saldo', function ($data) {
-                    return 'Rp ' . number_format($data->saldo, 0, '.', '.');
-                })
-                ->addColumn('unformated_saldo', function ($data) {
-                    return $data->saldo;
-                })
-                ->addColumn('date', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->addColumn('user_name', function ($data) {
-                    return $data->user->name ?? '';
-                })
-
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = EmployeeCommission::where([
+            ['outlet_id', $req->outlet_id],
+            ['order_workstate_id', 2]
+        ])->orderBy('created_at', 'DESC')->get();
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->editColumn('fee_amount', function ($data) {
+                return 'Rp ' . number_format($data->fee_amount, 0, '.', '.');
+            })
+            ->editColumn('claim_amount', function ($data) {
+                return 'Rp ' . number_format($data->claim_amount, 0, '.', '.');
+            })
+            ->editColumn('saldo', function ($data) {
+                return 'Rp ' . number_format($data->saldo, 0, '.', '.');
+            })
+            ->addColumn('unformated_saldo', function ($data) {
+                return $data->saldo;
+            })
+            ->addColumn('date', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->addColumn('user_name', function ($data) {
+                return $data->user->name ?? '';
+            })
+            ->make(true);
     }
 
     // DataTable Listing komisi terakhir masing-masing karyawan
     public function show(Request $req)
     {
-        try {
-            $data = User::where([
-                ['outlet_id', $req->outlet_id],
-                ['is_owner', '!=', 1]
-            ])->orderBy('created_at', 'DESC')->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('fee_amount', function ($data) {
-                    return 'Rp ' . number_format($data->employeeCommission->first()->fee_amount ?? 0, 0, '.', '.');
-                })
-                ->addColumn('claim_amount', function ($data) {
-                    return 'Rp ' . number_format($data->employeeCommission->first()->claim_amount ?? 0, 0, '.', '.');
-                })
-                ->addColumn('unformated_saldo', function ($data) {
-                    return $data->employeeCommission->first()->saldo ?? 0;
-                })
-                ->addColumn('saldo', function ($data) {
-                    return 'Rp ' . number_format($data->employeeCommission->first()->saldo ?? 0, 0, '.', '.');
-                })
-
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = User::where([
+            ['outlet_id', $req->outlet_id],
+            ['is_owner', '!=', 1]
+        ])->orderBy('created_at', 'DESC')->get();
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('fee_amount', function ($data) {
+                return 'Rp ' . number_format($data->employeeCommission->first()->fee_amount ?? 0, 0, '.', '.');
+            })
+            ->addColumn('claim_amount', function ($data) {
+                return 'Rp ' . number_format($data->employeeCommission->first()->claim_amount ?? 0, 0, '.', '.');
+            })
+            ->addColumn('unformated_saldo', function ($data) {
+                return $data->employeeCommission->first()->saldo ?? 0;
+            })
+            ->addColumn('saldo', function ($data) {
+                return 'Rp ' . number_format($data->employeeCommission->first()->saldo ?? 0, 0, '.', '.');
+            })
+            ->make(true);
     }
 
     // DataTable
@@ -96,7 +86,7 @@ class EmployeeCommissionController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['user_id', $userId],
                 ['order_workstate_id', 2]
-            ])->orderBy('created_at', 'DESC')->get();
+            ])->orderBy('id', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('fee_amount', function ($data) {

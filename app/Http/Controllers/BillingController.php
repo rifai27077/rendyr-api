@@ -83,7 +83,7 @@ class BillingController extends Controller
             // $data = Billing::where('outlet_id', $outlet_id)->where('end_date' , ">", Carbon::now()->format('Y-m-d H:i:s'));
             $data = Billing::where('outlet_id', $outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
 
@@ -162,13 +162,14 @@ class BillingController extends Controller
     // Get Billing DataTable for Vendor
     public function getVendorBilling(Request $req)
     {
+        // return $req->all();
         try {
             $data = new Billing();
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }
-            if ($req->workstate_id) {
+            if ($req->has('workstate_id')) {
                 if ($req->workstate_id == '13') {
                     $data = $data->whereIn('workstate_id', [13, 14])->where('subscription_package_price', '!=', 0);
                 } else if ($req->workstate_id == 'bonus') {
@@ -178,39 +179,49 @@ class BillingController extends Controller
                 }
             }
 
-            if ($req->outlet_id) {
+
+            if ($req->has('name')) {
+                $data = $data->whereHas('outlet', function (Builder $query) use ($req) {
+                    $query->where('name', 'LIKE', "%$req->name%");
+                });
+            }
+
+            if ($req->has('outlet_id')) {
                 $data = $data->where('outlet_id', $req->outlet_id);
             }
 
-            $data = $data->orderBy('created_at', 'DESC');
-            return DataTables::of($data->get())
+            $data = $data->orderBy('id', 'DESC');
+            // dd($data->get());
+            return DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('company_name', function ($data) {
                     return $data->company->name;
                 })
-                ->addColumn('outlet_name', function ($data) {
-                    return $data->outlet->name;
-                })
+                // ->addColumn('outlet_name', function ($data) {
+                //     return $data->outlet->name;
+                // })
                 ->addColumn('package_name', function ($data) {
                     return $data->subscription_package_name;
                 })
                 ->addColumn('outlet_address', function ($data) {
                     return $data->outlet->address;
                 })
-                ->addColumn('total_paid', function ($data) {
-                    return $data->where('subscription_package_price', '!=', 0)->where('workstate_id', 14)->count();
-                })
-                ->addColumn('total_unpaid', function ($data) {
-                    return $data->where('subscription_package_price', '!=', 0)->where('workstate_id', 12)->count();
-                })
-                ->addColumn('total_bonus', function ($data) {
-                    return $data->where('subscription_package_price', '=', 0)->count();
-                })
+                // ->addColumn('isExpired', function ($data) {
+                //     if($data->end_date < Carbon::now()->format('Y-m-d H:i:s')){
+                //         return 1;
+                //     }else{
+                //         return 0;
+                //     }
+                // })
                 ->editColumn('workstate_name', function ($data) {
-                    if ($data->workstate_id == 14) {
-                        return 'Lunas';
-                    } else {
+                    if ($data->workstate_name == 'Unpaid') {
                         return 'Menunggu Pembayaran';
+                    } else if ($data->workstate_name == 'Paid') {
+                        return 'Lunas';
+                    } else if ($data->workstate_name == 'Confirmed' && $data->subscription_package_price != 0) {
+                        return 'Terkonfirmasi Lunas';
+                    } else if ($data->workstate_name == 'Confirmed' && $data->subscription_package_price == 0) {
+                        return 'Bonus';
                     }
                 })
                 ->editColumn('created_at', function ($data) {
@@ -227,10 +238,10 @@ class BillingController extends Controller
         try {
             $data = new Billing();
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }
-            if ($req->workstate_id) {
+            if ($req->has('workstate_id')) {
                 if ($req->workstate_id == '13') {
                     $data = $data->whereIn('workstate_id', [13, 14])->where('subscription_package_price', '!=', 0);
                 } else if ($req->workstate_id == 'bonus') {
@@ -240,12 +251,12 @@ class BillingController extends Controller
                 }
             }
 
-            // if ($req->outlet_id) {
+            // if ($req->has('outlet_id')) {
             //     $data = $data->where('outlet_id', $req->outlet_id);
             // }
 
             $data = $data->orderBy('created_at', 'DESC')->get();
-            $totalPaid = $data->where('workstate_id', 14)->where('subscription_package_price', 0)->count();
+            $totalPaid = $data->where('workstate_id', 14)->where('subscription_package_price', '!=', 0)->count();
             $totalUnPaid = $data->where('workstate_id', 12)->count();
             $totalUnBonus = $data->where('subscription_package_price', 0)->count();
             // $item['']
@@ -444,7 +455,7 @@ class BillingController extends Controller
             // Query Data
             $outlet = new Billing();
 
-            if ($req->workstate_id) {
+            if ($req->has('workstate_id')) {
                 if ($req->workstate_id == '12') {
                     $outlet = $outlet->where('workstate_id', $req->workstate_id);
                 } else {

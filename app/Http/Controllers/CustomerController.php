@@ -55,19 +55,19 @@ class CustomerController extends Controller
                 ['customers.outlet_id', $req->outlet_id],
                 ['customers.id', '!=', 1]
             ]);
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-            if ($req->purpose == 'select') {
+            if ($req->has('purpose') && $req->purpose == 'select') {
                 $data->doesntHave('membership');
             }
-            if ($req->excepts) {
+            if ($req->has('excepts')) {
                 $data->whereNotIn('customers.id', $req->excepts);
             }
-            if ($req->customer_type_id) {
+            if ($req->has('customer_type_id')) {
                 $data = $data->where('customer_type_id', $req->customer_type_id);
             }
-            if (is_numeric($req->loyalFilter)) {
+            if ($req->has('loyalFilter') && is_numeric($req->loyalFilter)) {
                 if ($req->loyalFilter == 1) {
                     $data = $data->join('payments', 'payments.customer_id', 'customers.id')
                         ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')

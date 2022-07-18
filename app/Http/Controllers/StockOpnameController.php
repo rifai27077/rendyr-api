@@ -44,10 +44,10 @@ class StockOpnameController extends Controller
 
             // Query
             $data = StockOpname::with('employee')->where('outlet_id', $req->outlet_id);
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }
-            if ($req->report) {
+            if ($req->has('report')) {
                 if ($req->report == true) {
 
                     $data->where('status', 1);
@@ -140,7 +140,7 @@ class StockOpnameController extends Controller
         $data = new DetailStockOpname();
         $data = $data->where('outlet_id', $req->outlet_id);
 
-        if ($req->startDate && $req->endDate) {
+        if ($req->has('startDate') && $req->has('endDate')) {
             $data = $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
         }
         $data = $data->get();

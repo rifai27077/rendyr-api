@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Outlet;
 use App\Helpers\BillingHelper;
+use App\Helpers\EmailActivationHelper;
+use App\Helpers\ExpenseCategoryHelper;
 use App\Mail\SuccessActivationEmail;
 use App\Models\Company;
 use App\Models\CompanyReferal;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -62,7 +65,7 @@ class CompanyController extends Controller
         try {
             // Get Outlet
             $data = Outlet::where('company_id', $id);
-            if ($req->except) {
+            if ($req->has('except')) {
                 $data = $data->whereNotIn('id', [$req->except]);
             }
             $data = $data->get();
@@ -141,91 +144,85 @@ class CompanyController extends Controller
         // validation
         $validator = $this->outletValidation($req);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
-        $websiteImage = [];
-        $a = 1;
-        while ($a <= 8) {
-            array_push($websiteImage, 'kasair/image/outlet-website/default-slider.svg');
-            $a++;
-        }
-        $featureSetting = [];
-        $a = 1;
-        while ($a <= 8) {
-            array_push($featureSetting, 1);
-            $a++;
-        }
-        $filePath = 'kasair/image/outlet/dummy-img.png';
-        // upload image s3
-        $dt = Carbon::now();
-        $year = Carbon::parse($dt)->format('Y');
-        $month = Carbon::parse($dt)->format('m');
-        if ($req->hasFile('image')) {
-            $image = $req->file('image');
-            $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-            $compressedImg = Image::make($image->getRealPath());
-            $compressedImg->encode('jpg', 50);
-            $filePath = "kasair/" . $year . "/" . $month . "/images/outlet/" . $imageName;
-            Storage::disk('s3')->put($filePath, $compressedImg);
-        }
-        // Set Default tax if null
-        if ($req->enable_tax == null && $req->tax_name == null && $req->tax_amount == null) {
-            $req->enable_tax = '0';
-            $req->tax_name = 'Tidak Ada Pajak';
-            $req->tax_amount = 0;
-        }
-        $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
-        if ($oldCode->count() != 0) {
-            $oldCode = $oldCode->first()->code;
-            $oldCode = intVal(substr($oldCode, -5));
-            $oldCode += 1;
-            $newCode = str_pad($oldCode, 5, 0, STR_PAD_LEFT);
-            if (strlen($newCode) > 6) {
-                $newCode = substr($newCode, strlen($newCode) - 6);
+        return DB::transaction(function () use ($req) {
+            $filePath = 'kasair/image/outlet/dummy-img.png';
+            // upload image s3
+            $dt = Carbon::now();
+            $year = Carbon::parse($dt)->format('Y');
+            $month = Carbon::parse($dt)->format('m');
+            if ($req->hasFile('image')) {
+                $image = $req->file('image');
+                $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+                $compressedImg = Image::make($image->getRealPath());
+                $compressedImg->encode('jpg', 50);
+                $filePath = "kasair/" . $year . "/" . $month . "/images/outlet/" . $imageName;
+                Storage::disk('s3')->put($filePath, $compressedImg);
             }
-        } else {
-            $newCode = '00001';
-        }
-        $startDate = date('Y-m-d');
-        $dateEnd = date('Y-m-d', strtotime($startDate . ' - 1 days'));
-        $outlet = new Outlet;
-        $outlet->struct_id = 1;
-        $outlet->phone = $req->phone;
-        $outlet->store_type = $req->store_type;
-        $outlet->company_id = $req->company_id;
-        $outlet->name = $req->name;
-        $outlet->marque = $outlet->name;
-        $outlet->code = $newCode;
-        $outlet->address = $req->address;
-        $outlet->tax_name = $req->tax_name;
-        $outlet->tax_amount = $req->tax_amount;
-        $outlet->enable_tax = $req->enable_tax;
-        $outlet->image = $filePath;
-        $outlet->outlet_pin = Crypt::encrypt($req->outlet_pin);
-        $outlet->splash_screen = $filePath;
-        $outlet->website_image = json_encode($websiteImage);
-        $outlet->feature_setting = json_encode($featureSetting);
-        $outlet->description = $req->description;
-        $outlet->start_date = $startDate;
-        $outlet->end_date = $dateEnd;
-        $outlet->feature_preset = 1;
-        $outlet->active_period = -1;
-        $outlet->save();
-        try {
-            // Send E-mail
-            Mail::to($req->user_email)->send(new SuccessActivationEmail([
-                'name' => $req->user_name,
-                'purpose' => 'new-outlet',
-                'outlet_pin' => Crypt::decrypt($outlet->outlet_pin),
-                'absence_pin' => '',
-                'kasair_logo' => env('KASAIR_LOGO')
-            ]));
-        } catch (\Exception $e) {
-            // TODO cronjob to resend email
-        }
-        // response
-        return response()->json([
-            'title' => 'success',
-            'message' => 'Berhasil Menambah Outlet!'
-        ]);
+            // Set Default tax if null
+            if ($req->has('enable_tax') && $req->has('tax_name') && $req->has('tax_amount')) {
+                $req->enable_tax = '0';
+                $req->tax_name = 'Tidak Ada Pajak';
+                $req->tax_amount = 0;
+            }
+            $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
+            if ($oldCode->count() != 0) {
+                $oldCode = $oldCode->first()->code;
+                $oldCode = intVal(substr($oldCode, -5));
+                $oldCode += 1;
+                $newCode = str_pad($oldCode, 5, 0, STR_PAD_LEFT);
+                if (strlen($newCode) > 6) {
+                    $newCode = substr($newCode, strlen($newCode) - 6);
+                }
+            } else {
+                $newCode = '00001';
+            }
+            $startDate = date('Y-m-d');
+            $dateEnd = date('Y-m-d', strtotime($startDate . ' - 1 days'));
+            $outlet = new Outlet;
+            $outlet->struct_id = 1;
+            $outlet->phone = $req->phone;
+            $outlet->store_type = $req->store_type;
+            $outlet->company_id = $req->company_id;
+            $outlet->name = $req->name;
+            $outlet->marque = $outlet->name;
+            $outlet->code = $newCode;
+            $outlet->address = $req->address;
+            $outlet->tax_name = $req->tax_name;
+            $outlet->tax_amount = $req->tax_amount;
+            $outlet->enable_tax = $req->enable_tax;
+            $outlet->image = $filePath;
+            $outlet->outlet_pin = Crypt::encrypt($req->outlet_pin);
+            $outlet->splash_screen = $filePath;
+            $outlet->website_image = EmailActivationHelper::setWebsiteImages();
+            $outlet->feature_setting = EmailActivationHelper::setfeatureSettings();
+            $outlet->description = $req->description;
+            $outlet->start_date = $startDate;
+            $outlet->end_date = $dateEnd;
+            $outlet->feature_preset = 1;
+            $outlet->active_period = -1;
+            $outlet->save();
+            // create outlet menu access
+            EmailActivationHelper::setOutletMenuAccess($outlet);
+            // create expense categories
+            ExpenseCategoryHelper::insertPredefinedData($outlet->id);
+            try {
+                // Send E-mail
+                Mail::to($req->user_email)->send(new SuccessActivationEmail([
+                    'name' => $req->user_name,
+                    'purpose' => 'new-outlet',
+                    'outlet_pin' => Crypt::decrypt($outlet->outlet_pin),
+                    'absence_pin' => '',
+                    'kasair_logo' => env('KASAIR_LOGO')
+                ]));
+            } catch (\Exception $e) {
+                // TODO cronjob to resend email
+            }
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Outlet!'
+            ]);
+        });
     }
 
     // update outlet

@@ -58,4 +58,5 @@ class ExpenseCategorySeeder extends Seeder
         $db->description = 'elektronik';
         $db->save();
     }
+
 }

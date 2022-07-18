@@ -51,7 +51,7 @@ class CommissionController extends Controller
     {
         try {
             $data = Commission::where('outlet_id', $req->outlet_id);
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
             return DataTables::of($data->get())

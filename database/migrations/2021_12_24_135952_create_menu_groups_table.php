@@ -18,6 +18,8 @@ class CreateMenuGroupsTable extends Migration
 
             //
             $table->string('name');
+            $table->integer('is_predefined')->default(0);
+            $table->string('icon');
             $table->string('description')->nullable();
             $table->softDeletes();
             $table->timestamps();

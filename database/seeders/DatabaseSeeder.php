@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
 
-        // Truncate Not Seeded Table
+        // truncate not seeded table
         Quotation::truncate();
         QuotationDetail::truncate();
         OrderTable::truncate();
@@ -34,13 +34,14 @@ class DatabaseSeeder extends Seeder
         Billing::truncate();
         ProductXBundle::truncate();
 
-        // Master Configuration
+        // master configuration
         $this->call(StructSeeder::class);
         $this->call(MembershipTypeSeeder::class);
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
         $this->call(LoginSplashScreenSeeder::class);
         $this->call(UomSeeder::class);
+        $this->call(OutletXUomSeeder::class);
         $this->call(WorkstateTypeSeeder::class);
         $this->call(WorkstateSeeder::class);
         $this->call(SubscriptionPackageSeeder::class);
@@ -52,12 +53,13 @@ class DatabaseSeeder extends Seeder
         $this->call(PaymentMethodSeeder::class);
         $this->call(MenuTypeSeeder::class);
         $this->call(MenuGroupSeeder::class);
+        $this->call(FeaturePresetSeeder::class);
         $this->call(MenuSeeder::class);
         $this->call(NavbarMenuSeeder::class);
         $this->call(MenuXRoleSeeder::class);
-        $this->call(MenuXRoleAdvanceSeeder::class);
+        $this->call(OutletMenuAccessSeeder::class);
 
-        // Master Outlet Seed
+        // master data
         $this->call(VehicleTypeSeeder::class);
         $this->call(VehicleSeeder::class);
         $this->call(UserSeeder::class);
@@ -72,6 +74,7 @@ class DatabaseSeeder extends Seeder
         $this->call(ProductXProductMaterialSeeder::class);
         $this->call(ProductSeeder::class);
         $this->call(ExpenseCategorySeeder::class);
+        $this->call(ExpenseCategoryAdvanceSeeder::class);
         $this->call(ExpenseSeeder::class);
         $this->call(CustomerTypeSeeder::class);
         $this->call(CustomerSeeder::class);
@@ -88,4 +91,5 @@ class DatabaseSeeder extends Seeder
         $this->call(XenditPaymentMethodSeeder::class);
         $this->call(XenditTextSeeder::class);
     }
+
 }

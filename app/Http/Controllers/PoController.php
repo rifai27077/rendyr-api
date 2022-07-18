@@ -48,7 +48,7 @@ class PoController extends Controller
             $data = StockJournal::where('outlet_id', $req->outlet_id)->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
             });
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $data->whereIn('product_material_id', $product);
             }
@@ -63,7 +63,7 @@ class PoController extends Controller
                 $data;
             }
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data->whereDate('created_at', '>=', $req->startDate);
 
@@ -132,7 +132,7 @@ class PoController extends Controller
     //         $data = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
     //             $query->where('is_retail', 0);
     //         });
-    //         if ($req->startDate && $req->endDate) {
+    //         if ($req->has('startDate') && $req->has('endDate')) {
     //             $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
     //         }
     //         // Query Data
@@ -178,12 +178,12 @@ class PoController extends Controller
 
             $in = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $in = $in->whereIn('product_material_id', $product);
             }
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $in = $in->WhereDate('created_at', '>=', $req->startDate);
                 $in = $in->WhereDate('created_at', '<=', $req->endDate);
             } else {
@@ -192,7 +192,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $in->whereIn('product_material_id', $product);
@@ -217,7 +217,7 @@ class PoController extends Controller
             //maxIn
             $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $maxIn = $maxIn->WhereDate('created_at', '>=', $req->startDate);
                 $maxIn = $maxIn->WhereDate('created_at', '<=', $req->endDate);
             } else {
@@ -226,7 +226,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $maxIn->whereIn('product_material_id', $product);
@@ -252,7 +252,7 @@ class PoController extends Controller
             // minIn
             $minIn = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $minIn = $minIn->WhereDate('created_at', '>=', $req->startDate);
                 $minIn = $minIn->WhereDate('created_at', '<=', $req->endDate);
             } else {
@@ -261,7 +261,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $minIn->whereIn('product_material_id', $product);
@@ -286,13 +286,13 @@ class PoController extends Controller
 
             $out = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $out = $out->whereIn('product_material_id', $product);
                 // dd($product);
             }
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $out = $out->WhereDate('created_at', '>=', $req->startDate);
                 $out = $out->WhereDate('created_at', '<=', $req->endDate);
             } else {
@@ -300,7 +300,7 @@ class PoController extends Controller
                 $out = $out->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $out->whereIn('product_material_id', $product);
@@ -324,7 +324,7 @@ class PoController extends Controller
             // maxOut
             $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
 
                 $maxOut = $maxOut->WhereDate('created_at', '>=', $req->startDate);
                 $maxOut = $maxOut->WhereDate('created_at', '<=', $req->endDate);
@@ -335,7 +335,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $maxOut->whereIn('product_material_id', $product);
@@ -365,7 +365,7 @@ class PoController extends Controller
             $minOut = StockJournal::where('outlet_id', $req->outlet_id);
 
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
 
                 $minOut = $minOut->WhereDate('created_at', '>=', $req->startDate);
                 $minOut = $minOut->WhereDate('created_at', '<=', $req->endDate);
@@ -375,7 +375,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $minOut->whereIn('product_material_id', $product);
@@ -405,14 +405,14 @@ class PoController extends Controller
 
             $out = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $in = $in->whereIn('product_material_id', $product);
                 $out = $out->whereIn('product_material_id', $product);
                 // dd($product);
             }
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $in = $in->WhereDate('created_at', '>=', $req->startDate);
                 $in = $in->WhereDate('created_at', '<=', $req->endDate);
                 $out = $out->WhereDate('created_at', '>=', $req->startDate);
@@ -425,7 +425,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $in->whereIn('product_material_id', $product);
@@ -447,7 +447,7 @@ class PoController extends Controller
 
             $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $maxIn = $maxIn->WhereDate('created_at', '>=', $req->startDate);
                 $maxIn = $maxIn->WhereDate('created_at', '<=', $req->endDate);
                 $maxOut = $maxOut->WhereDate('created_at', '>=', $req->startDate);
@@ -460,7 +460,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $maxIn->whereIn('product_material_id', $product);
@@ -496,7 +496,7 @@ class PoController extends Controller
             $minOut = StockJournal::where('outlet_id', $req->outlet_id);
 
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $minIn = $minIn->WhereDate('created_at', '>=', $req->startDate);
                 $minIn = $minIn->WhereDate('created_at', '<=', $req->endDate);
                 $minOut = $minOut->WhereDate('created_at', '>=', $req->startDate);
@@ -509,7 +509,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $minIn->whereIn('product_material_id', $product);
@@ -544,7 +544,7 @@ class PoController extends Controller
 
         // $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
 
-        // if ($req->startDate && $req->endDate) {
+        // if ($req->has('startDate') && $req->has('endDate')) {
         //     $maxIn = $maxIn->WhereDate('created_at','>=', $req->startDate);
         //     $maxIn = $maxIn->WhereDate('created_at','<=', $req->endDate);
         //     $maxOut = $maxOut->WhereDate('created_at','>=', $req->startDate);
@@ -587,7 +587,7 @@ class PoController extends Controller
         // $minOut = StockJournal::where('outlet_id', $req->outlet_id);
 
 
-        // if ($req->startDate && $req->endDate) {
+        // if ($req->has('startDate') && $req->has('endDate')) {
         //     $minIn = $minIn->WhereDate('created_at','>=', $req->startDate);
         //     $minIn = $minIn->WhereDate('created_at','<=', $req->endDate);
         //     $minOut = $minOut->WhereDate('created_at','>=', $req->startDate);
@@ -632,7 +632,7 @@ class PoController extends Controller
     //     $data = Po::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
     //         $query->where('is_retail', 0);
     //     });
-    //     if ($req->startDate && $req->endDate) {
+    //     if ($req->has('startDate') && $req->has('endDate')) {
     //         $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
     //     }
     //     return response()->json($data->get());
@@ -649,7 +649,7 @@ class PoController extends Controller
             $data = StockJournal::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
                 $query->where('is_retail', 1);
             });
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $data->whereIn('product_material_id', $product);
@@ -663,7 +663,7 @@ class PoController extends Controller
                 $data;
             }
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data->whereDate('created_at', '>=', $req->startDate);
 
@@ -673,7 +673,7 @@ class PoController extends Controller
 
                 $data->whereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d'));
             }
-            // if ($req->startDate && $req->endDate) {
+            // if ($req->has('startDate') && $req->has('endDate')) {
             //     // $data->WhereDate('created_at', [$req->startDate, $req->endDate]);
             //     $data->whereDate('created_at', '>=', $req->startDate);
 
@@ -696,7 +696,7 @@ class PoController extends Controller
             //         $query->where('is_retail', 1);
             //     })->selectRaw('id,sale_orders.product_material_id,Null as suplier_id,customer_id as customer_id,sale_orders.quantity,sale_orders.unit_price,sale_orders.total_amount,so_date as dates,so_number');
 
-            //     if ($req->startDate && $req->endDate) {
+            //     if ($req->has('startDate') && $req->has('endDate')) {
             //         $po->whereBetween('created_at', [$req->startDate, $req->endDate]);
             //         $data->WhereBetween('so_date', [$req->startDate, $req->endDate]);
             //     }
@@ -708,7 +708,7 @@ class PoController extends Controller
             //         $query->where('is_retail', 1);
             //     })->selectRaw('id,po.product_material_id ,supplier_id , Null as customer_id,po.quantity,po.unit_price,po.total_amount,po.created_at as dates,Null as so_number');
 
-            //     if ($req->startDate && $req->endDate) {
+            //     if ($req->has('startDate') && $req->has('endDate')) {
             //         $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
             //     }
             // }else if($req->status == 3){
@@ -717,7 +717,7 @@ class PoController extends Controller
             //         $query->where('is_retail', 1);
             //     })->selectRaw('id,sale_orders.product_material_id,Null as suplier_id,customer_id as customer_id,sale_orders.quantity,sale_orders.unit_price,sale_orders.total_amount,so_date as dates,so_number');
 
-            //     if ($req->startDate && $req->endDate) {
+            //     if ($req->has('startDate') && $req->has('endDate')) {
             //         $data->WhereBetween('so_date', [$req->startDate, $req->endDate]);
             //     }
             // }else{
@@ -729,7 +729,7 @@ class PoController extends Controller
             //         $query->where('is_retail', 1);
             //     })->selectRaw('id,sale_orders.product_material_id,Null as suplier_id,customer_id as customer_id,sale_orders.quantity,sale_orders.unit_price,sale_orders.total_amount,so_date as dates,so_number');
 
-            //     if ($req->startDate && $req->endDate) {
+            //     if ($req->has('startDate') && $req->has('endDate')) {
             //         $po->whereBetween('created_at', [$req->startDate, $req->endDate]);
             //         $data->WhereBetween('so_date', [$req->startDate, $req->endDate]);
             //     }
@@ -737,7 +737,7 @@ class PoController extends Controller
             //     $data->unionAll($po);
             // }
 
-            // if ($req->startDate && $req->endDate) {
+            // if ($req->has('startDate') && $req->has('endDate')) {
             //     $po->whereBetween('created_at', [$req->startDate, $req->endDate]);
             //     $data->WhereBetween('so_date', [$req->startDate, $req->endDate]);
             // }
@@ -806,7 +806,7 @@ class PoController extends Controller
     //         $data = Po::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
     //             $query->where('is_retail', 1);
     //         });
-    //         if ($req->startDate && $req->endDate) {
+    //         if ($req->has('startDate') && $req->has('endDate')) {
     //             $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
     //         }
     //         // Query Data
@@ -854,12 +854,13 @@ class PoController extends Controller
 
             $in = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->product) {
+            // check by product
+            if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $in = $in->whereIn('product_material_id', $product);
             }
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $in = $in->WhereDate('created_at', '>=', $req->startDate);
                 $in = $in->WhereDate('created_at', '<=', $req->endDate);
             } else {
@@ -868,11 +869,11 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
-                // dd($req->product);
-                $product = json_decode($req->product);
-                $in->whereIn('product_material_id', $product);
-            }
+            // if ($req->has('product') && $req->product != '') {
+            //     // dd($req->product);
+            //     $product = json_decode($req->product);
+            //     $in->whereIn('product_material_id', $product);
+            // }
 
 
             $in = $in->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
@@ -893,7 +894,7 @@ class PoController extends Controller
             //maxIn
             $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $maxIn = $maxIn->WhereDate('created_at', '>=', $req->startDate);
                 $maxIn = $maxIn->WhereDate('created_at', '<=', $req->endDate);
             } else {
@@ -902,7 +903,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $maxIn->whereIn('product_material_id', $product);
@@ -928,7 +929,7 @@ class PoController extends Controller
             // minIn
             $minIn = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $minIn = $minIn->WhereDate('created_at', '>=', $req->startDate);
                 $minIn = $minIn->WhereDate('created_at', '<=', $req->endDate);
             } else {
@@ -937,7 +938,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $minIn->whereIn('product_material_id', $product);
@@ -962,13 +963,13 @@ class PoController extends Controller
 
             $out = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $out = $out->whereIn('product_material_id', $product);
                 // dd($product);
             }
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $out = $out->WhereDate('created_at', '>=', $req->startDate);
                 $out = $out->WhereDate('created_at', '<=', $req->endDate);
             } else {
@@ -976,7 +977,7 @@ class PoController extends Controller
                 $out = $out->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $out->whereIn('product_material_id', $product);
@@ -1000,7 +1001,7 @@ class PoController extends Controller
             // maxOut
             $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
 
                 $maxOut = $maxOut->WhereDate('created_at', '>=', $req->startDate);
                 $maxOut = $maxOut->WhereDate('created_at', '<=', $req->endDate);
@@ -1011,7 +1012,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $maxOut->whereIn('product_material_id', $product);
@@ -1041,7 +1042,7 @@ class PoController extends Controller
             $minOut = StockJournal::where('outlet_id', $req->outlet_id);
 
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
 
                 $minOut = $minOut->WhereDate('created_at', '>=', $req->startDate);
                 $minOut = $minOut->WhereDate('created_at', '<=', $req->endDate);
@@ -1051,7 +1052,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $minOut->whereIn('product_material_id', $product);
@@ -1081,14 +1082,14 @@ class PoController extends Controller
 
             $out = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $in = $in->whereIn('product_material_id', $product);
                 $out = $out->whereIn('product_material_id', $product);
                 // dd($product);
             }
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $in = $in->WhereDate('created_at', '>=', $req->startDate);
                 $in = $in->WhereDate('created_at', '<=', $req->endDate);
                 $out = $out->WhereDate('created_at', '>=', $req->startDate);
@@ -1101,7 +1102,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $in->whereIn('product_material_id', $product);
@@ -1123,7 +1124,7 @@ class PoController extends Controller
 
             $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $maxIn = $maxIn->WhereDate('created_at', '>=', $req->startDate);
                 $maxIn = $maxIn->WhereDate('created_at', '<=', $req->endDate);
                 $maxOut = $maxOut->WhereDate('created_at', '>=', $req->startDate);
@@ -1136,7 +1137,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $maxIn->whereIn('product_material_id', $product);
@@ -1172,7 +1173,7 @@ class PoController extends Controller
             $minOut = StockJournal::where('outlet_id', $req->outlet_id);
 
 
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $minIn = $minIn->WhereDate('created_at', '>=', $req->startDate);
                 $minIn = $minIn->WhereDate('created_at', '<=', $req->endDate);
                 $minOut = $minOut->WhereDate('created_at', '>=', $req->startDate);
@@ -1185,7 +1186,7 @@ class PoController extends Controller
             }
 
             // check by product
-            if ($req->product) {
+            if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $minIn->whereIn('product_material_id', $product);
@@ -1220,7 +1221,7 @@ class PoController extends Controller
 
         // $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
 
-        // if ($req->startDate && $req->endDate) {
+        // if ($req->has('startDate') && $req->has('endDate')) {
         //     $maxIn = $maxIn->WhereDate('created_at','>=', $req->startDate);
         //     $maxIn = $maxIn->WhereDate('created_at','<=', $req->endDate);
         //     $maxOut = $maxOut->WhereDate('created_at','>=', $req->startDate);
@@ -1263,7 +1264,7 @@ class PoController extends Controller
         // $minOut = StockJournal::where('outlet_id', $req->outlet_id);
 
 
-        // if ($req->startDate && $req->endDate) {
+        // if ($req->has('startDate') && $req->has('endDate')) {
         //     $minIn = $minIn->WhereDate('created_at','>=', $req->startDate);
         //     $minIn = $minIn->WhereDate('created_at','<=', $req->endDate);
         //     $minOut = $minOut->WhereDate('created_at','>=', $req->startDate);
@@ -1311,7 +1312,7 @@ class PoController extends Controller
                 ['po_number', $poNumber],
                 ['outlet_id', $req->outlet_id]
             ]);
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
             $data = $data->get();
@@ -1349,7 +1350,7 @@ class PoController extends Controller
                 ['id', $referenceId],
                 ['outlet_id', $req->outlet_id]
             ]);
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
             $data = $data->get();

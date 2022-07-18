@@ -16,13 +16,13 @@ class OnlineResellerController extends Controller
     public function datatable(Request $req)
     {
         $data = new OnlineReseller();
-        if ($req->excepts) {
+        if ($req->has('excepts')) {
             $data = $data->whereNotIn('id', $req->excepts);
         }
-        if ($req->products) {
+        if ($req->has('products')) {
             $data = $data->whereDoesntHave('commissions.commissionXProducts', function (Builder $query) use ($req) {
                 $query->whereIn('product_id', $req->products);
-                if ($req->deleted) {
+                if ($req->has('deleted')) {
                     $query->whereNotIn('online_reseller_id', $req->deleted);
                 }
             });

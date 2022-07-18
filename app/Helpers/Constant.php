@@ -60,6 +60,10 @@ class Constant
     public static $GROUP_PENGATURAN = '12';
     public static $GROUP_OTHER = '13';
 
+    // menu group (vendor)
+    public static $GROUP_MANAGEMENT_CLIENT = '14';
+    public static $GROUP_PENGATURAN_VENDOR = '15';
+
     // sign in
     public static $AUTH_LOGIN = false;
     public static $AUTH_ACTIVATION = true;

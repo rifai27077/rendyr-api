@@ -39,7 +39,6 @@ class CouponController extends Controller
         ]);
     }
 
-
     // get datatable
     public function datatable(Request $req)
     {
@@ -81,17 +80,16 @@ class CouponController extends Controller
                 $query->orderBy('end_date', $order);
             })
             ->filter(function ($query) use ($req) {
-                if ($req->search) {
+                if ($req->has('search')) {
                     $query->where('name', 'like', "%$req->search%");
                 }
-                if ($req->startDate && $req->endDate) {
+                if ($req->has('startDate') && $req->has('endDate')) {
                     $query->whereDate('start_date', '>=', $req->startDate)
                         ->whereDate('end_date', '<=', $req->endDate);
                 }
             }, true)
             ->make(true);
     }
-
 
     // fetch
     public function fetch(Request $req)
@@ -129,7 +127,6 @@ class CouponController extends Controller
             'server_time' => $serverTime
         ]);
     }
-
 
     // Get 1 Data
     public function get(Request $req, $id)
@@ -188,7 +185,6 @@ class CouponController extends Controller
         }
     }
 
-
     // Store Data
     public function store(Request $req)
     {
@@ -227,7 +223,6 @@ class CouponController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 
     // Update Data
     public function update(Request $req, $id)
@@ -268,7 +263,6 @@ class CouponController extends Controller
         }
     }
 
-
     // Delete Data
     public function delete($id)
     {
@@ -285,4 +279,5 @@ class CouponController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

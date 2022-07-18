@@ -110,7 +110,7 @@ class ProfileController extends Controller
             $user = User::findOrFail($id);
             // update
             $user->password = Hash::make($req->new_password);
-            if ($req->absence_pin != null) {
+            if ($req->has('absence_pin')) {
                 $user->absence_pin = $req->absence_pin;
             }
             $user->save();

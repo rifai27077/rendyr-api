@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Carbon\Carbon;
+use Dusterio\LumenPassport\LumenPassport;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 
@@ -30,6 +31,8 @@ class AuthServiceProvider extends ServiceProvider
         // application. The callback which receives the incoming request instance
         // should return either a User instance or null. You're free to obtain
         // the User instance via an API token or any other method necessary.
+        LumenPassport::routes($this->app->router);
+
         Passport::tokensExpireIn(Carbon::now()->addDays(1)->hour(1));
 
         $this->app['auth']->viaRequest('api', function ($request) {

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\Constant;
 use App\Helpers\MenuHelper;
 use App\Models\Menu;
 use App\Models\MenuGroup;
@@ -11,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Validator;
+use stdClass;
 
 class AccessRightController extends Controller
 {
@@ -20,77 +20,81 @@ class AccessRightController extends Controller
         return Validator::make($req->all(), [
             'outlet_id' => 'required',
             'role_id' => 'required',
-            'menu_id' => 'required'
+            'menu_ids' => 'required|array'
+        ], [
+            'required' => ':attribute tidak boleh kosong',
+            'array' => 'Tipe data :attribute tidak sesuai'
+        ], [
+            'outlet_id' => 'Outlet',
+            'role_id' => 'Peran',
+            'menu_ids' => 'Data akses'
         ]);
     }
 
     // datatable
     public function index(Request $req)
     {
-        try {
-            $data = MenuGroup::all();
-            $item = [];
-            $menuGroup = MenuGroup::all();
-            foreach ($menuGroup as $parent) {
-                array_push($item, $parent);
-                $parent['is_parent'] = 1;
-                $menu = Menu::where('menu_group_id', $parent->id)->get();
-                foreach ($menu as $children) {
-                    $children['is_parent'] = 0;
-                    array_push($item, $children);
-                }
+        $item = [];
+        $menuGroup = MenuGroup::select('id', 'name', 'icon')->whereNotIn('id', [14, 15])->get();
+        foreach ($menuGroup as $parent) {
+            array_push($item, $parent);
+            $parent['is_parent'] = 1;
+            $menu = Menu::select('id', 'name', 'menu_group_id', 'menu_type_id')->where([
+                ['menu_group_id', $parent->id],
+                ['menu_type_id', 2]
+            ])->orderBy('order')->get();
+            foreach ($menu as $children) {
+                $children['is_parent'] = 0;
+                array_push($item, $children);
             }
-            return DataTables::of($item)
-                ->addIndexColumn()
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
         }
+        return DataTables::of($item)
+            ->addIndexColumn()
+            ->make(true);
     }
 
-    // Store Data
+    // get by menu x role
+    public function getAccessByOutletId($roleId, $outletId)
+    {
+        $data = MenuHelper::getAccess($roleId, $outletId);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
+    }
+
+    // store
     public function store(Request $req)
     {
         $validator = $this->validation($req);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
+        if ($validator->fails()) return response()->json($validator->errors(), 422);
+        $outletMenuAccess = MenuHelper::getOutletAccessMenu($req->outlet_id);
+        if (!$outletMenuAccess)
+            return response()->make('', 204);
+        $accesses = json_decode($outletMenuAccess->access);
+        $arr = [];
+        foreach ($accesses as $access) {
+            if ($req->role_id != $access->role_id) {
+                $obj = new stdClass;
+                $obj->menu_id = $access->menu_id;
+                $obj->role_id = $access->role_id;
+                $obj->is_default = $access->is_default;
+                array_push($arr, $obj);
+            }
         }
-        try {
-            $data = new MenuXRole();
-            $data->menu_id = $req->menu_id;
-            $data->role_id = $req->role_id;
-            $data->outlet_id = $req->outlet_id;
-            $data->save();
-            // return response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
-                'id' => $data->id
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        foreach ($req->menu_ids as $menu) {
+            $obj = new stdClass;
+            $obj->menu_id = $menu['menu_id'];
+            $obj->role_id = $menu['role_id'];
+            $obj->is_default = $menu['is_default'];
+            array_push($arr, $obj);
         }
-    }
-
-    public function getByMenuXRole(Request $req)
-    {
-        try {
-
-            // Query Data
-            $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
-                $query->where('outlet_id', $req->outlet_id)->where('role_id', $req->role_id);
-            })->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $outletMenuAccess->access = json_encode($arr);
+        $outletMenuAccess->save();
+        // return response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menerapkan Hak Akses!',
+        ]);
     }
 
     public function delete($menu_id, $role_id, $outlet_id)
@@ -113,7 +117,6 @@ class AccessRightController extends Controller
 
     public function getDefaultRoleAccess(Request $req)
     {
-        // Query Data
         $data = Menu::whereHas('menuXRole', function (Builder $query) use ($req) {
             $query->where('role_id', $req->role_id)->where('outlet_id', 0);
         })->get()->transform(function ($item) use ($req) {
@@ -123,8 +126,6 @@ class AccessRightController extends Controller
             ])->first()->is_default;
             return $item;
         });
-        // Return JSON
         return response()->json($data);
     }
-
 }

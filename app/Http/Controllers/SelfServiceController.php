@@ -23,11 +23,11 @@ class SelfServiceController extends Controller
                 ['is_sales', 1]
             ]);
             // Filter Category
-            if ($req->categoryId != null && $req->categoryId != 'all') {
+            if ($req->has('categoryId') && $req->categoryId != 'all') {
                 $data->where('product_category_id', $req->categoryId);
             }
             // Search
-            if ($req->search != null) {
+            if ($req->has('search')) {
                 $data->where([
                     ['outlet_id', $req->outlet_id],
                     ['is_sales', 1],

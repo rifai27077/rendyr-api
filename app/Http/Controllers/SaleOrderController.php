@@ -41,7 +41,7 @@ class SaleOrderController extends Controller
             $data = SaleOrder::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
             });
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
             }
             // Query Data
@@ -87,7 +87,7 @@ class SaleOrderController extends Controller
         $data = SaleOrder::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
             $query->where('is_retail', 0);
         });
-        if ($req->startDate && $req->endDate) {
+        if ($req->has('startDate') && $req->has('endDate')) {
             $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
         }
         return response()->json($data->get());
@@ -99,7 +99,7 @@ class SaleOrderController extends Controller
             $data = SaleOrder::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
                 $query->where('is_retail', 1);
             });
-            if ($req->startDate && $req->endDate) {
+            if ($req->has('startDate') && $req->has('endDate')) {
                 $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
             }
             // Query Data
@@ -143,7 +143,7 @@ class SaleOrderController extends Controller
         $data = SaleOrder::selectRaw('SUM(total_amount) as total_amount')->where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
             $query->where('is_retail', 1);
         });
-        if ($req->startDate && $req->endDate) {
+        if ($req->has('startDate') && $req->has('endDate')) {
             $data->whereBetween('po_date', [$req->startDate, $req->endDate]);
         }
         return response()->json($data->get());
