@@ -235,7 +235,7 @@ class DetailStockOpnameController extends Controller
     public function getByIdDataTable(Request $req, $id)
     {
         try {
-            dd($id);
+            // dd($id);
             
             // Query Data
             $data = DetailStockOpname::with('product')->where([
@@ -249,14 +249,18 @@ class DetailStockOpnameController extends Controller
             // }
             // dd($data->product->productMaterial->name);
 
+            // dd($req->outlet_id);
+
             return DataTables::of($data->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'stock-opname';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
+
+            // ->addColumn('action', function($data) use($req) {
+            //     $url = 'stock-opname';
+            //     $outlet_id = $req->outlet_id;
+            //     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+            // })
             ->addColumn('product_name', function($data) use($req) {
+                // dd($data->product->productMaterial->name);
                 $name = $data->product->productMaterial->name;
                 return $name;
             })
