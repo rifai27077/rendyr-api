@@ -159,28 +159,32 @@ class CommissionController extends Controller
                 $relation->save();
             }
             if ($data->is_online_reseller == 0) {
-                // insert commission_x_employee
-                foreach ($req->employees as $key => $value) {
-                    $relation = new CommissionXEmployee();
-                    $relation->outlet_id = $data->outlet_id;
-                    $relation->is_percent = $data->is_percent;
-                    $relation->commission_id = $data->id;
-                    $relation->employee_id = $value;
-                    $relation->commission_name = $data->name;
-                    $relation->commission_amount = $data->amount;
-                    $relation->save();
+                if ($req->has('employees') && $req->employees != '') {
+                    // insert commission_x_employee
+                    foreach ($req->employees as $key => $value) {
+                        $relation = new CommissionXEmployee();
+                        $relation->outlet_id = $data->outlet_id;
+                        $relation->is_percent = $data->is_percent;
+                        $relation->commission_id = $data->id;
+                        $relation->employee_id = $value;
+                        $relation->commission_name = $data->name;
+                        $relation->commission_amount = $data->amount;
+                        $relation->save();
+                    }
                 }
             } else {
                 // insert commission_x_online_reseller
-                foreach ($req->online_resellers as $key => $value) {
-                    $relation = new CommissionXOnlineReseller();
-                    $relation->outlet_id = $data->outlet_id;
-                    $relation->is_percent = $data->is_percent;
-                    $relation->commission_id = $data->id;
-                    $relation->online_reseller_id = $value;
-                    $relation->commission_name = $data->name;
-                    $relation->commission_amount = $data->amount;
-                    $relation->save();
+                if ($req->has('online_resellers') && $req->online_resellers != '') {
+                    foreach ($req->online_resellers as $key => $value) {
+                        $relation = new CommissionXOnlineReseller();
+                        $relation->outlet_id = $data->outlet_id;
+                        $relation->is_percent = $data->is_percent;
+                        $relation->commission_id = $data->id;
+                        $relation->online_reseller_id = $value;
+                        $relation->commission_name = $data->name;
+                        $relation->commission_amount = $data->amount;
+                        $relation->save();
+                    }
                 }
             }
             return response()->json([
@@ -295,4 +299,5 @@ class CommissionController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

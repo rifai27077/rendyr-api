@@ -122,7 +122,7 @@ class CashFlowController extends Controller
             $cashflow = new CashFlow;
             $cashflow->name = $req->name;
             $cashflow->outlet_id = $req->outlet_id;
-            $cashflow->description = $req->description;
+            $cashflow->description = $req->has('description') ? $req->description : '';
             $cashflow->is_debit = $req->is_debit;
             $cashflow->amount = str_replace(['.', ','], ['', ''], $req->amount);
             $cashflow->account_balance = $newAccountBalance;
@@ -195,7 +195,7 @@ class CashFlowController extends Controller
                 // update data
                 $cashflow->name = $req->name;
                 $cashflow->outlet_id = $req->outlet_id;
-                $cashflow->description = $req->description;
+                $cashflow->description = $req->has('description') ? $req->description : '';
                 $cashflow->is_debit = $req->is_debit;
                 $cashflow->amount = str_replace(['.', ','], ['', ''], $req->amount);
                 $cashflow->transaction_date = $req->transaction_date;

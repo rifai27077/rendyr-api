@@ -332,7 +332,7 @@ class ExpenseController extends Controller
                 $expense->expense_category_name = $req->expense_category_name;
             }
             $expense->explanation = $req->explanation;
-            $expense->description = $req->description;
+            $expense->description = $req->has('description') ? $req->description : null;
             $expense->amount = str_replace(['.', ','], ['', ''], $req->amount);
             $expense->fund_resource = $req->fund_resource;
             $expense->expense_date = $req->expense_date;
@@ -374,7 +374,7 @@ class ExpenseController extends Controller
                 $expense->expense_category_name = '';
             }
             $expense->explanation = $req->explanation;
-            $expense->description = $req->description;
+            $expense->description = $req->has('description') ? $req->description : $expense->description;
             $expense->amount = str_replace(['.', ','], ['', ''], $req->amount);
             $expense->fund_resource = $req->fund_resource;
             $expense->expense_date = $req->expense_date;
