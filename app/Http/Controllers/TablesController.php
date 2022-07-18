@@ -121,7 +121,7 @@ class TablesController extends Controller
 
         try {
 
-            if ($req->has('floor')) {
+            if ($req->has('floor') && $req->floor != '') {
                 for ($i = 1; $i <= $req->table_amount; $i++) {
                     $table = new Tables;
                     $table->outlet_id = $req->outlet_id;

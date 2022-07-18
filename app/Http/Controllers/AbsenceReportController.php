@@ -17,7 +17,7 @@ class AbsenceReportController extends Controller
     {
         $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
         $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-        if ($req->has('date_type')) {
+        if ($req->has('date_type') && $req->date_type != '') {
             if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');

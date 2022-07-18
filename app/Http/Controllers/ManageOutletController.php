@@ -24,14 +24,14 @@ class ManageOutletController extends Controller
         try {
             // Query Data
             $data = Outlet::where('id', '!=', 1);
-            if ($req->has('outlet_id')) {
+            if ($req->has('outlet_id') && $req->outlet_id != '') {
                 $data = $data->whereId($req->outlet_id);
             }
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 // $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }
-            if ($req->has('interaction')) {
+            if ($req->has('interaction') && $req->interaction != '') {
                 $data->where(function ($query) use ($req) {
                     if ($req->interaction == "s1") {
                         $query->where('interaction_status', 'not like', '%1%');
@@ -50,7 +50,7 @@ class ManageOutletController extends Controller
                     }
                 });
             }
-            if ($req->has('active')) {
+            if ($req->has('active') && $req->active != '') {
                 if ($req->active == '1') {
                     // outlet yang aktif
                     // $data = $data->where('active_period', '>=', 0);

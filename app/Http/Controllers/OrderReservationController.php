@@ -52,11 +52,11 @@ class OrderReservationController extends Controller
         try {
             $data = OrderReservation::where('outlet_id', $req->outlet_id);
             // filter periode
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->where('created_at', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }
             // filter workstate
-            if ($req->has('workstate_id')) {
+            if ($req->has('workstate_id') && $req->workstate_id != '') {
                 $data->where('workstate_id', $req->workstate_id);
             }
             // datatable
@@ -105,18 +105,18 @@ class OrderReservationController extends Controller
                 }
             }
             // filter custom date
-            if ($req->has('startDate')) {
+            if ($req->has('startDate') && $req->startDate != '') {
                 $data->whereDate('reservation_date', '>=', $req->startDate);
             }
-            if ($req->has('endDate')) {
+            if ($req->has('endDate') && $req->endDate != '') {
                 $data->whereDate('reservation_date', '<=', $req->endDate);
             }
             // filter workstate
-            if ($req->has('workstate_id')) {
+            if ($req->has('workstate_id') && $req->workstate_id != '') {
                 $data->where('workstate_id', $req->workstate_id);
             }
             // filter customer name
-            if ($req->has('search_customer')) {
+            if ($req->has('search_customer') && $req->search_customer != '') {
                 $data = $data->where("customer_name", "LIKE", "%$req->search_customer%");
             }
             // get count

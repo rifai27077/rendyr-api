@@ -27,7 +27,7 @@ class SelfServiceController extends Controller
                 $data->where('product_category_id', $req->categoryId);
             }
             // Search
-            if ($req->has('search')) {
+            if ($req->has('search') && $req->search != '') {
                 $data->where([
                     ['outlet_id', $req->outlet_id],
                     ['is_sales', 1],

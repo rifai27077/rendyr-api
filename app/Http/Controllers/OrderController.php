@@ -42,16 +42,16 @@ class OrderController extends Controller
             ->with('orderService')
             ->with('orderReservation');
         // filter periode
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime($req->startDate)))
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id')) {
+        if ($req->has('workstate_id') && $req->workstate_id != '') {
             $data = $data->where('workstate_id', $req->workstate_id);
         }
         // filter order type
-        if ($req->has('order_type_id')) {
+        if ($req->has('order_type_id') && $req->order_type_id != '') {
             $data = $data->where('order_type_id', $req->order_type_id);
         }
         $data = $data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC');
@@ -116,14 +116,14 @@ class OrderController extends Controller
             }
         }
         // filter custom date
-        if ($req->has('startDate')) {
+        if ($req->has('startDate') && $req->startDate != '') {
             $data->whereDate('transaction_date', '>=', $req->startDate);
         }
-        if ($req->has('endDate')) {
+        if ($req->has('endDate') && $req->endDate != '') {
             $data->whereDate('transaction_date', '<=', $req->endDate);
         }
         // filter customer name
-        if ($req->has('search_customer')) {
+        if ($req->has('search_customer') && $req->search_customer != '') {
             $data->where('customer_name', 'LIKE', "%$req->search_customer%");
         }
         // filter type
@@ -150,7 +150,7 @@ class OrderController extends Controller
             $data->whereIn('order_type_id', $arr);
         }
         // filter workstate
-        if ($req->has('workstate_id')) {
+        if ($req->has('workstate_id') && $req->workstate_id != '') {
             $data->where('workstate_id', $req->workstate_id);
         }
         // get count
@@ -197,12 +197,12 @@ class OrderController extends Controller
             ['order_type_id', 3]
         ])->whereNull('source_input');
         // filter periode
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime($req->startDate)))
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id')) {
+        if ($req->has('workstate_id') && $req->workstate_id != '') {
             $data = $data->where('workstate_id', $req->workstate_id);
         }
         // if role = agent delivery
@@ -271,18 +271,18 @@ class OrderController extends Controller
             }
         }
         // filter custom date
-        if ($req->has('startDate')) {
+        if ($req->has('startDate') && $req->startDate != '') {
             $data->whereDate('transaction_date', '>=', $req->startDate);
         }
-        if ($req->has('endDate')) {
+        if ($req->has('endDate') && $req->endDate != '') {
             $data->whereDate('transaction_date', '<=', $req->endDate);
         }
         // filter customer name
-        if ($req->has('search_customer')) {
+        if ($req->has('search_customer') && $req->search_customer != '') {
             $data->where('customer_name', 'LIKE', "%$req->search_customer%");
         }
         // filter workstate
-        if ($req->has('workstate_id')) {
+        if ($req->has('workstate_id') && $req->workstate_id != '') {
             $data->whereHas("orderDelivery", function (Builder $query) use ($req) {
                 $query->where("workstate_id", $req->workstate_id);
             });
@@ -376,12 +376,12 @@ class OrderController extends Controller
             ->with('orderService')
             ->with('orderReservation');
         // filter periode
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime($req->startDate)))
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id')) {
+        if ($req->has('workstate_id') && $req->workstate_id != '') {
             $data = $data->where('workstate_id', $req->workstate_id);
         }
         return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
@@ -446,18 +446,18 @@ class OrderController extends Controller
             }
         }
         // filter custom date
-        if ($req->has('startDate')) {
+        if ($req->has('startDate') && $req->startDate != '') {
             $data->whereDate('transaction_date', '>=', $req->startDate);
         }
-        if ($req->has('endDate')) {
+        if ($req->has('endDate') && $req->endDate != '') {
             $data->whereDate('transaction_date', '<=', $req->endDate);
         }
         // filter customer name
-        if ($req->has('search_customer')) {
+        if ($req->has('search_customer') && $req->search_customer != '') {
             $data->where('customer_name', 'LIKE', "%$req->search_customer%");
         }
         // filter workstate
-        if ($req->has('workstate_id')) {
+        if ($req->has('workstate_id') && $req->workstate_id != '') {
             $data->where('workstate_id', $req->workstate_id);
         }
         // get count

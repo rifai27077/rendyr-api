@@ -45,7 +45,7 @@ class CashFlowController extends Controller
     public function index(Request $req)
     {
         // filter start date & end date
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data = CashflowHelper::getFilteredData($req->outlet_id, $req->startDate, $req->endDate);
         } else {
             $data = CashflowHelper::getFilteredData($req->outlet_id);
@@ -240,7 +240,7 @@ class CashFlowController extends Controller
                 ['outlet_id', $req->outlet_id]
             ])->whereBetween('created_at', [Carbon::now()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])->selectRaw('SUM(amount) as sumAmountDebit')->get();
             array_push($data, $kredit[0], $debit[0]);
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data = [];
                 $kredit = CashFlow::where([
                     ['is_debit', 0],

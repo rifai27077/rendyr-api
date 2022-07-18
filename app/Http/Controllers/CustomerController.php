@@ -55,16 +55,16 @@ class CustomerController extends Controller
                 ['customers.outlet_id', $req->outlet_id],
                 ['customers.id', '!=', 1]
             ]);
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
             if ($req->has('purpose') && $req->purpose == 'select') {
                 $data->doesntHave('membership');
             }
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data->whereNotIn('customers.id', $req->excepts);
             }
-            if ($req->has('customer_type_id')) {
+            if ($req->has('customer_type_id') && $req->customer_type_id != '') {
                 $data = $data->where('customer_type_id', $req->customer_type_id);
             }
             if ($req->has('loyalFilter') && is_numeric($req->loyalFilter)) {
