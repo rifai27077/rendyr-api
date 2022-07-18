@@ -73,7 +73,8 @@ class XenditController extends Controller
                 'external_id' => env('XENDIT_INV') . strtotime($data->created_at),
                 'payer_email' => $req->email,
                 'description' => $package->name,
-                'amount' => $amountXendit
+                'amount' => $amountXendit,
+                
                 // 'amount' => 100
             ];
             $createInvoice = \Xendit\Invoice::create($params);

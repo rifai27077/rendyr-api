@@ -234,7 +234,8 @@ class DetailStockOpnameController extends Controller
     public function getByIdDataTable(Request $req, $id)
     {
         try {
-
+            dd($id);
+            
             // Query Data
             $data = DetailStockOpname::with('product')->where([
                 ['stock_opname_id', $id],
