@@ -47,7 +47,7 @@ $api->version('v1', function ($api) {
             $api->get('/no-auth/get-product-variant/{product_id}', 'SelfServiceController@getProductVarian');
         });
 
-        $api->group(['middleware' => ['auth:api', 'cors']], function () use ($api) {
+        $api->group(['middleware' => ['client', 'cors']], function () use ($api) {
 
             // absencecontroller - TODO
             $api->get('/user-absence/{id}', 'AbsenceController@users');
@@ -72,7 +72,7 @@ $api->version('v1', function ($api) {
             $api->put('/bank/{id}', 'BankController@update');
             $api->delete('/bank/{id}', 'BankController@delete');
 
-            // xenditcontroller
+            // xenditcontroller TODO
             $api->get('/xendit-payment-methods', 'XenditPaymentMethodController@index');
             $api->get('/xendit-payment-methods/fetch', 'XenditPaymentMethodController@fetch');
             $api->get('/xendit-payment-method/{id}', 'XenditPaymentMethodController@get');

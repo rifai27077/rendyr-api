@@ -87,10 +87,10 @@ class PromoController extends Controller
                 $query->orderBy('end_date', $order);
             })
             ->filter(function ($query) use ($req) {
-                if ($req->has('search')) {
+                if ($req->has('search') && $req->search != '') {
                     $query->where('name', 'like', "%$req->search%");
                 }
-                if ($req->has('startDate') && $req->has('endDate')) {
+                if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                     $query->whereDate('start_date', '>=', $req->startDate)
                         ->whereDate('end_date', '<=', $req->endDate);
                 }
@@ -151,7 +151,7 @@ class PromoController extends Controller
                 $query->orderBy('sales_price', $order);
             })
             ->filter(function ($query) use ($req) {
-                if ($req->has('search')) {
+                if ($req->has('search') && $req->search != '') {
                     $query->where('name', 'like', "%$req->search%");
                 }
             }, true)

@@ -46,7 +46,7 @@ class OrderTransactionController extends Controller
     {
         $data = Order::where('outlet_id', $req->outlet_id);
         // filter date
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
         return DataTables::of($data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())

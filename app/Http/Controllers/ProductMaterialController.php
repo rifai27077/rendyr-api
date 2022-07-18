@@ -44,7 +44,7 @@ class ProductMaterialController extends Controller
         try {
             $data = ProductMaterial::has('inventory')
                 ->where('outlet_id', $req->outlet_id);
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
             $data = $data->where([
@@ -100,10 +100,10 @@ class ProductMaterialController extends Controller
         try {
             $data = ProductMaterial::has('inventory')->has('productThroughProductXProductMaterialManageStock')
                 ->where('outlet_id', $req->outlet_id);
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data->whereNotIn('id', $req->excepts);
             }
             $data = $data->where([

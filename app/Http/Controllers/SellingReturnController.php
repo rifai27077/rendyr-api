@@ -52,7 +52,7 @@ class SellingReturnController extends Controller
 
     //         // Query Data
     //         $data = new SellingReturn();
-    //         if ($req->has('startDate') && $req->has('endDate')) {
+    //         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
     //             // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
     //             $data = $data->whereDate('return_date', '>=', $req->startDate);
 
@@ -134,7 +134,7 @@ class SellingReturnController extends Controller
             $data = new SellingReturn;
             $data = $data->where('outlet_id', $req->outlet_id);
             $data = $data->with('stockReturn');
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 // $data->WhereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data = $data->whereDate('return_date', '>=', $req->startDate);
 

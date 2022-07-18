@@ -38,11 +38,11 @@ class CompanyReferalHistoryController extends Controller
             // Query Data
             $data = CompanyReferal::where('id', '!=', 1);
 
-            if ($req->has('company_id')) {
+            if ($req->has('company_id') && $req->company_id != '') {
                 $data->where('company_id', $req->company_id);
             }
 
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 // $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }

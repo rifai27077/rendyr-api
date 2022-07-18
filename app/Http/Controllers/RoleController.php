@@ -15,7 +15,7 @@ class RoleController extends Controller
     {
         try {
             $data = new Role;
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
             $data = $data->get();

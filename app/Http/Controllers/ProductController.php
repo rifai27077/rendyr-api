@@ -87,26 +87,26 @@ class ProductController extends Controller
     {
         try {
             $data = Product::where('outlet_id', $req->outlet_id);
-            if ($req->has('from_sales_order')) {
+            if ($req->has('from_sales_order') && $req->from_sales_order != '') {
                 $data = $data->with('productXProductVariances');
             }
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
-            if ($req->has('users')) {
+            if ($req->has('users') && $req->users != '') {
                 $data = $data->whereDoesntHave('commissionXEmployee', function (Builder $query) use ($req) {
                     $query->whereIn('employee_id', $req->users);
                 });
             }
-            if ($req->has('onlineResellers')) {
+            if ($req->has('onlineResellers') && $req->onlineResellers != '') {
                 $data = $data->whereDoesntHave('commissions.commisionXOnlineReseller', function (Builder $query) use ($req) {
                     $query->whereIn('online_reseller_id', $req->onlineResellers);
-                    if ($req->has('deleted')) {
+                    if ($req->has('deleted') && $req->deleted != '') {
                         $query->whereNotIn('product_id', $req->deleted);
                     }
                 });
             }
-            if ($req->has('category_id')) {
+            if ($req->has('category_id') && $req->category_id != '') {
                 $category = json_decode($req->category_id);
                 $data = $data->whereIn('product_category_id', $category);
             }
@@ -157,21 +157,21 @@ class ProductController extends Controller
     {
         try {
             $data = Product::where('outlet_id', $req->outlet_id);
-            if ($req->has('from_sales_order')) {
+            if ($req->has('from_sales_order') && $req->from_sales_order != '') {
                 $data = $data->with('productXProductVariances');
             }
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
-            if ($req->has('onlineResellers')) {
+            if ($req->has('onlineResellers') && $req->onlineResellers != '') {
                 $data = $data->whereDoesntHave('commissions.commisionXOnlineReseller', function (Builder $query) use ($req) {
                     $query->whereIn('online_reseller_id', $req->onlineResellers);
-                    if ($req->has('deleted')) {
+                    if ($req->has('deleted') && $req->deleted != '') {
                         $query->whereNotIn('product_id', $req->deleted);
                     }
                 });
             }
-            if ($req->has('category_id')) {
+            if ($req->has('category_id') && $req->category_id != '') {
                 $category = json_decode($req->category_id);
                 $data = $data->whereIn('product_category_id', $category);
             }
@@ -223,10 +223,10 @@ class ProductController extends Controller
     {
         try {
             $data = Product::has('productCategory')->where('outlet_id', $req->outlet_id);
-            if ($req->has('from_sales_order')) {
+            if ($req->has('from_sales_order') && $req->from_sales_order != '') {
                 $data = $data->with('productXProductVariances');
             }
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
             return DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
@@ -284,7 +284,7 @@ class ProductController extends Controller
             ['is_sales', 1],
         ];
         // category favourite
-        if ($req->has('categoryId')) {
+        if ($req->has('categoryId') && $req->categoryId != '') {
             if ($req->categoryId == 'favourite') {
                 array_push($whereArr, ['rate', '>=', 3]);
             }
@@ -297,7 +297,7 @@ class ProductController extends Controller
             ->has('productCategory')
             ->where($whereArr);
         // search
-        if ($req->has('search')) {
+        if ($req->has('search') && $req->search != "") {
             $data->where([
                 ['outlet_id', $req->outlet_id],
                 ['is_sales', 1],
@@ -352,7 +352,7 @@ class ProductController extends Controller
                 ['is_sales', 1],
             ];
             // filter category
-            if ($req->has('categoryId')) {
+            if ($req->has('categoryId') && $req->categoryId != '') {
                 if ($req->categoryId == 'favourite') {
                     array_push($whereArr, ['rate', '>=', 3]);
                 }
@@ -450,7 +450,7 @@ class ProductController extends Controller
                 ['name', 'like', "%$req->search%"],
             ];
             // filter category
-            if ($req->has('product_category_id')) {
+            if ($req->has('product_category_id') && $req->product_category_id != '') {
                 array_push($where, ['product_category_id', $req->product_category_id]);
             }
             $data = Product::where($where)->with('productCategory', 'promo')->get();
@@ -1404,7 +1404,7 @@ class ProductController extends Controller
                 $query->orderBy('sales_price', $order);
             })
             ->filter(function ($query) use ($req) {
-                if ($req->has('search')) {
+                if ($req->has('search') && $req->search != '') {
                     $query->where('name', 'like', "%$req->search%");
                 }
             }, true)

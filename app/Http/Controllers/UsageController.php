@@ -26,7 +26,7 @@ class UsageController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['is_first_login', 1]
             ]);
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->where('usage_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('usage_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }
             $data->orderBy('created_at', 'DESC');

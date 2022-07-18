@@ -33,12 +33,12 @@ class AnnouncementController extends Controller
     {
         $data = new Announcement();
 
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data = $data->where('show_time', '>=', $req->startDate);
             $data = $data->where('show_time', '<=', $req->endDate);
         }
 
-        if ($req->has('status')) {
+        if ($req->has('status') && $req->status != '') {
             $data = $data->where('status', $req->status);
         }
 

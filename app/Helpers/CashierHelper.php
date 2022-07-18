@@ -526,12 +526,11 @@ class CashierHelper
         $payment->coupon_amount = $req->coupon_amount;
         $payment->total_promo_amount = $req->total_promo_amount;
         $payment->membership_discount_amount = $req->membership_discount;
-        $payment->tax_amount = $req->tax_amount ?? 0;
+        $payment->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
         $payment->change_amount = $req->change_amount;
-        $payment->description = $req->description;
+        $payment->description = $req->notes;
         $payment->save();
     }
-
 
     // Referal Code History
     public static function storeReferalCodeHistory($order, $req)
@@ -554,4 +553,5 @@ class CashierHelper
         $referalCode->marketing_fee_saldo = $feeHistory->saldo;
         $referalCode->save();
     }
+
 }

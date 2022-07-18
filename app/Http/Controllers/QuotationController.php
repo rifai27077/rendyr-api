@@ -56,7 +56,7 @@ class QuotationController extends Controller
         try {
             $data = Quotation::where('outlet_id', $req->outlet_id);
             // filter date
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->whereBetween('transaction_date', [$req->startDate . ' 00:00:00', $req->endDate . ' 23:59:59']);
             }
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
@@ -96,7 +96,7 @@ class QuotationController extends Controller
         try {
             $data = Quotation::where('outlet_id', $req->outlet_id)->where('status_id', '!=', 2);
             // filter date
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->whereBetween('transaction_date', [$req->startDate . ' 00:00:00', $req->endDate . ' 23:59:59']);
             }
             return DataTables::of($data->orderBy('created_at', 'DESC')->get())
