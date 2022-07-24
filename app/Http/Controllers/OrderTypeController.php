@@ -54,7 +54,7 @@ class OrderTypeController extends Controller
             'description' => 'nullable',
             'no_shipping' => 'numeric'
         ];
-        if ($req->save_customer == 1) {
+        if ($req->has('save_customer') && $req->save_customer == 1) {
             $rules['customer_email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
         } else {
             $rules['customer_email'] = 'nullable';
@@ -74,11 +74,12 @@ class OrderTypeController extends Controller
             'city' => 'Kota',
             'no_shipping' => 'Nomor pengiriman'
         ]);
-        if ($validator->fails()) {  // Fails
+        if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        } else {    // Succeed
-            return response()->json('validated');
-        }
+        return response()->json([
+            'title' => 'success',
+            'message' => 'validated'
+        ]);
     }
 
     // Service Validation
@@ -109,11 +110,12 @@ class OrderTypeController extends Controller
             'take_date' => 'Tgl diambil',
             'take_time' => 'Waktu diambil'
         ]);
-        if ($validator->fails()) {  // Fails
+        if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        } else {    // Succeed
-            return response()->json($req->all());
-        }
+        return response()->json([
+            'title' => 'success',
+            'message' => 'validated'
+        ]);
     }
 
     public function reservationValidation(Request $req)
@@ -129,7 +131,7 @@ class OrderTypeController extends Controller
             'customer_phone' => 'required|numeric',
             'email' => 'nullable'
         ];
-        if ($req->save_customer == 1) {
+        if ($req->has('save_customer') && $req->save_customer == 1) {
             $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
         } else {
             $rules['email'] = 'nullable';
@@ -146,10 +148,12 @@ class OrderTypeController extends Controller
             'customer_name' => 'Nama pelanggan',
             'customer_phone' => 'Telepon'
         ]);
-        if ($validator->fails()) {  // Fails
+        if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        } else {    // Succeed
-            return response()->json('validated');
-        }
+        return response()->json([
+            'title' => 'success',
+            'message' => 'validated'
+        ]);
     }
+
 }

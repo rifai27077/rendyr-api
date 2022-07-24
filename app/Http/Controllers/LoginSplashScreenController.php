@@ -75,8 +75,16 @@ class LoginSplashScreenController extends Controller
         $imageName = $image->getClientOriginalName();
         if ($req->has('image_name') && $req->image_name != '')
             $imageName = Str::slug($req->image_name) . '.' . $image->getClientOriginalExtension();
-        // upload image to s3
-        $filePath = StorageHelper::store("/images/resources/", $imageName, $req->image);
+        try {
+            // upload image to s3
+            $filePath = StorageHelper::store("/images/resources/", $imageName, $req->image);
+        } catch (\Exception $e) {
+            return response()->json([
+                'title' => 'warning',
+                'message' => 'Proses upload gambar gagal, harap coba lagi atau hubungi developer',
+                'exception' => $e->getMessage()
+            ], 422);
+        }
         // insert data
         $data = new LoginSplashScreen;
         $data->name = $filePath;

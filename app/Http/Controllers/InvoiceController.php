@@ -310,7 +310,7 @@ class InvoiceController extends Controller
             $payment->coupon_amount = 0;
             $payment->total_promo_amount = 0;
             $payment->tax_amount = $req->tax_amount;
-            $payment->description = $req->description;
+            $payment->description = $req->has('description') ? $req->description : '';
             $payment->save();
             // update invoice detail
             $invoice = Invoice::find($id);

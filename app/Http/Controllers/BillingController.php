@@ -90,12 +90,6 @@ class BillingController extends Controller
             // Generate DataTable
             return DataTables::of($data->orderBy('end_date', 'DESC')->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'billing';
-                    $outlet_id = $req->outlet_id;
-                    $role_id = $req->role_id;
-                    return view('component.billing_action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-                })
                 ->addColumn('package_name', function ($data) {
                     return $data->subscriptionPackage->name ?? '';
                 })
@@ -130,8 +124,6 @@ class BillingController extends Controller
                 ->editColumn('approved_at', function ($data) {
                     return date('d-m-Y', strtotime($data->approved_at));
                 })
-
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
 

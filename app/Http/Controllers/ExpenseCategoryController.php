@@ -24,17 +24,13 @@ class ExpenseCategoryController extends Controller
 
     public function fetch()
     {
-        // Query Data
         $data = ExpenseCategory::all();
-        // Return JSON
         return response()->json($data);
     }
 
     public function fetchByOutletId($outletId)
     {
-        // Query Data
         $data = ExpenseCategory::where('outlet_id', $outletId)->get();
-        // Return JSON
         return response()->json($data);
     }
 
@@ -49,9 +45,8 @@ class ExpenseCategoryController extends Controller
     public function getById(Request $req, $id)
     {
         $data = ExpenseCategory::where('is_general', 1)->find($id);
-        if (!$data) {
+        if (!$data)
             return response()->make('', 204);
-        }
         return response()->json($data);
     }
 

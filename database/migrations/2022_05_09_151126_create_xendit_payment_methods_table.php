@@ -15,10 +15,10 @@ class CreateXenditPaymentMethodsTable extends Migration
     {
         Schema::create('xendit_payment_methods', function (Blueprint $table) {
             $table->id();
-            $table->string('payment_method_name',255);
-            $table->string('category',255);
+            $table->string('payment_method_name', 255);
+            $table->string('category', 255);
             $table->text('url_image');
-            $table->string('code',100);
+            $table->string('code', 100);
             $table->softDeletes();
             $table->timestamps();
         });

@@ -108,7 +108,7 @@ class CashierController extends Controller
         ]);
     }
 
-    // Use Referal Code
+    // use referal code
     public function useReferalCode(Request $req)
     {
         // validation
@@ -147,7 +147,7 @@ class CashierController extends Controller
         }
     }
 
-    // Checkout
+    // checkout
     public function checkout(Request $req)
     {
         $validator = $this->validation($req);
@@ -255,7 +255,7 @@ class CashierController extends Controller
         }
     }
 
-    // Checkout Saved Order
+    // checkout saved order
     public function checkoutSavedOrder(Request $req)
     {
         $validator = $this->validation($req);
@@ -365,7 +365,7 @@ class CashierController extends Controller
         }
     }
 
-    // Store
+    // store / save order
     public function store(Request $req)
     {
         $validator = $this->validation($req, false);
@@ -432,7 +432,7 @@ class CashierController extends Controller
         }
     }
 
-    // Update
+    // update saved order
     public function update(Request $req)
     {
         $validator = $this->validation($req, false);
@@ -507,4 +507,5 @@ class CashierController extends Controller
         // $outletAddress = Outlet::select('address')->find($req->outlet_id);
         // $data = Payment::where('order_id', )
     }
+
 }

@@ -1526,7 +1526,7 @@ class PoController extends Controller
                 // Update Po
                 $po = Po::findOrFail($id);
                 $po->outlet_id = $req->outlet_id;
-                $po->supplier_id = $req->supplier_id;
+                $po->supplier_id = $req->has('supplier_id') ? $req->supplier_id : $po->supplier_id;
                 $po->product_material_id = $req->product_material_id;
                 $po->is_consignment = $req->is_consignment;
                 $po->po_date = $req->po_date;

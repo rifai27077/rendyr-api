@@ -2,54 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ResetOutletPinRequest;
+use App\Http\Requests\SendResetOutletPinEmailRequest;
 use App\Mail\ResetOutletPinEmail;
 use App\Models\EmailActivationCode;
 use App\Models\Outlet;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class ResetOutletPinController extends Controller
 {
 
-    // reset outlet pin form validation
-    private function resetOutletPinValidation(Request $req)
+    // send email
+    public function sendResetOutletPinEmail(SendResetOutletPinEmailRequest $req)
     {
-        return Validator::make($req->all(), [
-            'verification_code' => 'required',
-            'outlet_pin' => 'required|numeric|digits:6|confirmed',
-        ], [
-            'required' => ':attribute harus diisi',
-            'digits' => ':attribute harus memiliki panjang 6 karakter',
-            'confirmed' => 'Konfirmasi :attribute Tidak Sesuai'
-        ], [
-            'verification_code' => 'Kode verifikasi',
-            'outlet_pin' => 'Pin outlet'
-        ]);
-    }
-
-    // send verification code form validation
-    private function sendVerificationCodeValidation(Request $req)
-    {
-        return Validator::make($req->all(), [
-            'email' => 'required|email:rfc,dns|exists:users,email'
-        ], [
-            'required' => 'Email harus diisi',
-            'email' => 'Email tidak valid',
-            'exists' => 'Email tidak terdaftar di kasair'
-        ]);
-    }
-
-    // send verification code
-    public function sendVerificationCode(Request $req)
-    {
-        $validator = $this->sendVerificationCodeValidation($req);
-        if ($validator->fails())
-            return response()->json($validator->errors(), 422);
         $user = User::where([
             ['email', $req->email],
             ['is_active', 1]
@@ -80,6 +49,7 @@ class ResetOutletPinController extends Controller
         } catch (\Exception $e) {
             // TODO cronjob resend email
         }
+        // response
         return response()->json([
             'title' => 'success',
             'message' => 'Kode Verifikasi Sudah Dikirim, Harap Periksa Email Anda',
@@ -87,11 +57,8 @@ class ResetOutletPinController extends Controller
     }
 
     // reset outlet pin
-    public function resetOutletPin(Request $req)
+    public function resetOutletPin(ResetOutletPinRequest $req)
     {
-        $validator = $this->resetOutletPinValidation($req);
-        if ($validator->fails())
-            return response()->json($validator->errors(), 422);
         $activate = EmailActivationCode::where('code', $req->verification_code)->first();
         if (!$activate)
             return response()->json([
@@ -118,6 +85,7 @@ class ResetOutletPinController extends Controller
             $outlet->save();
             // delete code
             $activate->delete();
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Penggantian Pin Outlet Berhasil',

@@ -37,7 +37,7 @@ class UserController extends Controller
             'email' => 'required|email:rfc,dns|unique:users,email,NULL,id,deleted_at,NULL',
             'password' => 'required|min:3',
             'absence_pin' => 'required|digits:6',
-            'salary' => Rule::requiredIf($req->role_id != 1),
+            'salary' => Rule::requiredIf($req->has('role_id') && $req->role_id != 1),
             'phone' => 'required|numeric',
             'description' => 'nullable'
         ];

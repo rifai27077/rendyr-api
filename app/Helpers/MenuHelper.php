@@ -13,7 +13,7 @@ class MenuHelper
 
     public static function getOutletAccessMenu($outletId)
     {
-        return OutletMenuAccess::where('outlet_id', $outletId)->first();
+        return OutletMenuAccess::select('access')->where('outlet_id', $outletId)->first();
     }
 
     public static function getSidebar($roleId, $outletId, $menuGroupId = null)
