@@ -51,15 +51,22 @@ class StockJournalHelper
 
     public static function storeFromStockOpname($so)
     {
+        $inOut = 1;
+        if($so->difference_stock > 0){
+            $inOut = 0;
+        }
+
         $stockJournal = new StockJournal;
         $stockJournal->outlet_id = $so->outlet_id;
         $stockJournal->product_material_id = $so->product_material_id;
         $stockJournal->source_ref = 1;
         $stockJournal->reference_id = $so->id;
-        $stockJournal->quantity = intval($so->current_stock) - intval($so->checking_stock);
+        // $stockJournal->quantity = intval($so->current_stock) - intval($so->checking_stock);
+        $stockJournal->quantity = $so->difference_stock;
+        
         $stockJournal->unit_price = $so->sale_price;
         $stockJournal->description = "Stock Opname";
-        $stockJournal->in_out = 1;
+        $stockJournal->in_out = $inOut;
         $stockJournal->save();
     }
     public static function storeFromSellingReturn($return)

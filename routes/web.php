@@ -1383,6 +1383,25 @@ $api->version('v1', function ($api) {
             $api->delete('/stock-opname/{id}', 'StockOpnameController@delete');
             // Other
             $api->get('/stock-opnames/fetch', 'StockOpnameController@fetch');
+            
+            /**
+             * Stock Opname Route
+             */
+
+            // Index Page
+            // $api->get('/stock-opname/products', 'StockOpnameController@indexProduct');
+            // // get summary
+            // $api->get('/stock-opname/summary', 'StockOpnameController@getSummary');
+            // // Detail Page
+            // $api->get('/stock-opname/{id}', 'StockOpnameController@get');
+            // // Create Page
+            // $api->post('/stock-opname', 'StockOpnameController@store');
+            // // Update Page
+            // $api->put('/stock-opname/{id}', 'StockOpnameController@update');
+            // // Delete Data
+            // $api->delete('/stock-opname/{id}', 'StockOpnameController@delete');
+            // // Other
+            // $api->get('/stock-opnames/fetch', 'StockOpnameController@fetch');
 
             /**
              * Detail Stock Opname Route
