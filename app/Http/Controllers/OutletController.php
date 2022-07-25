@@ -15,6 +15,7 @@ use Illuminate\Validation\Rule;
 use App\Models\User;
 use Carbon\Carbon;
 use App\Helpers\Constant;
+use App\Http\Requests\SetOutletQrCodeRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -71,125 +72,94 @@ class OutletController extends Controller
         ]);
     }
 
-    // Get All Data
+    // get detailed data (avoid using this API, use getDetailedData instead)
     public function index(Request $req)
     {
-        try {
-            // Query data
-            $data = Outlet::with('company')->whereId($req->outlet_id)->get()->transform(function ($item) {
-                $ownerEmail = User::where([
-                    ['is_owner', 1],
-                    ['outlet_id', $item->id]
-                ])->first();
-                $item['owner_email'] = $ownerEmail->email ?? '';
-                return $item;
-            });
-
-            // Response
-            return response()->json($data[0]);
-        } catch (\Exception $e) {
-            // return error
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Outlet::with('company')->whereId($req->outlet_id)->get()->transform(function ($item) {
+            $ownerEmail = User::where([
+                ['is_owner', 1],
+                ['outlet_id', $item->id]
+            ])->first();
+            $item['owner_email'] = $ownerEmail->email ?? '';
+            return $item;
+        });
+        // response
+        return response()->json($data[0]);
     }
 
-
-    // Get QR Code
+    // get qr code
     public function getQrCode(Request $req, $id)
     {
-        try {
-            $outletQrUrl = Outlet::find($id)->qr_code_url ?? 'http://kasair.id';
-            $qrCode = base64_encode(QrCode::format('png')->size(230)->generate($outletQrUrl));
-            return response()->json([
-                'qr_code' => $qrCode
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $outletQrUrl = Outlet::find($id)->qr_code_url ?? Constant::$KASAIR_URL;
+        $qrCode = base64_encode(QrCode::format('png')->size(230)->generate($outletQrUrl));
+        return response()->json(['qr_code' => $qrCode]);
     }
 
-
-    // Set QR Code
-    public function setQrCode(Request $req, $id)
+    // set qr code
+    public function setQrCode(SetOutletQrCodeRequest $req, $id)
     {
-        $validator = Validator::make($req->all(), [
-            'url' => 'required'
+        $outlet = Outlet::find($id);
+        $outlet->qr_code_url = $req->url;
+        $outlet->save();
+        $qrCode = base64_encode(QrCode::format('png')->size(230)->generate($outlet->qr_code_url));
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Pengaturan berhasil, silakan mencoba scan kode QR!',
+            'qr_code' => $qrCode
         ]);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        try {
-            $outlet = Outlet::find($id);
-            $outlet->qr_code_url = $req->url;
-            $outlet->save();
-            $qrCode = base64_encode(QrCode::format('png')->size(230)->generate($outlet->qr_code_url));
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Pengaturan berhasil, silakan mencoba scan kode QR!',
-                'qr_code' => $qrCode
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
     }
 
-
-    // Get Data
+    // fetch outlet
     public function fetch()
     {
-        try {
-
-            // Query Data
-            $data = Outlet::all();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Outlet::all();
+        return response()->json($data);
     }
 
+    // get detailed data
+    public function getDetailedData(Request $req, $id)
+    {
+        $data = Outlet::with('company')->find($id);
+        if (!$data)
+            return response()->make('', 204);
+        $ownerEmail = User::where([
+            ['is_owner', 1],
+            ['outlet_id', $id]
+        ])->first();
+        $data->owner_email = $ownerEmail;
+        // response
+        return response()->json($data);
+    }
 
-    // Get 1 Data
+    // get
     public function get($id, Request $req)
     {
-        try {
-            // Query Data
-            $data = Outlet::whereId($id)->first();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Outlet::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
     }
 
-    // get printer
+    // get printer preference
     public function getPrinterPreference(Request $req, $id)
     {
-        try {
-            $data = Outlet::select(
-                'cashier_printer_name',
-                'cashier_printer_type',
-                'cashier_printer_address',
-                'first_printer_name',
-                'first_printer_type',
-                'first_printer_address',
-                'first_printer_is_disabled',
-                'second_printer_name',
-                'second_printer_type',
-                'second_printer_address',
-                'second_printer_is_disabled'
-            )->whereId($id)->first();
-            return response()->json($data, 200);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Outlet::select(
+            'cashier_printer_name',
+            'cashier_printer_type',
+            'cashier_printer_address',
+            'first_printer_name',
+            'first_printer_type',
+            'first_printer_address',
+            'first_printer_is_disabled',
+            'second_printer_name',
+            'second_printer_type',
+            'second_printer_address',
+            'second_printer_is_disabled'
+        )->find($id);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data, 200);
     }
 
 

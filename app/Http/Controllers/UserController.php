@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Constant;
 use App\Models\CommissionXEmployee;
 use App\Models\CommissionXProduct;
 use App\Models\User;
@@ -159,11 +160,13 @@ class UserController extends Controller
                 $user->save();
 
                 // insert salary
-                $employee = new Employee;
-                $employee->user_id = $user->id;
-                $employee->npwp = Str::random(6);
-                $employee->salary = str_replace(['.', ','], ['', ''], $req->salary);
-                $employee->save();
+                if ($req->role_id != Constant::$ROLE_OWNER) {
+                    $employee = new Employee;
+                    $employee->user_id = $user->id;
+                    $employee->npwp = Str::random(6);
+                    $employee->salary = str_replace(['.', ','], ['', ''], $req->has('salary') ? $req->salary : 0);
+                    $employee->save();
+                }
 
                 // insert role
                 $userXRole = new UserXRole;

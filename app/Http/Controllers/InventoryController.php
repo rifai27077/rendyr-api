@@ -15,18 +15,20 @@ class InventoryController extends Controller
     // datatable
     public function index(Request $req)
     {
-        $data = Inventory::with('productMaterial')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+        $data = Inventory::with('productMaterial:id,name,min_stock')->where('inventories.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereHas('productMaterial', function (Builder $productMaterial) use ($req) {
-                if ($req->has('name') && $req->name != '')
-                    $productMaterial = $productMaterial->where('name', 'LIKE', "%$req->name%");
+                // filter name
+                if ($req->has('search') && $req->search != '')
+                    $productMaterial = $productMaterial->where('name', 'LIKE', "%$req->search%");
                 $productMaterial->whereHas('productXProductMaterial', function (Builder $productXProductMaterial) use ($req) {
                     $productXProductMaterial->whereHas('product', function (Builder $product) use ($req) {
+                        // filter maintain_stock
                         if ($req->has('maintain_stock') && $req->maintain_stock != '')
                             $product->where('maintain_stock', $req->maintain_stock);
                     });
                 });
             });
-        $data = $data->orderBy('created_at', 'DESC');
+        $data = $data->orderBy('inventories.created_at', 'DESC');
         return DataTables::eloquent($data)
             ->addIndexColumn()
             ->addColumn('material_name', function ($data) {
@@ -53,9 +55,7 @@ class InventoryController extends Controller
             })
             ->orderColumn('material_name', function ($query, $order) {
                 $query->getQuery()->orders = [];
-                $query->whereHas('productMaterial', function (Builder $productMaterial) use($order) {
-                    $productMaterial->orderBy('name', $order);
-                });
+                $query->orderBy('productMaterial.name', $order);
             })
             ->orderColumn('stock_with_uom', function ($query, $order) {
                 $query->getQuery()->orders = [];
