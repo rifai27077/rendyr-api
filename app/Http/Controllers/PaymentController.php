@@ -60,7 +60,7 @@ class PaymentController extends Controller
             // Query Data
             $data = Payment::where('outlet_id',$req->outlet_id)->orderBy('id',"DESC");
 
-            if ($req->has('endDate') && $req->has('startDate')) {
+            if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
                 $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
             }
 
@@ -137,7 +137,7 @@ class PaymentController extends Controller
             // Query Data
             $data = Payment::where('payment_method_id',$id)->where('outlet_id',$req->outlet_id);
 
-            if ($req->has('endDate') && $req->has('startDate')) {
+            if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
                 $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
             }
 
@@ -185,7 +185,7 @@ class PaymentController extends Controller
 
         $data = Payment::where('payment_method_id',$id)->where('outlet_id',$req->outlet_id);
 
-        if ($req->has('endDate') && $req->has('startDate')) {
+        if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
             $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
         }
         $data = $data->selectRaw('SUM(final_amount) as amount')->get();

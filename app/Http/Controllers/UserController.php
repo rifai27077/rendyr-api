@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Constant;
 use App\Models\CommissionXEmployee;
 use App\Models\CommissionXProduct;
 use App\Models\User;
@@ -37,7 +38,7 @@ class UserController extends Controller
             'email' => 'required|email:rfc,dns|unique:users,email,NULL,id,deleted_at,NULL',
             'password' => 'required|min:3',
             'absence_pin' => 'required|digits:6',
-            'salary' => Rule::requiredIf($req->role_id != 1),
+            'salary' => Rule::requiredIf($req->has('role_id') && $req->role_id != 1),
             'phone' => 'required|numeric',
             'description' => 'nullable'
         ];
@@ -96,13 +97,13 @@ class UserController extends Controller
                 ['is_owner', 0]
             ]);
             // filter date
-            if ($req->has('startDate') && $req->has('endDate')) {
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
-            if ($req->has('products')) {
+            if ($req->has('products') && $req->products != '') {
                 $data = $data->whereDoesntHave('commissionXProduct', function (Builder $query) use ($req) {
                     $query->whereIn('product_id', $req->products);
                 });
@@ -159,11 +160,13 @@ class UserController extends Controller
                 $user->save();
 
                 // insert salary
-                $employee = new Employee;
-                $employee->user_id = $user->id;
-                $employee->npwp = Str::random(6);
-                $employee->salary = str_replace(['.', ','], ['', ''], $req->salary);
-                $employee->save();
+                if ($req->role_id != Constant::$ROLE_OWNER) {
+                    $employee = new Employee;
+                    $employee->user_id = $user->id;
+                    $employee->npwp = Str::random(6);
+                    $employee->salary = str_replace(['.', ','], ['', ''], $req->has('salary') ? $req->salary : 0);
+                    $employee->save();
+                }
 
                 // insert role
                 $userXRole = new UserXRole;
@@ -217,7 +220,7 @@ class UserController extends Controller
                 $user->outlet_id = $req->outlet_id;
                 $user->name = $req->name;
                 $user->email = $req->email;
-                $user->phone = $req->phone ?? '';
+                $user->phone = $req->has('phone') ? $req->phone : '';
                 $user->profile_image = $filePath;
                 $user->save();
 

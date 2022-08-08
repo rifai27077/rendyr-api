@@ -7,23 +7,11 @@ use App\Models\MembershipType;
 class MembershipTypeController extends Controller
 {
 
-    // Fetch
+    // fetch
     public function fetch()
     {
-        try {
-
-            // Query Data
-            $data = MembershipType::all();
-
-            // Return JSON
-            return response()->json($data);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
+        $data = MembershipType::all();
+        return response()->json($data);
     }
 
 }

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\OrderDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -22,33 +21,33 @@ class DashboardController extends Controller
             $nowEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
             $data = DB::select("SELECT
-            (SELECT  
+            (SELECT
                     SUM(B.final_amount)
             FROM `orders` A
             INNER JOIN order_details B ON B.order_id = A.id
-            WHERE 
+            WHERE
                 A.workstate_id = 2
                 AND A.outlet_id = $req->outlet_id
                 AND transaction_date BETWEEN '$nowStart' AND '$nowEnd') AS 'penjualan_hari_ini',
-            (SELECT 
+            (SELECT
                     SUM(B.final_amount)
             FROM `orders` A
             INNER JOIN order_details B ON B.order_id = A.id
-            WHERE 
+            WHERE
                 A.workstate_id = 2
                 AND A.outlet_id = $req->outlet_id
                 AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd') AS 'penjualan_kemarin',
-            (SELECT 
+            (SELECT
                 COUNT(A.id)
             FROM `orders` A
-            WHERE 
+            WHERE
                 A.workstate_id = 2
                 AND A.outlet_id = $req->outlet_id
                 AND transaction_date BETWEEN '$nowStart' AND '$nowEnd') AS 'transaksi_hari_ini',
-            (SELECT 
+            (SELECT
                 COUNT(A.id)
             FROM `orders` A
-            WHERE 
+            WHERE
                 A.workstate_id = 2
                 AND A.outlet_id = $req->outlet_id
                 AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd') AS 'transaksi_kemarin'
@@ -62,7 +61,7 @@ class DashboardController extends Controller
         }
     }
 
-    // Chart product 
+    // Chart product
     public function productGrouping(Request $req)
     {
 
@@ -109,14 +108,14 @@ class DashboardController extends Controller
         }
     }
 
-    // average 
+    // average
     public function avgSelling(Request $req)
     {
         try {
-            
+
             $last = Carbon::now()->startOfMonth()->startOfDay();
             $now = Carbon::tomorrow()->endOfDay();
-      
+
               $date = $last->diffInDays($now);
               $data = Order::selectRaw(' SUM(order_details.final_amount) as average')
                   ->join('order_details', 'order_details.order_id', '=', 'orders.id')
@@ -137,7 +136,7 @@ class DashboardController extends Controller
     // selling per hour
     public function sellingPerHour(Request $req)
     {
-    
+
         // name = jam
         // amount = penjualan_perjam
 
@@ -159,7 +158,7 @@ class DashboardController extends Controller
                UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21
                UNION ALL SELECT 22 UNION ALL SELECT 23
         )      AS AllHours ON HOUR(A.transaction_date) = Hour
-        WHERE    
+        WHERE
           A.workstate_id = 2
           AND A.outlet_id = $req->id
           AND A.transaction_date BETWEEN '$startDate' AND '$endDate'
@@ -197,7 +196,7 @@ class DashboardController extends Controller
                UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21
                UNION ALL SELECT 22 UNION ALL SELECT 23
         )      AS AllHours ON HOUR(A.transaction_date) = Hour
-        WHERE    
+        WHERE
           A.workstate_id = 2
           AND A.outlet_id = $req->id
           AND A.transaction_date BETWEEN '$startDate' AND '$endDate'
@@ -217,16 +216,16 @@ class DashboardController extends Controller
 
         $startDate = Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s');
         $endDate = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
-        
+
         // $last = Carbon::now()->startOfMonth()->startOfDay();
         // $now = Carbon::now()->endOfDay();
 
         // $date = $last->diffInDays($now);
         // $sum = $date/7;
-     
-        
-        $data = DB::select("SELECT 
-            DAYNAME(A.transaction_date)    AS 'name', 
+
+
+        $data = DB::select("SELECT
+            DAYNAME(A.transaction_date)    AS 'name',
             SUM(B.final_amount)/4      AS 'amount'
         FROM orders A
             INNER JOIN order_details B ON B.order_id = A.id
@@ -267,16 +266,16 @@ class DashboardController extends Controller
 
         $startDate = Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s');
         $endDate = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
-        
+
         // $last = Carbon::now()->startOfMonth()->startOfDay();
         // $now = Carbon::now()->endOfDay();
 
         // $date = $last->diffInDays($now);
         // $sum = $date/7;
-     
-        
-        $data = DB::select("SELECT 
-        DAYNAME(A.transaction_date)            AS 'name', 
+
+
+        $data = DB::select("SELECT
+        DAYNAME(A.transaction_date)            AS 'name',
         Count(A.id)/4                  AS 'amount'
       FROM orders A
       WHERE
@@ -287,7 +286,7 @@ class DashboardController extends Controller
       ORDER BY DAYOFWEEK(transaction_date)
       ");
 
-    
+
       // if($sum <= 1){
       //   if($data != null){
       //     $data['0']->amount = round($data['0']->amount);

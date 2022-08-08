@@ -49,7 +49,7 @@ class PayrollController extends Controller
             $data = Payroll::where('outlet_id', $req->outlet_id)
                 ->whereBetween('payroll_date', [$dateStart, $dateEnd]);
 
-            // if ($req->has('startDate') && $req->has('endDate')) {
+            // if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             //     $data->whereBetween('payroll_date', [$dateStart, $dateEnd]);
             // }
 

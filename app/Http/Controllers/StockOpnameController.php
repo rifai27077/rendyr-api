@@ -43,11 +43,107 @@ class StockOpnameController extends Controller
         try {
 
             // Query
-            $data = StockOpname::with('employee')->where('outlet_id', $req->outlet_id);
-            if ($req->has('startDate') && $req->has('endDate')) {
+            $data = StockOpname::with('employee')->where([['outlet_id', $req->outlet_id], ['is_product_or_material', 1]]);
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }
-            if ($req->has('report')) {
+            if ($req->has('report') && $req->report != '') {
+                if ($req->report == true) {
+
+                    $data->where('status', 1);
+                }
+            }
+            return DataTables::of($data->get())
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'stock-opname';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->addColumn('employee_name', function ($data) use ($req) {
+
+                    $name = $data->employee->name;
+                    return $name;
+                })
+                ->addColumn('status_name', function ($data) use ($req) {
+
+                    $status = "Open";
+                    if ($data->status == 0) {
+                        $status = "Open";
+                    } else {
+                        $status = "Selesai";
+                    }
+                    return $status;
+                })
+                ->addColumn('quantity', function ($data) use ($req) {
+
+                    $qty = DetailStockOpname::where('stock_opname_id', $data->id)->count();
+                    $qty = $qty . " Item";
+                    return $qty;
+                })
+                ->addColumn('loss_amount', function ($data) use ($req) {
+                    $amount =  DetailStockOpname::where('stock_opname_id', $data->id)->get();
+                    $loss = 0;
+                    // dd($amount);
+
+                    for ($a = 0; $a < count($amount); $a++) {
+                        if ($amount[$a]->difference_stock < 0) {
+                            // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
+                            $loss = $loss + ($amount[$a]->difference_stock * $amount[$a]->sale_price);
+                        }
+                    }
+                    return number_format($loss);
+                })
+                ->addColumn('loss_quantityMinus', function ($data) use ($req) {
+                    $amount =  DetailStockOpname::where('stock_opname_id', $data->id)->get();
+                    $qty = 0;
+                    // dd($amount);
+
+                    for ($a = 0; $a < count($amount); $a++) {
+                        if ($amount[$a]->difference_stock < 0) {
+                            // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
+                            $qty = $qty + $amount[$a]->difference_stock;
+                        }
+                    }
+                    return $qty;
+                })
+                ->addColumn('loss_quantityPlus', function ($data) use ($req) {
+                    $amount =  DetailStockOpname::where('stock_opname_id', $data->id)->get();
+                    $qty = 0;
+                    // dd($amount);
+
+                    for ($a = 0; $a < count($amount); $a++) {
+                        if ($amount[$a]->difference_stock > 0) {
+                            // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
+                            $qty = $qty + $amount[$a]->difference_stock;
+                        }
+                    }
+                    return $qty;
+                })
+                ->editColumn('checking_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->checking_date));
+                })
+
+                ->rawColumns(['action'])
+                ->make(true);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    // Get All Data
+    public function indexProduct(Request $req)
+    {
+        try {
+
+            // Query
+            $data = StockOpname::with('employee')->where([['outlet_id', $req->outlet_id], ['is_product_or_material', 0]]);
+            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
+                $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
+            }
+            if ($req->has('report') && $req->report != '') {
                 if ($req->report == true) {
 
                     $data->where('status', 1);
@@ -140,7 +236,7 @@ class StockOpnameController extends Controller
         $data = new DetailStockOpname();
         $data = $data->where('outlet_id', $req->outlet_id);
 
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data = $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
         }
         $data = $data->get();
@@ -229,29 +325,22 @@ class StockOpnameController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
-        // dd($req);
-        // Berhasil
         try {
 
             // Query Insert Data
-            // $StockOpname = newStockOpname::create($req->all());
             $StockOpname = new StockOpname;
             $StockOpname->outlet_id = $req->outlet_id;
             $StockOpname->employee_id = $req->employee_id;
             $StockOpname->checking_date = $req->checking_date;
+            $StockOpname->is_product_or_material = 1;
             $StockOpname->status = 0;
-            // $StockOpname->loss_quantity = $req["loss_quantity"];
-            // $StockOpname->loss_amount = $req["loss_amount"];
             $StockOpname->save();
-
-            // dd($StockOpname->id);
 
             $product = json_decode($req->product);
 
             for ($a = 0; $a < count($product); $a++) {
 
                 $productMaterial = Inventory::where('id', $product[$a]->inventory_id)->with('productMaterial')->first();
-                // dd($product);
 
                 $productData = new DetailStockOpname;
                 $productData->outlet_id = $product[$a]->outlet_id;
@@ -266,16 +355,6 @@ class StockOpnameController extends Controller
                 $productData->save();
             }
 
-            // if($req->difference_stock != 0){
-            //     $inventory = Inventory::find($req->inventory_id);
-            //     $inventory->outlet_id = $inventory->outlet_id;
-            //     $inventory->product_material_id = $inventory->product_material_id;
-            //     $inventory->uom_id = $inventory->uom_id;
-            //     $inventory->unit_price = $inventory->unit_price;
-            //     $inventory->quantity = $req->checking_stock;
-            //     $inventory->save();
-            // }
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -289,6 +368,61 @@ class StockOpnameController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+    
+    // // Store Data
+    // public function store(Request $req)
+    // {
+    //     // Validasi Data
+    //     $validator = $this->validation($req);
+
+    //     // Gagal
+    //     if ($validator->fails()) {
+    //         return response()->json($validator->errors(), 422);
+    //     }
+
+    //     try {
+
+    //         // Query Insert Data
+    //         $StockOpname = new StockOpname;
+    //         $StockOpname->outlet_id = $req->outlet_id;
+    //         $StockOpname->employee_id = $req->employee_id;
+    //         $StockOpname->checking_date = $req->checking_date;
+    //         $StockOpname->is_product_or_material = 1;
+    //         $StockOpname->status = 0;
+    //         $StockOpname->save();
+
+    //         $product = json_decode($req->product);
+
+    //         for ($a = 0; $a < count($product); $a++) {
+
+    //             $productMaterial = Inventory::where('id', $product[$a]->inventory_id)->with('productMaterial')->first();
+
+    //             $productData = new DetailStockOpname;
+    //             $productData->outlet_id = $product[$a]->outlet_id;
+    //             $productData->stock_opname_id = $StockOpname->id;
+    //             $productData->product_material_id = $product[$a]->inventory_id;
+    //             $productData->checking_date = $req->checking_date;
+    //             $productData->current_stock = $product[$a]->current_stock;
+    //             $productData->checking_stock = $product[$a]->checking_stock;
+    //             $productData->difference_stock = $product[$a]->difference_stock;
+    //             $productData->sale_price = $productMaterial["unit_price"];
+    //             $productData->description = $product[$a]->description;
+    //             $productData->save();
+    //         }
+
+    //         // Return Success Message
+    //         return response()->json([
+    //             'title' => 'success',
+    //             'message' => 'Berhasil Menambah Data!',
+    //             'id' => $StockOpname->id,
+    //             'name' => $StockOpname->name
+    //         ]);
+    //     } catch (\Exception $e) {
+
+    //         // Return Exception Message
+    //         return response()->json($e->getMessage(), 500);
+    //     }
+    // }
 
 
     // Update Data

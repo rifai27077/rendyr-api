@@ -17,7 +17,7 @@ class LoginSplashScreenController extends Controller
     public function fetch(Request $req)
     {
         $data = LoginSplashScreen::paginate(8);
-        if ($req->data != null && $req->purpose == 'search') {
+        if ($req->has('data') && $req->data != null && $req->has('purpose') && $req->purpose == 'search') {
             $data = LoginSplashScreen::where('name', 'like', "%$req->data%")->paginate(8);
         }
         // response
@@ -73,10 +73,18 @@ class LoginSplashScreenController extends Controller
     {
         $image = $req->file('image');
         $imageName = $image->getClientOriginalName();
-        if ($req->image_name != '')
+        if ($req->has('image_name') && $req->image_name != '')
             $imageName = Str::slug($req->image_name) . '.' . $image->getClientOriginalExtension();
-        // upload image to s3
-        $filePath = StorageHelper::store("/images/resources/", $imageName, $req->image);
+        try {
+            // upload image to s3
+            $filePath = StorageHelper::store("/images/resources/", $imageName, $req->image);
+        } catch (\Exception $e) {
+            return response()->json([
+                'title' => 'warning',
+                'message' => 'Proses upload gambar gagal, harap coba lagi atau hubungi developer',
+                'exception' => $e->getMessage()
+            ], 422);
+        }
         // insert data
         $data = new LoginSplashScreen;
         $data->name = $filePath;

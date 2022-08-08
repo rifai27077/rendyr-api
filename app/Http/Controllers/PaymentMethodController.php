@@ -144,17 +144,9 @@ class PaymentMethodController extends Controller
             $data = PaymentMethod::where('outlet_id', $outletId);
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'payment-method';
-                    $outlet_id = $req->outlet_id;
-                    $role_id = $req->role_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-                })
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
 

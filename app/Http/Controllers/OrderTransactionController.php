@@ -9,7 +9,7 @@ use App\Models\ProductXProductMaterial;
 use App\Models\Quotation;
 use App\Models\Workstate;
 use App\Helpers\ProductHelper;
-use App\Models\Product;
+use App\Http\Requests\OrderTransactionRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -18,38 +18,17 @@ use Yajra\DataTables\Facades\DataTables;
 class OrderTransactionController extends Controller
 {
 
-    // validation
-    private function validation(Request $req)
-    {
-        return Validator::make($req->all(), [
-            'quotation_id' => 'nullable|exists:quotations,id',
-            'customer_id' => 'required|exists:customers,id',
-            'user_id' => 'required|exists:users,id',
-            'address' => 'required',
-            'surcharge' => 'nullable',
-            'shipping_fee' => 'nullable'
-        ], [
-            'required' => ':attribute harus diisi',
-            'exists' => 'data tidak valid',
-        ], [
-            'quotation_id' => 'Quotation',
-            'customer_id' => 'Pelanggan',
-            'user_id' => 'Pegawai',
-            'address' => 'Alamat',
-            'surcharge' => 'Biaya tambahan',
-            'shipping_fee' => 'Ongkos kirim'
-        ]);
-    }
-
-    // index page datatable
+    // datatable
     public function index(Request $req)
     {
-        $data = Order::where('outlet_id', $req->outlet_id);
+        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter date
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
-        return DataTables::of($data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC')->get())
+        return DataTables::eloquent($data
+            ->orderBy('workstate_id', 'ASC')
+            ->orderBy('created_at', 'DESC'))
             ->addIndexColumn()
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
@@ -69,6 +48,30 @@ class OrderTransactionController extends Controller
             ->addColumn('has_invoice', function ($data) {
                 return $data->invoice;
             })
+            ->orderColumn('transaction_date', function($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('transaction_date', $order);
+            })
+            ->orderColumn('code', function($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('code', $order);
+            })
+            ->orderColumn('customer_name', function($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('customer_name', $order);
+            })
+            ->orderColumn('final_amount', function($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('final_amount', $order);
+            })
+            ->orderColumn('source_name', function($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('source_input', $order);
+            })
+            ->orderColumn('workstate_name', function($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('workstate_name', $order);
+            })
             ->make(true);
     }
 
@@ -76,9 +79,7 @@ class OrderTransactionController extends Controller
     public function generateNumber(Request $req)
     {
         $number = CashierHelper::generateSaleOrderCode($req);
-        return response()->json([
-            'number' => $number
-        ], 200);
+        return response()->json(['number' => $number], 200);
     }
 
     // get
@@ -91,14 +92,8 @@ class OrderTransactionController extends Controller
             ->with('customer:id,address')
             ->whereNotNull('source_input')
             ->find($id);
-        if (!$data) {
-            // data not found response
-            return response()->json([
-                'title' => 'not found',
-                'message' => 'data tidak ditemukan',
-                'id' => $id
-            ], 204);
-        }
+        if (!$data)
+            return response()->make('', 204);
         $data->orderDetails->transform(function ($item) {
             $item->stock = ProductHelper::getStock($item->product);
             $item->insufficient_stock = false;
@@ -111,13 +106,8 @@ class OrderTransactionController extends Controller
     }
 
     // store
-    public function store(Request $req)
+    public function store(OrderTransactionRequest $req)
     {
-        // validate form
-        $validator = $this->validation($req);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
         // operation
         return DB::transaction(function () use ($req) {
             $workstate = Workstate::whereId(1)->first();
@@ -143,14 +133,14 @@ class OrderTransactionController extends Controller
             $order->surcharge_name = $req->surcharge_name ?? '';
             $order->surcharge_amount = $req->surcharge == '' ? 0 : str_replace('.', '', $req->surcharge);
             $order->tax_amount = $req->tax_amount;
-            $order->tax_percentage = 10;
+            $order->tax_percentage = $req->tax_amount != 0 ? $req->tax_percentage : 0;
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $req->final_amount;
             $order->total_promo_amount = 0;
             $order->membership_discount_amount = 0;
             $order->order_type_description = "";
-            $order->description = $req->description ?? '';
+            $order->description = $req->has('description') ? $req->description : '';
             $order->payment_method_id = $req->payment_method_id;
             $order->payment_method_name = $req->payment_method_name;
             $order->save();
@@ -203,24 +193,13 @@ class OrderTransactionController extends Controller
     }
 
     // update
-    public function update(Request $req, $id)
+    public function update(OrderTransactionRequest $req, $id)
     {
-        // validate form
-        $validator = $this->validation($req);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
         // operation
         return DB::transaction(function () use ($req, $id) {
             $order = Order::find($id);
-            if (!$order) {
-                // data not found response
-                return response()->json([
-                    'title' => 'not found',
-                    'message' => 'data tidak ditemukan',
-                    'id' => $id
-                ], 204);
-            }
+            if (!$order)
+                return response()->make('', 204);
             $order->quotation_id = $req->quotation_id == '' ? null : $req->quotation_id;
             $order->customer_id = $req->customer_id;
             $order->user_id = $req->user_id;
@@ -232,12 +211,11 @@ class OrderTransactionController extends Controller
             $order->surcharge_name = $req->surcharge_name ?? '';
             $order->surcharge_amount = $req->surcharge == '' ? 0 : str_replace('.', '', $req->surcharge);
             $order->tax_amount = $req->tax_amount;
-            $order->tax_percentage = 10;
+            $order->tax_percentage = $req->tax_amount != 0 ? $req->tax_percentage : 0;
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $req->final_amount;
-            $order->order_type_description = $req->order_type_description;
-            $order->description = $req->description ?? '';
+            $order->description = $req->has('description') ? $req->description : '';
             $order->save();
             // refert back quotation status
             if ($order->quotation_id == null) {
@@ -292,14 +270,8 @@ class OrderTransactionController extends Controller
     public function void(Request $req, $id)
     {
         $order = Order::find($id);
-        if (!$order) {
-            // data not found response
-            return response()->json([
-                'title' => 'not found',
-                'message' => 'data tidak ditemukan',
-                'id' => $id
-            ], 204);
-        }
+        if (!$order)
+            return response()->make('', 204);
         $workstate = Workstate::find(15);
         $order->workstate_id = $workstate->id;
         $order->workstate_name = $workstate->name;
@@ -311,4 +283,5 @@ class OrderTransactionController extends Controller
             'id' => $id
         ], 200);
     }
+
 }

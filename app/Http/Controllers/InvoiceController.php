@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Helpers\CashierHelper;
 use App\Helpers\Constant;
 use App\Helpers\StockJournalHelper;
+use App\Http\Requests\InvoiceCheckoutRequest;
+use App\Http\Requests\InvoiceRequest;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderDetail;
@@ -19,67 +21,19 @@ use Yajra\DataTables\Facades\DataTables;
 class InvoiceController extends Controller
 {
 
-    // validation
-    public function validation(Request $req)
-    {
-        return $validator = Validator::make($req->all(), [
-            'order_id' => 'nullable|exists:orders,id',
-            'invoice_date' => 'required|date',
-            'due_date' => 'nullable|date|after:invoice_date',
-            'total' => 'nullable',
-        ], [
-            'required' => ':attribute harus diisi',
-            'exists' => 'data tidak valid',
-            'date' => ':attribute harus berupa tanggal',
-            'after' => ':attribute harus sesudah tanggal invoice'
-        ], [
-            'order_id' => 'Sale order',
-            'due_date' => 'Jatuh tempo',
-            'invoice_date' => 'Tanggal invoice',
-            'total' => 'Total',
-        ]);
-    }
-
-    // checkout validation
-    public function checkoutValidation(Request $req)
-    {
-        $rules = [];
-        if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
-            $rules['bank_account'] = 'required|exists:\App\Models\PaymentMethod,id';
-        } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
-            $rules['bank_id'] = 'required|exists:\App\Models\Bank,id';
-            $rules['struct_edc'] = 'required';
-            $rules['card_type'] = 'required';
-            $rules['card_number'] = 'required|numeric';
-        } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
-            $rules['e_wallet_id'] = 'required';
-        } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
-            $rules['other_payment_method'] = 'required';
-        }
-        return Validator::make($req->all(), $rules, [
-            'required' => ':attribute harus diisi',
-            'exists' => ':attribute tidak valid',
-            'numeric' => ':attribute harus berupa angka',
-        ], [
-            'bank_id' => 'Bank',
-            'bank_account' => 'Rekening',
-            'e_wallet_id' => 'E-wallet',
-            'struct_edc' => 'No struk',
-            'card_type' => 'Jenis kartu',
-            'card_number' => 'No kartu',
-            'other_payment_method' => 'Metode pembayaran'
-        ]);
-    }
-
-    // index page datatable
+    // datatable
     public function index(Request $req)
     {
         $data = Invoice::where('outlet_id', $req->outlet_id);
-        // filter date
-        if ($req->has('startDate') && $req->has('endDate')) {
-            $data->whereBetween('invoice_date', [$req->startDate, $req->endDate]);
+        // filter invoice_number
+        if ($req->has('search') && $req->search != '') {
+            $data = $data->where('invoice_number', 'like', "%$req->search%");
         }
-        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+        // filter date
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
+            $data = $data->whereBetween('invoice_date', [$req->startDate, $req->endDate]);
+        }
+        return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
             ->addIndexColumn()
             ->editColumn('invoice_date', function ($data) {
                 return date('d-m-Y', strtotime($data->invoice_date));
@@ -109,6 +63,30 @@ class InvoiceController extends Controller
             ->editColumn('total_amount', function ($data) {
                 return number_format($data->total_amount, 0, '.', '.');
             })
+            ->orderColumn('invoice_number', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('invoice_number', $order);
+            })
+            ->orderColumn('invoice_date', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('invoice_date', $order);
+            })
+            ->orderColumn('due_date', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('due_date', $order);
+            })
+            ->orderColumn('total_amount', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('total_amount', $order);
+            })
+            ->orderColumn('status_name', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('status', $order);
+            })
+            ->orderColumn('delivery_status', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('delivery_status', $order);
+            })
             ->make(true);
     }
 
@@ -116,33 +94,21 @@ class InvoiceController extends Controller
     public function get(Request $req, $id)
     {
         $data = Invoice::with('order')->find($id);
+        if (!$data)
+            return response()->make('', 204);
         if ($data->status == Constant::$INVOICE_UNPAID) $data->status = 'Belum Lunas';
         else if ($data->status == Constant::$INVOICE_PAID) $data->status = 'Lunas';
         else if ($data->status == Constant::$INVOICE_VOID) $data->status = 'Batal';
-        if (!$data) {
-            // data not found response
-            return response()->json([
-                'title' => 'not found',
-                'message' => 'data tidak ditemukan',
-                'id' => $id
-            ], 204);
-        }
         return response()->json($data, 200);
     }
 
-    // get print data
+    // get detailed data
     public function getDetailedData(Request $req, $id)
     {
         $data = Invoice::with('order.orderDetails')->with('order.orderDetails.product')->find($id);
+        if (!$data)
+            return response()->make('', 204);
         $data->status = $data->status == Constant::$INVOICE_UNPAID ? 'Belum lunas' : 'Lunas';
-        if (!$data) {
-            // data not found response
-            return response()->json([
-                'title' => 'not found',
-                'message' => 'data tidak ditemukan',
-                'id' => $id
-            ], 204);
-        }
         $data->outlet_address = $data->outlet->address ?? '';
         $data->outlet_image = $data->outlet->image ?? '';
         return response()->json($data, 200);
@@ -152,28 +118,22 @@ class InvoiceController extends Controller
     public function generateNumber(Request $req)
     {
         $number = CashierHelper::generateInvoiceCode($req, 'INV');
-        return response()->json([
-            'number' => $number
-        ], 200);
+        return response()->json(['number' => $number]);
     }
 
     // store
-    public function store(Request $req)
+    public function store(InvoiceRequest $req)
     {
-        // validate form
-        $validator = $this->validation($req);
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
         return DB::transaction(function () use ($req) {
             $invoice = new Invoice;
             $invoice->outlet_id = $req->outlet_id;
             $invoice->order_id = $req->order_id;
             $invoice->invoice_number = $req->invoice_number;
             $invoice->invoice_date = $req->invoice_date;
-            if ($req->due_date != '') {
+            if ($req->has('due_date') && $req->due_date != '')
                 $invoice->due_date = $req->due_date;
-            }
             $invoice->total_amount = str_replace('.', '', $req->total);
-            $invoice->notes = $req->notes;
+            $invoice->notes = $req->has('notes') ? $req->notes : '';
             $invoice->status = Constant::$INVOICE_UNPAID;
             $invoice->delivery_status = Constant::$INVOICE_NOT_SENT;
             $invoice->save();
@@ -200,24 +160,13 @@ class InvoiceController extends Controller
     }
 
     // update
-    public function update(Request $req, $id)
+    public function update(InvoiceRequest $req, $id)
     {
-        // validate form
-        $validator = $this->validation($req);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
         $invoice = Invoice::find($id);
-        if (!$invoice) {
-            // data not found response
-            return response()->json([
-                'title' => 'not found',
-                'message' => 'data tidak ditemukan',
-                'id' => $id
-            ], 204);
-        }
+        if (!$invoice)
+            return response()->make('', 204);
         $invoice->invoice_date = $req->invoice_date;
-        if ($req->due_date != '') {
+        if ($req->has('due_date') && $req->due_date != '') {
             $invoice->due_date = $req->due_date;
         }
         $invoice->save();
@@ -242,10 +191,8 @@ class InvoiceController extends Controller
             $order->workstate_id = 15;
             $order->workstate_name = 'Batal';
             $order->save();
-
             // void quotation (if any)
             // TODO
-
             // restore stock
             $orderDetails = OrderDetail::where('order_id', $invoice->order_id)->get();
             foreach ($orderDetails as $value) {
@@ -263,13 +210,8 @@ class InvoiceController extends Controller
     }
 
     // checkout
-    public function checkout(Request $req, $id)
+    public function checkout(InvoiceCheckoutRequest $req, $id)
     {
-        // validate form
-        $validator = $this->checkoutValidation($req);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
         return DB::transaction(function () use ($req, $id) {
             $workstate = Workstate::find(2);
             $paymentMethod = PaymentMethod::find($req->payment_method_id);
@@ -310,7 +252,7 @@ class InvoiceController extends Controller
             $payment->coupon_amount = 0;
             $payment->total_promo_amount = 0;
             $payment->tax_amount = $req->tax_amount;
-            $payment->description = $req->description;
+            $payment->description = $req->has('description') ? $req->description : '';
             $payment->save();
             // update invoice detail
             $invoice = Invoice::find($id);
@@ -329,4 +271,5 @@ class InvoiceController extends Controller
             ]);
         });
     }
+
 }

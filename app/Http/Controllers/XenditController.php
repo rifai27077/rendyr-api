@@ -73,7 +73,8 @@ class XenditController extends Controller
                 'external_id' => env('XENDIT_INV') . strtotime($data->created_at),
                 'payer_email' => $req->email,
                 'description' => $package->name,
-                'amount' => $amountXendit
+                'amount' => $amountXendit,
+                
                 // 'amount' => 100
             ];
             $createInvoice = \Xendit\Invoice::create($params);
@@ -222,7 +223,7 @@ class XenditController extends Controller
                         $dataDisplay['type'] = 3;
                     }
 
-                    
+
                 } else {
                     $encode = base64_encode(QrCode::format('png')->size(400)->generate($vaData['qr_string']));
 
@@ -242,7 +243,7 @@ class XenditController extends Controller
                 }
 
                 curl_close($ch);
-                
+
             }
             $bill->save();
 
@@ -266,7 +267,7 @@ class XenditController extends Controller
         return response()->json($dataDisplay);
     }
 
-    // confirm payment from xendit PLAN B
+    // confirm payment from xendit PLAN B (NOT USED)
     public function paymentConfirmFromXendit(Request $req)
     {
 
@@ -329,7 +330,7 @@ class XenditController extends Controller
                             'workstate_name' => 'Paid'
                         ]);
 
-                        // return 
+                        // return
                         return response()->json("Success", 200);
                     } else {
                         return response()->json("Data Invoice Undefined", 404);
@@ -345,7 +346,7 @@ class XenditController extends Controller
         }
     }
 
-    // confirm payment from xendit PLAN A
+    // confirm payment from xendit PLAN A (USED)
     public function paymentConfirm(Request $req)
     {
 
@@ -385,8 +386,10 @@ class XenditController extends Controller
                         ]);
 
                         // give fee to referal code owner - TODO
-                        if ($bill->subscription_package_id != 1) {
-                            BillingHelper::addReferalFee($bill);
+                        if($bill->has('subscription_package_id')){
+                            if ($bill->subscription_package_id != 1) {
+                                BillingHelper::addReferalFee($bill);
+                            }
                         }
 
                         // Set Billing Status

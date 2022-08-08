@@ -41,14 +41,14 @@ class InteractionController extends Controller
         $data = new Interaction();
         $data = Interaction::where('outlet_id', '!=', 1);
 
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             // $paginator = $paginator->where('weighing_date', '>=', $request['start_date']);
             $data = $data->where('date', '>=', $req->startDate);
             $data = $data->where('date', '<=', $req->endDate);
             // $data->whereDate('date', [$req->startDate, $req->endDate]);
         }
 
-        if ($req->has('status')) {
+        if ($req->has('status') && $req->status != '') {
             $data = $data->where('status', $req->status);
         }
 
@@ -92,7 +92,7 @@ class InteractionController extends Controller
     {
         $data = Interaction::where('outlet_id', $outletId);
 
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data = $data->where('date', '>=', $req->startDate);
             $data = $data->where('date', '<=', $req->endDate);
         }

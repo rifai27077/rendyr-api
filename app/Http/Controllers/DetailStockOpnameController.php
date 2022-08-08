@@ -116,7 +116,7 @@ class DetailStockOpnameController extends Controller
         $data = $data->where('outlet_id', $req->outlet_id);
         $data = $data->where('stock_opname_id', $id);
 
-        if ($req->has('startDate') && $req->has('endDate')) {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data = $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
         }
         $data = $data->get();
@@ -235,7 +235,8 @@ class DetailStockOpnameController extends Controller
     public function getByIdDataTable(Request $req, $id)
     {
         try {
-
+            // dd($id);
+            
             // Query Data
             $data = DetailStockOpname::with('product')->where([
                 ['stock_opname_id', $id],
@@ -248,14 +249,18 @@ class DetailStockOpnameController extends Controller
             // }
             // dd($data->product->productMaterial->name);
 
+            // dd($req->outlet_id);
+
             return DataTables::of($data->get())
             ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'stock-opname';
-                $outlet_id = $req->outlet_id;
-                return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
+
+            // ->addColumn('action', function($data) use($req) {
+            //     $url = 'stock-opname';
+            //     $outlet_id = $req->outlet_id;
+            //     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+            // })
             ->addColumn('product_name', function($data) use($req) {
+                // dd($data->product->productMaterial->name);
                 $name = $data->product->productMaterial->name;
                 return $name;
             })
@@ -327,7 +332,7 @@ class DetailStockOpnameController extends Controller
             $productData->checking_stock = $req->checking_stock;
             $productData->difference_stock = $req->difference_stock;
             $productData->sale_price = $productMaterial["unit_price"];
-            $productData->description = $req->description;
+            $productData->description = $req->has('description') ? $req->description : '';
             $productData->save();
 
             // Return Success Message
@@ -374,7 +379,7 @@ class DetailStockOpnameController extends Controller
             $productData->checking_stock = $req->checking_stock;
             $productData->difference_stock = $req->difference_stock;
             $productData->sale_price = $productMaterial["unit_price"];
-            $productData->description = $req->description;
+            $productData->description = $req->has('description') ? $req->description : $productData->description;
             $productData->save();
             // dd($productData);
 

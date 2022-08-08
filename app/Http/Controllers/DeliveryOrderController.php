@@ -192,13 +192,12 @@ class DeliveryOrderController extends Controller
             $customer = Customer::find($order->customer_id);
             $item->customer_id = $order->customer_id;
             $item->customer_name = $customer->name;
-            $item->customer_address = $req->customer_address;
-            $item->store_staff = $req->store_staff;
-            $item->delivery_staff = $req->delivery_staff;
+            $item->customer_address = $req->has('customer_address') ? $req->customer_address : null;
+            $item->store_staff = $req->has('store_staff') ? $req->store_staff : null;
+            $item->delivery_staff = $req->has('delivery_staff') ? $req->delivery_staff : null;
             $item->outlet_id = $req->outlet_id;
             $item->remarks = $req->remarks;
             $item->status = $req->status;
-
             $item->do_number = $doNumber;
             $item->save();
 
@@ -248,9 +247,9 @@ class DeliveryOrderController extends Controller
             $customer = Customer::find($order->customer_id);
             $item->customer_id = $order->customer_id;
             $item->customer_name = $customer->name;
-            $item->customer_address = $req->customer_address;
-            $item->store_staff = $req->store_staff;
-            $item->delivery_staff = $req->delivery_staff;
+            $item->customer_address = $req->has('customer_address') ? $req->customer_address : $item->customer_address;
+            $item->store_staff = $req->has('store_staff') ? $req->store_staff : $item->store_staff;
+            $item->delivery_staff = $req->has('delivery_staff') ? $req->delivery_staff : $item->delivery_staff;
             $item->outlet_id = $req->outlet_id;
             $item->remarks = $req->remarks;
             $item->status = $req->status;
@@ -304,6 +303,8 @@ class DeliveryOrderController extends Controller
         }
 
         // return $doNumber;
-        return response()->json($doNumber);
+        return response()->json([
+            'do_number' => $doNumber
+        ]);
     }
 }

@@ -108,7 +108,7 @@ class CashierController extends Controller
         ]);
     }
 
-    // Use Referal Code
+    // use referal code
     public function useReferalCode(Request $req)
     {
         // validation
@@ -147,7 +147,7 @@ class CashierController extends Controller
         }
     }
 
-    // Checkout
+    // checkout
     public function checkout(Request $req)
     {
         $validator = $this->validation($req);
@@ -174,13 +174,13 @@ class CashierController extends Controller
                 if ($req->order_type_id == 0) $req->order_type_id = 1;
                 $order = new Order;
                 $order->outlet_id = $req->outlet_id;
-                $order->customer_type_id = $req->customer_type_id;
+                $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
                 $order->customer_id = $req->customer_id;
                 $order->coupon_id = $coupon->id;
                 $order->workstate_id = $workstate->id;
                 $order->order_type_id = $req->order_type_id;
                 $order->code = CashierHelper::generateCode($req);
-                if ($req->custom_date != '') {
+                if ($req->has('custom_date') && $req->custom_date != '') {
                     $time = date('H:i:s');
                     $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
                 } else {
@@ -194,7 +194,7 @@ class CashierController extends Controller
                 $order->final_amount = $req->final_total_after_tax;
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = $req->tax_amount ?? 0;
+                $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
                 $order->tax_percentage = $req->tax_percentage;
                 $order->coupon_amount = $finalCoupon;
                 $order->workstate_name = $workstate->name;
@@ -202,8 +202,10 @@ class CashierController extends Controller
                 $order->order_type_description = $req->order_type_description;
                 $order->description = $req->notes;
                 $order->save();
-                if ($req->referal_code != '' && $req->referal_code_discount != 0) {
-                    CashierHelper::storeReferalCodeHistory($order, $req);
+                if ($req->has('referal_code') && $req->has('referal_code_discount')) {
+                    if ($req->referal_code != '' && $req->referal_code_discount != 0) {
+                        CashierHelper::storeReferalCodeHistory($order, $req);
+                    }
                 }
                 $pointReward = false;
                 if (Membership::where('customer_id', $req->customer_id)->first() != null) {
@@ -212,7 +214,7 @@ class CashierController extends Controller
                 // Query Insert Data To `payments` Table
                 CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
                 // Query Insert Data To `order_types` Table
-                if ($req->order_type_id == '1') {
+                if ($req->order_type_id == '1' && $req->has('order_table')) {
                     CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkout');
                 } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
@@ -225,7 +227,9 @@ class CashierController extends Controller
                 }
                 // Query Insert Data To `order_details` Table
                 CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
-                $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
+                $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
+                if ($req->has('custom_date') && $req->custom_date != '')
+                    $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : false;
                 // Return Success Message
                 return response()->json([
                     'title' => 'success',
@@ -251,7 +255,7 @@ class CashierController extends Controller
         }
     }
 
-    // Checkout Saved Order
+    // checkout saved order
     public function checkoutSavedOrder(Request $req)
     {
         $validator = $this->validation($req);
@@ -275,14 +279,14 @@ class CashierController extends Controller
                 $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
                 $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
                 // Query Update Data To `orders` Table
-                $order = Order::findOrFail($req->orderId);
+                $order = Order::findOrFail($req->order_id);
                 $order->outlet_id = $req->outlet_id;
-                $order->customer_type_id = $req->customer_type_id;
+                $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
                 $order->customer_id = $req->customer_id;
                 $order->coupon_id = $coupon->id;
                 $order->workstate_id = $workstate->id;
                 $order->order_type_id = $req->order_type_id;
-                if ($req->custom_date != '') {
+                if ($req->has('custom_date') && $req->custom_date != '') {
                     $time = date('H:i:s');
                     $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
                 } else {
@@ -297,22 +301,24 @@ class CashierController extends Controller
                 $order->final_amount = $req->final_total_after_tax;
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = $req->tax_amount ?? 0;
+                $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
                 $order->tax_percentage = $req->tax_percentage;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;
                 $order->order_type_description = $req->order_type_description;
                 $order->description = $req->notes;
                 $order->save();
-                if ($req->referal_code != '' && $req->referal_code_discount != 0) {
-                    CashierHelper::storeReferalCodeHistory($order, $req);
+                if ($req->has('referal_code') && $req->has('referal_code_discount')) {
+                    if ($req->referal_code != '' && $req->referal_code_discount != 0) {
+                        CashierHelper::storeReferalCodeHistory($order, $req);
+                    }
                 }
                 $pointReward = false;
                 if (Membership::where('customer_id', $req->customer_id)->first() != null) {
                     $pointReward = true;
                 }
                 // Query Insert Data To `order_types` Table
-                if ($req->order_type_id == '1') {
+                if ($req->order_type_id == '1' && $req->has('order_table')) {
                     CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkoutSavedOrder');
                 } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
@@ -331,7 +337,9 @@ class CashierController extends Controller
                 OrderDetail::where('order_id', $req->order_id)->forceDelete();
                 // Query Insert Data To `order_details` Table
                 CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
-                $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
+                $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
+                if ($req->has('custom_date') && $req->custom_date != '')
+                    $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : false;
                 // Return Success Message
                 return response()->json([
                     'title' => 'success',
@@ -357,7 +365,7 @@ class CashierController extends Controller
         }
     }
 
-    // Store
+    // store / save order
     public function store(Request $req)
     {
         $validator = $this->validation($req, false);
@@ -373,7 +381,7 @@ class CashierController extends Controller
                 if ($req->order_type_id == 0) $req->order_type_id = 1;
                 $order = new Order;
                 $order->outlet_id = $req->outlet_id;
-                $order->customer_type_id = $req->customer_type_id;
+                $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
                 $order->customer_id = $req->customer_id;
                 $order->coupon_id = $coupon->id;
                 $order->workstate_id = $workstate->id;
@@ -388,7 +396,7 @@ class CashierController extends Controller
                 $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = $req->tax_amount ?? 0;
+                $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
                 $order->tax_percentage = $req->tax_percentage;
                 $order->coupon_amount = $finalCoupon;
                 $order->workstate_name = $workstate->name;
@@ -397,7 +405,7 @@ class CashierController extends Controller
                 $order->description = '';
                 $order->save();
                 // Query Insert Data To `order_tables` Table
-                if ($req->order_type_id == '1') {
+                if ($req->order_type_id == '1' && $req->has('order_table')) {
                     CashierHelper::storeOrderTable($req->order_table, $order->id, 'save');
                 } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
                     CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
@@ -424,7 +432,7 @@ class CashierController extends Controller
         }
     }
 
-    // Update
+    // update saved order
     public function update(Request $req)
     {
         $validator = $this->validation($req, false);
@@ -439,7 +447,7 @@ class CashierController extends Controller
                 if ($req->order_type_id == 0) $req->order_type_id = 1;
                 $order = Order::findOrFail($req->order_id);
                 $order->outlet_id = $req->outlet_id;
-                $order->customer_type_id = $req->customer_type_id;
+                $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
                 $order->customer_id = $req->customer_id;
                 $order->coupon_id = $coupon->id;
                 $order->workstate_id = $workstate->id;
@@ -453,7 +461,7 @@ class CashierController extends Controller
                 $order->final_amount = $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
                 $order->total_promo_amount = $req->total_promo_amount;
                 $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = $req->tax_amount ?? 0;
+                $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
                 $order->tax_percentage = $req->tax_percentage;
                 $order->coupon_amount = $req->coupon_amount;
                 $order->workstate_name = $workstate->name;

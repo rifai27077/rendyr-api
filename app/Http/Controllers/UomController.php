@@ -37,7 +37,7 @@ class UomController extends Controller
 
             // Query Data
             $data = new Uom();
-            if ($req->has('outlet_id')) {
+            if ($req->has('outlet_id') && $req->outlet_id != '') {
                 $data = $data->whereHas('outletXUom', function (Builder $query) use ($req) {
                     $query->where('outlet_id', $req->outlet_id);
                 });

@@ -87,26 +87,26 @@ class ProductController extends Controller
     {
         try {
             $data = Product::where('outlet_id', $req->outlet_id);
-            if ($req->has('from_sales_order')) {
+            if ($req->has('from_sales_order') && $req->from_sales_order != '') {
                 $data = $data->with('productXProductVariances');
             }
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
-            if ($req->has('users')) {
+            if ($req->has('users') && $req->users != '') {
                 $data = $data->whereDoesntHave('commissionXEmployee', function (Builder $query) use ($req) {
                     $query->whereIn('employee_id', $req->users);
                 });
             }
-            if ($req->has('onlineResellers')) {
+            if ($req->has('onlineResellers') && $req->onlineResellers != '') {
                 $data = $data->whereDoesntHave('commissions.commisionXOnlineReseller', function (Builder $query) use ($req) {
                     $query->whereIn('online_reseller_id', $req->onlineResellers);
-                    if ($req->has('deleted')) {
+                    if ($req->has('deleted') && $req->deleted != '') {
                         $query->whereNotIn('product_id', $req->deleted);
                     }
                 });
             }
-            if ($req->has('category_id')) {
+            if ($req->has('category_id') && $req->category_id != '') {
                 $category = json_decode($req->category_id);
                 $data = $data->whereIn('product_category_id', $category);
             }
@@ -157,21 +157,21 @@ class ProductController extends Controller
     {
         try {
             $data = Product::where('outlet_id', $req->outlet_id);
-            if ($req->has('from_sales_order')) {
+            if ($req->has('from_sales_order') && $req->from_sales_order != '') {
                 $data = $data->with('productXProductVariances');
             }
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
-            if ($req->has('onlineResellers')) {
+            if ($req->has('onlineResellers') && $req->onlineResellers != '') {
                 $data = $data->whereDoesntHave('commissions.commisionXOnlineReseller', function (Builder $query) use ($req) {
                     $query->whereIn('online_reseller_id', $req->onlineResellers);
-                    if ($req->has('deleted')) {
+                    if ($req->has('deleted') && $req->deleted != '') {
                         $query->whereNotIn('product_id', $req->deleted);
                     }
                 });
             }
-            if ($req->has('category_id')) {
+            if ($req->has('category_id') && $req->category_id != '') {
                 $category = json_decode($req->category_id);
                 $data = $data->whereIn('product_category_id', $category);
             }
@@ -223,10 +223,10 @@ class ProductController extends Controller
     {
         try {
             $data = Product::has('productCategory')->where('outlet_id', $req->outlet_id);
-            if ($req->has('from_sales_order')) {
+            if ($req->has('from_sales_order') && $req->from_sales_order != '') {
                 $data = $data->with('productXProductVariances');
             }
-            if ($req->has('excepts')) {
+            if ($req->has('excepts') && $req->excepts != '') {
                 $data = $data->whereNotIn('id', $req->excepts);
             }
             return DataTables::of($data->orderBy('rate', 'DESC')->orderBy('created_at', 'DESC')->get())
@@ -284,7 +284,7 @@ class ProductController extends Controller
             ['is_sales', 1],
         ];
         // category favourite
-        if ($req->has('categoryId')) {
+        if ($req->has('categoryId') && $req->categoryId != '') {
             if ($req->categoryId == 'favourite') {
                 array_push($whereArr, ['rate', '>=', 3]);
             }
@@ -297,7 +297,7 @@ class ProductController extends Controller
             ->has('productCategory')
             ->where($whereArr);
         // search
-        if ($req->has('search')) {
+        if ($req->has('search') && $req->search != "") {
             $data->where([
                 ['outlet_id', $req->outlet_id],
                 ['is_sales', 1],
@@ -342,76 +342,6 @@ class ProductController extends Controller
         return response()->json($data, 200);
     }
 
-    // fetch (cashier list mode)
-    public function getProductTableMode(Request $req)
-    {
-        try {
-            $whereArr = [
-                ['outlet_id', $req->outlet_id],
-                ['selling_type_id', 1],
-                ['is_sales', 1],
-            ];
-            // filter category
-            if ($req->has('categoryId')) {
-                if ($req->categoryId == 'favourite') {
-                    array_push($whereArr, ['rate', '>=', 3]);
-                }
-                if ($req->categoryId != 'all' && $req->categoryId != 'favourite') {
-                    array_push($whereArr, ['product_category_id', $req->categoryId]);
-                }
-            }
-            $product = Product::has('productXProductMaterials')->has('productCategory')->with('productXProductVariances')->where($whereArr);
-            return DataTables::of($product->get())
-                ->addIndexColumn()
-                ->addColumn('discount', function ($data) {
-                    if ($data->promo) {
-                        if (date('Y-m-d') > date('Y-m-d', strtotime($data->promo->end_date))) {
-                            $promoAmount = '-';
-                        } else {
-                            if ($data->promo->amount != 0) {
-                                if ($data->promo->is_percent == 1 && $data->promo->amount != 0) {
-                                    $promoAmount = 'Diskon ' . ($data->promo->amount * 100) . '%';
-                                } else {
-                                    $promoAmount = 'Diskon ' . number_format($data->promo->amount, 0, null, '.');
-                                }
-                            } else {
-                                $promoAmount = '';
-                            }
-                        }
-                        return $promoAmount;
-                    }
-                    return '';
-                })
-                ->editColumn('sales_price', function ($data) {
-                    return number_format($data->sales_price, 0, null, '.');
-                })
-                ->addColumn('is_percent', function ($data) {
-                    return $data->promo->is_percent ?? 0;
-                })
-                ->addColumn('raw_sales_price', function ($data) {
-                    return $data->sales_price;
-                })
-                ->addColumn('promo_amount', function ($data) {
-                    return $data->promo->amount ?? 0;
-                })
-                ->addColumn('expired_date', function ($data) {
-                    return ProductHelper::getExpired($data);
-                })
-                ->addColumn('is_expired', function ($data) {
-                    return ProductHelper::isExpired($data);
-                })
-                ->addColumn('stock', function (Product $data) {
-                    return ProductHelper::getStock($data);
-                })
-                ->addColumn('manage_stock', function ($data) {
-                    return $data->maintain_stock;
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
     // datatable other products UNUSED FOR NOW
     public function otherProductDataTable(Request $req)
     {
@@ -450,7 +380,7 @@ class ProductController extends Controller
                 ['name', 'like', "%$req->search%"],
             ];
             // filter category
-            if ($req->has('product_category_id')) {
+            if ($req->has('product_category_id') && $req->product_category_id != '') {
                 array_push($where, ['product_category_id', $req->product_category_id]);
             }
             $data = Product::where($where)->with('productCategory', 'promo')->get();
@@ -796,12 +726,12 @@ class ProductController extends Controller
                     Storage::disk('s3')->put($filePath, $compressedImg);
                 }
                 $product->outlet_id = $req->outlet_id;
-                $product->is_service = $req->type;
+                $product->is_service = $req->has('type') ? $req->type : 0;
                 $product->uom_id = $req->uom_id;
                 $product->uom_name = $req->uom_name;
                 $product->selling_type_id = 1;
                 $product->product_category_id = $req->product_category_id;
-                $product->code = $req->code;
+                $product->code = $req->has('code') ? $req->code : '';
                 $product->name = $req->name;
                 $product->image = $filePath;
                 $product->is_sales = 1;
@@ -833,7 +763,7 @@ class ProductController extends Controller
                     $material->is_retail = $product->is_retail;
                     $material->name = $req->name;
                     $material->description = $req->description;
-                    $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
+                    $material->expired_date = $req->has('expired_date') && $req->expired_date != "" ? $req->expired_date : null;
                     $material->save();
                     // Insert Inventory
                     $inventory = new Inventory();
@@ -906,12 +836,12 @@ class ProductController extends Controller
                     Storage::disk('s3')->put($filePath, $compressedImg);
                 }
                 $product->outlet_id = $req->outlet_id;
-                $product->is_service = $req->type;
+                $product->is_service = $req->has('type') ? $req->type : 0;
                 $product->uom_id = $req->uom_id;
                 $product->uom_name = $req->uom_name;
                 $product->selling_type_id = 1;
                 $product->product_category_id = $req->product_category_id;
-                $product->code = $req->code;
+                $product->code = $req->has('code') ? $req->code : '';
                 $product->name = $req->name;
                 $product->image = $filePath;
                 // dd($product->image);
@@ -944,7 +874,7 @@ class ProductController extends Controller
                     $material->is_retail = $product->is_retail;
                     $material->name = $req->name;
                     $material->description = $req->description;
-                    $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
+                    $material->expired_date = $req->has('expired_date') && $req->expired_date != "" ? $req->expired_date : null;
                     $material->save();
 
                     // Insert Inventory
@@ -1104,14 +1034,14 @@ class ProductController extends Controller
                 $product->outlet_id = $req->outlet_id;
                 $product->uom_id = $req->uom_id;
                 $product->uom_name = $req->uom_name;
-                $product->is_service = $req->type;
+                $product->is_service = $req->has('type') ? $req->type : 0;
                 $product->product_category_id = $req->product_category_id;
-                $product->code = $req->code;
+                $product->code = $req->has('code') ? $req->code : '';
                 $product->name = $req->name;
-                $product->is_bundle = $req->is_bundle ?? $product->is_bundle;
-                $product->allow_quote_price = $req->allow_quote_price ?? $product->allow_quote_price;
-                $product->allow_quote_quantity = $req->allow_quote_quantity ?? $product->allow_quote_quantity;
-                $maintain_stock = $req->maintain_stock ?? 0;
+                $product->is_bundle = $req->has('is_bundle') ? $req->is_bundle : $product->is_bundle;
+                $product->allow_quote_price = $req->has('allow_quote_price') ? $req->allow_quote_price : $product->allow_quote_price;
+                $product->allow_quote_quantity = $req->has('allow_quote_quantity') ? $req->allow_quote_quantity : $product->allow_quote_quantity;
+                $maintain_stock = $req->has('maintain_stock') ? $req->maintain_stock : 0;
                 if ($product->is_bundle == 1) {
                     $bundleData = json_decode($req->bundle_data);
                     foreach ($bundleData as $key => $value) {
@@ -1138,7 +1068,7 @@ class ProductController extends Controller
                     $material->is_retail = $product->is_retail;
                     $material->name = $req->name;
                     $material->description = $req->description;
-                    $material->expired_date = $req->expired_date == "" ? null : $req->expired_date;
+                    $material->expired_date = $req->has('expired_date') && $req->expired_date != "" ? $req->expired_date : null;
                     $material->save();
                     // Update Inventory
                     $inventory = Inventory::where('product_material_id', $material->id)->first();
@@ -1404,7 +1334,7 @@ class ProductController extends Controller
                 $query->orderBy('sales_price', $order);
             })
             ->filter(function ($query) use ($req) {
-                if ($req->has('search')) {
+                if ($req->has('search') && $req->search != '') {
                     $query->where('name', 'like', "%$req->search%");
                 }
             }, true)

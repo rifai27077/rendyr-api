@@ -2,44 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CouponRequest;
 use App\Models\Coupon;
 use App\Models\Order;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Validation\Rule;
 
 class CouponController extends Controller
 {
 
-    // validation
-    private function validation($req)
-    {
-        return Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-            'is_percent' => 'required|numeric',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-            'amount' => 'required',
-            'max_amount' => Rule::requiredIf($req->is_percent == 1)
-        ], [
-            'required' => 'Kolom :attribute tidak boleh kosong',
-            'min' => 'Kolom :attribute minimal 3 digit',
-            'numeric' => 'Kolom :attribute harus berupa angka',
-            'after' => 'Kolom :attriubute harus sesudah tanggal berlaku'
-        ], [
-            'name' => 'nama',
-            'amount' => 'jumlah potongan',
-            'is_percent' => 'tipe potongan',
-            'start_date' => 'tanggal berlaku',
-            'end_date' => 'tanggal kadaluarsa',
-            'max_amount' => 'maksimal potongan'
-        ]);
-    }
-
-    // get datatable
+    // datatable
     public function datatable(Request $req)
     {
         $data = Coupon::where([
@@ -62,9 +34,8 @@ class CouponController extends Controller
             ->editColumn('is_expired', function ($data) {
                 $endDate = date('Y-m-d', strtotime($data->end_date));
                 $now = date('Y-m-d');
-                if ($endDate <= $now) {
+                if ($endDate <= $now)
                     return 1;
-                }
                 return 0;
             })
             ->orderColumn('name', function ($query, $order) {
@@ -80,10 +51,10 @@ class CouponController extends Controller
                 $query->orderBy('end_date', $order);
             })
             ->filter(function ($query) use ($req) {
-                if ($req->has('search')) {
+                if ($req->has('search') && $req->search != '') {
                     $query->where('name', 'like', "%$req->search%");
                 }
-                if ($req->has('startDate') && $req->has('endDate')) {
+                if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                     $query->whereDate('start_date', '>=', $req->startDate)
                         ->whereDate('end_date', '<=', $req->endDate);
                 }
@@ -128,156 +99,112 @@ class CouponController extends Controller
         ]);
     }
 
-    // Get 1 Data
+    // get
     public function get(Request $req, $id)
     {
-        try {
-            // Query Data
-            $data = Coupon::findOrFail($id);
-            $data = Coupon::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->first();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        // Query Data
+        $data = Coupon::where([
+            ['id', $id],
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+        ])->first();
+        if (!$data)
+            return response()->make('', 204);
+        // response
+        return response()->json($data);
     }
 
-    // Get Chart
+    // chart
     public function getChartCount(Request $req, $outletId)
     {
-        try {
-            // Query Data
-            $coupon = Coupon::where('outlet_id', $outletId)->get();
-
-            $order = Order::selectRaw('count(*) as count_id, coupon_id, coupon_name',)
-                ->whereIn('coupon_id', $coupon->pluck('id'))
-                ->groupBy('coupon_id')
-                ->get();
-
-            $data = ['value' => [], 'data' => $order->pluck('count_id', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];
-            return $data;
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $coupon = Coupon::where('outlet_id', $outletId)->get();
+        $order = Order::selectRaw('count(*) as count_id, coupon_id, coupon_name')
+            ->whereIn('coupon_id', $coupon->pluck('id'))
+            ->groupBy('coupon_id')
+            ->get();
+        $data = ['value' => [], 'data' => $order->pluck('count_id', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];
+        // response
+        return $data;
     }
-    // Get Chart
+
+    // chart amount
     public function getChartPrice(Request $req, $outletId)
     {
-        try {
-            // Query Data
-            $coupon = Coupon::where('outlet_id', $outletId)->get();
-
-            $order = Order::selectRaw('SUM(coupon_amount) as total_amount, coupon_name, coupon_id')
-                ->whereIn('coupon_id', $coupon->pluck('id'))
-                ->groupBy('coupon_id')
-                ->get();
-
-            $data = ['value' => [], 'data' => $order->pluck('total_amount', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];
-            return $data;
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $coupon = Coupon::where('outlet_id', $outletId)->get();
+        $order = Order::selectRaw('SUM(coupon_amount) as total_amount, coupon_name, coupon_id')
+            ->whereIn('coupon_id', $coupon->pluck('id'))
+            ->groupBy('coupon_id')
+            ->get();
+        $data = ['value' => [], 'data' => $order->pluck('total_amount', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];
+        // response
+        return $data;
     }
 
-    // Store Data
-    public function store(Request $req)
+    // store
+    public function store(CouponRequest $req)
     {
-        // Validasi Data
-        $validator = $this->validation($req);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
+        $coupon = new Coupon;
+        $coupon->outlet_id = $req->outlet_id;
+        $coupon->start_date = $req->start_date;
+        $coupon->end_date = $req->end_date;
+        $coupon->name = $req->name;
+        if ($req->is_percent == 1) {
+            $couponAmount = ($req->amount / 100);
+            $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
+        } else {
+            $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
         }
-        // Berhasil
-        try {
-            // Query Insert Data
-            $coupon = new Coupon;
-            $coupon->outlet_id = $req->outlet_id;
-            $coupon->start_date = $req->start_date;
-            $coupon->end_date = $req->end_date;
-            $coupon->name = $req->name;
-            $coupon->is_percent = $req->is_percent;
-            if ($req->is_percent == 1) {
-                $couponAmount = ($req->amount / 100);
-                $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
-            } else {
-                $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
-            }
-            $coupon->amount = $couponAmount;
-            $coupon->description = $req->description;
-            $coupon->save();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
-                'id' => $coupon->id
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $coupon->is_percent = $req->is_percent;
+        $coupon->amount = $couponAmount;
+        $coupon->description = $req->has('description') ? $req->description : '';
+        $coupon->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menambah Data!',
+            'id' => $coupon->id
+        ]);
     }
 
-    // Update Data
-    public function update(Request $req, $id)
+    // update
+    public function update(CouponRequest $req, $id)
     {
-        // Validasi Data
-        $validator = $this->validation($req);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
+        $coupon = Coupon::find($id);
+        if (!$coupon)
+            return response()->make('', 204);
+        $coupon->outlet_id = $req->outlet_id;
+        $coupon->start_date = $req->start_date;
+        $coupon->end_date = $req->end_date;
+        $coupon->name = $req->name;
+        $coupon->is_percent = $req->is_percent;
+        if ($req->is_percent == 1) {
+            $couponAmount = ($req->amount / 100);
+            $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
+        } else {
+            $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
         }
-        // Berhasil
-        try {
-            // Query Update Data
-            $coupon = Coupon::findOrFail($id);
-            $coupon->outlet_id = $req->outlet_id;
-            $coupon->start_date = $req->start_date;
-            $coupon->end_date = $req->end_date;
-            $coupon->name = $req->name;
-            $coupon->is_percent = $req->is_percent;
-            if ($req->is_percent == 1) {
-                $couponAmount = ($req->amount / 100);
-                $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
-            } else {
-                $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
-            }
-            $coupon->amount = $couponAmount;
-            $coupon->description = $req->description;
-            $coupon->save();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!',
-                'id' => $coupon->id
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $coupon->amount = $couponAmount;
+        $coupon->description = $req->has('description') ? $req->description : '';
+        $coupon->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Data!',
+            'id' => $coupon->id
+        ]);
     }
 
-    // Delete Data
+    // delete
     public function delete($id)
     {
-        try {
-            // Delete Data
-            Coupon::whereId($id)->delete();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $coupon = Coupon::find($id);
+        if (!$coupon)
+            return response()->make('', 204);
+        $coupon->delete();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Data!'
+        ]);
     }
 
 }

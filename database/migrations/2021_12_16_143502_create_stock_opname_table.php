@@ -19,6 +19,9 @@ class CreateStockOpnameTable extends Migration
             $table->integer('employee_id');
             $table->dateTime('checking_date')->nullable();
             $table->integer('status')->default(0);
+            $table->integer('is_product_or_material')->default(1); 
+                //  1 = material
+                //  0 = product
             // $table->integer('loss_quantity')->nullable();
             // $table->decimal('loss_amount',19, 2);
             $table->softDeletes();
