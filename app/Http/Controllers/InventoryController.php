@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Inventory;
 use App\Models\ProductMaterial;
 use App\Models\StockJournal;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
 use Yajra\DataTables\Facades\DataTables;
 
 class InventoryController extends Controller
@@ -31,9 +31,6 @@ class InventoryController extends Controller
         $data = $data->orderBy('inventories.created_at', 'DESC');
         return DataTables::eloquent($data)
             ->addIndexColumn()
-            ->addColumn('material_name', function ($data) {
-                return $data->productMaterial->name ?? '';
-            })
             ->addColumn('stock_with_uom', function ($data) {
                 if (fmod($data->quantity, 1) == 0.00) return intval($data->quantity) . ' ' . $data->uom->name;
                 else return number_format($data->quantity, 1) . ' ' . $data->uom->name;
@@ -53,17 +50,11 @@ class InventoryController extends Controller
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
-            ->orderColumn('material_name', function ($query, $order) {
-                $query->getQuery()->orders = [];
-                $query->orderBy('productMaterial.name', $order);
-            })
             ->orderColumn('stock_with_uom', function ($query, $order) {
-                $query->getQuery()->orders = [];
-                $query->orderBy('quantity', $order);
+                $query->reorder('quantity', $order);
             })
-            ->orderColumn('unit_price', function ($query, $order) {
-                $query->getQuery()->orders = [];
-                $query->orderBy('unit_price', $order);
+            ->orderColumn('unit_price', function ($query, $order) {            $query->getQuery()->orders = [];
+                $query->reorder('unit_price', $order);
             })
             ->make(true);
     }
@@ -83,12 +74,15 @@ class InventoryController extends Controller
     }
 
     // product / product material history datatable
-    public function materialHistory(Request $req, $product_material_id)
+    public function materialHistory(Request $req, $productMaterialId)
     {
         $data = StockJournal::where([
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-            ['product_material_id', $product_material_id]
-        ])->orderBy('created_at', 'DESC');
+            ['product_material_id', $productMaterialId]
+        ]);
+        // default order
+        if (!$req->has('order'))
+            $data = $data->orderBy('created_at', 'DESC');
         return DataTables::eloquent($data)
             ->addIndexColumn()
             ->editColumn('created_at', function ($data) {

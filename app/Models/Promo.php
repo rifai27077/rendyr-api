@@ -21,13 +21,7 @@ class Promo extends Model
     // Mass Assignment
     protected $guarded = [];
 
-
-    /**
-     * Eloquent Relation
-     */
-
-
-    // Belongs
+    // belongs
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
@@ -35,11 +29,12 @@ class Promo extends Model
 
     public function promoType()
     {
-        return $this->belongsTo(PromoType::class)->withTrashed();
+        return $this->belongsTo(PromoType::class)->withDefault([
+            'name' => ''
+        ])->withTrashed();
     }
 
-
-    // Has
+    // has
     public function products()
     {
         return $this->hasMany(Product::class);

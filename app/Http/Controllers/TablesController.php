@@ -64,12 +64,15 @@ class TablesController extends Controller
     public function getCardMode(Request $req)
     {
         try {
-            $data = Tables::where('outlet_id', $req->outlet_id);
-            if (isset($req->search) && $req->search != '') {
-                $data->where('name', 'LIKE', "%$req->search%");
-            }
+            $data = Tables::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+            // search
+            if ($req->has('search') && $req->search != '')
+                $data = $data->where('name', 'LIKE', "%$req->search%");
             $data = $data->get()->transform(function (Tables $item) use ($req) {
-                $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate(env('SELF_SERVICE_URL') . '?outlet=' . $req->outlet_id . '&table=' . $item->id));
+                $item['qr_code'] = base64_encode(QrCode::format('png')
+                    ->style('round')
+                    ->size(100)
+                    ->generate(env('SELF_SERVICE_URL') . '?outlet=' . $req->outlet_id . '&table=' . $item->id));
                 return $item;
             });
             return response()->json($data);
@@ -80,12 +83,17 @@ class TablesController extends Controller
 
     function downloadQrCode(Request $req, $id)
     {
-        try {
-            $data['qr_code'] = base64_encode(QrCode::format('png')->size(600)->generate(env('SELF_SERVICE_URL') . '?outlet=' . $req->outlet_id . '&table=' . $id));
-            return response()->json($data, 200);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        if (!$req->has('outlet_id'))
+            return response()->make('', 204);
+        $data = [
+            'qr_code' => base64_encode(QrCode::format('png')
+                ->style('round')
+                ->merge(env('KASAIR_LOGO'), .3, true)
+                ->size(600)
+                ->generate(env('SELF_SERVICE_URL') . '?outlet=' . $req->outlet_id . '&table=' . $id))
+        ];
+        // response
+        return response()->json($data, 200);
     }
 
     public function get(Request $req, $id)

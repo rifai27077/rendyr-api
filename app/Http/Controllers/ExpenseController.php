@@ -17,19 +17,19 @@ class ExpenseController extends Controller
     // datatable
     public function index(Request $req)
     {
-        $data = Expense::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = Expense::with('expenseCategory:id,name')
+            ->select('expenses.*')
+            ->where('expenses.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter date
         if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
-            $data = $data->whereDate('expense_date', '>=', $req->startDate)
-                ->whereDate('expense_date', '<=', $req->endDate);
+            $data = $data->whereDate('expenses.expense_date', '>=', $req->startDate)
+                ->whereDate('expenses.expense_date', '<=', $req->endDate);
         }
+        // default order
+        if (!$req->has('order'))
+            $data = $data->orderBy('expenses.created_at', 'DESC');
         return DataTables::eloquent($data)
             ->addIndexColumn()
-            ->addColumn('expense_category', function ($data) {
-                if ($data->expenseCategory)
-                    return $data->expenseCategory->name ?? '';
-                return $data->expense_category_name;
-            })
             ->addColumn('fund_resource_display', function ($data) {
                 $fund_resource = "";
                 if ($data->fund_resource == 0) {
@@ -258,5 +258,4 @@ class ExpenseController extends Controller
             'message' => 'Berhasil Menghapus Data!'
         ]);
     }
-
 }

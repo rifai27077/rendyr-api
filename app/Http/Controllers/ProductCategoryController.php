@@ -2,145 +2,96 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProductCategoryRequest;
 use App\Models\ProductCategory;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class ProductCategoryController extends Controller
 {
 
-    // validation
-    private function validation($req)
-    {
-        return Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ], [
-            'required' => 'Kolom :attribute tidak boleh kosong',
-            'min' => 'Kolom :attribute minimal 3 digit'
-        ], [
-            'name' => 'nama',
-        ]);
-    }
-
     // datatable
     public function index(Request $req)
     {
-        try {
-            $data = ProductCategory::where('outlet_id', $req->outlet_id)->orderBy('created_at', 'DESC')->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ProductCategory::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->make(true);
     }
 
     // fetch
     public function fetch(Request $req)
     {
-        try {
-            // Query Data
-            $data = ProductCategory::where('outlet_id', $req->outlet_id)->get();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ProductCategory::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        return response()->json($data);
+    }
+
+    // fetch name
+    public function fetchName(Request $req)
+    {
+        $data = ProductCategory::select('id', 'name')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        return response()->json($data);
     }
 
     // get
-    public function get(Request $req, $id)
+    public function get($id)
     {
-        try {
-            // Query Data
-            $data = ProductCategory::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->first();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ProductCategory::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
     }
 
-    // store data
-    public function store(Request $req)
+    // store
+    public function store(ProductCategoryRequest $req)
     {
-        // Validasi Data
-        $validator = $this->validation($req);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Berhasil
-        try {
-            // Query Insert Data
-            $category = ProductCategory::create($req->all());
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
-                'id' => $category->id,
-                'name' => $category->name
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $category = new ProductCategory;
+        $category->outlet_id = $req->outlet_id;
+        $category->name = $req->name;
+        $category->description = $req->has('description') ? $req->description : '';
+        $category->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menambah Data!',
+            'id' => $category->id,
+            'name' => $category->name
+        ]);
     }
 
     // update
-    public function update(Request $req, $id)
+    public function update(ProductCategoryRequest $req, $id)
     {
-        // Validasi Data
-        $validator = $this->validation($req);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Berhasil
-        try {
-            // Query Update Data
-            $category = ProductCategory::whereId($id)->first();
-            $category->update($req->except('_method'));
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!',
-                'id' => $category->id
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $category = ProductCategory::find($id);
+        if (!$category)
+            return response()->make('', 204);
+        $category->outlet_id = $req->outlet_id;
+        $category->name = $req->name;
+        $category->description = $req->has('description') ? $req->description : '';
+        $category->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Data!',
+            'id' => $category->id
+        ]);
     }
 
     // delete
     public function delete($id)
     {
-        try {
-            $data = ProductCategory::find($id);
-            if (!$data) {
-                return response()->make('', 204);
-            }
-            $data->delete();
-            // response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ProductCategory::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        $data->delete();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Data!'
+        ]);
     }
 
 }

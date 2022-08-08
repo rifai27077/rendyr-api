@@ -36,7 +36,7 @@ class Inventory extends Model
     {
         return $this->hasMany(StockOpname::class);
     }
-    
+
     public function detailStockOpname()
     {
         return $this->hasMany(DetailStockOpname::class);

@@ -368,7 +368,7 @@ class StockOpnameController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
+
     // // Store Data
     // public function store(Request $req)
     // {

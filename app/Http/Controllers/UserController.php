@@ -295,6 +295,33 @@ class UserController extends Controller
         }
     }
 
+    // get user for payroll
+    public function getForPayrollDatatable(Request $req)
+    {
+        $data = User::with('userXRole.role:id,name')
+            ->select('id', 'name', 'profile_image')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->whereHas('userXRole', function (Builder $query) {
+                $query->where('role_id', '!=', 1);
+            })
+            ->whereDoesntHave('payroll', function (Builder $query) use ($req) {
+                if ($req->has('payroll_date') && $req->payroll_date != "") {
+                    $query->whereMonth('period', date('m', strtotime($req->payroll_date)))
+                        ->whereYear('period', date('Y', strtotime($req->payroll_date)));
+                }
+            });
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->addColumn('role_name', function($data) {
+                return $data->userXRole->role->name ?? '';
+            })
+            ->addColumn('salary', function($data) {
+                return $data->employee->salary;
+            })
+            ->make(true);
+
+    }
+
     // Get User Who is not Paid Yet This Month
     public function getUserToPaid(Request $req)
     {
@@ -468,4 +495,5 @@ class UserController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }

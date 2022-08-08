@@ -66,7 +66,7 @@ class OrderDetail extends Model
         // });
         return $this->hasOne(StockJournal::class, 'reference_id');
     }
-    
+
     public function onlineReseller()
     {
         return $this->belongsTo(OnlineReseller::class,'online_reseller_id');

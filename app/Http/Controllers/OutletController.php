@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Outlet;
-use App\Rules\OutletPin;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -11,11 +10,19 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\DailyReportEmail;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\SellingReportHelper;
-use Illuminate\Validation\Rule;
 use App\Models\User;
-use Carbon\Carbon;
 use App\Helpers\Constant;
+use App\Helpers\StorageHelper;
+use App\Http\Requests\ChangeOutletPinRequest;
+use App\Http\Requests\ChangeOutletStatusRequest;
+use App\Http\Requests\ChangeOutletWebsiteImageRequest;
+use App\Http\Requests\DeleteOutletWebsiteImageRequest;
+use App\Http\Requests\OutletRequest;
+use App\Http\Requests\SetOutletFeatureRequest;
+use App\Http\Requests\SetOutletLocationRequest;
 use App\Http\Requests\SetOutletQrCodeRequest;
+use App\Http\Requests\SetOutletTaxAndDiscountRequest;
+use App\Http\Requests\SetOutletWebsiteMarqueRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -24,53 +31,7 @@ use Intervention\Image\ImageManagerStatic as Image;
 class OutletController extends Controller
 {
 
-    public function changeStatusValidation(Request $req, $id)
-    {
-        $rules = ['password' => ['required', new OutletPin($id)]];
-        $attr = [
-            'actual_cash' => 'Total tunai aktual',
-            'password' => 'Password'
-        ];
-        if ($req->status == 0) {
-            $rules['actual_cash'] = 'required';
-        }
-        return Validator::make($req->all(), $rules, ['required' => ':attribute harus diisi'], $attr);
-    }
-
-    public function validation(Request $req, $id = null)
-    {
-        $rules = [
-            'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'phone' => 'required|numeric',
-            'address' => 'required|min:3',
-            'image' => 'nullable|mimes:jpeg,jpg,png|max:6000',
-            'description' => 'nullable',
-        ];
-        if ($id == null) {
-            array_push($rules, [
-                'tax_name' => [Rule::requiredIf($req->enable_tax == 1), 'string'],
-                'enable_tax' => 'nullable',
-                'tax_amount' => [Rule::requiredIf($req->enable_tax == 1), 'numeric', 'min:5'],
-                'membership_discount' => 'required',
-            ]);
-        }
-        return Validator::make($req->all(), $rules, [
-            'required' => 'Kolom :attribute tidak boleh kosong',
-            'min' => 'Kolom :attribute minimal 3 digit',
-            'numeric' => 'Kolom :attribute harus berupa angka',
-            'mimes' => 'gambar harus berformat JPEG, JPG, PNG',
-            'image.max' => 'Ukuran maksimal gambar 6Mb'
-        ], [
-            'name' => 'nama',
-            'phone' => 'telepon',
-            'address' => 'alamat',
-            'tax_name' => 'nama pajak',
-            'tax_amount' => 'besar pajak',
-            'membership_discount' => 'diskon member',
-            'image' => 'gambar'
-        ]);
-    }
+    protected $defaultWebsiteImage = 'kasair/image/resources/default-slider.svg';
 
     // get detailed data (avoid using this API, use getDetailedData instead)
     public function index(Request $req)
@@ -132,6 +93,36 @@ class OutletController extends Controller
         return response()->json($data);
     }
 
+    // get outlet printers name
+    public function getPrintersName($id)
+    {
+        $data = Outlet::select('first_printer_name', 'second_printer_name')->find($id);
+        if (!$data)
+            return response()->make('', 204);
+        // response
+        return response()->json($data);
+    }
+
+    // get image only
+    public function getImage($id, Request $req)
+    {
+        $data = Outlet::select('image')->find($id);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
+    }
+
+    // get base64 encoded image
+    public function getBase64Image($id, Request $req)
+    {
+        $data = Outlet::select('image')->find($id);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json([
+            'image' => base64_encode(file_get_contents(env('AWS_ENDPOINT') . env('AWS_BUCKET') . '/' . $data->image))
+        ]);
+    }
+
     // get
     public function get($id, Request $req)
     {
@@ -162,8 +153,7 @@ class OutletController extends Controller
         return response()->json($data, 200);
     }
 
-
-    // Set Printer
+    // set printer - TODO
     public function setPrinter(Request $req, $id)
     {
         $validator = Validator::make($req->all(), [
@@ -177,256 +167,124 @@ class OutletController extends Controller
             'second_printer_type' => 'nullable',
             'second_printer_address' => 'nullable'
         ]);
-
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-
-        try {
-            $outlet = Outlet::find($id);
-            $outlet->cashier_printer_name = $req->cashier_printer_name;
-            $outlet->cashier_printer_type = $req->cashier_printer_type;
-            $outlet->cashier_printer_address = $req->cashier_printer_address;
-            $outlet->first_printer_is_disabled = $req->first_printer_is_disabled ?? 1;
-            if ($outlet->first_printer_is_disabled == 0) {
-                $outlet->first_printer_name = $req->first_printer_name;
-                $outlet->first_printer_type = $req->first_printer_type;
-                $outlet->first_printer_address = $req->first_printer_address;
-            }
-            $outlet->second_printer_is_disabled = $req->second_printer_is_disabled ?? 1;
-            if ($outlet->second_printer_is_disabled == 0) {
-                $outlet->second_printer_name = $req->second_printer_name;
-                $outlet->second_printer_type = $req->second_printer_type;
-                $outlet->second_printer_address = $req->second_printer_address;
-            }
-            $outlet->save();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menyimpan Pengaturan Printer!',
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Set Cashier Printer
-    public function setCashierPrinter(Request $req, $id)
-    {
-        $validator = Validator::make($req->all(), [
-            'cashier_printer_name' => 'required',
-            'cashier_printer_type' => 'required',
-            'cashier_printer_address' => 'required'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        try {
-            $outlet = Outlet::find($id);
-            $outlet->cashier_printer_name = $req->cashier_printer_name;
-            $outlet->cashier_printer_type = $req->cashier_printer_type;
-            $outlet->cashier_printer_address = $req->cashier_printer_address;
-            $outlet->save();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menyimpan Pengaturan!',
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Set First Printer Name
-    public function setFirstPrinter(Request $req, $id)
-    {
-        $validator = Validator::make($req->all(), [
-            'first_printer_name' => 'required',
-            'first_printer_type' => 'required',
-            'first_printer_address' => 'required'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        try {
-            $outlet = Outlet::find($id);
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->cashier_printer_name = $req->cashier_printer_name;
+        $outlet->cashier_printer_type = $req->cashier_printer_type;
+        $outlet->cashier_printer_address = $req->cashier_printer_address;
+        if ($req->has('first_printer_is_disabled'))
+            $outlet->first_printer_is_disabled = $req->first_printer_is_disabled;
+        if ($outlet->first_printer_is_disabled == 0) {
             $outlet->first_printer_name = $req->first_printer_name;
             $outlet->first_printer_type = $req->first_printer_type;
             $outlet->first_printer_address = $req->first_printer_address;
-            $outlet->save();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menyimpan Printer Ruang 1!',
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
         }
-    }
-
-
-    // Set Second Printer Name
-    public function setSecondPrinterName(Request $req, $id)
-    {
-        $validator = Validator::make($req->all(), [
-            'second_printer_name' => 'required',
-            'second_printer_type' => 'required',
-            'second_printer_address' => 'required'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        try {
-            $outlet = Outlet::find($id);
+        if ($req->has('second_printer_is_disabled'))
+            $outlet->second_printer_is_disabled = $req->second_printer_is_disabled;
+        if ($outlet->second_printer_is_disabled == 0) {
             $outlet->second_printer_name = $req->second_printer_name;
             $outlet->second_printer_type = $req->second_printer_type;
             $outlet->second_printer_address = $req->second_printer_address;
-            $outlet->save();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menyimpan Printer Ruang 2!',
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
         }
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menyimpan Pengaturan Printer!',
+        ]);
     }
 
-    public function setLocation(Request $req, $id)
+    // set location (latitude & longitude)
+    public function setLocation(SetOutletLocationRequest $req, $id)
     {
-        try {
-            $outlet = Outlet::find($id);
-            $outlet->latitude = $req->latitude ?? '';
-            $outlet->longitude = $req->longitude ?? '';
-            $outlet->save();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Setel Lokasi!',
-                'id' => $id
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->latitude = $req->latitude;
+        $outlet->longitude = $req->longitude;
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Setel Lokasi!',
+            'id' => $id
+        ]);
     }
 
     // update
-    public function update(Request $req, $id)
+    public function update(OutletRequest $req, $id)
     {
-        // validation
-        $validator = $this->validation($req, $id);
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            $outlet = Outlet::findOrFail($id);
-            // upload image s3
-            if ($req->hasFile('image')) {
-                // delete old image
-                if (!$outlet->image == 'kasair/image/outlet/dummy-img.png') {
-                    if (Storage::disk('s3')->exists($outlet->image)) {
-                        Storage::disk('s3')->delete($outlet->image);
-                    }
-                }
-                $dt = Carbon::now();
-                $year = Carbon::parse($dt)->format('Y');
-                $month = Carbon::parse($dt)->format('m');
-                $image = $req->file('image');
-                $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $compressedImg = Image::make($image->getRealPath());
-                $compressedImg->encode('jpg', 50);
-                $filePath = "kasair/" . $year . "/" . $month . "/images/outlet/" . $imageName;
-                Storage::disk('s3')->put($filePath, $compressedImg);
-                $outlet->image = $filePath;
-                $outlet->splash_screen = $filePath;
-            }
-            // Update outlet
-            $outlet->company_id = $req->company_id;
-            $outlet->name = $req->name;
-            $outlet->phone = $req->phone;
-            $outlet->address = $req->address;
-            $outlet->description = $req->description;
-            $outlet->save();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Info Outlet!',
-                'outlet_id' => $outlet->id,
-                'outlet_name' => $outlet->name,
-                'tax' => $outlet->enable_tax,
-                'tax_amount' => $outlet->tax_amount,
-                'membership_discount' => $outlet->membership_discount
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    // Change Outlet Pin
-    public function changePin(Request $req, $id)
-    {
-        // Validasi Data
-        $validator = Validator::make($req->all(), [
-            'old_password' => ['required', new OutletPin($id)],
-            'new_password' => 'required|min:4|different:old_password|confirmed',
-        ], [
-            'required' => ':attribute tidak boleh kosong',
-            'different' => 'pin baru tidak boleh sama dengan pin lama',
-            'confirmed' => 'konfirmasi pin baru tidak sesuai'
-        ], [
-            'old_password' => 'pin lama',
-            'new_password' => 'pin baru'
-        ]);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        try {
-
-            $outlet = Outlet::whereId($id)->first();
-
-            // Update Outlet Data
-            $outlet->outlet_pin = Crypt::encrypt($req->new_password);
-            $outlet->save();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Pin Outlet!',
-                'id' => $outlet->id
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Change Status Outlet
-    public function changeStatus(Request $req, $id)
-    {
-        // Validasi Data
-        $validator = $this->changeStatusValidation($req, $id);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Change Outlet Status
         $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        if ($req->hasFile('image')) {
+            // delete old image
+            if (!$outlet->image == 'kasair/image/outlet/dummy-img.png') {
+                if (Storage::disk('s3')->exists($outlet->image)) {
+                    Storage::disk('s3')->delete($outlet->image);
+                }
+            }
+            $image = $req->file('image');
+            $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+            $compressedImg = Image::make($image->getRealPath());
+            $compressedImg->encode('jpg', 50);
+            try {
+                // upload image s3
+                $filePath = StorageHelper::store("/images/outlet/", $imageName, $compressedImg, true);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'title' => 'warning',
+                    'message' => 'Proses upload gambar gagal, harap coba lagi atau hubungi developer',
+                    'exception' => $e->getMessage()
+                ], 422);
+            }
+            $outlet->image = $filePath;
+            $outlet->splash_screen = $filePath;
+        }
+        $outlet->company_id = $req->company_id;
+        $outlet->name = $req->name;
+        $outlet->phone = $req->phone;
+        $outlet->address = $req->address;
+        $outlet->description = $req->description;
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Info Outlet!',
+            'outlet_id' => $outlet->id,
+            'outlet_name' => $outlet->name,
+            'tax' => $outlet->enable_tax,
+            'tax_amount' => $outlet->tax_amount,
+            'membership_discount' => $outlet->membership_discount
+        ]);
+    }
+
+    // change outlet pin
+    public function changePin(ChangeOutletPinRequest $req, $id)
+    {
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->outlet_pin = Crypt::encrypt($req->new_password);
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Pin Outlet!',
+            'id' => $outlet->id
+        ]);
+    }
+
+    // change outlet status
+    public function changeStatus(ChangeOutletStatusRequest $req, $id)
+    {
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
         $outlet->is_open = $req->status;
         $outlet->save();
         $reportData = [];
@@ -455,14 +313,14 @@ class OutletController extends Controller
                         'kasair_logo' => env('KASAIR_LOGO')
                     ]));
                 } catch (\Exception $e) {
-                    // cronjob email
+                    // TODO cronjob email
                 }
                 $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
             } else {
                 $message = 'Outlet Berhasil Di Tutup';
             }
         }
-        // Return Success Message
+        // response
         return response()->json([
             'title' => 'success',
             'message' => $message,
@@ -471,21 +329,16 @@ class OutletController extends Controller
         ]);
     }
 
-    // Change Status Outlet
+    // get closing report data
     public function getClosing($outletId, $closingId)
     {
-        try {
-            $reportData = [];
-            $reportData = SellingReportHelper::getClosingData($outletId, $closingId);
-            return response()->json([
-                'report_data' => $reportData,
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $reportData = SellingReportHelper::getClosingData($outletId, $closingId);
+        return response()->json([
+            'report_data' => $reportData,
+        ]);
     }
 
-    // Validate Pin
+    // validate pin - TODO
     public function validatePin(Request $req, $id)
     {
         $validator = Validator::make($req->all(), [
@@ -494,80 +347,45 @@ class OutletController extends Controller
             'pin.required' => 'pin outlet tidak boleh kosong'
         ]);
         if ($validator->fails())  return response()->json($validator->errors(), 422);
-        try {
-            $message = false;
-            $outlet = Outlet::find($id);
-            if ($outlet && Crypt::decrypt($outlet->outlet_pin) == $req->pin) {
-                $message = true;
-            }
-            // Return Success Message
-            return response()->json([
-                'message' => $message
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+        $message = false;
+        $outlet = Outlet::find($id);
+        if ($outlet && Crypt::decrypt($outlet->outlet_pin) == $req->pin) {
+            $message = true;
         }
+        // response
+        return response()->json([
+            'message' => $message
+        ]);
     }
 
-
-    // Get Website Image
+    // get website images
     public function getWebsiteImage(Request $req, $id)
     {
-        try {
-            $data = Outlet::whereId($id)->select('website_image', 'marque')->first();
-            return response()->json($data, 200);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Outlet::whereId($id)->select('website_image', 'marque')->first();
+        return response()->json($data, 200);
     }
 
-
-    // Set Website Marque
-    public function setWebsiteMarque(Request $req, $id)
+    // set website marque text
+    public function setWebsiteMarque(SetOutletWebsiteMarqueRequest $req, $id)
     {
-        $validator = Validator::make($req->all(), [
-            'marque' => 'required|max:255',
-        ], [
-            'marque.required' => 'Kolom ini harus diisi',
-            'marque.max' => 'Maksimal 255 Karakter'
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->marque = $req->marque;
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menerapkan Teks Berjalan!',
         ]);
-        if ($validator->fails())  return response()->json($validator->errors(), 422);
-        try {
-            $outlet = Outlet::find($id);
-            $outlet->marque = $req->marque;
-            $outlet->save();
-            // Return Response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menerapkan Teks Berjalan!',
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
     }
-
 
     // change tax and discount setting
-    public function taxAndDiscountSetting(Request $req, $id)
+    public function taxAndDiscountSetting(SetOutletTaxAndDiscountRequest $req, $id)
     {
-        $validator = Validator::make($req->all(), [
-            'tax_amount' => 'required|numeric|max:99',
-            'back_office_tax_amount' => 'required|numeric|max:99',
-            'membership_discount_amount' => 'required|numeric|max:99'
-        ], [
-            'required' => ':attribute tidak boleh kosong',
-            'max' => 'Maksimal :attribute tidak boleh melebihi 100%'
-        ], [
-            'tax_amount' => 'Pajak transaksi kasir',
-            'back_office_tax_amount' => 'Pajak back office',
-            'membership_discount_amount' => 'Diskon pelanggan member'
-        ]);
-        if ($validator->fails())  return response()->json($validator->errors(), 422);
         $outlet = Outlet::find($id);
-        if (!$outlet) {
+        if (!$outlet)
             return response()->make('', 204);
-        }
         $outlet->enable_tax = $req->enable_tax;
         $outlet->tax_amount = $req->tax_amount;
         $outlet->back_office_enable_tax = $req->back_office_enable_tax;
@@ -581,116 +399,177 @@ class OutletController extends Controller
         ]);
     }
 
-
     // change website image
-    public function changeWebsiteImage(Request $req, $id)
+    public function changeWebsiteImage(ChangeOutletWebsiteImageRequest $req, $id)
     {
-        $validator = Validator::make($req->all(), [
-            'image' => 'required|mimes:jpeg,jpg,png|max:4096',
-        ], [
-            'image.required' => 'Harap pilih gambar',
-            'image.max' => 'Ukuran maksimal 4Mb',
-            'image.mimes' => 'Gambar harus berformat JPEG, JPG, PNG'
-        ]);
-        if ($validator->fails())  return response()->json($validator->errors(), 422);
-        try {
-            $outlet = Outlet::find($id);
-            $oldArray = json_decode($outlet->website_image, true);
-            // upload image s3
-            if ($req->hasFile('image')) {
-                // delete old image
-                if ($oldArray[$req->image_index] != 'kasair/image/outlet-website/default-slider.svg') {
-                    if (Storage::disk('s3')->exists($oldArray[$req->image_index])) {
-                        Storage::disk('s3')->delete($oldArray[$req->image_index]);
-                    }
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $oldArray = json_decode($outlet->website_image, true);
+        if ($req->hasFile('image')) {
+            // delete old image
+            if ($oldArray[$req->image_index] != $this->defaultWebsiteImage) {
+                if (Storage::disk('s3')->exists($oldArray[$req->image_index])) {
+                    Storage::disk('s3')->delete($oldArray[$req->image_index]);
                 }
-                $dt = Carbon::now();
-                $year = Carbon::parse($dt)->format('Y');
-                $month = Carbon::parse($dt)->format('m');
-                $image = $req->file('image');
-                $imageName = time() . '.' . $image->getClientOriginalExtension();
-                $resizedImage = Image::make($image->getRealPath());
-                $resizedImage->resize(1280, 720, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                })->encode('jpg', 100);
-                $filePath = "kasair/" . $year . "/" . $month . "/images/outlet-website/" . $imageName;
-                Storage::disk('s3')->put($filePath, $resizedImage);
-                $oldArray[$req->image_index] = $filePath;
-                $outlet->website_image = json_encode($oldArray);
             }
-            $outlet->save();
-            // Return Response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Upload Gambar Berhasil!',
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+            $image = $req->file('image');
+            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $resizedImage = Image::make($image->getRealPath());
+            $resizedImage->resize(1280, 720, function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            })->encode('jpg', 100);
+            try {
+                // upload image s3
+                $filePath = StorageHelper::store("/images/outlet-website/", $imageName, $resizedImage, true);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'title' => 'warning',
+                    'message' => 'Proses upload gambar gagal, harap coba lagi atau hubungi developer',
+                    'exception' => $e->getMessage()
+                ], 422);
+            }
+            $oldArray[$req->image_index] = $filePath;
+            $outlet->website_image = json_encode($oldArray);
         }
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Upload Gambar Berhasil!',
+        ]);
     }
 
     // delete website image
-    public function deleteWebsiteImage(Request $req, $id)
+    public function deleteWebsiteImage(DeleteOutletWebsiteImageRequest $req, $id)
     {
-        try {
-            $outlet = Outlet::find($id);
-            $imageArr = json_decode($outlet->website_image, true);
-            if ($imageArr[$req->image_index] != 'kasair/image/outlet-website/default-slider.svg') {
-                if (Storage::disk('s3')->exists($imageArr[$req->image_index])) {
-                    Storage::disk('s3')->delete($imageArr[$req->image_index]);
-                }
-            }
-            $imageArr[$req->image_index] = 'kasair/image/outlet-website/default-slider.svg';
-            $outlet->website_image = json_encode($imageArr);
-            $outlet->save();
-            // Return Response
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $imageArr = json_decode($outlet->website_image, true);
+        if ($imageArr[$req->image_index] == $this->defaultWebsiteImage)
             return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Gambar!',
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+                'title' => 'failed',
+                'message' => 'gambar default tidak bisa dihapus',
+                'exception' => 'error deleting image'
+            ], 422);
+        if (Storage::disk('s3')->exists($imageArr[$req->image_index])) {
+            Storage::disk('s3')->delete($imageArr[$req->image_index]);
         }
+        $imageArr[$req->image_index] = $this->defaultWebsiteImage;
+        $outlet->website_image = json_encode($imageArr);
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Gambar!',
+        ]);
     }
 
     // set feature
-    public function setFeature(Request $req, $id)
+    public function setFeature(SetOutletFeatureRequest $req, $id)
     {
-        try {
-            $outlet = Outlet::find($id);
-            $outlet->feature_setting = json_encode($req->checked);
-            $outlet->feature_preset = $req->feature_preset;
-            $outlet->save();
-            // Return Response
-            return response()->json([
-                'feature_setting' => $outlet->feature_setting,
-                'feature_preset' => $outlet->feature_preset
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->feature_setting = json_encode($req->checked);
+        $outlet->feature_preset = $req->feature_preset;
+        $outlet->save();
+        // response
+        return response()->json([
+            'feature_setting' => $outlet->feature_setting,
+            'feature_preset' => $outlet->feature_preset
+        ]);
     }
 
-    // delete data
+    // delete data - UNUSED FOR NOW
     public function delete($id)
     {
-        try {
-            // delete old image
-            $old_image = Outlet::findOrFail($id);
-            $image_name = $old_image->image;
-            if (!$old_image == 'dummy-img.png') {
-                unlink(public_path('image/outlet/' . $image_name));
-            }
-            // delete
-            Outlet::whereId($id)->delete();
-            // response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        // delete
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Data!'
+        ]);
     }
+
+    // set cashier printer - UNUSED FOR NOW
+    public function setCashierPrinter(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'cashier_printer_name' => 'required',
+            'cashier_printer_type' => 'required',
+            'cashier_printer_address' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->cashier_printer_name = $req->cashier_printer_name;
+        $outlet->cashier_printer_type = $req->cashier_printer_type;
+        $outlet->cashier_printer_address = $req->cashier_printer_address;
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menyimpan Pengaturan!',
+        ]);
+    }
+
+    // set first printer - UNUSED FOR NOW
+    public function setFirstPrinter(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'first_printer_name' => 'required',
+            'first_printer_type' => 'required',
+            'first_printer_address' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->first_printer_name = $req->first_printer_name;
+        $outlet->first_printer_type = $req->first_printer_type;
+        $outlet->first_printer_address = $req->first_printer_address;
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menyimpan Printer Ruang 1!',
+        ]);
+    }
+
+    // set second printer - UNUSED FOR NOW
+    public function setSecondPrinter(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'second_printer_name' => 'required',
+            'second_printer_type' => 'required',
+            'second_printer_address' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->second_printer_name = $req->second_printer_name;
+        $outlet->second_printer_type = $req->second_printer_type;
+        $outlet->second_printer_address = $req->second_printer_address;
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menyimpan Printer Ruang 2!',
+        ]);
+    }
+
 }

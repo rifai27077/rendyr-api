@@ -90,6 +90,6 @@ class ProductXProductMaterialSeeder extends Seeder
         $db->quantity = 1;
         $db->total_unit_price = 95000;
         $db->save();
-      
+
     }
 }

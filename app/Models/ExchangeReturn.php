@@ -21,21 +21,15 @@ class ExchangeReturn extends Model
     // Mass Assignment
     protected $guarded = [];
 
-
-    /**
-     * Eloquent Relation
-     */
-
-
     // belongsTo
     public function product()
     {
-        return $this->belongsTo(Product::class,'product_id');
+        return $this->belongsTo(Product::class, 'product_id');
     }
-   
+
     public function sellingReturn()
     {
-        return $this->belongsTo(SellingReturn::class,'selling_return_id');
+        return $this->belongsTo(SellingReturn::class, 'selling_return_id');
     }
 
 }

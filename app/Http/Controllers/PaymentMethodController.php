@@ -2,276 +2,129 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PaymentMethodRequest;
 use App\Models\PaymentMethod;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class PaymentMethodController extends Controller
 {
 
-    // Validation
-    public function validation($req)
+    // datatable
+    public function index(Request $req)
     {
-        return Validator::make($req->all(), [
-            'name' => 'required|min:3',
-            'description' => 'nullable',
+        $data = PaymentMethod::orderBy('name');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->orderColumn('name', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('name', $order);
+            })
+            ->make(true);
+    }
+
+    // fetch e-wallet only
+    public function fetchEWallet()
+    {
+        $data = PaymentMethod::where([
+            ['outlet_id', 0],
+            ['is_e_wallet', 1]
+        ])->get();
+        return response()->json($data);
+    }
+
+    // fetch other payment method only
+    public function fetchOtherPaymentMethod()
+    {
+        $data = PaymentMethod::where([
+            ['outlet_id', 0],
+            ['is_e_wallet', 2]
+        ])->get();
+        return response()->json($data);
+    }
+
+    // fetch
+    public function fetch()
+    {
+        $data = PaymentMethod::whereIn('is_e_wallet', [0, 3])->where('outlet_id', 0)->get();
+        return response()->json($data);
+    }
+
+    // get
+    public function get($id)
+    {
+        $data = PaymentMethod::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
+    }
+
+    // datatable get by outlet
+    public function getByOutlet(Request $req, $outletId)
+    {
+        $data = PaymentMethod::where('outlet_id', $outletId);
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->make(true);
+    }
+
+    // fetch by outlet
+    public function fetchByOutlet($outletId)
+    {
+        $data = PaymentMethod::where('outlet_id', $outletId)->get();
+        return response()->json($data);
+    }
+
+    // store
+    public function store(PaymentMethodRequest $req)
+    {
+        $payment_method = PaymentMethod::create($req->all());
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menambah Data!',
+            'id' => $payment_method->id
         ]);
     }
 
-
-    // Get All Data
-    public function index(Request $req)
-    {
-        try {
-
-            // Query Data
-            $data = PaymentMethod::all();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'payment-method';
-                    $outlet_id = $req->outlet_id;
-                    $role_id = $req->role_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-                })
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    // Get E-Wallet Payment Method
-    public function fetchEWallet()
-    {
-        try {
-
-            // Query Data
-            $data = PaymentMethod::where('outlet_id', 0)->where('is_e_wallet', 1)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Get Other Payment Method
-    public function fetchOtherPaymentMethod()
-    {
-        try {
-
-            // Query Data
-            $data = PaymentMethod::where('outlet_id', 0)->where('is_e_wallet', 2)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Get Data
-    public function fetch()
-    {
-        try {
-
-            // Query Data
-            $data = PaymentMethod::whereIn('is_e_wallet',[0,3])->where('outlet_id', 0)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-    // Get Data
-    public function fetchInvoice()
-    {
-        try {
-
-            // Query Data
-            $data = PaymentMethod::whereIn('is_e_wallet', [0,3])->where('outlet_id', 0)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Get 1 Data
-    public function get($id)
-    {
-        try {
-
-            // Query Data
-            $data = PaymentMethod::findOrFail($id);
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    // Get By Outlet
-    public function getByOutlet(Request $req, $outletId)
-    {
-        try {
-
-            // Query Data
-            $data = PaymentMethod::where('outlet_id', $outletId);
-            return DataTables::of($data->get())
-                ->addIndexColumn()
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Get Data
-    public function fetchByOutlet($outletId)
-    {
-        try {
-
-            // Query Data
-            $data = PaymentMethod::where('outlet_id', $outletId)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Store Data
-    public function store(Request $req)
-    {
-
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
-        try {
-
-            // Query Insert Data
-            $payment_method = PaymentMethod::create($req->all());
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
-                'id' => $payment_method->id
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Update Data
+    // update
     public function update(Request $req, $id)
     {
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
-        try {
-
-            // Query Update Data
-            $payment_method = PaymentMethod::whereId($id)->first();
-            $payment_method->update($req->except('_method'));
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!',
-                'id' => $payment_method->id
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $paymentMethod = PaymentMethod::find($id);
+        if (!$paymentMethod)
+            return response()->make('', 204);
+        $paymentMethod->update($req->except('_method'));
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Data!',
+            'id' => $paymentMethod->id
+        ]);
     }
 
-
-    // Delete Data
+    // delete
     public function delete($id)
     {
-        try {
-
-            // Delete Data
-            PaymentMethod::whereId($id)->delete();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $paymentMethod = PaymentMethod::find($id);
+        if (!$paymentMethod)
+            return response()->make('', 204);
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Data!'
+        ]);
     }
 
-    // Get Data
+    // get for quotation (DO NOT USE! use fetchByOutlet instead)
     public function quotationFetch(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = PaymentMethod::where('outlet_id', $req->outlet_id)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = PaymentMethod::where('outlet_id', $req->outlet_id)->get();
+        return response()->json($data);
     }
+
 }
