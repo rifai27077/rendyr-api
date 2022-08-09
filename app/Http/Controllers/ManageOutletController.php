@@ -82,7 +82,8 @@ class ManageOutletController extends Controller
                     return view('component.manage_outlet_action_column', compact('data', 'url', 'finalDateDiff'))->render();
                 })
                 ->addColumn('suspend_status', function ($data) {
-                    $data->is_suspended == 1 ? $status = 'Diblokir' : $status = 'Aktif';
+                    // $data->is_suspended == 1 ? $status = 'Diblokir' : $status = 'Aktif';
+                    $data->actactive_period < 0 ? $status = 'Tidak Aktif' : $status = 'Aktif';
                     return $status;
                 })
                 ->addColumn('total_interaction', function ($data) {
