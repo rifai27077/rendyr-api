@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Dingo\Api\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class OutletRequest extends FormRequest
 {
@@ -24,43 +25,45 @@ class OutletRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'company_id' => 'required|numeric|exists:App\Models\Company,id',
+            'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
-            'store_type' => 'required',
             'phone' => 'required|numeric',
             'address' => 'required|min:3',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'description' => 'nullable',
-            'outlet_pin' => 'required|numeric|digits:6|confirmed'
         ];
-        if ($this->route()[2] != null) {
-            $rules['outlet_pin'] = 'nullable';
+        if ($this->route()[2] != null && $this->has('enable_tax')) {
+            array_push($rules, [
+                'tax_name' => [Rule::requiredIf($this->enable_tax == 1), 'string'],
+                'enable_tax' => 'nullable',
+                'tax_amount' => [Rule::requiredIf($this->enable_tax == 1), 'numeric', 'min:5'],
+                'membership_discount' => 'required',
+            ]);
         }
         return $rules;
     }
 
-    public function messages()
+    public function messages(): array
     {
         return [
             'required' => 'Kolom :attribute tidak boleh kosong',
             'min' => 'Kolom :attribute minimal 3 digit',
             'numeric' => 'Kolom :attribute harus berupa angka',
             'mimes' => 'gambar harus berformat JPEG, JPG, PNG',
-            'image.max' => 'Ukuran maksimal :attribute 5Mb',
-            'digits' => ':attribute harus memiliki panjang 6 karakter',
-            'confirmed' => 'Konfirmasi :attribute Tidak Sesuai'
+            'image.max' => 'Ukuran maksimal gambar 5Mb'
         ];
     }
 
-    public function attributes()
+    public function attributes(): array
     {
         return [
-            'name' => 'Nama',
-            'phone' => 'Telepon',
-            'address' => 'Alamat',
-            'store_type' => 'Jenis Usaha',
-            'image' => 'Gambar',
-            'outlet_pin' => 'Pin outlet'
+            'name' => 'nama',
+            'phone' => 'telepon',
+            'address' => 'alamat',
+            'tax_name' => 'nama pajak',
+            'tax_amount' => 'besar pajak',
+            'membership_discount' => 'diskon member',
+            'image' => 'gambar'
         ];
     }
 

@@ -65,10 +65,12 @@ class CouponController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        $data = Coupon::where([
-            ['outlet_id', $req->outlet_id],
-            ['name', 'like', "%$req->search%"]
-        ])->orderBy('end_date', 'DESC');
+        $whereArr = [['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]];
+        // filter search
+        if ($req->has('search') && $req->search != '') {
+            array_push($whereArr, [['name', 'like', "%$req->search%"]]);
+        }
+        $data = Coupon::where($whereArr)->orderBy('end_date', 'DESC');
         // get count
         $count = $data->count();
         // paginate
@@ -206,5 +208,4 @@ class CouponController extends Controller
             'message' => 'Berhasil Menghapus Data!'
         ]);
     }
-
 }

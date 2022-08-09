@@ -164,7 +164,7 @@ class EmailActivationHelper
     }
 
     // completely delete account data and its related
-    public static function deleteAccountData($data)
+    public static function deleteAccountData(EmailActivationCode $data)
     {
         DB::transaction(function () use ($data) {
             // company
@@ -175,6 +175,8 @@ class EmailActivationHelper
             User::whereId($data->user_id)->delete();
             // user role
             UserXRole::where('user_id', $data->user_id)->delete();
+            // outlet menu access
+            OutletMenuAccess::where('outlet_id', $data->outlet_id)->delete();
         });
     }
 

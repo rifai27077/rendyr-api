@@ -30,8 +30,12 @@ class ProductHelper
     }
 
     // count product stock
-    public static function getStock(Product $data)
+    public static function getStock(Product $data = null, $productId = null)
     {
+        if (!$data && !$productId)
+            return 0;
+        if (!$data) $data = Product::find($productId);
+        if (!$data) return 0;
         $arr = [];
         $manageStock = $data->maintain_stock;
         if ($data->is_bundle == 0) {
@@ -180,4 +184,5 @@ class ProductHelper
     {
         return is_dir($path) || mkdir($path);
     }
+
 }

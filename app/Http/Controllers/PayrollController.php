@@ -2,33 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PayrollRequest;
 use App\Models\Payroll;
 use App\Models\Employee;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class PayrollController extends Controller
 {
 
-    // Validation
-    public function validation($req)
-    {
-        return Validator::make($req->all(), [
-            'outlet_id' => 'required|exists:App\Models\Outlet,id',
-            'user_id' => 'required|array',
-            'user_id.*' => 'required|exists:App\Models\User,id',
-            'period' => 'required',
-        ]);
-    }
-
-
-    // Get All Data
+    // datatable
     public function index(Request $req)
     {
-        try {
-
+        $data = Payroll::with('user:id,name')->where('payrolls.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        // filter search
+        if ($req->has('search') && $req->search != '') {
+            $data = $data->whereHas('user', function(Builder $query) use ($req) {
+                $query->where('name', 'LIKE', "%$req->search%");
+            });
+        }
+        // filter periode
+        if ($req->has('date_type')) {
+            $dateStart = '';
+            $dateEnd = '';
             if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
@@ -42,154 +41,74 @@ class PayrollController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
             } else if ($req->date_type == "custom") {
-                $dateStart =  $req->startDate;
-                $dateEnd = $req->endDate;
+                if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
+                    $dateStart = $req->startDate;
+                    $dateEnd = $req->endDate;
+                }
             }
-            // Query Data
-            $data = Payroll::where('outlet_id', $req->outlet_id)
-                ->whereBetween('payroll_date', [$dateStart, $dateEnd]);
-
-            // if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-            //     $data->whereBetween('payroll_date', [$dateStart, $dateEnd]);
-            // }
-
-            return DataTables::of($data->get())
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'payroll';
-                    $outlet_id = $req->outlet_id;
-                    $role_id = $req->role_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id', 'role_id'))->render();
-                })
-                ->addColumn('user_name', function ($data) {
-                    return $data->user->name;
-                })
-                ->editColumn('payroll_date', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->editColumn('period', function ($data) {
-                    return date('F', strtotime($data->created_at));
-                })
-                ->editColumn('amount', function ($data) {
-                    return 'Rp ' . number_format($data->amount, 0, null, '.');
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+            if ($dateStart != '' && $dateEnd != '')
+                $data = $data->where('payroll_date', '>=', $dateStart)
+                    ->where('payroll_date', '<=', $dateEnd);
         }
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->addColumn('user_name', function ($data) {
+                return $data->user->name ?? '';
+            })
+            ->editColumn('payroll_date', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->editColumn('period', function ($data) {
+                return date('F', strtotime($data->created_at));
+            })
+            ->editColumn('amount', function ($data) {
+                return 'Rp ' . number_format($data->amount, 0, null, '.');
+            })
+            ->orderColumn('user_name', function($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('user.name', $order);
+            })
+            ->make(true);
     }
 
-
-    // Store Data
-    public function store(Request $req)
+    // fetch
+    public function fetch(Request $req)
     {
+        $data = Payroll::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        return response()->json($data);
+    }
 
-        // Validasi Data
-        $validator = $this->validation($req);
+    // get
+    public function get($id)
+    {
+        $data = Payroll::find($id)->with('user:id,name', 'user.userXRole.role');
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
+    }
 
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
-        try {
-
-            // Query Insert Data
-            foreach ($req->user_id as $userId) {
+    // store
+    public function store(PayrollRequest $req)
+    {
+        return DB::transaction(function () use ($req) {
+            foreach ($req->users as $userId) {
+                $salaryAmount = Employee::select('salary')->where('user_id', $userId)->first()->salary ?? 0;
                 $payroll = new Payroll;
                 $payroll->outlet_id = $req->outlet_id;
                 $payroll->user_id = $userId;
-                $payroll->amount = Employee::where('user_id', $userId)->first()->salary;
-                $payroll->payroll_date = date('Y-m-d');
-                $payroll->period = date('Y-m-d', strtotime($req->period));
+                $payroll->amount = $salaryAmount;
+                $payroll->payroll_date = $req->payroll_date;
+                $payroll->period = $payroll->payroll_date;
+                $payroll->description = $req->has('description') ? $req->description : '';
                 $payroll->save();
             }
-
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
                 'id' => $payroll->id
             ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        });
     }
 
-
-    // Get 1 Row Data
-    public function get($id)
-    {
-        try {
-
-            // Query Data
-            $data = Payroll::whereId($id)->with('user:id,name', 'user.userXRole.role')->first();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Update Data
-    public function update(Request $req, $id)
-    {
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
-        try {
-
-            // Query Update Data
-            $payroll = Payroll::whereId($id)->first();
-            $payroll->update($req->except('_method'));
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!',
-                'id' => $payroll->id
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Delete Data
-    public function delete($id)
-    {
-        try {
-
-            // Delete Data
-            Payroll::whereId($id)->delete();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
 }

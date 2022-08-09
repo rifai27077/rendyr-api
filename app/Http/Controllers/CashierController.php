@@ -424,7 +424,8 @@ class CashierController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menyimpan Data Order!',
-                'id' => $order->id
+                'id' => $order->id,
+                'room_types' => CashierHelper::getItemsPrintDestination($req['request'])
             ]);
         } catch (\Exception $e) {
             // Return Exception Message

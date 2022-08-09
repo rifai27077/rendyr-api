@@ -8,7 +8,7 @@ use App\Helpers\EmailActivationHelper;
 use App\Helpers\ExpenseCategoryHelper;
 use App\Helpers\OutletXUomHelper;
 use App\Helpers\StorageHelper;
-use App\Http\Requests\OutletRequest;
+use App\Http\Requests\CreateNewOutletRequest;
 use App\Mail\SuccessActivationEmail;
 use App\Models\Company;
 use App\Models\CompanyReferal;
@@ -135,7 +135,7 @@ class CompanyController extends Controller
     }
 
     // add new outlet
-    public function storeOutlet(OutletRequest $req)
+    public function storeOutlet(CreateNewOutletRequest $req)
     {
         return DB::transaction(function () use ($req) {
             $filePath = 'kasair/image/outlet/dummy-img.png';
@@ -224,7 +224,7 @@ class CompanyController extends Controller
     }
 
     // update outlet
-    public function updateOutlet(OutletRequest $req, $outlet_id)
+    public function updateOutlet(CreateNewOutletRequest $req, $outlet_id)
     {
         $outlet = Outlet::find($outlet_id);
         if (!$outlet)
