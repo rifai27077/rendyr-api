@@ -98,7 +98,7 @@ class ProductController extends Controller
                 return $data->variantCount();
             });
         }
-        return $dataTable->make();
+        return $dataTable->make(true);
     }
 
     // fetch

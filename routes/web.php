@@ -1037,6 +1037,7 @@ $api->version('v1', function ($api) {
             $api->get('/users', 'UserController@index');
             $api->get('/users/get-for-payroll-datatable', 'UserController@getForPayrollDatatable');
             $api->post('/user', 'UserController@store');
+            $api->put('/user/set-fcm-token/{id}', 'UserController@setFcmToken');
             $api->put('/user/{id}', 'UserController@update');
             $api->delete('/user/{id}', 'UserController@delete');
             $api->get('/users/fetch', 'UserController@fetch');

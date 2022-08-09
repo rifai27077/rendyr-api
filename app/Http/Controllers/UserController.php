@@ -11,13 +11,10 @@ use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
 use App\Models\Employee;
-use Carbon\Carbon;
-use App\Models\Commission;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -28,45 +25,6 @@ class UserController extends Controller
 {
 
     private $filePath = "kasair/image/profile/default-profile.svg";
-
-    // Validation
-    private function validation($req, $id = null)
-    {
-        $rules = [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'role_id' => 'required|exists:App\Models\Role,id',
-            'profile_image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
-            'name' => 'required|min:3',
-            'email' => 'required|email:rfc,dns|unique:users,email,NULL,id,deleted_at,NULL',
-            'password' => 'required|min:3',
-            'absence_pin' => 'required|digits:6',
-            'salary' => Rule::requiredIf($req->has('role_id') && $req->role_id != 1),
-            'phone' => 'required|numeric',
-            'description' => 'nullable'
-        ];
-        if ($id) {
-            $rules['email'] = 'required|email:rfc,dns|unique:users,email,' . $id . ',id,deleted_at,NULL';
-            $rules['password'] = 'nullable';
-            $rules['absence_pin'] = 'nullable';
-        }
-        return Validator::make($req->all(), $rules, [
-            'required' => 'Kolom :attribute tidak boleh kosong',
-            'min' => 'Kolom :attribute minimal 3 digit',
-            'numeric' => 'Kolom :attribute harus berupa angka',
-            'email' => 'Email tidak valid',
-            'unique' => 'Email sudah terdaftar',
-            'digits' => 'Kolom :attribute harus 6 digit',
-            'mimes' => ':attribute harus berformat JPEG, JPG, PNG',
-            'profile_image.max' => 'Ukuran maksimal :attribute 3Mb'
-        ], [
-            'name' => 'nama',
-            'role_id' => 'peran',
-            'profile_image' => 'foto profil',
-            'absence_pin' => 'pin absensi',
-            'salary' => 'gaji',
-            'phone' => 'telepon'
-        ]);
-    }
 
     // Get Agent DataTable
     public function getDeliveryAgentDataTable(Request $req)
@@ -246,6 +204,21 @@ class UserController extends Controller
         });
     }
 
+    // set user fcm_token
+    public function setFcmToken(Request $req, $id)
+    {
+        $user = User::find($id);
+        if (!$user)
+            return response()->make('', 204);
+        $user->fcm_token = $req->has('fcm_token') ? $req->fcm_token : '';
+        $user->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil mengubah fcm token'
+        ]);
+    }
+
     // delete
     public function delete(Request $req, $id)
     {
@@ -255,7 +228,7 @@ class UserController extends Controller
                 return response()->make('', 204);
             }
             // delete image
-            if ($user->profile_image != 'kasair/image/profile/default-profile.svg') {
+            if ($user->profile_image != $this->filePath) {
                 if (Storage::disk('s3')->exists($user->profile_image)) {
                     Storage::disk('s3')->delete($user->profile_image);
                 }
