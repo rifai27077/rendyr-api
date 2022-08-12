@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Util;
 use App\Models\Customer;
 use App\Models\Membership;
 use App\Models\OrderDetail;
@@ -228,8 +229,8 @@ class CustomerController extends Controller
         $customer->name = $req->name;
         $customer->phone = $req->phone;
         $customer->email = $req->has('email') ? $req->email : '';
-        $customer->address = $req->has('address') ? $req->address : '';
-        $customer->description = $req->has('description') ? $req->description : '';
+        $customer->address = $req->has('address') ? Util::cleanText($req->address) : '';
+        $customer->description = $req->has('description') ? Util::cleanText($req->description) : '';
         $customer->save();
         // response
         return response()->json([
@@ -254,8 +255,10 @@ class CustomerController extends Controller
         $customer->name = $req->name;
         $customer->email = $req->has('email') ? $req->email : '';
         $customer->phone = $req->phone;
-        $customer->address = $req->has('address') ? $req->address : $customer->address;
-        $customer->description = $req->has('description') ? $req->description : $customer->description;
+        if ($req->has('address'))
+            $customer->address = Util::cleanText($req->address);
+        if ($req->has('description'))
+            $customer->description = Util::cleanText($req->description);
         $customer->save();
         // response
         return response()->json([

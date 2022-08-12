@@ -1291,8 +1291,6 @@ $api->version('v1', function ($api) {
         // API test route
         $api->get('/', 'Controller@welcome');
         $api->get('/test', 'TestController@index');
-        $api->get('/seed-expense', 'TestController@seedExpenseCategory');
-        $api->get('/seed-uom', 'TestController@seedOutletXUom');
         $api->get('/try', 'trysort@index');
 
         // get server time

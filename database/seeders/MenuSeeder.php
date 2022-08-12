@@ -155,6 +155,7 @@ class MenuSeeder extends Seeder
 <p><b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p>'
         ]);
 
+        // deleted
         DB::table('menus')->insert([
             'name' => 'Kas Kecil',
             'menu_group_id' => 8,
@@ -162,7 +163,8 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/cashflow/',
             'icon_url' => 'fas fa-money-bill-wave',
             'android_icon' => '@drawable/ic_money_bill_wave_solid',
-            'order' => 1
+            'order' => 1,
+            'deleted_at' => date('Y-m-d H:i:s')
         ]);
 
         DB::table('menus')->insert([

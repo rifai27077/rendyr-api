@@ -71,4 +71,7 @@ class Constant
     // KASAIR URL
     public static $KASAIR_URL = "https://kasair.id";
 
+    // unused menu_id
+    public static $UNUSED_MENU_IDS = [11];
+
 }

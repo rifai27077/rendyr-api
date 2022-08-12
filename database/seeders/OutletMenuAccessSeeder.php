@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Helpers\Constant;
 use App\Models\MenuXRole;
 use App\Models\Outlet;
 use App\Models\OutletMenuAccess;
@@ -24,7 +25,9 @@ class OutletMenuAccessSeeder extends Seeder
         $arr = [];
         $outlets = Outlet::where('id', '!=', 1)->get();
         foreach ($outlets as $outlet) {
-            $predefined = MenuXRole::whereNotIn('role_id', [4, 7])->get();
+            $predefined = MenuXRole::whereNotIn('role_id', [4, 7])
+                ->whereNotIn('menu_id', Constant::$UNUSED_MENU_IDS)
+                ->get();
             foreach ($predefined as $value) {
                 array_push($arr, [
                     'menu_id' => $value->menu_id,
