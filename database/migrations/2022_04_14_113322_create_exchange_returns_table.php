@@ -18,8 +18,6 @@ class CreateExchangeReturnsTable extends Migration
             $table->integer('outlet_id');
             $table->integer('selling_return_id');
             $table->integer('detail_selling_return_id');
-            // $table->integer('payment_id');
-            // $table->integer('payment_detail_id');
             $table->integer('product_id');
             $table->integer('quantity');
             $table->integer('amount');

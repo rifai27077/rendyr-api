@@ -223,7 +223,7 @@ class XenditController extends Controller
                         $dataDisplay['type'] = 3;
                     }
 
-                    
+
                 } else {
                     $encode = base64_encode(QrCode::format('png')->size(400)->generate($vaData['qr_string']));
 
@@ -243,7 +243,7 @@ class XenditController extends Controller
                 }
 
                 curl_close($ch);
-                
+
             }
             $bill->save();
 
@@ -330,7 +330,7 @@ class XenditController extends Controller
                             'workstate_name' => 'Paid'
                         ]);
 
-                        // return 
+                        // return
                         return response()->json("Success", 200);
                     } else {
                         return response()->json("Data Invoice Undefined", 404);

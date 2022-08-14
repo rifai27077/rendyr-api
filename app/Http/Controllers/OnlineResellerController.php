@@ -16,9 +16,11 @@ class OnlineResellerController extends Controller
     public function datatable(Request $req)
     {
         $data = new OnlineReseller();
+        // excepts
         if ($req->has('excepts') && $req->excepts != '') {
             $data = $data->whereNotIn('id', $req->excepts);
         }
+        // filter products
         if ($req->has('products') && $req->products != '') {
             $data = $data->whereDoesntHave('commissions.commissionXProducts', function (Builder $query) use ($req) {
                 $query->whereIn('product_id', $req->products);
@@ -27,8 +29,12 @@ class OnlineResellerController extends Controller
                 }
             });
         }
-        return DataTables::of($data->get())
+        return DataTables::eloquent($data->orderBy('name'))
             ->addIndexColumn()
+            ->orderColumn('name', function($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('name', $order);
+            })
             ->make(true);
     }
 

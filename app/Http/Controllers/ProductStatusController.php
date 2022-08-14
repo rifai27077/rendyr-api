@@ -10,111 +10,70 @@ use Illuminate\Database\Eloquent\Builder;
 class ProductStatusController extends Controller
 {
 
-    // Index Page
-    public function datas(Request $req)
+    // fetch
+    public function fetch(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = OrderDetail::where('order_details.outlet_id', $req->outlet_id)->whereHas('product', function (Builder $query) {
-                $query->where('room_type', 1);
+        $data = OrderDetail::where('order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->whereHas('product', function (Builder $query) use ($req) {
+                $query->where('room_type', $req->has('room_type') ? $req->room_type : 1);
             })->orderBy('order_id', 'DESC')->get();
-
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        // response
+        return response()->json($data);
     }
 
-    // Index Page
+    // datatable
     public function index(Request $req)
     {
-        try {
-            // Query Data
-            if ($req->status == "latest") {
-                $data = OrderDetail::where('order_details.outlet_id', $req->outlet_id)->where('product_status_id', '!=', 3)->whereHas('product', function (Builder $query) {
-                    $query->where('room_type', 1);
-                })->orderBy('order_id', 'DESC')->get();
-            } else if ($req->status == "finish") {
-                $data = OrderDetail::where('order_details.outlet_id', $req->outlet_id)->where('product_status_id', 3)->whereHas('product', function (Builder $query) {
-                    $query->where('room_type', 1);
-                })->orderBy('order_id', 'DESC')->get();
-            } else if ($req->status == "all") {
-                $data = OrderDetail::where('order_details.outlet_id', $req->outlet_id)->whereHas('product', function (Builder $query) {
-                    $query->where('room_type', 1);
-                })->orderBy('order_id', 'DESC')->get();
-            }
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'product-statuses';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
-                ->addColumn('order_id', function ($data) {
-                    return $data->order_id;
-                })
-                ->addColumn('product_name', function ($data) {
-                    return $data->product_name;
-                })
-                ->addColumn('quantity', function ($data) {
-                    return $data->quantity;
-                })
-                ->addColumn('product_status', function ($data) {
-                    return $data->productStatus->name ?? '';
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+        $data = OrderDetail::with('productStatus:id,name')
+            ->select('order_details.*')
+            ->where('order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->whereHas('product', function (Builder $query) use ($req) {
+                $query->where('room_type', $req->has('room_type') ? $req->room_type : 1);
+            });
+        // filter status
+        if ($req->status == "latest") {
+            $data = $data->where('product_status_id', '!=', 3);
+        } else if ($req->status == "finish") {
+            $data = $data->where('product_status_id', 3);
+        } else if ($req->status == "all") {
+            $data = $data;
         }
+        // default order
+        if (!$req->has('order'))
+            $data = $data->orderBy('product_status_id')->orderBy('order_id', 'DESC');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->make(true);
     }
 
-    // Get 1 Data
-    public function get(Request $req, $id)
+    // get
+    public function get(Request $req, $orderDetailId)
     {
-        try {
-
-            // Query Data
-            $data = OrderDetail::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->first();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = OrderDetail::where([
+            ['id', $orderDetailId],
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]
+        ])->first();
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
     }
 
-
-    // Update Data
-    public function update(Request $req, $id)
+    // update product status
+    public function updateProductStatus(Request $req, $orderDetailId)
     {
-
-        // Berhasil
-        try {
-
-            // Query Update Data
-            $data = OrderDetail::whereId($id)->first();
-            $data->update($req->except('_method'));
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!',
-                'id' => $data->id
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = OrderDetail::where([
+            ['id', $orderDetailId],
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]
+        ])->first();
+        if (!$data)
+            return response()->make('', 204);
+        $data->product_status_id = $req->has('product_status_id') ? $req->product_status_id : $data->product_status_id;
+        $data->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil mengubah status pesanan',
+        ]);
     }
+
 }

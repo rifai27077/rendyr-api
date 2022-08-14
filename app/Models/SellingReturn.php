@@ -21,21 +21,17 @@ class SellingReturn extends Model
     // Mass Assignment
     protected $guarded = [];
 
-
-    /**
-     * Eloquent Relation
-     */
-
-
     // Has
     public function detailSellingReturn()
     {
         return $this->hasMany(DetailSellingReturn::class);
     }
+
     public function stockReturn()
     {
         return $this->hasMany(ReturnStock::class);
     }
+
     public function sellingExchange()
     {
         return $this->hasMany(ExchangeReturn::class);

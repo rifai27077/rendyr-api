@@ -439,28 +439,25 @@ class ReportVarianceController extends Controller
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->groupBy('product_names')
-                ->get();
-
-
-            for ($a = 0; $a < count($data); $a++) {
-                if ($data[$a]["variance"] == 0) {
-                    $data[$a]["variance"] = $data[$a]["variance"];
-                } else {
-                    $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                    $data[$a]["varianceName"] = $variance[0]["name"];
-                }
-            }
-
+                ->get()->transform(function ($item) {
+                    if ($item["variance"] != 0) {
+                        $variance = ProductVariance::select('name')->where('id', $item["variance"])->first();
+                        if ($variance) {
+                            $item["varianceName"] = $variance["name"];
+                        } else {
+                            $item["varianceName"] = "";
+                        }
+                    }
+                    return $item;
+                });
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->addColumn('product_name', function ($data) {
-
                     $dataName = explode("#", $data->product_names);
-                    $name = $dataName[0];
-                    return $name;
+                    return $dataName[0];
                 })
                 ->addColumn('product_category_name', function ($data) {
                     return $data->product_category_name;
@@ -528,7 +525,7 @@ class ReportVarianceController extends Controller
                     order_details.tax_amount  as tax_amount,
                     product_categories.name     as product_category_name,
                     order_details.product_variance_id   as variance,
-    
+
                     (order_details.total_amount / order_details.quantity) as amount,
                     order_details.total_amount - (order_details.commission_amount*order_details.quantity) as total_amount,
                     order_details.quantity as quantity')
@@ -1134,7 +1131,7 @@ class ReportVarianceController extends Controller
             // Where Day Custom
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-            
+
             if ($req->date_type == "custom") {
 
 

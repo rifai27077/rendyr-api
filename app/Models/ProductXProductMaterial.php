@@ -21,13 +21,6 @@ class ProductXProductMaterial extends Model
     // Mass Assignment
     protected $guarded = [];
 
-
-    /**
-     * Eloquent Relation
-     */
-
-
-    // Belongs
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
@@ -43,7 +36,9 @@ class ProductXProductMaterial extends Model
         return $this->belongsTo(ProductMaterial::class);
     }
 
-
-    // Has
+    public function inventory()
+    {
+        return $this->hasOneThrough(Inventory::class, ProductMaterial::class, 'id', 'product_material_id', 'product_material_id', 'id');
+    }
 
 }

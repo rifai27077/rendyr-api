@@ -2,82 +2,45 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProductVarianceRequest;
 use App\Models\ProductVariance;
 use App\Models\ProductXProductVariance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class ProductVarianceController extends Controller
 {
 
-    // Validation
-    private function validation($req)
-    {
-        return Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
-        ], [
-            'required' => 'Kolom :attribute tidak boleh kosong',
-            'min' => 'Kolom :attribute minimal 3 digit'
-        ], [
-            'name' => 'nama',
-        ]);
-    }
-
-    // Get All Data
+    // datatable
     public function index(Request $req)
     {
-        try {
-            // Query Data
-            $data = ProductVariance::where('outlet_id', $req->outlet_id)->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'product-variance';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ProductVariance::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        // purpose select
+        if ($req->has('purpose') && $req->purpose == 'select')
+            $data = $data->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
+                $query->where('product_id', $req->has('product_id') ? $req->product_id : 0);
+            });
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->make(true);
     }
 
-    // Get 1 Data
+    // get
     public function get($id)
     {
-        try {
-            // Query Data
-            $data = ProductVariance::findOrFail($id);
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ProductVariance::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
     }
 
-
-    // Get All Data
-    public function fetch()
+    // fetch
+    public function fetch(Request $req)
     {
-        try {
-            // Query Data
-            $data = ProductVariance::all();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ProductVariance::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        return response()->json($data);
     }
-
 
     // fetch by product
     public function fetchByProduct(Request $req, $productId)
@@ -87,79 +50,61 @@ class ProductVarianceController extends Controller
             $item->description = $item->productVariance->description ?? '';
             return collect($item)->forget('product_variance');
         });
-        // return JSON
-        return response()->json($data, 200);
+        // response
+        return response()->json($data);
     }
 
-
-    // Store Data
-    public function store(Request $req)
+    // store
+    public function store(ProductVarianceRequest $req)
     {
-        // Validasi Data
-        $validator = $this->validation($req);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Berhasil
-        try {
-            // Query Insert Data
-            $product_variance = ProductVariance::create($req->all());
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data',
-                'id' => $product_variance->id
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = new ProductVariance;
+        $data->outlet_id = $req->outlet_id;
+        $data->name = $req->name;
+        $data->description = $req->has('description') ? $req->description : '';
+        $data->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menambah Data',
+            'id' => $data->id
+        ]);
     }
 
-    // Update Data
-    public function update(Request $req, $id)
+    // update
+    public function update(ProductVarianceRequest $req, $id)
     {
-        // Validasi Data
-        $validator = $this->validation($req);
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Berhasil
-        try {
-            // Query Update Data
-            $product_variance = ProductVariance::whereId($id)->first();
-            $product_variance->update($req->except('_method'));
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data',
-                'id' => $product_variance->id
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ProductVariance::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        $data->outlet_id = $req->outlet_id;
+        $data->name = $req->name;
+        $data->description = $req->has('description') ? $req->description : $data->description;
+        $data->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Data',
+            'id' => $data->id
+        ]);
     }
 
-    // Delete Data
+    // delete
     public function delete($id)
     {
-        try {
-            DB::transaction(function () use ($id) {
-                // Delete Data
-                ProductVariance::whereId($id)->delete();
-                ProductXProductVariance::where('product_variance_id', $id)->delete();
-            });
-            // Return Success Message
+        $productVariance = ProductVariance::find($id);
+        if (!$productVariance)
+            return response()->make('', 204);
+        if ($productVariance->has('productXProductVariance'))
             return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data'
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+                'title' => 'Pemberitahuan',
+                'message' => 'Varian ini sudah dipakai produk, sehingga tidak bisa dihapus',
+                'exception' => 'Cannot delete data, data already used'
+            ], 422);
+        $productVariance->delete();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Data'
+        ]);
     }
 }

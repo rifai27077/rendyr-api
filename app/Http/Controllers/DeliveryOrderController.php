@@ -303,6 +303,8 @@ class DeliveryOrderController extends Controller
         }
 
         // return $doNumber;
-        return response()->json($doNumber);
+        return response()->json([
+            'do_number' => $doNumber
+        ]);
     }
 }

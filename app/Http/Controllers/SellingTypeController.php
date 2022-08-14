@@ -2,182 +2,84 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SellingTypeRequest;
 use App\Models\SellingType;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class SellingTypeController extends Controller
 {
 
-    // Validation
-    public function validation($req)
+    // datatable
+    public function index(Request $req)
     {
-        return Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'name' => 'required|min:3',
-            'description' => 'nullable',
+        return DataTables::of(SellingType::orderBy('name'))
+        ->addIndexColumn()
+        ->editColumn('created_at', function($data) {
+            return date('d-m-Y', strtotime($data->created_at));
+        })
+        ->orderColumn('name', function($query, $order) {
+            $query->getQuery()->orders = [];
+            $query->orderBy('name', $order);
+        })
+        ->make(true);
+    }
+
+    // get
+    public function get($id)
+    {
+        $data = SellingType::find($id);
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
+    }
+
+    // fetch
+    public function fetch()
+    {
+        $data = SellingType::all();
+        return response()->json($data);
+    }
+
+    // store
+    public function store(SellingTypeRequest $req)
+    {
+        $sellingType = SellingType::create($req->all());
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menambah Data',
+            'id' => $sellingType->id
         ]);
     }
 
-
-    // Get All Data
-    public function index(Request $req)
+    // update
+    public function update(SellingTypeRequest $req, $id)
     {
-        try {
-
-            // Query Data
-            $data = SellingType::all();
-            return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function($data) use($req) {
-                $url = 'selling-type';
-                $outlet_id = $req->outlet_id;
-                return view('component.selling_type_action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->editColumn('created_at', function($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-
-            ->rawColumns(['action'])
-            ->make(true);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
+        $sellingType = SellingType::find($id);
+        if (!$sellingType)
+            return response()->make('', 204);
+        $sellingType->update($req->except('_method'));
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Data',
+            'id' => $sellingType->id
+        ]);
     }
 
-
-    // Get 1 Data
-    public function get($id)
-    {
-        try {
-
-            // Query Data
-            $data = SellingType::findOrFail($id);
-
-            // Return JSON
-            return response()->json($data);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
-
-    // Get All Data
-    public function fetch()
-    {
-        try {
-
-            // Query Data
-            $data = SellingType::all();
-
-            // Return JSON
-            return response()->json($data);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
-
-    // Store Data
-    public function store(Request $req)
-    {
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
-        try {
-
-            // Query Insert Data
-            $selling_type = SellingType::create($req->all());
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data',
-                'id' => $selling_type->id
-            ]);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
-
-    // Update Data
-    public function update(Request $req, $id)
-    {
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
-        try {
-
-            // Query Update Data
-            $selling_type = SellingType::whereId($id)->first();
-            $selling_type->update($req->except('_method'));
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data',
-                'id' => $selling_type->id
-            ]);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
-    }
-
-
-    // Delete Data
+    // delete
     public function delete($id)
     {
-        try {
-
-            // Delete Data
-            SellingType::whereId($id)->delete();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data'
-            ]);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
+        $sellingType = SellingType::find($id);
+        if (!$sellingType)
+            return response()->make('', 204);
+        $sellingType->delete();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Data'
+        ]);
     }
 
 }

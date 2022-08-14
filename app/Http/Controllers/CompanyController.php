@@ -6,10 +6,12 @@ use App\Models\Outlet;
 use App\Helpers\BillingHelper;
 use App\Helpers\EmailActivationHelper;
 use App\Helpers\ExpenseCategoryHelper;
+use App\Helpers\OutletXUomHelper;
+use App\Helpers\StorageHelper;
+use App\Http\Requests\CreateNewOutletRequest;
 use App\Mail\SuccessActivationEmail;
 use App\Models\Company;
 use App\Models\CompanyReferal;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -62,31 +64,24 @@ class CompanyController extends Controller
     // get outlet list
     public function getOutletList(Request $req, $id)
     {
-        try {
-            // Get Outlet
-            $data = Outlet::where('company_id', $id);
-            if ($req->has('except') && $req->except != '') {
-                $data = $data->whereNotIn('id', [$req->except]);
-            }
-            $data = $data->get();
-            $data->transform(function (Outlet $item) {
-                $subscriptionStatus = BillingHelper::outletStatus($item->id);
-                $dayDiff = $subscriptionStatus['day_diff'];
-                $item['day_diff'] = $dayDiff;
-                $item['subscribe_status'] = $subscriptionStatus['status'];
-                $hasPendingBill = 0;
-                if ($item->latestBill) {
-                    $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
-                }
-                $item['has_pending_bill'] = $hasPendingBill;
-                return $item;
-            });
-            // Return Response
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+        $data = Outlet::where('company_id', $id);
+        if ($req->has('except') && $req->except != '') {
+            $data = $data->whereNotIn('id', [$req->except]);
         }
+        $data = $data->get()->transform(function (Outlet $item) {
+            $subscriptionStatus = BillingHelper::outletStatus($item->id);
+            $dayDiff = $subscriptionStatus['day_diff'];
+            $item['day_diff'] = $dayDiff;
+            $item['subscribe_status'] = $subscriptionStatus['status'];
+            $hasPendingBill = 0;
+            if ($item->latestBill) {
+                $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
+            }
+            $item['has_pending_bill'] = $hasPendingBill;
+            return $item;
+        });
+        // response
+        return response()->json($data);
     }
 
     // get referal code
@@ -111,6 +106,7 @@ class CompanyController extends Controller
             $hasReferalDiscount = 1;
             $referalOwnerCompanyId = Company::where('owner_referal_code', $referalCode['referal_code'])->first()->id ?? null;
         }
+        // response
         return response()->json([
             'has_referal_discount' => $hasReferalDiscount,
             'referal_owner_company_id' => $referalOwnerCompanyId
@@ -139,26 +135,26 @@ class CompanyController extends Controller
     }
 
     // add new outlet
-    public function storeOutlet(Request $req)
+    public function storeOutlet(CreateNewOutletRequest $req)
     {
-        // validation
-        $validator = $this->outletValidation($req);
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
         return DB::transaction(function () use ($req) {
             $filePath = 'kasair/image/outlet/dummy-img.png';
-            // upload image s3
-            $dt = Carbon::now();
-            $year = Carbon::parse($dt)->format('Y');
-            $month = Carbon::parse($dt)->format('m');
             if ($req->hasFile('image')) {
                 $image = $req->file('image');
                 $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $compressedImg = Image::make($image->getRealPath());
                 $compressedImg->encode('jpg', 50);
-                $filePath = "kasair/" . $year . "/" . $month . "/images/outlet/" . $imageName;
-                Storage::disk('s3')->put($filePath, $compressedImg);
+                try {
+                    // upload image s3
+                    $filePath = StorageHelper::store("/images/outlet/", $imageName, $compressedImg, true);
+                } catch (\Exception $e) {
+                    return response()->json([
+                        'title' => 'warning',
+                        'message' => 'Proses upload gambar gagal, harap coba lagi atau hubungi developer',
+                        'exception' => $e->getMessage()
+                    ], 422);
+                }
             }
-            // Set Default tax if null
             if ((!$req->has('enable_tax') || $req->enable_tax == '') && (!$req->has('tax_name') || $req->tax_name == '') && (!$req->has('tax_amount') || $req->tax_amount == '')) {
                 $req->enable_tax = '0';
                 $req->tax_name = 'Tidak Ada Pajak';
@@ -205,8 +201,10 @@ class CompanyController extends Controller
             EmailActivationHelper::setOutletMenuAccess($outlet);
             // create expense categories
             ExpenseCategoryHelper::insertPredefinedData($outlet->id);
+            // create outlet x uom
+            OutletXUomHelper::insertPredefinedData($outlet->id);
             try {
-                // Send E-mail
+                // send email
                 Mail::to($req->user_email)->send(new SuccessActivationEmail([
                     'name' => $req->user_name,
                     'purpose' => 'new-outlet',
@@ -226,48 +224,45 @@ class CompanyController extends Controller
     }
 
     // update outlet
-    public function updateOutlet(Request $req, $outlet_id)
+    public function updateOutlet(CreateNewOutletRequest $req, $outlet_id)
     {
-        $validator = $this->outletValidation($req, $outlet_id);
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            $outlet = Outlet::find($outlet_id);
-            if (!$outlet) {
-                return response()->make('', 204);
-            }
-            $filePath = 'kasair/image/outlet/dummy-img.png';
-            // upload image s3
-            if ($req->hasFile('image')) {
-                // delete old image
-                if ($outlet->image != $filePath) {
-                    if (Storage::disk('s3')->exists($outlet->image)) {
-                        Storage::disk('s3')->delete($outlet->image);
-                    }
+        $outlet = Outlet::find($outlet_id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $filePath = 'kasair/image/outlet/dummy-img.png';
+        if ($req->hasFile('image')) {
+            // delete old image
+            if ($outlet->image != $filePath) {
+                if (Storage::disk('s3')->exists($outlet->image)) {
+                    Storage::disk('s3')->delete($outlet->image);
                 }
-                $dt = Carbon::now();
-                $year = Carbon::parse($dt)->format('Y');
-                $month = Carbon::parse($dt)->format('m');
-                $image = $req->file('image');
-                $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
-                $compressedImg = Image::make($image->getRealPath());
-                $compressedImg->encode('jpg', 70);
-                $filePath = "kasair/" . $year . "/" . $month . "/images/outlet/" . $imageName;
-                Storage::disk('s3')->put($filePath, $compressedImg);
-                $outlet->image = $filePath;
             }
-            $outlet->name = $req->name;
-            $outlet->address = $req->address;
-            $outlet->phone = $req->phone;
-            $outlet->description = $req->has('description') ? $req->description : '';
-            $outlet->save();
-            // response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Outlet'
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+            $image = $req->file('image');
+            $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
+            $compressedImg = Image::make($image->getRealPath());
+            $compressedImg->encode('jpg', 50);
+            try {
+                // upload image s3
+                $filePath = StorageHelper::store("/images/outlet/", $imageName, $compressedImg, true);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'title' => 'warning',
+                    'message' => 'Proses upload gambar gagal, harap coba lagi atau hubungi developer',
+                    'exception' => $e->getMessage()
+                ], 422);
+            }
+            $outlet->image = $filePath;
         }
+        $outlet->name = $req->name;
+        $outlet->address = $req->address;
+        $outlet->phone = $req->phone;
+        $outlet->description = $req->has('description') ? $req->description : '';
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Outlet'
+        ]);
     }
 
 }

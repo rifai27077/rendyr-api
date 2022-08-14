@@ -6,162 +6,50 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
-
 class ProductRoomController extends Controller
 {
 
-    // Index Page
-    public function kitchen(Request $req)
+    // datatable
+    public function datatable(Request $req)
     {
-        try {
-            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type', 1)->get();
-
-            // dd($data);
-            // Query Data
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'product-room';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
-                ->addColumn('name', function ($data) {
-                    return $data->name;
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Product::with('productCategory:id,name')
+            ->select('products.*')
+            ->where([
+                ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['products.room_type', $req->has('room_type') ? $req->room_type : 1]
+            ]);
+        // default order
+        if (!$req->has('orders'))
+            $data = $data->orderBy('products.created_at', 'DESC');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->make(true);
     }
 
-    public function bar(Request $req)
+    // move product from kitchen to bar
+    public function moveToBar(Request $req)
     {
-        try {
-            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type', 2)->get();
-
-            // dd($data);
-            // Query Data
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'product-room';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
-                ->addColumn('name', function ($data) {
-                    return $data->name;
-                })
-                ->addColumn('category_name', function ($data) {
-                    return $data->productCategory->name;
-                })
-                ->addColumn('selling_type_name', function ($data) {
-                    return $data->sellingType->name;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        Product::whereIn('id', json_decode($req->items))->update([
+            'room_type' => 2
+        ]);
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil memindahkan produk'
+        ]);
     }
 
-    public function dataKitchen(Request $req)
+    // move product from bar to kitchen
+    public function moveToKitchen(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type', 1)->get();
-
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    public function dataBar(Request $req)
-    {
-        try {
-
-            // Query Data
-            $data = Product::where('outlet_id', $req->outlet_id)->where('room_type', 2)->get();
-
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Get 1 Data
-    public function get(Request $req, $id)
-    {
-        try {
-
-            // Query Data
-            $data = Product::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->first();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Update Data
-    public function updateKitchen(Request $req)
-    {
-
-        // Berhasil
-        try {
-            foreach (json_decode($req->dataId, true) as $value) {
-                $data = Product::whereId($value['id'])->first();
-                $data->room_type = 2;
-                $data->update();
-            }
-
-            return response()->json(['id' => $data->id], 200);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    // Update Data
-    public function updateBar(Request $req)
-    {
-
-        // Berhasil
-        try {
-            foreach (json_decode($req->dataId, true) as $value) {
-                $data = Product::whereId($value['id'])->first();
-                $data->room_type = 1;
-                $data->update();
-            }
-
-            return response()->json(['id' => $data->id], 200);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        Product::whereIn('id', json_decode($req->items))->update([
+            'room_type' => 1
+        ]);
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil memindahkan produk'
+        ]);
     }
 
 }

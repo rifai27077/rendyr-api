@@ -3,259 +3,135 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inventory;
-use App\Models\Product;
 use App\Models\ProductMaterial;
 use App\Models\StockJournal;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Database\Eloquent\Builder;
 use Yajra\DataTables\Facades\DataTables;
 
 class InventoryController extends Controller
 {
 
-    // Validation
-    public function validation($req)
-    {
-        return Validator::make($req->all(), [
-            'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'product_id' => 'required|numeric|exists:App\Models\Product,id',
-            'quantity' => 'required|numeric',
-            'unit_price' => 'required|numeric'
-        ]);
-    }
-
-
-    // Index Page Table
+    // datatable
     public function index(Request $req)
     {
-        try {
-            // Query Data
-            $data = Inventory::has('productMaterial')->where('outlet_id', $req->outlet_id);
-
-            if($req->has('maintain_stock') && $req->maintain_stock != ''){
-                $data = $data->whereHas('productMaterial', function(Builder $query) {
-                    $query->whereHas('productXProductMaterial', function(Builder $q) {
-                        $q->whereHas('product', function(Builder $item){
-                            $item->where('maintain_stock', 1);
-                        });
+        $data = Inventory::with('productMaterial:id,name,min_stock')->where('inventories.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->whereHas('productMaterial', function (Builder $productMaterial) use ($req) {
+                // filter name
+                if ($req->has('search') && $req->search != '')
+                    $productMaterial = $productMaterial->where('name', 'LIKE', "%$req->search%");
+                $productMaterial->whereHas('productXProductMaterial', function (Builder $productXProductMaterial) use ($req) {
+                    $productXProductMaterial->whereHas('product', function (Builder $product) use ($req) {
+                        // filter maintain_stock
+                        if ($req->has('maintain_stock') && $req->maintain_stock != '')
+                            $product->where('maintain_stock', $req->maintain_stock);
                     });
                 });
-            }
-
-            $data = $data->orderBy('created_at', 'DESC')->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'inventory';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
-                ->addColumn('stock_with_uom', function ($data) {
-                    return $data->quantity . ' ' . $data->uom->name;
-                })
-                ->addColumn('minimal_stock', function ($data) {
-                    return $data->productMaterial->min_stock . ' ' . $data->uom->name;
-                })
-                ->addColumn('min_stock', function ($data) {
-                    return $data->productMaterial->min_stock ?? 1;
-                })
-                ->addColumn('material_name', function ($data) {
-                    return $data->productMaterial->name;
-                })
-                ->addColumn('unit_price', function ($data) {
-                    return 'Rp ' . number_format($data->unit_price, 0, null, '.');
-                })
-                ->addColumn('stock', function ($data) {
-                    return $data->quantity;
-                })
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+            });
+        $data = $data->orderBy('inventories.created_at', 'DESC');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->addColumn('stock_with_uom', function ($data) {
+                if (fmod($data->quantity, 1) == 0.00) return intval($data->quantity) . ' ' . $data->uom->name;
+                else return number_format($data->quantity, 1) . ' ' . $data->uom->name;
+            })
+            ->addColumn('minimal_stock', function ($data) {
+                return $data->productMaterial->min_stock . ' ' . $data->uom->name ?? 'pcs';
+            })
+            ->addColumn('min_stock', function ($data) {
+                return $data->productMaterial->min_stock ?? 1;
+            })
+            ->addColumn('unit_price', function ($data) {
+                return 'Rp ' . number_format($data->unit_price, 0, null, '.');
+            })
+            ->addColumn('stock', function ($data) {
+                return $data->quantity;
+            })
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->orderColumn('stock_with_uom', function ($query, $order) {
+                $query->reorder('quantity', $order);
+            })
+            ->orderColumn('unit_price', function ($query, $order) {            $query->getQuery()->orders = [];
+                $query->reorder('unit_price', $order);
+            })
+            ->make(true);
     }
 
-
-    // Get 1 Row Data - Detail Page
+    // get
     public function get($id)
     {
-        try {
-
-            // Query Data
-            $data = Inventory::whereId($id)->has('productMaterial')->with('productMaterial')->with('productMaterial.uom')->first();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Inventory::whereId($id)->has('productMaterial')->with('productMaterial')->with('productMaterial.uom')->first();
+        return response()->json($data);
     }
 
-
-    // Get All Product for Select Option - Update Page
-    public function fetchProduct()
-    {
-        try {
-
-            // Query Data
-            $data = Product::has('inventory')->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
+    // fetch product material by outlet
     public function fetchProductByOutlet(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = ProductMaterial::has('inventory')->with('inventory')->where('outlet_id', $req->outlet_id)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = ProductMaterial::has('inventory')->with('inventory')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        return response()->json($data);
     }
 
-
-    // Material History
-    public function materialHistory(Request $req, $product_material_id)
+    // product / product material history datatable
+    public function materialHistory(Request $req, $productMaterialId)
     {
-        try {
-            $data = StockJournal::where([
-                ['outlet_id', $req->outlet_id],
-                ['product_material_id', $product_material_id]
-            ])->orderBy('created_at', 'DESC')->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->editColumn('quantity', function ($data) {
-                    if (fmod($data->quantity, 1) != 0.00) {
-                        return number_format($data->quantity, 1) . ' ' . $data->productMaterial->uom->name;
-                    } else {
-                        return intval($data->quantity) . ' ' . $data->productMaterial->uom->name;
-                    }
-                })
-                ->addColumn('product_material_name', function ($data) {
-                    return $data->productMaterial->name ?? '';
-                })
-                ->addColumn('source_name', function ($data) {
-                    if ($data->source_ref == 0) return 'Pembelian Stok';
-                    else if ($data->source_ref == 1) return 'Pengeluaran Stok';
-                    else if ($data->source_ref == 2) return 'Kasir';
-                    else return '';
-                })
-                ->addColumn('note', function ($data) {
-                    return $data->po->description ?? 'Tidak ada catatan';
-                })
-                ->addColumn('status', function ($data) {
-                    return $data->in_out == 0 ? 'Masuk' : 'Keluar';
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = StockJournal::where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['product_material_id', $productMaterialId]
+        ]);
+        // default order
+        if (!$req->has('order'))
+            $data = $data->orderBy('created_at', 'DESC');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->editColumn('quantity', function ($data) {
+                if (fmod($data->quantity, 1) != 0.00) return number_format($data->quantity, 1) . ' ' . $data->productMaterial->uom->name;
+                else return intval($data->quantity) . ' ' . $data->productMaterial->uom->name;
+            })
+            ->addColumn('product_material_name', function ($data) {
+                return $data->productMaterial->name ?? '';
+            })
+            ->addColumn('source_name', function ($data) {
+                if ($data->source_ref == 0) return 'Pembelian Stok';
+                else if ($data->source_ref == 1) return 'Pengeluaran Stok';
+                else if ($data->source_ref == 2) return 'Kasir';
+                else return '';
+            })
+            ->addColumn('note', function ($data) {
+                return $data->po->description ?? 'Tidak ada catatan';
+            })
+            ->addColumn('status', function ($data) {
+                return $data->in_out == 0 ? 'Masuk' : 'Keluar';
+            })
+            ->orderColumn('created_at', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('created_at', $order);
+            })
+            ->orderColumn('quantity', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('quantity', $order);
+            })
+            ->orderColumn('created_at', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('created_at', $order);
+            })
+            ->orderColumn('status', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('in_out', $order);
+            })
+            ->orderColumn('source_name', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('source_ref', $order);
+            })
+            ->orderColumn('reference_id', function ($query, $order) {
+                $query->getQuery()->orders = [];
+                $query->orderBy('reference_id', $order);
+            })
+            ->make(true);
     }
 
-
-    // Store Data
-    public function store(Request $req)
-    {
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-        // Berhasil
-        try {
-
-            // Query Insert Data
-            $inventory = Inventory::create($req->all());
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data',
-                'id' => $inventory->id
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Update Data
-    public function update(Request $req, $id)
-    {
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        // Berhasil
-        try {
-
-            // Query Update Data
-            $inventory = Inventory::whereId($id)->first();
-            $inventory->update($req->except('_method'));
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data',
-                'id' => $inventory->id
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-
-    // Delete Data
-    public function delete($id)
-    {
-        try {
-
-            // Delete Data
-            Inventory::whereId($id)->delete();
-
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data'
-            ]);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
-    }
 }

@@ -26,6 +26,7 @@ class EmailActivationHelper
         return Str::random(Constant::$COMPANY_REFERAL_LENGTH);
     }
 
+    // set outlet website images
     public static function setWebsiteImages()
     {
         $websiteImage = [];
@@ -37,19 +38,22 @@ class EmailActivationHelper
         return json_encode($websiteImage);
     }
 
+    // set outlet default feature settings
     public static function setfeatureSettings()
     {
-        $featureSetting = [];
-        $a = 1;
-        while ($a <= 12) {
-            array_push($featureSetting, [
-                'menu_group_id' => $a
-            ]);
-            $a++;
-        }
-        return json_encode($featureSetting);
+        // $featureSetting = [];
+        // $a = 1;
+        // while ($a <= 12) {
+        //     array_push($featureSetting, [
+        //         'menu_group_id' => $a
+        //     ]);
+        //     $a++;
+        // }
+        // return json_encode($featureSetting);
+        return "[1,1,1,1,1,1,1,1]";
     }
 
+    // set outlet default menu access
     public static function setOutletMenuAccess(Outlet $outlet)
     {
         $arr = [];
@@ -120,6 +124,8 @@ class EmailActivationHelper
             EmailActivationHelper::setOutletMenuAccess($outlet);
             // create expense categories
             ExpenseCategoryHelper::insertPredefinedData($outlet->id);
+            // create outlet x uom
+            OutletXUomHelper::insertPredefinedData($outlet->id);
             // create user, owner account
             if (!$email) {
                 $user->password = "";
@@ -158,7 +164,7 @@ class EmailActivationHelper
     }
 
     // completely delete account data and its related
-    public static function deleteAccountData($data)
+    public static function deleteAccountData(EmailActivationCode $data)
     {
         DB::transaction(function () use ($data) {
             // company
@@ -169,6 +175,8 @@ class EmailActivationHelper
             User::whereId($data->user_id)->delete();
             // user role
             UserXRole::where('user_id', $data->user_id)->delete();
+            // outlet menu access
+            OutletMenuAccess::where('outlet_id', $data->outlet_id)->delete();
         });
     }
 

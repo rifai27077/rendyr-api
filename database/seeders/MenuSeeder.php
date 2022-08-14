@@ -155,6 +155,7 @@ class MenuSeeder extends Seeder
 <p><b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p>'
         ]);
 
+        // deleted
         DB::table('menus')->insert([
             'name' => 'Kas Kecil',
             'menu_group_id' => 8,
@@ -162,7 +163,8 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/cashflow/',
             'icon_url' => 'fas fa-money-bill-wave',
             'android_icon' => '@drawable/ic_money_bill_wave_solid',
-            'order' => 1
+            'order' => 1,
+            'deleted_at' => date('Y-m-d H:i:s')
         ]);
 
         DB::table('menus')->insert([
@@ -345,7 +347,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Daftar Pegawai',
+            'name' => 'Daftar Pengguna',
             'menu_group_id' => 11,
             'menu_type_id' => 2,
             'navigation_to' => '/user-management/',
@@ -353,9 +355,9 @@ class MenuSeeder extends Seeder
             'android_icon' => '@drawable/ic_users_solid',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
-            <p> &emsp; <b> Menu Daftar Pegawai</b> bertujuan untuk menampilkan daftar pegawai pada outlet ini, dan juga bisa untuk menambahkan daftar pegawai yang akan bekerja di outlet ini. contoh daftar pegawai: pertama terdapat foto profile pegawai yang bersangkutan, lalu nama pegawai, email, peran pegawai, dan tanggal pegawai tersebut didaftarkan.    </p>
-            <p> <b>  langkah menambah daftar pegawai sebagai berikut: </b></p>
-            <p> klik menu daftar pegawai  → klik tambah  →  lalu isi form tambah pegawai→ klik simpan</p>
+            <p> &emsp; <b> Menu Daftar Pengguna</b> bertujuan untuk menampilkan daftar pengguna pada outlet ini, dan juga bisa untuk menambahkan daftar pengguna yang akan bekerja di outlet ini. contoh daftar pengguna: pertama terdapat foto profile pegawai yang bersangkutan, lalu nama pegawai, email, peran pegawai, dan tanggal pegawai tersebut didaftarkan.    </p>
+            <p> <b>  langkah menambah daftar pengguna sebagai berikut: </b></p>
+            <p> klik menu daftar pengguna  → klik tambah  →  lalu isi form tambah pegawai→ klik simpan</p>
             <p><b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p>'
         ]);
 
@@ -525,7 +527,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
             'navigation_to' => '/message-vendor/',
             'icon_url' => 'fas fa-envelope',
-            'order' => 3
+            'order' => 4
         ]);
 
         DB::table('menus')->insert([
@@ -1160,7 +1162,7 @@ class MenuSeeder extends Seeder
             'order' => 9
         ]);
 
-        // access right
+        // uom setting
         DB::table('menus')->insert([
             'name' => 'Atur Satuan Produk',
             'menu_group_id' => Constant::$GROUP_PENGATURAN,
@@ -1169,6 +1171,16 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fas fa-balance-scale',
             'android_icon' => '@drawable/ic_cogs_solid',
             'order' => 10
+        ]);
+
+        // announcement
+        DB::table('menus')->insert([
+            'name' => 'Pengumuman',
+            'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
+            'navigation_to' => '/announcement/',
+            'icon_url' => 'fad fa-bullhorn',
+            'order' => 3
         ]);
 
     }

@@ -554,4 +554,17 @@ class CashierHelper
         $referalCode->save();
     }
 
+    // check order items print destination (kitchen / bar)
+    public static function getItemsPrintDestination($items) {
+        $arrProductId = [];
+        foreach ($items as $item) {
+            array_push($arrProductId, $item['product_id']);
+        }
+        return Product::whereIn('id', $arrProductId)
+            ->select('room_type')
+            ->groupBy('room_type')
+            ->get()
+            ->pluck('room_type');
+    }
+
 }

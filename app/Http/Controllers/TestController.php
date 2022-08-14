@@ -15,6 +15,23 @@ class TestController extends Controller
         return 'API TEST';
     }
 
+    public function getOutletDoesntHaveBilling()
+    {
+        $data = Outlet::select(
+            'id',
+            'company_id',
+            'name',
+            'store_type',
+            'phone',
+            'address',
+            'interaction_status',
+            'description',
+        )
+        ->with('owner:outlet_id,name,email,phone')
+        ->doesntHave('billings');
+        return response()->json(['query' => $data->toSql()]);
+    }
+
     public function seedOutletMenuAccess()
     {
         $outletIds = Outlet::select('id')->where('id', '!=', 1)->get()->pluck('id');

@@ -78,11 +78,11 @@ class MenuController extends Controller
         return response()->json($data);
     }
 
-    // Get hint
+    // get menu hint
     public function getHint($id)
     {
-        $text = Menu::select('description')->find($id)->description ?? 'Belum ada Info';
-        return response()->json($text, 200);
+        $hint = Menu::select('description')->find($id)->description ?? 'Belum ada Info';
+        return response()->json(['hint' => $hint], 200);
     }
 
 }

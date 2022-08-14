@@ -25,8 +25,8 @@ $api->version('v1', function ($api) {
             $api->post('/logout/{user_id}', 'AuthController@signOut');
 
             // resetpasswordcontroller
-            $api->post('/auth/reset-password/send-reset-password-email', 'ResetPasswordController@sendResetPasswordEmail');
-            $api->post('/auth/reset-password', 'ResetPasswordController@resetPassword');
+            $api->post('/reset-password/send-reset-password-email', 'ResetPasswordController@sendResetPasswordEmail');
+            $api->post('/reset-password', 'ResetPasswordController@resetPassword');
 
             // loginsplashscreencontroller
             $api->get('/splash-screen/get-selected-image', 'LoginSplashScreenController@getSelectedImage');
@@ -42,12 +42,12 @@ $api->version('v1', function ($api) {
             // selfservicecontroller - TODO
             $api->get('/no-auth/fetch-products', 'SelfServiceController@fetchProduct');
             $api->get('/no-auth/fetch-product-categories', 'ProductCategoryController@fetch');
-            $api->get('/no-auth/get-outlet/', 'OutletController@index');
+            $api->get('/no-auth/get-outlet/', 'OutletController@getDetailedData');
             $api->post('/no-auth/make-order/', 'SelfServiceController@makeOrder');
             $api->get('/no-auth/get-product-variant/{product_id}', 'SelfServiceController@getProductVarian');
         });
 
-        $api->group(['middleware' => ['client', 'cors']], function () use ($api) {
+        $api->group(['middleware' => ['auth', 'cors']], function () use ($api) {
 
             // absencecontroller - TODO
             $api->get('/user-absence/{id}', 'AbsenceController@users');
@@ -61,8 +61,8 @@ $api->version('v1', function ($api) {
             $api->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
             // resetoutletpincontroller
-            $api->post('/auth/reset-outlet-pin/verification-code', 'ResetOutletPinController@sendVerificationCode');
-            $api->post('/auth/reset-outlet-pin', 'ResetOutletPinController@resetOutletPin');
+            $api->post('/reset-outlet-pin/verification-code', 'ResetOutletPinController@sendResetOutletPinEmail');
+            $api->post('/reset-outlet-pin', 'ResetOutletPinController@resetOutletPin');
 
             // bankcontroller
             $api->get('/banks', 'BankController@index');
@@ -72,7 +72,7 @@ $api->version('v1', function ($api) {
             $api->put('/bank/{id}', 'BankController@update');
             $api->delete('/bank/{id}', 'BankController@delete');
 
-            // xenditcontroller TODO
+            // xenditpaymentmethodcontroller - TODO
             $api->get('/xendit-payment-methods', 'XenditPaymentMethodController@index');
             $api->get('/xendit-payment-methods/fetch', 'XenditPaymentMethodController@fetch');
             $api->get('/xendit-payment-method/{id}', 'XenditPaymentMethodController@get');
@@ -80,7 +80,7 @@ $api->version('v1', function ($api) {
             $api->put('/xendit-payment-method/{id}', 'XenditPaymentMethodController@update');
             $api->delete('/xendit-payment-method/{id}', 'XenditPaymentMethodController@delete');
 
-            // billingcontroller
+            // billingcontroller - TODO
             // $api->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
             // Get Unconfirmed Billing For vendor
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
@@ -119,69 +119,33 @@ $api->version('v1', function ($api) {
             $api->put('/cashflow/{id}', 'CashFlowController@update');
             $api->delete('/cashflow/{id}', 'CashFlowController@delete');
 
-
-            /**
-             * Cashier Route
-             */
-
-            // Get Product Table Mode
-            $api->get('/cashier/get-product-table-mode', 'ProductController@getProductTableMode');
-            // Use Coupon
+            // cashiercontroller - TODO
             $api->post('/cashier/use-coupon', 'CashierController@useCoupon');
-            // Use Referal Code
             $api->post('/cashier/use-referal-code', 'CashierController@useReferalCode');
-            // Store / Save Order Data
             $api->post('/cashier', 'CashierController@store');
-            // Update Previously Saved Order Data
             $api->put('/cashier/{orderId}', 'CashierController@update');
-            // Checkout Order
             $api->post('/cashier/checkout', 'CashierController@checkout');
-            // Checkout Previously Saved Order Data
             $api->put('/cashier/checkout/{orderId}', 'CashierController@checkoutSavedOrder');
 
-
-            /**
-             * Coupon Route
-             */
-
-            // Index Page
+            // couponcontroller
             $api->get('/coupons', 'CouponController@datatable');
-            // Create Page
             $api->post('/coupon', 'CouponController@store');
-            // Update Page
             $api->put('/coupon/{id}', 'CouponController@update');
-            // Other
             $api->get('/coupons/fetch', 'CouponController@fetch');
-            // Delete Data
             $api->delete('/coupon/{id}', 'CouponController@delete');
-            // Detail Page
             $api->get('/coupon/{id}', 'CouponController@get');
-            // Chart
             $api->get('/coupons/chart/{outletId}/total-order', 'CouponController@getChartCount');
             $api->get('/coupons/chart/{outletId}/total-price', 'CouponController@getChartPrice');
 
-
-            /**
-             * Commission Route
-             */
-
-            // Index Page
+            // commissioncontroller
             $api->get('/commissions/datatable', 'CommissionController@datatable');
-            // Other
             $api->get('/commissions/fetch', 'CommissionController@fetch');
-            // Detail Page
             $api->get('/commission/{id}', 'CommissionController@getComplete');
-            // Create Page
             $api->post('/commission', 'CommissionController@store');
-            // Update Page
             $api->put('/commission/{id}', 'CommissionController@update');
-            // Delete Data
             $api->delete('/commission/{id}', 'CommissionController@delete');
 
-
-            /**
-             * Company Route
-             */
+            // companycontroller
             $api->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
             $api->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
             $api->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
@@ -189,44 +153,23 @@ $api->version('v1', function ($api) {
             $api->post('/company/store-outlet/', 'CompanyController@storeOutlet');
             $api->put('/company/update-outlet/{outlet_id}', 'CompanyController@updateOutlet');
 
-
-            /**
-             * Customer Type Route
-             */
-
-            // Index Page
+            // customertypecontroller
             $api->get('/customer-types', 'CustomerTypeController@index');
-            // Detail Page
             $api->get('/customer-type/{id}', 'CustomerTypeController@get');
-            // Create Page
             $api->post('/customer-type', 'CustomerTypeController@store');
-            // Update Page
             $api->put('/customer-type/{id}', 'CustomerTypeController@update');
-            // Delete Data
             $api->delete('/customer-type/{id}', 'CustomerTypeController@delete');
-            // Other
             $api->get('/customer-types/fetch', 'CustomerTypeController@fetch');
 
-
-            /**
-             * Customer Route
-             */
-
-            // Index Page
+            // customercontroller - TODO
             $api->get('/customers', 'CustomerController@index');
-            // Create Page
             $api->post('/customer', 'CustomerController@store');
-            // Update Page
             $api->put('/customer/{id}', 'CustomerController@update');
-            // Delete
             $api->delete('/customer/{id}', 'CustomerController@delete');
-            // Other
             $api->get('/customers/fetch', 'CustomerController@fetch');
-            // Detail Page
             $api->get('/customer/{id}', 'CustomerController@get');
             $api->get('/customer/order-history/{customer_id}', 'CustomerController@orderHistory');
             $api->get('/customer/order-detail-history/{order_id}', 'CustomerController@orderDetailHistory');
-            // chart
             $api->get('/customers/chart/total-order/{outletId}', 'CustomerController@getChartTotalOrder');
             $api->get('/customers/chart/shopping-amount/{outletId}', 'CustomerController@getChartShoppingAmount');
 
@@ -278,92 +221,43 @@ $api->version('v1', function ($api) {
             // get first outlet by company
             $api->get('/central-get-outlet-dashboard', 'CentralDashboardController@getOutletFirst');
 
-
-            /**
-             * Expense Route
-             */
-
-            // Expense Index Page
+            // expensecontroller
             $api->get('/expenses', 'ExpenseController@index');
-            // expense history
             $api->get('/expenses/history/{id}', 'ExpenseController@history');
-            // summary
             $api->get('/expense/summary/{id}', 'ExpenseController@summary');
-            // Store Data
             $api->post('/expense', 'ExpenseController@store');
-            // Update Data
             $api->put('/expense/{id}', 'ExpenseController@update');
-            // Delete Data
             $api->delete('/expense/{id}', 'ExpenseController@delete');
-            // Get All Data
             $api->get('/expenses/fetch', 'ExpenseController@fetch');
-            // Get One Row Data
             $api->get('/expense/{id}', 'ExpenseController@get');
-            // chart
             $api->get('/expenses/chart/categories/{outletId}', 'ExpenseController@getChartCategories');
             $api->get('/expenses/chart/time-series/{outletId}', 'ExpenseController@getChartTimeSeries');
 
-            /**
-             * Expense Category Route
-             */
-
-            // Expense Index Page
+            // expensecategorycontroller
             $api->get('/expense-categories', 'ExpenseCategoryController@index');
-            // Get All Data
             $api->get('/expense-categories/fetch', 'ExpenseCategoryController@fetch');
             $api->get('/expense-categories/fetch-by-outlet/{outletId}', 'ExpenseCategoryController@fetchByOutletId');
-            // Get One Row Data
             $api->get('/expense-category/{id}', 'ExpenseCategoryController@getById');
-            // Get General Data
             $api->get('/expense-categories/fetch-general-categories/{outletId}', 'ExpenseCategoryController@fetchGeneralCategories');
-            // get category by id
             $api->get('/get-category', 'ExpenseCategoryController@get');
-            // Store Data
             $api->post('/expense-category', 'ExpenseCategoryController@store');
-            // Update Data
             $api->put('/expense-category/{id}', 'ExpenseCategoryController@update');
-            // Delete Data
             $api->delete('/expense-category/{id}', 'ExpenseCategoryController@delete');
 
-
-            /**
-             * Inventory Route
-             */
-
-            // Index Page
+            // inventorycontroller
             $api->get('/inventories', 'InventoryController@index');
-            // Create Page
-            $api->post('/inventory', 'InventoryController@store');
-            // Delete Data
-            $api->delete('/inventory/{id}', 'InventoryController@delete');
-            // Update Page
-            $api->put('/inventory/{id}', 'InventoryController@update');
-            $api->get('/inventory/products/all', 'InventoryController@fetchProduct');
             $api->get('/inventory/products', 'InventoryController@fetchProductByOutlet');
-            // Detail Page
             $api->get('/inventory/{id}', 'InventoryController@get');
-            $api->get('/inventory/material-history/{product_material_id}', 'InventoryController@materialHistory');
+            $api->get('/inventory/material-history/{productMaterialId}', 'InventoryController@materialHistory');
 
-
-            /**
-             * Invoice Route
-             */
-
-            // index page datatable
+            // invoicecontroller
             $api->get('/invoices', 'InvoiceController@index');
-            // generate number
             $api->get('/invoice/generate-number', 'InvoiceController@generateNumber');
-            // get print data
             $api->get('/invoice/get-detailed-data/{id}', 'InvoiceController@getDetailedData');
-            // store
             $api->post('/invoice', 'InvoiceController@store');
-            // void
             $api->put('/invoice/void/{id}', 'InvoiceController@void');
-            // checkout
             $api->post('/invoice/checkout/{id}', 'InvoiceController@checkout');
-            // get
             $api->get('/invoice/{id}', 'InvoiceController@get');
-            // update
             $api->put('/invoice/{id}', 'InvoiceController@update');
 
 
@@ -378,10 +272,7 @@ $api->version('v1', function ($api) {
             // Send Invoice
             $api->post('/invoice-outlet/send-invoice/{id}', 'InvoiceOutletController@sendInvoice');
 
-
-            /**
-             * Marketing Partner
-             */
+            // marketingpartnercontroller
             $api->get('/marketing-partners', 'MarketingPartnerController@index');
             $api->get('/marketing-partners/fetch', 'MarketingPartnerController@fetch');
             $api->get('/marketing-partner/{id}', 'MarketingPartnerController@get');
@@ -389,10 +280,7 @@ $api->version('v1', function ($api) {
             $api->put('/marketing-partner/{id}', 'MarketingPartnerController@update');
             $api->delete('/marketing-partner/{id}', 'MarketingPartnerController@delete');
 
-
-            /**
-             * Marketing Referal Code
-             */
+            // referalcodecontroller
             $api->get('/referal-codes', 'ReferalCodeController@index');
             $api->get('/referal-codes/fetch', 'ReferalCodeController@fetch');
             $api->get('/referal-code/{id}', 'ReferalCodeController@get');
@@ -400,10 +288,7 @@ $api->version('v1', function ($api) {
             $api->put('/referal-code/{id}', 'ReferalCodeController@update');
             $api->delete('/referal-code/{id}', 'ReferalCodeController@delete');
 
-
-            /**
-             * Marketing Fee History
-             */
+            // marketingfeehistorycontroller
             $api->get('/marketing-fee-histories/{marketing_partner_id}', 'MarketingFeeHistoryController@index');
             $api->get('/marketing-fee-histories/line-graphic/{outletId}/{marketing_partner_id}', 'MarketingFeeHistoryController@lineGraphic');
             $api->post('/marketing-fee-history/claim-profit/{marketing_partner_id}', 'MarketingFeeHistoryController@claimProfit');
@@ -441,19 +326,14 @@ $api->version('v1', function ($api) {
             $api->get('/manage-company-referal/{id}', 'ManageCompanyReferalController@get');
             $api->post('/manage-company-referal/claim-fee/{company_id}', 'ManageCompanyReferalController@claimProfit');
 
-            /**
-             * Membership Route
-             */
+            // membershipcontroller
             $api->get('/memberships', 'MembershipController@index');
             $api->get('/membership/{id}', 'MembershipController@get');
             $api->post('/membership', 'MembershipController@store');
             $api->post('/membership/claim-point/{id}', 'MembershipController@claimPoint');
             $api->delete('/membership/{id}', 'MembershipController@delete');
 
-
-            /**
-             * Membership Type Route
-             */
+            // membershiptypecontroller
             $api->get('/membership-types/fetch', 'MembershipTypeController@fetch');
 
 
@@ -603,137 +483,88 @@ $api->version('v1', function ($api) {
             // get order detail by it self id
             $api->get('/order/order-detail/by-id/{id}', 'OrderController@getOrderDetailById');
 
+            // orderdetailcontroller
+            $api->get('order-details/get-datatable-by-product/{productId}', 'OrderDetailController@getDataTableByProductId');
+            $api->get('order-details/get-graphic-by-product/{productId}', 'OrderDetailController@getGraphicByProductId');
+            $api->get('/order-details/general-graphic/year', 'OrderDetailController@generalGraphicYear');
+            $api->get('/order-details/general-graphic/month', 'OrderDetailController@generalGraphicMonth');
+            $api->get('/order-details/general-graphic/category', 'OrderDetailController@generalGraphicCategory');
+            $api->get('/order-details/general-graphic/category/month', 'OrderDetailController@generalGraphicCategoryMonth');
+            $api->get('/order-details/general-graphic-by-product-month/{productId}', 'OrderDetailController@graphicByProductIdMonth');
+            $api->get('/order-details/general-graphic-by-product-year/{productId}', 'OrderDetailController@graphicByProductIdYear');
 
-            /**
-             * Sales Order / Order Transaction Route
-             */
-
-            // index page
+            // ordertransactioncontroller
             $api->get('/order-transactions', 'OrderTransactionController@index');
-            // generate number
             $api->get('/order-transaction/generate-number', 'OrderTransactionController@generateNumber');
-            // get
             $api->get('/order-transaction/{id}', 'OrderTransactionController@get');
-            // store
             $api->post('/order-transaction', 'OrderTransactionController@store');
-            // update
             $api->put('/order-transaction/{id}', 'OrderTransactionController@update');
-            // void
             $api->delete('/order-transaction/{id}', 'OrderTransactionController@void');
 
-
-            /**
-             * Order Type Route
-             */
-
-            // Order Type Delivery Validation
+            // ordertypecontroller - TODO
             $api->post('/order-type/delivery-validation', 'OrderTypeController@deliveryValidation');
-            // Order Type Service Validation
             $api->post('/order-type/service-validation', 'OrderTypeController@serviceValidation');
-            // Order Type Reservation Validation
             $api->post('/order-type/reservation-validation', 'OrderTypeController@reservationValidation');
-            // Get Order Types for General POS APP
             $api->get('/order-types/fetch-general', 'OrderTypeController@fetchGeneral');
-            // Get Order Types for Kasair APP
             $api->get('/order-types/fetch-kasair', 'OrderTypeController@fetchKasair');
 
-
-            /**
-             * Order Reservation Route
-             */
-
-            // Get All Data for DataTable
+            // orderreservationcontroller - TODO
             $api->get('/order-reservations', 'OrderReservationController@index');
             $api->get('/order-reservations/fetch', 'OrderReservationController@fetch');
-            // Store Reservation Data
             $api->post('/order-reservation', 'OrderReservationController@store');
-            // Change Reservation Status
             $api->put('/order-reservation/change-status', 'OrderReservationController@changeStatus');
 
-            /**
-             * Online Reseller Route
-             */
-            // datatable
+            // onlineresellercontroller
             $api->get('/online-resellers', 'OnlineResellerController@datatable');
-            // fetch
             $api->get('/online-resellers/fetch', 'OnlineResellerController@fetch');
             $api->get('/online-resellers/fetch-by-product/{productId}', 'OnlineResellerController@fetchByProduct');
 
-
-            /**
-             * Outlet Route
-             */
-
-            // Outlet Info
+            // outletcontroller - TODO
             $api->get('/info-outlet', 'OutletController@index');
-            // Outlet Qr Code
+            $api->get('/outlet/get-detailed/{id}', 'OutletController@getDetailedData');
+            $api->get('/outlet/get-printers-name/{id}', 'OutletController@getPrintersName');
             $api->get('/outlet/get-qr-code/{id}', 'OutletController@getQrCode');
             $api->put('/outlet/set-qr-code/{id}', 'OutletController@setQrCode');
-            // Get Outlet Website Image
             $api->get('/outlet/get-website-image/{id}', 'OutletController@getWebsiteImage');
             $api->put('/outlet/set-website-marque/{id}', 'OutletController@setWebsiteMarque');
-            // Get Outlet
+            $api->get('/outlet/get-image/{id}', 'OutletController@getImage');
+            $api->get('/outlet/get-base64-image/{id}', 'OutletController@getBase64Image');
             $api->get('/outlet/{id}', 'OutletController@get');
-            // Update Outlet
             $api->put('/outlet/{id}', 'OutletController@update');
-            // Outlet Printer
             $api->put('/outlet/set-printer/{id}', 'OutletController@setPrinter');
             $api->put('/outlet/set-cashier-printer/{id}', 'OutletController@setCashierPrinter');
             $api->put('/outlet/set-first-printer/{id}', 'OutletController@setFirstPrinter');
             $api->put('/outlet/set-second-printer/{id}', 'OutletController@setSecondPrinter');
             $api->get('/outlet/get-printer-preference/{id}', 'OutletController@getPrinterPreference');
-            // Delete outlet
             $api->delete('/outlet/{id}', 'OutletController@delete');
-            // Change Outlet Status (Open / Close)
             $api->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
-            // get data closing outlet
             $api->get('/outlet/get-closing/{outletId}/{closingId}', 'OutletController@getClosing');
-            // Change Outlet Pin
             $api->put('/outlet/change-pin/{id}', 'OutletController@changePin');
-            // Validate Outlet Pin
             $api->post('/outlet/validate-pin/{id}', 'OutletController@validatePin');
             $api->put('/outlet/tax-and-discount-setting/{id}', 'OutletController@taxAndDiscountSetting');
             $api->put('/outlet/change-website-image/{id}', 'OutletController@changeWebsiteImage');
             $api->put('/outlet/set-feature/{id}', 'OutletController@setFeature');
             $api->put('/outlet/delete-website-image/{id}', 'OutletController@deleteWebsiteImage');
-            // Set Latitude & longitude
             $api->put('/outlet/set-location/{id}', 'OutletController@setLocation');
 
-            /**
-             * Closing report
-             */
-
-            //  index
+            // closingreportcontroller
             $api->get('/closing-report', 'ClosingReportController@index');
 
-
-            /**
-             * Payment Method Route
-             */
-
-            // Index Page
+            // paymentmethodcontroller
             $api->get('/payment-methods', 'PaymentMethodController@index');
-            // Detail Page
             $api->get('/payment-method/{id}', 'PaymentMethodController@get');
-            // Create Page
             $api->post('/payment-method', 'PaymentMethodController@store');
-            // Update Page
             $api->put('/payment-method/{id}', 'PaymentMethodController@update');
-            // Delete Data
             $api->delete('/payment-method/{id}', 'PaymentMethodController@delete');
-            // Other
             $api->get('/payment-methods/fetch', 'PaymentMethodController@fetch');
-            $api->get('/payment-methods/invoice-fetch', 'PaymentMethodController@fetchInvoice');
             $api->get('/payment-methods/quotation-fetch', 'PaymentMethodController@quotationFetch');
             $api->get('/payment-methods/fetch-e-wallet', 'PaymentMethodController@fetchEWallet');
             $api->get('/payment-methods/fetch-other-payment-methods', 'PaymentMethodController@fetchOtherPaymentMethod');
             $api->get('/payment-method/outlet/{outletId}', 'PaymentMethodController@getByOutlet');
             $api->get('/payment-method/fetch-by-outlet/{outletId}', 'PaymentMethodController@fetchByOutlet');
 
-
-            // Payment Route
+            // paymentcontroller
             $api->get('/payments', 'PaymentController@index');
-            $api->get('/payment/tables', 'PaymentController@indexTable');
             $api->get('/payment/{id}', 'PaymentController@get');
             $api->get('/payment/summary/{id}', 'PaymentController@summary');
             $api->get('/payment/history/{id}', 'PaymentController@getHistory');
@@ -741,8 +572,7 @@ $api->version('v1', function ($api) {
             $api->put('/payment/{id}', 'PaymentController@update');
             $api->delete('/payment/{id}', 'PaymentController@delete');
 
-
-            // Payment Type Route
+            // sellingtypecontroller
             $api->get('/selling-types', 'SellingTypeController@index');
             $api->get('/selling-types/fetch', 'SellingTypeController@fetch');
             $api->get('/selling-type/{id}', 'SellingTypeController@get');
@@ -750,243 +580,113 @@ $api->version('v1', function ($api) {
             $api->put('/selling-type/{id}', 'SellingTypeController@update');
             $api->delete('/selling-type/{id}', 'SellingTypeController@delete');
 
-
-            /**
-             * Payroll Route
-             */
-
-            // Index Page
+            // payrollcontroller
             $api->get('/payrolls', 'PayrollController@index');
-            // Detail Page
-            $api->get('/payroll/{id}', 'PayrollController@get');
-            // Create Page
-            $api->post('/payroll', 'PayrollController@store');
-            // Update Page
-            $api->put('/payroll/{id}', 'PayrollController@update');
-            // Delete Data
-            $api->delete('/payroll/{id}', 'PayrollController@delete');
-            // Get All Payroll Based On Outlet Id
             $api->get('/payrolls/fetch', 'PayrollController@fetch');
-            // Get User Who is not Paid Yet This Month
-            $api->get('/payroll/get-user-to-paid/{outlet_id}', 'PayrollController@getUserToPaid');
+            $api->get('/payroll/{id}', 'PayrollController@get');
+            $api->post('/payroll', 'PayrollController@store');
 
-
-            /**
-             * Product Category Route
-             */
-
-            // Index Page
+            // productcategorycontroller
             $api->get('/product-categories', 'ProductCategoryController@index');
-            // Detail Page
-            $api->get('/product-category/{id}', 'ProductCategoryController@get');
-            // Create Page
-            $api->post('/product-category', 'ProductCategoryController@store');
-            // Update Page
-            $api->put('/product-category/{id}', 'ProductCategoryController@update');
-            // Delete Data
-            $api->delete('/product-category/{id}', 'ProductCategoryController@delete');
-            // Other
             $api->get('/product-categories/fetch', 'ProductCategoryController@fetch');
+            $api->get('/product-categories/fetch-name', 'ProductCategoryController@fetchName');
+            $api->get('/product-category/{id}', 'ProductCategoryController@get');
+            $api->post('/product-category', 'ProductCategoryController@store');
+            $api->put('/product-category/{id}', 'ProductCategoryController@update');
+            $api->delete('/product-category/{id}', 'ProductCategoryController@delete');
 
-
-
-            /**
-             * Product Route
-             */
-
-            // Index Page
+            // productcontroller
             $api->get('/products', 'ProductController@index');
-            // look up product for selling return
-            $api->get('/products/selling-return', 'ProductController@indexSellingReturn');
-            // index look up
-            $api->get('/product-look-up', 'ProductController@indexLookUp');
-            // Create Page
+            $api->get('/products/fetch', 'ProductController@fetch');
+            $api->get('/products/get-datatable-non-bundle', 'ProductController@getDataTableNonBundle');
+            $api->get('/products/get-datatable-by-product-material/{productMaterialId}', 'ProductController@getDataTableByProductMaterialId');
             $api->post('/product', 'ProductController@store');
-            // Copy Page
             $api->post('/product/copy', 'ProductController@copy');
-            // import from csv
             $api->post('/product/import', 'ProductController@import');
-            // Update Page
             $api->put('/product/activate-recipe', 'ProductController@activateRecipe');
             $api->put('/product/non-activate-recipe/{id}', 'ProductController@nonActivateRecipe');
             $api->put('/product/{id}', 'ProductController@update');
-            // Delete Data
             $api->delete('/product/{id}', 'ProductController@delete');
-            $api->get('/products/get-no-promo/{promo_id}', 'ProductController@getNoPromo');
-            // Other
             $api->get('/products/get-best-sell', 'ProductController@bestSell');
-            $api->get('/products/get-product-has-product-material', 'ProductController@getProductHasProductMaterial');
-            $api->get('/products/get-no-product-material', 'ProductController@getNoProductMaterial');
-            $api->get('/products/get-unbundled', 'ProductController@getUnbundledDataTable');
-            $api->get('/products/all', 'ProductController@all');
-
-            // graphic
-            $api->get('/products/general-graphic', 'ProductController@generalGraphic');
-            // graphic per line
-            $api->get('/products/graphic-per-line/outlet/{outletId}/product/{productId}/month', 'ProductController@lineGraphicMonth');
-            $api->get('/products/graphic-per-line/outlet/{outletId}/product/{productId}/year', 'ProductController@lineGraphicYear');
-            // graphic general product and category products
-            $api->get('/products/general-graphic/year', 'ProductController@generalGraphicYear');
-            $api->get('/products/general-graphic/month', 'ProductController@generalGraphicMonth');
-            $api->get('/products/general-graphic/category', 'ProductController@generalGraphicCategory');
-            $api->get('/products/general-graphic/category/month', 'ProductController@generalGraphicCategoryMonth');
-
-            $api->get('/products/fetch', 'ProductController@fetch');
-            $api->get('/products/fetch-other-products', 'ProductController@fetchOtherProduct');
-            $api->get('/other-products', 'ProductController@otherProductDataTable');
-            // Detail Page
+            $api->get('/products/get-has-product-material', 'ProductController@getHasProductMaterial');
+            $api->get('/products/get-has-no-product-material', 'ProductController@getHasNoProductMaterial');
             $api->get('/product/{id}', 'ProductController@get');
-            $api->get('/product/get-for-master/{id}', 'ProductController@getForMaster');
-            $api->get('/product/order-history/{id}', 'ProductController@orderHistory');
-            $api->get('/product/graphic-history/{id}', 'ProductController@graphicHistory');
-            // Sementara
-            $api->get('/product-varian/get-product-varian/{product_id}', 'ProductController@getProductVarian');
+            $api->get('/product/get-detailed/{id}', 'ProductController@getDetailedData');
+            // DO NOT DELETE - FOR ANDROID USAGE (TO BE REMOVED LATER) - TODO
             $api->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');
-            $api->get('/select-product-varian', 'ProductController@selectProductVarian');
-            $api->post('/store-product-varian-relation', 'ProductController@storeProductVarian');
-            $api->put('/change-product-varian-additinal-price', 'ProductController@changeProductVarianAdditionalPrice');
-            $api->delete('/delete-product-varian-relation', 'ProductController@deleteProductVarian');
 
-            /**
-             * Product Status
-             */
-
-            // Kitchen Page
-            $api->get('/product-statuses', 'ProductStatusController@index');
-            $api->get('/product-statuses-datas', 'ProductStatusController@datas');
-            $api->get('/product-statuses/{id}', 'ProductStatusController@get');
-            $api->put('/product-statuses/{id}', 'ProductStatusController@update');
-
-            // Kitchen Page
-            $api->get('/product-statuses-bar', 'ProductStatusBarController@index');
-            $api->get('/product-statuses-datas-bar', 'ProductStatusBarController@datas');
-            $api->get('/product-statuses-bar/{id}', 'ProductStatusBarController@get');
-            $api->put('/product-statuses-bar/{id}', 'ProductStatusBarController@update');
-
-            /**
-             * Product Rooms
-             */
-
-            // Index Page
-            $api->get('/product-rooms-kitchen', 'ProductRoomController@kitchen');
-            $api->get('/product-rooms-bar', 'ProductRoomController@bar');
-            $api->get('/product-rooms-data-kitchen', 'ProductRoomController@dataKitchen');
-            $api->get('/product-rooms-data-bar', 'ProductRoomController@dataBar');
-            $api->get('/product-rooms/{id}', 'ProductRoomController@get');
-            // $api->put('/product-rooms/{id}', 'ProductRoomController@update');
-            $api->post('/product-rooms-edit-kitchen', 'ProductRoomController@updateKitchen');
-            $api->post('/product-rooms-edit-bar', 'ProductRoomController@updateBar');
-
-
-            /**
-             * Product Material Route
-             */
-
-            // Index Page
-            $api->get('/product-materials/get-product-recipe', 'ProductMaterialController@getRecipeDataTable');
-            $api->get('/product-materials/get-product-material', 'ProductMaterialController@getMaterialDataTable');
-            $api->get('/product-materials/get-material', 'ProductMaterialController@getMaterial');
-            $api->get('/product-materials/get-receipe', 'ProductMaterialController@getReceipe');
-            $api->get('/product-materials/get-code', 'ProductMaterialController@getCode');
-            // Create Page
-            $api->post('/product-material', 'ProductMaterialController@store');
-            // Update Page
-            $api->put('/product-material/{id}', 'ProductMaterialController@update');
-            // Detail Page
-            $api->get('/product-material/{id}', 'ProductMaterialController@get');
-            $api->get('/get-product-of-product-material-datatable/{id}', 'ProductMaterialController@getProductOfProductMaterialDataTable');
-            // Delete Page
-            $api->delete('/product-material/{id}', 'ProductMaterialController@delete');
-            // Material To Select in Product Detail Page
-            $api->get('/select-product-material', 'ProductMaterialController@selectProductMaterial');
-            // Material To Display in Product Detail Page
-            $api->get('/product-material/get-product-material/{id}', 'ProductMaterialController@getProductMaterial');
-            // Sum Start Price Product
-            $api->get('/get-product-start-price/{product_id}', 'ProductMaterialController@getProductStartPrice');
-            // Save Product Material Relation
-            $api->post('/store-product-material-relation', 'ProductMaterialController@storeProductMaterial');
-            // Delete Product Material Relation
-            $api->delete('/delete-product-material-relation', 'ProductMaterialController@deleteProductMaterial');
-            // Change Product Material Quantity for Product
-            $api->put('/change-product-material-quantity', 'ProductMaterialController@changeProductMaterialQuantity');
-            // Other
-            $api->get('/product-materials/fetch', 'ProductMaterialController@fetch');
-
-            /**
-             * Transfer Stock Route
-             */
-            $api->post('/transfer-stock', 'TransferStockController@store');
-
-            /**
-             * Product Variance
-             */
-            // get data table
+            // productvariancecontroller
             $api->get('/product-variances', 'ProductVarianceController@index');
-            // fetch
             $api->get('/product-variances/fetch', 'ProductVarianceController@fetch');
-            // fetch by product
             $api->get('/product-variances/fetch-by-product/{productId}', 'ProductVarianceController@fetchByProduct');
-            // get
             $api->get('/product-variance/{id}', 'ProductVarianceController@get');
-            // store
             $api->post('/product-variance', 'ProductVarianceController@store');
-            // update
             $api->put('/product-variance/{id}', 'ProductVarianceController@update');
-            // delete
             $api->delete('/product-variance/{id}', 'ProductVarianceController@delete');
 
-            /**
-             * Profile Route
-             */
+            // productxproductvariancecontroller - TODO
+            $api->get('/product-x-product-variance/get-by-product/{productId}', 'ProductXProductVarianceController@getByProductid');
+            $api->get('/product-x-product-variance/get-datatable-by-product/{productId}', 'ProductXProductVarianceController@getDatatableByProductId');
+            $api->post('/product-x-product-variance', 'ProductXProductVarianceController@store');
+            $api->put('/product-x-product-variance/update-additional-price', 'ProductXProductVarianceController@updateAdditionalPrice');
+            $api->delete('/product-x-product-variance', 'ProductXProductVarianceController@delete');
 
-            // Update Profile
+            // productstatuscontroller
+            $api->get('/product-statuses', 'ProductStatusController@index');
+            $api->get('/product-statuses/fetch', 'ProductStatusController@fetch');
+            $api->get('/product-statuses/{orderDetailId}', 'ProductStatusController@get');
+            $api->put('/product-statuses/{orderDetailId}', 'ProductStatusController@updateProductStatus');
+
+            // productroomcontroller
+            $api->get('/product-rooms', 'ProductRoomController@datatable');
+            $api->post('/product-rooms/move-from-kitchen-to-bar', 'ProductRoomController@moveToBar');
+            $api->post('/product-rooms/move-from-bar-to-kitchen', 'ProductRoomController@moveToKitchen');
+
+            // productmaterialcontroller
+            $api->get('/product-materials/get-product-recipe', 'ProductMaterialController@getRecipeDataTable');
+            $api->get('/product-materials/get-product-material', 'ProductMaterialController@getMaterialDataTable');
+            $api->get('/product-materials/get-datatable-unused-by-product/{productId}', 'ProductMaterialController@getDataTableUnusedByProductId');
+            $api->get('/product-materials/get-datatable-by-product/{productId}', 'ProductMaterialController@getDataTableByProductId');
+            $api->get('/product-materials/get-code', 'ProductMaterialController@getCode');
+            $api->get('/product-materials/fetch', 'ProductMaterialController@fetch');
+            $api->get('/product-material/{id}', 'ProductMaterialController@get');
+            $api->post('/product-material', 'ProductMaterialController@store');
+            $api->put('/product-material/{id}', 'ProductMaterialController@update');
+            $api->delete('/product-material/{id}', 'ProductMaterialController@delete');
+
+            // productxproductmaterialcontroller
+            $api->get('/product-x-product-material/get-product-start-price/{productId}', 'ProductXProductMaterialController@getProductStartPrice');
+            $api->post('/product-x-product-material', 'ProductXProductMaterialController@store');
+            $api->put('/product-x-product-material/change-usage-quantity/{productMaterialId}/{productId}', 'ProductXProductMaterialController@changeUsageQuantity');
+            $api->delete('/product-x-product-material/{productMaterialId}/{productId}', 'ProductXProductMaterialController@delete');
+
+            // transferstockcontroller
+            $api->post('/transfer-stock', 'TransferStockController@store');
+
+            // profilecontroller - TODO
             $api->put('/profile/update/{id}', 'ProfileController@update');
-            // Change Password
             $api->put('/profile/change-password/{id}', 'ProfileController@changePassword');
 
-
-            /**
-             * Promo Route
-             */
-
-            // Index Page
+            // promocontroller
             $api->get('/promos', 'PromoController@datatable');
-            // Create Page
             $api->post('/promo', 'PromoController@store');
-            // Add Product
             $api->post('/promo/add-product/{id}', 'PromoController@addProduct');
-            // Update Page
             $api->put('/promo/{id}', 'PromoController@update');
             $api->put('/promo/remove-product/{id}', 'PromoController@removeProduct');
-            // Delete Data
             $api->delete('/promo/{id}', 'PromoController@delete');
-            // Other
             $api->get('/promos/fetch', 'PromoController@fetch');
-            // Detail Page
             $api->get('/promo/get-products/{id}', 'PromoController@detail');
             $api->get('/promo/{id}', 'PromoController@get');
-            // chart
             $api->get('/promos/chart/{outletId}/total-order', 'PromoController@getChartOrder');
             $api->get('/promos/chart/{outletId}/total-price', 'PromoController@getChartPrice');
 
-
-            /**
-             * Promo Type Route
-             */
-
-            // Index Page
+            // promotypecontroller - TODO
             $api->get('/promo-types', 'PromoTypeController@index');
-            // Detail Page
             $api->get('/promo-type/{id}', 'PromoTypeController@get');
-            // Create Page
             $api->post('/promo-type', 'PromoTypeController@store');
-            // Update Page
             $api->put('/promo-type/{id}', 'PromoTypeController@update');
-            // Delete Data
             $api->delete('/promo-type/{id}', 'PromoTypeController@delete');
-            // Other
             $api->get('/promo-types/fetch', 'PromoTypeController@fetch');
-
 
             // Purchase Order Route
             $api->get('/purchase-order-recipe', 'PoController@getRecipeDataTable');
@@ -1207,18 +907,10 @@ $api->version('v1', function ($api) {
             $api->put('/sale-order/{id}', 'SaleOrderController@update');
             $api->delete('/sale-order/{id}', 'SaleOrderController@delete');
 
-
-            /**
-             * SplashScreen Route
-             */
-
-            // Get All Data
+            // loginsplashscreencontroller
             $api->get('/splash-screens', 'LoginSplashScreenController@fetch');
-            // Store Data
             $api->post('/splash-screen', 'LoginSplashScreenController@store');
-            // Delete Data
             $api->delete('/splash-screen/{id}', 'LoginSplashScreenController@delete');
-            // Get Selected Image to Display
             $api->get('/splash-screen/set-selected-image/{id}', 'LoginSplashScreenController@setSelectedImage');
 
 
@@ -1341,31 +1033,22 @@ $api->version('v1', function ($api) {
              * User Route
              */
 
-            // Index Page
+            // usercontroller - TODO
             $api->get('/users', 'UserController@index');
-            // Create Page
+            $api->get('/users/get-for-payroll-datatable', 'UserController@getForPayrollDatatable');
             $api->post('/user', 'UserController@store');
-            // Update Page
+            $api->put('/user/set-fcm-token/{id}', 'UserController@setFcmToken');
             $api->put('/user/{id}', 'UserController@update');
-            // Delete Page
             $api->delete('/user/{id}', 'UserController@delete');
-            // Get User By Outlet ID
             $api->get('/users/fetch', 'UserController@fetch');
-            // Get User By ID
             $api->get('/user-data/{id}', 'UserController@get');
-            // get user employee datatable
             $api->get('/user/get-employee-datatable', 'UserController@getEmployeeDataTable');
-            // get user employee for product commission
             $api->get('/user/get-commission-by-product/{productId}', 'UserController@getCommissionByProduct');
             $api->get('/user/fetch-commission-by-product/{productId}', 'UserController@fetchCommissionByProduct');
-            // get user employee
             $api->get('/user/fetch-employee', 'UserController@fetchEmployee');
-            // Get User With `Pengantar` Role
             $api->get('/user/get-delivery-agent', 'UserController@getDeliveryAgentDataTable');
             $api->get('/user/fetch-delivery-agent', 'UserController@fetchDeliveryAgent');
-            // Get User Who is not Paid Yet This Month
             $api->get('/user/get-user-to-paid', 'UserController@getUserToPaid');
-            // get user by employee id
             $api->get('/user/get-by-employee', 'UserController@getByEmployee');
 
             /**
@@ -1482,7 +1165,7 @@ $api->version('v1', function ($api) {
             $api->delete('/stock-opname/{id}', 'StockOpnameController@delete');
             // Other
             $api->get('/stock-opnames/fetch', 'StockOpnameController@fetch');
-            
+
             /**
              * Stock Opname Route
              */
@@ -1567,26 +1250,14 @@ $api->version('v1', function ($api) {
             $api->get('/delivery-orders/fetch', 'DeliveryOrderController@fetch');
             $api->get('/delivery-orders/get-invoice/order/{orderId}', 'DeliveryOrderController@getInvoiceByOrder');
 
-
-            /**
-             * Selling Return
-             */
-
-            //  index
+            // sellingreturncontroller
             $api->get('/selling-returns', 'SellingReturnController@index');
-            // detail
+            $api->get('/selling-returns/fetch', 'SellingReturnController@fetch');
             $api->get('/selling-return/{id}', 'SellingReturnController@get');
-            // fetch
-            $api->get('/selling-return', 'SellingReturnController@fetch');
-            // insert
-            $api->post('/selling-returns', 'SellingReturnController@store');
-            // update stock
+            $api->post('/selling-return', 'SellingReturnController@store');
             $api->put('/selling-return/update-stock/{id}', 'SellingReturnController@turnBackStock');
-            // update
             $api->put('/selling-return/{id}', 'SellingReturnController@update');
-            // delete
             $api->delete('/selling-returns/{id}', 'SellingReturnController@delete');
-
 
             /**
              * Usage Route
@@ -1620,14 +1291,19 @@ $api->version('v1', function ($api) {
         // API test route
         $api->get('/', 'Controller@welcome');
         $api->get('/test', 'TestController@index');
-        $api->get('/seed-expense', 'TestController@seedExpenseCategory');
-        $api->get('/seed-uom', 'TestController@seedOutletXUom');
         $api->get('/try', 'trysort@index');
 
         // get server time
         $api->get('/server-time', function () {
             return response()->json([
                 "server_time" => date('Y-m-d H:i:s')
+            ]);
+        });
+
+        // get base64 encoded kasair logo
+        $api->get('/base64-kasair-logo', function () {
+            return response()->json([
+                'image' => base64_encode(file_get_contents(env('KASAIR_LOGO')))
             ]);
         });
 

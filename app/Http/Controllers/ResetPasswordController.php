@@ -62,7 +62,7 @@ class ResetPasswordController extends Controller
         // invalid code
         if (!$activate)
             return response()->json([
-                'invalid' => true,
+                'exception' => true,
                 'title' => 'Gagal',
                 'message' => 'Kode Tidak Valid',
             ], 422);
@@ -70,7 +70,7 @@ class ResetPasswordController extends Controller
         if (date('Y-m-d') > $activate->expired_at) {
             $activate->delete();
             return response()->json([
-                'expired' => true,
+                'exception ' => true,
                 'title' => 'error',
                 'message' => 'Kode Sudah Kadaluarsa',
             ], 422);

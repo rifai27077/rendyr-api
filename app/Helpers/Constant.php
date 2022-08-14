@@ -68,4 +68,10 @@ class Constant
     public static $AUTH_LOGIN = false;
     public static $AUTH_ACTIVATION = true;
 
+    // KASAIR URL
+    public static $KASAIR_URL = "https://kasair.id";
+
+    // unused menu_id
+    public static $UNUSED_MENU_IDS = [11];
+
 }

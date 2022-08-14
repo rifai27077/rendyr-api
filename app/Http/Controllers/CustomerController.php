@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Util;
 use App\Models\Customer;
 use App\Models\Membership;
 use App\Models\OrderDetail;
@@ -50,212 +51,168 @@ class CustomerController extends Controller
     // datatable
     public function index(Request $req)
     {
-        try {
-            $data = Customer::where([
-                ['customers.outlet_id', $req->outlet_id],
-                ['customers.id', '!=', 1]
-            ]);
-            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
-            }
-            if ($req->has('purpose') && $req->purpose == 'select') {
-                $data->doesntHave('membership');
-            }
-            if ($req->has('excepts') && $req->excepts != '') {
-                $data->whereNotIn('customers.id', $req->excepts);
-            }
-            if ($req->has('customer_type_id') && $req->customer_type_id != '') {
-                $data = $data->where('customer_type_id', $req->customer_type_id);
-            }
-            if ($req->has('loyalFilter') && is_numeric($req->loyalFilter)) {
-                if ($req->loyalFilter == 1) {
-                    $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                        ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
-                        ->orderBy('total_spending', 'DESC')->take(20);
-                } else if ($req->loyalFilter == 2) {
-                    $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                        ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
-                        ->orderBy('total_spending', 'DESC')->take(50);
-                } else if ($req->loyalFilter == 3) {
-                    $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                        ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
-                        ->orderBy('total_spending', 'DESC')->take(100);
-                }
-            } else {
-                $data = $data->orderBy('created_at', 'DESC');
-            }
-            // Query Data
-            return DataTables::eloquent($data)
-                ->addIndexColumn()
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->addColumn('is_membership', function ($data) {
-                    return $data->membership ? true : false;
-                })
-                ->addColumn('membership', function ($data) {
-                    return $data->membership ? $data->membership->id : false;
-                })
-                ->addColumn('customer_type_name', function ($data) {
-                    return $data->customerType->name ?? '';
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        $data = Customer::where([
+            ['customers.outlet_id', $req->outlet_id],
+            ['customers.id', '!=', 1]
+        ]);
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
+            $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
         }
+        if ($req->has('purpose') && $req->purpose == 'select') {
+            $data->doesntHave('membership');
+        }
+        if ($req->has('excepts') && $req->excepts != '') {
+            $data->whereNotIn('customers.id', $req->excepts);
+        }
+        if ($req->has('customer_type_id') && $req->customer_type_id != '') {
+            $data = $data->where('customer_type_id', $req->customer_type_id);
+        }
+        if ($req->has('loyalFilter') && is_numeric($req->loyalFilter)) {
+            if ($req->loyalFilter == 1) {
+                $take = 20;
+            } else if ($req->loyalFilter == 2) {
+                $take = 50;
+            } else if ($req->loyalFilter == 3) {
+                $take = 100;
+            }
+            $data = $data->join('payments', 'payments.customer_id', 'customers.id')
+                    ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
+                    ->orderBy('total_spending', 'DESC')->take($take);
+        } else {
+            $data = $data->orderBy('created_at', 'DESC');
+        }
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->addColumn('is_membership', function ($data) {
+                return $data->membership ? true : false;
+            })
+            ->addColumn('membership', function ($data) {
+                return $data->membership ? $data->membership->id : false;
+            })
+            ->addColumn('customer_type_name', function ($data) {
+                return $data->customerType->name ?? '';
+            })
+            ->make(true);
     }
 
     // fetch
     public function fetch(Request $req)
     {
-        try {
-            $data = Customer::where([
-                ['id', '!=', 1],
-                ['outlet_id', $req->outlet_id],
-                ['name', 'like', "%$req->search%"],
-            ])->with('customerType:id,name', 'membership:customer_id,id');
-            // get count
-            $count = $data->count();
-            // paginate
-            if ($req->has('paginate') && $req->paginate == "true") {
-                $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-                $data = $data->skip($skip)->take($req->limit)->get();
-            } else {
-                $data = $data->get();
-            }
-            // Return JSON
-            return response()->json([
-                'total_row' => $count,
-                'data' => $data
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        $whereArr = [
+            ['id', '!=', 1],
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+        ];
+        if ($req->has('search') && $req->search != '') {
+            array_push($whereArr, [['name', 'like', "%$req->search%"]]);
         }
+        $data = Customer::where($whereArr)
+            ->with('customerType:id,name', 'membership:customer_id,id');
+        // get count
+        $count = $data->count();
+        // paginate
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
+        }
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // get
     public function get(Request $req, $id)
     {
-        try {
-            $data = Customer::with('membership', 'membership.membershipType')->find($id);
-            if (!$data) {
-                return response()->make('', 204);
-            }
-            $data->is_customer_type_deleted = $data->customerType != null ? $data->customerType->trashed() : false;
-            $data->customer_type_name = $data->customerType->name ?? '';
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Customer::with('membership', 'membership.membershipType')->find($id);
+        if (!$data)
+            return response()->make('', 204);
+        $data->is_customer_type_deleted = $data->customerType != null ? $data->customerType->trashed() : false;
+        $data->customer_type_name = $data->customerType->name ?? '';
+        // response
+        return response()->json($data);
     }
 
-    // Order History DataTable
+    // order history
     public function orderHistory($customer_id)
     {
-        try {
-            // Query Data
-            $data = Payment::has('paymentMethod')->where('customer_id', $customer_id)->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->editColumn('total_amount', function ($data) {
-                    return 'Rp ' . number_format($data->total_amount);
-                })
-                ->editColumn('coupon_amount', function ($data) {
-                    return 'Rp ' . number_format($data->coupon_amount);
-                })
-                ->addColumn('order_coupon_name', function ($data) {
-                    return $data->order->coupon_name;
-                })
-                ->addColumn('action', function ($data) {
-                    return view('component.customer_order_history_action_column', compact('data'))->render();
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = Payment::has('paymentMethod')->where('customer_id', $customer_id)->get();
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('formated_created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->editColumn('total_amount', function ($data) {
+                return 'Rp ' . number_format($data->total_amount);
+            })
+            ->editColumn('coupon_amount', function ($data) {
+                return 'Rp ' . number_format($data->coupon_amount);
+            })
+            ->addColumn('order_coupon_name', function ($data) {
+                return $data->order->coupon_name;
+            })
+            ->addColumn('action', function ($data) {
+                return view('component.customer_order_history_action_column', compact('data'))->render();
+            })
+            ->make(true);
     }
 
-    // Detail Page - for Order Detail History Modal
+    // order detail history
     public function orderDetailHistory(Request $req, $order_id)
     {
-        try {
-            // Query Data
-            $data = OrderDetail::where('order_id', $req->order_id)->get();
-            return DataTables::of($data)
-                ->addIndexColumn()
-
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->editColumn('amount', function ($data) {
-                    return 'Rp ' . number_format($data->amount);
-                })
-                ->editColumn('promo_amount', function ($data) {
-                    return 'Rp ' . number_format($data->promo_amount);
-                })
-                ->addColumn('final_amount', function ($data) {
-                    return 'Rp ' . number_format($data->total_amount);
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = OrderDetail::where('order_id', $order_id)->get();
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->editColumn('amount', function ($data) {
+                return 'Rp ' . number_format($data->amount);
+            })
+            ->editColumn('promo_amount', function ($data) {
+                return 'Rp ' . number_format($data->promo_amount);
+            })
+            ->addColumn('final_amount', function ($data) {
+                return 'Rp ' . number_format($data->total_amount);
+            })
+            ->make(true);
     }
 
-    // Get Chart Total Order
+    // chart total order
     public function getChartTotalOrder(Request $req, $outletId)
     {
-        try {
-            // $order = Order::selectRaw('count(*) as count_id, coupon_id, coupon_name',)
-            //     ->whereIn('coupon_id', $coupon->pluck('id'))
-            //     ->groupBy('coupon_id')
-            //     ->get();
-
-            $customer = Payment::where('payments.outlet_id', $outletId);
-            $customer = $customer->whereHas('customer', function (Builder $query) {
-                $query->where('name', '!=', 'Walk in Customer');
-            });
-
-
-            $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
-            $customer = $customer->selectRaw('COUNT(*) as total_order, customer_id, customers.name')
-                ->groupBy('customer_id')->orderBy('total_order', 'DESC')->take(50)->get();
-
-            // $customer = $customer->orderBy('order', 'DESC')->take(50)->get();
-            $data = ['value' => [], 'data' => $customer->pluck('total_order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
-            return $data;
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $customer = Payment::where('payments.outlet_id', $outletId);
+        $customer = $customer->whereHas('customer', function (Builder $query) {
+            // $query->where('name', '!=', 'Walk in Customer');
+            $query->where('id', '!=', '1')->orWhere('name', '!=', 'Walk in Customer');
+        });
+        $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
+        $customer = $customer->selectRaw('COUNT(*) as total_order, customer_id, customers.name')
+            ->groupBy('customer_id')->orderBy('total_order', 'DESC')->take(50)->get();
+        // response
+        $data = ['value' => [], 'data' => $customer->pluck('total_order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
+        return $data;
     }
 
-    // Get Chart Shopping Amount
+    // chart shopping amount
     public function getChartShoppingAmount(Request $req, $outletId)
     {
-        try {
-            // Query Data
-            // $customer = Customer::where('outlet_id', $outletId)->where('name', '!=', 'Walk in Customer');
-            // $customer = $customer->orderBy('shopping_amount', 'DESC')->take(50)->get();
-
-            $customer = Payment::where('payments.outlet_id', $outletId);
-            $customer = $customer->whereHas('customer', function (Builder $query) {
-                $query->where('name', '!=', 'Walk in Customer');
-            });
-
-
-            $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
-            $customer = $customer->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.name')
-                ->groupBy('customer_id')->orderBy('shopping_amount', 'DESC')->take(50)->get();
-
-            $data = ['value' => [], 'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
-            return $data;
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $customer = Payment::where('payments.outlet_id', $outletId);
+        $customer = $customer->whereHas('customer', function (Builder $query) {
+            // $query->where('name', '!=', 'Walk in Customer');
+            $query->where('id', '!=', '1')->orWhere('name', '!=', 'Walk in Customer');
+        });
+        $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
+        $customer = $customer->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.name')
+            ->groupBy('customer_id')->orderBy('shopping_amount', 'DESC')->take(50)->get();
+        // response
+        $data = ['value' => [], 'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
+        return $data;
     }
 
     // store
@@ -263,30 +220,25 @@ class CustomerController extends Controller
     {
         // validation
         $validator = $this->validation($req);
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            // insert
-            $customer = new Customer;
-            $customer->outlet_id = $req->outlet_id;
-            if ($req->has('customer_type_id') && $req->customer_type_id != 0 && $req->customer_type_id != '') {
-                $customer->customer_type_id = $req->customer_type_id;
-            }
-            $customer->name = $req->name;
-            $customer->email = $req->has('email') ? $req->email : '';
-            $customer->phone = $req->phone;
-            $customer->address = $req->has('address') ? $req->address : '';
-            $customer->description = $req->has('description') ? $req->description : '';
-            $customer->save();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
-                'name' => $customer->name,
-                'id' => $customer->id
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        if ($validator->fails())
+            return response()->json($validator->errors(), 422);
+        $customer = new Customer;
+        $customer->outlet_id = $req->outlet_id;
+        if ($req->has('customer_type_id') && $req->customer_type_id != 0 && $req->customer_type_id != '')
+            $customer->customer_type_id = $req->customer_type_id;
+        $customer->name = $req->name;
+        $customer->phone = $req->phone;
+        $customer->email = $req->has('email') ? $req->email : '';
+        $customer->address = $req->has('address') ? Util::cleanText($req->address) : '';
+        $customer->description = $req->has('description') ? Util::cleanText($req->description) : '';
+        $customer->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menambah Data!',
+            'name' => $customer->name,
+            'id' => $customer->id
+        ]);
     }
 
     // update
@@ -295,43 +247,44 @@ class CustomerController extends Controller
         // validation
         $validator = $this->validation($req, $id);
         if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            // update
-            $customer = Customer::whereId($id)->first();
-            $customer->customer_type_id = $req->has('customer_type_id') && $req->customer_type_id != '' ? $req->customer_type_id : null;
-            $customer->name = $req->name;
-            $customer->email = $req->has('email') ? $req->email : '';
-            $customer->phone = $req->phone;
-            $customer->address = $req->has('address') ? $req->address : $customer->address;
-            $customer->description = $req->has('description') ? $req->description : $customer->description;
-            $customer->save();
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!',
-                'id' => $customer->id
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        // update
+        $customer = Customer::find($id);
+        if (!$customer)
+            return response()->make('', 204);
+        $customer->customer_type_id = $req->has('customer_type_id') && $req->customer_type_id != '' ? $req->customer_type_id : null;
+        $customer->name = $req->name;
+        $customer->email = $req->has('email') ? $req->email : '';
+        $customer->phone = $req->phone;
+        if ($req->has('address'))
+            $customer->address = Util::cleanText($req->address);
+        if ($req->has('description'))
+            $customer->description = Util::cleanText($req->description);
+        $customer->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Data!',
+            'id' => $customer->id
+        ]);
     }
 
     // delete
     public function delete($id)
     {
-        try {
-            DB::transaction(function () use ($id) {
-                Customer::whereId($id)->delete();
-                Membership::where('customer_id', $id)->delete();
-            });
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menghapus Data!'
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        DB::transaction(function () use ($id) {
+            $customer = Customer::find($id);
+            if (!$customer)
+                return response()->make('', 204);
+            $customer->delete();
+            $membership = Membership::where('customer_id', $id);
+            if ($membership->count() != 0)
+                $membership->delete();
+        });
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menghapus Data!'
+        ]);
     }
 
 }

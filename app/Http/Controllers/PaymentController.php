@@ -32,54 +32,26 @@ class PaymentController extends Controller
         ]);
     }
 
-
-    // Get All Data
-    public function index()
+    // datatable
+    public function index(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = Payment::all();
-
-            // Return JSON
-            return response()->json($data);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
+        $data = Payment::where('outlet_id', $req->outlet_id)->orderBy('id', "DESC");
+        // filter date
+        if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
+            $data = $data->whereDate('created_at', '>=', $req->startDate)
+                ->whereDate('created_at', '<=', $req->endDate);
         }
-    }
-
-    // Get All Data
-    public function indexTable(Request $req)
-    {
-        try {
-
-            // Query Data
-            $data = Payment::where('outlet_id',$req->outlet_id)->orderBy('id',"DESC");
-
-            if ($req->has('endDate') && $req->has('startDate')) {
-                $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
-            }
-
-            if($req->has('dataKey') &&  $req->keyPayment != ""){
-                $data->where('payment_code','LIKE','%'.$req->keyPayment.'%');
-            }
-
-            // Return JSON
-            return DataTables::of($data->get())
+        // filter payment code
+        if ($req->has('dataKey') &&  $req->keyPayment != "") {
+            $data = $data->where('payment_code', 'LIKE', "%$req->keyPayment%");
+        }
+        // response
+        return DataTables::eloquent($data)
             ->addIndexColumn()
-            // ->addColumn('action', function ($data) use ($req) {
-            //     $url = 'payments';
-            //     $outlet_id = $req->outlet_id;
-            //     return view('component.expense_action_column', compact('data', 'url', 'outlet_id'))->render();
-            // })
             ->editColumn('payment_code', function ($data) {
                 return $data->payment_code;
             })
-            ->editColumn('payment_date', function ($data) {
+            ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
             ->editColumn('total_amount', function ($data) {
@@ -87,26 +59,21 @@ class PaymentController extends Controller
             })
             ->editColumn('notes', function ($data) {
                 $source = "Kasir";
-                if(substr($data->code,0,3) == "SO-"){
+                if (substr($data->code, 0, 3) == "SO-") {
                     $source = "Back Office";
-                }else{
+                } else {
                     $source = "Kasir";
                 }
-
                 return $source;
             })
             ->editColumn('final_amount', function ($data) {
                 return 'Rp ' . number_format($data->final_amount, 0, null, '.');
             })
-            ->rawColumns(['action'])
+            // ->orderColumn('total_amount', function ($query, $order) {
+            //     $query->getQuery()->orders = [];
+            //     $query->orderBy('total_amount')
+            // })
             ->make(true);
-
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-
-        }
     }
 
 
@@ -120,12 +87,10 @@ class PaymentController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -135,57 +100,55 @@ class PaymentController extends Controller
         try {
 
             // Query Data
-            $data = Payment::where('payment_method_id',$id)->where('outlet_id',$req->outlet_id);
+            $data = Payment::where('payment_method_id', $id)->where('outlet_id', $req->outlet_id);
 
-            if ($req->has('endDate') && $req->has('startDate')) {
+            if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
                 $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // Return JSON
             return DataTables::of($data->get())
-            ->addIndexColumn()
-            ->addColumn('action', function ($data) use ($req) {
-                $url = 'payments';
-                $outlet_id = $req->outlet_id;
-                return view('component.expense_action_column', compact('data', 'url', 'outlet_id'))->render();
-            })
-            ->editColumn('payment_date', function ($data) {
-                return date('d-m-Y', strtotime($data->created_at));
-            })
-            ->editColumn('total_amount', function ($data) {
-                return 'Rp ' . number_format($data->total_amount, 0, null, '.');
-            })
-            ->editColumn('notes', function ($data) {
-                $source = "Kasir";
-                if(substr($data->code,0,3) == "SO-"){
-                    $source = "Back Office";
-                }else{
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) use ($req) {
+                    $url = 'payments';
+                    $outlet_id = $req->outlet_id;
+                    return view('component.expense_action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
+                ->editColumn('payment_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->editColumn('total_amount', function ($data) {
+                    return 'Rp ' . number_format($data->total_amount, 0, null, '.');
+                })
+                ->editColumn('notes', function ($data) {
                     $source = "Kasir";
-                }
+                    if (substr($data->code, 0, 3) == "SO-") {
+                        $source = "Back Office";
+                    } else {
+                        $source = "Kasir";
+                    }
 
-                return $source;
-            })
-            ->editColumn('final_amount', function ($data) {
-                return 'Rp ' . number_format($data->final_amount, 0, null, '.');
-            })
-            ->rawColumns(['action'])
-            ->make(true);
-
+                    return $source;
+                })
+                ->editColumn('final_amount', function ($data) {
+                    return 'Rp ' . number_format($data->final_amount, 0, null, '.');
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
     // summary
-    public function summary(Request $req,$id)
+    public function summary(Request $req, $id)
     {
 
-        $data = Payment::where('payment_method_id',$id)->where('outlet_id',$req->outlet_id);
+        $data = Payment::where('payment_method_id', $id)->where('outlet_id', $req->outlet_id);
 
-        if ($req->has('endDate') && $req->has('startDate')) {
+        if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
             $data->where('created_at', '>=', Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'))->where('created_at', '<=', Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s'));
         }
         $data = $data->selectRaw('SUM(final_amount) as amount')->get();
@@ -215,12 +178,10 @@ class PaymentController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!'
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -247,12 +208,10 @@ class PaymentController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Mengubah Data!',
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -270,13 +229,10 @@ class PaymentController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Menghapus Data!',
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
-
 }
