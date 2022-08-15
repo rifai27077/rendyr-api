@@ -84,7 +84,7 @@ class SellingReportHelper
         // } else {
         //     $topCount = 0;
         // }
-        
+
         // if (isset($top->product_id)) {
         //     $topCount = OrderDetail::where('product_id', $top->product_id)->whereHas('order', function (Builder $query) {
         //         $query->where('workstate_id', 2);
@@ -99,7 +99,7 @@ class SellingReportHelper
             $query->where('workstate_id', 2);
         // })->select('product_name', 'final_amount', 'product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->limit(1)->first();
         })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount) as final_amount,product_id')->groupBy('product_id')->orderByRaw('COUNT(*) ASC')->where('deleted_at', null)->limit(1)->first();
-        
+
         // if (isset($bottom->product_id)) {
         //     $bottomCount = OrderDetail::where('product_id', $bottom->product_id)->whereHas('order', function (Builder $query) {
         //         $query->where('workstate_id', 2);
@@ -355,4 +355,5 @@ class SellingReportHelper
         $report->difference = abs($report->system_total_amount - $report->actual_total_amount);
         $report->save();
     }
+
 }

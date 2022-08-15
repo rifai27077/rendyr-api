@@ -11,14 +11,12 @@ use App\Models\User;
 use App\Models\UserXRole;
 use Illuminate\Http\Request;
 use App\Models\Employee;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Intervention\Image\ImageManagerStatic as Image;
 
 class UserController extends Controller
@@ -51,11 +49,11 @@ class UserController extends Controller
     public function index(Request $req)
     {
         try {
+            $excepts = [$req->user_id, 2];
             $data = User::where([
                 ['outlet_id', $req->outlet_id],
-                ['id', '!=', $req->user_id],
                 ['is_owner', 0]
-            ]);
+            ])->whereNotIn('id', $excepts);
             // filter date
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->whereBetween('created_at', [$req->startDate, $req->endDate]);

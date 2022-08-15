@@ -74,7 +74,7 @@ class XenditController extends Controller
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => $amountXendit,
-                
+
                 // 'amount' => 100
             ];
             $createInvoice = \Xendit\Invoice::create($params);
@@ -386,10 +386,8 @@ class XenditController extends Controller
                         ]);
 
                         // give fee to referal code owner - TODO
-                        if($bill->has('subscription_package_id')){
-                            if ($bill->subscription_package_id != 1) {
-                                BillingHelper::addReferalFee($bill);
-                            }
+                        if ($bill->subscription_package_id != 1) {
+                            BillingHelper::addReferalFee($bill);
                         }
 
                         // Set Billing Status
