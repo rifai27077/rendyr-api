@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\SeedExpenseCategoryJob;
 use App\Jobs\SeedOutletMenuAccessJob;
 use App\Jobs\SeedOutletXUomJob;
+use App\Models\OrderDetail;
 use App\Models\Outlet;
 
 class TestController extends Controller
@@ -12,7 +13,24 @@ class TestController extends Controller
 
     public function index()
     {
-        return 'API TEST';
+        // return 'API TEST';
+        $last_capital = 0;
+        $data = OrderDetail::Join('products', 'products.id', '=', 'order_details.product_id')
+                    ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                    ->where('orders.workstate_id', 2)
+                    ->where('orders.outlet_id', 2)
+                    ->where('orders.deleted_at', null)
+                    // ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                    ->get();
+
+                
+                foreach ($data as $key => $val) {
+                    $a = intVal($val->product->productXProductMaterials->first()->productMaterial->inventory->unit_price) ?? 0;
+                    $last_capital += ($a * $val->quantity); 
+                }
+                return  $last_capital;
+
     }
 
     public function getOutletDoesntHaveBilling()
