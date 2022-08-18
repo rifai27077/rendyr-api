@@ -293,10 +293,10 @@ class OutletController extends Controller
             SellingReportHelper::insertOpeningReport($req, $id);
         } else {
             SellingReportHelper::insertClosingReport($req, $id);
-            if ($req->print_report == 1) {
+            if ($req->has('print_report') && $req->print_report == 1) {
                 $reportData = SellingReportHelper::getClosingReport($id);
             }
-            if ($req->send_report == 1) {
+            if ($req->has('send_report') && $req->send_report == 1) {
                 $order = SellingReportHelper::getTodaySelling($outlet->id);
                 // get owner email
                 $owner = User::where([

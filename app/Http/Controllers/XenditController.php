@@ -74,7 +74,7 @@ class XenditController extends Controller
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => $amountXendit,
-                
+
                 // 'amount' => 100
             ];
             $createInvoice = \Xendit\Invoice::create($params);

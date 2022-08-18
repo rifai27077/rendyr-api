@@ -23,7 +23,7 @@ class ProductXProductMaterialController extends Controller
     }
 
     // store
-    public function storeProductMaterial(ProductXProductMaterialRequest $req)
+    public function store(ProductXProductMaterialRequest $req)
     {
         $inventory = Inventory::where('product_material_id', $req->has('product_material_id') ? $req->product_material_id : 0)->first();
         if (!$inventory)

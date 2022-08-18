@@ -24,10 +24,14 @@ class ChangeOutletStatusRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
+            'status' => 'required',
             'password' => ['required', new OutletPin($this->route()[2]['id'])],
             'actual_cash' => 'nullable'
         ];
+        if ($this->has('status') && $this->status == 0)
+            $rules['actual_cash'] = 'required';
+        return $rules;
     }
 
     public function messages(): array
@@ -41,7 +45,7 @@ class ChangeOutletStatusRequest extends FormRequest
     {
         return [
             'actual_cash' => 'Total tunai aktual',
-            'password' => 'Password'
+            'password' => 'Pin Outlet'
         ];
     }
 
