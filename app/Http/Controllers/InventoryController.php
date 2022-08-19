@@ -89,8 +89,13 @@ class InventoryController extends Controller
                 return date('d-m-Y', strtotime($data->created_at));
             })
             ->editColumn('quantity', function ($data) {
+                // TODO: fix error if data deleted
                 if (fmod($data->quantity, 1) != 0.00) return number_format($data->quantity, 1) . ' ' . $data->productMaterial->uom->name;
                 else return intval($data->quantity) . ' ' . $data->productMaterial->uom->name;
+            })
+            ->addColumn('quantity_only', function ($data) {
+                if (fmod($data->quantity, 1) != 0.00) return number_format($data->quantity, 1);
+                else return intval($data->quantity);
             })
             ->addColumn('product_material_name', function ($data) {
                 return $data->productMaterial->name ?? '';

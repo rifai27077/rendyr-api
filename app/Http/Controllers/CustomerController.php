@@ -106,7 +106,7 @@ class CustomerController extends Controller
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
         ];
         if ($req->has('search') && $req->search != '') {
-            array_push($whereArr, [['name', 'like', "%$req->search%"]]);
+            array_push($whereArr, ['name', 'like', "%$req->search%"]);
         }
         $data = Customer::where($whereArr)
             ->with('customerType:id,name', 'membership:customer_id,id');

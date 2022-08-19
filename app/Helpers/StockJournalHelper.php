@@ -52,7 +52,7 @@ class StockJournalHelper
     public static function storeFromStockOpname($so)
     {
         $inOut = 1;
-        if($so->difference_stock > 0){
+        if ($so->difference_stock > 0) {
             $inOut = 0;
         }
 
@@ -63,7 +63,7 @@ class StockJournalHelper
         $stockJournal->reference_id = $so->id;
         // $stockJournal->quantity = intval($so->current_stock) - intval($so->checking_stock);
         $stockJournal->quantity = $so->difference_stock;
-        
+
         $stockJournal->unit_price = $so->sale_price;
         $stockJournal->description = "Stock Opname";
         $stockJournal->in_out = $inOut;
@@ -98,5 +98,4 @@ class StockJournalHelper
             $stockJournal->save();
         }
     }
-
 }

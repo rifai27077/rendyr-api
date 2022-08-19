@@ -236,7 +236,7 @@ class DetailStockOpnameController extends Controller
     {
         try {
             // dd($id);
-            
+
             // Query Data
             $data = DetailStockOpname::with('product')->where([
                 ['stock_opname_id', $id],

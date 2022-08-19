@@ -12,7 +12,6 @@ use App\Helpers\ProductHelper;
 use App\Http\Requests\OrderTransactionRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class OrderTransactionController extends Controller
@@ -175,7 +174,10 @@ class OrderTransactionController extends Controller
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
                 $orderDetail->coupon_amount = 0;
-                $taxPercentage = $order->tax_amount / $order->total_amount;
+                $taxPercentage = 0;
+                if ($order->total_amount > 0) {
+                    $taxPercentage = $order->tax_amount / $order->total_amount;
+                }
                 $orderDetail->tax_amount = $orderDetail->total_amount * $taxPercentage;
                 $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->discount_amount = $item->discount_amount;
@@ -249,7 +251,10 @@ class OrderTransactionController extends Controller
                 $orderDetail->promo_amount = 0;
                 $orderDetail->total_amount = str_replace('.', '', $item->subtotal);
                 $orderDetail->coupon_amount = 0;
-                $taxPercentage = $order->tax_amount / $order->total_amount;
+                $taxPercentage = 0;
+                if ($order->total_amount > 0) {
+                    $taxPercentage = $order->tax_amount / $order->total_amount;
+                }
                 $orderDetail->tax_amount = $orderDetail->total_amount * $taxPercentage;
                 $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
                 $orderDetail->discount_amount = $item->discount_amount;

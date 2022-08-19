@@ -502,6 +502,24 @@ class OrderController extends Controller
         ]);
     }
 
+    // get detailed data (for detail page)
+    public function getDetailedData(Request $req, $id)
+    {
+        $order = Order::with(
+            'orderDetails',
+            'orderDetails.product:id,image',
+            'orderTables',
+            'orderTables.table:id,name',
+            'orderService',
+            'orderDelivery',
+            'orderReservation'
+        )->find($id);
+        if (!$order)
+            return response()->make('', 204);
+        // response
+        return response()->json($order);
+    }
+
     // Get Saved Order Details
     public function getSavedOrderDetail($orderId)
     {

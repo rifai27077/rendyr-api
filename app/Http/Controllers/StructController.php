@@ -212,7 +212,10 @@ class StructController extends Controller
                     'printer_address' => $outlet->cashier_printer_address,
                     'outlet_image' => $outlet->image ?? 'kasair/image/outlet/dummy-img.png',
                     'struct_image' => $outlet->struct_image ?? 'kasair/image/struct-logo/logo-placeholder.png',
-                    'qr_code' => base64_encode(QrCode::format('png')->size(300)->generate($req->url . '/cashier?id=' . $req->order_id . '&code=' . $order->code)),
+                    'qr_code' => base64_encode(QrCode::format('png')
+                        ->size(300)
+                        ->style('round')
+                        ->generate($req->url . '/cashier?id=' . $req->order_id . '&code=' . $order->code)),
                     'payment_method_name' => 'Belum Lunas'
                 ]);
             } else {

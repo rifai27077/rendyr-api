@@ -349,8 +349,6 @@ class XenditController extends Controller
     // confirm payment from xendit PLAN A (USED)
     public function paymentConfirm(Request $req)
     {
-
-        // dd($req);
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
 
             try {
@@ -419,4 +417,5 @@ class XenditController extends Controller
             return response()->json('Forbidden', 403);
         }
     }
+
 }

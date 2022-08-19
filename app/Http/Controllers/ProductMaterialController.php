@@ -124,6 +124,17 @@ class ProductMaterialController extends Controller
         return response()->json($data);
     }
 
+    // get name, image, uom
+    public function getPrimaryAttr(Request $req, $id)
+    {
+        $data = ProductMaterial::with('uom:id,name')->find($id);
+        if (!$data)
+            return response()->make('', 204);
+        $data->image = $data->productXProductMaterial->product->image ?? 'default-product.svg';
+        // response
+        return response()->json($data);
+    }
+
     // store
     public function store(ProductMaterialRequest $req)
     {
@@ -217,6 +228,13 @@ class ProductMaterialController extends Controller
                 'message' => 'Berhasil Menghapus Data!'
             ]);
         });
+    }
+
+    // fetch id & name only
+    public function fetchName(Request $req)
+    {
+        $data = ProductMaterial::select('id', 'name')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        return response()->json($data);
     }
 
     // fetch

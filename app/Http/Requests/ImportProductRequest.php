@@ -25,7 +25,7 @@ class ImportProductRequest extends FormRequest
     {
         return [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
-            'file' => 'required|mimes:csv,txt,xlsx|max:4096'
+            'file' => 'required|mimes:xlsx,txt,csv|max:5120'
         ];
     }
 
@@ -34,7 +34,7 @@ class ImportProductRequest extends FormRequest
         return [
             'required' => ':attribute tidak boleh kosong',
             'mimes' => ':attribute harus berformat csv atau xlsx',
-            'max' => 'Ukuran maksimal :attribute 4Mb'
+            'max' => 'Ukuran maksimal :attribute 5Mb'
         ];
     }
 
