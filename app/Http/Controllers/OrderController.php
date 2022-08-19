@@ -506,6 +506,7 @@ class OrderController extends Controller
     public function getDetailedData(Request $req, $id)
     {
         $order = Order::with(
+            'payment',
             'orderDetails',
             'orderDetails.product:id,image',
             'orderTables',
@@ -516,6 +517,10 @@ class OrderController extends Controller
         )->find($id);
         if (!$order)
             return response()->make('', 204);
+        $order->qr_code = base64_encode(QrCode::format('png')
+            ->size(300)
+            ->style('round')
+            ->generate(env('APP_FRONTEND_URL') . '/order?id=' . $order->id . '&code=' . $order->code));
         // response
         return response()->json($order);
     }

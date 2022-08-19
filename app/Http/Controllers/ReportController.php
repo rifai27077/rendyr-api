@@ -280,10 +280,14 @@ class ReportController extends Controller
                 ->get();
 
             foreach ($data as $key => $val) {
-                $a = intVal($val->product->productXProductMaterials->first()->productMaterial->inventory->unit_price) ?? 0;
-                $last_capital += ($a * $val->quantity);
-
-                $last_income += intVal($val->sales_price) * intVal($val->quantity);
+                foreach ($val->product->productXProductMaterials as $productXProductMaterial) {
+                    if ($productXProductMaterial->productMaterial) {
+                        $inventory = $productXProductMaterial->productMaterial->inventory;
+                        $unitPrice = $inventory->unit_price ?? 0;
+                        $last_capital += ($unitPrice * $val->quantity);
+                        $last_income += intVal($val->sales_price) * intVal($val->quantity);
+                    }
+                }
             }
 
             $res = [
