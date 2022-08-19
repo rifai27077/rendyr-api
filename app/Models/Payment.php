@@ -18,7 +18,7 @@ class Payment extends Model
     // Definisikan Table
     protected $table = 'payments';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
 
@@ -38,7 +38,7 @@ class Payment extends Model
     {
         return $this->belongsTo(Outlet::class);
     }
-    
+
     public function order()
     {
         return $this->belongsTo(Order::class);

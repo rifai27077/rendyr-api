@@ -22,6 +22,8 @@ use Illuminate\Validation\Rule;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\OrderReservation;
+use App\Models\Outlet;
+use App\Models\Struct;
 
 class OrderController extends Controller
 {
@@ -517,6 +519,17 @@ class OrderController extends Controller
         )->find($id);
         if (!$order)
             return response()->make('', 204);
+        $outlet = Outlet::select('id', 'qr_code_url', 'struct_id', 'struct_image', 'address')->find($req->outlet_id);
+        $struct = Struct::find($outlet->struct_id);
+        if ($struct) {
+            $struct->qr_code = base64_encode(QrCode::format('png')->size(60)->style('round')->generate(env('APP_FRONTEND_URL') . '/order?id=' . $order->id . '&code=' . $order->code));
+            $struct->mobile_qr_code = env('APP_FRONTEND_URL') . '/order?id=' . $order->id . '&code=' . $order->code;
+            $struct->custom_mobile_qr_code = $outlet->qr_code_url == "" ? env('APP_FRONTEND_URL') : $outlet->qr_code_url;
+            $struct->custom_qr_code = base64_encode(QrCode::format('png')->size(60)->style('round')->generate($outlet->qr_code_url == "" ? env('APP_FRONTEND_URL') : $outlet->qr_code_url));
+            $struct->struct_image = $outlet->struct_image ?? 'kasair/image/struct-logo/logo-placeholder.png';
+            $struct->outlet_address = $outlet->address;
+            $order->struct = $struct;
+        }
         $order->qr_code = base64_encode(QrCode::format('png')
             ->size(300)
             ->style('round')

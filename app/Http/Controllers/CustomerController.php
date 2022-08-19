@@ -76,8 +76,8 @@ class CustomerController extends Controller
                 $take = 100;
             }
             $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                    ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
-                    ->orderBy('total_spending', 'DESC')->take($take);
+                ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
+                ->orderBy('total_spending', 'DESC')->take($take);
         } else {
             $data = $data->orderBy('created_at', 'DESC');
         }
@@ -115,9 +115,13 @@ class CustomerController extends Controller
         // paginate
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)->take($req->limit)->get();
+            $data = $data->orderBy('created_at', 'DESC')
+                ->orderBy('name', 'ASC')
+                ->skip($skip)->take($req->limit)->get();
         } else {
-            $data = $data->get();
+            $data = $data->orderBy('created_at', 'DESC')
+                ->orderBy('name', 'ASC')
+                ->get();
         }
         // response
         return response()->json([
@@ -286,5 +290,4 @@ class CustomerController extends Controller
             'message' => 'Berhasil Menghapus Data!'
         ]);
     }
-
 }
