@@ -425,7 +425,7 @@ class ReportVarianceController extends Controller
                     concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
                     order_details.amount                    as amount,
                     sum(order_details.promo_amount*quantity)         as promo_amount,
-                    sum(order_details.coupon_amount)        as coupon_amount,
+                    order_details.coupon_amount             as coupon_amount,
                     order_details.product_variance_id       as variance,
                     product_categories.name                 as product_category_name,
                     sum(order_details.tax_amount)           as tax_amount,

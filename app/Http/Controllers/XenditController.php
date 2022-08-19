@@ -384,9 +384,11 @@ class XenditController extends Controller
                         ]);
 
                         // give fee to referal code owner - TODO
-                        if ($bill->subscription_package_id != 1) {
-                            BillingHelper::addReferalFee($bill);
-                        }
+                        // if($bill->has('subscription_package_id')){
+                            if ($bill->subscription_package_id != 1) {
+                                BillingHelper::addReferalFee($bill);
+                            }
+                        // }
 
                         // Set Billing Status
                         $bill->update([
@@ -400,13 +402,13 @@ class XenditController extends Controller
                             'workstate_name' => 'Paid'
                         ]);
 
-                        return response()->json("Success", 200);
+                        return response()->json("Success", 200); // success
                     } else {
-                        return response()->json("Data Invoice Undefined", 404);
+                        return response()->json("Data Invoice Undefined", 404); // invoice undefined 
                     }
                 } else {
-                    // return if data == null
-                    return response()->json("Invoice_id_null", 403);
+                    
+                    return response()->json("Invoice_id_null", 403); // invoice_id == null / undefined
                 }
             } catch (\Exception $e) {
 
@@ -414,7 +416,7 @@ class XenditController extends Controller
                 return response()->json($e->getMessage(), 500);
             }
         } else {
-            return response()->json('Forbidden', 403);
+            return response()->json('Forbidden', 403); // if KSR-TOKEN not send 
         }
     }
 
