@@ -8,6 +8,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\SellingReportHelper;
+use App\Models\Po;
+use App\Models\ProductMaterial;
+use App\Models\ProductXProductMaterial;
+use App\Models\Supplier;
 use Yajra\DataTables\DataTables;
 
 class ReportController extends Controller
@@ -1227,33 +1231,80 @@ class ReportController extends Controller
                 //         ->make(true);
             }
 
-            $data = OrderDetail::Join('products', 'products.id', '=', 'order_details.product_id')
+            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->id)
+                ->where('orders.deleted_at', null)
+                ->groupBy('order_details.product_id')
+                ->orderBy('products.id')
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->get();
+
+            $data = OrderDetail::selectRaw('*, product_x_product_material.total_unit_price / product_x_product_material.quantity as unit_price')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                // ->Join('product_materials', 'product_materials.id', '=', 'product_x_product_material.product_material_id')
+                ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+                ->Join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->where('orders.deleted_at', null)
+                ->groupBy('order_details.product_id')
+                ->orderBy('products.id')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
-            foreach ($data as $key => $val) {
-                $data[$key]->capital = $val->product->productXProductMaterials->first()->productMaterial->inventory->unit_price ?? 0;
+            foreach ($data as $key => $value) {
+                $data[$key]->sum_quantity = $order[$key]->sum_quantity;
+
+                // get supplier data
+                $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
+                $po = Po::where('product_material_id', $xMaterial->id)->get();
+
+
+                $arrSupplier = [];
+                foreach ($po as $i => $v) {
+                    if ($v->supplier_id != null) {
+                        $supplier = Supplier::find($v->supplier_id);
+                        array_push($arrSupplier, $supplier->name);
+                    }
+                }
+
+                $supplierName = implode(', ',$arrSupplier);
+
+                $data[$key]->supplier = $supplierName;
             }
+
+
+            // $data = OrderDetail::Join('products', 'products.id', '=', 'order_details.product_id')
+            //     ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+            //     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+            //     ->where('orders.workstate_id', 2)
+            //     ->where('orders.outlet_id', $req->id)
+            //     ->where('orders.deleted_at', null)
+            //     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            //     ->get();
+
+            // foreach ($data as $key => $val) {
+
+            // }
 
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('order_id', function ($data) {
-                    return $data->code;
+                ->addColumn('supplier', function ($data) {
+                    return $data->supplier;
                 })
                 ->addColumn('product_name', function ($data) {
                     return $data->product_name;
                 })
-                ->addColumn('category', function ($data) {
-                    return $data->name;
-                })
+                // ->addColumn('category', function ($data) {
+                //     return $data->category_name;
+                // })
                 ->addColumn('unit_price', function ($data) {
-                    // $unit_price =  number_format($data->harga_beli);
-                    $unit_price =  number_format($data->capital);
+                    $unit_price =  intVal($data->unit_price);
+                    $unit_price =  number_format($unit_price);
                     return $unit_price;
                 })
                 ->addColumn('sales_price', function ($data) {
@@ -1262,22 +1313,23 @@ class ReportController extends Controller
                     return $sales_price;
                 })
                 ->addColumn('quantity', function ($data) {
-                    return $data->quantity;
+                    return $data->sum_quantity;
                 })
                 ->addColumn('capital', function ($data) {
-                    $unit_price = intVal($data->capital);
-                    $modal =   number_format($unit_price * $data->quantity);
+                    $unit_price = intVal(round($data->unit_price));
+                    $modal =   number_format($unit_price * $data->sum_quantity);
                     return $modal;
                 })
                 ->addColumn('income', function ($data) {
 
-                    $income = $data->sales_price * $data->quantity;
+                    $income = $data->sales_price * $data->sum_quantity;
                     $omset =   number_format($income);
                     return $omset;
                 })
                 ->addColumn('profit', function ($data) {
-                    $capital = intVal($data->capital) * $data->quantity;
-                    $income = $data->sales_price * $data->quantity;
+                    $unit_price = intVal(round($data->unit_price));
+                    $capital = $unit_price * $data->sum_quantity;
+                    $income = $data->sales_price * $data->sum_quantity;
 
                     $laba =   number_format($income - $capital);
                     return $laba;
@@ -1771,7 +1823,7 @@ class ReportController extends Controller
                     orders.id                   as order_id,
                     orders.customer_name        as name,
                     sum(order_details.promo_amount) as promo_amount,
-                    sum(order_details.coupon_amount) as coupon_amount,
+                    order_details.coupon_amount as coupon_amount,
                     sum(order_details.tax_amount) as tax_amount,
                     sum(order_details.quantity) as quantity,
                     payment_methods.name        as payment_method,
