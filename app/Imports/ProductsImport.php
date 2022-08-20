@@ -13,10 +13,9 @@ use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\Importable;
-use Maatwebsite\Excel\Concerns\SkipsOnFailure;
-use Maatwebsite\Excel\Validators\Failure;
+use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 
-class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsOnFailure
+class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEmptyRows
 {
 
     use Importable;
@@ -30,12 +29,25 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsOn
         $this->defaultFilePath = $defaultFilePath;
     }
 
+    private function checkRow($row)
+    {
+        $result = true;
+        foreach ($row as $key => $value) {
+            if (!$value) {
+                $result = false;
+                break;
+            }
+        }
+        return $result;
+    }
+
     public function model(array $row)
     {
         return DB::transaction(function () use ($row) {
-            if (isset($row) && count($row) > 0) {
+            if ($this->checkRow($row)) {
                 $categoryId = 0;
                 $uomId = 4;
+                $uomName = 'Pcs';
                 // find similar category
                 $findCategory = ProductCategory::whereRaw('lower(name) like (?) AND outlet_id = (?)', ["%{$row['kategori']}%", $this->outletId])->first();
                 if ($findCategory) {
@@ -53,18 +65,19 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsOn
                 $findUom = Uom::whereRaw('lower(name) like (?)', ["%{$row['kategori']}%"])->first();
                 if ($findUom) {
                     $uomId = $findUom->id;
+                    $uomName = $findUom->name;
                 }
                 // create product
                 $product = new Product();
                 $product->name = $row['nama'];
-                $product->sales_price = $row['harga'];
+                $product->sales_price = $row['harga_jual'];
                 $product->outlet_id = $this->outletId;
                 $product->product_category_id = $categoryId;
                 $product->image = $this->defaultFilePath;
-                $product->code = '';
+                $product->code = array_key_exists('barcode', $row) ? $row['barcode'] : '';
                 $product->is_service = 0;
                 $product->uom_id = $uomId;
-                $product->uom_name = 'Pcs';
+                $product->uom_name = $uomName;
                 $product->selling_type_id = 1;
                 $product->is_sales = 1;
                 $product->is_bundle = 0;
@@ -88,7 +101,7 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsOn
                     $inventory->outlet_id = $this->outletId;
                     $inventory->uom_id = 4;
                     $inventory->product_material_id = $material->id;
-                    $inventory->unit_price = $product->sales_price;
+                    $inventory->unit_price = array_key_exists('hpp', $row) ? $row['hpp'] : 0;
                     $inventory->save();
                     // Insert ProductXProductMaterial
                     $productXProductMaterial = new ProductXProductMaterial();
@@ -110,7 +123,7 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsOn
     {
         return [
             'nama' => 'required',
-            'harga' => 'required',
+            'harga_jual' => 'required',
             'kategori' => 'required',
             'satuan' => 'required'
         ];
@@ -120,15 +133,10 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsOn
     {
         return [
             'nama.required' => 'kolom :attribute tidak ditemukan di dalam file',
-            'harga.required' => 'kolom :attribute tidak ditemukan di dalam file',
+            'harga_jual.required' => 'kolom :attribute tidak ditemukan di dalam file',
             'kategori.required' => 'kolom :attribute tidak ditemukan di dalam file',
             'satuan.required' => 'kolom :attribute tidak ditemukan di dalam file',
         ];
-    }
-
-    public function onFailure(Failure ...$failures)
-    {
-
     }
 
 }
