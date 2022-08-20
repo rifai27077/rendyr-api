@@ -48,6 +48,11 @@ class UomController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
+                ->addColumn('action', function($data) use($req) {
+                    $url = 'unit-of-measurement';
+                    $outlet_id = '';
+                    return view('component.uom_action_column', compact('data', 'url', 'outlet_id'))->render();
+                })
                 ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
