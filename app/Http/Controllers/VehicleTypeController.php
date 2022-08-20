@@ -31,7 +31,7 @@ class VehicleTypeController extends Controller
             ->addIndexColumn()
             ->addColumn('action', function($data) use($req) {
                 $url = 'vehicle-type';
-                $outlet_id = $req->outlet_id;
+                $outlet_id = '';
                 return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
             })
             ->editColumn('created_at', function($data) {

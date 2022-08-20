@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Billing;
+use App\Models\Company;
 use App\Models\Message;
 use App\Models\Outlet;
 use App\Models\SubscriptionPackage;
@@ -121,6 +122,9 @@ class ManageOutletController extends Controller
                 ->editColumn('start_date', function ($data) {
                     return date('d-m-Y', strtotime($data->start_date));
                 })
+                ->addColumn('company_name', function (Outlet $data) {
+                    return Company::find($data->company_id)->name ?? '';
+                })
                 ->addColumn('owner_email', function (Outlet $data) {
                     if ($data->has('users')) {
                         $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
@@ -139,6 +143,9 @@ class ManageOutletController extends Controller
                 })
                 ->editColumn('end_date', function ($data) {
                     return date('d-m-Y', strtotime($data->end_date));
+                })
+                ->editColumn('created_at', function ($data) {
+                    return date('d-m-Y H:i:s', strtotime($data->created_at));
                 })
                 ->editColumn('owner_phone', function (Outlet $data) {
                     if ($data->has('users')) {
