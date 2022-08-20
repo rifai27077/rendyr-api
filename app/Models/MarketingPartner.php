@@ -39,4 +39,9 @@ class MarketingPartner extends Model
         return $this->hasMany(MarketingFeeHistory::class);
     }
 
+    public function latestFee()
+    {
+        return $this->hasOne(MarketingFeeHistory::class)->latest();
+    }
+
 }
