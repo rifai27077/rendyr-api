@@ -98,7 +98,14 @@ class ProductController extends Controller
                 return $data->variantCount();
             });
         }
-        return $dataTable->make();
+        return $dataTable->make(true);
+    }
+
+    // fetch id & name only
+    public function fetchName(Request $req)
+    {
+        $data = Product::select('id', 'name')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        return response()->json($data);
     }
 
     // fetch
@@ -253,7 +260,7 @@ class ProductController extends Controller
                 // Insert ProductMaterial
                 $material = new ProductMaterial();
                 $material->outlet_id = $req->outlet_id;
-                $material->uom_id = 4;
+                $material->uom_id = $product->uom_id;
                 $material->is_bundle = $product->is_bundle;
                 $material->is_retail = $product->is_retail;
                 $material->name = $req->name;
@@ -263,7 +270,7 @@ class ProductController extends Controller
                 // Insert Inventory
                 $inventory = new Inventory();
                 $inventory->outlet_id = $req->outlet_id;
-                $inventory->uom_id = 4;
+                $inventory->uom_id = $product->uom_id;
                 $inventory->product_material_id = $material->id;
                 $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
                 $inventory->save();
@@ -441,11 +448,8 @@ class ProductController extends Controller
         return DB::transaction(function () use ($req) {
             $file = $req->file('file');
             if ($file) {
-                $filename = $file->getClientOriginalName();
-                ProductHelper::makeDir(public_path('temp'));
-                $file->move(public_path('temp'), $filename);
                 try {
-                    Excel::import(new ProductsImport($req->outlet_id), public_path('temp') . "/" . $filename);
+                    Excel::import(new ProductsImport($req->outlet_id, $this->defaultFilePath), $file);
                 } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
                     $failures = $e->failures();
                     $error = [];
@@ -454,10 +458,8 @@ class ProductController extends Controller
                         $value = $failure->errors();
                         $error[$key] = $value;
                     }
-                    unlink(public_path('temp') . "/" . $filename);
                     return response()->json($error, 422);
                 }
-                unlink(public_path('temp') . "/" . $filename);
                 // response
                 return response()->json([
                     'title' => 'success',

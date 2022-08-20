@@ -90,7 +90,7 @@ class AccessRightController extends Controller
         }
         $outletMenuAccess->access = json_encode($arr);
         $outletMenuAccess->save();
-        // return response
+        // response
         return response()->json([
             'title' => 'success',
             'message' => 'Berhasil Menerapkan Hak Akses!',

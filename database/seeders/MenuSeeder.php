@@ -155,6 +155,7 @@ class MenuSeeder extends Seeder
 <p><b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p>'
         ]);
 
+        // deleted
         DB::table('menus')->insert([
             'name' => 'Kas Kecil',
             'menu_group_id' => 8,
@@ -162,7 +163,8 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/cashflow/',
             'icon_url' => 'fas fa-money-bill-wave',
             'android_icon' => '@drawable/ic_money_bill_wave_solid',
-            'order' => 1
+            'order' => 1,
+            'deleted_at' => date('Y-m-d H:i:s')
         ]);
 
         DB::table('menus')->insert([
@@ -525,7 +527,7 @@ class MenuSeeder extends Seeder
             'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
             'navigation_to' => '/message-vendor/',
             'icon_url' => 'fas fa-envelope',
-            'order' => 3
+            'order' => 4
         ]);
 
         DB::table('menus')->insert([
@@ -1160,7 +1162,7 @@ class MenuSeeder extends Seeder
             'order' => 9
         ]);
 
-        // access right
+        // uom setting
         DB::table('menus')->insert([
             'name' => 'Atur Satuan Produk',
             'menu_group_id' => Constant::$GROUP_PENGATURAN,
@@ -1169,6 +1171,16 @@ class MenuSeeder extends Seeder
             'icon_url' => 'fas fa-balance-scale',
             'android_icon' => '@drawable/ic_cogs_solid',
             'order' => 10
+        ]);
+
+        // announcement
+        DB::table('menus')->insert([
+            'name' => 'Pengumuman',
+            'menu_type_id' => 1,
+            'menu_group_id' => Constant::$GROUP_MANAGEMENT_CLIENT,
+            'navigation_to' => '/announcement/',
+            'icon_url' => 'fad fa-bullhorn',
+            'order' => 3
         ]);
 
     }

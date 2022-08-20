@@ -482,6 +482,7 @@ $api->version('v1', function ($api) {
             $api->get('/order/order-detail/{orderId}', 'OrderController@getDetailOrder');
             // get order detail by it self id
             $api->get('/order/order-detail/by-id/{id}', 'OrderController@getOrderDetailById');
+            $api->get('/order/get-detailed/{id}', 'OrderController@getDetailedData');
 
             // orderdetailcontroller
             $api->get('order-details/get-datatable-by-product/{productId}', 'OrderDetailController@getDataTableByProductId');
@@ -598,6 +599,7 @@ $api->version('v1', function ($api) {
             // productcontroller
             $api->get('/products', 'ProductController@index');
             $api->get('/products/fetch', 'ProductController@fetch');
+            $api->get('/products/fetch-name', 'ProductController@fetchName');
             $api->get('/products/get-datatable-non-bundle', 'ProductController@getDataTableNonBundle');
             $api->get('/products/get-datatable-by-product-material/{productMaterialId}', 'ProductController@getDataTableByProductMaterialId');
             $api->post('/product', 'ProductController@store');
@@ -649,6 +651,8 @@ $api->version('v1', function ($api) {
             $api->get('/product-materials/get-datatable-by-product/{productId}', 'ProductMaterialController@getDataTableByProductId');
             $api->get('/product-materials/get-code', 'ProductMaterialController@getCode');
             $api->get('/product-materials/fetch', 'ProductMaterialController@fetch');
+            $api->get('/product-materials/fetch-name', 'ProductMaterialController@fetchName');
+            $api->get('/product-material/get-primary-attr/{id}', 'ProductMaterialController@getPrimaryAttr');
             $api->get('/product-material/{id}', 'ProductMaterialController@get');
             $api->post('/product-material', 'ProductMaterialController@store');
             $api->put('/product-material/{id}', 'ProductMaterialController@update');
@@ -688,18 +692,16 @@ $api->version('v1', function ($api) {
             $api->delete('/promo-type/{id}', 'PromoTypeController@delete');
             $api->get('/promo-types/fetch', 'PromoTypeController@fetch');
 
-            // Purchase Order Route
+            // pocontroller - TODO
             $api->get('/purchase-order-recipe', 'PoController@getRecipeDataTable');
             $api->get('/sum-purchase-order-recipe', 'PoController@getSumRecipe');
             $api->get('/purchase-order-material', 'PoController@getMaterialDataTable');
             $api->get('/sum-purchase-order-material', 'PoController@getSumMaterial');
             $api->get('/po/{id}', 'PoController@get');
-            $api->get('/po/products/all', 'PoController@fetchProduct');
             $api->get('/po/get-by-po-number/{poNumber}', 'PoController@getByPoNumber');
             $api->get('/po/get-po-detail/{referenceId}', 'PoController@getByReferenceId');
             $api->post('/po', 'PoController@store');
             $api->post('/po-multiple', 'PoController@storeMultiple');
-            $api->put('/po/{id}', 'PoController@update');
             $api->delete('/po/{id}', 'PoController@delete');
 
             /**
@@ -1037,6 +1039,7 @@ $api->version('v1', function ($api) {
             $api->get('/users', 'UserController@index');
             $api->get('/users/get-for-payroll-datatable', 'UserController@getForPayrollDatatable');
             $api->post('/user', 'UserController@store');
+            $api->put('/user/set-fcm-token/{id}', 'UserController@setFcmToken');
             $api->put('/user/{id}', 'UserController@update');
             $api->delete('/user/{id}', 'UserController@delete');
             $api->get('/users/fetch', 'UserController@fetch');
@@ -1145,6 +1148,9 @@ $api->version('v1', function ($api) {
             $api->get('/announcements/fetch', 'AnnouncementController@fetch');
             // Send Notification
             $api->post('/announcement/send-notification/{id}', 'AnnouncementController@sendNotification');
+
+            // stockjournalcontroller
+            $api->put('stock-journal/{id}', 'StockJournalController@update');
 
             /**
              * Stock Opname Route
@@ -1290,8 +1296,6 @@ $api->version('v1', function ($api) {
         // API test route
         $api->get('/', 'Controller@welcome');
         $api->get('/test', 'TestController@index');
-        $api->get('/seed-expense', 'TestController@seedExpenseCategory');
-        $api->get('/seed-uom', 'TestController@seedOutletXUom');
         $api->get('/try', 'trysort@index');
 
         // get server time

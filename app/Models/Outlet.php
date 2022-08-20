@@ -139,6 +139,11 @@ class Outlet extends Model
         return $this->hasMany(User::class);
     }
 
+    public function owner()
+    {
+        return $this->hasOne(User::class)->where('is_owner', 1);
+    }
+
     public function vehicles()
     {
         return $this->hasMany(Vehicle::class);

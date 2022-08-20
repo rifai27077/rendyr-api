@@ -41,32 +41,23 @@ class StockOpnameController extends Controller
     public function index(Request $req)
     {
         try {
-
-            // Query
             $data = StockOpname::with('employee')->where([['outlet_id', $req->outlet_id], ['is_product_or_material', 1]]);
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->where('checking_date', '>=', Carbon::parse($req->startDate)->hour(0)->format('Y-m-d H:i:s'))->where('checking_date', '<=', Carbon::parse($req->endDate)->hour(23)->format('Y-m-d H:i:s'));
             }
             if ($req->has('report') && $req->report != '') {
                 if ($req->report == true) {
-
                     $data->where('status', 1);
                 }
             }
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $url = 'stock-opname';
-                    $outlet_id = $req->outlet_id;
-                    return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-                })
                 ->addColumn('employee_name', function ($data) use ($req) {
-
-                    $name = $data->employee->name;
-                    return $name;
+                    if ($data->employee)
+                        return $data->employee->name ?? '';
+                    return 'pegawai sudah terhapus';
                 })
                 ->addColumn('status_name', function ($data) use ($req) {
-
                     $status = "Open";
                     if ($data->status == 0) {
                         $status = "Open";
@@ -76,7 +67,6 @@ class StockOpnameController extends Controller
                     return $status;
                 })
                 ->addColumn('quantity', function ($data) use ($req) {
-
                     $qty = DetailStockOpname::where('stock_opname_id', $data->id)->count();
                     $qty = $qty . " Item";
                     return $qty;
@@ -84,8 +74,6 @@ class StockOpnameController extends Controller
                 ->addColumn('loss_amount', function ($data) use ($req) {
                     $amount =  DetailStockOpname::where('stock_opname_id', $data->id)->get();
                     $loss = 0;
-                    // dd($amount);
-
                     for ($a = 0; $a < count($amount); $a++) {
                         if ($amount[$a]->difference_stock < 0) {
                             // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
@@ -97,8 +85,6 @@ class StockOpnameController extends Controller
                 ->addColumn('loss_quantityMinus', function ($data) use ($req) {
                     $amount =  DetailStockOpname::where('stock_opname_id', $data->id)->get();
                     $qty = 0;
-                    // dd($amount);
-
                     for ($a = 0; $a < count($amount); $a++) {
                         if ($amount[$a]->difference_stock < 0) {
                             // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
@@ -110,11 +96,8 @@ class StockOpnameController extends Controller
                 ->addColumn('loss_quantityPlus', function ($data) use ($req) {
                     $amount =  DetailStockOpname::where('stock_opname_id', $data->id)->get();
                     $qty = 0;
-                    // dd($amount);
-
                     for ($a = 0; $a < count($amount); $a++) {
                         if ($amount[$a]->difference_stock > 0) {
-                            // dd(abs($amount[$a]->difference_stock)*$amount[$a]->sale_order);
                             $qty = $qty + $amount[$a]->difference_stock;
                         }
                     }
@@ -123,11 +106,8 @@ class StockOpnameController extends Controller
                 ->editColumn('checking_date', function ($data) {
                     return date('d-m-Y', strtotime($data->checking_date));
                 })
-
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

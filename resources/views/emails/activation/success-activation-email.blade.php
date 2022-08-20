@@ -48,7 +48,7 @@
                         <li>PIN outlet digunakan untuk menjalankan fitur <span style="font-weight: 800">Buka / Tutup</span> toko</li>
                         <li>PIN outlet dapat diubah didalam menu outlet</li>
                     </ul>
-                    <div>Klik <a href="{{ env('APP_URL') }}">{{ env('APP_URL') }}</a> untuk login.</div>
+                    <div>Klik <a href="{{ env('APP_FRONTEND_URL') }}">{{ env('APP_FRONTEND_URL') }}</a> untuk login.</div>
                 </div>
             </div>
         @endcomponent

@@ -91,7 +91,7 @@ class AnnouncementController extends Controller
         try {
             // Query Data
             $data = Announcement::whereId($id)->first();
-            if($data){
+            if ($data) {
                 $data->status_name = $data->status == 1 ? "Belum dikirim" : "Terkirim";
             }
 
@@ -120,9 +120,9 @@ class AnnouncementController extends Controller
         try {
 
             $show_time = $req->date . " " . $req->time;
-            
+
             $outlets = '[]';
-            if($req->has('outlets')){
+            if ($req->has('outlets')) {
                 $outlets = json_encode($req->outlets);
             }
 
@@ -213,14 +213,14 @@ class AnnouncementController extends Controller
     public function sendNotification(Request $request, $id)
     {
         $announcement = Announcement::whereId($id)->first();
-        if(!$announcement)
+        if (!$announcement)
             return null;
 
         $firebaseToken = [];
-        if($announcement->all_outlets == 1){
+        if ($announcement->all_outlets == 1) {
             $firebaseToken = User::where('fcm_token', "!=", "''")->pluck('fcm_token');
             // dd($firebaseToken);
-        }else{
+        } else {
             $firebaseToken = User::whereIn('outlet_id', json_decode($announcement->outlets))->where('fcm_token', "!=", "''")->pluck('fcm_token');
             // dd($firebaseToken);
         }
@@ -228,18 +228,17 @@ class AnnouncementController extends Controller
         // dd($announcement);
         // dd($firebaseToken);
         // $fcmToken = User::where('')
-        $exampleToken = ['fDj-XZmFRpw_hSNBW32Nf4:APA91bEp_cUN7zqF_o3KcwUWaoI6fPzBK0NC4aK9f9T4DyJ0s4AylGZOgGQlnZs7ZrM4s0jchkFrzrZTPInHP0x4mwrKzSH501SKAHCfTWBe9H1Lh5SSap9c53t5XZOfe9JLwxItMLdQ', 'dwXCMZiRccnYK75-CGHo4c:APA91bER-2BoTOoU7PXkgclYyXa_okSVOW5p_E8efLelqNEaAJw5UhTiJeJ04pPv9KRgxtYGftB78UrGdvTk93xdwpy4-koqBh98iN_0snRAOS-2cySyoU613V3NFyC68e5SGYL6p0RJ'];
+        // $exampleToken = ['fDj-XZmFRpw_hSNBW32Nf4:APA91bEp_cUN7zqF_o3KcwUWaoI6fPzBK0NC4aK9f9T4DyJ0s4AylGZOgGQlnZs7ZrM4s0jchkFrzrZTPInHP0x4mwrKzSH501SKAHCfTWBe9H1Lh5SSap9c53t5XZOfe9JLwxItMLdQ', 'dwXCMZiRccnYK75-CGHo4c:APA91bER-2BoTOoU7PXkgclYyXa_okSVOW5p_E8efLelqNEaAJw5UhTiJeJ04pPv9KRgxtYGftB78UrGdvTk93xdwpy4-koqBh98iN_0snRAOS-2cySyoU613V3NFyC68e5SGYL6p0RJ'];
         // array_push($exampleToken);
-        $SERVER_API_KEY = 'AAAAYW7L9Hw:APA91bGmwpvQ6g04T5SIiowxyXqCpFNjn-zx136mPBj8ML6P8Rc5MjG1dR6L7ocTGVBuoPdpvT3JXwHE1gTC5F8LVOJj97OOSwRiGdGN2VuAzh4_wrGr8H7XyeBrt4NwMCFKw3KQgvBJ';
-
+        $SERVER_API_KEY = env('FIREBASE_SERVER_API_KEY');
 
         $data = [
             "registration_ids" => $firebaseToken,
             "notification" => [
                 "title" => $announcement->title,
                 "body" => $announcement->description,
-                "isScheduled" => true,
-                "scheduledTime" => "2022-08-08 15:55:00"
+                // "isScheduled" => true,
+                // "scheduledTime" => "2022-08-08 15:55:00"
             ]
         ];
         $dataString = json_encode($data);

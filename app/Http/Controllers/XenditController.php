@@ -74,7 +74,7 @@ class XenditController extends Controller
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => $amountXendit,
-                
+
                 // 'amount' => 100
             ];
             $createInvoice = \Xendit\Invoice::create($params);
@@ -349,8 +349,6 @@ class XenditController extends Controller
     // confirm payment from xendit PLAN A (USED)
     public function paymentConfirm(Request $req)
     {
-
-        // dd($req);
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
 
             try {
@@ -386,11 +384,11 @@ class XenditController extends Controller
                         ]);
 
                         // give fee to referal code owner - TODO
-                        if($bill->has('subscription_package_id')){
+                        // if($bill->has('subscription_package_id')){
                             if ($bill->subscription_package_id != 1) {
                                 BillingHelper::addReferalFee($bill);
                             }
-                        }
+                        // }
 
                         // Set Billing Status
                         $bill->update([
@@ -404,13 +402,13 @@ class XenditController extends Controller
                             'workstate_name' => 'Paid'
                         ]);
 
-                        return response()->json("Success", 200);
+                        return response()->json("Success", 200); // success
                     } else {
-                        return response()->json("Data Invoice Undefined", 404);
+                        return response()->json("Data Invoice Undefined", 404); // invoice undefined 
                     }
                 } else {
-                    // return if data == null
-                    return response()->json("Invoice_id_null", 403);
+                    
+                    return response()->json("Invoice_id_null", 403); // invoice_id == null / undefined
                 }
             } catch (\Exception $e) {
 
@@ -418,7 +416,8 @@ class XenditController extends Controller
                 return response()->json($e->getMessage(), 500);
             }
         } else {
-            return response()->json('Forbidden', 403);
+            return response()->json('Forbidden', 403); // if KSR-TOKEN not send 
         }
     }
+
 }

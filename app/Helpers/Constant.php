@@ -37,6 +37,11 @@ class Constant
     public static $ORDER_PAID = 2;
     public static $ORDER_VOID = 15;
 
+    // stock journal source ref
+    public static $REF_STOCK_IN = 0;
+    public static $REF_STOCK_OUT = 1;
+    public static $REF_CASHIER = 2;
+
     // role
     public static $ROLE_OWNER = 1;
     public static $ROLE_CASHIER = 2;
@@ -70,5 +75,8 @@ class Constant
 
     // KASAIR URL
     public static $KASAIR_URL = "https://kasair.id";
+
+    // unused menu_id
+    public static $UNUSED_MENU_IDS = [11];
 
 }

@@ -37,11 +37,6 @@ class StockJournal extends Model
         return $this->belongsTo(ProductMaterial::class)->withTrashed();
     }
 
-    public function uom()
-    {
-        return $this->belongsTo(Uom::class)->withTrashed();
-    }
-
     public function saleOrder()
     {
         return $this->belongsTo(SaleOrder::class, 'reference_id')->withTrashed();

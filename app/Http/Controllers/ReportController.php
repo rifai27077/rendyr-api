@@ -8,6 +8,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\SellingReportHelper;
+use App\Models\Po;
+use App\Models\ProductMaterial;
+use App\Models\ProductXProductMaterial;
+use App\Models\Supplier;
 use Yajra\DataTables\DataTables;
 
 class ReportController extends Controller
@@ -154,104 +158,90 @@ class ReportController extends Controller
             if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay();
-
-                $data = DB::select("SELECT
-
-                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-
-
-                  FROM order_details as o
-                  LEFT JOIN products as p ON o.product_id = p.id
-                  LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-                  LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-                  ");
-                return response()->json($data);
             }
             // if this month
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-                // $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)
-                //     ->sum("total_amount");
-                $data = DB::select("SELECT
 
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
+                // $last_capital = 0;
+                // $data = OrderDetail::Join('products', 'products.id', '=', 'order_details.product_id')
+                //     ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+                //     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                //     ->where('orders.workstate_id', 2)
+                //     ->where('orders.outlet_id', $req->id)
+                //     ->where('orders.deleted_at', null)
+                //     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                //     ->get();
 
+                // foreach ($data as $key => $val) {
+                //     $last_capital = $last_capital + $val->product->productXProductMaterials->first()->productMaterial->inventory->unit_price ?? 0;
+                // }
 
-              FROM order_details as o
-              LEFT JOIN products as p ON o.product_id = p.id
-              LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-              ");
-                return response()->json($data);
+                // return response()->json($last_capital);
             }
             // if this month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT
+                //     $data = DB::select("SELECT
 
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
 
 
-              FROM order_details as o
-              LEFT JOIN products as p ON o.product_id = p.id
-              LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-              ");
+                //   FROM order_details as o
+                //   LEFT JOIN products as p ON o.product_id = p.id
+                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
+                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
+                //   ");
 
-                return response()->json($data);
+                //     return response()->json($data);
             }
             // if last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT
+                //     $data = DB::select("SELECT
 
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
 
 
-              FROM order_details as o
-              LEFT JOIN products as p ON o.product_id = p.id
-              LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-              ");
+                //   FROM order_details as o
+                //   LEFT JOIN products as p ON o.product_id = p.id
+                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
+                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
+                //   ");
 
-                return response()->json($data);
+                //     return response()->json($data);
             }
             // if this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT
+                //     $data = DB::select("SELECT
 
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
 
 
-              FROM order_details as o
-              LEFT JOIN products as p ON o.product_id = p.id
-              LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-              ");
-                return response()->json($data);
+                //   FROM order_details as o
+                //   LEFT JOIN products as p ON o.product_id = p.id
+                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
+                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
+                //   ");
+                //     return response()->json($data);
+
             } else if ($req->date_type == "custom") {
 
                 $dateStart = Carbon::parse($req->dateStart)
@@ -262,21 +252,51 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
 
-                $data = DB::select("SELECT
+                // $data = DB::select("SELECT
 
-                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
 
 
-                  FROM order_details as o
-                  LEFT JOIN products as p ON o.product_id = p.id
-                  LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-                  LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-                  ");
-                return response()->json($data);
+                //   FROM order_details as o
+                //   LEFT JOIN products as p ON o.product_id = p.id
+                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
+                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
+                //   ");
+                // return response()->json($data);
             }
+            $last_capital = 0;
+            $last_income = 0;
+
+            $data = OrderDetail::Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->outlet_id)
+                ->where('orders.deleted_at', null)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->get();
+
+            foreach ($data as $key => $val) {
+                foreach ($val->product->productXProductMaterials as $productXProductMaterial) {
+                    if ($productXProductMaterial->productMaterial) {
+                        $inventory = $productXProductMaterial->productMaterial->inventory;
+                        $unitPrice = $inventory->unit_price ?? 0;
+                        $last_capital += ($unitPrice * $val->quantity);
+                        $last_income += intVal($val->sales_price) * intVal($val->quantity);
+                    }
+                }
+            }
+
+            $res = [
+                "modal" => $last_capital,
+                "income" => $last_income,
+                "laba" => $last_income - $last_capital
+            ];
+
+            return $res;
 
             // Return JSON
 
@@ -891,6 +911,10 @@ class ReportController extends Controller
 
             // Query Data
             // Where Day Custom
+
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+
             if ($req->date_type == "custom") {
 
 
@@ -902,371 +926,420 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
 
-                $data = DB::select("SELECT
-                    o.product_name,pc.name as kategori,
-                    IFNULL(po.unit_price,0) as harga_beli,
-                    IFNULL(p.sales_price,0) as harga_jual,
-                    SUM(IFNULL(o.quantity,0)) as terjual,
-                    IFNULL(o.unit_amount,0) as modal,
-                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
-                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                    s.name as supplier
+                // $data = DB::select("SELECT
+                //     o.product_name,pc.name as kategori,
+                //     IFNULL(po.unit_price,0) as harga_beli,
+                //     IFNULL(p.sales_price,0) as harga_jual,
+                //     SUM(IFNULL(o.quantity,0)) as terjual,
+                //     IFNULL(o.unit_amount,0) as modal,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
+                //     s.name as supplier
 
-                  FROM order_details as o
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
-                  LEFT JOIN products as p ON o.product_id = p.id
-                  LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-                  LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  GROUP BY o.product_id");
+                //   FROM order_details as o
+                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
+                //   LEFT JOIN products as p ON o.product_id = p.id
+                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
+                //   GROUP BY o.product_id");
 
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('product_name', function ($data) {
-                        return $data->product_name;
-                    })
-                    ->addColumn('category', function ($data) {
-                        return $data->kategori;
-                    })
-                    ->addColumn('supplier', function ($data) {
-                        return $data->supplier;
-                    })
-                    ->addColumn('unit_price', function ($data) {
-                        $unit_price =  number_format($data->harga_beli);
-                        return $unit_price;
-                    })
-                    ->addColumn('sales_price', function ($data) {
+                // return DataTables::of($data)
+                //     ->addIndexColumn()
+                //     ->addColumn('product_name', function ($data) {
+                //         return $data->product_name;
+                //     })
+                //     ->addColumn('category', function ($data) {
+                //         return $data->kategori;
+                //     })
+                //     ->addColumn('supplier', function ($data) {
+                //         return $data->supplier;
+                //     })
+                //     ->addColumn('unit_price', function ($data) {
+                //         $unit_price =  number_format($data->harga_beli);
+                //         return $unit_price;
+                //     })
+                //     ->addColumn('sales_price', function ($data) {
 
-                        $sales_price =   number_format($data->harga_jual);
-                        return $sales_price;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->terjual;
-                    })
-                    ->addColumn('capital', function ($data) {
-                        $modal =   number_format($data->modal);
-                        return $modal;
-                    })
-                    ->addColumn('income', function ($data) {
-                        $omset =   number_format($data->omset);
-                        return $omset;
-                    })
-                    ->addColumn('profit', function ($data) {
-                        $laba =   number_format($data->laba);
-                        return $laba;
-                    })
+                //         $sales_price =   number_format($data->harga_jual);
+                //         return $sales_price;
+                //     })
+                //     ->addColumn('quantity', function ($data) {
+                //         return $data->terjual;
+                //     })
+                //     ->addColumn('capital', function ($data) {
+                //         $modal =   number_format($data->modal);
+                //         return $modal;
+                //     })
+                //     ->addColumn('income', function ($data) {
+                //         $omset =   number_format($data->omset);
+                //         return $omset;
+                //     })
+                //     ->addColumn('profit', function ($data) {
+                //         $laba =   number_format($data->laba);
+                //         return $laba;
+                //     })
 
-                    ->make(true);
+                //     ->make(true);
             }
             // Where this days
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-                $data = DB::select("SELECT
-                o.product_name,pc.name as kategori,
-                IFNULL(po.unit_price,0) as harga_beli,
-                IFNULL(p.sales_price,0) as harga_jual,
-                SUM(IFNULL(o.quantity,0)) as terjual,
-                IFNULL(o.unit_amount,0) as modal,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                s.name as supplier
-
-              FROM order_details as o
-              LEFT JOIN products as p ON o.product_id = p.id
-              LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
-              GROUP BY o.product_id");
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('product_name', function ($data) {
-                        return $data->product_name;
-                    })
-                    ->addColumn('category', function ($data) {
-                        return $data->kategori;
-                    })
-                    ->addColumn('supplier', function ($data) {
-                        return $data->supplier;
-                    })
-                    ->addColumn('unit_price', function ($data) {
-                        $unit_price =  number_format($data->harga_beli);
-                        return $unit_price;
-                    })
-                    ->addColumn('sales_price', function ($data) {
-
-                        $sales_price =   number_format($data->harga_jual);
-                        return $sales_price;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->terjual;
-                    })
-                    ->addColumn('capital', function ($data) {
-                        $modal =   number_format($data->modal);
-                        return $modal;
-                    })
-                    ->addColumn('income', function ($data) {
-                        $omset =   number_format($data->omset);
-                        return $omset;
-                    })
-                    ->addColumn('profit', function ($data) {
-                        $laba =   number_format($data->laba);
-                        return $laba;
-                    })
-
-                    ->make(true);
             } else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT
-                o.product_name,pc.name as kategori,
-                IFNULL(po.unit_price,0) as harga_beli,
-                IFNULL(p.sales_price,0) as harga_jual,
-                SUM(IFNULL(o.quantity,0)) as terjual,
-                 IFNULL(o.unit_amount,0) as modal,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                s.name as supplier
+                //     $data = DB::select("SELECT
+                //     o.product_name,pc.name as kategori,
+                //     IFNULL(po.unit_price,0) as harga_beli,
+                //     IFNULL(p.sales_price,0) as harga_jual,
+                //     SUM(IFNULL(o.quantity,0)) as terjual,
+                //      IFNULL(o.unit_amount,0) as modal,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
+                //     s.name as supplier
 
-              FROM order_details as o
-              LEFT JOIN products as p ON o.product_id = p.id
-              LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
-              GROUP BY o.product_id");
+                //   FROM order_details as o
+                //   LEFT JOIN products as p ON o.product_id = p.id
+                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
+                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
+                //   GROUP BY o.product_id");
 
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('product_name', function ($data) {
-                        return $data->product_name;
-                    })
-                    ->addColumn('category', function ($data) {
-                        return $data->kategori;
-                    })
-                    ->addColumn('supplier', function ($data) {
-                        return $data->supplier;
-                    })
-                    ->addColumn('unit_price', function ($data) {
-                        $unit_price =  number_format($data->harga_beli);
-                        return $unit_price;
-                    })
-                    ->addColumn('sales_price', function ($data) {
+                //     return DataTables::of($data)
+                //         ->addIndexColumn()
+                //         ->addColumn('product_name', function ($data) {
+                //             return $data->product_name;
+                //         })
+                //         ->addColumn('category', function ($data) {
+                //             return $data->kategori;
+                //         })
+                //         ->addColumn('supplier', function ($data) {
+                //             return $data->supplier;
+                //         })
+                //         ->addColumn('unit_price', function ($data) {
+                //             $unit_price =  number_format($data->harga_beli);
+                //             return $unit_price;
+                //         })
+                //         ->addColumn('sales_price', function ($data) {
 
-                        $sales_price =   number_format($data->harga_jual);
-                        return $sales_price;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->terjual;
-                    })
-                    ->addColumn('capital', function ($data) {
-                        $modal =   number_format($data->modal);
-                        return $modal;
-                    })
-                    ->addColumn('income', function ($data) {
-                        $omset =   number_format($data->omset);
-                        return $omset;
-                    })
-                    ->addColumn('profit', function ($data) {
-                        $laba =   number_format($data->laba);
-                        return $laba;
-                    })
+                //             $sales_price =   number_format($data->harga_jual);
+                //             return $sales_price;
+                //         })
+                //         ->addColumn('quantity', function ($data) {
+                //             return $data->terjual;
+                //         })
+                //         ->addColumn('capital', function ($data) {
+                //             $modal =   number_format($data->modal);
+                //             return $modal;
+                //         })
+                //         ->addColumn('income', function ($data) {
+                //             $omset =   number_format($data->omset);
+                //             return $omset;
+                //         })
+                //         ->addColumn('profit', function ($data) {
+                //             $laba =   number_format($data->laba);
+                //             return $laba;
+                //         })
 
-                    ->make(true);
+                //         ->make(true);
             }
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT
-                o.product_name,pc.name as kategori,
-                IFNULL(po.unit_price,0) as harga_beli,
-                IFNULL(p.sales_price,0) as harga_jual,
-                SUM(IFNULL(o.quantity,0)) as terjual,
-                 IFNULL(o.unit_amount,0) as modal,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                s.name as supplier
+                //     $data = DB::select("SELECT
+                //     o.product_name,pc.name as kategori,
+                //     IFNULL(po.unit_price,0) as harga_beli,
+                //     IFNULL(p.sales_price,0) as harga_jual,
+                //     SUM(IFNULL(o.quantity,0)) as terjual,
+                //      IFNULL(o.unit_amount,0) as modal,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
+                //     s.name as supplier
 
-              FROM order_details as o
-              LEFT JOIN products as p ON o.product_id = p.id
-              LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
-              GROUP BY o.product_id");
+                //   FROM order_details as o
+                //   LEFT JOIN products as p ON o.product_id = p.id
+                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
+                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
+                //   GROUP BY o.product_id");
 
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('product_name', function ($data) {
-                        return $data->product_name;
-                    })
-                    ->addColumn('category', function ($data) {
-                        return $data->kategori;
-                    })
-                    ->addColumn('supplier', function ($data) {
-                        return $data->supplier;
-                    })
-                    ->addColumn('unit_price', function ($data) {
-                        $unit_price =  number_format($data->harga_beli);
-                        return $unit_price;
-                    })
-                    ->addColumn('sales_price', function ($data) {
+                //     return DataTables::of($data)
+                //         ->addIndexColumn()
+                //         ->addColumn('product_name', function ($data) {
+                //             return $data->product_name;
+                //         })
+                //         ->addColumn('category', function ($data) {
+                //             return $data->kategori;
+                //         })
+                //         ->addColumn('supplier', function ($data) {
+                //             return $data->supplier;
+                //         })
+                //         ->addColumn('unit_price', function ($data) {
+                //             $unit_price =  number_format($data->harga_beli);
+                //             return $unit_price;
+                //         })
+                //         ->addColumn('sales_price', function ($data) {
 
-                        $sales_price =   number_format($data->harga_jual);
-                        return $sales_price;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->terjual;
-                    })
-                    ->addColumn('capital', function ($data) {
-                        $modal =   number_format($data->modal);
-                        return $modal;
-                    })
-                    ->addColumn('income', function ($data) {
-                        $omset =   number_format($data->omset);
-                        return $omset;
-                    })
-                    ->addColumn('profit', function ($data) {
-                        $laba =   number_format($data->laba);
-                        return $laba;
-                    })
+                //             $sales_price =   number_format($data->harga_jual);
+                //             return $sales_price;
+                //         })
+                //         ->addColumn('quantity', function ($data) {
+                //             return $data->terjual;
+                //         })
+                //         ->addColumn('capital', function ($data) {
+                //             $modal =   number_format($data->modal);
+                //             return $modal;
+                //         })
+                //         ->addColumn('income', function ($data) {
+                //             $omset =   number_format($data->omset);
+                //             return $omset;
+                //         })
+                //         ->addColumn('profit', function ($data) {
+                //             $laba =   number_format($data->laba);
+                //             return $laba;
+                //         })
 
-                    ->make(true);
+                //         ->make(true);
             }
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT
-                    o.product_name,pc.name as kategori,
-                    IFNULL(po.unit_price,0) as harga_beli,
-                    IFNULL(p.sales_price,0) as harga_jual,
-                    SUM(IFNULL(o.quantity,0)) as terjual,
-                     IFNULL(o.unit_amount,0) as modal,
-                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
-                    (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                    s.name as supplier
+                // $data = DB::select("SELECT
+                //     o.product_name,pc.name as kategori,
+                //     IFNULL(po.unit_price,0) as harga_beli,
+                //     IFNULL(p.sales_price,0) as harga_jual,
+                //     SUM(IFNULL(o.quantity,0)) as terjual,
+                //      IFNULL(o.unit_amount,0) as modal,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
+                //     s.name as supplier
 
-                  FROM order_details as o
-                  LEFT JOIN products as p ON o.product_id = p.id
-                  LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                  LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-                  LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-                  LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                  WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
-                  GROUP BY o.product_id");
+                //   FROM order_details as o
+                //   LEFT JOIN products as p ON o.product_id = p.id
+                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
+                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
+                //   GROUP BY o.product_id");
 
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('product_name', function ($data) {
-                        return $data->product_name;
-                    })
-                    ->addColumn('category', function ($data) {
-                        return $data->kategori;
-                    })
-                    ->addColumn('supplier', function ($data) {
-                        return $data->supplier;
-                    })
-                    ->addColumn('unit_price', function ($data) {
-                        $unit_price =  number_format($data->harga_beli);
-                        return $unit_price;
-                    })
-                    ->addColumn('sales_price', function ($data) {
+                // return DataTables::of($data)
+                //     ->addIndexColumn()
+                //     ->addColumn('product_name', function ($data) {
+                //         return $data->product_name;
+                //     })
+                //     ->addColumn('category', function ($data) {
+                //         return $data->kategori;
+                //     })
+                //     ->addColumn('supplier', function ($data) {
+                //         return $data->supplier;
+                //     })
+                //     ->addColumn('unit_price', function ($data) {
+                //         $unit_price =  number_format($data->harga_beli);
+                //         return $unit_price;
+                //     })
+                //     ->addColumn('sales_price', function ($data) {
 
-                        $sales_price =   number_format($data->harga_jual);
-                        return $sales_price;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->terjual;
-                    })
-                    ->addColumn('capital', function ($data) {
-                        $modal =   number_format($data->modal);
-                        return $modal;
-                    })
-                    ->addColumn('income', function ($data) {
-                        $omset =   number_format($data->omset);
-                        return $omset;
-                    })
-                    ->addColumn('profit', function ($data) {
-                        $laba =   number_format($data->laba);
-                        return $laba;
-                    })
+                //         $sales_price =   number_format($data->harga_jual);
+                //         return $sales_price;
+                //     })
+                //     ->addColumn('quantity', function ($data) {
+                //         return $data->terjual;
+                //     })
+                //     ->addColumn('capital', function ($data) {
+                //         $modal =   number_format($data->modal);
+                //         return $modal;
+                //     })
+                //     ->addColumn('income', function ($data) {
+                //         $omset =   number_format($data->omset);
+                //         return $omset;
+                //     })
+                //     ->addColumn('profit', function ($data) {
+                //         $laba =   number_format($data->laba);
+                //         return $laba;
+                //     })
 
-                    ->make(true);
+                //     ->make(true);
             }
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-                $data = DB::select("SELECT
-                o.product_name,pc.name as kategori,
-                IFNULL(po.unit_price,0) as harga_beli,
-                IFNULL(p.sales_price,0) as harga_jual,
-                SUM(IFNULL(o.quantity,0)) as terjual,
-                 IFNULL(o.unit_amount,0) as modal,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
-                (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
-                s.name as supplier
+                //     $data = DB::select("SELECT
+                //     o.product_name,pc.name as kategori,
+                //     IFNULL(po.unit_price,0) as harga_beli,
+                //     IFNULL(p.sales_price,0) as harga_jual,
+                //     SUM(IFNULL(o.quantity,0)) as terjual,
+                //      IFNULL(o.unit_amount,0) as modal,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0))) as omset,
+                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba,
+                //     s.name as supplier
 
-              FROM order_details as o
-              LEFT JOIN products as p ON o.product_id = p.id
-              LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-              LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-              LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-              LEFT JOIN suppliers as s ON s.id = po.supplier_id
-              WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
-              GROUP BY o.product_id");
+                //   FROM order_details as o
+                //   LEFT JOIN products as p ON o.product_id = p.id
+                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
+                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
+                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
+                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
+                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->id
+                //   GROUP BY o.product_id");
 
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('product_name', function ($data) {
-                        return $data->product_name;
-                    })
-                    ->addColumn('category', function ($data) {
-                        return $data->kategori;
-                    })
-                    ->addColumn('supplier', function ($data) {
-                        return $data->supplier;
-                    })
-                    ->addColumn('unit_price', function ($data) {
-                        $unit_price =  number_format($data->harga_beli);
-                        return $unit_price;
-                    })
-                    ->addColumn('sales_price', function ($data) {
+                //     return DataTables::of($data)
+                //         ->addIndexColumn()
+                //         ->addColumn('product_name', function ($data) {
+                //             return $data->product_name;
+                //         })
+                //         ->addColumn('category', function ($data) {
+                //             return $data->kategori;
+                //         })
+                //         ->addColumn('supplier', function ($data) {
+                //             return $data->supplier;
+                //         })
+                //         ->addColumn('unit_price', function ($data) {
+                //             $unit_price =  number_format($data->harga_beli);
+                //             return $unit_price;
+                //         })
+                //         ->addColumn('sales_price', function ($data) {
 
-                        $sales_price =   number_format($data->harga_jual);
-                        return $sales_price;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->terjual;
-                    })
-                    ->addColumn('capital', function ($data) {
-                        $modal =   number_format($data->modal);
-                        return $modal;
-                    })
-                    ->addColumn('income', function ($data) {
-                        $omset =   number_format($data->omset);
-                        return $omset;
-                    })
-                    ->addColumn('profit', function ($data) {
-                        $laba =   number_format($data->laba);
-                        return $laba;
-                    })
+                //             $sales_price =   number_format($data->harga_jual);
+                //             return $sales_price;
+                //         })
+                //         ->addColumn('quantity', function ($data) {
+                //             return $data->terjual;
+                //         })
+                //         ->addColumn('capital', function ($data) {
+                //             $modal =   number_format($data->modal);
+                //             return $modal;
+                //         })
+                //         ->addColumn('income', function ($data) {
+                //             $omset =   number_format($data->omset);
+                //             return $omset;
+                //         })
+                //         ->addColumn('profit', function ($data) {
+                //             $laba =   number_format($data->laba);
+                //             return $laba;
+                //         })
 
-                    ->make(true);
+                //         ->make(true);
             }
+
+            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->id)
+                ->where('orders.deleted_at', null)
+                ->groupBy('order_details.product_id')
+                ->orderBy('products.id')
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->get();
+
+            $data = OrderDetail::selectRaw('*, product_x_product_material.total_unit_price / product_x_product_material.quantity as unit_price')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                // ->Join('product_materials', 'product_materials.id', '=', 'product_x_product_material.product_material_id')
+                ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+                ->Join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->id)
+                ->where('orders.deleted_at', null)
+                ->groupBy('order_details.product_id')
+                ->orderBy('products.id')
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->get();
+
+            foreach ($data as $key => $value) {
+                $data[$key]->sum_quantity = $order[$key]->sum_quantity;
+
+                // get supplier data
+                $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
+                $po = Po::where('product_material_id', $xMaterial->id)->get();
+
+
+                $arrSupplier = [];
+                foreach ($po as $i => $v) {
+                    if ($v->supplier_id != null) {
+                        $supplier = Supplier::find($v->supplier_id);
+                        array_push($arrSupplier, $supplier->name);
+                    }
+                }
+
+                $supplierName = implode(', ',$arrSupplier);
+
+                $data[$key]->supplier = $supplierName;
+            }
+
+
+            // $data = OrderDetail::Join('products', 'products.id', '=', 'order_details.product_id')
+            //     ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+            //     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+            //     ->where('orders.workstate_id', 2)
+            //     ->where('orders.outlet_id', $req->id)
+            //     ->where('orders.deleted_at', null)
+            //     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            //     ->get();
+
+            // foreach ($data as $key => $val) {
+
+            // }
+
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('supplier', function ($data) {
+                    return $data->supplier;
+                })
+                ->addColumn('product_name', function ($data) {
+                    return $data->product_name;
+                })
+                // ->addColumn('category', function ($data) {
+                //     return $data->category_name;
+                // })
+                ->addColumn('unit_price', function ($data) {
+                    $unit_price =  intVal($data->unit_price);
+                    $unit_price =  number_format($unit_price);
+                    return $unit_price;
+                })
+                ->addColumn('sales_price', function ($data) {
+
+                    $sales_price =   number_format($data->sales_price);
+                    return $sales_price;
+                })
+                ->addColumn('quantity', function ($data) {
+                    return $data->sum_quantity;
+                })
+                ->addColumn('capital', function ($data) {
+                    $unit_price = intVal(round($data->unit_price));
+                    $modal =   number_format($unit_price * $data->sum_quantity);
+                    return $modal;
+                })
+                ->addColumn('income', function ($data) {
+
+                    $income = $data->sales_price * $data->sum_quantity;
+                    $omset =   number_format($income);
+                    return $omset;
+                })
+                ->addColumn('profit', function ($data) {
+                    $unit_price = intVal(round($data->unit_price));
+                    $capital = $unit_price * $data->sum_quantity;
+                    $income = $data->sales_price * $data->sum_quantity;
+
+                    $laba =   number_format($income - $capital);
+                    return $laba;
+                })
+
+                ->make(true);
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
@@ -1754,7 +1827,7 @@ class ReportController extends Controller
                     orders.id                   as order_id,
                     orders.customer_name        as name,
                     sum(order_details.promo_amount) as promo_amount,
-                    sum(order_details.coupon_amount) as coupon_amount,
+                    order_details.coupon_amount as coupon_amount,
                     sum(order_details.tax_amount) as tax_amount,
                     sum(order_details.quantity) as quantity,
                     payment_methods.name        as payment_method,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Util;
 use App\Models\Customer;
 use App\Models\Membership;
 use App\Models\OrderDetail;
@@ -75,8 +76,8 @@ class CustomerController extends Controller
                 $take = 100;
             }
             $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                    ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
-                    ->orderBy('total_spending', 'DESC')->take($take);
+                ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
+                ->orderBy('total_spending', 'DESC')->take($take);
         } else {
             $data = $data->orderBy('created_at', 'DESC');
         }
@@ -105,7 +106,7 @@ class CustomerController extends Controller
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
         ];
         if ($req->has('search') && $req->search != '') {
-            array_push($whereArr, [['name', 'like', "%$req->search%"]]);
+            array_push($whereArr, ['name', 'like', "%$req->search%"]);
         }
         $data = Customer::where($whereArr)
             ->with('customerType:id,name', 'membership:customer_id,id');
@@ -114,9 +115,13 @@ class CustomerController extends Controller
         // paginate
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)->take($req->limit)->get();
+            $data = $data->orderBy('created_at', 'DESC')
+                ->orderBy('name', 'ASC')
+                ->skip($skip)->take($req->limit)->get();
         } else {
-            $data = $data->get();
+            $data = $data->orderBy('created_at', 'DESC')
+                ->orderBy('name', 'ASC')
+                ->get();
         }
         // response
         return response()->json([
@@ -228,8 +233,8 @@ class CustomerController extends Controller
         $customer->name = $req->name;
         $customer->phone = $req->phone;
         $customer->email = $req->has('email') ? $req->email : '';
-        $customer->address = $req->has('address') ? $req->address : '';
-        $customer->description = $req->has('description') ? $req->description : '';
+        $customer->address = $req->has('address') ? Util::cleanText($req->address) : '';
+        $customer->description = $req->has('description') ? Util::cleanText($req->description) : '';
         $customer->save();
         // response
         return response()->json([
@@ -254,8 +259,10 @@ class CustomerController extends Controller
         $customer->name = $req->name;
         $customer->email = $req->has('email') ? $req->email : '';
         $customer->phone = $req->phone;
-        $customer->address = $req->has('address') ? $req->address : $customer->address;
-        $customer->description = $req->has('description') ? $req->description : $customer->description;
+        if ($req->has('address'))
+            $customer->address = Util::cleanText($req->address);
+        if ($req->has('description'))
+            $customer->description = Util::cleanText($req->description);
         $customer->save();
         // response
         return response()->json([
@@ -283,5 +290,4 @@ class CustomerController extends Controller
             'message' => 'Berhasil Menghapus Data!'
         ]);
     }
-
 }

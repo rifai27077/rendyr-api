@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CashFlow;
 use App\Models\EmployeeCommission;
 use App\Models\Expense;
+use App\Models\MarketingFeeHistory;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Payroll;
@@ -57,7 +58,9 @@ class ProfitDefisitReportController extends Controller
         // cash flow
         $cashFlow = CashFlow::selectRaw('SUM(amount) as BebanLainnya')->where([['outlet_id', $req->id], ['is_debit', '=', 0]])->whereBetween('transaction_date', [$dateStart, $dateEnd])->first();
 
-        // promo , coupon , membership and discounting
+        // referal ,promo , coupon , membership and discounting
+        $referal = Order::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(coupon_amount) as referal')->first();
+        $selling_partner = MarketingFeeHistory::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(fee_amount) as selling_partner')->first();
         $coupon = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(coupon_amount) as coupon')->first();
         $membership = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(membership_discount_amount) as membership')->first();
         $promo = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(promo_amount*quantity) as promo')->first();
@@ -137,6 +140,8 @@ class ProfitDefisitReportController extends Controller
                 "TotalHargaJual" => intVal($sellingFinal['totalPendapatan']) - intVal($tax['tax']) ,
                 "TotalPendapatan" => $sellingFinal['totalPendapatan'],
                 "UntungRugi" => 0,
+                // "referal" => $referal['referal'] ?? 0,
+                "sellingPartner" => $selling_partner['selling_partner'] ?? 0,
                 "coupon" => $coupon['coupon'] ?? 0,
                 "promo" => $promo['promo'] ?? 0,
                 "membership" => $membership['membership'] ?? 0,
