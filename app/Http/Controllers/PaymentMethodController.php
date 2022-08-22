@@ -23,6 +23,12 @@ class PaymentMethodController extends Controller
                 $query->getQuery()->orders = [];
                 $query->orderBy('name', $order);
             })
+            ->addColumn('action', function($data) use($req) {
+                $url = 'payment-method';
+                $outlet_id = '';
+                return view('component.payment_method_action_column', compact('data', 'url', 'outlet_id'))->render();
+            })
+            ->rawColumns(['action'])
             ->make(true);
     }
 

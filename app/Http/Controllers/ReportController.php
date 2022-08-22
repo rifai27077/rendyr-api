@@ -267,36 +267,68 @@ class ReportController extends Controller
                 //   ");
                 // return response()->json($data);
             }
-            $last_capital = 0;
-            $last_income = 0;
 
-            $data = OrderDetail::Join('products', 'products.id', '=', 'order_details.product_id')
+            $profit = 0;
+
+            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->outlet_id)
+                ->where('orders.deleted_at', null)
+                ->groupBy('order_details.product_id')
+                ->orderBy('products.id')
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->get();
+
+            $data = OrderDetail::selectRaw('*, product_x_product_material.total_unit_price / product_x_product_material.quantity as unit_price')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                // ->Join('product_materials', 'product_materials.id', '=', 'product_x_product_material.product_material_id')
+                ->Join('orders', 'orders.id', '=', 'order_details.order_id')
+                ->Join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('orders.deleted_at', null)
+                ->groupBy('order_details.product_id')
+                ->orderBy('products.id')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
-            foreach ($data as $key => $val) {
-                foreach ($val->product->productXProductMaterials as $productXProductMaterial) {
-                    if ($productXProductMaterial->productMaterial) {
-                        $inventory = $productXProductMaterial->productMaterial->inventory;
-                        $unitPrice = $inventory->unit_price ?? 0;
-                        $last_capital += ($unitPrice * $val->quantity);
-                        $last_income += intVal($val->sales_price) * intVal($val->quantity);
+            foreach ($data as $key => $value) {
+                $data[$key]->sum_quantity = $order[$key]->sum_quantity;
+
+                // get supplier data
+                $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
+                $po = Po::where('product_material_id', $xMaterial->id)->get();
+
+
+                $arrSupplier = [];
+                foreach ($po as $i => $v) {
+                    if ($v->supplier_id != null) {
+                        $supplier = Supplier::find($v->supplier_id);
+                        array_push($arrSupplier, $supplier->name);
                     }
                 }
+
+                $supplierName = implode(', ', $arrSupplier);
+
+                $data[$key]->supplier = $supplierName;
             }
 
-            $res = [
-                "modal" => $last_capital,
-                "income" => $last_income,
-                "laba" => $last_income - $last_capital
+            foreach ($data as $key => $value) {
+                $unit_price = intVal(round($value->unit_price));
+                $income = $value->sales_price * $value->sum_quantity;
+                $modal =   $unit_price * $value->sum_quantity;
+
+                $profit += ($income - $modal);
+            }
+
+            $laba = [
+                "laba" => $profit
             ];
 
-            return $res;
+            return $laba;
 
             // Return JSON
 
@@ -1276,7 +1308,7 @@ class ReportController extends Controller
                     }
                 }
 
-                $supplierName = implode(', ',$arrSupplier);
+                $supplierName = implode(', ', $arrSupplier);
 
                 $data[$key]->supplier = $supplierName;
             }
