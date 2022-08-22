@@ -44,78 +44,77 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
     public function model(array $row)
     {
         return DB::transaction(function () use ($row) {
-            if ($this->checkRow($row)) {
-                $categoryId = 0;
-                $uomId = 4;
-                $uomName = 'Pcs';
-                // find similar category
-                $findCategory = ProductCategory::whereRaw('lower(name) like (?) AND outlet_id = (?)', ["%{$row['kategori']}%", $this->outletId])->first();
-                if ($findCategory) {
-                    $categoryId = $findCategory->id;
-                } else {
-                    // create product category
-                    $category = new ProductCategory();
-                    $category->outlet_id = $this->outletId;
-                    $category->name = $row['kategori'];
-                    $category->description = '';
-                    $category->save();
-                    $categoryId = $category->id;
-                }
-                // find similar uom
-                $findUom = Uom::whereRaw('lower(name) like (?)', ["%{$row['kategori']}%"])->first();
-                if ($findUom) {
-                    $uomId = $findUom->id;
-                    $uomName = $findUom->name;
-                }
-                // create product
-                $product = new Product();
-                $product->name = $row['nama'];
-                $product->sales_price = $row['harga_jual'];
-                $product->outlet_id = $this->outletId;
-                $product->product_category_id = $categoryId;
-                $product->image = $this->defaultFilePath;
-                $product->code = array_key_exists('barcode', $row) ? $row['barcode'] : '';
-                $product->is_service = 0;
-                $product->uom_id = $uomId;
-                $product->uom_name = $uomName;
-                $product->selling_type_id = 1;
-                $product->is_sales = 1;
-                $product->is_bundle = 0;
-                $product->is_retail = 1;
-                $product->maintain_stock = 0;
-                $product->description = 'ditambahkan melalui import file';
-                $product->save();
-                if ($product->is_retail == 1) {
-                    // Insert ProductMaterial
-                    $material = new ProductMaterial();
-                    $material->outlet_id = $this->outletId;
-                    $material->uom_id = 4;
-                    $material->is_bundle = $product->is_bundle;
-                    $material->is_retail = $product->is_retail;
-                    $material->name = $product->name;
-                    $material->description = $product->description;
-                    $material->expired_date = $product->expired_date == "" ? null : $product->expired_date;
-                    $material->save();
-                    // Insert Inventory
-                    $inventory = new Inventory();
-                    $inventory->outlet_id = $this->outletId;
-                    $inventory->uom_id = 4;
-                    $inventory->product_material_id = $material->id;
-                    $inventory->unit_price = array_key_exists('hpp', $row) ? $row['hpp'] : 0;
-                    $inventory->save();
-                    // Insert ProductXProductMaterial
-                    $productXProductMaterial = new ProductXProductMaterial();
-                    $productXProductMaterial->outlet_id = $this->outletId;
-                    $productXProductMaterial->product_id = $product->id;
-                    $productXProductMaterial->product_material_id = $material->id;
-                    $productXProductMaterial->quantity = 1;
-                    $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
-                    $productXProductMaterial->save();
-                }
-                return $product;
+            $categoryId = 0;
+            $uomId = 4;
+            $uomName = 'Pcs';
+            // find similar category
+            $findCategory = ProductCategory::whereRaw('lower(name) like (?) AND outlet_id = (?)', ["%{$row['kategori']}%", $this->outletId])->first();
+            if ($findCategory) {
+                $categoryId = $findCategory->id;
             } else {
-                return null;
+                // create product category
+                $category = new ProductCategory();
+                $category->outlet_id = $this->outletId;
+                $category->name = $row['kategori'];
+                $category->description = '';
+                $category->save();
+                $categoryId = $category->id;
             }
+            // find similar uom
+            $findUom = Uom::whereRaw('lower(name) like (?)', ["%{$row['kategori']}%"])->first();
+            if ($findUom) {
+                $uomId = $findUom->id;
+                $uomName = $findUom->name;
+            }
+            // create product
+            $product = new Product();
+            $product->name = $row['nama'];
+            $product->sales_price = $row['harga_jual'];
+            $product->outlet_id = $this->outletId;
+            $product->product_category_id = $categoryId;
+            $product->image = $this->defaultFilePath;
+            $product->code = array_key_exists('barcode', $row) ? $row['barcode'] : '';
+            $product->is_service = 0;
+            $product->uom_id = $uomId;
+            $product->uom_name = $uomName;
+            $product->selling_type_id = 1;
+            $product->is_sales = 1;
+            $product->is_bundle = 0;
+            $product->is_retail = 1;
+            $product->maintain_stock = 0;
+            $product->description = 'ditambahkan melalui import file';
+            $product->save();
+            if ($product->is_retail == 1) {
+                // Insert ProductMaterial
+                $material = new ProductMaterial();
+                $material->outlet_id = $this->outletId;
+                $material->uom_id = 4;
+                $material->is_bundle = $product->is_bundle;
+                $material->is_retail = $product->is_retail;
+                $material->name = $product->name;
+                $material->description = $product->description;
+                $material->expired_date = $product->expired_date == "" ? null : $product->expired_date;
+                $material->save();
+                // Insert Inventory
+                $inventory = new Inventory();
+                $inventory->outlet_id = $this->outletId;
+                $inventory->uom_id = 4;
+                $inventory->product_material_id = $material->id;
+                $inventory->unit_price = 0;
+                if (array_key_exists('hpp', $row))  {
+                    $inventory->unit_price = $row['hpp'] ? $row['hpp'] : 0;
+                }
+                $inventory->save();
+                // Insert ProductXProductMaterial
+                $productXProductMaterial = new ProductXProductMaterial();
+                $productXProductMaterial->outlet_id = $this->outletId;
+                $productXProductMaterial->product_id = $product->id;
+                $productXProductMaterial->product_material_id = $material->id;
+                $productXProductMaterial->quantity = 1;
+                $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
+                $productXProductMaterial->save();
+            }
+            return $product;
         });
     }
 
@@ -138,5 +137,4 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
             'satuan.required' => 'kolom :attribute tidak ditemukan di dalam file',
         ];
     }
-
 }

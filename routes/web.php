@@ -612,6 +612,7 @@ $api->version('v1', function ($api) {
             $api->get('/products/get-best-sell', 'ProductController@bestSell');
             $api->get('/products/get-has-product-material', 'ProductController@getHasProductMaterial');
             $api->get('/products/get-has-no-product-material', 'ProductController@getHasNoProductMaterial');
+            $api->get('/product/get-by-barcode/{barcode}', 'ProductController@getByBarcode');
             $api->get('/product/{id}', 'ProductController@get');
             $api->get('/product/get-detailed/{id}', 'ProductController@getDetailedData');
             // DO NOT DELETE - FOR ANDROID USAGE (TO BE REMOVED LATER) - TODO

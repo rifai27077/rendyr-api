@@ -202,6 +202,18 @@ class ProductController extends Controller
         return response()->json($data);
     }
 
+    // get by barcode
+    public function getByBarcode(Request $req, $barcode)
+    {
+        $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory', 'productXProductVariances')->where('code', $barcode)->first();
+        if (!$data)
+            return response()->make('', 204);
+        $removeProductXProductMaterials = false;
+        $data = ProductHelper::addAttribute($data, $removeProductXProductMaterials);
+        // response
+        return response()->json($data);
+    }
+
     // store
     public function store(ProductRequest $req)
     {

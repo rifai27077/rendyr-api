@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Dingo\Api\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class OrderTransactionRequest extends FormRequest
 {
@@ -29,7 +30,8 @@ class OrderTransactionRequest extends FormRequest
             'user_id' => 'required|exists:users,id',
             'address' => 'required',
             'surcharge' => 'nullable',
-            'shipping_fee' => 'nullable'
+            'shipping_fee' => 'nullable',
+            'payment_method_id' => Rule::requiredIf($this->payment_method == 2)
         ];
     }
 
@@ -44,6 +46,7 @@ class OrderTransactionRequest extends FormRequest
     public function attributes()
     {
         return [
+            'payment_method_id' => 'Metode pembayaran',
             'quotation_id' => 'Quotation',
             'customer_id' => 'Pelanggan',
             'user_id' => 'Pegawai',
