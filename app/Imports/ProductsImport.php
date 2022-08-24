@@ -14,8 +14,9 @@ use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 
-class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEmptyRows
+class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEmptyRows, WithCalculatedFormulas
 {
 
     use Importable;
@@ -73,7 +74,8 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
             $product->outlet_id = $this->outletId;
             $product->product_category_id = $categoryId;
             $product->image = $this->defaultFilePath;
-            $product->code = array_key_exists('barcode', $row) ? $row['barcode'] : '';
+            if (array_key_exists('barcode', $row))
+                $product->code = $row['barcode'] ? $row['barcode'] : '';
             $product->is_service = 0;
             $product->uom_id = $uomId;
             $product->uom_name = $uomName;
@@ -101,9 +103,8 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
                 $inventory->uom_id = 4;
                 $inventory->product_material_id = $material->id;
                 $inventory->unit_price = 0;
-                if (array_key_exists('hpp', $row))  {
+                if (array_key_exists('hpp', $row))
                     $inventory->unit_price = $row['hpp'] ? $row['hpp'] : 0;
-                }
                 $inventory->save();
                 // Insert ProductXProductMaterial
                 $productXProductMaterial = new ProductXProductMaterial();
@@ -122,7 +123,7 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
     {
         return [
             'nama' => 'required',
-            'harga_jual' => 'required',
+            'harga_jual' => 'required|numeric',
             'kategori' => 'required',
             'satuan' => 'required'
         ];
@@ -131,10 +132,13 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
     public function customValidationMessages(): array
     {
         return [
+            'hpp.numeric' => 'kolom :attribute harus berupa angka',
             'nama.required' => 'kolom :attribute tidak ditemukan di dalam file',
             'harga_jual.required' => 'kolom :attribute tidak ditemukan di dalam file',
+            'harga_jual.numeric' => 'kolom :attribute harus berupa angka',
             'kategori.required' => 'kolom :attribute tidak ditemukan di dalam file',
             'satuan.required' => 'kolom :attribute tidak ditemukan di dalam file',
         ];
     }
+
 }
