@@ -10,6 +10,7 @@ use App\Models\Quotation;
 use App\Models\Workstate;
 use App\Helpers\ProductHelper;
 use App\Http\Requests\OrderTransactionRequest;
+use App\Models\PaymentMethod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
@@ -87,7 +88,7 @@ class OrderTransactionController extends Controller
         $data = Order::with('orderDetails')->with('user')
             ->with('orderDetails.product')
             ->with('quotation:id,code')
-            ->with('invoice')
+            ->with('invoices')
             ->with('customer:id,address')
             ->whereNotNull('source_input')
             ->find($id);
@@ -140,8 +141,15 @@ class OrderTransactionController extends Controller
             $order->membership_discount_amount = 0;
             $order->order_type_description = "";
             $order->description = $req->has('description') ? $req->description : '';
-            $order->payment_method_id = $req->payment_method_id;
-            $order->payment_method_name = $req->payment_method_name;
+            if ($req->payment_method == 2) {
+                $order->payment_method_id = $req->payment_method_id;
+                $accountName = PaymentMethod::find($order->payment_method_id);
+                if ($accountName) {
+                    $order->payment_method_name = $accountName->name;
+                } else {
+                    $order->payment_method_name = "Cash";
+                }
+            }
             $order->save();
             // change quotation status
             if ($order->quotation_id != null) {
@@ -218,6 +226,17 @@ class OrderTransactionController extends Controller
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $req->final_amount;
             $order->description = $req->has('description') ? $req->description : '';
+            if ($req->payment_method == 2) {
+                $order->payment_method_id = $req->payment_method_id;
+                $accountName = PaymentMethod::find($order->payment_method_id);
+                if ($accountName) {
+                    $order->payment_method_name = $accountName->name;
+                } else {
+                    $order->payment_method_name = "Cash";
+                }
+            } else {
+                $order->payment_method_id = null;
+            }
             $order->save();
             // refert back quotation status
             if ($order->quotation_id == null) {

@@ -10,12 +10,18 @@ use App\Models\Outlet;
 use App\Models\Po;
 use App\Models\ProductXProductMaterial;
 use App\Models\Supplier;
+use Illuminate\Support\Carbon;
 
 class TestController extends Controller
 {
 
     public function index()
     {
+        $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+        $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+
+        $profit = 0;
+
         $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity')
             ->Join('products', 'products.id', '=', 'order_details.product_id')
             ->Join('orders', 'orders.id', '=', 'order_details.order_id')
@@ -24,7 +30,7 @@ class TestController extends Controller
             ->where('orders.deleted_at', null)
             ->groupBy('order_details.product_id')
             ->orderBy('products.id')
-            // ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
             ->get();
 
         $data = OrderDetail::selectRaw('*, product_x_product_material.total_unit_price / product_x_product_material.quantity as unit_price')
@@ -38,7 +44,7 @@ class TestController extends Controller
             ->where('orders.deleted_at', null)
             ->groupBy('order_details.product_id')
             ->orderBy('products.id')
-            // ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
             ->get();
 
         foreach ($data as $key => $value) {
@@ -47,8 +53,8 @@ class TestController extends Controller
             // get supplier data
             $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
             $po = Po::where('product_material_id', $xMaterial->id)->get();
-            
-            
+
+
             $arrSupplier = [];
             foreach ($po as $i => $v) {
                 if ($v->supplier_id != null) {
@@ -57,11 +63,25 @@ class TestController extends Controller
                 }
             }
 
-            $supplierName = implode($arrSupplier);
+            $supplierName = implode(', ', $arrSupplier);
 
             $data[$key]->supplier = $supplierName;
         }
-        dd($order, $data);
+
+        foreach ($data as $key => $value) {
+            $unit_price = intVal(round($value->unit_price));
+            $income = $value->sales_price * $value->sum_quantity;
+            $modal =   $unit_price * $value->sum_quantity;
+
+            $profit += ($income - $modal);
+        }
+
+        $laba = [
+            "laba" => $profit
+        ];
+        
+
+        
     }
 
     public function getOutletDoesntHaveBilling()
