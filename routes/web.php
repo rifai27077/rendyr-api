@@ -308,6 +308,8 @@ $api->version('v1', function ($api) {
             $api->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
             // Register Chart
             $api->get('/manage-outlet/register/chart', 'ManageOutletController@chartRegister');
+            // Subscriber Chart
+            $api->get('/manage-outlet/subscriber/chart', 'ManageOutletController@chartSubscriber');
             // Give Bonus Package
             $api->post('/manage-outlet/give-bonus-package/{outlet_id}', 'ManageOutletController@giveBonusPackage');
             // Set Interaction Status
