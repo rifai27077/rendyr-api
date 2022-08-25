@@ -35,13 +35,13 @@ class ProductController extends Controller
             ->select('products.*')
             ->where('products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         if ($req->has('excepts') && $req->excepts != '') {
-            $data = $data->whereNotIn('id', $req->excepts);
+            $data = $data->whereNotIn('products.id', $req->excepts);
         }
         if ($req->has('search') && $req->search != '') {
-            $data = $data->where('name', 'like', "%$req->search%");
+            $data = $data->where('products.name', 'like', "%$req->search%");
         }
         if ($req->has('promo') && $req->promo == 'without-promo') {
-            $data = $data->where('promo_id', null)->orWhere('promo_id', 1);
+            $data = $data->where('products.promo_id', null)->orWhere('products.promo_id', 1);
         }
         if ($req->has('from_sales_order') && $req->from_sales_order != '') {
             $data = $data->with('productXProductVariances:id,outlet_id,product_id,product_variance_id,additional_price');
