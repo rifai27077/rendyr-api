@@ -84,7 +84,25 @@ class ManageOutletController extends Controller
                 })
                 ->addColumn('suspend_status', function ($data) {
                     // $data->is_suspended == 1 ? $status = 'Diblokir' : $status = 'Aktif';
-                    $data->actactive_period < 0 ? $status = 'Tidak Aktif' : $status = 'Aktif';
+                    // $data->active_period < 0 ? $status = 'Tidak Aktif' : $status = 'Aktif';
+                    // dd($data);
+                    $now = Carbon::now()->format('Y-m-d');
+                    
+                    $status = "";
+                    if($data->active_period == 0 && $data->end_date >= $now){
+                        $status = "Trial";
+                    }else if($data->active_periode > 0){
+                        $status = "Berlangganan";
+                    }else if($data->active_periode == -1){
+                        $billing = Billing::where('outlet_id', $data->outlet_id)->where('workstate_id', 14)->first();
+                        if($billing){
+                            $status = "Expired langganan";
+                        }else{
+                            $status = "Expired trial";
+                        }
+                    }else if($data->active_periode == 0 && $data->end_date < $now){
+                        $status = "Expired trial";
+                    }
                     return $status;
                 })
                 ->addColumn('total_interaction', function ($data) {
@@ -462,13 +480,15 @@ class ManageOutletController extends Controller
 
             $data = $data->get()->transform(function ($item) {
                 $billing = Billing::where('outlet_id', $item->id)->where('workstate_id', 14)->first();
-                if ($billing) {
-                    $item['is_subscribe'] = 1;
-                    $item['is_subscribe_name'] = "Berlangganan";
-                } else {
-                    $item['is_subscribe'] = 0;
-                    $item['is_subscribe_name'] = "Belum berlangganan";
-                }
+                // if ($billing) {
+                //     $item['is_subscribe'] = 1;
+                //     $item['is_subscribe_name'] = "Berlangganan";
+                // } else {
+                //     $item['is_subscribe'] = 0;
+                //     $item['is_subscribe_name'] = "Belum berlangganan";
+                // }
+                $item['is_subscribe'] = 0;
+                $item['is_subscribe_name'] = "Total pendaftar: ";
 
                 return $item;
             });
@@ -476,6 +496,94 @@ class ManageOutletController extends Controller
             return $data = ['data' => $data, 'categories' => $categories, 'month_number' => $monthNumber];
 
             // return $data;
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function chartSubscriber(Request $req)
+    {
+        try {
+            // Query Data
+            $data = new Billing();
+
+            $now = Carbon::now();
+            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+
+            if ($req->timeseries == 'double_lastweek') {
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for ($a = 0; $a < count($categories); $a++) {
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $data = $data->where('created_at', '>', $now->subDays(6));
+                $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
+                    ->groupBy('outlet_id')->orderBy('register_date');
+            } else if ($req->timeseries == 'double_lastmonth') {
+                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
+                $categories = $categories->toArray();
+
+                for ($a = 0; $a < count($categories); $a++) {
+                    $categories[$a] = $categories[$a]->format('Y-m-d');
+                }
+
+                $data = $data->where('created_at', '>', $now->subDays(29));
+                $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
+                    ->groupBy('outlet_id')->orderBy('register_date');
+            } else if ($req->timeseries == 'double_lastyear') {
+                $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
+                $endMonth = Carbon::now()->format('Y-m-d');
+
+
+                $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
+                $categories = $categories->toArray();
+                $categories = $categories;
+
+                $monthNumber = [];
+                for ($a = 0; $a < count($categories); $a++) {
+                    array_push($monthNumber, $categories[$a]->format('m'));
+
+                    if ($categories[$a]->format('F') == "January") {
+                        $categories[$a] =  "Januari " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "February") {
+                        $categories[$a] =  "Februari " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "March") {
+                        $categories[$a] =  "Maret " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "May") {
+                        $categories[$a] =  "Mei " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "June") {
+                        $categories[$a] =  "Juni " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "July") {
+                        $categories[$a] =  "Juli " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "August") {
+                        $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "October") {
+                        $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
+                    } else if ($categories[$a]->format('F') == "December") {
+                        $categories[$a] =  "Desember " . $categories[$a]->format('Y');
+                    } else {
+                        $categories[$a] =  $categories[$a]->format('F Y');
+                    }
+                }
+
+                $data = $data->where('created_at', '>', $now->subDays(364));
+
+                $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m")) as register_date, (DATE_FORMAT(created_at, "%m")) as month_number')
+                    ->groupBy('outlet_id')->orderBy('register_date');
+            }
+
+            $data = $data->get()->transform(function ($item) {
+                $item['is_subscribe'] = 1;
+                $item['is_subscribe_name'] = "Total outlet: ";
+                $item['total_outlet'] = 1;
+                return $item;
+            });
+
+            return $data = ['data' => $data, 'categories' => $categories, 'month_number' => $monthNumber];
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
