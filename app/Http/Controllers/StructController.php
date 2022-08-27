@@ -101,6 +101,24 @@ class StructController extends Controller
         }
     }
 
+    public function prepareStruct(Request $req)
+    {
+        $outlet = Outlet::select('struct_id', 'struct_image')->find($req->has('outlet_id') ? $req->outlet_id : 0);
+        if (!$outlet)
+            return response()->make('', 204);
+        $struct = Struct::find($outlet->struct_id);
+        if (!$struct)
+            return response()->make('', 204);
+        $qrCode = QrCode::format('png')->size(60)->style('round');
+        $struct->qr_code = base64_encode($qrCode->generate(env('APP_FRONTEND_URL') . '/cashier?order_id=' . $req->order_id . '&code=' . $req->struct_number));
+        $struct->mobile_qr_code = env('APP_FRONTEND_URL') . '/cashier?order_id=' . $req->order_id . '&code=' . $req->struct_number;
+        $struct->custom_qr_code = base64_encode($qrCode->generate($outlet->qr_code_url ?? env('APP_FRONTEND_URL')));
+        $struct->custom_mobile_qr_code = ($outlet->qr_code_url || $outlet->qr_code_url != '') ? $outlet->qr_code_url : env('APP_FRONTEND_URL');
+        $struct->image = $outlet->struct_image;
+        // response
+        return response()->json($struct);
+    }
+
     public function printStruct(Request $req)
     {
         try {
