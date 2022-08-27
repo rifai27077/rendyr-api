@@ -914,6 +914,7 @@ $api->version('v1', function ($api) {
              */
 
             // Print Struct
+            $api->get('/prepare-struct', 'StructController@prepareStruct');
             $api->post('/print-struct', 'StructController@printStruct');
             $api->get('/get-struct', 'StructController@oldGetStruct');
             $api->get('/struct/get-struct', 'StructController@getStruct');
