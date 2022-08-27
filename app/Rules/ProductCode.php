@@ -9,15 +9,17 @@ class ProductCode implements Rule
 {
 
     private $outletId;
+    private $id = 0;
 
     /**
      * Create a new rule instance.
      *
      * @return void
      */
-    public function __construct($outletId)
+    public function __construct($outletId, $id = 0)
     {
-      $this->outletId = $outletId;
+        $this->outletId = $outletId;
+        $this->id = $id;
     }
 
     /**
@@ -29,10 +31,13 @@ class ProductCode implements Rule
      */
     public function passes($attribute, $value)
     {
-        $find = Product::where([
+        $whereArr = [
             ['outlet_id', $this->outletId],
             ['code', $value]
-        ]);
+        ];
+        if ($this->id != 0)
+            array_push($whereArr, ['id', '!=', $this->id]);
+        $find = Product::where($whereArr);
         if ($find->count() != 0) {
             return false;
         } else {

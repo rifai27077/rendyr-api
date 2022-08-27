@@ -308,6 +308,8 @@ $api->version('v1', function ($api) {
             $api->post('/manage-outlet/remind/{outlet_id}', 'ManageOutletController@remind');
             // Register Chart
             $api->get('/manage-outlet/register/chart', 'ManageOutletController@chartRegister');
+            // Subscriber Chart
+            $api->get('/manage-outlet/subscriber/chart', 'ManageOutletController@chartSubscriber');
             // Give Bonus Package
             $api->post('/manage-outlet/give-bonus-package/{outlet_id}', 'ManageOutletController@giveBonusPackage');
             // Set Interaction Status
@@ -612,6 +614,7 @@ $api->version('v1', function ($api) {
             $api->get('/products/get-best-sell', 'ProductController@bestSell');
             $api->get('/products/get-has-product-material', 'ProductController@getHasProductMaterial');
             $api->get('/products/get-has-no-product-material', 'ProductController@getHasNoProductMaterial');
+            $api->get('/product/get-by-barcode/{barcode}', 'ProductController@getByBarcode');
             $api->get('/product/{id}', 'ProductController@get');
             $api->get('/product/get-detailed/{id}', 'ProductController@getDetailedData');
             // DO NOT DELETE - FOR ANDROID USAGE (TO BE REMOVED LATER) - TODO

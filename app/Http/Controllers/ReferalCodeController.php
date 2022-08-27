@@ -50,7 +50,7 @@ class ReferalCodeController extends Controller
     // get
     public function get($id)
     {
-        $data = ReferalCode::find($id);
+        $data = ReferalCode::with('marketingPartner:id,name', 'marketingPartner.latestFee:marketing_partner_id,saldo')->find($id);
         if (!$data)
             return response()->make('', 204);
         return response()->json($data);
