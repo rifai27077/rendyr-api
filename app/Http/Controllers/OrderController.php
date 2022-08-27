@@ -31,7 +31,7 @@ class OrderController extends Controller
     // Website Use Return DataTables JSON
     public function getSavedOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->outlet_id)
+        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
@@ -49,7 +49,7 @@ class OrderController extends Controller
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
+        if ($req->has('workstate_id') && $req->workstate_id != '' && $req->workstate_id != 0) {
             $data = $data->where('workstate_id', $req->workstate_id);
         }
         // filter order type
