@@ -231,32 +231,32 @@ class ExpenseReportController extends Controller
 
         // sum
         $general = CashFlow::selectRaw('expense_categories.name as name,sum(cash_flows.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'cash_flows.expense_category_id')
-            ->where('outlet_id', $id)->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd])->get();
+            ->where('cash_flows.outlet_id', $id)->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd])->get();
 
-        $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')->where('outlet_id', $id)
+        $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')->where('po.outlet_id', $id)
             ->whereBetween('po_date', [$dateStart, $dateEnd])->get();
 
         $payroll = Payroll::selectRaw('expense_categories.name as name,sum(payrolls.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'payrolls.expense_category_id')
-            ->where('outlet_id', $id)
+            ->where('payrolls.outlet_id', $id)
             ->whereBetween('payrolls.created_at', [$dateStart, $dateEnd])->get();
 
         $internet = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-            ->where('outlet_id', $id)
+            ->where('expenses.outlet_id', $id)
             ->where('expense_category_id', 4)
             ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
 
         $stationary = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-            ->where('outlet_id', $id)
+            ->where('expenses.outlet_id', $id)
             ->where('expense_category_id', 5)
             ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
 
         $operational = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-            ->where('outlet_id', $id)
+            ->where('expenses.outlet_id', $id)
             ->where('expense_category_id', 6)
             ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
 
         $electronic = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-            ->where('outlet_id', $id)
+            ->where('expenses.outlet_id', $id)
             ->where('expense_category_id', 7)
             ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
 

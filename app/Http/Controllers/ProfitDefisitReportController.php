@@ -122,7 +122,9 @@ class ProfitDefisitReportController extends Controller
         $modalProduct = $modalProduct + $modalBundle;
 
         // pajak 
-        $tax = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(tax_amount) as tax')->first();
+        $tax = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->whereHas('order', function(Builder $q){
+            $q->where('workstate_id',2);
+        })->selectRaw('SUM(tax_amount) as tax')->first();
 
         $data = [
             [
