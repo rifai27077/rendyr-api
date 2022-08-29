@@ -45,7 +45,11 @@ class Order extends Model
 
     public function customer()
     {
-        return $this->belongsTo(Customer::class)->withTrashed();
+        return $this->belongsTo(Customer::class)
+            ->withTrashed();
+        // return $this->belongsTo(Customer::class)
+        //     ->withTrashed()
+        //     ->withDefault();
     }
 
     public function coupon()

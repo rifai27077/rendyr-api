@@ -96,7 +96,8 @@ class OrderController extends Controller
     // fetch order
     public function fetchSavedOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->outlet_id)
+        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->with('payment')
             ->whereNull('source_input')
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {
@@ -129,7 +130,7 @@ class OrderController extends Controller
             $data->where('customer_name', 'LIKE', "%$req->search_customer%");
         }
         // filter type
-        if ($req->type_all != "true") {
+        if ($req->has('type_all') && $req->type_all != "true") {
             $arr = [];
             // type order
             if ($req->type_order == "true")
@@ -157,12 +158,14 @@ class OrderController extends Controller
         }
         // get count
         $count = $data->count();
-        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-        $data = $data->orderBy('workstate_id', 'ASC')
+        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')
             ->skip($skip)
-            ->take($req->limit)
-            ->get();
+            ->take($req->limit);
+        }
+        $data = $data->get();
         $data->transform(function ($item) {
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
             $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
@@ -425,8 +428,8 @@ class OrderController extends Controller
     // fetch service order
     public function fetchServiceOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->outlet_id)
-            ->whereNull('source_input')
+        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->with('payment')
             ->has('workstate')
             ->has('orderService')
             ->whereHas('orderDetails.product', function (Builder $query) {
@@ -465,13 +468,16 @@ class OrderController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-        $data = $data->where('order_type_id', 5)
-            ->orderBy('workstate_id', 'ASC')
-            ->orderBy('created_at', 'DESC')
-            ->skip($skip)
-            ->take($req->limit)
-            ->get();
+        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->where('order_type_id', 5)
+                ->orderBy('workstate_id', 'ASC')
+                ->orderBy('created_at', 'DESC')
+                ->skip($skip)
+                ->take($req->limit)
+                ->get();
+        }
+        $data = $data->get();
         $data->map(function ($item) {
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
             $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
