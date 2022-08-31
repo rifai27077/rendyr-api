@@ -97,7 +97,7 @@ class OrderController extends Controller
     public function fetchSavedOrder(Request $req)
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
-            ->with('payment')
+            ->with('payment', 'orderDetails')
             ->whereNull('source_input')
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {

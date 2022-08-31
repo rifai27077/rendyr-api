@@ -33,23 +33,14 @@ class ProductController extends Controller
     {
         $whereArr = [['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]];
         $orWhereArr = [['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]];
-        $data = Product::with('productCategory:id,name')
-            ->select('products.*');
-        // ->where('products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
-        if ($req->has('excepts') && $req->excepts != '') {
-            array_push($whereArr, ['products.id', $req->excepts]);
-            array_push($orWhereArr, ['products.id', $req->excepts]);
-            // $data = $data->whereNotIn('products.id', $req->excepts);
-        }
+        $data = Product::with('productCategory:id,name')->select('products.*');
         if ($req->has('search') && $req->search != '') {
             array_push($whereArr, ['products.name', 'like', "%$req->search%"]);
             array_push($orWhereArr, ['products.name', 'like', "%$req->search%"]);
-            // $data = $data->where('products.name', 'like', "%$req->search%");
         }
         if ($req->has('promo') && $req->promo == 'without-promo') {
             array_push($whereArr, ['products.promo_id', null]);
             array_push($orWhereArr, ['products.promo_id', 1]);
-            // $data = $data->where('products.promo_id', null)->orWhere('products.promo_id', 1);
         }
         if ($req->has('from_sales_order') && $req->from_sales_order != '') {
             $data = $data->with('productXProductVariances:id,outlet_id,product_id,product_variance_id,additional_price');
@@ -67,9 +58,12 @@ class ProductController extends Controller
                 }
             });
         }
-        if ($req->has('category_id') && $req->category_id != '') {
+        // category
+        if ($req->has('category_id') && $req->category_id != '')
             $data = $data->whereIn('products.product_category_id', $req->category_id);
-        }
+        // except ids
+        if ($req->has('excepts') && $req->excepts != '')
+            $data = $data->whereNotIn('products.id', $req->excepts);
         $data = $data->where($whereArr)->orWhere($orWhereArr);
         // default order
         if (!$req->has('order'))

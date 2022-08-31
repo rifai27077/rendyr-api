@@ -29,6 +29,7 @@ class OrderTransactionRequest extends FormRequest
             'customer_id' => 'required|exists:customers,id',
             'user_id' => 'required|exists:users,id',
             'address' => 'required',
+            'items' => 'required',
             'surcharge' => 'nullable',
             'shipping_fee' => 'nullable',
             'payment_method_id' => Rule::requiredIf($this->payment_method == 2)
@@ -49,6 +50,7 @@ class OrderTransactionRequest extends FormRequest
             'payment_method_id' => 'Metode pembayaran',
             'quotation_id' => 'Quotation',
             'customer_id' => 'Pelanggan',
+            'items' => 'Item',
             'user_id' => 'Pegawai',
             'address' => 'Alamat',
             'surcharge' => 'Biaya tambahan',

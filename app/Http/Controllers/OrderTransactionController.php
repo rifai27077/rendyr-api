@@ -169,6 +169,7 @@ class OrderTransactionController extends Controller
                 $orderDetail->promo_id = 1;
                 $orderDetail->product_id = $item->product_id;
                 $orderDetail->product_variance_id = $item->product_variant_id ?? 0;
+                $orderDetail->product_variance_amount = $item->product_variant_price;
                 $orderDetail->product_name = trim($item->product_name);
                 $orderDetail->amount = str_replace('.', '', $item->product_price);
                 $orderDetail->default_amount = $orderDetail->amount;
@@ -257,6 +258,7 @@ class OrderTransactionController extends Controller
                 $orderDetail->promo_id = 1;
                 $orderDetail->product_id = $item->product_id;
                 $orderDetail->product_variance_id = $item->product_variant_id ?? 0;
+                $orderDetail->product_variance_amount = $item->product_variant_price;
                 $orderDetail->product_name = trim($item->product_name);
                 $orderDetail->amount = str_replace('.', '', $item->product_price);
                 $orderDetail->default_amount = $orderDetail->amount;
