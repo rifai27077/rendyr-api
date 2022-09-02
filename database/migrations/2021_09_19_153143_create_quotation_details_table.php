@@ -32,6 +32,7 @@ class CreateQuotationDetailsTable extends Migration
             $table->integer('product_variance_amount');
             $table->decimal('discount_amount', 19, 2)->default(0);
             $table->decimal('total_amount', 19, 2);
+            $table->decimal('tax_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);
             $table->string('item_notes');
             $table->integer('discount_percentage');

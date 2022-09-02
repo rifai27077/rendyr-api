@@ -856,26 +856,16 @@ $api->version('v1', function ($api) {
             $api->get('/product-get', 'ReportController@product');
             $api->get('/product-category-get/{id}', 'ReportController@productType');
 
-            /**
-             * Quotation
-             */
-            // all
+            // quotationcontroller - TODO
             $api->get('/quotations', 'QuotationController@index');
-            // quotation so
             $api->get('/quotation-so', 'QuotationController@indexSo');
-            // get by id
             $api->get('/quotations/{id}', 'QuotationController@get');
             $api->get('/quotation/{id}', 'QuotationController@getDetailedQuotation');
-            // store
             $api->post('/quotations', 'QuotationController@store');
-            // new quotation store
             $api->post('/quotation', 'QuotationController@store');
-            // update
             $api->put('/quotations/{id}', 'QuotationController@update');
             $api->put('/quotation/{id}', 'QuotationController@update');
-            // Delete
             $api->delete('/quotations/{id}', 'QuotationController@delete');
-            // generate code
             $api->get('/quotation-code', 'QuotationController@generateSaleOrderCode');
 
 
@@ -924,6 +914,7 @@ $api->version('v1', function ($api) {
              */
 
             // Print Struct
+            $api->get('/prepare-struct', 'StructController@prepareStruct');
             $api->post('/print-struct', 'StructController@printStruct');
             $api->get('/get-struct', 'StructController@oldGetStruct');
             $api->get('/struct/get-struct', 'StructController@getStruct');

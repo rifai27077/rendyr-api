@@ -65,6 +65,8 @@ class AuthHelper
                 'outlet_id' => $user->outlet_id,
                 'outlet_name' => $user->outlet->name,
                 'outlet_phone' => $user->outlet->phone,
+                'outlet_address' => $user->outlet->address,
+                'struct_id' => $user->outlet->struct_id,
                 'tax' => $user->outlet->enable_tax,
                 'tax_amount' => $user->outlet->tax_amount,
                 'back_office_tax' => $user->outlet->back_office_enable_tax,

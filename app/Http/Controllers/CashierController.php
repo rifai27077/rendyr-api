@@ -234,6 +234,7 @@ class CashierController extends Controller
                 return response()->json([
                     'title' => 'success',
                     'message' => 'Transaksi Berhasil',
+                    'orderId' => $order->id,
                     'outletName' => $order->outlet->name,
                     'outletAddress' => $order->outlet->address,
                     'structDate' => $structDate,
@@ -344,6 +345,7 @@ class CashierController extends Controller
                 return response()->json([
                     'title' => 'success',
                     'message' => 'Transaksi Berhasil!',
+                    'orderId' => $order->id,
                     'outletName' => $order->outlet->name,
                     'outletAddress' => $order->outlet->address,
                     'structDate' => $structDate,
