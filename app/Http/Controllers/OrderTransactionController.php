@@ -117,6 +117,7 @@ class OrderTransactionController extends Controller
             $order->workstate_id = 1;
             $order->workstate_name = $workstate->name ?? '';
             $order->user_id = $req->user_id;
+            $order->user_name = $req->user_name;
             $order->order_type_id = 1;
             $order->order_type_name = "";
             $order->coupon_id = 1;
@@ -214,6 +215,7 @@ class OrderTransactionController extends Controller
             $order->quotation_id = $req->quotation_id == '' ? null : $req->quotation_id;
             $order->customer_id = $req->customer_id;
             $order->user_id = $req->user_id;
+            $order->user_name = $req->user_name;
             $order->customer_name = $req->customer_name;
             $order->customer_address = $req->address;
             $order->customer_type_id = $req->customer_type_id;

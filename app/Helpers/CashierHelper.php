@@ -10,6 +10,7 @@ use App\Models\Workstate;
 use App\Models\OrderDetail;
 use App\Models\OrderService;
 use App\Models\OrderTable;
+use App\Models\Coupon;
 use App\Models\OrderDelivery;
 use App\Models\Outlet;
 use App\Models\Payment;
@@ -358,7 +359,7 @@ class CashierHelper
     }
 
     // Store Data to `order_details` Table
-    public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId, $command = '')
+    public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId, $command = '', Coupon $coupon = null)
     {
         $countStock = null;
         $sumQuantity = 1;
@@ -402,11 +403,13 @@ class CashierHelper
                 } else {
                     $orderDetail->tax_amount = $order->tax_amount;
                 }
+                if (!$coupon)
+                    $coupon = Coupon::find($order->coupon_id);
                 // coupon
-                if ($order->coupon) {
-                    $couponAmount = $order->coupon->amount;
-                    $couponMaxAmount = intval($order->coupon->max_amount);
-                    $couponIsPercent = $order->coupon->is_percent;
+                if ($order->coupon_id != null && $order->coupon_id != 1 && $coupon != null) {
+                    $couponAmount = $coupon->amount;
+                    $couponMaxAmount = intval($coupon->max_amount);
+                    $couponIsPercent = $coupon->is_percent;
                     if ($couponIsPercent == 1) {
                         $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount) * $couponAmount;
                         if ($couponAmount > $couponMaxAmount && $couponMaxAmount != 0) $couponAmount = $couponMaxAmount;
@@ -498,6 +501,7 @@ class CashierHelper
         $payment->order_id = $order->id;
         $payment->coupon_id = $coupon->id;
         $payment->customer_id = $req->customer_id;
+        $payment->user_id = $req->user_id;
         $payment->payment_code = CashierHelper::generateCode($req);
         $payment->payment_amount = $req->cash_payment_amount;
         if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
@@ -521,6 +525,7 @@ class CashierHelper
         $payment->payment_method_id = $methodId;
         $payment->payment_method_name = $paymentMethod->name;
         $payment->customer_name = $req->customer_name;
+        $payment->user_name = $req->user_name;
         $payment->total_amount = $req->total;
         $payment->final_amount = $req->final_total_after_tax;
         $payment->coupon_amount = $req->coupon_amount;
