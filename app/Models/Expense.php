@@ -18,7 +18,7 @@ class Expense extends Model
     // Definisikan Table
     protected $table = 'expenses';
 
-    // Mass Assignment 
+    // Mass Assignment
     protected $guarded = [];
 
     public function outlet()
@@ -28,11 +28,19 @@ class Expense extends Model
 
     public function expenseCategory()
     {
-        return $this->belongsTo(ExpenseCategory::class);
+        return $this->belongsTo(ExpenseCategory::class)->withDefault([
+            'name' => '-'
+        ]);
+    }
+
+    public function expenseCategoryWithTrashed()
+    {
+        return $this->belongsTo(ExpenseCategory::class, 'expense_category_id')->withTrashed();
     }
 
     public function paymentMethod()
     {
         return $this->belongsTo(PaymentMethod::class, 'fund_resource');
     }
+
 }

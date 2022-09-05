@@ -95,6 +95,7 @@ class StructController extends Controller
             return response()->json([
                 'title' => $result ? 'success' : 'error',
                 'message' => $result ? 'Logo Berhasil Diterapkan' : 'Gagal Menerapkan Logo',
+                'struct_image' => $filePath
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
@@ -111,7 +112,7 @@ class StructController extends Controller
             return response()->make('', 204);
         $qrCode = QrCode::format('png')->size(60)->style('round');
         $struct->qr_code = base64_encode($qrCode->generate(env('APP_FRONTEND_URL') . '/cashier?order_id=' . $req->order_id . '&code=' . $req->struct_number));
-        $struct->mobile_qr_code = env('APP_FRONTEND_URL') . '/cashier?order_id=' . $req->order_id . '&code=' . $req->struct_number;
+        $struct->mobile_qr_code = env('APP_FRONTEND_URL') . '/order?id=' . $req->order_id . '&code=' . $req->struct_number;
         $struct->custom_qr_code = base64_encode($qrCode->generate($outlet->qr_code_url ?? env('APP_FRONTEND_URL')));
         $struct->custom_mobile_qr_code = ($outlet->qr_code_url || $outlet->qr_code_url != '') ? $outlet->qr_code_url : env('APP_FRONTEND_URL');
         $struct->image = $outlet->struct_image;

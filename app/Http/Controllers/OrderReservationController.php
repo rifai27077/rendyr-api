@@ -83,7 +83,7 @@ class OrderReservationController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        $data = OrderReservation::where('outlet_id', $req->outlet_id);
+        $data = OrderReservation::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter time
         if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
             $timeFilter = $req->time_filter_id;
@@ -117,11 +117,12 @@ class OrderReservationController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-        $data = $data->orderBy('reservation_date')
-            ->skip($skip)
-            ->take($req->limit)
-            ->get();
+        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)
+                ->take($req->limit);
+        }
+        $data = $data->orderBy('reservation_date')->get();
         $data->transform(function ($item) {
             $orderItems = [];
             foreach ($item->order->orderDetails as $value) {
@@ -195,5 +196,4 @@ class OrderReservationController extends Controller
             'id' => $reservation->id
         ]);
     }
-
 }

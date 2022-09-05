@@ -176,6 +176,7 @@ class CashierController extends Controller
                 $order->outlet_id = $req->outlet_id;
                 $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
                 $order->customer_id = $req->customer_id;
+                $order->user_id = $req->has('user_id') ? $req->user_id : 0;
                 $order->coupon_id = $coupon->id;
                 $order->workstate_id = $workstate->id;
                 $order->order_type_id = $req->order_type_id;
@@ -189,6 +190,7 @@ class CashierController extends Controller
                 $order->is_customer_member = $req->is_customer_member;
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
+                $order->user_name = $req->user_name;
                 $order->coupon_name = $coupon->name;
                 $order->total_amount = $req->total;
                 $order->final_amount = $req->final_total_after_tax;
@@ -226,28 +228,34 @@ class CashierController extends Controller
                     CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
                 }
                 // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
-                $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
-                if ($req->has('custom_date') && $req->custom_date != '')
-                    $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : false;
-                // Return Success Message
+                CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id, '', $coupon);
+                // response OLD
+                // return response()->json([
+                //     'title' => 'success',
+                //     'message' => 'Transaksi Berhasil',
+                //     'orderId' => $order->id,
+                //     'outletName' => $order->outlet->name,
+                //     'outletAddress' => $order->outlet->address,
+                //     'structDate' => $structDate,
+                //     'structNumber' => $order->payment->payment_code,
+                //     'changeAmount' => $order->payment->change_amount,
+                //     'couponAmount' => $order->coupon_amount,
+                //     'membershipDiscountAmount' => $order->membership_discount_amount,
+                //     'taxAmount' => $order->tax_amount,
+                //     'paymentAmount' => $order->payment->payment_amount,
+                //     'voucherName' => $order->coupon_name,
+                //     'paymentMethodName' => $order->payment->payment_method_name,
+                //     'totalAfterDiscount' => $order->final_amount,
+                //     'notes' => $order->description
+                // ]);
+                // response NEW
+                $order->payment;
+                $order->orderDetails;
+                $order->customer_phone = $order->customer->phone ?? '-';
                 return response()->json([
                     'title' => 'success',
                     'message' => 'Transaksi Berhasil',
-                    'orderId' => $order->id,
-                    'outletName' => $order->outlet->name,
-                    'outletAddress' => $order->outlet->address,
-                    'structDate' => $structDate,
-                    'structNumber' => $order->payment->payment_code,
-                    'changeAmount' => $order->payment->change_amount,
-                    'couponAmount' => $order->coupon_amount,
-                    'membershipDiscountAmount' => $order->membership_discount_amount,
-                    'taxAmount' => $order->tax_amount,
-                    'paymentAmount' => $order->payment->payment_amount,
-                    'voucherName' => $order->coupon_name,
-                    'paymentMethodName' => $order->payment->payment_method_name,
-                    'totalAfterDiscount' => $order->final_amount,
-                    'notes' => $order->description
+                    'order' => $order
                 ]);
             });
         } catch (\Exception $e) {
@@ -337,28 +345,37 @@ class CashierController extends Controller
                 // Delete Old `order_details` Data
                 OrderDetail::where('order_id', $req->order_id)->forceDelete();
                 // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id);
+                CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id, '', $coupon);
                 $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
                 if ($req->has('custom_date') && $req->custom_date != '')
                     $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : false;
-                // Return Success Message
+                // response OLD
+                // return response()->json([
+                //     'title' => 'success',
+                //     'message' => 'Transaksi Berhasil!',
+                //     'orderId' => $order->id,
+                //     'outletName' => $order->outlet->name,
+                //     'outletAddress' => $order->outlet->address,
+                //     'structDate' => $structDate,
+                //     'structNumber' => $order->payment->payment_code,
+                //     'changeAmount' => $order->payment->change_amount,
+                //     'couponAmount' => $order->coupon_amount,
+                //     'membershipDiscountAmount' => $order->membership_discount_amount,
+                //     'taxAmount' => $order->tax_amount,
+                //     'paymentAmount' => $order->payment->payment_amount,
+                //     'voucherName' => $order->coupon_name,
+                //     'paymentMethodName' => $order->payment->payment_method_name,
+                //     'totalAfterDiscount' => $order->final_amount,
+                //     'notes' => $order->description
+                // ]);
+                // response NEW
+                $order->payment;
+                $order->orderDetails;
+                $order->customer_phone = $order->customer->phone ?? '-';
                 return response()->json([
                     'title' => 'success',
-                    'message' => 'Transaksi Berhasil!',
-                    'orderId' => $order->id,
-                    'outletName' => $order->outlet->name,
-                    'outletAddress' => $order->outlet->address,
-                    'structDate' => $structDate,
-                    'structNumber' => $order->payment->payment_code,
-                    'changeAmount' => $order->payment->change_amount,
-                    'couponAmount' => $order->coupon_amount,
-                    'membershipDiscountAmount' => $order->membership_discount_amount,
-                    'taxAmount' => $order->tax_amount,
-                    'paymentAmount' => $order->payment->payment_amount,
-                    'voucherName' => $order->coupon_name,
-                    'paymentMethodName' => $order->payment->payment_method_name,
-                    'totalAfterDiscount' => $order->final_amount,
-                    'notes' => $order->description
+                    'message' => 'Transaksi Berhasil',
+                    'order' => $order
                 ]);
             });
         } catch (\Exception $e) {
@@ -371,11 +388,10 @@ class CashierController extends Controller
     public function store(Request $req)
     {
         $validator = $this->validation($req, false);
-        if ($validator->fails()) {
+        if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        }
         try {
-            $order = DB::transaction(function () use ($req) {
+            return DB::transaction(function () use ($req) {
                 $coupon = Coupon::whereId($req->coupon_id)->first();
                 $workstate = Workstate::whereId(1)->first();
                 $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
@@ -385,6 +401,7 @@ class CashierController extends Controller
                 $order->outlet_id = $req->outlet_id;
                 $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
                 $order->customer_id = $req->customer_id;
+                $order->user_id = $req->user_id;
                 $order->coupon_id = $coupon->id;
                 $order->workstate_id = $workstate->id;
                 $order->order_type_id = $req->order_type_id;
@@ -393,6 +410,7 @@ class CashierController extends Controller
                 $order->is_customer_member = $req->is_customer_member;
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
+                $order->user_name = $req->user_name;
                 $order->coupon_name = $req->coupon_name;
                 $order->total_amount = $req->total;
                 $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
@@ -419,16 +437,18 @@ class CashierController extends Controller
                     CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
                 }
                 // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
-                return $order;
+                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, '', $coupon);
+                // response
+                $order->payment;
+                $order->orderDetails;
+                $order->customer_phone = $order->customer->phone ?? '-';
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Berhasil Menyimpan Data Order!',
+                    'room_types' => CashierHelper::getItemsPrintDestination($req['request']),
+                    'order' => $order,
+                ]);
             });
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menyimpan Data Order!',
-                'id' => $order->id,
-                'room_types' => CashierHelper::getItemsPrintDestination($req['request'])
-            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -443,7 +463,7 @@ class CashierController extends Controller
             return response()->json($validator->errors(), 422);
         }
         try {
-            $order = DB::transaction(function () use ($req) {
+            return DB::transaction(function () use ($req) {
                 $coupon = Coupon::whereId(1)->first();
                 $workstate = Workstate::whereId(1)->first();
                 // Query Update Data To `orders` Table
@@ -452,6 +472,7 @@ class CashierController extends Controller
                 $order->outlet_id = $req->outlet_id;
                 $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
                 $order->customer_id = $req->customer_id;
+                $order->user_id = $req->user_id;
                 $order->coupon_id = $coupon->id;
                 $order->workstate_id = $workstate->id;
                 $order->order_type_id = $req->order_type_id;
@@ -459,6 +480,7 @@ class CashierController extends Controller
                 $order->is_customer_member = $req->is_customer_member;
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
+                $order->user_name = $req->user_name;
                 $order->coupon_name = $req->coupon_name;
                 $order->total_amount = $req->total;
                 $order->final_amount = $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
@@ -489,15 +511,18 @@ class CashierController extends Controller
                 // Delete Old `order_details` Data
                 OrderDetail::where('order_id', $req->order_id)->forceDelete();
                 // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
-                return $order;
+                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, '', $coupon);
+                $order->payment;
+                $order->orderDetails;
+                $order->customer_phone = $order->customer->phone ?? '-';
+                // Return Success Message
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Berhasil Menyimpan Data!',
+                    'room_types' => CashierHelper::getItemsPrintDestination($req['request']),
+                    'id' => $order->id
+                ]);
             });
-            // Return Success Message
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menyimpan Data!',
-                'id' => $order->id
-            ]);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
