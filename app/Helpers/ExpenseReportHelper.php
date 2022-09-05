@@ -73,12 +73,9 @@ class ExpenseReportHelper
 
         // Sum Expense
         $expense = new Expense;
-        // Sum CashFlow
-        // $cashFlow = new Cashflow;
         // Sum Purchase Order
         $purchase = new Po;
         // Sum Payroll
-        // $payroll = new Payroll;
 
         if ($dateType == 'days') { // Sum last 7 days
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
@@ -105,75 +102,54 @@ class ExpenseReportHelper
         }
 
         $expenseMax = $expense->selectRaw('id, max(amount) as amount')->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id)->has('expenseCategory')
-        ->get();
+            ->get();
         $expenseMin = $expense->selectRaw('id, min(amount) as amount')->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id)->has('expenseCategory')
-        ->get();
-        // $payroll = $payroll->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-        $purchaseMax = $purchase->join('product_materials','product_materials.id','=','po.product_material_id')->selectRaw('po.id,product_materials.id as material, max(total_amount) as amount')->whereBetween('po.created_at', [$dateStart, $dateEnd])->where('po.outlet_id', $outlet_id)->get();
-        $purchaseMin = $purchase->join('product_materials','product_materials.id','=','po.product_material_id')->selectRaw('po.id,product_materials.id as material, min(total_amount) as amount')->whereBetween('po.created_at', [$dateStart, $dateEnd])->where('po.outlet_id', $outlet_id)->get();
-        // $cashFlow = $cashFlow->whereBetween('created_at', [$dateStart, $dateEnd])->where([
-        //     ['outlet_id', $outlet_id],
-        //     ['is_debit', 0]
-        // ]);
-        // dd($expense,$purchase);
-        
+            ->get();
 
-        // $arr = [
-        //     'Pengeluaran' => intval($expense->sum('amount')),
-        //     // 'Umum' => intval($cashFlow->sum('amount')),
-        //     'Bahan Baku' => intval($purchase->sum('total_amount')),
-        //     'Penggajian' => intval($payroll->sum('amount')),
-        // ];
-        
-        
+        // $purchaseMax = $purchase->join('product_materials', 'product_materials.id', '=', 'po.product_material_id')->selectRaw('po.id,po.product_material_id as material, max(total_amount) as amount,total_amount as total_amount')->whereBetween('po.created_at', [$dateStart, $dateEnd])->where('po.outlet_id', $outlet_id)->whereHas('productMaterial', function (Builder $q) {
+        //     $q->where('deleted_at', null);
+        // })->get();
+        // $purchaseMin = $purchase->join('product_materials', 'product_materials.id', '=', 'po.product_material_id')->selectRaw('po.id,po.product_material_id as material, min(total_amount) as amount,total_amount as total_amount')->whereBetween('po.created_at', [$dateStart, $dateEnd])->where('po.outlet_id', $outlet_id)->whereHas('productMaterial', function (Builder $q) {
+        //     $q->where('deleted_at', null);
+        // })->get();
 
-        if($expenseMax[0]['amount'] >= $purchaseMax[0]['amount']){
-            $max = $expenseMax[0];
-            $datas = Expense::where('amount',$max['amount'])->first();
-            $max['name'] = $datas->explanation ?? "-";
-            // dd($datas);
-        }else{
-            $max = $purchaseMax[0];
-            if($max->has('material')){
-                $po = Po::where('total_amount',$max['total_amount'])->first();
-                $datas = ProductMaterial::find($po->product_material_id);
-                $max['name'] = $datas->name ?? "-";
-            }else{
-                $max['name'] = "-";
-            }
+        $minName = "-";
+        $minAmount = 0;
+
+        $maxName = "-";
+        $maxAmount = 0;
+
+        $expenseMax = json_decode($expenseMax, true);
+        $expenseMin = json_decode($expenseMin, true);
+
+        $expenseMaxData = Expense::where('amount', $expenseMax[0]['amount'])->orderBy('id', 'DESC')->first();
+        $expenseMinData = Expense::where('amount', $expenseMin[0]['amount'])->orderBy('id', 'DESC')->first();
+
+        if ($expenseMinData) {
+            $minName = $expenseMinData->explanation;
+            $minAmount = $expenseMinData->amount;
+        } else {
+            $minName = "-";
+            $minAmount = 0;
         }
 
-        if($expenseMin[0]['amount'] <= $purchaseMin[0]['amount']){
-            $min = $expenseMin[0];
-            $datas = Expense::where('amount',$min['amount'])->first();
-            $min['name'] = $datas->explanation ?? "-";
-        }else{
-            $min = $purchaseMin;
-            if($min->has('material')){
-                $po = Po::where('total_amount',$min['total_amount'])->first();
-                $datas = ProductMaterial::find($po->product_material_id);
-                $min['name'] = $datas->name ?? "-";
-            }else{
-                $min['name'] = "-";
-            }
+        if ($expenseMaxData) {
+            $maxName = $expenseMaxData->explanation;
+            $maxAmount = $expenseMaxData->amount;
+        } else {
+            $maxName = "-";
+            $maxAmount = 0;
         }
 
-        // dd($expenseMax,$expenseMin,$purchaseMax,$purchaseMin);
-
-        // dd($max,$min);
-
-        
-
-        
 
         $response['min'] = [
-            'key' => $min['name'],
-            'value' =>  $min['amount'] ?? 0
+            'key' => $minName,
+            'value' =>  $minAmount ?? 0
         ];
 
         $response['max'] = [
-            'key' => $max['name'],
-            'value' =>  $max['amount'] ?? 0
+            'key' => $maxName,
+            'value' =>  $maxAmount ?? 0
         ];
 
         return $response;
