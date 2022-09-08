@@ -169,7 +169,6 @@ class CashierController extends Controller
                     $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
                 }
                 $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
-                $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
                 // Query Insert Data To `orders` Table
                 if ($req->order_type_id == 0) $req->order_type_id = 1;
                 $order = new Order;
@@ -198,7 +197,8 @@ class CashierController extends Controller
                 $order->membership_discount_amount = $req->membership_discount;
                 $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
                 $order->tax_percentage = $req->tax_percentage;
-                $order->coupon_amount = $finalCoupon;
+                $order->coupon_amount = $req->coupon_amount;
+                $order->referal_discount_amount = $req->referal_code_discount;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;
                 $order->order_type_description = $req->order_type_description;
@@ -286,7 +286,6 @@ class CashierController extends Controller
                     $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
                 }
                 $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
-                $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
                 // Query Update Data To `orders` Table
                 $order = Order::findOrFail($req->order_id);
                 $order->outlet_id = $req->outlet_id;
@@ -305,7 +304,8 @@ class CashierController extends Controller
                 $order->customer_type_name = $req->customer_type_name;
                 $order->customer_name = $req->customer_name;
                 $order->coupon_name = $req->coupon_name;
-                $order->coupon_amount = $finalCoupon;
+                $order->coupon_amount = $req->coupon_amount;
+                $order->referal_discount_amount = $req->referal_code_discount;
                 $order->total_amount = $req->total;
                 $order->final_amount = $req->final_total_after_tax;
                 $order->total_promo_amount = $req->total_promo_amount;
@@ -394,7 +394,6 @@ class CashierController extends Controller
             return DB::transaction(function () use ($req) {
                 $coupon = Coupon::whereId($req->coupon_id)->first();
                 $workstate = Workstate::whereId(1)->first();
-                $finalCoupon = $req->coupon_amount + $req->referal_code_discount;
                 // Query Insert Data To `orders` Table
                 if ($req->order_type_id == 0) $req->order_type_id = 1;
                 $order = new Order;
@@ -418,7 +417,8 @@ class CashierController extends Controller
                 $order->membership_discount_amount = $req->membership_discount;
                 $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
                 $order->tax_percentage = $req->tax_percentage;
-                $order->coupon_amount = $finalCoupon;
+                $order->coupon_amount = $req->coupon_amount;
+                $order->referal_discount_amount = $req->referal_code_discount;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;
                 $order->order_type_description = $req->order_type_description;
@@ -489,6 +489,7 @@ class CashierController extends Controller
                 $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
                 $order->tax_percentage = $req->tax_percentage;
                 $order->coupon_amount = $req->coupon_amount;
+                $order->referal_discount_amount = $req->referal_code_discount;
                 $order->workstate_name = $workstate->name;
                 $order->order_type_name = $req->order_type_name;
                 $order->order_type_description = $req->order_type_description;

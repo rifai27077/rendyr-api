@@ -420,6 +420,7 @@ class CashierHelper
                         $orderDetail->coupon_amount = $couponAmount;
                     }
                 }
+                $orderDetail->referal_discount_amount = $order->referal_discount_amount;
                 // membership discount
                 $membershipPercentage = $order->membership_discount_amount / ($orderDetail->total_amount + $orderDetail->tax_amount);
                 $membershipAmount = ($orderDetail->total_amount + $orderDetail->tax_amount) * $membershipPercentage;
