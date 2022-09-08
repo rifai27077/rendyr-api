@@ -59,7 +59,7 @@ class ProfitDefisitReportController extends Controller
         $cashFlow = CashFlow::selectRaw('SUM(amount) as BebanLainnya')->where([['outlet_id', $req->id], ['is_debit', '=', 0]])->whereBetween('transaction_date', [$dateStart, $dateEnd])->first();
 
         // referal ,promo , coupon , membership and discounting
-        $referal = Order::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(coupon_amount) as referal')->first();
+        $referal = Order::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(referal_discount_amount) as referal')->first();
         $selling_partner = MarketingFeeHistory::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(fee_amount) as selling_partner')->first();
         $coupon = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(coupon_amount) as coupon')->first();
         $membership = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(membership_discount_amount) as membership')->first();
@@ -142,7 +142,7 @@ class ProfitDefisitReportController extends Controller
                 "TotalHargaJual" => intVal($sellingFinal['totalPendapatan']) - intVal($tax['tax']) ,
                 "TotalPendapatan" => $sellingFinal['totalPendapatan'],
                 "UntungRugi" => 0,
-                // "referal" => $referal['referal'] ?? 0,
+                "referal" => $referal['referal'] ?? 0,
                 "sellingPartner" => $selling_partner['selling_partner'] ?? 0,
                 "coupon" => $coupon['coupon'] ?? 0,
                 "promo" => $promo['promo'] ?? 0,
