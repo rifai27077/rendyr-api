@@ -818,7 +818,7 @@ $api->version('v1', function ($api) {
 
             // Expense Report
             // get all expense data
-            $api->get('/expense', 'ExpenseReportController@expenseIndex');
+            $api->get('/report/expense', 'ExpenseReportController@expenseIndex');
             // get expense category
             $api->get('/category', 'ExpenseReportController@category');
             // Get Expense Report Summary

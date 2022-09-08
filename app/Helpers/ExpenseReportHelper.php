@@ -6,6 +6,8 @@ use App\Models\Expense;
 use App\Models\Payroll;
 use App\Models\CashFlow;
 use App\Models\Po;
+use App\Models\ProductMaterial;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -71,12 +73,9 @@ class ExpenseReportHelper
 
         // Sum Expense
         $expense = new Expense;
-        // Sum CashFlow
-        $cashFlow = new Cashflow;
         // Sum Purchase Order
         $purchase = new Po;
         // Sum Payroll
-        $payroll = new Payroll;
 
         if ($dateType == 'days') { // Sum last 7 days
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
@@ -102,29 +101,55 @@ class ExpenseReportHelper
                 ->toDateTimeString();
         }
 
-        $expense = $expense->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-        $payroll = $payroll->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-        $purchase = $purchase->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id);
-        $cashFlow = $cashFlow->whereBetween('created_at', [$dateStart, $dateEnd])->where([
-            ['outlet_id', $outlet_id],
-            ['is_debit', 0]
-        ]);
+        $expenseMax = $expense->selectRaw('id, max(amount) as amount')->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id)->has('expenseCategory')
+            ->get();
+        $expenseMin = $expense->selectRaw('id, min(amount) as amount')->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id)->has('expenseCategory')
+            ->get();
 
-        $arr = [
-            'Lainnya' => intval($expense->sum('amount')),
-            'Umum' => intval($cashFlow->sum('amount')),
-            'Bahan Baku' => intval($purchase->sum('total_amount')),
-            'Penggajian' => intval($payroll->sum('amount')),
-        ];
+        // $purchaseMax = $purchase->join('product_materials', 'product_materials.id', '=', 'po.product_material_id')->selectRaw('po.id,po.product_material_id as material, max(total_amount) as amount,total_amount as total_amount')->whereBetween('po.created_at', [$dateStart, $dateEnd])->where('po.outlet_id', $outlet_id)->whereHas('productMaterial', function (Builder $q) {
+        //     $q->where('deleted_at', null);
+        // })->get();
+        // $purchaseMin = $purchase->join('product_materials', 'product_materials.id', '=', 'po.product_material_id')->selectRaw('po.id,po.product_material_id as material, min(total_amount) as amount,total_amount as total_amount')->whereBetween('po.created_at', [$dateStart, $dateEnd])->where('po.outlet_id', $outlet_id)->whereHas('productMaterial', function (Builder $q) {
+        //     $q->where('deleted_at', null);
+        // })->get();
+
+        $minName = "-";
+        $minAmount = 0;
+
+        $maxName = "-";
+        $maxAmount = 0;
+
+        $expenseMax = json_decode($expenseMax, true);
+        $expenseMin = json_decode($expenseMin, true);
+
+        $expenseMaxData = Expense::where('amount', $expenseMax[0]['amount'])->orderBy('id', 'DESC')->first();
+        $expenseMinData = Expense::where('amount', $expenseMin[0]['amount'])->orderBy('id', 'DESC')->first();
+
+        if ($expenseMinData) {
+            $minName = $expenseMinData->explanation;
+            $minAmount = $expenseMinData->amount;
+        } else {
+            $minName = "-";
+            $minAmount = 0;
+        }
+
+        if ($expenseMaxData) {
+            $maxName = $expenseMaxData->explanation;
+            $maxAmount = $expenseMaxData->amount;
+        } else {
+            $maxName = "-";
+            $maxAmount = 0;
+        }
+
 
         $response['min'] = [
-            'key' => array_keys($arr, min($arr))[0],
-            'value' => min($arr)
+            'key' => $minName,
+            'value' =>  $minAmount ?? 0
         ];
 
         $response['max'] = [
-            'key' => array_keys($arr, max($arr))[0],
-            'value' => max($arr)
+            'key' => $maxName,
+            'value' =>  $maxAmount ?? 0
         ];
 
         return $response;
@@ -132,6 +157,7 @@ class ExpenseReportHelper
 
     public static function getSummary($table, $dateType, $dateStart, $dateEnd, $outlet_id)
     {
+        // dd("ini");
         $data = $table;
         if ($dateType == 'days') { // Sum last 7 days
             $dateStart = Carbon::now()->subDays(7);
