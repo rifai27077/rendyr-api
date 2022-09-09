@@ -189,7 +189,7 @@ class SellingReportHelper
         $arr = [];
         foreach ($onlineReseller as $key => $value) {
             $amountArr = 0;
-            $detail = OrderDetail::where('online_reseller_id', $value->id)->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+            $detail = OrderDetail::where([['online_reseller_id', $value->id],['is_employee_commission', 1],['deleted_at', null],['outlet_id', $outlet_id]])->whereBetween('created_at', [$dateStart, $dateEnd])->get();
             foreach ($detail as $in => $val) {
                 $amountArr = $amountArr + $val->commission_amount;
             }
