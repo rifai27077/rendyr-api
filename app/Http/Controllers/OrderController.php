@@ -73,7 +73,7 @@ class OrderController extends Controller
                 foreach ($data->orderDetails as $index => $value) {
                     array_push($arr, $value->product->room_type);
                     if (in_array(1, $arr) && in_array(2, $arr)) {
-                        return true;
+                        break;
                     }
                 }
                 return $arr;
@@ -98,7 +98,7 @@ class OrderController extends Controller
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
-            ->with('orderDetails', 'payment')
+            ->with('orderDetails', 'payment', 'orderDelivery', 'orderService')
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
@@ -259,9 +259,9 @@ class OrderController extends Controller
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
             ->where('order_type_id', 3)
-            ->with('orderDetails', 'payment')
+            ->with('orderDetails', 'payment', 'orderDelivery')
             ->has('workstate')
-            ->has('orderService')
+            ->has('orderDelivery')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             });
@@ -327,7 +327,7 @@ class OrderController extends Controller
                 array_push($orderItems, "$value->quantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
-            return collect($item)->forget('order_delivery');
+            return collect($item);
         });
         return response()->json([
             'total_row' => $count,
@@ -436,7 +436,7 @@ class OrderController extends Controller
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
             ->where('order_type_id', 5)
-            ->with('orderDetails', 'payment')
+            ->with('orderDetails', 'payment', 'orderService')
             ->has('workstate')
             ->has('orderService')
             ->whereHas('orderDetails.product', function (Builder $query) {
@@ -503,7 +503,6 @@ class OrderController extends Controller
             }
             $item['order_items'] = $orderItems;
             return collect($item)
-                ->forget('order_service')
                 ->forget('customer')
                 ->forget('outlet');
         });
