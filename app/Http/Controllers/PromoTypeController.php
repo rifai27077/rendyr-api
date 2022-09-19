@@ -21,73 +21,44 @@ class PromoTypeController extends Controller
         ]);
     }
 
-
-    // Get All Data
+    // datatable
     public function index(Request $req)
     {
-        try {
-
-            $data = PromoType::where('outlet_id', $req->outlet_id);
-
-            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
-            }
-
-            // Query Data
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
-                ->addIndexColumn()
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = PromoType::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        // filter date
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
+            $data = $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+        // default order
+        if (!$req->has('order'))
+            $data = $data->orderBy('created_at', 'DESC');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->make(true);
     }
 
-
-    // Get Data
+    // fetch
     public function fetch(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = PromoType::where('outlet_id', $req->outlet_id)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = PromoType::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        return response()->json($data);
     }
 
-
-    // Get 1 Data
+    // get
     public function get(Request $req, $id)
     {
-        try {
-
-            // Query Data
-            $data = PromoType::where([
-                ['outlet_id', $req->outlet_id],
-                ['id', $id]
-            ])->first();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = PromoType::where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['id', $id]
+        ])->first();
+        if (!$data)
+            return response()->make('', 204);
+        return response()->json($data);
     }
 
-
-    // Store Data
+    // store
     public function store(Request $req)
     {
         // Validasi Data
