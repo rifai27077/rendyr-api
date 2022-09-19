@@ -13,12 +13,13 @@ use App\Models\Payroll;
 use App\Models\Po;
 use App\Models\ProductXProductMaterial;
 use App\Models\Supplier;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 class TestController extends Controller
 {
 
-    public function index()
+    public function index(Request $req)
     {
         $dateStart = Carbon::now()->startOfWeek()->format('Y-m-d H:i:s');
         $dateEnd = Carbon::now()->endOfWeek()->format('Y-m-d H:i:s');
