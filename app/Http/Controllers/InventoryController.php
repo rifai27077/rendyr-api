@@ -80,6 +80,10 @@ class InventoryController extends Controller
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['product_material_id', $productMaterialId]
         ]);
+        $lastId = StockJournal::select('id')->where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['product_material_id', $productMaterialId]
+        ])->orderBy('created_at', 'DESC')->first();
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('created_at', 'DESC');
@@ -96,6 +100,10 @@ class InventoryController extends Controller
             ->addColumn('quantity_only', function ($data) {
                 if (fmod($data->quantity, 1) != 0.00) return number_format($data->quantity, 1);
                 else return intval($data->quantity);
+            })
+            ->addColumn('last_id', function ($data) use($lastId) {
+                if ($lastId) return $lastId->id;
+                return $data->id;
             })
             ->addColumn('product_material_name', function ($data) {
                 return $data->productMaterial->name ?? '';

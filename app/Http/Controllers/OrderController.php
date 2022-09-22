@@ -31,12 +31,12 @@ class OrderController extends Controller
     // Website Use Return DataTables JSON
     public function getSavedOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->outlet_id)
+        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             })
-            ->with('payment:order_id,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id')
+            ->with('payment:order_id,user_id,user_name,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id')
             ->with('outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled')
             ->with('customer:customer_id,name,address,phone')
             ->with('customer.membership:customer_id,id')
@@ -49,7 +49,7 @@ class OrderController extends Controller
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
+        if ($req->has('workstate_id') && $req->workstate_id != '' && $req->workstate_id != 0) {
             $data = $data->where('workstate_id', $req->workstate_id);
         }
         // filter order type
@@ -96,8 +96,9 @@ class OrderController extends Controller
     // fetch order
     public function fetchSavedOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->outlet_id)
+        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
+            ->with('orderDetails', 'payment')
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
@@ -129,7 +130,7 @@ class OrderController extends Controller
             $data->where('customer_name', 'LIKE', "%$req->search_customer%");
         }
         // filter type
-        if ($req->type_all != "true") {
+        if ($req->has('type_all') && $req->type_all != "true") {
             $arr = [];
             // type order
             if ($req->type_order == "true")
@@ -157,12 +158,12 @@ class OrderController extends Controller
         }
         // get count
         $count = $data->count();
-        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit);
+        }
         $data = $data->orderBy('workstate_id', 'ASC')
-            ->orderBy('created_at', 'DESC')
-            ->skip($skip)
-            ->take($req->limit)
-            ->get();
+            ->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
             $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
@@ -181,7 +182,7 @@ class OrderController extends Controller
                 array_push($orderItems, "$realQuantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
-            return collect($item)->forget('order_details')
+            return collect($item)
                 ->forget('customer')
                 ->forget('outlet');
         });
@@ -255,8 +256,15 @@ class OrderController extends Controller
     // General Use return JSON
     public function fetchDeliveryOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->outlet_id)
-            ->whereNull('source_input');
+        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->whereNull('source_input')
+            ->where('order_type_id', 3)
+            ->with('orderDetails', 'payment')
+            ->has('workstate')
+            ->has('orderService')
+            ->whereHas('orderDetails.product', function (Builder $query) {
+                $query->where('selling_type_id', 1);
+            });
         // filter time
         if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
             $timeFilter = $req->time_filter_id;
@@ -298,13 +306,13 @@ class OrderController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-        $data = $data->where('order_type_id', 3)
-            ->orderBy('workstate_id', 'ASC')
-            ->orderBy('created_at', 'DESC')
-            ->skip($skip)
-            ->take($req->limit)
-            ->get();
+        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)
+                ->take($req->limit);
+        }
+        $data = $data->orderBy('workstate_id', 'ASC')
+            ->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
             $item['customer_name'] = $item->orderDelivery->recipient_name ?? '';
             $item['phone'] = $item->orderDelivery->phone ?? '';
@@ -319,7 +327,7 @@ class OrderController extends Controller
                 array_push($orderItems, "$value->quantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
-            return collect($item)->forget('order_delivery')->forget('order_details');
+            return collect($item)->forget('order_delivery');
         });
         return response()->json([
             'total_row' => $count,
@@ -425,8 +433,10 @@ class OrderController extends Controller
     // fetch service order
     public function fetchServiceOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->outlet_id)
+        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
+            ->where('order_type_id', 5)
+            ->with('orderDetails', 'payment')
             ->has('workstate')
             ->has('orderService')
             ->whereHas('orderDetails.product', function (Builder $query) {
@@ -465,13 +475,13 @@ class OrderController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-        $data = $data->where('order_type_id', 5)
-            ->orderBy('workstate_id', 'ASC')
-            ->orderBy('created_at', 'DESC')
-            ->skip($skip)
-            ->take($req->limit)
-            ->get();
+        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)
+                ->take($req->limit);
+        }
+        $data = $data->orderBy('workstate_id', 'ASC')
+            ->orderBy('created_at', 'DESC')->get();
         $data->map(function ($item) {
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
             $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
@@ -493,7 +503,6 @@ class OrderController extends Controller
             }
             $item['order_items'] = $orderItems;
             return collect($item)
-                ->forget('order_details')
                 ->forget('order_service')
                 ->forget('customer')
                 ->forget('outlet');
@@ -694,12 +703,14 @@ class OrderController extends Controller
                 $order->customer_id = 1;
                 $order->coupon_id = 1;
                 $order->workstate_id = 1;
+                $order->user_id = $originOrder->user_id;
                 $order->order_type_id = $originOrder->order_type_id;
                 $order->code = CashierHelper::generateCode($req);
                 $order->transaction_date = date("Y-m-d H:i:s");
                 $order->is_customer_member = $originOrder->is_customer_member;
                 $order->customer_type_name = $originOrder->customer_type_name;
                 $order->customer_name = $originOrder->customer_name;
+                $order->user_name = $originOrder->user_name;
                 $order->coupon_name = 'Tanpa Kupon';
                 $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
                 $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);
@@ -752,13 +763,15 @@ class OrderController extends Controller
                 $order->customer_type_id = 1;
                 $order->customer_id = 1;
                 $order->coupon_id = 1;
-                $order->workstate_id = $originOrder->workstate_id;
                 $order->order_type_id = 1;
+                $order->user_id = $originOrder->user_id;
+                $order->workstate_id = $originOrder->workstate_id;
                 $order->code = CashierHelper::generateCode($req);
                 $order->transaction_date = date("Y-m-d H:i:s");
                 $order->is_customer_member = $originOrder->is_customer_member;
                 $order->customer_type_name = $originOrder->customer_type_name;
                 $order->customer_name = $originOrder->customer_name;
+                $order->user_name = $originOrder->user_name;
                 $order->coupon_name = 'Tanpa Kupon';
                 $order->total_amount = str_replace(['.', ','], ['', ''], $req->new_total);
                 $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->new_total_promo);

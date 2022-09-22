@@ -26,7 +26,7 @@ class QuotationDetailController extends Controller
                 })
                 ->editColumn('unit_amount', function ($data) {
                     if ($data->product_variance_id != null || $data->product_variance_id != 0) {
-                        return number_format($data->product_variance_amount + $data->unit_amount, 0, '.', '.');
+                        return number_format($data->unit_amount, 0, '.', '.');
                     } else {
                         return number_format($data->unit_amount, 0, '.', '.');
                     }
@@ -46,7 +46,6 @@ class QuotationDetailController extends Controller
                 ->editColumn('final_amount', function ($data) {
                     return number_format($data->final_amount, 0, '.', '.');
                 })
-                ->rawColumns(['action'])
                 ->make(true);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);

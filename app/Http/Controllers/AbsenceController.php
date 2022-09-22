@@ -84,13 +84,13 @@ class AbsenceController extends Controller
     // get by user
     public function get_absence($id)
     {
-        try {
-            // Query Data
-            $data = Absence::where('user_id', $id)->whereDate('created_at', date("Y-m-d"))->get();
-            return response()->json($data);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        // Query Data
+        $data = Absence::where('user_id', $id)->whereDate('created_at', date("Y-m-d"))->first();
+        if (!$data)
+            return response()->make('', 204);
+        $data->formated_come_time = date('d-m-Y', strtotime($data->created_at)) . ' ' . date('H:i', strtotime($data->come_time));
+        $data->formated_return_time = date('d-m-Y', strtotime($data->created_at)) . ' ' . date('H:i', strtotime($data->return_time));
+        return response()->json($data);
     }
 
     // presence

@@ -32,13 +32,16 @@ class QuotationHelper
             $detail->product_name = $value->product_name;
             $detail->quantity = $value->quantity;
             $detail->unit_amount = str_replace('.', '', $value->product_price);
-            $detail->amount = $value->subtotal;
-            $taxAmount = $detail->amount * 0.10;
-            $detail->total_amount = $detail->amount;
-            $detail->final_amount = $detail->amount + $taxAmount;
+            $detail->amount = str_replace('.', '', $value->subtotal);
+            $detail->total_amount = str_replace('.', '', $value->subtotal);
+            $taxPercentage = 0;
+            if ($quotation->total_amount > 0) {
+                $taxPercentage = $quotation->tax_amount / $quotation->total_amount;
+            }
+            $detail->tax_amount = $detail->total_amount * $taxPercentage;
+            $detail->final_amount = $detail->total_amount + $detail->tax_amount;
             $detail->item_notes = '';
             $detail->save();
         }
     }
-
 }

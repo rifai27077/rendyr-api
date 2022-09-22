@@ -22,6 +22,7 @@ class CreatePaymentsTable extends Migration
             $table->integer('payment_method_id')->default(1);
             $table->integer('customer_id');
             $table->integer('coupon_id');
+            $table->integer('user_id')->nullable();
 
             // EDC
             $table->integer('bank_id')->nullable();
@@ -35,6 +36,7 @@ class CreatePaymentsTable extends Migration
             //
             $table->string('payment_code');
             $table->string('payment_method_name');
+            $table->string('user_name')->nullable();
             $table->string('customer_name');
             $table->decimal('total_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);

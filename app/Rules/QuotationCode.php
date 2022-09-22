@@ -9,18 +9,23 @@ class QuotationCode implements Rule
 {
 
     private $outletId;
+    private $id = 0;
 
-    public function __construct($outletId)
+    public function __construct($outletId, $id = 0)
     {
         $this->outletId = $outletId;
+        $this->id = $id;
     }
 
     public function passes($attribute, $value)
     {
-        $find = Quotation::where([
+        $whereArr = [
             ['outlet_id', $this->outletId],
             ['code', $value]
-        ]);
+        ];
+        if ($this->id != 0)
+            array_push($whereArr, ['id', '!=', $this->id]);
+        $find = Quotation::where($whereArr);
         if ($find->count() != 0) {
             return false;
         } else {

@@ -25,10 +25,11 @@ class OutletRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'company_id' => 'required|numeric|exists:App\Models\Outlet,id',
+            'company_id' => 'required|exists:App\Models\Company,id',
             'name' => 'required|min:3',
             'phone' => 'required|numeric',
             'address' => 'required|min:3',
+            'store_type' => 'required',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'description' => 'nullable',
         ];
@@ -59,6 +60,7 @@ class OutletRequest extends FormRequest
         return [
             'name' => 'nama',
             'phone' => 'telepon',
+            'store_type' => 'jenis usaha',
             'address' => 'alamat',
             'tax_name' => 'nama pajak',
             'tax_amount' => 'besar pajak',

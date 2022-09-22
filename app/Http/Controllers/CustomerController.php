@@ -29,12 +29,10 @@ class CustomerController extends Controller
             'description' => 'nullable',
             'address' => 'nullable',
         ];
-        if ($req->customer_type_id != 0 && $req->customer_type_id != '') {
+        if ($req->has('customer_type_id') && $req->customer_type_id != 0 && $req->customer_type_id != '')
             $rules['customer_type_id'] = 'nullable|exists:App\Models\CustomerType,id';
-        }
-        if ($id) {
+        if ($id)
             $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,' . $id . ',id,deleted_at,NULL';
-        }
         return Validator::make($req->all(), $rules, [
             'required' => 'Kolom :attribute tidak boleh kosong',
             'numeric' => 'Kolom :attibute harus berupa angka',

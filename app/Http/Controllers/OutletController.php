@@ -52,7 +52,7 @@ class OutletController extends Controller
     public function getQrCode(Request $req, $id)
     {
         $outletQrUrl = Outlet::find($id)->qr_code_url ?? Constant::$KASAIR_URL;
-        $qrCode = base64_encode(QrCode::format('png')->size(230)->generate($outletQrUrl));
+        $qrCode = base64_encode(QrCode::format('png')->size(230)->style('round')->generate($outletQrUrl));
         return response()->json(['qr_code' => $qrCode]);
     }
 
@@ -62,12 +62,13 @@ class OutletController extends Controller
         $outlet = Outlet::find($id);
         $outlet->qr_code_url = $req->url;
         $outlet->save();
-        $qrCode = base64_encode(QrCode::format('png')->size(230)->generate($outlet->qr_code_url));
+        $qrCode = base64_encode(QrCode::format('png')->size(230)->style('round')->generate($outlet->qr_code_url));
         // response
         return response()->json([
             'title' => 'success',
             'message' => 'Pengaturan berhasil, silakan mencoba scan kode QR!',
-            'qr_code' => $qrCode
+            'qr_code' => $qrCode,
+            'qr_code_url' => $outlet->qr_code_url
         ]);
     }
 
@@ -247,6 +248,7 @@ class OutletController extends Controller
         }
         $outlet->company_id = $req->company_id;
         $outlet->name = $req->name;
+        $outlet->store_type = $req->store_type;
         $outlet->phone = $req->phone;
         $outlet->address = $req->address;
         $outlet->description = $req->description;

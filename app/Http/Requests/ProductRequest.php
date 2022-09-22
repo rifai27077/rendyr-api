@@ -42,7 +42,6 @@ class ProductRequest extends FormRequest
         }
         if ($this->route()[2] != null) {
             $rules['code'] = ['nullable', new ProductCode($this->has('outlet_id') ? $this->outlet_id : 0, $this->route()[2]['id'])];
-            // $rules['code'] = 'nullable|unique:products,code,' . $this->route()[2]['id'] . ',id,outlet_id,' . $this->has('outlet_id') ? $this->outlet_id : 0 . ',deleted_at,NULL';
         }
         return $rules;
     }
