@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Billing;
 use App\Models\Company;
+use App\Models\CompanyReferal;
 use App\Models\Message;
 use App\Models\Outlet;
 use App\Models\SubscriptionPackage;
@@ -54,22 +55,27 @@ class ManageOutletController extends Controller
             if ($req->has('active') && $req->active != '') {
                 if ($req->active == '1') {
                     // outlet yang aktif
-                    // $data = $data->where('active_period', '>=', 0);
-                    $data = $data->where('is_suspended', 0);
+                    $data = $data->where('active_period', '>=', 0);
+                    // $data = $data->where('is_suspended', 0);
                 } else if ($req->active == '2') {
                     // outlet yang seminggu lagi expired
                     $now = Carbon::now()->format('Y-m-d');
-                    $data = $data->where('active_period', '<=', 7)->where('active_period', '>=', 0)->where('end_date', '<', $now);
+                    $data = $data->where('active_period', '<', 7)->where('active_period', '>', 0)->whereHas('billings', function(Builder $query){
+                        $query->where('workstate_id', 14);
+                    });
                     // $nextWeek = Carbon::now()->addDays(7)->format('Y-m-d');
                     // $data = $data->where('end_date', '>=', $now)->where('end_date', '<=', $nextWeek);
                 } else if ($req->active == '3') {
                     // outlet yang sudah expired
-                    // $data = $data->where('active_period', '<', 0);
-                    $data = $data->where('is_suspended', 1);
+                    $data = $data->where('active_period', '<=', 0)->whereHas('billings', function(Builder $query){
+                        $query->where('workstate_id', 14);
+                    });
+                    // $data = $data->where('active_period', '<=', 0)->has('billings');
+                    // $data = $data->where('is_suspended', 1);
                 } else if ($req->active == '4') {
                     $now = Carbon::now()->format('Y-m-d');
                     $nextWeek = Carbon::now()->addDays(7)->format('Y-m-d');
-                    $data = $data->where('end_date', '>=', $now)->where('end_date', '<=', $nextWeek);
+                    $data = $data->where('end_date', '>=', $now)->where('end_date', '<=', $nextWeek)->whereDoesntHave('billings');
                 } else if ($req->active == '5') {
                     // Expired Trial
                     $now = Carbon::now()->format('Y-m-d');
@@ -191,6 +197,11 @@ class ManageOutletController extends Controller
                     } else {
                         return '-';
                     }
+                })
+                ->addColumn('referal_code', function ($data) {
+                    // $data = $data->companyReferal ?? '';
+                    $data = $data->company->referal_code ?? ''; 
+                    return $data;
                 })
                 ->rawColumns(['action'])
                 ->make(true);
