@@ -58,11 +58,22 @@ class ManageOutletController extends Controller
                     $data = $data->where('is_suspended', 0);
                 } else if ($req->active == '2') {
                     // outlet yang seminggu lagi expired
-                    $data = $data->where('active_period', '<=', 7)->where('active_period', '>=', 0);
+                    $now = Carbon::now()->format('Y-m-d');
+                    $data = $data->where('active_period', '<=', 7)->where('active_period', '>=', 0)->where('end_date', '<', $now);
+                    // $nextWeek = Carbon::now()->addDays(7)->format('Y-m-d');
+                    // $data = $data->where('end_date', '>=', $now)->where('end_date', '<=', $nextWeek);
                 } else if ($req->active == '3') {
                     // outlet yang sudah expired
                     // $data = $data->where('active_period', '<', 0);
                     $data = $data->where('is_suspended', 1);
+                } else if ($req->active == '4') {
+                    $now = Carbon::now()->format('Y-m-d');
+                    $nextWeek = Carbon::now()->addDays(7)->format('Y-m-d');
+                    $data = $data->where('end_date', '>=', $now)->where('end_date', '<=', $nextWeek);
+                } else if ($req->active == '5') {
+                    // Expired Trial
+                    $now = Carbon::now()->format('Y-m-d');
+                    $data = $data->where('end_date', '<', $now)->whereDoesntHave('billings');
                 }
             }
             if ($req->has('is_approach') && $req->is_approach != '') {
@@ -87,20 +98,20 @@ class ManageOutletController extends Controller
                     // $data->active_period < 0 ? $status = 'Tidak Aktif' : $status = 'Aktif';
                     // dd($data);
                     $now = Carbon::now()->format('Y-m-d');
-                    
+
                     $status = "";
-                    if($data->active_period == 0 && $data->end_date >= $now){
+                    if ($data->active_period == 0 && $data->end_date >= $now) {
                         $status = "Trial";
-                    }else if($data->active_periode > 0){
+                    } else if ($data->active_periode > 0) {
                         $status = "Berlangganan";
-                    }else if($data->active_periode == -1){
+                    } else if ($data->active_periode == -1) {
                         $billing = Billing::where('outlet_id', $data->outlet_id)->where('workstate_id', 14)->first();
-                        if($billing){
+                        if ($billing) {
                             $status = "Expired langganan";
-                        }else{
+                        } else {
                             $status = "Expired trial";
                         }
-                    }else if($data->active_periode == 0 && $data->end_date < $now){
+                    } else if ($data->active_periode == 0 && $data->end_date < $now) {
                         $status = "Expired trial";
                     }
                     return $status;
