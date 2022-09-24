@@ -70,7 +70,9 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
             // create product
             $product = new Product();
             $product->name = $row['nama'];
-            $product->sales_price = $row['harga_jual'];
+            $sanitizedPrice = preg_replace('/[^0-9]/', '', $row['harga_jual']);
+            if ($sanitizedPrice == '') $sanitizedPrice = 0;
+            $product->sales_price = $sanitizedPrice;
             $product->outlet_id = $this->outletId;
             $product->product_category_id = $categoryId;
             $product->image = $this->defaultFilePath;
