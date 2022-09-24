@@ -85,7 +85,7 @@ class OrderReservationController extends Controller
     {
         $data = OrderReservation::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('reservation_date', date('Y-m-d'));
@@ -117,11 +117,8 @@ class OrderReservationController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)
-                ->take($req->limit);
-        }
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('reservation_date')->get();
         $data->transform(function ($item) {
             $orderItems = [];
