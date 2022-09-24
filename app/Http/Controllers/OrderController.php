@@ -104,7 +104,7 @@ class OrderController extends Controller
                 $query->where('selling_type_id', 1);
             });
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('transaction_date', date('Y-m-d'));
@@ -153,15 +153,13 @@ class OrderController extends Controller
             $data->whereIn('order_type_id', $arr);
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
+        if ($req->has('workstate_id') && $req->workstate_id != '')
             $data->where('workstate_id', $req->workstate_id);
-        }
         // get count
         $count = $data->count();
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)->take($req->limit);
-        }
+        // paginate
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
@@ -266,7 +264,7 @@ class OrderController extends Controller
                 $query->where('selling_type_id', 1);
             });
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('transaction_date', date('Y-m-d'));
@@ -306,11 +304,8 @@ class OrderController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)
-                ->take($req->limit);
-        }
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
@@ -443,7 +438,7 @@ class OrderController extends Controller
                 $query->where('selling_type_id', 1);
             });
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('transaction_date', date('Y-m-d'));
@@ -475,11 +470,8 @@ class OrderController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)
-                ->take($req->limit);
-        }
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->map(function ($item) {
