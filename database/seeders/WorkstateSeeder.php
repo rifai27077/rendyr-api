@@ -115,6 +115,31 @@ class WorkstateSeeder extends Seeder
         $db->description = 'Void';
         $db->save();
 
+        // pick up order
+        $db = new Workstate;
+        $db->workstate_type_id = 6;
+        $db->name = 'Belum Proses';
+        $db->description = 'Belum Proses';
+        $db->save();
+        
+        $db = new Workstate;
+        $db->workstate_type_id = 6;
+        $db->name = 'Sedang Penjemputan';
+        $db->description = 'Sedang Penjemputan';
+        $db->save();
+
+        $db = new Workstate;
+        $db->workstate_type_id = 6;
+        $db->name = 'Penjemputan Sukses';
+        $db->description = 'Penjemputan Sukses';
+        $db->save();
+
+        $db = new Workstate;
+        $db->workstate_type_id = 6;
+        $db->name = 'Penjemputan Gagal';
+        $db->description = 'Penjemputan Gagal';
+        $db->save();
+
     }
 
 }

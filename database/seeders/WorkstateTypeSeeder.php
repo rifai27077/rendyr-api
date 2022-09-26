@@ -45,6 +45,12 @@ class WorkstateTypeSeeder extends Seeder
         $db->description = 'Billing';
         $db->save();
 
+        $db = new WorkstateType;
+        $db->outlet_id = 2;
+        $db->name = 'Pick up';
+        $db->description = 'Pick up order';
+        $db->save();
+
     }
 
 }
