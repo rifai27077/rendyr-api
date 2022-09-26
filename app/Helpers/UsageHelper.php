@@ -23,7 +23,7 @@ class UsageHelper
             // reduce active period
             $activePeriod = Outlet::find($user->outlet_id);
             if ($activePeriod->active_period >= 0) {
-                $activePeriod->active_period -= 1;
+                $activePeriod->active_period = $activePeriod->active_period - 1;
                 $activePeriod->save();
                 // insert first person login
                 $usage = new Usage();
