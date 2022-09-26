@@ -138,18 +138,21 @@ class SelfServiceController extends Controller
             $order->order_type_description = '';
             $order->description = '';
             $order->save();
-            $table = Tables::find($req->table_id);
-            $tableArr = [];
-            if ($table)
+            $table = null;
+            if ($req->table_id != 'takeaway')
+                $table = Tables::find($req->table_id);
+            if ($table) {
+                $tableArr = [];
                 array_push($tableArr, array(
                     'capacity' => 1,
                     'max_capacity' => $table->capacity,
                     'table_id' => $req->table_id,
                     'table_name' => $table->name ?? 'Meja' . $req->table_id
                 ));
-            CashierHelper::storeOrderTable($tableArr, $order->id, 'save', true);
+                CashierHelper::storeOrderTable($tableArr, $order->id, 'save', true);
+            }
             CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
-            // Return Success Message
+            // response
             return response()->json([
                 'title' => 'Horree',
                 'message' => 'Transaksi kamu sudah tersimpan silahkan tunggu ya!',
