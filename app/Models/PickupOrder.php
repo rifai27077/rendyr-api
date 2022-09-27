@@ -13,6 +13,11 @@ class PickupOrder extends Model
 
     protected $guarded = [];
 
+    public function outlet()
+    {
+        return $this->belongsTo(Outlet::class);
+    }
+
     public function order()
     {
         return $this->belongsTo(Order::class);
