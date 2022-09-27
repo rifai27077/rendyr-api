@@ -603,7 +603,6 @@ class MenuSeeder extends Seeder
             'order' => 6,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu daftar pengiriman</b> ini kita dapat melihat daftar pengiriman yang tersedia pada outlet ini. kita bisa mencarinya dalam range waktu atau bisa dengan cara mengetiknya pada icon cari yang terletak pada pojok kanan atas.</p>
-
             <p> <b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p> '
         ]);
 
@@ -1183,5 +1182,15 @@ class MenuSeeder extends Seeder
             'order' => 3
         ]);
 
+        DB::table('menus')->insert([
+            'name' => 'Daftar Penjemputan',
+            'menu_group_id' => 2,
+            'menu_type_id' => 2,
+            'navigation_to' => '/pickup-list/',
+            'icon_url' => 'fas fa-dolly-flatbed',
+            'android_icon' => '@drawable/ic_dolly_flatbed_solid',
+            'order' => 9,
+            'description' => ''
+        ]);
     }
 }
