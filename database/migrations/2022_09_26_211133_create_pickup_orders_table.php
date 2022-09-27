@@ -15,6 +15,7 @@ class CreatePickupOrdersTable extends Migration
     {
         Schema::create('pickup_orders', function (Blueprint $table) {
             $table->id();
+            $table->integer('outlet_id');
             $table->integer('order_id');
             $table->integer('workstate_id');
             $table->integer('user_id');
@@ -24,8 +25,9 @@ class CreatePickupOrdersTable extends Migration
             $table->dateTime('pickup_date');
             $table->string('user_name');
             $table->string('image');
-            $table->text('description');
-            // TODO jenis barang
+            $table->integer('item_type');
+            $table->text('description');            
+            $table->softDeletes();
             $table->timestamps();
         });
     }
