@@ -40,10 +40,12 @@ $api->version('v1', function ($api) {
             $api->post('/email-activation/outlet-pin-validation', 'EmailActivationController@outletPinValidation');
 
             // selfservicecontroller - TODO
+            $api->get('/no-auth/fetch-favourite-products', 'SelfServiceController@fetchFavouriteProduct');
+            $api->get('/no-auth/fetch-categories-with-products', 'SelfServiceController@fetchCategoryWithProduct');
             $api->get('/no-auth/fetch-products', 'SelfServiceController@fetchProduct');
             $api->get('/no-auth/fetch-product-categories', 'ProductCategoryController@fetch');
-            $api->get('/no-auth/get-outlet/', 'OutletController@getDetailedData');
-            $api->post('/no-auth/make-order/', 'SelfServiceController@makeOrder');
+            $api->get('/no-auth/get-outlet/{id}', 'OutletController@getDetailedData');
+            $api->post('/no-auth/make-order', 'SelfServiceController@makeOrder');
             $api->get('/no-auth/get-product-variant/{product_id}', 'SelfServiceController@getProductVarian');
         });
 

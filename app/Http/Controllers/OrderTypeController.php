@@ -13,15 +13,8 @@ class OrderTypeController extends Controller
     // Get All Data (General)
     public function fetchGeneral()
     {
-        try {
-            // Query Data
-            $data = OrderType::all();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = OrderType::all();
+        return response()->json($data);
     }
 
     // Get All Data (Kasair)
@@ -155,5 +148,4 @@ class OrderTypeController extends Controller
             'message' => 'validated'
         ]);
     }
-
 }

@@ -122,7 +122,7 @@ class UsageController extends Controller
             $activePeriod = Outlet::find($req->outlet_id);
             if (!$outletLoginToday) {
                 if ($activePeriod->active_period >= 0) {
-                    $activePeriod->active_period -= 1;
+                    $activePeriod->active_period = $activePeriod->active_period - 1;
                     $activePeriod->save();
                     // insert first person login
                     $usage = new Usage();

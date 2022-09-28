@@ -27,8 +27,6 @@ class PoController extends Controller
         $data = StockJournal::with('productMaterial:id,uom_id,name', 'productMaterial.uom:id,name')
             ->select('stock_journals.*')
             ->where('stock_journals.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
-            ->whereDate('stock_journals.created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d'))
-            ->whereDate('stock_journals.created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d'))
             ->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
             });
@@ -46,7 +44,7 @@ class PoController extends Controller
         }
         // filter periode
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
-            $data->whereDate('stock_journals.created_at', '>=', $req->startDate)
+            $data = $data->whereDate('stock_journals.created_at', '>=', $req->startDate)
                 ->whereDate('stock_journals.created_at', '<=', $req->endDate);
         // default order
         if (!$req->has('order'))

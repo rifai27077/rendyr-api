@@ -30,7 +30,7 @@ class OrderTypeSeeder extends Seeder
         $db->save();
 
         $db = new OrderType;
-        $db->name = 'Delivery';
+        $db->name = 'Pengiriman';
         $db->is_kasair = 1;
         $db->icon = 'fas fa-shipping-fast';
         $db->description = '';
@@ -54,6 +54,13 @@ class OrderTypeSeeder extends Seeder
         $db->name = 'Reservasi';
         $db->is_kasair = 0;
         $db->icon = 'fas fa-book';
+        $db->description = '';
+        $db->save();
+
+        $db = new OrderType;
+        $db->name = 'Penjemputan';
+        $db->is_kasair = 1;
+        $db->icon = 'fas fa-dolly-flatbed';
         $db->description = '';
         $db->save();
 

@@ -73,7 +73,7 @@ class OrderController extends Controller
                 foreach ($data->orderDetails as $index => $value) {
                     array_push($arr, $value->product->room_type);
                     if (in_array(1, $arr) && in_array(2, $arr)) {
-                        return true;
+                        break;
                     }
                 }
                 return $arr;
@@ -98,13 +98,13 @@ class OrderController extends Controller
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
-            ->with('orderDetails', 'payment')
+            ->with('orderDetails', 'payment', 'orderDelivery', 'orderService')
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             });
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('transaction_date', date('Y-m-d'));
@@ -153,15 +153,13 @@ class OrderController extends Controller
             $data->whereIn('order_type_id', $arr);
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
+        if ($req->has('workstate_id') && $req->workstate_id != '')
             $data->where('workstate_id', $req->workstate_id);
-        }
         // get count
         $count = $data->count();
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)->take($req->limit);
-        }
+        // paginate
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
@@ -259,14 +257,14 @@ class OrderController extends Controller
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
             ->where('order_type_id', 3)
-            ->with('orderDetails', 'payment')
+            ->with('orderDetails', 'payment', 'orderDelivery')
             ->has('workstate')
-            ->has('orderService')
+            ->has('orderDelivery')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             });
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('transaction_date', date('Y-m-d'));
@@ -306,11 +304,8 @@ class OrderController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)
-                ->take($req->limit);
-        }
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
@@ -327,7 +322,7 @@ class OrderController extends Controller
                 array_push($orderItems, "$value->quantity x $value->product_name");
             }
             $item['order_items'] = $orderItems;
-            return collect($item)->forget('order_delivery');
+            return collect($item);
         });
         return response()->json([
             'total_row' => $count,
@@ -436,14 +431,14 @@ class OrderController extends Controller
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
             ->where('order_type_id', 5)
-            ->with('orderDetails', 'payment')
+            ->with('orderDetails', 'payment', 'orderService')
             ->has('workstate')
             ->has('orderService')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             });
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('transaction_date', date('Y-m-d'));
@@ -475,11 +470,8 @@ class OrderController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)
-                ->take($req->limit);
-        }
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->map(function ($item) {
@@ -503,7 +495,6 @@ class OrderController extends Controller
             }
             $item['order_items'] = $orderItems;
             return collect($item)
-                ->forget('order_service')
                 ->forget('customer')
                 ->forget('outlet');
         });
