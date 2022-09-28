@@ -26,6 +26,12 @@ class ManageOutletController extends Controller
         try {
             // Query Data
             $data = Outlet::where('id', '!=', 1);
+            if ($req->has('outlet_name') && $req->outlet_name != '') {
+                $data = $data->where('name', 'like', "%$req->outlet_name%")->orWhereHas('company', function(Builder $query) use($req){
+                    $query->where('name', 'like', "%$req->outlet_name%");
+                });
+            }
+
             if ($req->has('outlet_id') && $req->outlet_id != '') {
                 $data = $data->whereId($req->outlet_id);
             }
