@@ -38,4 +38,14 @@ class PickupOrder extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function itemType()
+    {
+        return $this->belongsTo(PickupItemType::class, 'item_type_id');
+    }
+
+    public function vehicle()
+    {
+        return $this->belongsTo(Vehicle::class);
+    }
+
 }
