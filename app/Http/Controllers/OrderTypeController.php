@@ -13,7 +13,7 @@ class OrderTypeController extends Controller
     // Get All Data (General)
     public function fetchGeneral()
     {
-        $data = OrderType::all();
+        $data = OrderType::orderBy('order')->get();
         return response()->json($data);
     }
 
@@ -22,7 +22,7 @@ class OrderTypeController extends Controller
     {
         try {
             // Query Data
-            $data = OrderType::where('is_kasair', 1)->get();
+            $data = OrderType::where('is_kasair', 1)->orderBy('order')->get();
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {

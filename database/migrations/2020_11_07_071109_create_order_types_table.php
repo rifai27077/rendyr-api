@@ -21,6 +21,7 @@ class CreateOrderTypesTable extends Migration
 
             //
             $table->string('name');
+            $table->integer('order');
             $table->integer('is_kasair');
             $table->string('icon');
             $table->string('description');
