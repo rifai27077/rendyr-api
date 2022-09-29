@@ -10,8 +10,8 @@ class TestController extends Controller
 
     public function index(Request $req)
     {
-        dispatch(new UpdateOutletMenuAccessJob());        
+        dispatch(new UpdateOutletMenuAccessJob());
         return response()->json('perintah berhasil dijalankan harap tunggu');
     }
-
+    
 }
