@@ -24,25 +24,21 @@ class UserController extends Controller
 
     private $filePath = "kasair/image/profile/default-profile.svg";
 
-    // Get Agent DataTable
+    // get delivery agent datatable
     public function getDeliveryAgentDataTable(Request $req)
     {
-        try {
-            $data = User::where([
-                ['outlet_id', $req->outlet_id],
-                ['is_owner', 0]
-            ])->whereHas('userXRole', function (Builder $query) {
-                $query->where('role_id', 3);
-            });
-            return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
-                ->addIndexColumn()
-                ->addColumn('user_role_name', function ($data) {
-                    return $data->userXRole->role->name ?? '';
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = User::where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['is_owner', 0]
+        ])->whereHas('userXRole', function (Builder $query) {
+            $query->where('role_id', Constant::$ROLE_STAFF);
+        });
+        return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
+            ->addIndexColumn()
+            ->addColumn('user_role_name', function ($data) {
+                return $data->userXRole->role->name ?? '';
+            })
+            ->make(true);
     }
 
     // Index Page
