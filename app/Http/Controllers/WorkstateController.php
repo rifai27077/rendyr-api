@@ -91,4 +91,11 @@ class WorkstateController extends Controller
         }
     }
 
+    // fetch pickup
+    public function fetchPickupWorkstate(Request $req)
+    {
+        $data = Workstate::select('id', 'name')->where('workstate_type_id', 6)->get();
+        return response()->json($data);
+    }
+
 }
