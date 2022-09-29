@@ -1094,19 +1094,12 @@ $api->version('v1', function ($api) {
             // Delete Data
             $api->delete('/vehicle/{id}', 'VehicleController@delete');
 
-
-            /**
-             * Workstate Route
-             */
-
-            // Get Service Workstate Data
+            // workstatecontroller - TODO
             $api->get('/workstates/fetch-service-workstate', 'WorkstateController@fetchServiceWorkstate');
-            // Get Order Workstate Data
             $api->get('/workstates/fetch-order-workstate', 'WorkstateController@fetchOrderWorkstate');
-            // Get Delivery Workstate Data`
             $api->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
-            // Get Reservation Workstate Data
             $api->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
+            $api->get('/workstates/fetch-pickup-workstate', 'WorkstateController@fetchPickupWorkstate');
 
             /**
              * Interaction Route
@@ -1228,6 +1221,17 @@ $api->version('v1', function ($api) {
             // Other
             $api->get('/interaction-category/fetch', 'InteractionCategoryController@fetch');
 
+            // pickupordercontroller
+            $api->get('pickup-orders', 'PickupOrderController@datatable');
+            $api->get('pickup-order/{id}', 'PickupOrderController@get');
+            $api->post('pickup-order', 'PickupOrderController@store');
+            $api->put('pickup-order/{id}', 'PickupOrderController@update');
+            $api->delete('pickup-order/{id}', 'PickupOrderController@delete');
+
+            // pickupitemtypecontroller
+            $api->get('pickup-item-types/fetch', 'PickupItemTypeController@fetch');
+            $api->get('pickup-item-types/fetch-name', 'PickupItemTypeController@fetchName');            
+
             /**
              * Delivery Order Route
              */
@@ -1307,7 +1311,5 @@ $api->version('v1', function ($api) {
                 'image' => base64_encode(file_get_contents(env('KASAIR_LOGO')))
             ]);
         });
-
     });
-
 });
