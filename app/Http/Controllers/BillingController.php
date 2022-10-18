@@ -255,7 +255,7 @@ class BillingController extends Controller
             $totalUnPaid = $data->where('workstate_id', 12)->count();
             $totalUnBonus = $data->where('subscription_package_price', 0)->count();
             // $item['']
-            return array('total_paid' => $totalPaid, 'total_unpaid' => $totalUnPaid, 'total_bonus' => $totalUnBonus);
+            return array('total_record' => $data->count(), 'total_paid' => $totalPaid, 'total_unpaid' => $totalUnPaid, 'total_bonus' => $totalUnBonus);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
