@@ -89,6 +89,11 @@ class Order extends Model
         return $this->hasOne(OrderReservation::class);
     }
 
+    public function orderPickup()
+    {
+        return $this->hasOne(PickupOrder::class);
+    }
+
     public function orderDetails()
     {
         return $this->hasMany(OrderDetail::class);

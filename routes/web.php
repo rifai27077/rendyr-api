@@ -510,6 +510,7 @@ $api->version('v1', function ($api) {
             $api->post('/order-type/delivery-validation', 'OrderTypeController@deliveryValidation');
             $api->post('/order-type/service-validation', 'OrderTypeController@serviceValidation');
             $api->post('/order-type/reservation-validation', 'OrderTypeController@reservationValidation');
+            $api->post('/order-type/pickup-validation', 'OrderTypeController@pickupValidation');
             $api->get('/order-types/fetch-general', 'OrderTypeController@fetchGeneral');
             $api->get('/order-types/fetch-kasair', 'OrderTypeController@fetchKasair');
 
@@ -1223,6 +1224,7 @@ $api->version('v1', function ($api) {
 
             // pickupordercontroller
             $api->get('pickup-orders', 'PickupOrderController@datatable');
+            $api->get('pickup-orders/fetch', 'PickupOrderController@fetch');
             $api->get('pickup-order/{id}', 'PickupOrderController@get');
             $api->post('pickup-order', 'PickupOrderController@store');
             $api->put('pickup-order/{id}', 'PickupOrderController@update');
@@ -1304,6 +1306,9 @@ $api->version('v1', function ($api) {
                 "server_time" => date('Y-m-d H:i:s')
             ]);
         });
+
+        // check
+        $api->get('/no-auth/pickup-orders/fetch', 'PickupOrderController@fetch');
 
         // get base64 encoded kasair logo
         $api->get('/base64-kasair-logo', function () {

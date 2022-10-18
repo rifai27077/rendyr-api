@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
 use App\Helpers\Constant;
+use App\Helpers\OrderHelper;
 use App\Models\Order;
 use App\Models\OrderDelivery;
 use App\Models\User;
@@ -79,16 +80,7 @@ class OrderController extends Controller
                 return $arr;
             })
             ->addColumn('order_items', function ($data) {
-                $arr = [];
-                foreach ($data->orderDetails as $index => $value) {
-                    if (fmod($value->quantity, 1) !== 0.00) {
-                        $realQuantity = number_format($value->quantity, 1);
-                    } else {
-                        $realQuantity = intVal($value->quantity);
-                    }
-                    array_push($arr, "$realQuantity x $value->product_name");
-                }
-                return $arr;
+                return OrderHelper::getOrderItems($data);
             })
             ->make(true);
     }
@@ -98,7 +90,7 @@ class OrderController extends Controller
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
-            ->with('orderDetails', 'payment', 'orderDelivery', 'orderService')
+            ->with('orderDetails', 'payment', 'orderDelivery', 'orderService', 'orderPickup', 'orderPickup.workstate', 'orderPickup.itemType')
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
@@ -150,6 +142,8 @@ class OrderController extends Controller
             // type reservation
             if ($req->type_reservation == "true")
                 array_push($arr, 7);
+            if ($req->order_pickup == "true")
+                array_push($arr, 8);
             $data->whereIn('order_type_id', $arr);
         }
         // filter workstate
@@ -170,16 +164,7 @@ class OrderController extends Controller
             $item['second_printer_name'] = $item->outlet->second_printer_name ?? 'Bar';
             $item['first_printer_is_disabled'] = $item->outlet->first_printer_is_disabled ?? 1;
             $item['second_printer_is_disabled'] = $item->outlet->second_printer_is_disabled ?? 1;
-            $orderItems = [];
-            foreach ($item->orderDetails as $value) {
-                if (fmod($value->quantity, 1) !== 0.00) {
-                    $realQuantity = number_format($value->quantity, 1);
-                } else {
-                    $realQuantity = intVal($value->quantity);
-                }
-                array_push($orderItems, "$realQuantity x $value->product_name");
-            }
-            $item['order_items'] = $orderItems;
+            $item['order_items'] = OrderHelper::getOrderItems($item);
             return collect($item)
                 ->forget('customer')
                 ->forget('outlet');
@@ -317,11 +302,7 @@ class OrderController extends Controller
             $item['delivery_status'] = $item->orderDelivery->workstate_id ?? '';
             $item['payment_status'] = $item->workstate_name;
             $item['workstate_name'] = $item->orderDelivery->workstate_name ?? '';
-            $orderItems = [];
-            foreach ($item->orderDetails as $value) {
-                array_push($orderItems, "$value->quantity x $value->product_name");
-            }
-            $item['order_items'] = $orderItems;
+            $item['order_items'] = OrderHelper::getOrderItems($item);
             return collect($item);
         });
         return response()->json([
@@ -489,11 +470,7 @@ class OrderController extends Controller
             $item['finish_time'] = $item->orderService->finish_time;
             $item['payment_status'] = $item['workstate_name'];
             $item['workstate_name'] = $item->orderService->workstate_name;
-            $orderItems = [];
-            foreach ($item->orderDetails as $index => $value) {
-                array_push($orderItems, "$value->quantity x $value->product_name");
-            }
-            $item['order_items'] = $orderItems;
+            $item['order_items'] = OrderHelper::getOrderItems($item);
             return collect($item)
                 ->forget('customer')
                 ->forget('outlet');
@@ -1012,11 +989,7 @@ class OrderController extends Controller
                     return $data->orderService;
                 })
                 ->addColumn('order_items', function ($data) {
-                    $arr = [];
-                    foreach ($data->orderDetails as $index => $value) {
-                        array_push($arr, "$value->quantity x $value->product_name");
-                    }
-                    return $arr;
+                    return OrderHelper::getOrderItems($data);
                 })
                 ->rawColumns(['action'])
                 ->make(true);

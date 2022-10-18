@@ -54,40 +54,33 @@ class VehicleController extends Controller
     // Get All Vehicle Data
     public function fetch(Request $req)
     {
-        try {
-            $data = Vehicle::where([
-                ['outlet_id', $req->outlet_id],
-                ['name', 'LIKE', "%$req->search%"]
-            ]);
-            // get count
-            $count = $data->count();
-            // paginate
-            if ($req->has('paginate') && $req->paginate == "true") {
-                $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-                $data = $data->skip($skip)->take($req->limit)->get();
-            } else {
-                $data = $data->get();
-            }
-            // transform
-            $data = $data->transform(function ($item) {
-                $item['vehicle_type_name'] = $item->vehicleType->name ?? '';
-                return $item;
-            });
-            // remove unused data
-            $data = $data->map(function ($item) {
-                return collect($item)->forget('vehicle_type');
-            });
-            // Return JSON
-            return response()->json([
-                'total_row' => $count,
-                'data' => $data
-            ]);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+        $data = Vehicle::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where('name', 'LIKE', "%$req->search%");
+        // get count
+        $count = $data->count();
+        // paginate
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
         }
+        // transform
+        $data = $data->transform(function ($item) {
+            $item['vehicle_type_name'] = $item->vehicleType->name ?? '';
+            return $item;
+        });
+        // remove unused data
+        $data = $data->map(function ($item) {
+            return collect($item)->forget('vehicle_type');
+        });
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
-
 
     // Get 1 Data
     public function get(Request $req, $id)
@@ -99,8 +92,8 @@ class VehicleController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['id', $id]
             ])->first();
-            
-            if($data){
+
+            if ($data) {
                 $vehicleType = VehicleType::whereId($data->vehicle_type_id)->first();
                 $data->vehicle_type_name = $vehicleType->name ?? '';
             }

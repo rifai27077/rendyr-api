@@ -79,4 +79,7 @@ class Constant
     // unused menu_id
     public static $UNUSED_MENU_IDS = [11];
 
+    // pickup order default image
+    public static $PICKUP_DEFAULT_FILEPATH = "kasair/image/pickup-list/default-image.svg";
+
 }

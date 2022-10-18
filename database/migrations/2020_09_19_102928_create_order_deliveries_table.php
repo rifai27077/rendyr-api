@@ -34,8 +34,7 @@ class CreateOrderDeliveriesTable extends Migration
             $table->string('postal_fee'); //ongkos kirim
             $table->string('address'); //alamat
             $table->string('phone'); //telepon
-            $table->string('city'); //kota
-            $table->string('email')->nullable(); //email
+            $table->string('city'); //kota            
             $table->string('no_shipping'); //no pengiriman
 
             $table->text('description')->default('');

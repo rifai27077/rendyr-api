@@ -24,13 +24,38 @@ use App\Models\Invoice;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
 use App\Models\OrderReservation;
+use App\Models\PickupOrder;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ReferalCode;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class CashierHelper
 {
+
+    // store new customer - TODO check functionality
+    public static function storeNewCustomer($req, $data, $orderId, $purpose)
+    {
+        if ($purpose == 'update') {
+            $customer = Customer::find($req->customer_id);
+        } else {
+            $customer = new Customer;
+        }
+        $customer->outlet_id = $req->outlet_id;
+        $customer->name = $data['customer_name'];
+        $customer->phone = $data['customer_phone'];
+        if (array_key_exists('customer_email', $data)) $customer->phone = $data['customer_email'];
+        if (array_key_exists('customer_address', $data)) $customer->address = $data['customer_address'];
+        $customer->save();
+        $order = Order::find($orderId);
+        if ($order) {
+            $order->customer_id = $customer->id;
+            $order->customer_name = $customer->name;
+            $order->save();
+        }
+    }
 
     // Store Order Table
     public static function storeOrderTable($data, $orderId, $purpose, $selfService = false)
@@ -123,19 +148,7 @@ class CashierHelper
         $service->save();
 
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            if ($purpose == 'update') {
-                $customer = Customer::whereId($req->customer_id)->first();
-            } else {
-                $customer = new Customer;
-            }
-            $customer->outlet_id = $req->outlet_id;
-            $customer->name = $data['customer_name'];
-            $customer->save();
-
-            $order = Order::whereId($orderId)->first();
-            $order->customer_id = $customer->id;
-            $order->customer_name = $customer->name;
-            $order->save();
+            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
         }
     }
 
@@ -175,7 +188,6 @@ class CashierHelper
         $delivery->workstate_name = $workstate->name;
         $delivery->delivery_date = date('Y-m-d H:i:s');
         $delivery->recipient_name = $data['customer_name'];
-        $delivery->email = $data['customer_email'];
         $delivery->phone = $data['customer_phone'];
         $delivery->address = $data['customer_address'];
         $delivery->city = $data['city'];
@@ -184,21 +196,7 @@ class CashierHelper
         $delivery->description = $data['description'];
         $delivery->save();
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            if ($purpose == 'update') {
-                $customer = Customer::whereId($req->customer_id)->first();
-            } else {
-                $customer = new Customer;
-            }
-            $customer->outlet_id = $req->outlet_id;
-            $customer->name = $data['customer_name'];
-            $customer->email = $data['customer_email'];
-            $customer->phone = $data['customer_phone'];
-            $customer->address = $data['customer_address'];
-            $customer->save();
-            $order = Order::whereId($orderId)->first();
-            $order->customer_id = $customer->id;
-            $order->customer_name = $customer->name;
-            $order->save();
+            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
         }
     }
 
@@ -227,28 +225,93 @@ class CashierHelper
             $reservation->save();
             // save customer
             if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-                if ($purpose == 'update') {
-                    $customer = Customer::whereId($req->customer_id);
-                    if ($customer->count() == 0) {
-                        $customer = new Customer;
-                    } else {
-                        $customer = $customer->first();
-                    }
-                } else {
-                    $customer = new Customer;
-                }
-                $customer->outlet_id = $req->outlet_id;
-                $customer->name = $data['customer_name'];
-                $customer->email = $data['email'];
-                $customer->phone = $data['customer_phone'];
-                $customer->save();
-
-                $order = Order::whereId($orderId)->first();
-                $order->customer_id = $customer->id;
-                $order->customer_name = $customer->name;
-                $order->save();
+                CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
             }
         });
+    }
+
+    // store order pickup
+    public static function storeOrderPickup($req, $data, $orderId, $isUpdate = false)
+    {
+        $agent = null;
+        $vehicle = null;
+        if ($data['user_id'] != null && $data['user_id'] != '') {
+            $agent = User::find($data['user_id']);
+        }
+        if ($data['vehicle_id'] != null && $data['vehicle_id'] != '') {
+            $vehicle = Vehicle::find($data['vehicle_id']);
+        }
+        if ($isUpdate) {
+            $pickup = PickupOrder::where('order_id', $orderId)->first();
+            if (!$pickup) $pickup = new PickupOrder();
+        } else {
+            $pickup = new PickupOrder();
+        }
+        $pickup->outlet_id = $req->outlet_id;
+        $pickup->order_id = $orderId;
+        $concatedPickupTime = $data['receive_date'] . $data['receive_time'];
+        $finalPickupTime = date('Y-m-d H:i:s', strtotime("$concatedPickupTime"));
+        $pickup->pickup_date = $finalPickupTime;
+        $pickup->workstate_id = $data['workstate_id'];
+        if ($agent) {
+            $pickup->user_id = $agent->id;
+            $pickup->user_name = $agent->name;
+        }
+        if ($vehicle) {
+            $pickup->vehicle_id = $vehicle->id;
+            $pickup->vehicle_name = $vehicle->name;
+        }
+        if (
+            $data['customer_id'] != null &&
+            $data['customer_id'] != ''
+        ) {
+            $pickup->customer_id = $data['customer_id'];
+        }
+        $pickup->customer_name = $data['customer_name'];
+        $pickup->customer_phone = $data['customer_phone'];
+        $pickup->customer_address = $data['customer_address'];
+        $filePath = Constant::$PICKUP_DEFAULT_FILEPATH;
+        if ($req->has('pickup_image')) {
+            $image = $req->file('pickup_image');
+            $imageName = time() . Str::slug("penjemputan-" . $data['pickup_date']) . '.' . $image->getClientOriginalExtension();
+            $compressedImg = Image::make($image->getRealPath());
+            $compressedImg->resize(null, 211, function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            })->encode('jpg', 50);
+            try {
+                // upload image s3
+                $filePath = StorageHelper::store("/images/pickup-list/", $imageName, $compressedImg, true);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'title' => 'warning',
+                    'message' => 'Proses upload gambar gagal, harap coba lagi atau hubungi developer',
+                    'exception' => $e->getMessage()
+                ], 422);
+            }
+        }
+        $pickup->image = $filePath;
+        $pickup->item_type_id = $data['item_type_id'];
+        $pickup->description = $data['description'];
+        $pickup->save();
+        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
+            CashierHelper::storeNewCustomer($req, $data, $orderId, $isUpdate ? 'update' : '');
+        }
+        // TODO insert delivery data
+        if (array_key_exists('is_delivery', $data) && $data['is_delivery'] == 1) {
+            $newData = [
+                'agent_id' => $data['agent_id'],
+                'postal_fee' => $data['postal_fee'],
+                'no_shipping' => $data['no_shipping'],
+                'city' => $data['city']
+            ];
+            foreach ($data as $key => $value) {
+                if (str_contains('delivery_', $key)) {
+                    array_push($newData, [str_replace('delivery_', '', $key) => $value]);
+                }
+            }
+            CashierHelper::storeOrderDelivery($req, $newData, $orderId);
+        }
     }
 
     // Generate Payment Transaction Code
@@ -363,7 +426,7 @@ class CashierHelper
     {
         $countStock = null;
         $sumQuantity = 1;
-        foreach ($req['request'] as $item) {
+        foreach (json_decode($req['request'], true) as $item) {
             if ($item['quantity'] != 0) {
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
@@ -561,9 +624,10 @@ class CashierHelper
     }
 
     // check order items print destination (kitchen / bar)
-    public static function getItemsPrintDestination($items) {
+    public static function getItemsPrintDestination($items)
+    {
         $arrProductId = [];
-        foreach ($items as $item) {
+        foreach (json_decode($items, true) as $item) {
             array_push($arrProductId, $item['product_id']);
         }
         return Product::whereIn('id', $arrProductId)
@@ -572,5 +636,4 @@ class CashierHelper
             ->get()
             ->pluck('room_type');
     }
-
 }
