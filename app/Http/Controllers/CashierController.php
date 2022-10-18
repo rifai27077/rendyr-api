@@ -384,7 +384,7 @@ class CashierController extends Controller
         }
     }
 
-    // store / save order
+    // store order
     public function store(Request $req)
     {
         $validator = $this->validation($req, false);
@@ -521,7 +521,7 @@ class CashierController extends Controller
                     'title' => 'success',
                     'message' => 'Berhasil Menyimpan Data!',
                     'room_types' => CashierHelper::getItemsPrintDestination($req['request']),
-                    'id' => $order->id
+                    'order' => $order,
                 ]);
             });
         } catch (\Exception $e) {
