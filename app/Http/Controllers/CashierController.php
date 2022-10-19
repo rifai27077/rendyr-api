@@ -392,22 +392,21 @@ class CashierController extends Controller
             $order->save();
             if ($req->order_type_id == '1' && $req->has('order_table')) {
                 // store order tables
-                CashierHelper::storeOrderTable(json_decode($req->order_table, true), $order->id, 'save');
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'save');
             } else if ($req->order_type_id == '3') {
-                // store order deliveries
-                $reqOrderDelivery = json_decode($req->order_delivery, true);
-                CashierHelper::storeOrderDelivery($req, $reqOrderDelivery, $order->id);
-                $order->customer_address = $reqOrderDelivery['customer_address'];
+                // store order deliveries                
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+                $order->customer_address = $req->order_delivery['customer_address'];
                 $order->save();
             } else if ($req->order_type_id == '5') {
                 // store order services
-                CashierHelper::storeOrderService($req, json_decode($req->order_service, true), $order->id);
+                CashierHelper::storeOrderService($req, $req->order_service, $order->id);
             } else if ($req->order_type_id == '6') {
                 // store order reservations
-                CashierHelper::storeOrderReservation($req, json_decode($req->order_reservation, true), $order->id);
+                CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
             } else if ($req->order_type_id == '7') {
                 // store order pickups
-                CashierHelper::storeOrderPickup($req, json_decode($req->order_pickup, true), $order->id);
+                CashierHelper::storeOrderPickup($req, $req->order_pickup, $order->id);
             }
             // store order details
             CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, '', $coupon);
