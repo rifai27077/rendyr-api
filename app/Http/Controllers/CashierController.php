@@ -151,22 +151,20 @@ class CashierController extends Controller
     public function checkout(Request $req)
     {
         $validator = $this->validation($req);
-        if ($validator->fails()) {
+        if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        }
         return DB::transaction(function () use ($req) {
             $coupon = Coupon::whereId($req->coupon_id)->first();
-            if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
+            if ($req->payment_method_id == Constant::$PAYMENT_OTHER)
                 $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
-            } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
+            else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET)
                 $paymentMethod = PaymentMethod::whereId($req->e_wallet_id)->first();
-            } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
+            else if ($req->payment_method_id == Constant::$PAYMENT_EDC)
                 $paymentMethod = PaymentMethod::whereId(Constant::$PAYMENT_EDC)->first();
-            } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+            else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER)
                 $paymentMethod = PaymentMethod::whereId($req->bank_account)->first();
-            } else {
+            else
                 $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
-            }
             $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
             if ($req->order_type_id == 0) $req->order_type_id = 1;
             // store order
@@ -218,22 +216,21 @@ class CashierController extends Controller
             CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
             if ($req->order_type_id == '1' && $req->has('order_table')) {
                 // store order tables
-                CashierHelper::storeOrderTable(json_decode($req->order_table, true), $order->id, 'checkout');
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkout');
             } else if ($req->order_type_id == '3') {
-                // store order deliveries
-                $reqOrderDelivery = json_decode($req->order_delivery, true);
-                CashierHelper::storeOrderDelivery($req, $reqOrderDelivery, $order->id);
-                $order->customer_address = $reqOrderDelivery['customer_address'];
+                // store order deliveries                
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+                $order->customer_address = $req->order_delivery['customer_address'];
                 $order->save();
             } else if ($req->order_type_id == '5') {
                 // store order services
-                CashierHelper::storeOrderService($req, json_decode($req->order_service, true), $order->id);
+                CashierHelper::storeOrderService($req, $req->order_service, $order->id);
             } else if ($req->order_type_id == '6') {
                 // store order reservations
-                CashierHelper::storeOrderReservation($req, json_decode($req->order_reservation, true), $order->id);
+                CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
             } else if ($req->order_type_id == '7') {
                 // store order pickups
-                CashierHelper::storeOrderPickup($req, json_decode($req->order_pickup, true), $order->id);
+                CashierHelper::storeOrderPickup($req, $req->order_pickup, $order->id);
             }
             // store order details
             CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id, '', $coupon);
@@ -253,22 +250,20 @@ class CashierController extends Controller
     public function checkoutSavedOrder(Request $req)
     {
         $validator = $this->validation($req);
-        if ($validator->fails()) {
+        if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        }
         return DB::transaction(function () use ($req) {
             $coupon = Coupon::whereId($req->coupon_id)->first();
-            if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
+            if ($req->payment_method_id == Constant::$PAYMENT_OTHER)
                 $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
-            } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
+            else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET)
                 $paymentMethod = PaymentMethod::whereId($req->e_wallet_id)->first();
-            } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
+            else if ($req->payment_method_id == Constant::$PAYMENT_EDC)
                 $paymentMethod = PaymentMethod::whereId(Constant::$PAYMENT_EDC)->first();
-            } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+            else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER)
                 $paymentMethod = PaymentMethod::whereId($req->bank_account)->first();
-            } else {
+            else
                 $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
-            }
             $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
             // store order
             $order = Order::findOrFail($req->order_id);
@@ -316,22 +311,21 @@ class CashierController extends Controller
             CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
             if ($req->order_type_id == '1' && $req->has('order_table')) {
                 // store order tables
-                CashierHelper::storeOrderTable(json_decode($req->order_table, true), $order->id, 'checkoutSavedOrder');
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkoutSavedOrder');
             } else if ($req->order_type_id == '3') {
-                // store order deliveries
-                $reqOrderDelivery = json_decode($req->order_delivery, true);
-                CashierHelper::storeOrderDelivery($req, $reqOrderDelivery, $order->id);
-                $order->customer_address = $reqOrderDelivery['customer_address'];
+                // store order deliveries                
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+                $order->customer_address = $req->order_delivery['customer_address'];
                 $order->save();
             } else if ($req->order_type_id == '5') {
                 // store order services
-                CashierHelper::storeOrderService($req, json_decode($req->order_service, true), $order->id);
+                CashierHelper::storeOrderService($req, $req->order_service, $order->id);
             } else if ($req->order_type_id == '6') {
                 // store order reservations
-                CashierHelper::storeOrderReservation($req, json_decode($req->order_reservation, true), $order->id);
+                CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
             } else if ($req->order_type_id == '7') {
                 // store order pickups
-                CashierHelper::storeOrderPickup($req, json_decode($req->order_pickup, true), $order->id);
+                CashierHelper::storeOrderPickup($req, $req->order_pickup, $order->id);
             }
             // delete employee commissions            
             EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
@@ -427,9 +421,8 @@ class CashierController extends Controller
     public function update(Request $req)
     {
         $validator = $this->validation($req, false);
-        if ($validator->fails()) {
+        if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        }
         return DB::transaction(function () use ($req) {
             $coupon = Coupon::whereId(1)->first();
             $workstate = Workstate::whereId(1)->first();
@@ -464,22 +457,21 @@ class CashierController extends Controller
             $order->save();
             if ($req->order_type_id == '1' && $req->has('order_table')) {
                 // store order tables
-                CashierHelper::storeOrderTable(json_decode($req->order_table, true), $order->id, 'update');
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'update');
             } else if ($req->order_type_id == '3') {
-                // store order deliveries
-                $reqOrderDelivery = json_decode($req->order_delivery, true);
-                CashierHelper::storeOrderDelivery($req, $reqOrderDelivery, $order->id, 'update');
-                $order->customer_address = $reqOrderDelivery['customer_address'];
+                // store order deliveries                
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id, 'update');
+                $order->customer_address = $req->order_delivery['customer_address'];
                 $order->save();
             } else if ($req->order_type_id == '5') {
                 // store order services
-                CashierHelper::storeOrderService($req, json_decode($req->order_service, true), $order->id, 'update');
+                CashierHelper::storeOrderService($req, $req->order_service, $order->id, 'update');
             } else if ($req->order_type_id == '6') {
                 // store order reservations
-                CashierHelper::storeOrderReservation($req, json_decode($req->order_reservation, true), $order->id, 'update');
+                CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id, 'update');
             } else if ($req->order_type_id == '7') {
                 // store order pickups
-                CashierHelper::storeOrderPickup($req, json_decode($req->order_pickup, true), $order->id, true);
+                CashierHelper::storeOrderPickup($req, $req->order_pickup, $order->id, true);
             }
             // delete employee commissions
             EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
@@ -500,11 +492,4 @@ class CashierController extends Controller
         });
     }
 
-    // get print data
-    public function getPrintData(Request $req, $id)
-    {
-        // $outletAddress = Outlet::select('address')->find($req->outlet_id);
-        // $data = Payment::where('order_id', )
-    }
-    
 }
