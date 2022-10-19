@@ -154,114 +154,99 @@ class CashierController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        try {
-            return DB::transaction(function () use ($req) {
-                $coupon = Coupon::whereId($req->coupon_id)->first();
-                if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
-                    $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
-                } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
-                    $paymentMethod = PaymentMethod::whereId($req->e_wallet_id)->first();
-                } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
-                    $paymentMethod = PaymentMethod::whereId(Constant::$PAYMENT_EDC)->first();
-                } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
-                    $paymentMethod = PaymentMethod::whereId($req->bank_account)->first();
-                } else {
-                    $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
+        return DB::transaction(function () use ($req) {
+            $coupon = Coupon::whereId($req->coupon_id)->first();
+            if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
+                $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
+            } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
+                $paymentMethod = PaymentMethod::whereId($req->e_wallet_id)->first();
+            } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
+                $paymentMethod = PaymentMethod::whereId(Constant::$PAYMENT_EDC)->first();
+            } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+                $paymentMethod = PaymentMethod::whereId($req->bank_account)->first();
+            } else {
+                $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
+            }
+            $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
+            if ($req->order_type_id == 0) $req->order_type_id = 1;
+            // store order
+            $order = new Order;
+            $order->outlet_id = $req->outlet_id;
+            $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            $order->customer_id = $req->customer_id;
+            $order->user_id = $req->has('user_id') ? $req->user_id : 0;
+            $order->coupon_id = $coupon->id;
+            $order->workstate_id = $workstate->id;
+            $order->order_type_id = $req->order_type_id;
+            $order->code = CashierHelper::generateCode($req);
+            if ($req->has('custom_date') && $req->custom_date != '') {
+                $time = date('H:i:s');
+                $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
+            } else {
+                $order->transaction_date = date("Y-m-d H:i:s");
+            }
+            $order->is_customer_member = $req->is_customer_member;
+            $order->customer_type_name = $req->customer_type_name;
+            $order->customer_name = $req->customer_name;
+            $order->user_name = $req->user_name;
+            $order->coupon_name = $coupon->name;
+            $order->total_amount = $req->total;
+            $order->final_amount = $req->final_total_after_tax;
+            $order->total_promo_amount = $req->total_promo_amount;
+            $order->membership_discount_amount = $req->membership_discount;
+            $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
+            $order->tax_percentage = $req->tax_percentage;
+            $order->coupon_amount = $req->coupon_amount;
+            $order->referal_discount_amount = $req->referal_code_discount;
+            $order->workstate_name = $workstate->name;
+            $order->order_type_name = $req->order_type_name;
+            $order->order_type_description = $req->order_type_description;
+            $order->description = $req->notes;
+            $order->save();
+            // store referal code
+            if ($req->has('referal_code') && $req->has('referal_code_discount')) {
+                if ($req->referal_code != '' && $req->referal_code_discount != 0) {
+                    CashierHelper::storeReferalCodeHistory($order, $req);
                 }
-                $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
-                // Query Insert Data To `orders` Table
-                if ($req->order_type_id == 0) $req->order_type_id = 1;
-                $order = new Order;
-                $order->outlet_id = $req->outlet_id;
-                $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
-                $order->customer_id = $req->customer_id;
-                $order->user_id = $req->has('user_id') ? $req->user_id : 0;
-                $order->coupon_id = $coupon->id;
-                $order->workstate_id = $workstate->id;
-                $order->order_type_id = $req->order_type_id;
-                $order->code = CashierHelper::generateCode($req);
-                if ($req->has('custom_date') && $req->custom_date != '') {
-                    $time = date('H:i:s');
-                    $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
-                } else {
-                    $order->transaction_date = date("Y-m-d H:i:s");
-                }
-                $order->is_customer_member = $req->is_customer_member;
-                $order->customer_type_name = $req->customer_type_name;
-                $order->customer_name = $req->customer_name;
-                $order->user_name = $req->user_name;
-                $order->coupon_name = $coupon->name;
-                $order->total_amount = $req->total;
-                $order->final_amount = $req->final_total_after_tax;
-                $order->total_promo_amount = $req->total_promo_amount;
-                $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
-                $order->tax_percentage = $req->tax_percentage;
-                $order->coupon_amount = $req->coupon_amount;
-                $order->referal_discount_amount = $req->referal_code_discount;
-                $order->workstate_name = $workstate->name;
-                $order->order_type_name = $req->order_type_name;
-                $order->order_type_description = $req->order_type_description;
-                $order->description = $req->notes;
+            }
+            // check membership
+            $pointReward = false;
+            if (Membership::where('customer_id', $req->customer_id)->first() != null) {
+                $pointReward = true;
+            }
+            // store payments
+            CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
+            if ($req->order_type_id == '1' && $req->has('order_table')) {
+                // store order tables
+                CashierHelper::storeOrderTable(json_decode($req->order_table, true), $order->id, 'checkout');
+            } else if ($req->order_type_id == '3') {
+                // store order deliveries
+                $reqOrderDelivery = json_decode($req->order_delivery, true);
+                CashierHelper::storeOrderDelivery($req, $reqOrderDelivery, $order->id);
+                $order->customer_address = $reqOrderDelivery['customer_address'];
                 $order->save();
-                if ($req->has('referal_code') && $req->has('referal_code_discount')) {
-                    if ($req->referal_code != '' && $req->referal_code_discount != 0) {
-                        CashierHelper::storeReferalCodeHistory($order, $req);
-                    }
-                }
-                $pointReward = false;
-                if (Membership::where('customer_id', $req->customer_id)->first() != null) {
-                    $pointReward = true;
-                }
-                // Query Insert Data To `payments` Table
-                CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
-                // Query Insert Data To `order_types` Table
-                if ($req->order_type_id == '1' && $req->has('order_table')) {
-                    CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkout');
-                } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
-                    CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
-                    $order->customer_address = $req->order_delivery['customer_address'];
-                    $order->save();
-                } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
-                    CashierHelper::storeOrderService($req, $req->order_service, $order->id);
-                } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
-                    CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
-                }
-                // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id, '', $coupon);
-                // response OLD
-                // return response()->json([
-                //     'title' => 'success',
-                //     'message' => 'Transaksi Berhasil',
-                //     'orderId' => $order->id,
-                //     'outletName' => $order->outlet->name,
-                //     'outletAddress' => $order->outlet->address,
-                //     'structDate' => $structDate,
-                //     'structNumber' => $order->payment->payment_code,
-                //     'changeAmount' => $order->payment->change_amount,
-                //     'couponAmount' => $order->coupon_amount,
-                //     'membershipDiscountAmount' => $order->membership_discount_amount,
-                //     'taxAmount' => $order->tax_amount,
-                //     'paymentAmount' => $order->payment->payment_amount,
-                //     'voucherName' => $order->coupon_name,
-                //     'paymentMethodName' => $order->payment->payment_method_name,
-                //     'totalAfterDiscount' => $order->final_amount,
-                //     'notes' => $order->description
-                // ]);
-                // response NEW
-                $order->payment;
-                $order->orderDetails;
-                $order->customer_phone = $order->customer->phone ?? '-';
-                return response()->json([
-                    'title' => 'success',
-                    'message' => 'Transaksi Berhasil',
-                    'order' => $order
-                ]);
-            });
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+            } else if ($req->order_type_id == '5') {
+                // store order services
+                CashierHelper::storeOrderService($req, json_decode($req->order_service, true), $order->id);
+            } else if ($req->order_type_id == '6') {
+                // store order reservations
+                CashierHelper::storeOrderReservation($req, json_decode($req->order_reservation, true), $order->id);
+            } else if ($req->order_type_id == '7') {
+                // store order pickups
+                CashierHelper::storeOrderPickup($req, json_decode($req->order_pickup, true), $order->id);
+            }
+            // store order details
+            CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id, '', $coupon);
+            $order->payment;
+            $order->orderDetails;
+            $order->customer_phone = $order->customer->phone ?? '-';
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Transaksi Berhasil',
+                'order' => $order
+            ]);
+        });
     }
 
     // checkout saved order
@@ -271,263 +256,248 @@ class CashierController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        try {
-            return DB::transaction(function () use ($req) {
-                $coupon = Coupon::whereId($req->coupon_id)->first();
-                if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
-                    $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
-                } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
-                    $paymentMethod = PaymentMethod::whereId($req->e_wallet_id)->first();
-                } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
-                    $paymentMethod = PaymentMethod::whereId(Constant::$PAYMENT_EDC)->first();
-                } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
-                    $paymentMethod = PaymentMethod::whereId($req->bank_account)->first();
-                } else {
-                    $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
+        return DB::transaction(function () use ($req) {
+            $coupon = Coupon::whereId($req->coupon_id)->first();
+            if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
+                $paymentMethod = PaymentMethod::whereId($req->other_payment_method)->first();
+            } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
+                $paymentMethod = PaymentMethod::whereId($req->e_wallet_id)->first();
+            } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
+                $paymentMethod = PaymentMethod::whereId(Constant::$PAYMENT_EDC)->first();
+            } else if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
+                $paymentMethod = PaymentMethod::whereId($req->bank_account)->first();
+            } else {
+                $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
+            }
+            $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
+            // store order
+            $order = Order::findOrFail($req->order_id);
+            $order->outlet_id = $req->outlet_id;
+            $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            $order->customer_id = $req->customer_id;
+            $order->coupon_id = $coupon->id;
+            $order->workstate_id = $workstate->id;
+            $order->order_type_id = $req->order_type_id;
+            if ($req->has('custom_date') && $req->custom_date != '') {
+                $time = date('H:i:s');
+                $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
+            } else {
+                $order->transaction_date = date("Y-m-d H:i:s");
+            }
+            $order->is_customer_member = $req->is_customer_member;
+            $order->customer_type_name = $req->customer_type_name;
+            $order->customer_name = $req->customer_name;
+            $order->coupon_name = $req->coupon_name;
+            $order->coupon_amount = $req->coupon_amount;
+            $order->referal_discount_amount = $req->referal_code_discount;
+            $order->total_amount = $req->total;
+            $order->final_amount = $req->final_total_after_tax;
+            $order->total_promo_amount = $req->total_promo_amount;
+            $order->membership_discount_amount = $req->membership_discount;
+            $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
+            $order->tax_percentage = $req->tax_percentage;
+            $order->workstate_name = $workstate->name;
+            $order->order_type_name = $req->order_type_name;
+            $order->order_type_description = $req->order_type_description;
+            $order->description = $req->notes;
+            $order->save();
+            // store referal code
+            if ($req->has('referal_code') && $req->has('referal_code_discount')) {
+                if ($req->referal_code != '' && $req->referal_code_discount != 0) {
+                    CashierHelper::storeReferalCodeHistory($order, $req);
                 }
-                $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
-                // Query Update Data To `orders` Table
-                $order = Order::findOrFail($req->order_id);
-                $order->outlet_id = $req->outlet_id;
-                $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
-                $order->customer_id = $req->customer_id;
-                $order->coupon_id = $coupon->id;
-                $order->workstate_id = $workstate->id;
-                $order->order_type_id = $req->order_type_id;
-                if ($req->has('custom_date') && $req->custom_date != '') {
-                    $time = date('H:i:s');
-                    $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
-                } else {
-                    $order->transaction_date = date("Y-m-d H:i:s");
-                }
-                $order->is_customer_member = $req->is_customer_member;
-                $order->customer_type_name = $req->customer_type_name;
-                $order->customer_name = $req->customer_name;
-                $order->coupon_name = $req->coupon_name;
-                $order->coupon_amount = $req->coupon_amount;
-                $order->referal_discount_amount = $req->referal_code_discount;
-                $order->total_amount = $req->total;
-                $order->final_amount = $req->final_total_after_tax;
-                $order->total_promo_amount = $req->total_promo_amount;
-                $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
-                $order->tax_percentage = $req->tax_percentage;
-                $order->workstate_name = $workstate->name;
-                $order->order_type_name = $req->order_type_name;
-                $order->order_type_description = $req->order_type_description;
-                $order->description = $req->notes;
+            }
+            // check membership
+            $pointReward = false;
+            if (Membership::where('customer_id', $req->customer_id)->first() != null) {
+                $pointReward = true;
+            }
+            // store payments            
+            CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
+            if ($req->order_type_id == '1' && $req->has('order_table')) {
+                // store order tables
+                CashierHelper::storeOrderTable(json_decode($req->order_table, true), $order->id, 'checkoutSavedOrder');
+            } else if ($req->order_type_id == '3') {
+                // store order deliveries
+                $reqOrderDelivery = json_decode($req->order_delivery, true);
+                CashierHelper::storeOrderDelivery($req, $reqOrderDelivery, $order->id);
+                $order->customer_address = $reqOrderDelivery['customer_address'];
                 $order->save();
-                if ($req->has('referal_code') && $req->has('referal_code_discount')) {
-                    if ($req->referal_code != '' && $req->referal_code_discount != 0) {
-                        CashierHelper::storeReferalCodeHistory($order, $req);
-                    }
-                }
-                $pointReward = false;
-                if (Membership::where('customer_id', $req->customer_id)->first() != null) {
-                    $pointReward = true;
-                }
-                // Query Insert Data To `order_types` Table
-                if ($req->order_type_id == '1' && $req->has('order_table')) {
-                    CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkoutSavedOrder');
-                } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
-                    CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
-                    $order->customer_address = $req->order_delivery['customer_address'];
-                    $order->save();
-                } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
-                    CashierHelper::storeOrderService($req, $req->order_service, $order->id);
-                } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
-                    CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
-                }
-                // Query Insert Data To `payments` Table
-                CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
-                // Delete Old `employee_commissions` Data
-                EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
-                // Delete Old `order_details` Data
-                OrderDetail::where('order_id', $req->order_id)->forceDelete();
-                // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id, '', $coupon);
-                $structDate = date('d-m-Y H:i', strtotime($order->payment->created_at));
-                if ($req->has('custom_date') && $req->custom_date != '')
-                    $req->custom_date != '' ? $structDate = date('d-m-Y H:i', strtotime($req->custom_date . ' ' . date('H:i:s'))) : false;
-                // response OLD
-                // return response()->json([
-                //     'title' => 'success',
-                //     'message' => 'Transaksi Berhasil!',
-                //     'orderId' => $order->id,
-                //     'outletName' => $order->outlet->name,
-                //     'outletAddress' => $order->outlet->address,
-                //     'structDate' => $structDate,
-                //     'structNumber' => $order->payment->payment_code,
-                //     'changeAmount' => $order->payment->change_amount,
-                //     'couponAmount' => $order->coupon_amount,
-                //     'membershipDiscountAmount' => $order->membership_discount_amount,
-                //     'taxAmount' => $order->tax_amount,
-                //     'paymentAmount' => $order->payment->payment_amount,
-                //     'voucherName' => $order->coupon_name,
-                //     'paymentMethodName' => $order->payment->payment_method_name,
-                //     'totalAfterDiscount' => $order->final_amount,
-                //     'notes' => $order->description
-                // ]);
-                // response NEW
-                $order->payment;
-                $order->orderDetails;
-                $order->customer_phone = $order->customer->phone ?? '-';
-                return response()->json([
-                    'title' => 'success',
-                    'message' => 'Transaksi Berhasil',
-                    'order' => $order
-                ]);
-            });
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+            } else if ($req->order_type_id == '5') {
+                // store order services
+                CashierHelper::storeOrderService($req, json_decode($req->order_service, true), $order->id);
+            } else if ($req->order_type_id == '6') {
+                // store order reservations
+                CashierHelper::storeOrderReservation($req, json_decode($req->order_reservation, true), $order->id);
+            } else if ($req->order_type_id == '7') {
+                // store order pickups
+                CashierHelper::storeOrderPickup($req, json_decode($req->order_pickup, true), $order->id);
+            }
+            // delete employee commissions            
+            EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
+            // delete old order details            
+            OrderDetail::where('order_id', $req->order_id)->forceDelete();
+            // store order details            
+            CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id, '', $coupon);
+            $order->payment;
+            $order->orderDetails;
+            $order->customer_phone = $order->customer->phone ?? '-';
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Transaksi Berhasil',
+                'order' => $order
+            ]);
+        });
     }
 
-    // store order
+    // store
     public function store(Request $req)
     {
         $validator = $this->validation($req, false);
         if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        try {
-            return DB::transaction(function () use ($req) {
-                $coupon = Coupon::whereId($req->coupon_id)->first();
-                $workstate = Workstate::whereId(1)->first();
-                // Query Insert Data To `orders` Table
-                if ($req->order_type_id == 0) $req->order_type_id = 1;
-                $order = new Order;
-                $order->outlet_id = $req->outlet_id;
-                $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
-                $order->customer_id = $req->customer_id;
-                $order->user_id = $req->user_id;
-                $order->coupon_id = $coupon->id;
-                $order->workstate_id = $workstate->id;
-                $order->order_type_id = $req->order_type_id;
-                $order->code = CashierHelper::generateCode($req);
-                $order->transaction_date = date("Y-m-d H:i:s");
-                $order->is_customer_member = $req->is_customer_member;
-                $order->customer_type_name = $req->customer_type_name;
-                $order->customer_name = $req->customer_name;
-                $order->user_name = $req->user_name;
-                $order->coupon_name = $req->coupon_name;
-                $order->total_amount = $req->total;
-                $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
-                $order->total_promo_amount = $req->total_promo_amount;
-                $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
-                $order->tax_percentage = $req->tax_percentage;
-                $order->coupon_amount = $req->coupon_amount;
-                $order->referal_discount_amount = $req->referal_code_discount;
-                $order->workstate_name = $workstate->name;
-                $order->order_type_name = $req->order_type_name;
-                $order->order_type_description = $req->order_type_description;
-                $order->description = '';
+        return DB::transaction(function () use ($req) {
+            $coupon = Coupon::whereId($req->coupon_id)->first();
+            $workstate = Workstate::whereId(1)->first();
+            if ($req->order_type_id == 0) $req->order_type_id = 1;
+            // store orders
+            $order = new Order;
+            $order->outlet_id = $req->outlet_id;
+            $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            $order->customer_id = $req->customer_id;
+            $order->user_id = $req->user_id;
+            $order->coupon_id = $coupon->id;
+            $order->workstate_id = $workstate->id;
+            $order->order_type_id = $req->order_type_id;
+            $order->code = CashierHelper::generateCode($req);
+            $order->transaction_date = date("Y-m-d H:i:s");
+            $order->is_customer_member = $req->is_customer_member;
+            $order->customer_type_name = $req->customer_type_name;
+            $order->customer_name = $req->customer_name;
+            $order->user_name = $req->user_name;
+            $order->coupon_name = $req->coupon_name;
+            $order->total_amount = $req->total;
+            $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
+            $order->total_promo_amount = $req->total_promo_amount;
+            $order->membership_discount_amount = $req->membership_discount;
+            $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
+            $order->tax_percentage = $req->tax_percentage;
+            $order->coupon_amount = $req->coupon_amount;
+            $order->referal_discount_amount = $req->referal_code_discount;
+            $order->workstate_name = $workstate->name;
+            $order->order_type_name = $req->order_type_name;
+            $order->order_type_description = $req->order_type_description;
+            $order->description = '';
+            $order->save();
+            if ($req->order_type_id == '1' && $req->has('order_table')) {
+                // store order tables
+                CashierHelper::storeOrderTable($req->order_table, $order->id, 'save');
+            } else if ($req->order_type_id == '3') {
+                // store order deliveries                
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
+                $order->customer_address = $req->order_delivery['customer_address'];
                 $order->save();
-                // Query Insert Data To `order_tables` Table
-                if ($req->order_type_id == '1' && $req->has('order_table')) {
-                    CashierHelper::storeOrderTable($req->order_table, $order->id, 'save');
-                } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
-                    CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
-                    $order->customer_address = $req->order_delivery['customer_address'];
-                    $order->save();
-                } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
-                    CashierHelper::storeOrderService($req, $req->order_service, $order->id);
-                } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
-                    CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
-                }
-                // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, '', $coupon);
-                // response
-                $order->payment;
-                $order->orderDetails;
-                $order->customer_phone = $order->customer->phone ?? '-';
-                return response()->json([
-                    'title' => 'success',
-                    'message' => 'Berhasil Menyimpan Data Order!',
-                    'room_types' => CashierHelper::getItemsPrintDestination($req['request']),
-                    'order' => $order,
-                ]);
-            });
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+            } else if ($req->order_type_id == '5') {
+                // store order services
+                CashierHelper::storeOrderService($req, $req->order_service, $order->id);
+            } else if ($req->order_type_id == '6') {
+                // store order reservations
+                CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
+            } else if ($req->order_type_id == '7') {
+                // store order pickups
+                CashierHelper::storeOrderPickup($req, $req->order_pickup, $order->id);
+            }
+            // store order details
+            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, '', $coupon);
+            $order->payment;
+            $order->orderDetails;
+            $order->customer_phone = $order->customer->phone ?? '-';
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menyimpan Data Order!',
+                'room_types' => CashierHelper::getItemsPrintDestination($req['request']),
+                'order' => $order,
+            ]);
+        });
     }
 
-    // update saved order
+    // update
     public function update(Request $req)
     {
         $validator = $this->validation($req, false);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        try {
-            return DB::transaction(function () use ($req) {
-                $coupon = Coupon::whereId(1)->first();
-                $workstate = Workstate::whereId(1)->first();
-                // Query Update Data To `orders` Table
-                if ($req->order_type_id == 0) $req->order_type_id = 1;
-                $order = Order::findOrFail($req->order_id);
-                $order->outlet_id = $req->outlet_id;
-                $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
-                $order->customer_id = $req->customer_id;
-                $order->user_id = $req->user_id;
-                $order->coupon_id = $coupon->id;
-                $order->workstate_id = $workstate->id;
-                $order->order_type_id = $req->order_type_id;
-                $order->transaction_date = date("Y-m-d H:i:s");
-                $order->is_customer_member = $req->is_customer_member;
-                $order->customer_type_name = $req->customer_type_name;
-                $order->customer_name = $req->customer_name;
-                $order->user_name = $req->user_name;
-                $order->coupon_name = $req->coupon_name;
-                $order->total_amount = $req->total;
-                $order->final_amount = $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
-                $order->total_promo_amount = $req->total_promo_amount;
-                $order->membership_discount_amount = $req->membership_discount;
-                $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
-                $order->tax_percentage = $req->tax_percentage;
-                $order->coupon_amount = $req->coupon_amount;
-                $order->referal_discount_amount = $req->referal_code_discount;
-                $order->workstate_name = $workstate->name;
-                $order->order_type_name = $req->order_type_name;
-                $order->order_type_description = $req->order_type_description;
-                $order->description = '';
+        return DB::transaction(function () use ($req) {
+            $coupon = Coupon::whereId(1)->first();
+            $workstate = Workstate::whereId(1)->first();
+            if ($req->order_type_id == 0) $req->order_type_id = 1;
+            // store orders
+            $order = Order::findOrFail($req->order_id);
+            $order->outlet_id = $req->outlet_id;
+            $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            $order->customer_id = $req->customer_id;
+            $order->user_id = $req->user_id;
+            $order->coupon_id = $coupon->id;
+            $order->workstate_id = $workstate->id;
+            $order->order_type_id = $req->order_type_id;
+            $order->transaction_date = date("Y-m-d H:i:s");
+            $order->is_customer_member = $req->is_customer_member;
+            $order->customer_type_name = $req->customer_type_name;
+            $order->customer_name = $req->customer_name;
+            $order->user_name = $req->user_name;
+            $order->coupon_name = $req->coupon_name;
+            $order->total_amount = $req->total;
+            $order->final_amount = $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
+            $order->total_promo_amount = $req->total_promo_amount;
+            $order->membership_discount_amount = $req->membership_discount;
+            $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
+            $order->tax_percentage = $req->tax_percentage;
+            $order->coupon_amount = $req->coupon_amount;
+            $order->referal_discount_amount = $req->referal_code_discount;
+            $order->workstate_name = $workstate->name;
+            $order->order_type_name = $req->order_type_name;
+            $order->order_type_description = $req->order_type_description;
+            $order->description = '';
+            $order->save();
+            if ($req->order_type_id == '1' && $req->has('order_table')) {
+                // store order tables
+                CashierHelper::storeOrderTable(json_decode($req->order_table, true), $order->id, 'update');
+            } else if ($req->order_type_id == '3') {
+                // store order deliveries
+                $reqOrderDelivery = json_decode($req->order_delivery, true);
+                CashierHelper::storeOrderDelivery($req, $reqOrderDelivery, $order->id, 'update');
+                $order->customer_address = $reqOrderDelivery['customer_address'];
                 $order->save();
-                // Query Update Data To `order_tables` Table
-                if ($req->order_type_id == '1') {
-                    CashierHelper::storeOrderTable($req->order_table, $order->id, 'update');
-                } else if ($req->order_type_id == '3') {    // Query Insert Data To `order_deliveries` Table
-                    CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id, 'update');
-                    $order->customer_address = $req->order_delivery['customer_address'];
-                    $order->save();
-                } else if ($req->order_type_id == '5') {    // Query Insert Data To `order_services` Table
-                    CashierHelper::storeOrderService($req, $req->order_service, $order->id, 'update');
-                } else if ($req->order_type_id == '6') {    // Query Insert Data To `order_reservations` Table
-                    CashierHelper::storeOrderReservation($req, $req->order_reservation, $order->id);
-                }
-                // Delete Old `employee_commissions` Data
-                EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
-                // Delete Old `order_details` Data
-                OrderDetail::where('order_id', $req->order_id)->forceDelete();
-                // Query Insert Data To `order_details` Table
-                CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, '', $coupon);
-                $order->payment;
-                $order->orderDetails;
-                $order->customer_phone = $order->customer->phone ?? '-';
-                // Return Success Message
-                return response()->json([
-                    'title' => 'success',
-                    'message' => 'Berhasil Menyimpan Data!',
-                    'room_types' => CashierHelper::getItemsPrintDestination($req['request']),
-                    'order' => $order,
-                ]);
-            });
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+            } else if ($req->order_type_id == '5') {
+                // store order services
+                CashierHelper::storeOrderService($req, json_decode($req->order_service, true), $order->id, 'update');
+            } else if ($req->order_type_id == '6') {
+                // store order reservations
+                CashierHelper::storeOrderReservation($req, json_decode($req->order_reservation, true), $order->id, 'update');
+            } else if ($req->order_type_id == '7') {
+                // store order pickups
+                CashierHelper::storeOrderPickup($req, json_decode($req->order_pickup, true), $order->id, true);
+            }
+            // delete employee commissions
+            EmployeeCommission::whereIn('order_detail_id', $order->orderDetailsId)->forceDelete();
+            // delete old order details
+            OrderDetail::where('order_id', $req->order_id)->forceDelete();
+            // store order details                                                
+            CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, '', $coupon);
+            $order->payment;
+            $order->orderDetails;
+            $order->customer_phone = $order->customer->phone ?? '-';
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menyimpan Data!',
+                'room_types' => CashierHelper::getItemsPrintDestination($req['request']),
+                'order' => $order,
+            ]);
+        });
     }
 
     // get print data
@@ -536,5 +506,5 @@ class CashierController extends Controller
         // $outletAddress = Outlet::select('address')->find($req->outlet_id);
         // $data = Payment::where('order_id', )
     }
-
+    
 }

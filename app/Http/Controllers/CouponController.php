@@ -149,13 +149,13 @@ class CouponController extends Controller
         $coupon->start_date = $req->start_date;
         $coupon->end_date = $req->end_date;
         $coupon->name = $req->name;
-        if ($req->is_percent == 1) {
+        if ($req->has('is_percent') && $req->is_percent == 1) {
             $couponAmount = ($req->amount / 100);
             $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
         } else {
             $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
         }
-        $coupon->is_percent = $req->is_percent;
+        $coupon->is_percent = $req->has('is_percent') ? $req->is_percent : 0;
         $coupon->amount = $couponAmount;
         $coupon->description = $req->has('description') ? $req->description : '';
         $coupon->save();
@@ -176,14 +176,14 @@ class CouponController extends Controller
         $coupon->outlet_id = $req->outlet_id;
         $coupon->start_date = $req->start_date;
         $coupon->end_date = $req->end_date;
-        $coupon->name = $req->name;
-        $coupon->is_percent = $req->is_percent;
-        if ($req->is_percent == 1) {
+        $coupon->name = $req->name;        
+        if ($req->has('is_percent') && $req->is_percent == 1) {
             $couponAmount = ($req->amount / 100);
             $coupon->max_amount = str_replace(['.', ','], ['', ''], $req->max_amount);
         } else {
             $couponAmount = str_replace(['.', ','], ['', ''], $req->amount);
         }
+        $coupon->is_percent = $req->has('is_percent') ? $req->is_percent : 0;
         $coupon->amount = $couponAmount;
         $coupon->description = $req->has('description') ? $req->description : '';
         $coupon->save();

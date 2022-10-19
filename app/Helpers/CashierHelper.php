@@ -24,143 +24,149 @@ use App\Models\Invoice;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
 use App\Models\OrderReservation;
+use App\Models\PickupOrder;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ReferalCode;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class CashierHelper
 {
 
-    // Store Order Table
-    public static function storeOrderTable($data, $orderId, $purpose, $selfService = false)
+    // store new customer - TODO check functionality
+    public static function storeNewCustomer($req, $data, $orderId, $purpose)
     {
-        if (empty($data)) {
-            $db = new OrderTable;
-            $db->order_id = $orderId;
-            $db->save();
-            if (!$selfService) {
-                Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
-            }
-        } else {
-            if ($purpose == 'update') {
-                OrderTable::where('order_id', $orderId)->delete();
-                DB::table('tables')->update(['is_available' => 1]);
-            } else if ($purpose == 'checkoutSavedOrder') {
-                OrderTable::where('order_id', $orderId)->delete();
-            }
-            foreach ($data as $table) {
-                if ($purpose == 'checkoutSavedOrder') {
-                    $db = new OrderTable;
-                    Tables::whereId($table['table_id'])->update(['is_available' => 1]);
-                } else if ($purpose == 'update') {
-                    $db = new OrderTable;
-                    Tables::whereId($table['table_id'])->update(['is_available' => 0]);
-                } else if ($purpose == 'save') {
-                    $db = new OrderTable;
-                    Tables::whereId($table['table_id'])->update(['is_available' => 0]);
-                } else {
-                    $db = new OrderTable;
-                }
-                $db->order_id = $orderId;
-                $db->table_id = $table['table_id'];
-                $db->people_number = $table['capacity'];
-                $db->save();
-            }
-        }
-    }
-
-    // Store Order Service
-    public static function storeOrderService($req, $data, $orderId, $purpose = '')
-    {
-        $workstate = Workstate::whereId($data['workstate_id'])->first();
-        $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
-        $finalReceiveTime = date('Y-m-d H:i:s', strtotime("$concatedReceiveTime"));
-
-        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
-        if ($concatedFinishtime == "") {
-            $finalFinishTime = '-';
-        } else {
-            $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
-        }
-
-        $concatedTakeTime = $data['take_date'] . $data['take_time'];
-        if ($concatedTakeTime == "") {
-            $finalTakeTime = '-';
-        } else {
-            $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
-        }
-
         if ($purpose == 'update') {
-            $service = OrderService::where('order_id', $orderId);
-            if ($service->count() == 0) {
-                $service = new OrderService;
-            } else {
-                $service = $service->first();
-            }
+            $customer = Customer::find($req->customer_id);
         } else {
-            $service = new OrderService;
+            $customer = new Customer;
         }
-
-        if ($data['taker_name'] == '') {
-            $data['taker_name'] = $data['customer_name'];
-        }
-
-        $service->outlet_id = $req->outlet_id;
-        $service->order_id = $orderId;
-        $service->workstate_id = $workstate->id;
-        $service->receive_time = $finalReceiveTime;
-        $service->taker_name = $data['taker_name'];
-        $service->receiver_name = $data['customer_name'];
-        if ($finalTakeTime != '-') {
-            $service->take_time = $finalTakeTime;
-        }
-        if ($finalFinishTime != '-') {
-            $service->finish_time = $finalFinishTime;
-        }
-        $service->workstate_name = $workstate->name;
-        $service->description = $data['description'];
-        $service->save();
-
-        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            if ($purpose == 'update') {
-                $customer = Customer::whereId($req->customer_id)->first();
-            } else {
-                $customer = new Customer;
-            }
-            $customer->outlet_id = $req->outlet_id;
-            $customer->name = $data['customer_name'];
-            $customer->save();
-
-            $order = Order::whereId($orderId)->first();
+        $customer->outlet_id = $req->outlet_id;
+        $customer->name = $data['customer_name'];
+        $customer->phone = $data['customer_phone'];
+        if (array_key_exists('customer_email', $data)) $customer->phone = $data['customer_email'];
+        if (array_key_exists('customer_address', $data)) $customer->address = $data['customer_address'];
+        $customer->save();
+        $order = Order::find($orderId);
+        if ($order) {
             $order->customer_id = $customer->id;
             $order->customer_name = $customer->name;
             $order->save();
         }
     }
 
-    // Store Order Delivery
+    // store order table
+    public static function storeOrderTable($data, $orderId, $purpose, $selfService = false)
+    {
+        if (Util::checkJSON($data))
+            $data = json_decode($data, true);
+        // no table used
+        if ($data == "null" || empty($data)) {
+            $db = new OrderTable;
+            $db->order_id = $orderId;
+            $db->save();
+            if (!$selfService) {
+                Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
+            }
+            return;
+        }
+        if ($purpose == 'update') {
+            OrderTable::where('order_id', $orderId)->delete();
+            DB::table('tables')->update(['is_available' => 1]);
+        } else if ($purpose == 'checkoutSavedOrder') {
+            OrderTable::where('order_id', $orderId)->delete();
+        }
+        // store table usage
+        foreach ($data as $table) {
+            if ($purpose == 'checkoutSavedOrder') {
+                $db = new OrderTable;
+                Tables::whereId($table['table_id'])->update(['is_available' => 1]);
+            } else if ($purpose == 'update') {
+                $db = new OrderTable;
+                Tables::whereId($table['table_id'])->update(['is_available' => 0]);
+            } else if ($purpose == 'save') {
+                $db = new OrderTable;
+                Tables::whereId($table['table_id'])->update(['is_available' => 0]);
+            } else {
+                $db = new OrderTable;
+            }
+            $db->order_id = $orderId;
+            $db->table_id = $table['table_id'];
+            $db->people_number = $table['capacity'];
+            $db->save();
+        }
+    }
+
+    // store order service
+    public static function storeOrderService($req, $data, $orderId, $purpose = '')
+    {
+        if (Util::checkJSON($data))
+            $data = json_decode($data, true);
+        // get workstate
+        $workstate = Workstate::whereId($data['workstate_id'])->first();
+        // receive time
+        $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
+        $finalReceiveTime = date('Y-m-d H:i:s', strtotime("$concatedReceiveTime"));
+        $concatedFinishtime = $data['finish_date'] . $data['finish_time'];
+        // finish time
+        if ($concatedFinishtime == "") {
+            $finalFinishTime = '-';
+        } else {
+            $finalFinishTime = date('Y-m-d H:i:s', strtotime($concatedFinishtime));
+        }
+        // take time
+        $concatedTakeTime = $data['take_date'] . $data['take_time'];
+        if ($concatedTakeTime == "")
+            $finalTakeTime = '-';
+        else
+            $finalTakeTime = date('Y-m-d H:i:s', strtotime($concatedTakeTime));
+        // check purpose
+        $service = new OrderService;
+        if ($purpose == 'update') {
+            $getService = OrderService::where('order_id', $orderId)->first();
+            if ($getService) $service = $getService;
+        }
+        // inserting data        
+        $service->outlet_id = $req->outlet_id;
+        $service->order_id = $orderId;
+        $service->workstate_id = $workstate->id;
+        $service->receive_time = $finalReceiveTime;
+        $service->taker_name = $data['taker_name'] == '' ? $data['customer_name'] : $data['taker_name'];
+        $service->receiver_name = $data['customer_name'];
+        if ($finalTakeTime != '-') $service->take_time = $finalTakeTime;
+        if ($finalFinishTime != '-') $service->finish_time = $finalFinishTime;
+        $service->workstate_name = $workstate->name;
+        $service->description = $data['description'];
+        $service->save();
+        // create new customer based on inserted data
+        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
+            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
+        }
+    }
+
+    // store order delivery
     public static function storeOrderDelivery($req, $data, $orderId, $purpose = '')
     {
         $agent = null;
         $vehicle = null;
-        if ($data['agent_id'] != '') {
-            $agent = User::find($data['agent_id']);
-        }
+        if (Util::checkJSON($data))
+            $data = json_decode($data, true);
         $workstate = Workstate::find(3);
-        if ($data['vehicle_id'] != '') {
+        // find user
+        if ($data['agent_id'] != '')
+            $agent = User::find($data['agent_id']);
+        // find vehicle
+        if ($data['vehicle_id'] != '')
             $vehicle = Vehicle::find($data['vehicle_id']);
-        }
+        // check pupose
+        $delivery = new OrderDelivery;
         if ($purpose == 'update') {
-            $delivery = OrderDelivery::where('order_id', $orderId);
-            if ($delivery->count() == 0) {
-                $delivery = new OrderDelivery;
-            } else {
-                $delivery = $delivery->first();
-            }
-        } else {
-            $delivery = new OrderDelivery;
+            $getDelivery = OrderDelivery::where('order_id', $orderId)->first();
+            if ($getDelivery) $delivery = $getDelivery;
         }
+        // inserting data
         $delivery->outlet_id = $req->outlet_id;
         $delivery->order_id = $orderId;
         if ($agent) {
@@ -175,7 +181,6 @@ class CashierHelper
         $delivery->workstate_name = $workstate->name;
         $delivery->delivery_date = date('Y-m-d H:i:s');
         $delivery->recipient_name = $data['customer_name'];
-        $delivery->email = $data['customer_email'];
         $delivery->phone = $data['customer_phone'];
         $delivery->address = $data['customer_address'];
         $delivery->city = $data['city'];
@@ -183,72 +188,128 @@ class CashierHelper
         $delivery->no_shipping = $data['no_shipping'];
         $delivery->description = $data['description'];
         $delivery->save();
+        // create new customer based on inserted data
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            if ($purpose == 'update') {
-                $customer = Customer::whereId($req->customer_id)->first();
-            } else {
-                $customer = new Customer;
-            }
-            $customer->outlet_id = $req->outlet_id;
-            $customer->name = $data['customer_name'];
-            $customer->email = $data['customer_email'];
-            $customer->phone = $data['customer_phone'];
-            $customer->address = $data['customer_address'];
-            $customer->save();
-            $order = Order::whereId($orderId)->first();
-            $order->customer_id = $customer->id;
-            $order->customer_name = $customer->name;
-            $order->save();
+            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
         }
     }
 
-    // Store Order Reservation
+    // store order reservation
     public static function storeOrderReservation($req, $data, $orderId, $purpose = '')
     {
+        if (Util::checkJSON($data))
+            $data = json_decode($data, true);
+        // workstate
         $workstate = Workstate::whereId(9)->first();
-        DB::transaction(function () use ($req, $workstate, $data, $orderId, $purpose) {
-            if ($purpose == 'update') {
-                $reservation = OrderReservation::where('order_id', $orderId);
-            } else {
-                $reservation = new OrderReservation;
-            }
-            $reservation->outlet_id = $req->outlet_id;
-            $reservation->order_id = $orderId;
-            $reservation->workstate_id = $workstate->id;
-            $reservation->workstate_name = $workstate->name;
-            $reservation->reservation_date = $data['reservation_date'];
-            $reservation->reservation_end_date = $data['reservation_end_date'];
-            $reservation->time_begin = $data['time_begin'];
-            $reservation->time_end = $data['time_end'];
-            $reservation->customer_name = $data['customer_name'];
-            $reservation->phone = $data['customer_phone'];
-            $reservation->email = $data['email'];
-            $reservation->description = $data['description'];
-            $reservation->save();
-            // save customer
-            if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-                if ($purpose == 'update') {
-                    $customer = Customer::whereId($req->customer_id);
-                    if ($customer->count() == 0) {
-                        $customer = new Customer;
-                    } else {
-                        $customer = $customer->first();
-                    }
-                } else {
-                    $customer = new Customer;
-                }
-                $customer->outlet_id = $req->outlet_id;
-                $customer->name = $data['customer_name'];
-                $customer->email = $data['email'];
-                $customer->phone = $data['customer_phone'];
-                $customer->save();
+        // check pupose
+        $reservation = new OrderReservation;
+        if ($purpose == 'update') {
+            $getReserVation = OrderReservation::where('order_id', $orderId)->first();
+            if ($getReserVation) $reservation = $getReserVation;
+        }
+        // inserting data
+        $reservation->outlet_id = $req->outlet_id;
+        $reservation->order_id = $orderId;
+        $reservation->workstate_id = $workstate->id;
+        $reservation->workstate_name = $workstate->name;
+        $reservation->reservation_date = $data['reservation_date'];
+        $reservation->reservation_end_date = $data['reservation_end_date'];
+        $reservation->time_begin = $data['time_begin'];
+        $reservation->time_end = $data['time_end'];
+        $reservation->customer_name = $data['customer_name'];
+        $reservation->phone = $data['customer_phone'];
+        $reservation->email = $data['email'];
+        $reservation->description = $data['description'];
+        $reservation->save();
+        // create new customer based on inserted data
+        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
+            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
+        }
+    }
 
-                $order = Order::whereId($orderId)->first();
-                $order->customer_id = $customer->id;
-                $order->customer_name = $customer->name;
-                $order->save();
+    // store order pickup
+    public static function storeOrderPickup($req, $data, $orderId, $isUpdate = false)
+    {
+        if (Util::checkJSON($data))
+            $data = json_decode($data, true);
+        $agent = null;
+        $vehicle = null;
+        // get agent
+        if ($data['user_id'] != null && $data['user_id'] != '')
+            $agent = User::find($data['user_id']);
+        // get vehicle
+        if ($data['vehicle_id'] != null && $data['vehicle_id'] != '')
+            $vehicle = Vehicle::find($data['vehicle_id']);
+        // check is update
+        $pickup = new PickupOrder();
+        if ($isUpdate) {
+            $getPickup = PickupOrder::where('order_id', $orderId)->first();
+            if ($getPickup) $pickup = $getPickup;
+        }
+        // inserting data
+        $pickup->outlet_id = $req->outlet_id;
+        $pickup->order_id = $orderId;
+        $concatedPickupTime = $data['receive_date'] . $data['receive_time'];
+        $finalPickupTime = date('Y-m-d H:i:s', strtotime("$concatedPickupTime"));
+        $pickup->pickup_date = $finalPickupTime;
+        $pickup->workstate_id = $data['workstate_id'];
+        if ($agent) {
+            $pickup->user_id = $agent->id;
+            $pickup->user_name = $agent->name;
+        }
+        if ($vehicle) {
+            $pickup->vehicle_id = $vehicle->id;
+            $pickup->vehicle_name = $vehicle->name;
+        }
+        if ($data['customer_id'] != null && $data['customer_id'] != '')
+            $pickup->customer_id = $data['customer_id'];
+        $pickup->customer_name = $data['customer_name'];
+        $pickup->customer_phone = $data['customer_phone'];
+        $pickup->customer_address = $data['customer_address'];
+        $filePath = Constant::$PICKUP_DEFAULT_FILEPATH;
+        // upload image
+        if ($req->has('pickup_image')) {
+            $image = $req->file('pickup_image');
+            $imageName = time() . Str::slug("penjemputan-" . $data['pickup_date']) . '.' . $image->getClientOriginalExtension();
+            $compressedImg = Image::make($image->getRealPath());
+            $compressedImg->resize(null, 211, function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            })->encode('jpg', 50);
+            try {
+                // upload image s3
+                $filePath = StorageHelper::store("/images/pickup-list/", $imageName, $compressedImg, true);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'title' => 'warning',
+                    'message' => 'Proses upload gambar gagal, harap coba lagi atau hubungi developer',
+                    'exception' => $e->getMessage()
+                ], 422);
             }
-        });
+        }
+        $pickup->image = $filePath;
+        $pickup->item_type_id = $data['item_type_id'];
+        $pickup->description = $data['description'];
+        $pickup->save();
+        // create new customer based on inserted data
+        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
+            CashierHelper::storeNewCustomer($req, $data, $orderId, $isUpdate ? 'update' : '');
+        }
+        // insert delivery data
+        if (array_key_exists('is_delivery', $data) && $data['is_delivery'] == 1) {
+            $newData = [
+                'agent_id' => $data['agent_id'],
+                'postal_fee' => $data['postal_fee'],
+                'no_shipping' => $data['no_shipping'],
+                'city' => $data['city']
+            ];
+            foreach ($data as $key => $value) {
+                if (str_contains('delivery_', $key)) {
+                    array_push($newData, [str_replace('delivery_', '', $key) => $value]);
+                }
+            }
+            CashierHelper::storeOrderDelivery($req, $newData, $orderId);
+        }
     }
 
     // Generate Payment Transaction Code
@@ -358,12 +419,16 @@ class CashierHelper
         }
     }
 
-    // Store Data to `order_details` Table
+    // store order details
     public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId, $command = '', Coupon $coupon = null)
     {
+        $request = $req['request'];
+        if (Util::checkJSON($request)) {
+            $request = json_decode($request, true);
+        }
         $countStock = null;
         $sumQuantity = 1;
-        foreach ($req['request'] as $item) {
+        foreach ($request as $item) {
             if ($item['quantity'] != 0) {
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
@@ -561,8 +626,12 @@ class CashierHelper
     }
 
     // check order items print destination (kitchen / bar)
-    public static function getItemsPrintDestination($items) {
+    public static function getItemsPrintDestination($items)
+    {
         $arrProductId = [];
+        if (Util::checkJSON($items)) {
+            $items = json_decode($items, true);
+        }
         foreach ($items as $item) {
             array_push($arrProductId, $item['product_id']);
         }
@@ -572,5 +641,4 @@ class CashierHelper
             ->get()
             ->pluck('room_type');
     }
-
 }

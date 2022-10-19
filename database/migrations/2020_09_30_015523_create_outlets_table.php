@@ -22,14 +22,17 @@ class CreateOutletsTable extends Migration
             $table->integer('struct_id')->nullable();
             $table->string('name');
             $table->string('store_type');
-            $table->string('cashier_printer_name')->default('Kasir')->nullable();
+            $table->string('cashier_printer_name')->default('Kasir')->nullable();            
+            $table->integer('cashier_printer_width')->default(48);
             $table->integer('cashier_printer_type')->default(1);
             $table->string('cashier_printer_address')->nullable();
             $table->string('first_printer_name')->default('Dapur')->nullable();
+            $table->integer('first_printer_width')->default(48);
             $table->integer('first_printer_type')->default(1);
             $table->string('first_printer_address')->nullable();
             $table->integer('first_printer_is_disabled')->default(1);
             $table->string('second_printer_name')->default('Bar')->nullable();
+            $table->integer('second_printer_width')->default(48);
             $table->integer('second_printer_type')->default(1);
             $table->string('second_printer_address')->nullable();
             $table->integer('second_printer_is_disabled')->default(1);
