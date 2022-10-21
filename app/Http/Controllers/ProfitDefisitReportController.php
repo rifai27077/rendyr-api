@@ -66,54 +66,52 @@ class ProfitDefisitReportController extends Controller
         $promo = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(promo_amount*quantity) as promo')->first();
         $discounting = $coupon['coupon'] + $membership['membership'] + $promo['promo'];
 
-        // employee commission 
+        // employee commission
         $employeeCom = EmployeeCommission::selectRaw('SUM(fee_amount) as komisiPegawai')->where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->first();
         // online commission
         $onlineCom = OrderDetail::where([['outlet_id', $req->id],['is_employee_commission', 1]])->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(commission_amount) as komisiOnline')->first();
 
-        // retur 
+        // retur
         $return = SellingReturn::selectRaw('SUM(return_amount) as retur')->where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->first();
 
         // selling
 
         // pendapatan
         // $sellingTotal = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(total_amount) as totalHargaJual')->first();
-        $sellingFinal = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(final_amount) as totalPendapatan')->whereHas('order', function(Builder $q){
-            $q->where('workstate_id',2);
+        $sellingFinal = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(final_amount) as totalPendapatan')->whereHas('order', function (Builder $q) {
+            $q->where('workstate_id', 2);
         })->first();
         $po = Po::where('outlet_id', $req->id)->whereBetween('po_date', [$dateStart, $dateEnd])->selectRaw('SUM(total_amount) as pembelianStok')->first();
 
-        // modal produk retail 
+        // modal produk retail
         $mProduct = OrderDetail::where('order_details.outlet_id', $req->id)
             ->whereBetween('created_at', [$dateStart, $dateEnd])
-            ->with('product.productXProductMaterials','product.parentProductBundle')
+            ->with('product.productXProductMaterials', 'product.parentProductBundle')
             ->get();
 
         $modalProduct = 0;
         $modalBundle = 0;
-        
+
         foreach ($mProduct as $key => $val) {
-            
+
             // harga modal produk retail dan resep
-            if($val->product->is_bundle == 0){
+            if ($val->product && $val->product->is_bundle == 0) {
                 $data = $val->product->productXProductMaterials()->get();
                 foreach ($data as $index => $value) {
                     $modalProduct = $modalProduct + ($value['total_unit_price'] * intVal($val->quantity));
                 }
-                
             }
             // harga modal produk bundle
-            else if($val->product->is_bundle == 1){
+            else if ($val->product && $val->product->is_bundle == 1) {
                 $data = $val->product->parentProductBundle()->get();
                 foreach ($data as $index => $value) {
-                    $product = Product::with('productXProductMaterials')->where('id',$value->content_product_id)->get();
+                    $product = Product::with('productXProductMaterials')->where('id', $value->content_product_id)->get();
                     foreach ($product as $in => $v) {
                         $material = $v->productXproductMaterials()->get();
                         foreach ($material as $i => $d) {
                             $modalBundle = $modalBundle + ($d['total_unit_price'] * intVal($val->quantity));
                         }
                     }
-                    
                 }
             }
         }
@@ -121,9 +119,9 @@ class ProfitDefisitReportController extends Controller
         // all modal
         $modalProduct = $modalProduct + $modalBundle;
 
-        // pajak 
-        $tax = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->whereHas('order', function(Builder $q){
-            $q->where('workstate_id',2);
+        // pajak
+        $tax = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->whereHas('order', function (Builder $q) {
+            $q->where('workstate_id', 2);
         })->selectRaw('SUM(tax_amount) as tax')->first();
 
         $data = [
@@ -139,7 +137,7 @@ class ProfitDefisitReportController extends Controller
                 "TotalDiscounting" => $discounting,
                 "TotalHargaBeli" => $modalProduct,
                 // "TotalHargaJual" => $sellingTotal['totalHargaJual'],
-                "TotalHargaJual" => intVal($sellingFinal['totalPendapatan']) - intVal($tax['tax']) ,
+                "TotalHargaJual" => intVal($sellingFinal['totalPendapatan']) - intVal($tax['tax']),
                 "TotalPendapatan" => $sellingFinal['totalPendapatan'],
                 "UntungRugi" => 0,
                 "referal" => $referal['referal'] ?? 0,
@@ -152,7 +150,7 @@ class ProfitDefisitReportController extends Controller
                 "return_stock" => $return['retur'] ?? 0,
                 "pajak" => $tax['tax'],
                 "pembelianStok" => $po['pembelianStok'],
-                "periode" => "Tanggal ". Carbon::parse($dateStart)->format('d-m-Y') . " s/d " . Carbon::parse($dateEnd)->format('d-m-Y')
+                "periode" => "Tanggal " . Carbon::parse($dateStart)->format('d-m-Y') . " s/d " . Carbon::parse($dateEnd)->format('d-m-Y')
 
             ]
         ];

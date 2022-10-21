@@ -40,10 +40,12 @@ $api->version('v1', function ($api) {
             $api->post('/email-activation/outlet-pin-validation', 'EmailActivationController@outletPinValidation');
 
             // selfservicecontroller - TODO
+            $api->get('/no-auth/fetch-favourite-products', 'SelfServiceController@fetchFavouriteProduct');
+            $api->get('/no-auth/fetch-categories-with-products', 'SelfServiceController@fetchCategoryWithProduct');
             $api->get('/no-auth/fetch-products', 'SelfServiceController@fetchProduct');
             $api->get('/no-auth/fetch-product-categories', 'ProductCategoryController@fetch');
-            $api->get('/no-auth/get-outlet/', 'OutletController@getDetailedData');
-            $api->post('/no-auth/make-order/', 'SelfServiceController@makeOrder');
+            $api->get('/no-auth/get-outlet/{id}', 'OutletController@getDetailedData');
+            $api->post('/no-auth/make-order', 'SelfServiceController@makeOrder');
             $api->get('/no-auth/get-product-variant/{product_id}', 'SelfServiceController@getProductVarian');
         });
 
@@ -508,6 +510,7 @@ $api->version('v1', function ($api) {
             $api->post('/order-type/delivery-validation', 'OrderTypeController@deliveryValidation');
             $api->post('/order-type/service-validation', 'OrderTypeController@serviceValidation');
             $api->post('/order-type/reservation-validation', 'OrderTypeController@reservationValidation');
+            $api->post('/order-type/pickup-validation', 'OrderTypeController@pickupValidation');
             $api->get('/order-types/fetch-general', 'OrderTypeController@fetchGeneral');
             $api->get('/order-types/fetch-kasair', 'OrderTypeController@fetchKasair');
 
@@ -1092,19 +1095,12 @@ $api->version('v1', function ($api) {
             // Delete Data
             $api->delete('/vehicle/{id}', 'VehicleController@delete');
 
-
-            /**
-             * Workstate Route
-             */
-
-            // Get Service Workstate Data
+            // workstatecontroller - TODO
             $api->get('/workstates/fetch-service-workstate', 'WorkstateController@fetchServiceWorkstate');
-            // Get Order Workstate Data
             $api->get('/workstates/fetch-order-workstate', 'WorkstateController@fetchOrderWorkstate');
-            // Get Delivery Workstate Data`
             $api->get('/workstates/fetch-delivery-workstate', 'WorkstateController@fetchDeliveryWorkstate');
-            // Get Reservation Workstate Data
             $api->get('/workstates/fetch-reservation-workstate', 'WorkstateController@fetchReservationWorkstate');
+            $api->get('/workstates/fetch-pickup-workstate', 'WorkstateController@fetchPickupWorkstate');
 
             /**
              * Interaction Route
@@ -1226,6 +1222,18 @@ $api->version('v1', function ($api) {
             // Other
             $api->get('/interaction-category/fetch', 'InteractionCategoryController@fetch');
 
+            // pickupordercontroller
+            $api->get('pickup-orders', 'PickupOrderController@datatable');
+            $api->get('pickup-orders/fetch', 'PickupOrderController@fetch');
+            $api->get('pickup-order/{id}', 'PickupOrderController@get');
+            $api->post('pickup-order', 'PickupOrderController@store');
+            $api->put('pickup-order/{id}', 'PickupOrderController@update');
+            $api->delete('pickup-order/{id}', 'PickupOrderController@delete');
+
+            // pickupitemtypecontroller
+            $api->get('pickup-item-types/fetch', 'PickupItemTypeController@fetch');
+            $api->get('pickup-item-types/fetch-name', 'PickupItemTypeController@fetchName');            
+
             /**
              * Delivery Order Route
              */
@@ -1299,13 +1307,14 @@ $api->version('v1', function ($api) {
             ]);
         });
 
+        // check
+        $api->get('/no-auth/pickup-orders/fetch', 'PickupOrderController@fetch');
+
         // get base64 encoded kasair logo
         $api->get('/base64-kasair-logo', function () {
             return response()->json([
                 'image' => base64_encode(file_get_contents(env('KASAIR_LOGO')))
             ]);
         });
-
     });
-
 });

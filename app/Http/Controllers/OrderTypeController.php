@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PickupAndDeliveryOrderRequest;
 use App\Models\OrderType;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,15 +14,8 @@ class OrderTypeController extends Controller
     // Get All Data (General)
     public function fetchGeneral()
     {
-        try {
-            // Query Data
-            $data = OrderType::all();
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = OrderType::orderBy('order')->get();
+        return response()->json($data);
     }
 
     // Get All Data (Kasair)
@@ -29,7 +23,7 @@ class OrderTypeController extends Controller
     {
         try {
             // Query Data
-            $data = OrderType::where('is_kasair', 1)->get();
+            $data = OrderType::where('is_kasair', 1)->orderBy('order')->get();
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
@@ -42,7 +36,7 @@ class OrderTypeController extends Controller
     public function deliveryValidation(Request $req)
     {
         // Validate
-        $rules = [
+        $validator = Validator::make($req->all(), [
             'customer_id' => 'required|numeric',
             'customer_name' => 'required',
             'customer_phone' => 'required|numeric',
@@ -53,21 +47,12 @@ class OrderTypeController extends Controller
             'city' => 'required',
             'description' => 'nullable',
             'no_shipping' => 'numeric'
-        ];
-        if ($req->has('save_customer') && $req->save_customer == 1) {
-            $rules['customer_email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
-        } else {
-            $rules['customer_email'] = 'nullable';
-        }
-        $validator = Validator::make($req->all(), $rules, [
+        ], [
             'required' => ':attribute tidak boleh kosong',
-            'numeric' => ':attribute harus berupa angka',
-            'email' => 'Format email tidak valid',
-            'unique' => 'Email sudah dipakai',
+            'numeric' => ':attribute harus berupa angka',                        
         ], [
             'customer_name' => 'Nama penerima',
-            'customer_phone' => 'Telepon',
-            'customer_email' => 'Email penerima',
+            'customer_phone' => 'Telepon',            
             'customer_address' => 'Alamat',
             'agent_id' => 'Agen pengirim',
             'postal_fee' => 'Ongkos kirim',
@@ -118,6 +103,14 @@ class OrderTypeController extends Controller
         ]);
     }
 
+    public function pickupValidation(PickupAndDeliveryOrderRequest $req)
+    {
+        return response()->json([
+            'title' => 'success',
+            'message' => 'validated'
+        ]);
+    }
+
     public function reservationValidation(Request $req)
     {
         $rules = [
@@ -155,5 +148,4 @@ class OrderTypeController extends Controller
             'message' => 'validated'
         ]);
     }
-
 }

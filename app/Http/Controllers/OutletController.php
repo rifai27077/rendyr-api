@@ -140,13 +140,16 @@ class OutletController extends Controller
             'cashier_printer_name',
             'cashier_printer_type',
             'cashier_printer_address',
+            'cashier_printer_width',
             'first_printer_name',
             'first_printer_type',
             'first_printer_address',
+            'first_printer_width',
             'first_printer_is_disabled',
             'second_printer_name',
             'second_printer_type',
             'second_printer_address',
+            'second_printer_width',
             'second_printer_is_disabled'
         )->find($id);
         if (!$data)
@@ -175,12 +178,14 @@ class OutletController extends Controller
         if (!$outlet)
             return response()->make('', 204);
         $outlet->cashier_printer_name = $req->cashier_printer_name;
+        $outlet->cashier_printer_width = $req->cashier_printer_width;
         $outlet->cashier_printer_type = $req->cashier_printer_type;
         $outlet->cashier_printer_address = $req->cashier_printer_address;
         if ($req->has('first_printer_is_disabled'))
             $outlet->first_printer_is_disabled = $req->first_printer_is_disabled;
         if ($outlet->first_printer_is_disabled == 0) {
             $outlet->first_printer_name = $req->first_printer_name;
+            $outlet->first_printer_width = $req->first_printer_width;
             $outlet->first_printer_type = $req->first_printer_type;
             $outlet->first_printer_address = $req->first_printer_address;
         }
@@ -188,6 +193,7 @@ class OutletController extends Controller
             $outlet->second_printer_is_disabled = $req->second_printer_is_disabled;
         if ($outlet->second_printer_is_disabled == 0) {
             $outlet->second_printer_name = $req->second_printer_name;
+            $outlet->second_printer_width = $req->second_printer_width;
             $outlet->second_printer_type = $req->second_printer_type;
             $outlet->second_printer_address = $req->second_printer_address;
         }
@@ -573,5 +579,4 @@ class OutletController extends Controller
             'message' => 'Berhasil Menyimpan Printer Ruang 2!',
         ]);
     }
-
 }

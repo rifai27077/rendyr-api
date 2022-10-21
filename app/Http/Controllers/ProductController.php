@@ -115,7 +115,7 @@ class ProductController extends Controller
     public function fetch(Request $req)
     {
         $whereArr = [
-            ['outlet_id', $req->outlet_id],
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['selling_type_id', 1],
             ['is_sales', 1],
         ];
@@ -135,12 +135,12 @@ class ProductController extends Controller
         // search
         if ($req->has('search') && $req->search != "") {
             $data->where([
-                ['outlet_id', $req->outlet_id],
+                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
                 ['is_sales', 1],
                 ['selling_type_id', 1],
                 ['name', 'like', "%$req->search%"]
             ])->orWhere([
-                ['outlet_id', $req->outlet_id],
+                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
                 ['is_sales', 1],
                 ['selling_type_id', 1],
                 ['code', 'like', "%$req->search%"]

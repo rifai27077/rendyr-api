@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
 use App\Helpers\Constant;
+use App\Helpers\OrderHelper;
 use App\Models\Order;
 use App\Models\OrderDelivery;
 use App\Models\User;
@@ -73,22 +74,13 @@ class OrderController extends Controller
                 foreach ($data->orderDetails as $index => $value) {
                     array_push($arr, $value->product->room_type);
                     if (in_array(1, $arr) && in_array(2, $arr)) {
-                        return true;
+                        break;
                     }
                 }
                 return $arr;
             })
             ->addColumn('order_items', function ($data) {
-                $arr = [];
-                foreach ($data->orderDetails as $index => $value) {
-                    if (fmod($value->quantity, 1) !== 0.00) {
-                        $realQuantity = number_format($value->quantity, 1);
-                    } else {
-                        $realQuantity = intVal($value->quantity);
-                    }
-                    array_push($arr, "$realQuantity x $value->product_name");
-                }
-                return $arr;
+                return OrderHelper::getOrderItems($data);
             })
             ->make(true);
     }
@@ -98,13 +90,13 @@ class OrderController extends Controller
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
-            ->with('orderDetails', 'payment')
+            ->with('orderDetails', 'payment', 'orderDelivery', 'orderService', 'orderPickup', 'orderPickup.workstate', 'orderPickup.itemType')
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             });
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('transaction_date', date('Y-m-d'));
@@ -150,18 +142,18 @@ class OrderController extends Controller
             // type reservation
             if ($req->type_reservation == "true")
                 array_push($arr, 7);
+            if ($req->order_pickup == "true")
+                array_push($arr, 8);
             $data->whereIn('order_type_id', $arr);
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
+        if ($req->has('workstate_id') && $req->workstate_id != '')
             $data->where('workstate_id', $req->workstate_id);
-        }
         // get count
         $count = $data->count();
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)->take($req->limit);
-        }
+        // paginate
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
@@ -172,16 +164,7 @@ class OrderController extends Controller
             $item['second_printer_name'] = $item->outlet->second_printer_name ?? 'Bar';
             $item['first_printer_is_disabled'] = $item->outlet->first_printer_is_disabled ?? 1;
             $item['second_printer_is_disabled'] = $item->outlet->second_printer_is_disabled ?? 1;
-            $orderItems = [];
-            foreach ($item->orderDetails as $value) {
-                if (fmod($value->quantity, 1) !== 0.00) {
-                    $realQuantity = number_format($value->quantity, 1);
-                } else {
-                    $realQuantity = intVal($value->quantity);
-                }
-                array_push($orderItems, "$realQuantity x $value->product_name");
-            }
-            $item['order_items'] = $orderItems;
+            $item['order_items'] = OrderHelper::getOrderItems($item);
             return collect($item)
                 ->forget('customer')
                 ->forget('outlet');
@@ -259,14 +242,14 @@ class OrderController extends Controller
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
             ->where('order_type_id', 3)
-            ->with('orderDetails', 'payment')
+            ->with('orderDetails', 'payment', 'orderDelivery')
             ->has('workstate')
-            ->has('orderService')
+            ->has('orderDelivery')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             });
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('transaction_date', date('Y-m-d'));
@@ -306,11 +289,8 @@ class OrderController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)
-                ->take($req->limit);
-        }
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
@@ -322,12 +302,8 @@ class OrderController extends Controller
             $item['delivery_status'] = $item->orderDelivery->workstate_id ?? '';
             $item['payment_status'] = $item->workstate_name;
             $item['workstate_name'] = $item->orderDelivery->workstate_name ?? '';
-            $orderItems = [];
-            foreach ($item->orderDetails as $value) {
-                array_push($orderItems, "$value->quantity x $value->product_name");
-            }
-            $item['order_items'] = $orderItems;
-            return collect($item)->forget('order_delivery');
+            $item['order_items'] = OrderHelper::getOrderItems($item);
+            return collect($item);
         });
         return response()->json([
             'total_row' => $count,
@@ -436,14 +412,14 @@ class OrderController extends Controller
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
             ->where('order_type_id', 5)
-            ->with('orderDetails', 'payment')
+            ->with('orderDetails', 'payment', 'orderService')
             ->has('workstate')
             ->has('orderService')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             });
         // filter time
-        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR) {
+        if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
                 $data->whereDate('transaction_date', date('Y-m-d'));
@@ -475,11 +451,8 @@ class OrderController extends Controller
         // get count
         $count = $data->count();
         // paginate
-        if ($req->has('page') && $req->has('skip') && $req->has('limit')) {
-            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)
-                ->take($req->limit);
-        }
+        $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+        $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->map(function ($item) {
@@ -497,13 +470,8 @@ class OrderController extends Controller
             $item['finish_time'] = $item->orderService->finish_time;
             $item['payment_status'] = $item['workstate_name'];
             $item['workstate_name'] = $item->orderService->workstate_name;
-            $orderItems = [];
-            foreach ($item->orderDetails as $index => $value) {
-                array_push($orderItems, "$value->quantity x $value->product_name");
-            }
-            $item['order_items'] = $orderItems;
+            $item['order_items'] = OrderHelper::getOrderItems($item);
             return collect($item)
-                ->forget('order_service')
                 ->forget('customer')
                 ->forget('outlet');
         });
@@ -1021,11 +989,7 @@ class OrderController extends Controller
                     return $data->orderService;
                 })
                 ->addColumn('order_items', function ($data) {
-                    $arr = [];
-                    foreach ($data->orderDetails as $index => $value) {
-                        array_push($arr, "$value->quantity x $value->product_name");
-                    }
-                    return $arr;
+                    return OrderHelper::getOrderItems($data);
                 })
                 ->rawColumns(['action'])
                 ->make(true);

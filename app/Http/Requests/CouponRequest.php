@@ -24,7 +24,7 @@ class CouponRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'name' => 'required|min:3',
             'description' => 'nullable',
@@ -32,8 +32,10 @@ class CouponRequest extends FormRequest
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
             'amount' => 'required',
-            'max_amount' => Rule::requiredIf($this->is_percent == 1)
         ];
+        if ($this->has('is_percent')  && $this->is_percent == 1)
+            $rules['max_amount'] = Rule::requiredIf($this->is_percent == 1);
+        return $rules;
     }
 
     public function messages()
@@ -57,5 +59,4 @@ class CouponRequest extends FormRequest
             'max_amount' => 'maksimal potongan'
         ];
     }
-
 }

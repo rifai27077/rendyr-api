@@ -24,25 +24,21 @@ class UserController extends Controller
 
     private $filePath = "kasair/image/profile/default-profile.svg";
 
-    // Get Agent DataTable
+    // get delivery agent datatable
     public function getDeliveryAgentDataTable(Request $req)
     {
-        try {
-            $data = User::where([
-                ['outlet_id', $req->outlet_id],
-                ['is_owner', 0]
-            ])->whereHas('userXRole', function (Builder $query) {
-                $query->where('role_id', 3);
-            });
-            return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
-                ->addIndexColumn()
-                ->addColumn('user_role_name', function ($data) {
-                    return $data->userXRole->role->name ?? '';
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        $data = User::where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['is_owner', 0]
+        ])->whereHas('userXRole', function (Builder $query) {
+            $query->where('role_id', Constant::$ROLE_STAFF);
+        });
+        return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
+            ->addIndexColumn()
+            ->addColumn('user_role_name', function ($data) {
+                return $data->userXRole->role->name ?? '';
+            })
+            ->make(true);
     }
 
     // Index Page
@@ -250,18 +246,23 @@ class UserController extends Controller
     // Get All User Based on `outlet_id`
     public function fetch(Request $req)
     {
-        try {
-
-            // Query Data
-            $data = User::where('outlet_id', $req->outlet_id)->get();
-
-            // Return JSON
-            return response()->json($data);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+        $data = User::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where('name', 'LIKE', "%$req->search%");
+        // get count
+        $count = $data->count();
+        // paginate
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
         }
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // get user for payroll
@@ -410,30 +411,25 @@ class UserController extends Controller
     // fetch delivery agent
     public function fetchDeliveryAgent(Request $req)
     {
-        try {
-            $data = User::where([
-                ['outlet_id', $req->outlet_id],
-                ['name', 'LIKE', "%$req->search%"]
-            ])->whereHas('userXRole', function (Builder $query) {
-                $query->where('role_id', Constant::$ROLE_STAFF);
-            });
-            // get count
-            $count = $data->count();
-            // paginate
-            if ($req->has('paginate') && $req->paginate == "true") {
-                $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-                $data = $data->skip($skip)->take($req->page)->get();
-            } else {
-                $data = $data->get();
-            }
-            // Return JSON
-            return response()->json([
-                'total_row' => $count,
-                'data' => $data
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        $data = User::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->whereHas('userXRole', function (Builder $query) {
+            $query->where('role_id', Constant::$ROLE_STAFF);
+        });
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where('name', 'LIKE', "%$req->search%");
+        // get count
+        $count = $data->count();
+        // paginate
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->page)->get();
+        } else {
+            $data = $data->get();
         }
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // Index Page

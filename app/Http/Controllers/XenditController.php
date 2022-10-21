@@ -20,11 +20,11 @@ class XenditController extends Controller
     public function createInvoice(Request $req)
     {
         try {
-            // Query Insert Data
+            // get subscription package
             $package = SubscriptionPackage::whereId($req->package_id)->first();
             $referalDiscount = 0;
             $xenditReferalDiscount = 0;
-
+            // create billing
             $data = new Billing;
             $data->company_id = $req->company_id;
             if ($req->has_referal_discount == 1 && $package->id != 1) {
@@ -39,7 +39,6 @@ class XenditController extends Controller
             $data->outlet_name = $req->outlet_name;
             $data->subscription_package_name = $package->name;
             $data->subscription_package_duration = $package->days;
-
             $method = "BANK_TRANSFER";
             if ($req->payment_method == 2) {
                 $method = "RETAIL";
@@ -48,7 +47,6 @@ class XenditController extends Controller
             } else {
                 $method = "BANK_TRANSFER";
             }
-
             $data->payment_method = $method;
             $data->payment_bank = $req->payment_bank;
             if ($package->feature == null && $package->feature == "") {
@@ -74,7 +72,6 @@ class XenditController extends Controller
                 'payer_email' => $req->email,
                 'description' => $package->name,
                 'amount' => $amountXendit,
-
                 // 'amount' => 100
             ];
             $createInvoice = \Xendit\Invoice::create($params);
@@ -93,9 +90,10 @@ class XenditController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // get invoice by id
     public function getInvoice($id)
     {
-
         $dataDisplay = [
             "code" => "",
             "name" => "",
@@ -106,15 +104,11 @@ class XenditController extends Controller
             "tutorialMBank" => [],
             "tutorialRetail" => [],
             "tutorialEwallet" => [],
-
         ];
-
         // get billing
         $bill = Billing::where('xendit_invoice_id', $id)->first();
-
         if ($bill->payment_method == "BANK_TRANSFER") {
             $tutor = XenditText::where('code', $bill->payment_bank)->get();
-
             // set text tutorial
             foreach ($tutor as $key => $val) {
                 if ($val->type_payment == 1) {
@@ -141,15 +135,10 @@ class XenditController extends Controller
                 'Pembayaran anda telah selesai'
             ];
         }
-
-
-
         // get xendit
         Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
         $data = \Xendit\Invoice::retrieve($id);
-
         if ($bill->code == null && $bill->end_date == null) {
-
             if ($bill->payment_method == "BANK_TRANSFER") {
                 $params = [
                     'external_id' => $data['external_id'],
@@ -158,17 +147,14 @@ class XenditController extends Controller
                     'is_closed' => true,
                     'expected_amount' => $bill->subscription_package_price
                 ];
-
                 // create Virtual account
                 $vaData = \Xendit\VirtualAccounts::create($params);
-
                 $dataDisplay['code'] = $vaData['account_number'];
                 $dataDisplay['name'] = $vaData['name'];
                 $dataDisplay['amount'] = $vaData['expected_amount'];
                 $dataDisplay['end_date'] = Carbon::now()->addDay(1)->format('d-m-Y H:i');
                 $dataDisplay['bank'] = $bill->payment_bank;
                 $dataDisplay['type'] = 1;
-
                 $bill->code = $vaData['account_number'];
                 $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
             } else if ($bill->payment_method == "RETAIL") {
@@ -178,42 +164,32 @@ class XenditController extends Controller
                     'name' => $data['merchant_name'],
                     'expected_amount' => $bill->subscription_package_price
                 ];
-
                 // create Virtual account
                 $vaData = \Xendit\Retail::create($params);
-
                 $dataDisplay['code'] = $vaData['payment_code'];
                 $dataDisplay['name'] = $vaData['name'];
                 $dataDisplay['amount'] = $vaData['expected_amount'];
                 $dataDisplay['end_date'] = Carbon::now()->addDay(1)->format('d-m-Y H:i');
                 $dataDisplay['bank'] = $bill->payment_bank;
                 $dataDisplay['type'] = 2;
-
                 $bill->code = $vaData['payment_code'];
                 $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
             } else {
-
                 $ch = curl_init();
-
                 curl_setopt($ch, CURLOPT_URL, 'https://api.xendit.co/qr_codes');
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
                 curl_setopt($ch, CURLOPT_POST, 1);
                 // curl_setopt($ch, CURLOPT_POSTFIELDS, "external_id=" . $data['external_id'] . "&amount=" . $bill->subscription_package_price . "&type=DYNAMIC&callback_url=https://payment-gateway.wellmagicmediadigital.com/api/xendit/invoice");
-                curl_setopt($ch, CURLOPT_POSTFIELDS, "external_id=" . $data['external_id'] ."&amount=" . $bill->subscription_package_price . "&type=DYNAMIC&callback_url=https://payment.wellmagicmediadigital.com/api/xendit/qris");
+                curl_setopt($ch, CURLOPT_POSTFIELDS, "external_id=" . $data['external_id'] . "&amount=" . $bill->subscription_package_price . "&type=DYNAMIC&callback_url=https://payment.wellmagicmediadigital.com/api/xendit/qris");
                 // curl_setopt($ch, CURLOPT_POSTFIELDS, "external_id=" . $data['external_id'] . "&amount=" . $bill->subscription_package_price . "&type=DYNAMIC");
                 curl_setopt($ch, CURLOPT_USERPWD, 'xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY' . ':' . '');
-
                 $headers = array();
                 $headers[] = 'Content-Type: application/x-www-form-urlencoded';
                 curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
                 $valData = curl_exec($ch);
                 $vaData = json_decode($valData, true);
-
                 if (curl_errno($ch)) {
-
                     if ($ch['error_code'] == "DUPLICATE_ERROR") {
-
                         $dataDisplay['code'] = $bill->code;
                         $dataDisplay['name'] = $bill->invoice_id;
                         $dataDisplay['amount'] = $bill->subscription_package_price;
@@ -222,11 +198,8 @@ class XenditController extends Controller
                         $dataDisplay['bank'] = $bill->payment_bank;
                         $dataDisplay['type'] = 3;
                     }
-
-
                 } else {
                     $encode = base64_encode(QrCode::format('png')->size(400)->generate($vaData['qr_string']));
-
                     // dd($vaData['qr_string']);
                     $dataDisplay['code'] = $vaData['qr_string'];
                     $dataDisplay['name'] = $vaData['external_id'];
@@ -235,25 +208,19 @@ class XenditController extends Controller
                     $dataDisplay['end_date'] = Carbon::now()->addDay(1)->format('d-m-Y H:i');
                     $dataDisplay['bank'] = $bill->payment_bank;
                     $dataDisplay['type'] = 3;
-
-
                     $bill->code = $vaData['qr_string'];
                     $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
                     $bill->qris_encode = $encode;
                 }
-
                 curl_close($ch);
-
             }
             $bill->save();
-
         } else {
             $dataDisplay['code'] = $bill->code;
             $dataDisplay['name'] = "WELLMAGIC MEDIA DIGITAL";
             $dataDisplay['amount'] = $bill->subscription_package_price;
             $dataDisplay['bank'] = $bill->payment_bank;
             $dataDisplay['end_date'] = Carbon::parse($bill->end_date)->format('d-m-Y H:i');
-
             if ($bill->payment_method == "BANK_TRANSFER") {
                 $dataDisplay['type'] = 1;
             } else if ($bill->payment_method == "RETAIL") {
@@ -263,7 +230,6 @@ class XenditController extends Controller
                 $dataDisplay['type'] = 3;
             }
         }
-
         return response()->json($dataDisplay);
     }
 
@@ -350,19 +316,15 @@ class XenditController extends Controller
     public function paymentConfirm(Request $req)
     {
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
-
             try {
 
                 if ($req->has('invoice_id') && $req->invoice_id != null) {
                     // get billing
                     $bill = Billing::where('invoice_id', $req->invoice_id)->first();
-
                     if ($bill) {
-
                         // Query Insert Data
-                        $subscription = SubscriptionPackage::whereId($bill->subscription_package_id)->first();
+                        $subscription = SubscriptionPackage::find($bill->subscription_package_id);
                         $outlet = Outlet::whereId($bill->outlet_id)->first();
-
                         // $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
                         if ($outlet->end_date <= Carbon::now()->format('Y-m-d')) {
                             $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
@@ -383,31 +345,26 @@ class XenditController extends Controller
                             'is_suspended' => 0
                         ]);
 
-                        // give fee to referal code owner - TODO
-                        // if($bill->has('subscription_package_id')){
-                            if ($bill->subscription_package_id != 1) {
-                                BillingHelper::addReferalFee($bill);
-                            }
-                        // }
+                        if ($bill->subscription_package_id != 1)
+                            BillingHelper::addReferalFee($bill);
 
                         // Set Billing Status
                         $bill->update([
                             'approved_at' => date('Y-m-d H:i:s'),
-                            'paid_at' => Carbon::parse($req['paid_at'])->format('Y-m-d H:i:s') ?? Carbon::now()->format('Y-m-d H:i:s'),
+                            'paid_at' => Carbon::parse($req->has('paid_at') ? $req->paid_at : date('Y-m-d H:i:s'))->format('Y-m-d H:i:s') ?? Carbon::now()->format('Y-m-d H:i:s'),
                             // 'payment_method' => $req->payment_method,
                             // 'payment_bank' => $req->bank_code,
-                            'adjusted_received_amount' => $req->adjusted_received_amount ?? 0,
-                            'payment_channel' => $req->payment_channel ?? '',
+                            'adjusted_received_amount' => $req->has('adjusted_received_amount') ? $req->adjusted_received_amount : 0,
+                            'payment_channel' => $req->has('payment_channel') ? $req->payment_channel : '',
                             'workstate_id' => 14,
                             'workstate_name' => 'Paid'
                         ]);
 
                         return response()->json("Success", 200); // success
                     } else {
-                        return response()->json("Data Invoice Undefined", 404); // invoice undefined 
+                        return response()->json("Data Invoice Undefined", 404); // invoice undefined
                     }
                 } else {
-                    
                     return response()->json("Invoice_id_null", 403); // invoice_id == null / undefined
                 }
             } catch (\Exception $e) {
@@ -416,7 +373,7 @@ class XenditController extends Controller
                 return response()->json($e->getMessage(), 500);
             }
         } else {
-            return response()->json('Forbidden', 403); // if KSR-TOKEN not send 
+            return response()->json('Forbidden', 403); // if KSR-TOKEN not send
         }
     }
 

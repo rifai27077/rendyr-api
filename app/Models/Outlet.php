@@ -38,6 +38,11 @@ class Outlet extends Model
         return $this->belongsTo(Struct::class);
     }
 
+    public function companyReferal()
+    {
+        return $this->belongsTo(CompanyReferal::class, 'outlet_member_id');
+    }
+
     // Has
     public function suppliers()
     {

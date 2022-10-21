@@ -90,6 +90,7 @@ class DatabaseSeeder extends Seeder
         $this->call(OnlineResellerSeeder::class);
         $this->call(XenditPaymentMethodSeeder::class);
         $this->call(XenditTextSeeder::class);
+        $this->call(PickupItemTypeSeeder::class);
     }
 
 }

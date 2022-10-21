@@ -81,12 +81,17 @@ class EmployeeCommissionController extends Controller
     public function getByEmployee(Request $req, $userId)
     {
         try {
-            $data = EmployeeCommission::whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
-            $data = $data->where([
-                ['outlet_id', $req->outlet_id],
+            $data = EmployeeCommission::where([
+                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
                 ['user_id', $userId],
                 ['order_workstate_id', 2]
-            ])->orderBy('id', 'DESC')->get();
+            ]);
+            if ($req->has('startDate') && $req->startDate != "" && $req->has('endDate') && $req->endDate != "")
+                $data = $data->whereBetween('created_at', [
+                    Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'),
+                    Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')
+                ]);
+            $data = $data->orderBy('id', 'DESC')->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('fee_amount', function ($data) {

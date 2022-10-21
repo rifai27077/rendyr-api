@@ -233,6 +233,9 @@ class BillingController extends Controller
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
             }
+            if ($req->has('outlet_name') && $req->outlet_name != '') {
+                $data = $data->where('outlet_name', 'like', "%$req->outlet_name%");
+            }
             if ($req->has('workstate_id') && $req->workstate_id != '') {
                 if ($req->workstate_id == '13') {
                     $data = $data->whereIn('workstate_id', [13, 14])->where('subscription_package_price', '!=', 0);
@@ -252,7 +255,7 @@ class BillingController extends Controller
             $totalUnPaid = $data->where('workstate_id', 12)->count();
             $totalUnBonus = $data->where('subscription_package_price', 0)->count();
             // $item['']
-            return array('total_paid' => $totalPaid, 'total_unpaid' => $totalUnPaid, 'total_bonus' => $totalUnBonus);
+            return array('total_record' => $data->count(), 'total_paid' => $totalPaid, 'total_unpaid' => $totalUnPaid, 'total_bonus' => $totalUnBonus);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
