@@ -470,23 +470,24 @@ class ReportVarianceController extends Controller
                     return $data->quantity;
                 })
                 ->addColumn('total', function ($data) {
-                    $amount =  number_format($data->total - ($data->promo_amount + $data->coupon_amount));
+                    $amount =  number_format($data->total);
                     return $amount;
                 })
                 ->addColumn('tax_amount', function ($data) {
                     $amount =  number_format($data->tax_amount);
                     return $amount;
                 })
-                ->addColumn('promo_amount', function ($data) {
-                    $amount =  number_format($data->promo_amount);
-                    return $amount;
-                })
-                ->addColumn('coupon_amount', function ($data) {
-                    $amount =  number_format($data->coupon_amount);
-                    return $amount;
-                })
+                // ->addColumn('promo_amount', function ($data) {
+                //     $amount =  number_format($data->promo_amount);
+                //     return $amount;
+                // })
+                // ->addColumn('coupon_amount', function ($data) {
+                //     $amount =  number_format($data->coupon_amount);
+                //     return $amount;
+                // })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount =   number_format($data->total_amount);
+                    // columnt final_maount on table still give coupon to every items
+                    $dataAmount =   number_format($data->total + $data->tax_amount);
                     return $dataAmount;
                 })
                 //
@@ -1176,6 +1177,7 @@ class ReportVarianceController extends Controller
                 order_details.promo_amount*quantity         as promo_amount,
                 order_details.coupon_amount        as coupon_amount,
                 order_details.tax_amount           as tax_amount,
+                order_details.total_amount as total,
                 order_details.final_amount as total_amount,
                 order_details.quantity as quantity')
                 ->where('orders.outlet_id', $req->id)
@@ -1230,7 +1232,9 @@ class ReportVarianceController extends Controller
                     return $amount;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount =  number_format($data->total_amount);
+                    
+                    // $dataAmount =  number_format($data->total_amount);
+                    $dataAmount =  number_format($data->total + $data->tax_amount);
                     return $dataAmount;
                 })
                 //
