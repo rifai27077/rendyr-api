@@ -69,7 +69,7 @@ class ProfitDefisitReportController extends Controller
         // employee commission
         $employeeCom = EmployeeCommission::selectRaw('SUM(fee_amount) as komisiPegawai')->where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->first();
         // online commission
-        $onlineCom = OrderDetail::where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(commission_amount) as komisiOnline')->where('is_employee_commission', 1)->first();
+        $onlineCom = OrderDetail::where([['outlet_id', $req->id],['is_employee_commission', 1]])->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(commission_amount) as komisiOnline')->first();
 
         // retur
         $return = SellingReturn::selectRaw('SUM(return_amount) as retur')->where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->first();
