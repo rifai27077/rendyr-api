@@ -619,7 +619,6 @@ class CashierHelper
         $feeHistory->saldo = $saldoBefore + $marketingCashback;
         $feeHistory->notes = '';
         $feeHistory->save();
-
         $referalCode = $referalCode->first();
         $referalCode->marketing_fee_saldo = $feeHistory->saldo;
         $referalCode->save();
