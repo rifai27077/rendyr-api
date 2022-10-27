@@ -618,9 +618,10 @@ class OrderController extends Controller
     // Get Order Table Data
     public function getOrderTableData($id)
     {
-        return OrderTable::where('order_id', $id)
+        $data = OrderTable::where('order_id', $id)
             ->with('table')
             ->get();
+        return response()->json($data);
     }
 
     // Void Order
