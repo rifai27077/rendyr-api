@@ -54,4 +54,5 @@ class ProductCode implements Rule
     {
         return 'Kode produk ini sudah dipakai produk lain';
     }
+    
 }

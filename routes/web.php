@@ -57,8 +57,7 @@ $api->version('v1', function ($api) {
             $api->get('/get-staff/{id}', 'AbsenceController@get_absence');
             $api->post('/absence/presence/{userId}', 'AbsenceController@presence');
             $api->put('/absence/leave/{userId}', 'AbsenceController@leave');
-            $api->post('/absence/{id}', 'AbsenceController@store');
-            $api->put('/absence/{id}', 'AbsenceController@update');
+            $api->post('/absence/{userId}', 'AbsenceController@store');
             $api->post('/absence-mobile/{id}', 'AbsenceController@storeMobile');
             $api->put('/absence-mobile/{id}', 'AbsenceController@updateMobile');
 
@@ -1232,7 +1231,7 @@ $api->version('v1', function ($api) {
 
             // pickupitemtypecontroller
             $api->get('pickup-item-types/fetch', 'PickupItemTypeController@fetch');
-            $api->get('pickup-item-types/fetch-name', 'PickupItemTypeController@fetchName');            
+            $api->get('pickup-item-types/fetch-name', 'PickupItemTypeController@fetchName');
 
             /**
              * Delivery Order Route

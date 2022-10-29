@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AbsenceHelper;
+use App\Http\Requests\AbsenceRequest;
 use App\Models\Absence;
 use App\Models\User;
 use Carbon\Carbon;
@@ -13,14 +15,7 @@ use Intervention\Image\ImageManagerStatic as Image;
 class AbsenceController extends Controller
 {
 
-    // validation
-    // public function validation($req)
-    // {
-    //     return Validator::make($req->all(), [
-    //         'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-    //         'user_id' => 'required|numeric|exists:App\Models\User,id',
-    //     ]);
-    // }
+    protected $defaultFilePath = "kasair/image/absence/default-profile.svg";
 
     // validation
     public function validation(Request $req)
@@ -91,6 +86,42 @@ class AbsenceController extends Controller
         $data->formated_come_time = date('d-m-Y', strtotime($data->created_at)) . ' ' . date('H:i', strtotime($data->come_time));
         $data->formated_return_time = date('d-m-Y', strtotime($data->created_at)) . ' ' . date('H:i', strtotime($data->return_time));
         return response()->json($data);
+    }
+
+    // advance presence & leave
+    public function store(AbsenceRequest $req, $userId)
+    {
+        $user = User::find($userId);
+        if (!$user)
+            return response()->make('', 204);
+        $todayPresence = Absence::whereDate('created_at', date('Y-m-d'))->where('user_id', $userId)->first();
+        // image attribute    
+        $image = $req->file('image');        
+        $compressedImg = Image::make($image->getRealPath());
+        $compressedImg->resize(null, 211, function ($constraint) {
+            $constraint->aspectRatio();
+            $constraint->upsize();
+        })->encode('jpg', 50);
+        $filePath = $this->defaultFilePath;        
+        // insert presence data
+        if (!$todayPresence) {
+            $imageName = "absence-" . time() . "-" . $user->name . "-presence" . $image->getClientOriginalExtension();
+            $filePath = AbsenceHelper::uploadImage($imageName, $compressedImg);
+            $absence = new Absence;
+            $absence->outlet_id = $req->outlet_id;
+            $absence->user_id = $userId;
+            $absence->come_time = date("H:i:s");
+            $absence->come_image = $filePath;
+            $absence->return_time = null;
+            $absence->return_image = null;
+            $absence->save();
+        } else {
+            $imageName = "absence-" . time() . "-" . $user->name . "-leave" . $image->getClientOriginalExtension();
+            $filePath = AbsenceHelper::uploadImage($imageName, $compressedImg);
+            $todayPresence->return_time = date('H:i:s');
+            $todayPresence->return_image = $filePath;
+            $todayPresence->save();
+        }
     }
 
     // presence
@@ -186,68 +217,6 @@ class AbsenceController extends Controller
         }
     }
 
-    // store
-    public function store(Request $req)
-    {
-        $validator = $this->validation($req);
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            date_default_timezone_set("Asia/Jakarta");
-            // upload image s3
-            $image = $req->file('image');
-            $image_name = "absence-" . time() . "-" . User::findOrFail($req->user_id)->name . ".png";
-            $image->move(public_path('image/absence'), $image_name);
-            $absence = new Absence;
-            $absence->outlet_id = $req->outlet_id;
-            $absence->user_id = $req->user_id;
-            $absence->come_time = date("H:i:s");
-            $absence->return_time = null;
-            $absence->come_image = $image_name;
-            $absence->return_image = null;
-            $absence->save();
-            // response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data!',
-                'id' => $absence->id
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
-    // update
-    public function update(Request $req, $id)
-    {
-        // validation
-        $validator = $this->validation($req);
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
-        try {
-            date_default_timezone_set("Asia/Jakarta");
-            // upload image s3
-            $image = $req->file('image');
-            $image_name = "absence-" . time() . "-" . User::findOrFail($req->user_id)->name . ".png";
-            $image->move(public_path('image/absence'), $image_name);
-            // Query Insert Data
-            $absence = Absence::findOrFail($id);
-            $absence->outlet_id = $req->outlet_id;
-            $absence->user_id = $req->user_id;
-            $absence->come_time = $req->come_time;
-            $absence->return_time = date("H:i:s");
-            $absence->come_image = $req->old_image;
-            $absence->return_image = $image_name;
-            $absence->save();
-            // response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Mengubah Data!',
-                'id' => $absence->id
-            ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
-    }
-
     // delete
     public function delete($id)
     {
@@ -312,7 +281,6 @@ class AbsenceController extends Controller
         }
     }
 
-
     // Update Data
     public function updateMobile(Request $req, $id)
     {
@@ -356,4 +324,5 @@ class AbsenceController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 }
