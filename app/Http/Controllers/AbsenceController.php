@@ -94,16 +94,17 @@ class AbsenceController extends Controller
         $todayPresence = Absence::whereDate('created_at', date('Y-m-d'))->where('user_id', $userId)->first();
         if (!$todayPresence)
             return response()->make('', 204);
+        $createdAt = date('Y-m-d', $todayPresence->created_at);
         $final = [];
         $data = [
             'image' => $todayPresence->come_image,
-            'time' => $todayPresence->come_time,
+            'time' => date('Y-m-d H:i:s', strtotime($createdAt . $todayPresence->come_time)),
         ];
         array_push($final, $data);
         if ($todayPresence->return_time && $todayPresence->return_image)
             array_push($final, [
                 'image' => $todayPresence->return_image,
-                'time' => $todayPresence->return_time
+                'time' => date('Y-m-d H:i:s', strtotime($createdAt . $todayPresence->return_time)),
             ]);
         // response
         return response()->json($final);

@@ -53,9 +53,9 @@ $api->version('v1', function ($api) {
 
             // absencecontroller - TODO
             $api->get('/user-absence/{id}', 'AbsenceController@users');
-            $api->get('/absence/{id}', 'OutletController@index');
-            $api->get('/get-staff/{id}', 'AbsenceController@get_absence');
             $api->get('/absence/get-today-summary/{userId}', 'AbsenceController@getTodaySummary');
+            $api->get('/absence/{id}', 'OutletController@index');
+            $api->get('/get-staff/{id}', 'AbsenceController@get_absence');            
             $api->post('/absence/presence/{userId}', 'AbsenceController@presence');
             $api->put('/absence/leave/{userId}', 'AbsenceController@leave');
             $api->post('/absence/{userId}', 'AbsenceController@store');
