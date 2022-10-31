@@ -88,6 +88,27 @@ class AbsenceController extends Controller
         return response()->json($data);
     }
 
+    // get today summary data
+    public function getTodaySummary(Request $req, $userId)
+    {
+        $todayPresence = Absence::whereDate('created_at', date('Y-m-d'))->where('user_id', $userId)->first();
+        if (!$todayPresence)
+            return response()->make('', 204);
+        $final = [];
+        $data = [
+            'image' => $todayPresence->come_image,
+            'time' => $todayPresence->come_time,
+        ];
+        array_push($final, $data);
+        if ($todayPresence->return_time && $todayPresence->return_image)
+            array_push($final, [
+                'image' => $todayPresence->return_image,
+                'time' => $todayPresence->return_time
+            ]);
+        // response
+        return response()->json($final);
+    }
+
     // advance presence & leave
     public function store(AbsenceRequest $req, $userId)
     {
@@ -96,13 +117,13 @@ class AbsenceController extends Controller
             return response()->make('', 204);
         $todayPresence = Absence::whereDate('created_at', date('Y-m-d'))->where('user_id', $userId)->first();
         // image attribute    
-        $image = $req->file('image');        
+        $image = $req->file('image');
         $compressedImg = Image::make($image->getRealPath());
         $compressedImg->resize(null, 211, function ($constraint) {
             $constraint->aspectRatio();
             $constraint->upsize();
         })->encode('jpg', 50);
-        $filePath = $this->defaultFilePath;        
+        $filePath = $this->defaultFilePath;
         // insert presence data
         if (!$todayPresence) {
             $imageName = "absence-" . time() . "-" . $user->name . "-presence" . $image->getClientOriginalExtension();
@@ -324,5 +345,4 @@ class AbsenceController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }
