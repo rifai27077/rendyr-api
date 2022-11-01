@@ -94,7 +94,7 @@ class AbsenceController extends Controller
         $todayPresence = Absence::whereDate('created_at', date('Y-m-d'))->where('user_id', $userId)->first();
         if (!$todayPresence)
             return response()->make('', 204);
-        $createdAt = date('Y-m-d', $todayPresence->created_at);
+        $createdAt = date('Y-m-d', strtotime($todayPresence->created_at));        
         $final = [];
         $data = [
             'image' => $todayPresence->come_image,
