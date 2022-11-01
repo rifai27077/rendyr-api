@@ -26,7 +26,7 @@ class AbsenceRequest extends FormRequest
     {
         return [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
-            'absence_pin' => ['required', 'numeric', new UserAbsencePin($this->route()[2]['user_id'])],
+            'absence_pin' => ['required', 'numeric', new UserAbsencePin($this->route()[2]['userId'])],
             'image' => 'required|mimes:jpeg,jpg,png|max:5120',
         ];
     }
