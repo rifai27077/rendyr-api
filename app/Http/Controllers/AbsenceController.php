@@ -94,7 +94,7 @@ class AbsenceController extends Controller
         $todayPresence = Absence::whereDate('created_at', date('Y-m-d'))->where('user_id', $userId)->first();
         if (!$todayPresence)
             return response()->make('', 204);
-        $createdAt = date('Y-m-d', strtotime($todayPresence->created_at));        
+        $createdAt = date('Y-m-d', strtotime($todayPresence->created_at));
         $final = [];
         $data = [
             'image' => $todayPresence->come_image,
@@ -138,6 +138,10 @@ class AbsenceController extends Controller
             $absence->return_image = null;
             $absence->save();
         } else {
+            if ($todayPresence->return_time != null && $todayPresence->return_image != null)
+                return response()->json([
+                    'message' => 'Kehadiran anda sudah lengkap untuk hari ini'
+                ], 202);
             $imageName = "absence-" . time() . "-" . $user->name . "-leave" . $image->getClientOriginalExtension();
             $filePath = AbsenceHelper::uploadImage($imageName, $compressedImg);
             $todayPresence->return_time = date('H:i:s');
