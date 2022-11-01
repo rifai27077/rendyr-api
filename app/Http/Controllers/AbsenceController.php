@@ -97,12 +97,14 @@ class AbsenceController extends Controller
         $createdAt = date('Y-m-d', strtotime($todayPresence->created_at));
         $final = [];
         $data = [
+            'title' => "Masuk",
             'image' => $todayPresence->come_image,
             'time' => date('Y-m-d H:i:s', strtotime($createdAt . $todayPresence->come_time)),
         ];
         array_push($final, $data);
         if ($todayPresence->return_time && $todayPresence->return_image)
             array_push($final, [
+                'title' => "Pulang",
                 'image' => $todayPresence->return_image,
                 'time' => date('Y-m-d H:i:s', strtotime($createdAt . $todayPresence->return_time)),
             ]);
