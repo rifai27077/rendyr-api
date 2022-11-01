@@ -144,6 +144,11 @@ class AbsenceController extends Controller
             $todayPresence->return_image = $filePath;
             $todayPresence->save();
         }
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Data kehadiran berhasil direkam'
+        ]);
     }
 
     // presence
