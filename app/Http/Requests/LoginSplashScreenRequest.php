@@ -24,7 +24,7 @@ class LoginSplashScreenRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'image' => 'required|mimes:png,jpg,jpeg|max:3072',
+            'image' => 'required|mimes:png,jpg,jpeg|max:10240',
         ];
     }
 
@@ -32,6 +32,7 @@ class LoginSplashScreenRequest extends FormRequest
     {
         return [
             'required' => 'Gambar tidak boleh kosong',
+            'max' => 'Ukuran maksimal gambar 10Mb',
             'mimes' => 'Gambar harus berekstensi PNG, JPG, JPEG'
         ];
     }
