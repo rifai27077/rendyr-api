@@ -208,7 +208,11 @@ class ProductController extends Controller
     // get by barcode
     public function getByBarcode(Request $req, $barcode)
     {
-        $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory', 'productXProductVariances')->where('code', $barcode)->first();
+        $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory', 'productXProductVariances')
+            ->where([
+                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['code', $barcode]
+            ])->first();
         if (!$data)
             return response()->make('', 204);
         $removeProductXProductMaterials = false;
