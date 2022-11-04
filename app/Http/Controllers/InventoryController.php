@@ -32,8 +32,8 @@ class InventoryController extends Controller
         return DataTables::eloquent($data)
             ->addIndexColumn()
             ->addColumn('stock_with_uom', function ($data) {
-                if (fmod($data->quantity, 1) == 0.00) return intval($data->quantity) . ' ' . $data->uom->name;
-                else return number_format($data->quantity, 1) . ' ' . $data->uom->name;
+                if (fmod($data->quantity, 2) == 0.00) return intval($data->quantity) . ' ' . $data->uom->name;
+                else return number_format($data->quantity, 2) . ' ' . $data->uom->name;
             })
             ->addColumn('minimal_stock', function ($data) {
                 return $data->productMaterial->min_stock . ' ' . $data->uom->name ?? 'pcs';
@@ -94,11 +94,11 @@ class InventoryController extends Controller
             })
             ->editColumn('quantity', function ($data) {
                 // TODO: fix error if data deleted
-                if (fmod($data->quantity, 1) != 0.00) return number_format($data->quantity, 1) . ' ' . $data->productMaterial->uom->name;
+                if (fmod($data->quantity, 2) != 0.00) return number_format($data->quantity, 2) . ' ' . $data->productMaterial->uom->name;
                 else return intval($data->quantity) . ' ' . $data->productMaterial->uom->name;
             })
             ->addColumn('quantity_only', function ($data) {
-                if (fmod($data->quantity, 1) != 0.00) return number_format($data->quantity, 1);
+                if (fmod($data->quantity, 2) != 0.00) return number_format($data->quantity, 2);
                 else return intval($data->quantity);
             })
             ->addColumn('last_id', function ($data) use($lastId) {

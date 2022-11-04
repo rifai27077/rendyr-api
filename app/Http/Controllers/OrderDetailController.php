@@ -34,7 +34,7 @@ class OrderDetailController extends Controller
                 if (fmod($data->quantity, 1) % 1 == 0) {
                     return intval($data->quantity);
                 } else {
-                    return number_format($data->quantity, 1);
+                    return number_format($data->quantity, 2);
                 }
             })
             ->editColumn('created_at', function ($data) {
