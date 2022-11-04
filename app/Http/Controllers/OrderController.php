@@ -534,7 +534,7 @@ class OrderController extends Controller
                             if (fmod($invQuantity, 1) == 0.00) {
                                 array_push($arr, intval($invQuantity));
                             } else {
-                                array_push($arr, number_format($productXProductMaterial->productMaterial->inventory->quantity, 1));
+                                array_push($arr, number_format($productXProductMaterial->productMaterial->inventory->quantity, 2));
                             }
                         } else {
                             $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
@@ -901,7 +901,7 @@ class OrderController extends Controller
             })
             ->editColumn('quantity', function ($data) {
                 if (fmod($data->quantity, 1) == 0.00) return intval($data->quantity);
-                else return number_format($data->quantity, 1);
+                else return number_format($data->quantity, 2);
             })
             ->addColumn('source_name', function ($data) {
                 $stockJournal = StockJournal::where('reference_id', $data->order_id)->where('in_out', 1)->first();

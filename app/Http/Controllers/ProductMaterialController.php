@@ -119,7 +119,7 @@ class ProductMaterialController extends Controller
             return response()->make('', 204);
         $data->is_retail = $data->productXProductMaterial->product->is_retail ?? 0;
         $data->image = $data->productXProductMaterial->product->image ?? 'default-product.svg';
-        $data->inventory->quantity = fmod($data->inventory->quantity, 1) == 0.00 ? intval($data->inventory->quantity) : number_format($data->inventory->quantity, 1);
+        $data->inventory->quantity = fmod($data->inventory->quantity, 1) == 0.00 ? intval($data->inventory->quantity) : number_format($data->inventory->quantity, 2);
         // response
         return response()->json($data);
     }
@@ -267,7 +267,7 @@ class ProductMaterialController extends Controller
             ->addColumn('available_stock', function ($data) {
                 if (isset($data->inventory->quantity)) {
                     if (fmod($data->inventory->quantity, 1) !== 0.00) {
-                        return number_format($data->inventory->quantity, 1) . ' ' . $data->uom->name;
+                        return number_format($data->inventory->quantity, 2) . ' ' . $data->uom->name;
                     } else {
                         return intval($data->inventory->quantity) . ' ' . $data->uom->name;
                     }
