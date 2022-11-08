@@ -128,7 +128,7 @@ class CashierHelper
             $getService = OrderService::where('order_id', $orderId)->first();
             if ($getService) $service = $getService;
         }
-        // inserting data        
+        // inserting data
         $service->outlet_id = $req->outlet_id;
         $service->order_id = $orderId;
         $service->workstate_id = $workstate->id;
