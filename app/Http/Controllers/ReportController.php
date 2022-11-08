@@ -9,7 +9,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\SellingReportHelper;
 use App\Models\Po;
-use App\Models\ProductMaterial;
 use App\Models\ProductXProductMaterial;
 use App\Models\Supplier;
 use Yajra\DataTables\DataTables;
@@ -1852,21 +1851,24 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
 
-            $data = Order::selectRaw('
-                    orders.id                   as nameDetail,
-                    orders.transaction_date     as created_at,
-                    orders.order_type_name      as order_type_name,
-                    orders.id                   as order_id,
-                    orders.customer_name        as name,
+            // BACKUP            
+            $data = Order::selectRaw(
+                '
+                    orders.id                       as nameDetail,
+                    orders.transaction_date         as created_at,
+                    orders.order_type_name          as order_type_name,
+                    orders.id                       as order_id,
+                    orders.customer_name            as name,
+                    orders.coupon_amount            as coupon_amount,
                     sum(order_details.promo_amount) as promo_amount,
-                    order_details.coupon_amount as coupon_amount,
-                    sum(order_details.tax_amount) as tax_amount,
-                    sum(order_details.quantity) as quantity,
-                    payment_methods.name        as payment_method,
-                    orders.final_amount as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                    sum(order_details.tax_amount)   as tax_amount,
+                    sum(order_details.quantity)     as quantity,
+                    payment_methods.name            as payment_method,
+                    orders.final_amount             as total_amount
+                '
+            )
+                ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->join('products', 'products.id', '=', 'order_details.product_id')
                 ->join('payments', 'payments.order_id', '=', 'orders.id')
                 ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
                 ->where('orders.workstate_id', 2)
