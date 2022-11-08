@@ -44,7 +44,7 @@ class CreateOrderDetailsTable extends Migration
             $table->decimal('coupon_amount', 19, 2);
             $table->decimal('referal_discount_amount', 19, 2)->default(0);
             $table->decimal('membership_discount_amount', 19, 2)->default(0);
-            $table->decimal('final_amount', 19, 2);
+            $table->decimal('final_amount', 19, 10);
             $table->string('item_notes');
             // for sales order & quotation
             $table->integer('discount_percentage');
