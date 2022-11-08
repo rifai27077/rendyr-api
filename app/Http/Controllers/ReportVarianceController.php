@@ -10,7 +10,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\SellingReportHelper;
 use App\Models\OnlineReseller;
-use Carbon\CarbonPeriod;
 use Yajra\DataTables\DataTables;
 
 class ReportVarianceController extends Controller
@@ -425,13 +424,13 @@ class ReportVarianceController extends Controller
                     concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
                     order_details.amount                    as amount,
                     sum(order_details.promo_amount*quantity)         as promo_amount,
-                    order_details.coupon_amount             as coupon_amount,
+                    orders.coupon_amount                    as coupon_amount,
                     order_details.product_variance_id       as variance,
                     product_categories.name                 as product_category_name,
                     sum(order_details.tax_amount)           as tax_amount,
                     sum(order_details.final_amount)         as total_amount,
                     sum(order_details.total_amount)         as total,
-                    sum( order_details.quantity)            as quantity')
+                    sum(order_details.quantity)             as quantity')
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('orders.workstate_id', 2)
@@ -463,18 +462,18 @@ class ReportVarianceController extends Controller
                     return $data->product_category_name;
                 })
                 ->addColumn('amount', function ($data) {
-                    $amount =  number_format($data->amount);
+                    $amount = number_format($data->amount);
                     return $amount;
                 })
                 ->addColumn('quantity', function ($data) {
                     return $data->quantity;
                 })
                 ->addColumn('total', function ($data) {
-                    $amount =  number_format($data->total);
+                    $amount = number_format($data->total);
                     return $amount;
                 })
                 ->addColumn('tax_amount', function ($data) {
-                    $amount =  number_format($data->tax_amount);
+                    $amount = number_format($data->tax_amount);
                     return $amount;
                 })
                 // ->addColumn('promo_amount', function ($data) {
@@ -487,10 +486,9 @@ class ReportVarianceController extends Controller
                 // })
                 ->addColumn('total_amount', function ($data) {
                     // columnt final_maount on table still give coupon to every items
-                    $dataAmount =   number_format($data->total + $data->tax_amount);
+                    $dataAmount = number_format($data->total + $data->tax_amount);
                     return $dataAmount;
-                })
-                //
+                })                
                 ->make(true);
         } catch (\Exception $e) {
 
@@ -1175,7 +1173,7 @@ class ReportVarianceController extends Controller
                 product_categories.name     as product_category_name,
                 order_details.product_variance_id   as variance,
                 order_details.promo_amount*quantity         as promo_amount,
-                order_details.coupon_amount        as coupon_amount,
+                orders.coupon_amount        as coupon_amount,
                 order_details.tax_amount           as tax_amount,
                 order_details.total_amount as total,
                 order_details.final_amount as total_amount,
