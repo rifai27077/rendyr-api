@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\OrderDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -11,7 +12,7 @@ class TestController extends Controller
     public function index(Request $req)
     {
         // change order detail coupon amount        
-        DB::table('order_details')
+        OrderDetail::where('order_id', $req->order_id)
             ->chunkById(100, function ($orderDetails) {
                 foreach ($orderDetails as $orderDetail) {
                     $order = $orderDetail->order;
@@ -22,11 +23,11 @@ class TestController extends Controller
                     DB::table('order_details')
                         ->where('id', $orderDetail->id)
                         ->update([
-                            'coupon_amount' => $couponAmount,
-                            'final_amount' => $finalAmount
-                    ]);
+                            'coupon_amount' => round($couponAmount),
+                            'final_amount' => round($finalAmount)
+                        ]);
                 }
             });
     }
-    
+
 }
