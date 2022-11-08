@@ -11,9 +11,8 @@ class TestController extends Controller
 
     public function index(Request $req)
     {
-        // change order detail coupon amount        
-        OrderDetail::where('order_id', $req->order_id)
-            ->chunkById(100, function ($orderDetails) {
+        // change order detail coupon amount
+        OrderDetail::chunkById(100, function ($orderDetails) {
                 foreach ($orderDetails as $orderDetail) {
                     $order = $orderDetail->order;
                     $defaultCouponAmount = $order->coupon_amount;
