@@ -476,12 +476,12 @@ class CashierHelper
                     $couponMaxAmount = intval($coupon->max_amount);
                     $couponIsPercent = $coupon->is_percent;
                     if ($couponIsPercent == 1) {
-                        $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount) * $couponAmount;
+                        $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponAmount;
                         if ($couponAmount > $couponMaxAmount && $couponMaxAmount != 0) $couponAmount = $couponMaxAmount;
                         $orderDetail->coupon_amount = $couponAmount;
-                    } else {
-                        $couponPercentage = $couponAmount / ($orderDetail->total_amount + $orderDetail->tax_amount);
-                        $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount) * $couponPercentage;
+                    } else {                        
+                        $couponPercentage = $couponAmount / ($order->total_amount + $order->tax_amount);
+                        $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponPercentage;
                         $orderDetail->coupon_amount = $couponAmount;
                     }
                 }
