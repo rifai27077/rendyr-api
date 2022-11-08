@@ -16,15 +16,17 @@ class TestController extends Controller
                 foreach ($orderDetails as $orderDetail) {
                     $order = $orderDetail->order;
                     $defaultCouponAmount = $order->coupon_amount;
-                    $couponPercentage = $defaultCouponAmount / ($order->total_amount + $order->tax_amount);
-                    $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponPercentage;
-                    $finalAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - $couponAmount - $orderDetail->membership_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
-                    DB::table('order_details')
-                        ->where('id', $orderDetail->id)
-                        ->update([
-                            'coupon_amount' => round($couponAmount),
-                            'final_amount' => round($finalAmount)
-                        ]);
+                    if (($defaultCouponAmount != 0) && (($order->total_amount + $order->tax_amount) != 0)) {
+                        $couponPercentage = $defaultCouponAmount / ($order->total_amount + $order->tax_amount);
+                        $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponPercentage;
+                        $finalAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - $couponAmount - $orderDetail->membership_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                        DB::table('order_details')
+                            ->where('id', $orderDetail->id)
+                            ->update([
+                                'coupon_amount' => round($couponAmount),
+                                'final_amount' => round($finalAmount)
+                            ]);
+                    }
                 }
             });
     }
