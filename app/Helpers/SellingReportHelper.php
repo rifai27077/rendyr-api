@@ -96,9 +96,9 @@ class SellingReportHelper
         }
 
         // promo , kupon and membership
-        $coupon = $orderDetail->selectRaw('SUM(coupon_amount) as coupon')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
-        $promo = $orderDetail->selectRaw('SUM(promo_amount*quantity) as promo')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
-        $membership = $orderDetail->selectRaw('SUM(membership_discount_amount) as membership')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
+        $coupon = $orderDetail->selectRaw('SUM(coupon_amount) as coupon')->whereBetween('created_at', [$dateStart, $dateEnd])->first()->coupon ?? 0;
+        $promo = $orderDetail->selectRaw('SUM(promo_amount * quantity) as promo')->whereBetween('created_at', [$dateStart, $dateEnd])->first()->promo ?? 0;
+        $membership = $orderDetail->selectRaw('SUM(membership_discount_amount) as membership')->whereBetween('created_at', [$dateStart, $dateEnd])->first()->membership ?? 0;
 
         $result = [
             'topOrder' => intval($order->max('final_amount')),
@@ -109,9 +109,9 @@ class SellingReportHelper
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
             'bottom' => $bottom,
-            'membership' => $membership[0]["membership"] ?? 0,
-            'promo' => $promo[0]["promo"] ?? 0,
-            'coupon' => $coupon[0]["coupon"] ?? 0
+            'membership' => $membership,
+            'promo' => $promo,
+            'coupon' => $coupon
         ];
         return $result;
     }
