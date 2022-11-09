@@ -1950,7 +1950,8 @@ class ReportController extends Controller
                     product_categories.id           as order_id,
                     sum(order_details.quantity)     as quantity,
                     product_categories.name         as product_category_name,
-                    sum(order_details.final_amount) as total_amount')
+                    sum(order_details.total_amount)             as total_amount,
+                    sum(order_details.tax_amount)               as tax_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1974,7 +1975,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
+                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -1989,7 +1990,8 @@ class ReportController extends Controller
                     product_categories.id           as order_id,
                     sum(order_details.quantity)     as quantity,
                     product_categories.name         as product_category_name,
-                    sum(order_details.final_amount) as total_amount')
+                    sum(order_details.total_amount)             as total_amount,
+                    sum(order_details.tax_amount)               as tax_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2013,7 +2015,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
+                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -2028,7 +2030,8 @@ class ReportController extends Controller
                     product_categories.id           as order_id,
                     sum(order_details.quantity)     as quantity,
                     product_categories.name         as product_category_name,
-                    sum(order_details.final_amount) as total_amount')
+                    sum(order_details.total_amount)             as total_amount,
+                    sum(order_details.tax_amount)               as tax_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2052,7 +2055,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
+                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -2067,7 +2070,8 @@ class ReportController extends Controller
                 product_categories.id           as order_id,
                 sum(order_details.quantity)     as quantity,
                 product_categories.name         as product_category_name,
-                sum(order_details.final_amount) as total_amount')
+                sum(order_details.total_amount)             as total_amount,
+                sum(order_details.tax_amount)               as tax_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2091,7 +2095,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
+                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -2106,7 +2110,8 @@ class ReportController extends Controller
                     product_categories.id           as order_id,
                     sum(order_details.quantity)     as quantity,
                     product_categories.name         as product_category_name,
-                    sum(order_details.final_amount) as total_amount')
+                    sum(order_details.total_amount)             as total_amount,
+                    sum(order_details.tax_amount)               as tax_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2130,7 +2135,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
+                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -2145,7 +2150,8 @@ class ReportController extends Controller
                 product_categories.id           as order_id,
                 sum(order_details.quantity)     as quantity,
                 product_categories.name         as product_category_name,
-                sum(order_details.final_amount) as total_amount')
+                sum(order_details.total_amount)             as total_amount,
+                sum(order_details.tax_amount)               as tax_amount')
 
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -2169,7 +2175,7 @@ class ReportController extends Controller
                         return $data->product_category_name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
+                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
                         return $dataAmount;
                     })
                     ->make(true);
@@ -3637,7 +3643,8 @@ class ReportController extends Controller
             payments.payment_code          as code,
             order_details.product_name     as name,
             order_details.quantity         as quantity,
-            order_details.final_amount     as amount')
+            order_details.total_amount     as amount,
+            order_details.tax_amount       as tax_amount')
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->join('payments', 'payments.order_id', '=', 'orders.id')
                 ->join('products', 'products.id', '=', 'order_details.product_id')
@@ -3661,7 +3668,7 @@ class ReportController extends Controller
                     return $data->quantity;
                 })
                 ->addColumn('amount', function ($data) {
-                    $dataAmount =   number_format($data->amount);
+                    $dataAmount = number_format($data->amount + $data->tax_amount);
                     return $dataAmount;
                 })
                 //

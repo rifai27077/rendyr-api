@@ -1200,10 +1200,10 @@ class ReportVarianceController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y H:i ', strtotime($data->created_at));
                 })
-                ->addColumn('product_name', function ($data) {
-                    return $data->product_name;
-                })
                 ->addColumn('product_category_name', function ($data) {
+                    return $data->product_category_name;
+                })
+                ->addColumn('product_name', function ($data) {
                     if ($data->variance != 0) {
                         return $data->product_name . " (" . $data->varianceName . ")";
                     } else {
