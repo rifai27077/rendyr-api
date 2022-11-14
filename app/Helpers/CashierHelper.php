@@ -249,7 +249,7 @@ class CashierHelper
         // inserting data
         $pickup->outlet_id = $req->outlet_id;
         $pickup->order_id = $orderId;
-        $concatedPickupTime = $data['receive_date'] . $data['receive_time'];
+        $concatedPickupTime = $data['pickup_date'] . $data['pickup_time'];
         $finalPickupTime = date('Y-m-d H:i:s', strtotime("$concatedPickupTime"));
         $pickup->pickup_date = $finalPickupTime;
         $pickup->workstate_id = $data['workstate_id'];
