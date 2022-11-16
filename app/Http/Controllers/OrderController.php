@@ -85,6 +85,21 @@ class OrderController extends Controller
             ->make(true);
     }
 
+    // get by id
+    public function getById(Request $req, $id)
+    {
+        $data = Order::whereNull('source_input')
+            ->with('orderDetails', 'payment', 'orderDelivery', 'orderService', 'orderPickup', 'orderPickup.workstate', 'orderPickup.itemType')
+            ->has('workstate')
+            ->whereHas('orderDetails.product', function (Builder $query) {
+                $query->where('selling_type_id', 1);
+            })->find($id);
+        $data->customer_email = $data->customer_id == 1 ? '-' : $data->customer_email;
+        $data->customer_phone = $data->customer_id == 1 ? '-' : $data->customer->phone ?? '';
+        $data->customer_address = $data->customer_id == 1 ? '-' : $data->customer->address ?? '';
+        return response()->json($data);
+    }
+
     // fetch order
     public function fetchSavedOrder(Request $req)
     {

@@ -30,7 +30,7 @@ class PickupOrderController extends Controller
     public function datatable(Request $req)
     {
         $data = PickupOrder::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
-            ->with('workstate:id,name', 'itemType:id,name', 'order')
+            ->with('workstate:id,name', 'itemType:id,name', 'order', 'customer:id,customer_type_id,name,phone', 'customer.membership')
             ->select('pickup_orders.*');
         // pickup date
         if ($req->has('start_date') && $req->has('end_date') && $req->start_date != '' && $req->end_date != '')

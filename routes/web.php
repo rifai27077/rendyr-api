@@ -448,6 +448,7 @@ $api->version('v1', function ($api) {
             $api->get('/order/fetch-service-order', 'OrderController@fetchServiceOrder');
             $api->get('/order/fetch-delivery-order', 'OrderController@fetchDeliveryOrder');
             $api->get('/order/get-saved-order-print-data/{id}', 'OrderController@getSavedOrderPrintData');
+            $api->get('/order/get-by-id/{id}', 'OrderController@getById');
             // Get Previously Saved Orders
             $api->get('/order/get-saved-orders', 'OrderController@getSavedOrder');
             // Get Previously Saved Orders Details
