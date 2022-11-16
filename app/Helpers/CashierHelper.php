@@ -235,13 +235,18 @@ class CashierHelper
         $agent = null;
         $vehicle = null;
         // get agent
-        if ($data['user_id'] != null && $data['user_id'] != '')
+        if (isset($data['user_id']) && $data['user_id'] != null && $data['user_id'] != '')
             $agent = User::find($data['user_id']);
         // get vehicle
-        if ($data['vehicle_id'] != null && $data['vehicle_id'] != '')
+        if (isset($data['vehicle_id']) && $data['vehicle_id'] != null && $data['vehicle_id'] != '')
             $vehicle = Vehicle::find($data['vehicle_id']);
         // check is update
-        $pickup = new PickupOrder();
+        if (isset($data['id']) && $data['id'] != '') {
+            $pickup = PickupOrder::find($data['id']);
+            if (!$pickup) $pickup = new PickupOrder();
+        } else {
+            $pickup = new PickupOrder();
+        }
         if ($isUpdate) {
             $getPickup = PickupOrder::where('order_id', $orderId)->first();
             if ($getPickup) $pickup = $getPickup;
@@ -261,12 +266,15 @@ class CashierHelper
             $pickup->vehicle_id = $vehicle->id;
             $pickup->vehicle_name = $vehicle->name;
         }
-        if ($data['customer_id'] != null && $data['customer_id'] != '')
+        if (isset($data['customer_id']) && $data['customer_id'] != null && $data['customer_id'] != '')
             $pickup->customer_id = $data['customer_id'];
         $pickup->customer_name = $data['customer_name'];
         $pickup->customer_phone = $data['customer_phone'];
         $pickup->customer_address = $data['customer_address'];
-        $filePath = Constant::$PICKUP_DEFAULT_FILEPATH;
+        if ($isUpdate)
+            $filePath = $pickup->image;
+        else
+            $filePath = Constant::$PICKUP_DEFAULT_FILEPATH;
         // upload image
         if ($req->has('pickup_image')) {
             $image = $req->file('pickup_image');
@@ -479,7 +487,7 @@ class CashierHelper
                         $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponAmount;
                         if ($couponAmount > $couponMaxAmount && $couponMaxAmount != 0) $couponAmount = $couponMaxAmount;
                         $orderDetail->coupon_amount = $couponAmount;
-                    } else {                        
+                    } else {
                         $couponPercentage = $couponAmount / ($order->total_amount + $order->tax_amount);
                         $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponPercentage;
                         $orderDetail->coupon_amount = $couponAmount;
