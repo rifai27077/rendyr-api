@@ -320,9 +320,9 @@ $api->version('v1', function ($api) {
             /**
              * Manage Company Referal History Route
              */
-
-            // Index Page
+            
             $api->get('/company-referal-histories', 'CompanyReferalHistoryController@index');
+            $api->get('/company-referal-histories/fetch-by-company-id/{companyId}', 'CompanyReferalHistoryController@fetchByCompanyId');
             // $api->get('/company-referal-history/{id}', 'CompanyReferalHistoryController@get');
             $api->post('/company-referal-history/claim-fee/{company_id}', 'CompanyReferalHistoryController@claimProfit');
 
@@ -528,6 +528,7 @@ $api->version('v1', function ($api) {
 
             // outletcontroller - TODO
             $api->get('/info-outlet', 'OutletController@index');
+            $api->get('/outlets/fetch-by-company-id/{companyId}', 'OutletController@fetchByCompanyId');
             $api->get('/outlet/get-detailed/{id}', 'OutletController@getDetailedData');
             $api->get('/outlet/get-printers-name/{id}', 'OutletController@getPrintersName');
             $api->get('/outlet/get-qr-code/{id}', 'OutletController@getQrCode');
@@ -1034,6 +1035,7 @@ $api->version('v1', function ($api) {
              */
 
             // usercontroller - TODO
+            $api->get('/users/valid-datatable', 'UserController@datatable');
             $api->get('/users', 'UserController@index');
             $api->get('/users/get-for-payroll-datatable', 'UserController@getForPayrollDatatable');
             $api->post('/user', 'UserController@store');

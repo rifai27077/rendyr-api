@@ -42,6 +42,7 @@ class OrderController extends Controller
             ->with('customer:customer_id,name,address,phone')
             ->with('customer.membership:customer_id,id')
             ->with('orderDelivery')
+            ->with('orderPickup')
             ->with('orderService')
             ->with('orderReservation');
         // filter periode

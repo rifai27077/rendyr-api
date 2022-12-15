@@ -58,6 +58,7 @@ class AuthHelper
                 'message' => 'Sign In Berhasil',
                 'token' => $token->accessToken,
                 'user_id' => $user->id,
+                'user_image' => $user->profile_image,
                 'user_name' => explode(" ", $user->name)[0],
                 'user_email' => $user->email,
                 'user_role_id' => $user->userXRole->role_id,
@@ -84,6 +85,7 @@ class AuthHelper
                 'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
                 'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
                 'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
+                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : 'Belum berlangganan'
             ]);
         }
         return response()->json([

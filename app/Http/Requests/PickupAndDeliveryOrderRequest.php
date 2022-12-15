@@ -27,7 +27,7 @@ class PickupAndDeliveryOrderRequest extends FormRequest
         $pickupRules = [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'order_id' => 'nullable|exists:App\Models\Order,id',
-            'workstate_id' => 'nullable|exists:App\Models\Workstate,id',
+            'workstate_id' => 'required|exists:App\Models\Workstate,id',
             'user_id' => 'nullable|exists:App\Models\User,id',
             'customer_id' => 'nullable|exists:App\Models\Customer,id',
             'customer_name' => 'required',

@@ -50,9 +50,19 @@ class PickupOrderController extends Controller
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('pickup_orders.created_at', 'DESC');
-        return DataTables::eloquent($data)
-            ->addIndexColumn()
-            ->make(true);
+        $dataTable = DataTables::eloquent($data)->addIndexColumn();
+        // add items column
+        if ($req->has('with_items') && $req->with_items == 'true')
+            $dataTable->addColumn('items', function ($data) {
+                $arr = [];
+                if ($data->order) {
+                    foreach ($data->order->orderDetails as $index => $value) {
+                        array_push($arr, "$value->quantity x $value->product_name");
+                    }
+                }
+                return $arr;
+            });
+        return $dataTable->make(true);
     }
 
     // fetch
