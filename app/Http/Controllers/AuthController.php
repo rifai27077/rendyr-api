@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\AuthHelper;
 use App\Helpers\Constant;
 use App\Helpers\EmailActivationHelper;
+use App\Http\Requests\NewRegisterRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\SignInRequest;
 use App\Models\User;
@@ -25,6 +26,13 @@ class AuthController extends Controller
             'company_id' => $arr['user']->outlet->company_id ?? '',
             'unique' => $arr['activation']->token,
         ]);
+    }
+
+    // new register
+    public function newRegister(NewRegisterRequest $req)
+    {
+        $user = User::where('email', $req->email)->first();
+        return AuthHelper::newRegister($req, $user);        
     }
 
     // sign in

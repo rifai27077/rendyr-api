@@ -123,7 +123,7 @@ class CompanyController extends Controller
                 return date('d-m-Y H:i', strtotime($data->used_date));
             })
             ->addColumn('outlet_name', function ($data) {
-                return $data->outletMembers->name ?? '';
+                return $data->outletMember->name ?? '';
             })
             ->editColumn('fee', function ($data) {
                 return number_format($data->fee, 0, '.', '.');
@@ -132,7 +132,7 @@ class CompanyController extends Controller
                 return number_format($data->total_fee, 0, '.', '.');
             })
             ->make(true);
-    }
+    }    
 
     // add new outlet
     public function storeOutlet(CreateNewOutletRequest $req)

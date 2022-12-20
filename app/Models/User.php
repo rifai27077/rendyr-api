@@ -55,7 +55,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     }
 
     public function role() {
-        return $this->hasOneThrough(Role::class, UserXRole::class, 'role_id', 'id', 'id', 'user_id');
+        return $this->hasOneThrough(Role::class, UserXRole::class, 'user_id', 'id', 'id', 'role_id');        
     }
 
     public function payroll()

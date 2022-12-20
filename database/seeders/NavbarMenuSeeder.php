@@ -15,11 +15,7 @@ class NavbarMenuSeeder extends Seeder
      */
     public function run()
     {
-        NavbarMenu::truncate();
-
-        $db = new NavbarMenu;
-        $db->menu_id = 2;
-        $db->save();
+        NavbarMenu::truncate();        
 
         $db = new NavbarMenu;
         $db->menu_id = 63;
@@ -31,10 +27,6 @@ class NavbarMenuSeeder extends Seeder
 
         $db = new NavbarMenu;
         $db->menu_id = 6;
-        $db->save();
-
-        $db = new NavbarMenu;
-        $db->menu_id = 11;
         $db->save();
 
         $db = new NavbarMenu;
