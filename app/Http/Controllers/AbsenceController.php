@@ -129,7 +129,7 @@ class AbsenceController extends Controller
         $filePath = $this->defaultFilePath;
         // insert presence data
         if (!$todayPresence) {
-            $imageName = "absence-" . time() . "-" . $user->name . "-presence" . $image->getClientOriginalExtension();
+            $imageName = "absence-" . time() . "-" . $user->name . "-presence" . "." . $image->getClientOriginalExtension();
             $filePath = AbsenceHelper::uploadImage($imageName, $compressedImg);
             $absence = new Absence;
             $absence->outlet_id = $req->outlet_id;
@@ -144,7 +144,7 @@ class AbsenceController extends Controller
                 return response()->json([
                     'message' => 'Kehadiran anda sudah lengkap untuk hari ini'
                 ], 202);
-            $imageName = "absence-" . time() . "-" . $user->name . "-leave" . $image->getClientOriginalExtension();
+            $imageName = "absence-" . time() . "-" . $user->name . "-leave" . "." . $image->getClientOriginalExtension();
             $filePath = AbsenceHelper::uploadImage($imageName, $compressedImg);
             $todayPresence->return_time = date('H:i:s');
             $todayPresence->return_image = $filePath;
