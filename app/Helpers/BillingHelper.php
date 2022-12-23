@@ -53,34 +53,34 @@ class BillingHelper
     // Outlet Subscription Status
     public static function outletStatus($outlet_id)
     {
-        $response = [];
-        // Check is Outlet been subscribe
+        $response = [];        
         $isSubscribe = Billing::where([
             ['outlet_id', $outlet_id],
             ['workstate_id', 14]
-        ]);
-        $isSubscribe->count() != 0 ? $subscribe = true : $subscribe = false;
-        // day to outlet end_date
-        $dayDiff = BillingHelper::getEndDate($outlet_id, $subscribe);
-        if (!$subscribe) { // Not Subscribed
+        ])->orderByDesc('created_at', 'DESC')->first();
+        $isSubscribe ? $subscribe = true : $subscribe = false;
+        // get day to outlet end_date
+        $dayDiff = BillingHelper::getEndDate($outlet_id, $subscribe);        
+        if (!$subscribe) { // not subscribed
             if ($dayDiff == 0) {
-                $message = 'Masa coba gratis akan berakhir hari ini';
+                // $message = 'Masa coba gratis akan berakhir hari ini';
+                $message = 'Anda belum berlangganan';
             } else if ($dayDiff < 0) {
-                $message = 'Masa coba gratis sudah berakhir';
+                // $message = 'Masa coba gratis sudah berakhir';
+                $message = 'Anda belum berlangganan';
             } else {
-                $message = 'Anda sedang dalam masa coba gratis dan tersisa ' . $dayDiff . ' Hari';
-            }
-            $outletMessage = 'Mode Gratis';
+                // $message = 'Anda sedang dalam masa coba gratis dan tersisa ' . $dayDiff . ' Hari';
+                $message = '';
+            }            
             $response = [
-                'status' => 'trial',
+                'status' => 'ended',
                 'day_diff' => $dayDiff,
                 'message' => $message,
-                'outlet_message' => $outletMessage,
+                'outlet_message' => 'Belum Berlangganan',
             ];
-        } else if ($subscribe) { // Subscribed
-            $isSubscribe = $isSubscribe->orderByDesc('created_at', 'DESC')->first();
+        } else if ($subscribe) { // has subscribed      
             if ($dayDiff > 0) {
-                if ($isSubscribe->workstate_id == 12) {
+                if ($isSubscribe->workstate_id == 12) { // has pending billing
                     $response = [
                         'status' => 'unpaid',
                         'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
@@ -88,18 +88,18 @@ class BillingHelper
                         'billing_id' => $isSubscribe->id,
                         'package' => SubscriptionPackage::whereId($isSubscribe->subscription_package_id)->first(),
                         'workstate_id' => $isSubscribe->workstate_id,
-                        'outlet_message' => 'Mode Gratis'
+                        'outlet_message' => 'Belum Berlangganan'
                     ];
-                } else if ($isSubscribe->workstate_id == 13) {
+                } else if ($isSubscribe->workstate_id == 13) { // unused for now
                     $response = [
                         'status' => 'paid',
                         'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
                         'day_diff' => $dayDiff,
                         'package' => SubscriptionPackage::whereId($isSubscribe->subscription_package_id)->first(),
                         'workstate_id' => $isSubscribe->workstate_id,
-                        'outlet_message' => 'Mode Gratis'
+                        'outlet_message' => 'Belum Berlangganan'
                     ];
-                } else if ($isSubscribe->workstate_id == 14) {
+                } else if ($isSubscribe->workstate_id == 14) { // subscribe done and running
                     $response = [
                         'status' => 'confirmed',
                         'message' => 'Voucher langganan anda tersisa ' . $dayDiff . ' hari',
@@ -110,28 +110,34 @@ class BillingHelper
                     ];
                 }
             } else {
-                if ($dayDiff == 0) {
-                    $response = [
-                        'status' => 'grace-period',
-                        'day_diff' => $dayDiff,
-                        'message' => 'Masa Toleransi Akan Berakhir Hari Ini',
-                        'outlet_message' => 'Masa Toleransi'
-                    ];
-                } else if ($dayDiff > 0) {
-                    $response = [
-                        'status' => 'grace-period',
-                        'day_diff' => $dayDiff,
-                        'message' => 'Masa Berlangganan Sudah Berakhir, Masa Toleransi Tersisa ' . $dayDiff . ' Hari',
-                        'outlet_message' => 'Masa Toleransi'
-                    ];
-                } else {
-                    $response = [
-                        'status' => 'ended',
-                        'day_diff' => $dayDiff,
-                        'message' => 'Masa Berlangganan Sudah Berakhir',
-                        'outlet_message' => 'Masa Berlangganan'
-                    ];
-                }
+                $response = [
+                    'status' => 'ended',
+                    'day_diff' => $dayDiff,
+                    'message' => 'Masa Berlangganan Sudah Berakhir',
+                    'outlet_message' => 'Belum Berlangganan'
+                ];
+                // if ($dayDiff == 0) {
+                //     $response = [
+                //         'status' => 'grace-period',
+                //         'day_diff' => $dayDiff,
+                //         'message' => 'Masa Toleransi Akan Berakhir Hari Ini',
+                //         'outlet_message' => 'Masa Toleransi'
+                //     ];
+                // } else if ($dayDiff > 0) {
+                //     $response = [
+                //         'status' => 'grace-period',
+                //         'day_diff' => $dayDiff,
+                //         'message' => 'Masa Berlangganan Sudah Berakhir, Masa Toleransi Tersisa ' . $dayDiff . ' Hari',
+                //         'outlet_message' => 'Masa Toleransi'
+                //     ];
+                // } else {
+                //     $response = [
+                //         'status' => 'ended',
+                //         'day_diff' => $dayDiff,
+                //         'message' => 'Masa Berlangganan Sudah Berakhir',
+                //         'outlet_message' => 'Masa Berlangganan'
+                //     ];
+                // }
             }
         }
         // Return Response

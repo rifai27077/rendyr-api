@@ -150,6 +150,7 @@ $api->version('v1', function ($api) {
 
             // companycontroller
             $api->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
+            $api->post('/company/validate-referal-code', 'CompanyController@validateReferalCode');
             $api->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
             $api->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
             $api->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');

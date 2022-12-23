@@ -32,6 +32,11 @@ class AuthController extends Controller
     public function newRegister(NewRegisterRequest $req)
     {
         $user = User::where('email', $req->email)->first();
+        if ($user)        
+            return response()->json([
+                'title' => "user-already-exist",
+                'message' => "Email ini sudah terdaftar, apakah anda ingin login menggunakan akun ini?"
+            ]);
         return AuthHelper::newRegister($req, $user);        
     }
 
