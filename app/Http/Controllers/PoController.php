@@ -41,9 +41,17 @@ class PoController extends Controller
                 $data = $data->where('stock_journals.in_out', 1);
         }
         // filter periode
-        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
-            $data = $data->whereDate('stock_journals.created_at', '>=', $req->startDate)
-                ->whereDate('stock_journals.created_at', '<=', $req->endDate);
+        // if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
+        //     $data = $data->whereDate('stock_journals.created_at', '>=', $req->startDate)
+        //         ->whereDate('stock_journals.created_at', '<=', $req->endDate);
+
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
+            $data = $data->whereDate('stock_journals.created_at', '>=', $req->startDate)->whereDate('stock_journals.created_at', '<=', $req->endDate);
+        } else {
+            $data = $data->WhereDate('stock_journals.created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+            $data = $data->WhereDate('stock_journals.created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+        }
+
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('stock_journals.created_at', 'DESC');

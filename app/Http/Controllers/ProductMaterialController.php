@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProductMaterialRequest;
 use App\Models\Inventory;
+use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductMaterial;
 use Illuminate\Http\Request;
@@ -53,6 +54,9 @@ class ProductMaterialController extends Controller
                     return false;
                 }
             })
+            // ->addColumn('product_name', function ($data) {
+            //     // $d = OrderDetail::where('order_id',$data->reference_id)->first()
+            // })
             ->make(true);
     }
 
@@ -233,7 +237,14 @@ class ProductMaterialController extends Controller
     // fetch id & name only
     public function fetchName(Request $req)
     {
-        $data = ProductMaterial::select('id', 'name')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        $data = ProductMaterial::has('inventory')
+            ->select('id', 'name')
+            ->where([
+                ['product_materials.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['product_materials.is_retail', 0],
+                ['product_materials.is_bundle', 0],
+            ])
+            ->get();
         return response()->json($data);
     }
 
@@ -316,5 +327,4 @@ class ProductMaterialController extends Controller
         // response
         return response()->json($data);
     }
-
 }
