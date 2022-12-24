@@ -95,6 +95,25 @@ class CompanyController extends Controller
         ], 200);
     }
 
+    // validate referal code
+    public function validateReferalCode(Request $req)
+    {
+        if (!$req->has('referal_code'))
+            return response()->json([
+                'title' => 'exception',
+                'message' => 'referal code required'
+            ], 422);
+        $company = Company::where('owner_referal_code', $req->referal_code)->first();
+        if (!$company)
+            return response()->make('', 204);
+        // response
+        return response()->json([
+            'has_referal_discount' => 1,
+            'referal_owner_company_id' => $company->id,
+            'referal_code' => $company->owner_referal_code
+        ], 200);
+    }
+
     // check has referal discount
     public function getHasReferalDiscount($id, $outletId)
     {
@@ -123,7 +142,7 @@ class CompanyController extends Controller
                 return date('d-m-Y H:i', strtotime($data->used_date));
             })
             ->addColumn('outlet_name', function ($data) {
-                return $data->outletMembers->name ?? '';
+                return $data->outletMember->name ?? '';
             })
             ->editColumn('fee', function ($data) {
                 return number_format($data->fee, 0, '.', '.');
@@ -264,5 +283,4 @@ class CompanyController extends Controller
             'message' => 'Berhasil Mengubah Outlet'
         ]);
     }
-
 }

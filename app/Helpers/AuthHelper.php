@@ -4,8 +4,16 @@ namespace App\Helpers;
 
 use App\Models\User;
 use App\Helpers\BillingHelper;
+use App\Http\Requests\NewRegisterRequest;
+use App\Models\Company;
+use App\Models\EmailActivationCode;
+use App\Models\Outlet;
+use App\Models\UserXRole;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AuthHelper
 {
@@ -15,49 +23,172 @@ class AuthHelper
     {
         $expired = false;
         $user = User::where('email', $email)->first();
-        if (!$user) {
+        if (!$user)
             return response()->json([
                 'title' => 'error',
                 'message' => 'Email tidak terdaftar',
             ], 422);
-        }
         // set fcm token
-        if ($req->has('fcm_token') && $req->fcm_token != "" && $req->fcm_token != $user->fcm_token) {
+        if ($req->has('fcm_token') && $req->fcm_token != "" && $req->fcm_token != $user->fcm_token)
             AuthHelper::setFcmToken($req->fcm_token ?? "", $user);
-        }
         // get subscribe status
         $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
         $dayDiff = $subscriptionStatus['day_diff'];
-        if ($user->is_active == 0) {
+        // check is account active
+        if ($user->is_active == 0)
             return response()->json([
                 'title' => 'error',
                 'message' => 'Akun Belum Diaktivasi',
             ], 422);
-        }
-        if ($dayDiff < 0) {
-            $expired = true;
-        }
         // verify password
-        if (Hash::check($password, $user->password)) {
-            $activePeriod = 0;
-            $token = $user->createToken('KasairToken');
-            if ($firstTime == Constant::$AUTH_LOGIN) {
-                // update product rate
-                ProductHelper::rated($user->outlet_id);
-                // decrease voucher usage
-                UsageHelper::decreaseSubscribeVoucher($user);
-                if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR) {
-                    $activePeriod = $user->outlet->active_period ?? 0;
-                }
+        if (!Hash::check($password, $user->password))
+            return response()->json([
+                'title' => 'error',
+                'message' => 'Password tidak valid',
+            ], 422);
+        if ($dayDiff < 0) $expired = true;
+        $activePeriod = 0;
+        $token = $user->createToken('KasairToken');
+        if ($firstTime == Constant::$AUTH_LOGIN) {
+            // update product rate
+            ProductHelper::rated($user->outlet_id);
+            // decrease voucher usage
+            UsageHelper::decreaseSubscribeVoucher($user);
+            if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR) {
+                $activePeriod = $user->outlet->active_period ?? 0;
             }
+        }
+        $accessableMenuDir = MenuHelper::getAccessableMenuDir($user->userXRole->role_id, $user->outlet_id);
+        $sidebarMenu = MenuHelper::getSidebar($user->userXRole->role_id, $user->outlet_id);
+        $navbarMenu = MenuHelper::getNavbar($user->userXRole->role_id, $user->outlet_id);
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Sign In Berhasil',
+            'outlet_count' => $user->company->getOutletCount(),
+            'token' => $token->accessToken,
+            'user_id' => $user->id,
+            'user_image' => $user->profile_image,
+            'user_name' => explode(" ", $user->name)[0],
+            'user_email' => $user->email,
+            'user_role_id' => $user->userXRole->role_id,
+            'user_role_name' => $user->userXRole->role->name,
+            'outlet_id' => $user->outlet_id,
+            'outlet_name' => $user->outlet->name,
+            'outlet_phone' => $user->outlet->phone,
+            'outlet_address' => $user->outlet->address,
+            'outlet_qr_code_url' => $user->outlet->qr_code_url,
+            'struct_id' => $user->outlet->struct_id,
+            'struct_image' => $user->outlet->struct_image,
+            'tax' => $user->outlet->enable_tax,
+            'tax_amount' => $user->outlet->tax_amount,
+            'back_office_tax' => $user->outlet->back_office_enable_tax,
+            'back_office_tax_amount' => $user->outlet->back_office_tax_amount,
+            'membership_discount' => $user->outlet->membership_discount,
+            'is_open' => $user->outlet->is_open,
+            'end_date' => $user->outlet->end_date,
+            'company_id' => $user->outlet->company_id,
+            'expired' => $expired,
+            'active_period' => $activePeriod,
+            'feature_setting' => $user->outlet->feature_setting,
+            'feature_preset' => $user->outlet->feature_preset ?? 1,
+            'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
+            'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
+            'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
+            'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : ''
+        ]);
+    }
+
+    // new register
+    public static function newRegister(NewRegisterRequest $req, User $email)
+    {
+        return DB::transaction(function () use ($req, $email) {
+            if ($email == null) {
+                $company = new Company();
+                $outlet = new Outlet();
+                $user = new User;
+                $userXRole = new UserXRole();
+                $activation = new EmailActivationCode();
+            } else {
+                $outlet = Outlet::find($email->outlet_id);
+                $company = Company::find($outlet->company_id);
+                $user = $email;
+                $userXRole = UserXRole::where('user_id', $email->id)->first();
+                $activation = EmailActivationCode::where('user_id', $user->id)->first();
+            }
+            // create company
+            $company->name = '';
+            $company->description = '';
+            if (!$email) $company->owner_referal_code = EmailActivationHelper::generateCompanyReferalCode();
+            $company->save();
+            // create outlet
+            $dateStart = date('Y-m-d');
+            $outlet->company_id = $company->id;
+            $outlet->struct_id = 1;
+            $outlet->name = "";
+            $outlet->description = "";
+            $outlet->store_type = "";
+            if (!$email) {
+                $outlet->code = '00001';
+                $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
+            }
+            $outlet->is_open = 1;
+            $outlet->phone = "";
+            $outlet->start_date = $dateStart;
+            $outlet->end_date = $dateStart;
+            $outlet->marque = "";
+            $outlet->website_image = EmailActivationHelper::setWebsiteImages();
+            $outlet->feature_setting = EmailActivationHelper::setfeatureSettings();
+            $outlet->feature_preset = 1;
+            $outlet->save();
+            // create outlet menu access
+            EmailActivationHelper::setOutletMenuAccess($outlet);
+            // create expense categories
+            ExpenseCategoryHelper::insertPredefinedData($outlet->id);
+            // create outlet x uom
+            OutletXUomHelper::insertPredefinedData($outlet->id);
+            // create user, owner account
+            if (!$email) {
+                $user->password = $req->password;
+                $user->profile_image = 'kasair/image/profile/default-profile.svg';
+            }
+            $user->is_owner = 1;
+            $user->absence_pin = random_int(100000, 999999);
+            $user->outlet_id = $outlet->id;
+            $user->name = $req->name;
+            $user->email = $req->email;
+            $user->phone = $req->phone;
+            $user->description = 'Akun ' . $req->name;
+            $user->save();
+            // create account role
+            $userXRole->outlet_id = $outlet->id;
+            $userXRole->user_id = $user->id;
+            $userXRole->role_id = 1;
+            $userXRole->save();
+            // create activation code
+            $time = date('Y-m-d H:i');
+            $expiredAt = date('Y-m-d H:i', strtotime($time .  ' + 60 minutes'));
+            $activation->email = $req->email;
+            $activation->company_id = $company->id;
+            $activation->outlet_id = $outlet->id;
+            $activation->user_id = $user->id;
+            $activation->expired_at = $expiredAt;
+            $activation->token = Str::random(12);
+            $activation->code = Str::random(6);
+            $activation->save();
+            // return response            
+            $token = $user->createToken('KasairToken');
             $accessableMenuDir = MenuHelper::getAccessableMenuDir($user->userXRole->role_id, $user->outlet_id);
             $sidebarMenu = MenuHelper::getSidebar($user->userXRole->role_id, $user->outlet_id);
             $navbarMenu = MenuHelper::getNavbar($user->userXRole->role_id, $user->outlet_id);
+            // get subscribe status
+            $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
             return response()->json([
                 'title' => 'success',
                 'message' => 'Sign In Berhasil',
                 'token' => $token->accessToken,
+                'outlet_count' => 1,
                 'user_id' => $user->id,
+                'user_image' => $user->profile_image,
                 'user_name' => explode(" ", $user->name)[0],
                 'user_email' => $user->email,
                 'user_role_id' => $user->userXRole->role_id,
@@ -77,19 +208,16 @@ class AuthHelper
                 'is_open' => $user->outlet->is_open,
                 'end_date' => $user->outlet->end_date,
                 'company_id' => $user->outlet->company_id,
-                'expired' => $expired,
-                'active_period' => $activePeriod,
+                'expired' => false,
+                'active_period' => -1,
                 'feature_setting' => $user->outlet->feature_setting,
                 'feature_preset' => $user->outlet->feature_preset ?? 1,
                 'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
                 'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
                 'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
+                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : ''
             ]);
-        }
-        return response()->json([
-            'title' => 'error',
-            'message' => 'Password tidak valid',
-        ], 422);
+        });
     }
 
     // set user fcm_token
@@ -98,5 +226,4 @@ class AuthHelper
         $user->fcm_token = $fcmToken;
         $user->save();
     }
-
 }

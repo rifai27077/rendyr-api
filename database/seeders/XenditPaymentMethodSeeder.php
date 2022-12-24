@@ -90,6 +90,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->url_image = 'kasair/image/payment-method-logo/gopay.png';
         $db->code = 'GOPAY';
         $db->category = 3;
+        $db->deleted_at = date('Y-m-d H:i:s');
 
         $db->save();
 

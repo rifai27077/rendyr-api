@@ -22,7 +22,7 @@ class MenuHelper
         if (!$outletMenuAccess)
             return false;
         $access = json_decode($outletMenuAccess->access);
-        $data = MenuGroup::select('id', 'name', 'icon');
+        $data = MenuGroup::select('id', 'name', 'icon', 'is_showed');
         if ($menuGroupId) {
             $data = $data->where('id', $menuGroupId);
         }

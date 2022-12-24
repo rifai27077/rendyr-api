@@ -42,6 +42,7 @@ class OrderController extends Controller
             ->with('customer:customer_id,name,address,phone')
             ->with('customer.membership:customer_id,id')
             ->with('orderDelivery')
+            ->with('orderPickup')
             ->with('orderService')
             ->with('orderReservation');
         // filter periode
@@ -83,6 +84,21 @@ class OrderController extends Controller
                 return OrderHelper::getOrderItems($data);
             })
             ->make(true);
+    }
+
+    // get by id
+    public function getById(Request $req, $id)
+    {
+        $data = Order::whereNull('source_input')
+            ->with('orderDetails', 'payment', 'orderDelivery', 'orderService', 'orderPickup', 'orderPickup.workstate', 'orderPickup.itemType')
+            ->has('workstate')
+            ->whereHas('orderDetails.product', function (Builder $query) {
+                $query->where('selling_type_id', 1);
+            })->find($id);
+        $data->customer_email = $data->customer_id == 1 ? '-' : $data->customer_email;
+        $data->customer_phone = $data->customer_id == 1 ? '-' : $data->customer->phone ?? '';
+        $data->customer_address = $data->customer_id == 1 ? '-' : $data->customer->address ?? '';
+        return response()->json($data);
     }
 
     // fetch order
