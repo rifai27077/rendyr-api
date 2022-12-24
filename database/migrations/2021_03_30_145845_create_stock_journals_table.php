@@ -21,6 +21,7 @@ class CreateStockJournalsTable extends Migration
             $table->integer('product_material_id');
             $table->integer('source_ref');
             $table->integer('reference_id');
+            $table->integer('order_detail_id')->nullable();
 
             //
             $table->decimal('quantity', 19, 2);
