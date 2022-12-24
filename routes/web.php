@@ -86,6 +86,7 @@ $api->version('v1', function ($api) {
             // billingcontroller - TODO
             // $api->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
             // Get Unconfirmed Billing For vendor
+            $api->get('/billing/fetch', 'BillingController@fetch');
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
             $api->get('/billing/get-vendor-billing-count/', 'BillingController@getVendorBillingCount');
             // Get Detail of Billing Vendor
@@ -718,6 +719,7 @@ $api->version('v1', function ($api) {
              * Xendit Api
              */
             $api->post('/xendit/invoice/create', 'XenditController@createInvoice');
+            $api->post('/xendit/invoice/update/{billingId}', 'XenditController@updateInvoice');
 
 
             /**

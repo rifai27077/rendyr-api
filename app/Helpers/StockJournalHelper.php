@@ -41,7 +41,7 @@ class StockJournalHelper
         $stockJournal->outlet_id = $so->outlet_id;
         $stockJournal->product_material_id = $so->product_material_id;
         $stockJournal->source_ref = 1;
-        $stockJournal->reference_id = $so->id;
+        $stockJournal->reference_id = $so->id;        
         $stockJournal->quantity = $so->quantity;
         $stockJournal->unit_price = $so->unit_price;
         $stockJournal->description = $so->description;

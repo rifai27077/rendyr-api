@@ -91,6 +91,81 @@ class XenditController extends Controller
         }
     }
 
+    // update invoice on xendit
+    public function updateInvoice(Request $req, $billingId)
+    {
+        try {
+            // get subscription package
+            $package = SubscriptionPackage::whereId($req->package_id)->first();
+            $referalDiscount = 0;
+            $xenditReferalDiscount = 0;
+            // create billing
+            $data = Billing::find($billingId);
+            $data->company_id = $req->company_id;
+            if ($req->has_referal_discount == 1 && $package->id != 1) {
+                $referalDiscount = intval($package->price) * (Constant::$COMPANY_REFERAL_DISCOUNT / 100);
+                $xenditReferalDiscount = $referalDiscount * $package->days;
+                $data->is_referal_discount = 1;
+                $data->referal_owner_company_id = $req->referal_owner_company_id;
+            }
+            $data->outlet_id = $req->outlet_id;
+            $data->subscription_package_id = $package->id;
+            $data->workstate_id = 12;
+            $data->outlet_name = $req->outlet_name;
+            $data->subscription_package_name = $package->name;
+            $data->subscription_package_duration = $package->days;
+            $method = "BANK_TRANSFER";
+            if ($req->payment_method == 2) {
+                $method = "RETAIL";
+            } else if ($req->payment_method == 3) {
+                $method = "E_WALLET";
+            } else {
+                $method = "BANK_TRANSFER";
+            }
+            $data->payment_method = $method;
+            $data->payment_bank = $req->payment_bank;
+            if ($package->feature == null && $package->feature == "") {
+                $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
+            } else {
+                $data->subscription_package_price = $package->price + $req->ppn - $xenditReferalDiscount;
+            }
+            $data->tax_amount = $req->ppn;
+            $data->workstate_name = 'Unpaid';
+            $data->save();
+            // define xendit amount
+            $amountXendit = 0;
+            if (intVal($package->price_before) != 0) {
+                $amountXendit = $data->subscription_package_price;
+            } else {
+                $amountXendit = $data->subscription_package_price;
+                // $amountXendit = $package->price_before + $req->ppn - $xenditReferalDiscount;
+            }
+            // Query Data
+            Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
+            $params = [
+                'external_id' => env('XENDIT_INV') . strtotime($data->created_at),
+                'payer_email' => $req->email,
+                'description' => $package->name,
+                'amount' => $amountXendit,
+                // 'amount' => 100
+            ];
+            $createInvoice = \Xendit\Invoice::create($params);
+            // update billing
+            $bill = Billing::find($data->id);
+            $bill->xendit_invoice_id = $createInvoice['id'];
+            $bill->invoice_id = env('XENDIT_INV') . strtotime($data->created_at);
+            $bill->save();
+            // Return JSON
+            return response()->json([
+                'xendit_id' => $bill->xendit_invoice_id,
+                'id' => $bill->id
+            ]);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
     // get invoice by id
     public function getInvoice($id)
     {
@@ -156,7 +231,7 @@ class XenditController extends Controller
                 $dataDisplay['bank'] = $bill->payment_bank;
                 $dataDisplay['type'] = 1;
                 $bill->code = $vaData['account_number'];
-                $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
+                // $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
             } else if ($bill->payment_method == "RETAIL") {
                 $params = [
                     'external_id' => $data['external_id'],
@@ -173,7 +248,7 @@ class XenditController extends Controller
                 $dataDisplay['bank'] = $bill->payment_bank;
                 $dataDisplay['type'] = 2;
                 $bill->code = $vaData['payment_code'];
-                $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
+                // $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
             } else {
                 $ch = curl_init();
                 curl_setopt($ch, CURLOPT_URL, 'https://api.xendit.co/qr_codes');
@@ -209,7 +284,7 @@ class XenditController extends Controller
                     $dataDisplay['bank'] = $bill->payment_bank;
                     $dataDisplay['type'] = 3;
                     $bill->code = $vaData['qr_string'];
-                    $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
+                    // $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
                     $bill->qris_encode = $encode;
                 }
                 curl_close($ch);
@@ -230,6 +305,8 @@ class XenditController extends Controller
                 $dataDisplay['type'] = 3;
             }
         }
+        $dataDisplay['payment_method_name'] = $bill->payment_bank;
+        $dataDisplay['payment_method_image'] = $bill->xenditPaymentMethod ?? $bill->xenditPaymentMethod->url_image;
         return response()->json($dataDisplay);
     }
 

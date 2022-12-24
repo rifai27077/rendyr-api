@@ -49,7 +49,7 @@ class StockJournal extends Model
 
     public function orderDetail()
     {
-        return $this->belongsTo(OrderDetail::class, 'reference_id');
+        return $this->belongsTo(OrderDetail::class, 'order_detail_id');        
     }
 
     public function order()
