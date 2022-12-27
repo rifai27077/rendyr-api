@@ -5,6 +5,7 @@ namespace App\Helpers;
 use App\Models\User;
 use App\Helpers\BillingHelper;
 use App\Http\Requests\NewRegisterRequest;
+use App\Models\Billing;
 use App\Models\Company;
 use App\Models\EmailActivationCode;
 use App\Models\Outlet;
@@ -65,7 +66,7 @@ class AuthHelper
             'title' => 'success',
             'message' => 'Sign In Berhasil',
             'outlet_count' => $user->outlet->company->getOutletCount(),
-            'has_bill' => $user->outlet->latestBill ? 1 : 0,
+            'pending_billing_count' => BillingHelper::getPendingBillingCount($user->outlet_id),
             'token' => $token->accessToken,
             'user_id' => $user->id,
             'user_image' => $user->profile_image,
@@ -188,7 +189,7 @@ class AuthHelper
                 'message' => 'Sign In Berhasil',
                 'token' => $token->accessToken,
                 'outlet_count' => 1,
-                'has_pending_bill' => 0,
+                'pending_billing_count' => BillingHelper::getPendingBillingCount($user->outlet_id),
                 'user_id' => $user->id,
                 'user_image' => $user->profile_image,
                 'user_name' => explode(" ", $user->name)[0],
