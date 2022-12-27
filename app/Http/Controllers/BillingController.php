@@ -20,6 +20,29 @@ use Illuminate\Support\Facades\Mail;
 class BillingController extends Controller
 {
 
+    // fetch
+    public function fetch(Request $req)
+    {
+        $data = Billing::with('subscriptionPackage', 'referalOwnerCompany:id,owner_referal_code')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        // count
+        $count = $data->count();
+        // paginate
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->orderBy('created_at', 'DESC')
+                ->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->orderBy('created_at', 'DESC')
+                ->get();
+        }
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
+    }
+
     // Get Billing Info for Outlet
     public function getDataBilling($xendit_id)
     {

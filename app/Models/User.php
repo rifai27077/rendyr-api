@@ -47,7 +47,6 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         return $this->belongsTo(Outlet::class);
     }
 
-
     // Has
     public function userXRole()
     {

@@ -33,6 +33,11 @@ class Billing extends Model
         return $this->belongsTo(Company::class);
     }
 
+    public function referalOwnerCompany()
+    {
+        return $this->belongsTo(Company::class, 'referal_owner_company_id');
+    }
+
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
@@ -47,10 +52,9 @@ class Billing extends Model
     {
         return $this->belongsTo(Workstate::class);
     }
-    
+
     public function xenditPaymentMethod()
     {
-        return $this->belongsTo(XenditPaymentMethod::class,'payment_bank','code');
+        return $this->belongsTo(XenditPaymentMethod::class, 'payment_bank', 'code');
     }
-
 }

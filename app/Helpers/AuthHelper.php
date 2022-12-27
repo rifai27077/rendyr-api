@@ -64,8 +64,8 @@ class AuthHelper
         return response()->json([
             'title' => 'success',
             'message' => 'Sign In Berhasil',
-            // 'outlet_count' => $user->company->getOutletCount(),
-            'outlet_count' => 1,
+            'outlet_count' => $user->outlet->company->getOutletCount(),
+            'has_bill' => $user->outlet->latestBill ? 1 : 0,
             'token' => $token->accessToken,
             'user_id' => $user->id,
             'user_image' => $user->profile_image,
@@ -188,6 +188,7 @@ class AuthHelper
                 'message' => 'Sign In Berhasil',
                 'token' => $token->accessToken,
                 'outlet_count' => 1,
+                'has_pending_bill' => 0,
                 'user_id' => $user->id,
                 'user_image' => $user->profile_image,
                 'user_name' => explode(" ", $user->name)[0],
