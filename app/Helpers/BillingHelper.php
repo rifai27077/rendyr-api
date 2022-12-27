@@ -11,6 +11,17 @@ use Carbon\Carbon;
 class BillingHelper
 {
 
+    // get pending billing count by outlet id
+    public static function getPendingBillingCount($outletId)
+    {
+        return Billing::select('id', 'outlet_id', 'end_date', 'workstate_id')
+            ->where([
+                ['end_date', '>=', date('Y-m-d')],
+                ['outlet_id', $outletId],
+                ['workstate_id', 12],
+            ])->count();
+    }
+
     // Get day between now and outlet end_date
     public static function getEndDate($outlet_id, $subscribe)
     {
@@ -49,18 +60,17 @@ class BillingHelper
         }
     }
 
-
     // Outlet Subscription Status
     public static function outletStatus($outlet_id)
     {
-        $response = [];        
+        $response = [];
         $billing = Billing::where([
             ['outlet_id', $outlet_id],
             ['workstate_id', 14]
         ])->orderByDesc('created_at', 'DESC')->first();
         $billing ? $subscribe = true : $subscribe = false;
         // get day to outlet end_date
-        $dayDiff = BillingHelper::getEndDate($outlet_id, $subscribe);        
+        $dayDiff = BillingHelper::getEndDate($outlet_id, $subscribe);
         if (!$subscribe) { // not subscribed
             if ($dayDiff == 0) {
                 // $message = 'Masa coba gratis akan berakhir hari ini';
@@ -71,12 +81,12 @@ class BillingHelper
             } else {
                 // $message = 'Anda sedang dalam masa coba gratis dan tersisa ' . $dayDiff . ' Hari';
                 $message = '';
-            }            
+            }
             $response = [
                 'status' => 'ended',
                 'day_diff' => $dayDiff,
                 'message' => $message,
-                'outlet_message' => 'Belum Berlangganan',                
+                'outlet_message' => 'Belum Berlangganan',
             ];
         } else if ($subscribe) { // has subscribed      
             if ($dayDiff > 0) {
@@ -88,7 +98,7 @@ class BillingHelper
                         'billing_id' => $billing->id,
                         'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
                         'workstate_id' => $billing->workstate_id,
-                        'outlet_message' => 'Belum Berlangganan',                        
+                        'outlet_message' => 'Belum Berlangganan',
                     ];
                 } else if ($billing->workstate_id == 13) { // unused for now
                     $response = [
@@ -97,7 +107,7 @@ class BillingHelper
                         'day_diff' => $dayDiff,
                         'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
                         'workstate_id' => $billing->workstate_id,
-                        'outlet_message' => 'Belum Berlangganan',                        
+                        'outlet_message' => 'Belum Berlangganan',
                     ];
                 } else if ($billing->workstate_id == 14) { // subscribe done and running
                     $response = [
@@ -106,7 +116,7 @@ class BillingHelper
                         'day_diff' => $dayDiff,
                         'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
                         'workstate_id' => $billing->workstate_id,
-                        'outlet_message' => 'Masa Berlangganan',                        
+                        'outlet_message' => 'Masa Berlangganan',
                     ];
                 }
             } else {
@@ -114,7 +124,7 @@ class BillingHelper
                     'status' => 'ended',
                     'day_diff' => $dayDiff,
                     'message' => 'Masa Berlangganan Sudah Berakhir',
-                    'outlet_message' => 'Belum Berlangganan',                    
+                    'outlet_message' => 'Belum Berlangganan',
                 ];
                 // if ($dayDiff == 0) {
                 //     $response = [
@@ -161,5 +171,4 @@ class BillingHelper
             $data->save();
         }
     }
-
 }
