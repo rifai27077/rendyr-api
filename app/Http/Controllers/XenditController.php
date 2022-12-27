@@ -57,7 +57,7 @@ class XenditController extends Controller
             }
             $data->tax_amount = $req->ppn;
             $data->workstate_name = 'Unpaid';
-            // $data->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
+            $data->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
             $data->save();
             // define xendit amount
             $amountXendit = 0;
@@ -216,7 +216,7 @@ class XenditController extends Controller
         // get xendit
         Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
         $data = \Xendit\Invoice::retrieve($id);
-        if ($bill->code == null && $bill->end_date == null) {
+        if ($bill->code == null) {
             if ($bill->payment_method == "BANK_TRANSFER") {
                 $params = [
                     'external_id' => $data['external_id'],
@@ -234,7 +234,8 @@ class XenditController extends Controller
                 $dataDisplay['bank'] = $bill->payment_bank;
                 $dataDisplay['type'] = 1;
                 $bill->code = $vaData['account_number'];
-                // $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
+                if ($bill->end_date == null)
+                    $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
             } else if ($bill->payment_method == "RETAIL") {
                 $params = [
                     'external_id' => $data['external_id'],
@@ -251,7 +252,8 @@ class XenditController extends Controller
                 $dataDisplay['bank'] = $bill->payment_bank;
                 $dataDisplay['type'] = 2;
                 $bill->code = $vaData['payment_code'];
-                // $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
+                if ($bill->end_date == null)
+                    $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
             } else {
                 $ch = curl_init();
                 curl_setopt($ch, CURLOPT_URL, 'https://api.xendit.co/qr_codes');
@@ -286,7 +288,8 @@ class XenditController extends Controller
                     $dataDisplay['bank'] = $bill->payment_bank;
                     $dataDisplay['type'] = 3;
                     $bill->code = $vaData['qr_string'];
-                    // $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
+                    if ($bill->end_date == null)
+                        $bill->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
                     $bill->qris_encode = $encode;
                 }
                 curl_close($ch);
