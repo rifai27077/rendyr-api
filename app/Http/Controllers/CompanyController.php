@@ -103,8 +103,10 @@ class CompanyController extends Controller
                 'title' => 'exception',
                 'message' => 'referal code required'
             ], 422);
-        $company = Company::where('owner_referal_code', $req->referal_code)->first();
-        if (!$company)
+        $company = Company::select('id', 'owner_referal_code')
+            ->whereRaw("BINARY `owner_referal_code`= ?", [$req->referal_code])
+            ->first();
+        if (!$company || $company->owner_referal_code == "")
             return response()->make('', 204);
         // response
         return response()->json([
