@@ -64,7 +64,8 @@ class AuthHelper
         return response()->json([
             'title' => 'success',
             'message' => 'Sign In Berhasil',
-            'outlet_count' => $user->company->getOutletCount(),
+            // 'outlet_count' => $user->company->getOutletCount(),
+            'outlet_count' => 1,
             'token' => $token->accessToken,
             'user_id' => $user->id,
             'user_image' => $user->profile_image,

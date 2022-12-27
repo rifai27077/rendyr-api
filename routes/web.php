@@ -941,7 +941,6 @@ $api->version('v1', function ($api) {
             $api->get('/subscription-packages', 'SubscriptionPackageController@index');
             // Fetch Data
             $api->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
-            $api->get('/subscription-packages/fetch-new', 'SubscriptionPackageController@fetchSubsData');
             $api->get('/subscription-packages/fetch-free', 'SubscriptionPackageController@fetchFree');
             // Fetch Hardware
             $api->get('/subscription-packages/fetch-hardware', 'SubscriptionPackageController@fetchHardware');
@@ -956,6 +955,12 @@ $api->version('v1', function ($api) {
             $api->get('/subscription-package/{id}', 'SubscriptionPackageController@get');
             // Delete Data
             $api->delete('/subscription-package/{id}', 'SubscriptionPackageController@delete');
+
+            // new package
+            // for pra registration package
+            $api->get('/subscription-packages/fetch-new', 'SubscriptionPackageController@fetchSubsData');
+            // for contionuing subscribe
+            $api->get('/subscription-packages/fetch-regular', 'SubscriptionPackageController@fetchRegular');
 
 
             /**
