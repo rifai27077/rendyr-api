@@ -54,9 +54,6 @@ class ProductMaterialController extends Controller
                     return false;
                 }
             })
-            // ->addColumn('product_name', function ($data) {
-            //     // $d = OrderDetail::where('order_id',$data->reference_id)->first()
-            // })
             ->make(true);
     }
 

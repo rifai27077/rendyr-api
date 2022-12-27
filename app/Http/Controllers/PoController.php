@@ -66,6 +66,13 @@ class PoController extends Controller
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
+            ->addColumn('product_name', function ($data) {
+                if ($data->orderDetail != null) {
+                    return $data->orderDetail->product_name;
+                }
+
+                return "";
+            })
             ->editColumn('total_amount', function ($data) {
                 $total_amount = $data->unit_price * $data->quantity;
                 return 'Rp ' . number_format($total_amount);
