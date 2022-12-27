@@ -21,7 +21,7 @@ class XenditController extends Controller
     {
         try {
             // get subscription package
-            $package = SubscriptionPackage::whereId($req->package_id)->first();
+            $package = SubscriptionPackage::find($req->package_id);
             $referalDiscount = 0;
             $xenditReferalDiscount = 0;
             // create billing
@@ -50,12 +50,14 @@ class XenditController extends Controller
             $data->payment_method = $method;
             $data->payment_bank = $req->payment_bank;
             if ($package->feature == null && $package->feature == "") {
-                $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
+                // $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
+                $data->subscription_package_price = $package->price_before + $req->ppn - $xenditReferalDiscount;
             } else {
                 $data->subscription_package_price = $package->price + $req->ppn - $xenditReferalDiscount;
             }
             $data->tax_amount = $req->ppn;
             $data->workstate_name = 'Unpaid';
+            // $data->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
             $data->save();
             // define xendit amount
             $amountXendit = 0;
@@ -96,7 +98,7 @@ class XenditController extends Controller
     {
         try {
             // get subscription package
-            $package = SubscriptionPackage::whereId($req->package_id)->first();
+            $package = SubscriptionPackage::find($req->package_id);
             $referalDiscount = 0;
             $xenditReferalDiscount = 0;
             // create billing
@@ -125,7 +127,8 @@ class XenditController extends Controller
             $data->payment_method = $method;
             $data->payment_bank = $req->payment_bank;
             if ($package->feature == null && $package->feature == "") {
-                $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
+                // $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
+                $data->subscription_package_price = $package->price_before + $req->ppn - $xenditReferalDiscount;
             } else {
                 $data->subscription_package_price = $package->price + $req->ppn - $xenditReferalDiscount;
             }
@@ -167,7 +170,7 @@ class XenditController extends Controller
     }
 
     // get invoice by id
-    public function getInvoice($id)
+    public function getInvoice(Request $req, $id)
     {
         $dataDisplay = [
             "code" => "",
@@ -275,7 +278,6 @@ class XenditController extends Controller
                     }
                 } else {
                     $encode = base64_encode(QrCode::format('png')->size(400)->generate($vaData['qr_string']));
-                    // dd($vaData['qr_string']);
                     $dataDisplay['code'] = $vaData['qr_string'];
                     $dataDisplay['name'] = $vaData['external_id'];
                     $dataDisplay['amount'] = $vaData['amount'];
@@ -306,7 +308,8 @@ class XenditController extends Controller
             }
         }
         $dataDisplay['payment_method_name'] = $bill->payment_bank;
-        $dataDisplay['payment_method_image'] = $bill->xenditPaymentMethod ?? $bill->xenditPaymentMethod->url_image;
+        $paymentMethodImage = $bill->xenditPaymentMethod ? $bill->xenditPaymentMethod->url_image : '';
+        $dataDisplay['payment_method_image'] = $paymentMethodImage;
         return response()->json($dataDisplay);
     }
 
@@ -453,5 +456,4 @@ class XenditController extends Controller
             return response()->json('Forbidden', 403); // if KSR-TOKEN not send
         }
     }
-
 }
