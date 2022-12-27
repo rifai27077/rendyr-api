@@ -25,6 +25,9 @@ class BillingController extends Controller
     {
         $data = Billing::with('subscriptionPackage', 'referalOwnerCompany:id,owner_referal_code')
             ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        // filter
+        if ($req->has('workstate_id') && $req->workstate_id != '')
+            $data = $data->where('workstate_id', $req->workstate_id);
         // count
         $count = $data->count();
         // paginate
@@ -40,6 +43,15 @@ class BillingController extends Controller
         return response()->json([
             'total_row' => $count,
             'data' => $data
+        ]);
+    }
+
+    // get pending billing count by outlet id
+    public function getPendingBillingCountByOutletId(Request $req)
+    {
+        $count = BillingHelper::getPendingBillingCount($req->has('outlet_id') ? $req->outlet_id : 0);
+        return response()->json([
+            'count' => $count
         ]);
     }
 
