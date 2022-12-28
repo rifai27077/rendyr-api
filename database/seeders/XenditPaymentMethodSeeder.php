@@ -82,7 +82,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->url_image = 'kasair/image/payment-method-logo/dana.png';
         $db->code = 'DANA';
         $db->category = 3;
-
+        $db->order = 5;
         $db->save();
 
         $db = new XenditPaymentMethod;
@@ -90,8 +90,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->url_image = 'kasair/image/payment-method-logo/gopay.png';
         $db->code = 'GOPAY';
         $db->category = 3;
-        $db->deleted_at = date('Y-m-d H:i:s');
-
+        $db->order = 3;
         $db->save();
 
         $db = new XenditPaymentMethod;
@@ -99,7 +98,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->url_image = 'kasair/image/payment-method-logo/linkaja.png';
         $db->code = 'LINKAJA';
         $db->category = 3;
-
+        $db->order = 6;
         $db->save();
 
         $db = new XenditPaymentMethod;
@@ -107,7 +106,7 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->url_image = 'kasair/image/payment-method-logo/ovo.png';
         $db->code = 'OVO';
         $db->category = 3;
-
+        $db->order = 2;
         $db->save();
 
         $db = new XenditPaymentMethod;
@@ -115,14 +114,15 @@ class XenditPaymentMethodSeeder extends Seeder
         $db->url_image = 'kasair/image/payment-method-logo/shopeepay.png';
         $db->code = 'SHOPEEPAY';
         $db->category = 3;
-
+        $db->order = 4;
         $db->save();
+
         $db = new XenditPaymentMethod;
         $db->payment_method_name = 'QRIS';
         $db->url_image = 'kasair/image/payment-method-logo/qris.png';
         $db->code = 'QRIS';
         $db->category = 3;
-
+        $db->order = 1;
         $db->save();
     }
 }
