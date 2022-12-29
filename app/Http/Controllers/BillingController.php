@@ -119,8 +119,12 @@ class BillingController extends Controller
             $data = Billing::where('outlet_id', $outlet_id);
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+                $data = $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
             }
+
+            // else{
+            //     $data = $data->whereBetween('end_date', [Carbon::now()->subDay(7)->format('Y-m-d H:i:s'),Carbon::now()->addDay(1)->format('Y-m-d H:i:s')]);
+            // }
 
             // Generate DataTable
             return DataTables::of($data->orderBy('end_date', 'DESC')->get())

@@ -551,6 +551,8 @@ $api->version('v1', function ($api) {
             $api->delete('/outlet/{id}', 'OutletController@delete');
             $api->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
             $api->get('/outlet/get-closing/{outletId}/{closingId}', 'OutletController@getClosing');
+            $api->get('/outlet/get-closing-detail/{outletId}/{closingId}', 'OutletController@getClosingDetail');
+            $api->get('/outlet/get-closing-preview/{outletId}', 'OutletController@getClosingPreview');
             $api->put('/outlet/change-pin/{id}', 'OutletController@changePin');
             $api->post('/outlet/validate-pin/{id}', 'OutletController@validatePin');
             $api->put('/outlet/tax-and-discount-setting/{id}', 'OutletController@taxAndDiscountSetting');
@@ -944,7 +946,6 @@ $api->version('v1', function ($api) {
             $api->get('/subscription-packages', 'SubscriptionPackageController@index');
             // Fetch Data
             $api->get('/subscription-packages/fetch', 'SubscriptionPackageController@fetch');
-            $api->get('/subscription-packages/fetch-new', 'SubscriptionPackageController@fetchSubsData');
             $api->get('/subscription-packages/fetch-free', 'SubscriptionPackageController@fetchFree');
             // Fetch Hardware
             $api->get('/subscription-packages/fetch-hardware', 'SubscriptionPackageController@fetchHardware');
@@ -959,6 +960,12 @@ $api->version('v1', function ($api) {
             $api->get('/subscription-package/{id}', 'SubscriptionPackageController@get');
             // Delete Data
             $api->delete('/subscription-package/{id}', 'SubscriptionPackageController@delete');
+
+            // new package
+            // for pra registration package
+            $api->get('/subscription-packages/fetch-new', 'SubscriptionPackageController@fetchSubsData');
+            // for contionuing subscribe
+            $api->get('/subscription-packages/fetch-regular', 'SubscriptionPackageController@fetchRegular');
 
 
             /**

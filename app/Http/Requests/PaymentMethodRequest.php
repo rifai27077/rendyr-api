@@ -32,8 +32,8 @@ class PaymentMethodRequest extends FormRequest
     public function messages()
     {
         return [
-            'required' => 'nama tidak boleh kosong',
-            'min' => 'nama minimal 3 karakter huruf'
+            'required' => 'no. rekening tidak boleh kosong',
+            'min' => 'no. rekening minimal 3 karakter huruf'
         ];
     }
 

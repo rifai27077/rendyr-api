@@ -24,10 +24,13 @@ use App\Http\Requests\SetOutletLocationRequest;
 use App\Http\Requests\SetOutletQrCodeRequest;
 use App\Http\Requests\SetOutletTaxAndDiscountRequest;
 use App\Http\Requests\SetOutletWebsiteMarqueRequest;
+use App\Models\CashFlow;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Intervention\Image\ImageManagerStatic as Image;
+use Yajra\DataTables\DataTables;
 
 class OutletController extends Controller
 {
@@ -376,6 +379,82 @@ class OutletController extends Controller
             'is_open' => $outlet->is_open
         ]);
     }
+
+    // get closing report data
+    public function getClosingDetail($outletId, $closingId)
+    {
+        $data = SellingReportHelper::getClosingData($outletId, $closingId);
+        // $data = SellingReportHelper::getTodaySelling($outletId, $closingId);
+        // dd($data);
+
+        $data['details'] = $data['details']->transform(function ($item) {
+            $item['code'] = $item->order->code ?? '';
+
+            return $item;
+        });
+        $response = [
+            'orders' => $data,
+        ];
+        return $response;
+    }
+
+    // get closing report preview before send to email
+    public function getClosingPreview($outletId)
+    {
+        $data = SellingReportHelper::getClosingDataPreview($outletId);
+
+        $data['details'] = $data['details']->transform(function ($item) {
+            $item['code'] = $item->order->code ?? '';
+            return $item;
+        });
+
+        $cashFlowDebit = 0;
+        $cashFlow = CashFlow::where([
+            ['outlet_id', $outletId],
+        ])->whereDate('created_at', Carbon::now())->get();
+        // $actualTotalAmount = $req->actual_cash != '' ? str_replace([',', '.'], ['', ''], $req->actual_cash) : 0;
+        $cashFlowDebit = 0;
+        $cashFlowKredit = 0;
+        $cashFlowBalance = 0;
+        $iterator = 1;
+        foreach ($cashFlow as $value) {
+            if ($value->is_debit == 1) $cashFlowDebit += $value->amount;
+            else $cashFlowKredit += $value->amount;
+            if (count($cashFlow) == $iterator) {
+                $cashFlowBalance = $value->account_balance;
+            }
+            $iterator++;
+        }
+
+        $closing_data = $data['closing_data'];
+        $totalCashSelling = SellingReportHelper::getTodayCashSelling($outletId, $closing_data->time_open);
+        $totalNonCashSelling = SellingReportHelper::getTodayNonCashSelling($outletId, $closing_data->time_open);
+        $refundAmount = SellingReportHelper::getTodayRefundAmount($outletId, $closing_data->time_open);
+
+        $data['closing_data']->cash_flow_debit = $cashFlowDebit;
+        $data['closing_data']->cash_flow_kredit = $cashFlowKredit;
+        $data['closing_data']->cash_flow_balance = $cashFlowBalance;
+        $data['closing_data']->total_cash_selling = $totalCashSelling;
+        $data['closing_data']->total_non_cash_selling = $totalNonCashSelling;
+        $data['closing_data']->total_cash_balance = $totalCashSelling + $closing_data->starting_report;
+        $data['closing_data']->total_balance = $data['closing_data']->total_cash_balance + $totalNonCashSelling;
+        $data['closing_data']->total_selling_amount = $totalCashSelling + $totalNonCashSelling;
+        $data['closing_data']->refund_amount = $refundAmount;
+        $data['closing_data']->void_count = SellingReportHelper::getTodayVoidCount($outletId, $closing_data->time_open);
+        $data['closing_data']->paid_transaction_count = SellingReportHelper::getTodayPaidTransactionCount($outletId, $closing_data->time_open);
+        $data['closing_data']->unpaid_transaction_count = SellingReportHelper::getTodayUnpaidTransactionCount($outletId, $closing_data->time_open);
+        $data['closing_data']->unpaid_order_amount = SellingReportHelper::getTodayUnpaidOrderAmount($outletId, $closing_data->time_open);
+        $data['closing_data']->system_total_amount = $data['closing_data']->total_cash_balance;
+        $data['closing_data']->actual_total_amount = 0;
+        $data['closing_data']->difference = abs( $data['closing_data']->system_total_amount -  $data['closing_data']->actual_total_amount);
+
+        $response = [
+            'report_data' => $data,
+            // 'summary' => $data
+        ];
+        return $response;
+    }
+
 
     // get closing report data
     public function getClosing($outletId, $closingId)
