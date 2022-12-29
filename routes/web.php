@@ -85,7 +85,8 @@ $api->version('v1', function ($api) {
 
             // billingcontroller - TODO
             // $api->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
-            // Get Unconfirmed Billing For vendor
+            // Get Unconfirmed Billing For vendor            
+            $api->get('/billing/count-pending-billing', 'BillingController@getPendingBillingCountByOutletId');
             $api->get('/billing/fetch', 'BillingController@fetch');
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
             $api->get('/billing/get-vendor-billing-count/', 'BillingController@getVendorBillingCount');
