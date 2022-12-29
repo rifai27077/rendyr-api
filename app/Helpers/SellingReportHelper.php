@@ -326,6 +326,63 @@ class SellingReportHelper
         ];
     }
 
+    public static function getClosingDataPreview($outletId)
+    {
+        // $data = ClosingReport::find($closingId);
+        // $now = Carbon::now()->format('Y-m-d H:i:s');
+        $data = ClosingReport::orderBy('id', 'DESC')->first();
+        if (!$data) {
+            return null;
+        }
+        $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
+        // order details
+        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, order_details.*')->where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
+            $query->where('workstate_id', 2);
+            $query->where("transaction_date", ">=", $data->time_open);
+            $query->where("transaction_date", "<=", Carbon::now()->format('Y-m-d H:i:s'));
+        })->groupBy('product_id')->get();
+        $arr = [];
+        // total amount
+        // $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
+        //     ->where("transaction_date", ">=", $data->time_open)->first()->final_amount ?? 0);
+        // total non cash detail
+        array_push($arr, [
+            'label' => 'EDC',
+            'amount' => intval(Order::selectRaw('SUM(final_amount) as final_amount')
+            ->where("transaction_date", ">=", $data->time_open)
+            ->whereHas('payment', function (Builder $query) {
+                $query->where('payment_method_id', Constant::$PAYMENT_EDC);
+            })
+            ->first()->final_amount ?? 0)
+        ]);
+        // total transfer detail
+        array_push($arr, [
+            'label' => 'Transfer',
+            'amount' => intval(Order::selectRaw('SUM(final_amount) as final_amount')
+            ->where("transaction_date", ">=", $data->time_open)
+            ->whereHas('payment.paymentMethod', function (Builder $query) {
+                $query->where('outlet_id', '!=', 0);
+            })
+            ->first()->final_amount ?? 0)
+        ]);
+        foreach ($paymentMethod as $value) {
+            array_push($arr, [
+                'label' => str_replace('_', ' ', strtolower($value->name)),
+                'amount' => intval(Order::selectRaw('SUM(final_amount) as final_amount')
+                ->where("transaction_date", ">=", $data->time_open)
+                ->whereHas('payment', function (Builder $query) use ($value) {
+                    $query->where('payment_method_id', $value->id);
+                })
+                ->first()->final_amount ?? 0)
+            ]);
+        }
+        return [
+            'closing_data' => $data,
+            'details' => $orderDetails,
+            'payment_methods' => $arr,
+        ];
+    }
+
     public static function getTodayCashSelling($outletId, $timeOpen)
     {
         return intval(Order::selectRaw('SUM(final_amount) as final_amount')

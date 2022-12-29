@@ -545,6 +545,8 @@ $api->version('v1', function ($api) {
             $api->delete('/outlet/{id}', 'OutletController@delete');
             $api->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
             $api->get('/outlet/get-closing/{outletId}/{closingId}', 'OutletController@getClosing');
+            $api->get('/outlet/get-closing-detail/{outletId}/{closingId}', 'OutletController@getClosingDetail');
+            $api->get('/outlet/get-closing-preview/{outletId}', 'OutletController@getClosingPreview');
             $api->put('/outlet/change-pin/{id}', 'OutletController@changePin');
             $api->post('/outlet/validate-pin/{id}', 'OutletController@validatePin');
             $api->put('/outlet/tax-and-discount-setting/{id}', 'OutletController@taxAndDiscountSetting');
