@@ -2,16 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Billing;
 use App\Models\CompanyReferal;
-use App\Models\Message;
-use App\Models\Outlet;
-use App\Models\User;
-use App\Rules\CompanyReferalCode;
 use Illuminate\Support\Carbon;
-use Carbon\CarbonPeriod;
-use Illuminate\Database\Eloquent\Builder;
-// use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Validator;
@@ -19,7 +11,7 @@ use Illuminate\Support\Facades\Validator;
 class CompanyReferalHistoryController extends Controller
 {
 
-    // Validation
+    // validation
     public function validation($req)
     {
         return Validator::make($req->all(), [
@@ -30,7 +22,7 @@ class CompanyReferalHistoryController extends Controller
         ]);
     }
 
-    // Index Page
+    // datatable
     public function index(Request $req)
     {
         try {
@@ -63,7 +55,7 @@ class CompanyReferalHistoryController extends Controller
                     return $data->company->name ?? '';
                 })
                 ->editColumn('outlet_member_name', function ($data) {
-                    return $data->outletMembers->name ?? '';
+                    return $data->outletMember->name ?? '';
                 })
                 ->editColumn('used_date', function ($data) {
                     return date('d-m-Y', strtotime($data->used_date));
@@ -80,6 +72,32 @@ class CompanyReferalHistoryController extends Controller
         }
     }
 
+    // fetch by company_id
+    public function fetchByCompanyId(Request $req, $companyId)
+    {
+        $data = CompanyReferal::with('outletMember:id,name')->where('company_id', $companyId);
+        // filter by used_date
+        if ($req->has('start_date') && $req->start_date != "" && $req->has('end_date') && $req->end_date != "")
+            $data = $data->whereDate('used_date', '>=', date("Y-m-d", strtotime($req->start_date)))
+                ->whereDate('used_date', '<=', date("Y-m-d", strtotime($req->end_date)));
+        // get count
+        $count = $data->count();
+        // paginate
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->orderBy('used_date', 'DESC')
+                ->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->orderBy('used_date', 'DESC')
+                ->get();
+        }
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
+    }
+
     // Get 1 Data
     public function get($id, Request $req)
     {
@@ -88,7 +106,7 @@ class CompanyReferalHistoryController extends Controller
             $data = CompanyReferal::whereId($id)->first();
             if ($data) {
                 $data['company_name'] = $data->company->name ?? '';
-                $data['outlet_member_name'] = $data->outletMembers->name ?? '';
+                $data['outlet_member_name'] = $data->outletMember->name ?? '';
             }
             // Return JSON
             return response()->json($data);

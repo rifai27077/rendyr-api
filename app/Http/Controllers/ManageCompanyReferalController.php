@@ -67,7 +67,7 @@ class ManageCompanyReferalController extends Controller
                     return number_format($data->total_fee ?? 0, 0, '.', '.');
                 })
                 // ->editColumn('outlet_member_name', function ($data) {
-                //     return $data->outletMembers->name ?? '';
+                //     return $data->outletMember->name ?? '';
                 // })
                 ->rawColumns(['action'])
                 ->make(true);

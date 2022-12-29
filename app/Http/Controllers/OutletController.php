@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\BillingHelper;
 use App\Models\Outlet;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -72,6 +73,45 @@ class OutletController extends Controller
             'message' => 'Pengaturan berhasil, silakan mencoba scan kode QR!',
             'qr_code' => $qrCode,
             'qr_code_url' => $outlet->qr_code_url
+        ]);
+    }
+
+    // fetch by company id
+    public function fetchByCompanyId(Request $req, $companyId)
+    {
+        $data = Outlet::with('company:id,name')->where('company_id', $companyId);
+        // filter name
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where('name', 'like', "%$req->search%");
+        // get count
+        $count = $data->count();
+        // paginate
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->orderBy('created_at', 'DESC')
+                ->orderBy('name', 'ASC')
+                ->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->orderBy('created_at', 'DESC')
+                ->orderBy('name', 'ASC')
+                ->get();
+        }
+        $data = $data->transform(function (Outlet $item) {
+            $subscriptionStatus = BillingHelper::outletStatus($item->id);
+            $dayDiff = $subscriptionStatus['day_diff'];
+            $item['day_diff'] = $dayDiff;
+            $item['subscribe_status'] = $subscriptionStatus['status'];
+            $item['package_name'] = isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : 'Belum berlangganan';
+            $hasPendingBill = 0;
+            if ($item->latestBill)
+                $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
+            $item['has_pending_bill'] = $hasPendingBill;
+            return $item;
+        });
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
         ]);
     }
 

@@ -41,7 +41,7 @@ class StockJournalHelper
         $stockJournal->outlet_id = $so->outlet_id;
         $stockJournal->product_material_id = $so->product_material_id;
         $stockJournal->source_ref = 1;
-        $stockJournal->reference_id = $so->id;
+        $stockJournal->reference_id = $so->id;        
         $stockJournal->quantity = $so->quantity;
         $stockJournal->unit_price = $so->unit_price;
         $stockJournal->description = $so->description;
@@ -55,7 +55,6 @@ class StockJournalHelper
         if ($so->difference_stock > 0) {
             $inOut = 0;
         }
-
         $stockJournal = new StockJournal;
         $stockJournal->outlet_id = $so->outlet_id;
         $stockJournal->product_material_id = $so->product_material_id;
@@ -63,7 +62,6 @@ class StockJournalHelper
         $stockJournal->reference_id = $so->id;
         // $stockJournal->quantity = intval($so->current_stock) - intval($so->checking_stock);
         $stockJournal->quantity = $so->difference_stock;
-
         $stockJournal->unit_price = $so->sale_price;
         $stockJournal->description = "Stock Opname";
         $stockJournal->in_out = $inOut;
@@ -71,7 +69,6 @@ class StockJournalHelper
     }
     public static function storeFromSellingReturn($return)
     {
-
         $stockJournal = new StockJournal;
         $stockJournal->outlet_id = $return["outlet_id"];
         $stockJournal->product_material_id = $return["product_material_id"];
@@ -92,10 +89,12 @@ class StockJournalHelper
             $stockJournal->product_material_id = $productXMaterial->product_material_id;
             $stockJournal->source_ref = 2;
             $stockJournal->reference_id = $orderDetail->order_id;
+            $stockJournal->order_detail_id = $orderDetail->id;
             $stockJournal->quantity = $productXMaterial->quantity * $orderDetail->quantity;
             $stockJournal->unit_price = $productXMaterial->productMaterial->inventory->unit_price;
             $stockJournal->in_out = 1;
             $stockJournal->save();
         }
     }
+
 }

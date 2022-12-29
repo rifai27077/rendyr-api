@@ -72,8 +72,10 @@ class OrderReservationController extends Controller
             })
             ->addColumn('order_items', function ($data) {
                 $arr = [];
-                foreach ($data->order->orderDetails as $index => $value) {
-                    array_push($arr, "$value->quantity x $value->product_name");
+                if ($data->order) {
+                    foreach ($data->order->orderDetails as $index => $value) {
+                        array_push($arr, "$value->quantity x $value->product_name");
+                    }
                 }
                 return $arr;
             })
@@ -122,8 +124,10 @@ class OrderReservationController extends Controller
         $data = $data->orderBy('reservation_date')->get();
         $data->transform(function ($item) {
             $orderItems = [];
-            foreach ($item->order->orderDetails as $value) {
-                array_push($orderItems, "$value->quantity x $value->product_name");
+            if ($item->order) {
+                foreach ($item->order->orderDetails as $value) {
+                    array_push($orderItems, "$value->quantity x $value->product_name");
+                }
             }
             $item['order_items'] = $orderItems;
             return collect($item)->forget('order')->forget('orderDetails');

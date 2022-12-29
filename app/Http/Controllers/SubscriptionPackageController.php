@@ -85,6 +85,34 @@ class SubscriptionPackageController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+   
+    // Get New Subscribe Data
+    public function fetchSubsData()
+    {
+        try {
+            // Query Data
+            $data = SubscriptionPackage::where('is_bonus', 2)->get();
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+    
+    // Get New Subscribe Data
+    public function fetchRegular()
+    {
+        try {
+            // Query Data
+            $data = SubscriptionPackage::where('is_bonus', 3)->get();
+            // Return JSON
+            return response()->json($data);
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
 
 
     // Get All Data

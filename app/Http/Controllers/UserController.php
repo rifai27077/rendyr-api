@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManagerStatic as Image;
 
+use function Clue\StreamFilter\fun;
+
 class UserController extends Controller
 {
 
@@ -41,42 +43,53 @@ class UserController extends Controller
             ->make(true);
     }
 
+    // datatable
+    public function datatable(Request $req)
+    {
+        $data = User::with('role:role_id,name')
+            ->select('users.*')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        // filter role_id
+        if ($req->has('role_id') && $req->role_id != '')
+            $data = $data->whereHas('userXRole', function (Builder $query) use ($req) {
+                $query->where('role_id', $req->role_id);
+            });
+        // return datatable
+        return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
+            ->addIndexColumn()
+            ->make(true);
+    }
+
     // Index Page
     public function index(Request $req)
     {
-        try {
-            $excepts = [$req->user_id, 2];
-            $data = User::where([
-                ['outlet_id', $req->outlet_id],
-                ['is_owner', 0]
-            ])->whereNotIn('id', $excepts);
-            // filter date
-            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
-            }
-            if ($req->has('excepts') && $req->excepts != '') {
-                $data = $data->whereNotIn('id', $req->excepts);
-            }
-            if ($req->has('products') && $req->products != '') {
-                $data = $data->whereDoesntHave('commissionXProduct', function (Builder $query) use ($req) {
-                    $query->whereIn('product_id', $req->products);
-                });
-            }
-            // return datatable
-            return DataTables::of($data->orderBy('created_at', 'DESC')->get())
-                ->addIndexColumn()
-                ->addColumn('user_role_name', function ($data) {
-                    return $data->userXRole->role->name ?? '';
-                })
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
+        $excepts = [$req->user_id, 2];
+        $data = User::where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['is_owner', 0]
+        ])->whereNotIn('id', $excepts);
+        // filter date
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
+            $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
         }
+        if ($req->has('excepts') && $req->excepts != '') {
+            $data = $data->whereNotIn('id', $req->excepts);
+        }
+        if ($req->has('products') && $req->products != '') {
+            $data = $data->whereDoesntHave('commissionXProduct', function (Builder $query) use ($req) {
+                $query->whereIn('product_id', $req->products);
+            });
+        }
+        // return datatable
+        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+            ->addIndexColumn()
+            ->addColumn('user_role_name', function ($data) {
+                return $data->userXRole->role->name ?? '';
+            })
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->make(true);
     }
 
     // create
@@ -246,9 +259,15 @@ class UserController extends Controller
     // Get All User Based on `outlet_id`
     public function fetch(Request $req)
     {
-        $data = User::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = User::with('role')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        // search filter
         if ($req->has('search') && $req->search != '')
             $data = $data->where('name', 'LIKE', "%$req->search%");
+        // role_id filter
+        if ($req->has('role_id') && $req->role_id != '')
+            $data = $data->whereHas('userXRole', function (Builder $query) use ($req) {
+                $query->where('role_id', $req->role_id);
+            });
         // get count
         $count = $data->count();
         // paginate

@@ -27,7 +27,7 @@ class PickupAndDeliveryOrderRequest extends FormRequest
         $pickupRules = [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'order_id' => 'nullable|exists:App\Models\Order,id',
-            'workstate_id' => 'nullable|exists:App\Models\Workstate,id',
+            'workstate_id' => 'required|exists:App\Models\Workstate,id',
             'user_id' => 'nullable|exists:App\Models\User,id',
             'customer_id' => 'nullable|exists:App\Models\Customer,id',
             'customer_name' => 'required',
@@ -37,7 +37,7 @@ class PickupAndDeliveryOrderRequest extends FormRequest
             'pickup_date' => 'required|date',
             'pickup_time' => 'required',
             'item_type_id' => 'required|exists:App\Models\PickupItemType,id',
-            'image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
+            'pickup_image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
         ];
         $deliveryRules = [
             'delivery_customer_id' => 'required|exists:App\Models\Customer,id',
@@ -64,9 +64,9 @@ class PickupAndDeliveryOrderRequest extends FormRequest
             'exists' => ':attribute tidak valid',
             'numeric' => ':attibute harus berupa angka',
             'digits_between' => 'Panjang maksimal Telepon 15 digit',
-            'image.mimes' => ':attribute harus berformat JPEG, JPG, PNG',
+            'pickup_image.mimes' => ':attribute harus berformat JPEG, JPG, PNG',
             'email' => 'Kolom :attribute harus berupa email',
-            'image.max' => 'Ukuran maksimal :attribute 5Mb',
+            'pickup_image.max' => 'Ukuran maksimal :attribute 5Mb',
         ];
     }
 

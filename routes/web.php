@@ -21,6 +21,7 @@ $api->version('v1', function ($api) {
 
             // authcontroller
             $api->post('/auth/register', 'AuthController@register');
+            $api->post('/auth/new-register', 'AuthController@newRegister');
             $api->post('/auth/sign-in', 'AuthController@signIn');
             $api->post('/logout/{user_id}', 'AuthController@signOut');
 
@@ -85,6 +86,7 @@ $api->version('v1', function ($api) {
             // billingcontroller - TODO
             // $api->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
             // Get Unconfirmed Billing For vendor
+            $api->get('/billing/fetch', 'BillingController@fetch');
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
             $api->get('/billing/get-vendor-billing-count/', 'BillingController@getVendorBillingCount');
             // Get Detail of Billing Vendor
@@ -149,6 +151,7 @@ $api->version('v1', function ($api) {
 
             // companycontroller
             $api->get('/company/get-outlet-list/{id}', 'CompanyController@getOutletList');
+            $api->post('/company/validate-referal-code', 'CompanyController@validateReferalCode');
             $api->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
             $api->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
             $api->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');
@@ -320,9 +323,9 @@ $api->version('v1', function ($api) {
             /**
              * Manage Company Referal History Route
              */
-
-            // Index Page
+            
             $api->get('/company-referal-histories', 'CompanyReferalHistoryController@index');
+            $api->get('/company-referal-histories/fetch-by-company-id/{companyId}', 'CompanyReferalHistoryController@fetchByCompanyId');
             // $api->get('/company-referal-history/{id}', 'CompanyReferalHistoryController@get');
             $api->post('/company-referal-history/claim-fee/{company_id}', 'CompanyReferalHistoryController@claimProfit');
 
@@ -448,6 +451,7 @@ $api->version('v1', function ($api) {
             $api->get('/order/fetch-service-order', 'OrderController@fetchServiceOrder');
             $api->get('/order/fetch-delivery-order', 'OrderController@fetchDeliveryOrder');
             $api->get('/order/get-saved-order-print-data/{id}', 'OrderController@getSavedOrderPrintData');
+            $api->get('/order/get-by-id/{id}', 'OrderController@getById');
             // Get Previously Saved Orders
             $api->get('/order/get-saved-orders', 'OrderController@getSavedOrder');
             // Get Previously Saved Orders Details
@@ -527,6 +531,7 @@ $api->version('v1', function ($api) {
 
             // outletcontroller - TODO
             $api->get('/info-outlet', 'OutletController@index');
+            $api->get('/outlets/fetch-by-company-id/{companyId}', 'OutletController@fetchByCompanyId');
             $api->get('/outlet/get-detailed/{id}', 'OutletController@getDetailedData');
             $api->get('/outlet/get-printers-name/{id}', 'OutletController@getPrintersName');
             $api->get('/outlet/get-qr-code/{id}', 'OutletController@getQrCode');
@@ -716,6 +721,7 @@ $api->version('v1', function ($api) {
              * Xendit Api
              */
             $api->post('/xendit/invoice/create', 'XenditController@createInvoice');
+            $api->post('/xendit/invoice/update/{billingId}', 'XenditController@updateInvoice');
 
 
             /**
@@ -954,6 +960,12 @@ $api->version('v1', function ($api) {
             // Delete Data
             $api->delete('/subscription-package/{id}', 'SubscriptionPackageController@delete');
 
+            // new package
+            // for pra registration package
+            $api->get('/subscription-packages/fetch-new', 'SubscriptionPackageController@fetchSubsData');
+            // for contionuing subscribe
+            $api->get('/subscription-packages/fetch-regular', 'SubscriptionPackageController@fetchRegular');
+
 
             /**
              * Supplier Route
@@ -1035,6 +1047,7 @@ $api->version('v1', function ($api) {
              */
 
             // usercontroller - TODO
+            $api->get('/users/valid-datatable', 'UserController@datatable');
             $api->get('/users', 'UserController@index');
             $api->get('/users/get-for-payroll-datatable', 'UserController@getForPayrollDatatable');
             $api->post('/user', 'UserController@store');
