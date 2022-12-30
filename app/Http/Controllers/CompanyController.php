@@ -8,10 +8,12 @@ use App\Helpers\EmailActivationHelper;
 use App\Helpers\ExpenseCategoryHelper;
 use App\Helpers\OutletXUomHelper;
 use App\Helpers\StorageHelper;
+use App\Http\Requests\CompleteRegisterRequest;
 use App\Http\Requests\CreateNewOutletRequest;
 use App\Mail\SuccessActivationEmail;
 use App\Models\Company;
 use App\Models\CompanyReferal;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -153,6 +155,52 @@ class CompanyController extends Controller
                 return number_format($data->total_fee, 0, '.', '.');
             })
             ->make(true);
+    }
+
+    // complete register data
+    public function completeRegister(CompleteRegisterRequest $req)
+    {
+        return DB::transaction(function () use ($req) {
+            $company = Company::find($req->company_id);
+            if (!$company)
+                return response()->make('', 204);
+            $outlet = $company->outlet();
+            if (!$outlet)
+                return response()->make('', 204);
+            $activate = $company->activationCode();
+            $user = User::find($activate->user_id);
+            $company->name = $req->name;
+            if ($req->store_type == 'else') {
+                $outlet->name = $req->name;
+                $outlet->description = $req->name;
+                $outlet->store_type = 'Lainnya';
+            } else {
+                $outlet->name = $req->name;
+                $outlet->description = $req->store_type . ' ' . $req->name;
+                $outlet->store_type = $req->store_type;
+            }
+            $outlet->outlet_pin = Crypt::encrypt($req->outlet_pin);
+            $outlet->save();
+            $company->save();
+            try {
+                // inform user via email
+                Mail::to($activate->email)->send(new SuccessActivationEmail([
+                    'name' => $user->name,
+                    'purpose' => 'new-account',
+                    'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233'),
+                    'absence_pin' => $user->absence_pin,
+                    'kasair_logo' => env('KASAIR_LOGO')
+                ]));
+            } catch (\Exception $e) {
+                // TODO send email to cronjob
+            }
+            // delete activation code
+            $activate->delete();
+            // response
+            return response()->json([
+                'outlet_name' => $outlet->name
+            ]);
+        });
     }
 
     // add new outlet

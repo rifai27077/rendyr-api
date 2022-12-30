@@ -40,6 +40,11 @@ class Company extends Model
         return $this->hasMany(CompanyReferal::class)->orderBy('id', 'DESC');
     }
 
+    public function activationCode()
+    {
+        return $this->hasOne(EmailActivationCode::class);
+    }
+
     public function getOutletCount() {
         return $this->outlets()->count();
     }
