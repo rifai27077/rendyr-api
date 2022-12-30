@@ -86,6 +86,7 @@ $api->version('v1', function ($api) {
             // billingcontroller - TODO
             // $api->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
             // Get Unconfirmed Billing For vendor            
+            $api->get('/billing/get-recent-bill', 'BillingController@getRecentBill');
             $api->get('/billing/count-pending-billing', 'BillingController@getPendingBillingCountByOutletId');
             $api->get('/billing/fetch', 'BillingController@fetch');
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
@@ -156,6 +157,7 @@ $api->version('v1', function ($api) {
             $api->get('/company/get-referal-code/{id}', 'CompanyController@getReferalCode');
             $api->get('/company/get-referal-fee-history/{id}', 'CompanyController@getReferalFeeHistory');
             $api->get('/company/get-has-referal-discount/{id}/{outletId}', 'CompanyController@getHasReferalDiscount');
+            $api->post('/company/complete-register', 'CompanyController@completeRegister');
             $api->post('/company/store-outlet/', 'CompanyController@storeOutlet');
             $api->put('/company/update-outlet/{outlet_id}', 'CompanyController@updateOutlet');
 
