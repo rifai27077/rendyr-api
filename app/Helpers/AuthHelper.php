@@ -134,7 +134,7 @@ class AuthHelper
                 $outlet->outlet_pin = Crypt::encrypt(Str::random(6));
             }
             $outlet->is_open = 1;
-            $outlet->phone = "";
+            $outlet->phone = $req->phone;
             $outlet->start_date = $dateStart;
             $outlet->end_date = $dateStart;
             $outlet->marque = "";
@@ -154,6 +154,7 @@ class AuthHelper
                 $user->profile_image = 'kasair/image/profile/default-profile.svg';
             }
             $user->is_owner = 1;
+            $user->is_active = 1;
             $user->absence_pin = random_int(100000, 999999);
             $user->outlet_id = $outlet->id;
             $user->name = $req->name;
