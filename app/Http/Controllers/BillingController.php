@@ -46,6 +46,18 @@ class BillingController extends Controller
         ]);
     }
 
+    // get recent bill 
+    public function getRecentBill(Request $req)
+    {
+        $data = Billing::with('subscriptionPackage', 'outlet:id,active_period')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->orderBy('created_at', 'DESC')->first();
+        if (!$data)
+            return response()->make('', 204);
+        // response
+        return response()->json($data);
+    }
+
     // get pending billing count by outlet id
     public function getPendingBillingCountByOutletId(Request $req)
     {
