@@ -27,6 +27,7 @@ class CreateMenusTable extends Migration
             $table->string('navigation_to');
             $table->string('icon_url');
             $table->string('android_icon');
+            $table->string('shortcut_icon')->nullable();
             $table->integer('order');
             $table->softDeletes();
             $table->timestamps();

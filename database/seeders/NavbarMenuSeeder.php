@@ -18,6 +18,10 @@ class NavbarMenuSeeder extends Seeder
         NavbarMenu::truncate();        
 
         $db = new NavbarMenu;
+        $db->menu_id = 2;
+        $db->save();
+
+        $db = new NavbarMenu;
         $db->menu_id = 63;
         $db->save();
 
