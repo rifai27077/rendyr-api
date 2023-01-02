@@ -16,18 +16,21 @@ class MenuHelper
         return OutletMenuAccess::select('id', 'access')->where('outlet_id', $outletId)->first();
     }
 
-    public static function getSidebar($roleId, $outletId, $menuGroupId = null)
+    public static function getSidebar($roleId, $outletId, $menuGroupId = null, $modeId = null)
     {
         $outletMenuAccess = MenuHelper::getOutletAccessMenu($outletId);
         if (!$outletMenuAccess)
             return false;
         $access = json_decode($outletMenuAccess->access);
         $data = MenuGroup::select('id', 'name', 'icon', 'is_showed');
-        if ($menuGroupId) {
+        if ($modeId && ($modeId != 1 && $modeId != 2)) 
+            $data = $data->whereHas('modeXMenuGroups', function (Builder $query) use($modeId) {
+                $query->where('mode_id', $modeId);
+            });
+        if ($menuGroupId)
             $data = $data->where('id', $menuGroupId);
-        }
         $data = $data->with(['menus' => function ($query) use ($roleId, $access) {
-            $query->select('id', 'menu_group_id', 'name', 'navigation_to', 'icon_url', 'android_icon', 'is_disabled_when_expired');
+            $query->select('id', 'menu_group_id', 'name', 'navigation_to', 'icon_url', 'android_icon',  'shortcut_icon', 'is_disabled_when_expired');
             MenuHelper::menuEagerLoad($query, $access, $roleId);
         }])->whereHas('menus', function (Builder $query) use ($roleId, $access) {
             MenuHelper::menuEagerLoad($query, $access, $roleId);
@@ -43,7 +46,7 @@ class MenuHelper
             return false;
         $arr = [];
         $access = json_decode($outletMenuAccess->access);
-        foreach($access as $value) {
+        foreach ($access as $value) {
             if ($value->role_id == $roleId) array_push($arr, $value);
         }
         return $arr;
@@ -57,6 +60,15 @@ class MenuHelper
         $access = json_decode($outletMenuAccess->access);
         $menuIds = collect(NavbarMenu::select('menu_id')->get()->pluck('menu_id'))->toArray();
         $data = MenuHelper::menuEagerLoad(new Menu(), $access, $roleId, $menuIds, true)->get();
+        $data->push([
+            'id' => -1,
+            'menu_group_id' => 0,
+            'name' => 'Tambah User',
+            'navigation_to' => '',
+            'icon_url' => 'fas fa-users',
+            'android_icon' => '@drawable/ic_users_solid',
+            'shortcut_icon' => '@raw/shortcut_add_user',
+        ]);
         return $data;
     }
 
