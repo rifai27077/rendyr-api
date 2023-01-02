@@ -5,11 +5,13 @@ namespace App\Helpers;
 use App\Models\User;
 use App\Helpers\BillingHelper;
 use App\Http\Requests\NewRegisterRequest;
-use App\Models\Billing;
 use App\Models\Company;
 use App\Models\EmailActivationCode;
+use App\Models\Mode;
+use App\Models\OrderType;
 use App\Models\Outlet;
 use App\Models\UserXRole;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -59,8 +61,19 @@ class AuthHelper
                 $activePeriod = $user->outlet->active_period ?? 0;
             }
         }
+        $outlet = Outlet::select('id', 'mode_id')->find($user->outlet_id);
+        $modes = Mode::select('id', 'name', 'image')->get();
+        $currentMode = $modes->search(function ($item, $key) use ($outlet) {
+            return $item->id == $outlet->mode_id;
+        });
+        $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
+        if ($outlet->mode_id > 2)
+            $orderTypes = $orderTypes->whereHas('modeXOrderTypes', function (Builder $query) use ($outlet) {
+                $query->where('mode_id', $outlet->mode_id);
+            });
+        $orderTypes = $orderTypes->get();
         $accessableMenuDir = MenuHelper::getAccessableMenuDir($user->userXRole->role_id, $user->outlet_id);
-        $sidebarMenu = MenuHelper::getSidebar($user->userXRole->role_id, $user->outlet_id);
+        $sidebarMenu = MenuHelper::getSidebar($user->userXRole->role_id, $user->outlet_id, null, $outlet->mode_id);
         $navbarMenu = MenuHelper::getNavbar($user->userXRole->role_id, $user->outlet_id);
         return response()->json([
             'title' => 'success',
@@ -93,9 +106,13 @@ class AuthHelper
             'active_period' => $activePeriod,
             'feature_setting' => $user->outlet->feature_setting,
             'feature_preset' => $user->outlet->feature_preset ?? 1,
+            'mode' => $currentMode,
+            'modes' => $modes,
+            'order_types' => $orderTypes,
             'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
             'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
             'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
+            'status' => $subscriptionStatus['status'],
             'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : ''
         ]);
     }
@@ -180,8 +197,18 @@ class AuthHelper
             $activation->save();
             // return response            
             $token = $user->createToken('KasairToken');
+            $modes = Mode::select('id', 'name', 'image')->get();
+            $currentMode = $modes->search(function ($item, $key) use ($outlet) {
+                return $item->id == $outlet->mode_id;
+            });
+            $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
+            if ($outlet->mode_id > 2)
+                $orderTypes = $orderTypes->whereHas('modeXOrderTypes', function (Builder $query) use ($outlet) {
+                    $query->where('mode_id', $outlet->mode_id);
+                });
+            $orderTypes = $orderTypes->get();
             $accessableMenuDir = MenuHelper::getAccessableMenuDir($user->userXRole->role_id, $user->outlet_id);
-            $sidebarMenu = MenuHelper::getSidebar($user->userXRole->role_id, $user->outlet_id);
+            $sidebarMenu = MenuHelper::getSidebar($user->userXRole->role_id, $user->outlet_id, null, $outlet->mode_id);
             $navbarMenu = MenuHelper::getNavbar($user->userXRole->role_id, $user->outlet_id);
             // get subscribe status
             $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
@@ -216,9 +243,13 @@ class AuthHelper
                 'active_period' => -1,
                 'feature_setting' => $user->outlet->feature_setting,
                 'feature_preset' => $user->outlet->feature_preset ?? 1,
+                'mode' => $currentMode,
+                'modes' => $modes,
+                'order_types' => $orderTypes,
                 'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
                 'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
                 'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
+                'status' => $subscriptionStatus['status'],
                 'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : ''
             ]);
         });
