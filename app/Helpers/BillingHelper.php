@@ -83,7 +83,7 @@ class BillingHelper
                 $message = '';
             }
             $response = [
-                'status' => 'ended',
+                'status' => 'not-subscribe',
                 'day_diff' => $dayDiff,
                 'message' => $message,
                 'outlet_message' => 'Belum Berlangganan',
@@ -111,7 +111,7 @@ class BillingHelper
                     ];
                 } else if ($billing->workstate_id == 14) { // subscribe done and running
                     $response = [
-                        'status' => 'confirmed',
+                        'status' => 'subscribe',
                         'message' => 'Voucher langganan anda tersisa ' . $dayDiff . ' hari',
                         'day_diff' => $dayDiff,
                         'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
