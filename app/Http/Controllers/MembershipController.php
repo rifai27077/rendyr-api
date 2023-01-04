@@ -98,6 +98,7 @@ class MembershipController extends Controller
         $data = Membership::find($id);
         if (!$data)
             return response()->make('', 204);
+        $data->delete();
         return response()->json([
             'title' => 'success',
             'message' => 'Berhasil Menghapus Member!'

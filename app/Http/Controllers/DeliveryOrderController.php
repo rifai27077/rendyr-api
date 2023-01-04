@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -229,6 +230,8 @@ class DeliveryOrderController extends Controller
         // Berhasil
         try {
 
+        $item = DB::transaction(function () use($req, $id){
+        
             // Query Insert Data
             $item = DeliveryOrder::whereId($id)->first();
             // order
@@ -256,6 +259,18 @@ class DeliveryOrderController extends Controller
             // $item->do_number = $item->do_number;
 
             $item->save();
+
+            // update invoice status
+            if($item->status == 2){
+                $invoice = Invoice::find($item->invoice_id);
+                if(!$invoice)
+                        return null;
+    
+                $invoice->delivery_status = 1;
+                $invoice->save();
+            }
+            return $item;
+        });
 
             // Return Success Message
             return response()->json([
