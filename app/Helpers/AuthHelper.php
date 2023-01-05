@@ -63,9 +63,7 @@ class AuthHelper
         }
         $outlet = Outlet::select('id', 'mode_id')->find($user->outlet_id);
         $modes = Mode::select('id', 'name', 'image')->get();
-        $currentMode = $modes->search(function ($item, $key) use ($outlet) {
-            return $item->id == $outlet->mode_id;
-        });
+        $currentMode = $modes->firstWhere('id', $outlet->mode_id);
         $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
         if ($outlet->mode_id > 2)
             $orderTypes = $orderTypes->whereHas('modeXOrderTypes', function (Builder $query) use ($outlet) {
@@ -106,7 +104,7 @@ class AuthHelper
             'active_period' => $activePeriod,
             'feature_setting' => $user->outlet->feature_setting,
             'feature_preset' => $user->outlet->feature_preset ?? 1,
-            'mode' => $currentMode,
+            'mode' => json_decode(json_encode($currentMode)),
             'modes' => $modes,
             'order_types' => $orderTypes,
             'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
@@ -118,7 +116,7 @@ class AuthHelper
     }
 
     // new register
-    public static function newRegister(NewRegisterRequest $req, User $email)
+    public static function newRegister(NewRegisterRequest $req, $email)
     {
         return DB::transaction(function () use ($req, $email) {
             if ($email == null) {
@@ -158,6 +156,7 @@ class AuthHelper
             $outlet->website_image = EmailActivationHelper::setWebsiteImages();
             $outlet->feature_setting = EmailActivationHelper::setfeatureSettings();
             $outlet->feature_preset = 1;
+            $outlet->active_period = -1;
             $outlet->save();
             // create outlet menu access
             EmailActivationHelper::setOutletMenuAccess($outlet);
@@ -167,7 +166,7 @@ class AuthHelper
             OutletXUomHelper::insertPredefinedData($outlet->id);
             // create user, owner account
             if (!$email) {
-                $user->password = $req->password;
+                $user->password = Hash::make($req->password);
                 $user->profile_image = 'kasair/image/profile/default-profile.svg';
             }
             $user->is_owner = 1;
@@ -198,9 +197,7 @@ class AuthHelper
             // return response            
             $token = $user->createToken('KasairToken');
             $modes = Mode::select('id', 'name', 'image')->get();
-            $currentMode = $modes->search(function ($item, $key) use ($outlet) {
-                return $item->id == $outlet->mode_id;
-            });
+            $currentMode = $modes->firstWhere('id', $outlet->mode_id);
             $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
             if ($outlet->mode_id > 2)
                 $orderTypes = $orderTypes->whereHas('modeXOrderTypes', function (Builder $query) use ($outlet) {
@@ -243,7 +240,7 @@ class AuthHelper
                 'active_period' => -1,
                 'feature_setting' => $user->outlet->feature_setting,
                 'feature_preset' => $user->outlet->feature_preset ?? 1,
-                'mode' => $currentMode,
+                'mode' => json_decode(json_encode($currentMode)),
                 'modes' => $modes,
                 'order_types' => $orderTypes,
                 'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
