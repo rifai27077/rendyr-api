@@ -39,4 +39,9 @@ class OrderType extends Model
         return $this->hasMany(Order::class);
     }
 
+    public function modeXOrderTypes()
+    {
+        return $this->hasMany(ModeXOrderType::class);
+    }
+
 }

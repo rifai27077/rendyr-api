@@ -62,6 +62,7 @@ class CreateOutletsTable extends Migration
             $table->integer('active_period')->default(0);
             $table->text('description')->default('');
             $table->integer('feature_preset');
+            $table->integer('mode_id')->default(1);
             $table->string('interaction_status')->default('[]');
             $table->softDeletes();
             $table->timestamps();

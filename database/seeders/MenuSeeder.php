@@ -53,6 +53,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/customer/',
             'icon_url' => 'fas fa-users',
             'android_icon' => '@drawable/ic_users_solid',
+            'shortcut_icon' => '@raw/shortcut_customers',
             'order' => 2,
             'description' => '
             <span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
@@ -80,6 +81,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/product/',
             'icon_url' => 'fas fa-shopping-basket',
             'android_icon' => '@drawable/ic_shopping_basket_solid',
+            'shortcut_icon' => '@raw/shortcut_product',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu Halaman Produk</b> digunakan untuk menginput daftar barang/jasa beserta harga jual dan harga modal dari barang/jasa yang ingin kita jual.</b> Kita juga bisa membuat paket bundling dari beberapa produk yang dikat dalam satu harga. Kita juga membuat varian dari produk/jasa kita, misal produk “kopi” memiliki varian “panas” dan ‘dingin” dimana masing-masing varian bisa memiliki harga berbeda. Selain varian ada fasilitas untuk kategori produk, dan banyak lagi fitur menarik di menu produk yang akan membantu mengelola dan mengembangkan usaha.</p>
@@ -231,6 +233,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/reporting/selling-report-variance.php',
             'icon_url' => 'fas fa-file',
             'android_icon' => '@drawable/ic_file_solid',
+            'shortcut_icon' => '@raw/shortcut_report',
             'order' => 1,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu  Laporan Penjualan</b> bertujuan untuk melihat laporan penjualan outlet. bisa memilih tampilan formatnya dalam bentuk table atau grafik.  lalu kita juga bisa melihat laporan penjualan berdasarkan waktu tertentu yaitu seminggu terakhir, hari ini, bulan ini, bulan kemarin, tahun ini dan periode. kita juga bisa saring berdasarkan ringkasan produk,detail produk,ringkasan order, jenis order, kategori produk, dan metode pembayaran. kemudian kita juga bisa meng ekspor laporan penjualannya dengan berbagai macam format, diantaranya ada format Excel, PDF, atau format Print. </p>
@@ -353,6 +356,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/user-management/',
             'icon_url' => 'fas fa-users',
             'android_icon' => '@drawable/ic_users_solid',
+            'shortcut_icon' => '@raw/shortcut_add_user',
             'order' => 2,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu Daftar Pengguna</b> bertujuan untuk menampilkan daftar pengguna pada outlet ini, dan juga bisa untuk menambahkan daftar pengguna yang akan bekerja di outlet ini. contoh daftar pengguna: pertama terdapat foto profile pegawai yang bersangkutan, lalu nama pegawai, email, peran pegawai, dan tanggal pegawai tersebut didaftarkan.    </p>
@@ -868,6 +872,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/printer-setting/',
             'icon_url' => 'fas fa-print',
             'android_icon' => '@drawable/ic_baseline_print_24',
+            'shortcut_icon' => '@raw/shortcut_printer',
             'order' => 3,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu Atur printer</b> ini hanya berlaku pada apps android saja. menu ini bertujuan untuk mengatur printer mana yang akan digunakan untuk memprint menu. misal pada pesanan makanan akan di print ke printer dapur, sedangkan untuk pesanan minuman akan di print ke printer bar </p>

@@ -254,4 +254,9 @@ class Outlet extends Model
         return $this->belongsTo(FeaturePreset::class, 'feature_preset');
     }
 
+    public function mode()
+    {
+        return $this->belongsTo(Mode::class);
+    }
+
 }

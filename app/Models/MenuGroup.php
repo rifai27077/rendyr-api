@@ -31,4 +31,9 @@ class MenuGroup extends Model
         return $this->hasMany(Menu::class);
     }
 
+    public function modeXMenuGroups()
+    {
+        return $this->hasMany(ModeXMenuGroup::class);
+    }
+
 }

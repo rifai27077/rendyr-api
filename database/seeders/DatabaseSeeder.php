@@ -52,7 +52,10 @@ class DatabaseSeeder extends Seeder
         $this->call(BankSeeder::class);
         $this->call(PaymentMethodSeeder::class);
         $this->call(MenuTypeSeeder::class);
+        $this->call(ModeSeeder::class);
         $this->call(MenuGroupSeeder::class);
+        $this->call(ModeXMenuGroupSeeder::class);
+        $this->call(ModeXOrderTypeSeeder::class);
         $this->call(FeaturePresetSeeder::class);
         $this->call(MenuSeeder::class);
         $this->call(NavbarMenuSeeder::class);
@@ -92,5 +95,4 @@ class DatabaseSeeder extends Seeder
         $this->call(XenditTextSeeder::class);
         $this->call(PickupItemTypeSeeder::class);
     }
-
 }
