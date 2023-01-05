@@ -87,8 +87,9 @@ $api->version('v1', function ($api) {
             // $api->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
             // Get Unconfirmed Billing For vendor            
             $api->get('/billing/get-recent-bill', 'BillingController@getRecentBill');
-            $api->get('/billing/count-pending-billing', 'BillingController@getPendingBillingCountByOutletId');
+            $api->get('/billing/count-pending-billing', 'BillingController@getPendingBillingCountByOutletId');            
             $api->get('/billing/fetch', 'BillingController@fetch');
+            $api->get('/billing/get-by-id/{id}', 'BillingController@getById');
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
             $api->get('/billing/get-vendor-billing-count/', 'BillingController@getVendorBillingCount');
             // Get Detail of Billing Vendor
@@ -346,6 +347,8 @@ $api->version('v1', function ($api) {
             // membershiptypecontroller
             $api->get('/membership-types/fetch', 'MembershipTypeController@fetch');
 
+            // modecontroller
+            $api->get('/modes/fetch', 'ModeController@fetch');
 
             /**
              * Menu Route
@@ -562,6 +565,7 @@ $api->version('v1', function ($api) {
             $api->put('/outlet/set-feature/{id}', 'OutletController@setFeature');
             $api->put('/outlet/delete-website-image/{id}', 'OutletController@deleteWebsiteImage');
             $api->put('/outlet/set-location/{id}', 'OutletController@setLocation');
+            $api->put('/outlet/set-mode/{id}', 'OutletController@setMode');
 
             // closingreportcontroller
             $api->get('/closing-report', 'ClosingReportController@index');
@@ -724,7 +728,7 @@ $api->version('v1', function ($api) {
              * Xendit Api
              */
             $api->post('/xendit/invoice/create', 'XenditController@createInvoice');
-            $api->post('/xendit/invoice/update/{billingId}', 'XenditController@updateInvoice');
+            $api->put('/xendit/invoice/update/{billingId}', 'XenditController@updateInvoice');
 
 
             /**
