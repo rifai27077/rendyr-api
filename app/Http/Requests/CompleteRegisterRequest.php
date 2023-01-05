@@ -26,6 +26,7 @@ class CompleteRegisterRequest extends FormRequest
         return [
             'company_id' => 'required|exists:App\Models\Company,id',
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
+            'user_id' => 'required|exists:App\Models\User,id',
             'name' => 'required|min:3',
             'store_type' => 'required',
             'outlet_pin' => 'required|numeric|digits:6|confirmed'

@@ -46,6 +46,16 @@ class BillingController extends Controller
         ]);
     }
 
+    // get by id
+    public function getById(Request $req, $id)
+    {
+        $data = Billing::with('subscriptionPackage', 'referalOwnerCompany:id,owner_referal_code')->find($id);
+        if (!$data)
+            return response()->make('', 204);
+        // response
+        return response()->json($data);
+    }
+
     // get recent bill 
     public function getRecentBill(Request $req)
     {

@@ -164,11 +164,10 @@ class CompanyController extends Controller
             $company = Company::find($req->company_id);
             if (!$company)
                 return response()->make('', 204);
-            $outlet = $company->outlet();
+            $outlet = Outlet::find($req->outlet_id);
             if (!$outlet)
                 return response()->make('', 204);
-            $activate = $company->activationCode();
-            $user = User::find($activate->user_id);
+            $user = User::find($req->user_id);
             $company->name = $req->name;
             if ($req->store_type == 'else') {
                 $outlet->name = $req->name;
@@ -184,7 +183,7 @@ class CompanyController extends Controller
             $company->save();
             try {
                 // inform user via email
-                Mail::to($activate->email)->send(new SuccessActivationEmail([
+                Mail::to($user->email)->send(new SuccessActivationEmail([
                     'name' => $user->name,
                     'purpose' => 'new-account',
                     'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233'),
@@ -194,8 +193,10 @@ class CompanyController extends Controller
             } catch (\Exception $e) {
                 // TODO send email to cronjob
             }
-            // delete activation code
-            $activate->delete();
+            $activate = $company->activationCode;
+            if ($activate)
+                // delete activation code
+                $activate->delete();
             // response
             return response()->json([
                 'outlet_name' => $outlet->name

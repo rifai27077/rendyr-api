@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Billing;
 use Illuminate\Http\Request;
 
 class TestController extends Controller
@@ -13,5 +14,4 @@ class TestController extends Controller
         // $this->dispatch(new UpdateOrderDetailCouponJob());
         return response()->json(['message' => 'Nothing to see here']);
     }
-
 }

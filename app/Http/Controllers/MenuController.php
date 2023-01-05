@@ -11,9 +11,9 @@ use Yajra\DataTables\Facades\DataTables;
 class MenuController extends Controller
 {
 
-    public function getSidebar($roleId, $outletId)
+    public function getSidebar(Request $req, $roleId, $outletId)
     {
-        $data = MenuHelper::getSidebar($roleId, $outletId);
+        $data = MenuHelper::getSidebar($roleId, $outletId, null, $req->has('mode_id') ? $req->mode_id : null);
         if (!$data) {
             return response()->make('', 204);
         }

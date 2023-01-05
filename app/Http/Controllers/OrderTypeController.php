@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PickupAndDeliveryOrderRequest;
 use App\Models\OrderType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
@@ -12,9 +13,14 @@ class OrderTypeController extends Controller
 {
 
     // Get All Data (General)
-    public function fetchGeneral()
+    public function fetchGeneral(Request $req)
     {
-        $data = OrderType::orderBy('order')->get();
+        $data = new OrderType;
+        if ($req->has('mode_id') && ($req->mode_id != 1 && $req->mode_id != 2))
+            $data = $data->whereHas('modeXOrderTypes', function (Builder $query) use ($req) {
+                $query->where('mode_id', $req->mode_id);
+            });
+        $data = $data->orderBy('order')->get();
         return response()->json($data);
     }
 
@@ -49,10 +55,10 @@ class OrderTypeController extends Controller
             'no_shipping' => 'numeric'
         ], [
             'required' => ':attribute tidak boleh kosong',
-            'numeric' => ':attribute harus berupa angka',                        
+            'numeric' => ':attribute harus berupa angka',
         ], [
             'customer_name' => 'Nama penerima',
-            'customer_phone' => 'Telepon',            
+            'customer_phone' => 'Telepon',
             'customer_address' => 'Alamat',
             'agent_id' => 'Agen pengirim',
             'postal_fee' => 'Ongkos kirim',

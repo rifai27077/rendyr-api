@@ -79,7 +79,9 @@ class OutletController extends Controller
     // fetch by company id
     public function fetchByCompanyId(Request $req, $companyId)
     {
-        $data = Outlet::with('company:id,name')->where('company_id', $companyId);
+        $data = Outlet::with('company:id,name')
+            ->with('mode:id,name,image')
+            ->where('company_id', $companyId);
         // filter name
         if ($req->has('search') && $req->search != '')
             $data = $data->where('name', 'like', "%$req->search%");
@@ -265,6 +267,20 @@ class OutletController extends Controller
         ]);
     }
 
+    public function setMode(Request $req, $id)
+    {
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->mode_id = $req->mode_id;
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'success'
+        ]);
+    }
+
     // update
     public function update(OutletRequest $req, $id)
     {
@@ -446,7 +462,7 @@ class OutletController extends Controller
         $data['closing_data']->unpaid_order_amount = SellingReportHelper::getTodayUnpaidOrderAmount($outletId, $closing_data->time_open);
         $data['closing_data']->system_total_amount = $data['closing_data']->total_cash_balance;
         $data['closing_data']->actual_total_amount = 0;
-        $data['closing_data']->difference = abs( $data['closing_data']->system_total_amount -  $data['closing_data']->actual_total_amount);
+        $data['closing_data']->difference = abs($data['closing_data']->system_total_amount -  $data['closing_data']->actual_total_amount);
 
         $response = [
             'report_data' => $data,

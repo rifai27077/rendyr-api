@@ -63,7 +63,7 @@ class MenuHelper
         $data->push([
             'id' => -1,
             'menu_group_id' => 0,
-            'name' => 'Tambah User',
+            'name' => 'Tambah User',            
             'navigation_to' => '',
             'icon_url' => 'fas fa-users',
             'android_icon' => '@drawable/ic_users_solid',
