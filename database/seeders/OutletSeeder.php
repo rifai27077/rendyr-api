@@ -30,6 +30,7 @@ class OutletSeeder extends Seeder
         $data->code = '00001';
         $data->tax_name = 'Pajak Belanja';
         $data->tax_amount = 10;
+        $data->active_period = 365;
         $data->enable_tax = 1;
         $data->feature_preset = 1;
         $data->address = 'Pasar Lama, Tangerang';
