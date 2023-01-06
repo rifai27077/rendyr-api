@@ -64,7 +64,7 @@ class MenuHelper
             'id' => -1,
             'menu_group_id' => 0,
             'name' => 'Tambah User',            
-            'navigation_to' => '',
+            'navigation_to' => '/user-management/create.php',
             'icon_url' => 'fas fa-users',
             'android_icon' => '@drawable/ic_users_solid',
             'shortcut_icon' => '@raw/shortcut_add_user',
