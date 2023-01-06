@@ -359,9 +359,9 @@ class OutletController extends Controller
             $message = 'Outlet Berhasil Di Buka';
             SellingReportHelper::insertOpeningReport($req, $id);
         } else {
-            SellingReportHelper::insertClosingReport($req, $id);
+            $savedReport = SellingReportHelper::insertClosingReport($req, $id);
             if ($req->has('print_report') && $req->print_report == 1) {
-                $reportData = SellingReportHelper::getClosingReport($id);
+                $reportData = SellingReportHelper::getClosingReport($id, $savedReport);
             }
             if ($req->has('send_report') && $req->send_report == 1) {
                 $order = SellingReportHelper::getTodaySelling($outlet->id);
