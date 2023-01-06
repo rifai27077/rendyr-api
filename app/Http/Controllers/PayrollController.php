@@ -81,7 +81,8 @@ class PayrollController extends Controller
     // get
     public function get($id)
     {
-        $data = Payroll::find($id)->with('user:id,name', 'user.userXRole.role');
+        $data = Payroll::with('user:id,name', 'user.userXRole.role')->find($id);
+        // dd($data);
         if (!$data)
             return response()->make('', 204);
         return response()->json($data);

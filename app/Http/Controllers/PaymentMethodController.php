@@ -120,6 +120,7 @@ class PaymentMethodController extends Controller
         $paymentMethod = PaymentMethod::find($id);
         if (!$paymentMethod)
             return response()->make('', 204);
+        $paymentMethod->delete();
         return response()->json([
             'title' => 'success',
             'message' => 'Berhasil Menghapus Data!'
