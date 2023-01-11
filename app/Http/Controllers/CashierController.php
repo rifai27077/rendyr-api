@@ -218,9 +218,10 @@ class CashierController extends Controller
                 // store order tables
                 CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkout');
             } else if ($req->order_type_id == '3') {
-                // store order deliveries                
-                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
-                $order->customer_address = $req->order_delivery['customer_address'];
+                // store order deliveries
+                $delivery = $req->order_delivery;
+                CashierHelper::storeOrderDelivery($req, $delivery, $order->id);
+                $order->customer_address = json_decode($delivery, true)['customer_address'];
                 $order->save();
             } else if ($req->order_type_id == '5') {
                 // store order services
@@ -314,8 +315,9 @@ class CashierController extends Controller
                 CashierHelper::storeOrderTable($req->order_table, $order->id, 'checkoutSavedOrder');
             } else if ($req->order_type_id == '3') {
                 // store order deliveries                
-                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
-                $order->customer_address = $req->order_delivery['customer_address'];
+                $delivery = $req->order_delivery;
+                CashierHelper::storeOrderDelivery($req, $delivery, $order->id);
+                $order->customer_address = json_decode($delivery, true)['customer_address'];
                 $order->save();
             } else if ($req->order_type_id == '5') {
                 // store order services
@@ -389,8 +391,9 @@ class CashierController extends Controller
                 CashierHelper::storeOrderTable($req->order_table, $order->id, 'save');
             } else if ($req->order_type_id == '3') {
                 // store order deliveries                
-                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
-                $order->customer_address = $req->order_delivery['customer_address'];
+                $delivery = $req->order_delivery;
+                CashierHelper::storeOrderDelivery($req, $delivery, $order->id);
+                $order->customer_address = json_decode($delivery, true)['customer_address'];
                 $order->save();
             } else if ($req->order_type_id == '5') {
                 // store order services
@@ -459,9 +462,10 @@ class CashierController extends Controller
                 // store order tables
                 CashierHelper::storeOrderTable($req->order_table, $order->id, 'update');
             } else if ($req->order_type_id == '3') {
-                // store order deliveries                
-                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id, 'update');
-                $order->customer_address = $req->order_delivery['customer_address'];
+                // store order deliveries     
+                $delivery = $req->order_delivery;
+                CashierHelper::storeOrderDelivery($req, $delivery, $order->id, 'update');
+                $order->customer_address = json_decode($delivery, true)['customer_address'];
                 $order->save();
             } else if ($req->order_type_id == '5') {
                 // store order services
@@ -491,5 +495,4 @@ class CashierController extends Controller
             ]);
         });
     }
-
 }

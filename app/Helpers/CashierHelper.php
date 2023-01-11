@@ -46,7 +46,7 @@ class CashierHelper
         $customer->outlet_id = $req->outlet_id;
         $customer->name = $data['customer_name'];
         $customer->phone = $data['customer_phone'];
-        if (array_key_exists('customer_email', $data)) $customer->phone = $data['customer_email'];
+        if (array_key_exists('customer_email', $data)) $customer->email = $data['customer_email'];
         if (array_key_exists('customer_address', $data)) $customer->address = $data['customer_address'];
         $customer->save();
         $order = Order::find($orderId);
@@ -104,7 +104,7 @@ class CashierHelper
     {
         if (Util::checkJSON($data))
             $data = json_decode($data, true);
-        // get workstate
+        // get workstate        
         $workstate = Workstate::whereId($data['workstate_id'])->first();
         // receive time
         $concatedReceiveTime = $data['receive_date'] . $data['receive_time'];
@@ -141,7 +141,7 @@ class CashierHelper
         $service->description = $data['description'];
         $service->save();
         // create new customer based on inserted data
-        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
+        if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1) {
             CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
         }
     }

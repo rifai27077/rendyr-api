@@ -39,7 +39,7 @@ class OrderController extends Controller
             })
             ->with('payment:order_id,user_id,user_name,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id')
             ->with('outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled')
-            ->with('customer:customer_id,name,address,phone')
+            ->with('customer:customer_id,name,email,address,phone')
             ->with('customer.membership:customer_id,id')
             ->with('orderDelivery')
             ->with('orderPickup')
@@ -830,11 +830,22 @@ class OrderController extends Controller
             'finish_time' => [Rule::requiredIf($req->workstate_id == 7 || $req->workstate_id == 8)],
             'take_date' => [Rule::requiredIf($req->workstate_id == 8), 'date'],
             'take_time' => [Rule::requiredIf($req->workstate_id == 8)],
+        ], [
+            'required' => ':attribute tidak boleh kosong',
+            'numeric' => ':attribute harus berupa angka',
+        ], [
+            'workstate_id' => 'Status',
+            'customer_name' => 'Penerima',
+            'receive_date' => 'Tgl diterima',
+            'receive_time' => 'Waktu diterima',
+            'finish_date' => 'Tgl selesai',
+            'finish_time' => 'Waktu selesai',
+            'take_date' => 'Tgl diambil',
+            'take_time' => 'Waktu diambil'
         ]);
-        if ($validator->fails()) {
+        if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        }
-        try {
+        try {            
             CashierHelper::storeOrderService($req, $req, $id, 'update');
             // Return Success Message
             return response()->json([
