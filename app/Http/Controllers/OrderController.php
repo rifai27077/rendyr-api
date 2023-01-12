@@ -106,7 +106,7 @@ class OrderController extends Controller
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
-            ->with('orderDetails', 'payment', 'orderDelivery', 'orderService', 'orderPickup', 'orderPickup.workstate', 'orderPickup.itemType')
+            ->with('orderDetails', 'orderDetails.product:id,maintain_stock', 'payment', 'orderDelivery', 'orderService', 'orderPickup', 'orderPickup.workstate', 'orderPickup.itemType')
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
