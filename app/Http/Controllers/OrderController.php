@@ -845,7 +845,7 @@ class OrderController extends Controller
         ]);
         if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        try {            
+        try {
             CashierHelper::storeOrderService($req, $req, $id, 'update');
             // Return Success Message
             return response()->json([
