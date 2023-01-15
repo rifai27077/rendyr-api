@@ -59,7 +59,8 @@ class ProductHelper
             }
             return -1;
         } else {
-            return 'Tanpa Stok';
+            // return 'Tanpa Stok';
+            return 0;
         }
     }
 
