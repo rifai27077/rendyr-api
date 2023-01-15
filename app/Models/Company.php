@@ -30,6 +30,11 @@ class Company extends Model
         return $this->hasMany(Outlet::class);
     }
 
+    public function firstOutlet()
+    {
+        return $this->hasMany(Outlet::class)->orderBy('created_at', 'ASC')->first();
+    }
+
     public function totalFee()
     {
         return $this->hasMany(CompanyReferal::class)->orderBy('id', 'DESC');
@@ -45,8 +50,8 @@ class Company extends Model
         return $this->hasOne(EmailActivationCode::class);
     }
 
-    public function getOutletCount() {
+    public function getOutletCount()
+    {
         return $this->outlets()->count();
     }
-
 }
