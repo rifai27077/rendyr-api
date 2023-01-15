@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Helpers\ProductHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -25,6 +26,14 @@ class Product extends Model
     protected $attributes = [
         'is_sales' => 1
     ];
+
+    protected $appends = ['stock'];
+
+    public function getStockAttribute()
+    {
+        // return 'aloha';
+        return ProductHelper::getStock(null, $this->id);
+    }
 
 
     /**
