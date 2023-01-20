@@ -29,12 +29,14 @@ class Product extends Model
 
     protected $appends = ['stock'];
 
+    /**
+     * append attributes
+     */
+
     public function getStockAttribute()
-    {
-        // return 'aloha';
+    {        
         return ProductHelper::getStock(null, $this->id);
     }
-
 
     /**
      * Eloquent Relation

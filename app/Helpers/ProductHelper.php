@@ -37,11 +37,19 @@ class ProductHelper
         if (!$data) $data = Product::find($productId);
         if (!$data) return 0;
         $arr = [];
-        $manageStock = $data->maintain_stock;
         if ($data->is_bundle == 0) {
             foreach ($data->productXProductMaterials as $productXProductMaterial) {
-                $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                array_push($arr, $stock);
+                if ($data->is_retail == 1) {
+                    $invQuantity = $productXProductMaterial->productMaterial->inventory->quantity;
+                    if (fmod($invQuantity, 1) == 0.00) {
+                        array_push($arr, intval($invQuantity));
+                    } else {
+                        array_push($arr, number_format($productXProductMaterial->productMaterial->inventory->quantity, 2));
+                    }
+                } else {
+                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    array_push($arr, $stock);
+                }
             }
         } else if ($data->is_bundle == 1) {
             foreach ($data->parentProductBundle as $value) {
@@ -53,13 +61,12 @@ class ProductHelper
                 }
             }
         }
-        if ($manageStock) {
-            if (count($arr) != 0) {
+        if ($data->maintain_stock == 1) {
+            if (count($arr) > 0) {
                 return min($arr);
             }
-            return -1;
+            return 0;
         } else {
-            // return 'Tanpa Stok';
             return 0;
         }
     }
@@ -121,21 +128,9 @@ class ProductHelper
     {
         $arr = [];
         $isExpired = false;
-        $expiredDate = null;
-        $manageStock = $item->maintain_stock;
+        $expiredDate = null;        
         if ($item->is_bundle == 0) {
-            foreach ($item->productXProductMaterials as $productXProductMaterial) {
-                if ($item->is_retail == 1) {
-                    $invQuantity = $productXProductMaterial->productMaterial->inventory->quantity;
-                    if (fmod($invQuantity, 1) == 0.00) {
-                        array_push($arr, intval($invQuantity));
-                    } else {
-                        array_push($arr, number_format($productXProductMaterial->productMaterial->inventory->quantity, 2));
-                    }
-                } else {
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                    array_push($arr, $stock);
-                }
+            foreach ($item->productXProductMaterials as $productXProductMaterial) {                
                 $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                 if ($currentExpiredDate != null) {
                     $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
@@ -144,11 +139,7 @@ class ProductHelper
             }
         } else if ($item->is_bundle == 1) {
             foreach ($item->parentProductBundle as $value) {
-                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
-                    if ($productXProductMaterial->product->maintain_stock == 1) {
-                        array_push($arr, $stock);
-                    }
+                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {                    
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                     if ($currentExpiredDate != null) {
                         $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
@@ -167,12 +158,9 @@ class ProductHelper
         } else $promoExpired = false;
         $item['is_promo_expired'] = $promoExpired;
         $item['is_expired'] = $isExpired;
-        $item['manage_stock'] = $manageStock;
+        $item['manage_stock'] = $item->maintain_stock;;
         $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
-        $item['has_commission'] = $item->commissionXProducts()->count() == 0 ? 0 : 1;
-        if ($manageStock) {
-            $item['stock'] = min($arr);
-        }
+        $item['has_commission'] = $item->commissionXProducts()->count() == 0 ? 0 : 1;        
         if ($removeProductXProductMaterials) {
             return collect($item)->forget('product_x_product_materials');
         } else {
@@ -185,5 +173,4 @@ class ProductHelper
     {
         return is_dir($path) || mkdir($path);
     }
-
 }

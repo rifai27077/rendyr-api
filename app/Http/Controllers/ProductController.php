@@ -638,13 +638,15 @@ class ProductController extends Controller
     // datatable non bundle product
     public function getDataTableNonBundle(Request $req)
     {
-        $data = Product::with('productCategory:id,name')->where([
-            ['products.is_bundle', 0],
-            ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]
-        ]);
+        $data = Product::with('productCategory:id,name')
+            ->select('products.*')
+            ->where([
+                ['products.is_bundle', 0],
+                ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]
+            ]);
         // filter excepts
         if ($req->has('excepts') && $req->excepts != '')
-            $data = $data->whereNotIn('id', $req->excepts);
+            $data = $data->whereNotIn('products.id', $req->excepts);
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('products.created_at', 'DESC');
