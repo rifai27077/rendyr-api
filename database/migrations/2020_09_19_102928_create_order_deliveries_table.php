@@ -19,7 +19,8 @@ class CreateOrderDeliveriesTable extends Migration
             // Foreign
             $table->integer('outlet_id');
             $table->integer('order_id');
-            $table->integer('agent_id')->nullable(); // kurir
+            $table->integer('customer_id')->nullable()->index('customer_id');
+            $table->integer('agent_id')->nullable();
             $table->integer('vehicle_id')->nullable();
             $table->integer('workstate_id');
 

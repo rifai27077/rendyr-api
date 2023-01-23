@@ -177,12 +177,14 @@ class CashierHelper
             $delivery->vehicle_id = $vehicle->id;
             $delivery->vehicle_name = $vehicle->name;
         }
-        $delivery->workstate_id = $workstate->id;
-        $delivery->workstate_name = $workstate->name;
-        $delivery->delivery_date = date('Y-m-d H:i:s');
+        if (isset($data['customer_id']) && $data['customer_id'] != null && $data['customer_id'] != '')
+            $delivery->customer_id = $data['customer_id'];
         $delivery->recipient_name = $data['customer_name'];
         $delivery->phone = $data['customer_phone'];
         $delivery->address = $data['customer_address'];
+        $delivery->workstate_id = $workstate->id;
+        $delivery->workstate_name = $workstate->name;
+        $delivery->delivery_date = date('Y-m-d H:i:s');        
         $delivery->city = $data['city'];
         $delivery->postal_fee = $data['postal_fee'];
         $delivery->no_shipping = $data['no_shipping'];
@@ -310,10 +312,11 @@ class CashierHelper
                 'postal_fee' => $data['postal_fee'],
                 'no_shipping' => $data['no_shipping'],
                 'city' => $data['city']
-            ];
+            ];            
             foreach ($data as $key => $value) {
-                if (str_contains('delivery_', $key)) {
-                    array_push($newData, [str_replace('delivery_', '', $key) => $value]);
+                if (str_contains($key, 'delivery_')) {
+                    $newData[str_replace('delivery_', '', $key)] = $value;
+                    // array_push($newData, [str_replace('delivery_', '', $key) => $value]);
                 }
             }
             CashierHelper::storeOrderDelivery($req, $newData, $orderId);
@@ -470,6 +473,8 @@ class CashierHelper
                 }
                 $orderDetail->unit_amount = $unitAmount;
                 $orderDetail->promo_amount = $item['product_promo'];
+                if ($item['promo'] != null)
+                    $orderDetail->promo_percentage_amount = $item['promo']['amount'];
                 $orderDetail->total_amount = $item['subtotal'];
                 if ($order->tax_amount != 0) {
                     $orderDetail->tax_amount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
