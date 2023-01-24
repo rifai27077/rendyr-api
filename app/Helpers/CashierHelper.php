@@ -473,7 +473,7 @@ class CashierHelper
                 }
                 $orderDetail->unit_amount = $unitAmount;
                 $orderDetail->promo_amount = $item['product_promo'];
-                if ($item['promo'] != null)
+                if (array_key_exists('promo', $item) && $item['promo'] != null)
                     $orderDetail->promo_percentage_amount = $item['promo']['amount'];
                 $orderDetail->total_amount = $item['subtotal'];
                 if ($order->tax_amount != 0) {
