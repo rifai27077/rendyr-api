@@ -36,9 +36,7 @@ class Product extends Model
         'has_commission'
     ];
 
-    /**
-     * append attributes
-     */
+    // append attributes
 
     public function getStockAttribute()
     {
@@ -57,7 +55,7 @@ class Product extends Model
             foreach ($this->productXProductMaterials as $productXProductMaterial) {
                 $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                 if ($currentExpiredDate != null) {
-                    $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));                    
+                    $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
                 }
             }
         } else if ($this->is_bundle == 1) {
@@ -65,7 +63,7 @@ class Product extends Model
                 foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
                     if ($currentExpiredDate != null) {
-                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));                        
+                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
                     }
                 }
             }
@@ -79,7 +77,7 @@ class Product extends Model
         if ($this->is_bundle == 0) {
             foreach ($this->productXProductMaterials as $productXProductMaterial) {
                 $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                if ($currentExpiredDate != null) {                    
+                if ($currentExpiredDate != null) {
                     $isExpired = true;
                 }
             }
@@ -87,7 +85,7 @@ class Product extends Model
             foreach ($this->parentProductBundle as $value) {
                 foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                    if ($currentExpiredDate != null) {                        
+                    if ($currentExpiredDate != null) {
                         $isExpired = true;
                     }
                 }
@@ -106,7 +104,7 @@ class Product extends Model
                 $promoExpired = false;
             }
         } else $promoExpired = false;
-        return $promoExpired;        
+        return $promoExpired;
     }
 
     public function getHasCommissionAttribute()
@@ -114,11 +112,8 @@ class Product extends Model
         return $this->commissionXProducts()->count() == 0 ? 0 : 1;
     }
 
-    /**
-     * Eloquent Relation
-     */
+    // Eloquent Relation
 
-    // Belongs
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
@@ -139,8 +134,6 @@ class Product extends Model
         return $this->belongsTo(SellingType::class);
     }
 
-
-    // Has
     public function parentProductBundle()
     {
         return $this->hasMany(ProductXBundle::class, 'parent_product_id');
@@ -212,10 +205,7 @@ class Product extends Model
         return $this->hasManyThrough(Commission::class, CommissionXProduct::class, 'product_id', 'id', 'id', 'commission_id');
     }
 
-
-    /**
-     * GetAttribute
-     */
+    // Cast     
 
     public function getisSalesAttribute($attribute)
     {
@@ -229,4 +219,32 @@ class Product extends Model
             '0' => 'Tidak',
         ];
     }
+
+    // Other
+
+    public function selectImportant()
+    {
+        return $this->select(
+            'products.id',
+            'products.outlet_id',
+            'products.product_category_id',
+            'products.promo_id',
+            'products.selling_type_id',
+            'products.is_bundle',
+            'products.code',
+            'products.image',
+            'products.name',
+            'products.uom_id',
+            'products.uom_name',
+            'products.maintain_stock',
+            'products.allow_quote_price',
+            'products.allow_quote_quantity',
+            'products.is_service',
+            'products.is_retail',
+            'products.rate',
+            'products.sales_price',
+            'products.room_type',
+        );
+    }
+
 }

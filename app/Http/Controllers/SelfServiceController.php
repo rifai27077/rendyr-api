@@ -19,54 +19,76 @@ class SelfServiceController extends Controller
     public function fetchFavouriteProduct(Request $req)
     {
         $whereArr = [
-            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-            ['selling_type_id', 1],
-            ['is_sales', 1],
-            ['rate', '>=', 3]
+            ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['products.selling_type_id', 1],
+            ['products.is_sales', 1],
+            ['products.rate', '>=', 3]
         ];
-        $data = Product::with('productXProductVariances', 'productXProductVariances.productVariance')
-            ->has('productXProductMaterials')
-            ->has('productCategory')
-            ->where($whereArr);
-        $data = $data->orderBy('created_at', 'ASC')->get();
-        $data->transform(function (Product $item) {
-            return ProductHelper::addAttribute($item);
-        });
+        $data = new Product;
+        $data = $data->selectImportant()
+            ->with(
+                'promo:id,name,is_percent,amount,end_date',
+                'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
+                'productXProductVariances:id,product_id,product_variance_id,additional_price',
+                'productXProductVariances.productVariance:id,name,description'
+            )
+            ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
+            ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
+            ->where($whereArr)
+            ->groupBy('products.id')
+            ->orderBy('products.created_at', 'ASC')
+            ->get();
         return response()->json($data, 200);
+    }
+
+    // fetch categories
+    public function fetchProductCategory(Request $req)
+    {
+        $data = ProductCategory::select('product_categories.id', 'product_categories.name', 'product_categories.description')
+            ->join('products', 'product_categories.id', '=', 'products.product_category_id')
+            ->where('product_categories.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->groupBy('product_categories.id')
+            ->get();
+        return response()->json($data);
     }
 
     // fetch product category with product
     public function fetchCategoryWithProduct(Request $req)
     {
         $whereArr = [
-            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-            ['selling_type_id', 1],
-            ['is_sales', 1],
+            ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['products.selling_type_id', 1],
+            ['products.is_sales', 1],
         ];
-        // category favourite
+        // filter category
         if ($req->has('categoryId') && $req->categoryId != '') {
             if ($req->categoryId == 'favourite') {
-                array_push($whereArr, ['rate', '>=', 3]);
+                array_push($whereArr, ['products.rate', '>=', 3]);
             }
             if ($req->categoryId != 'all' && $req->categoryId != 'favourite') {
-                array_push($whereArr, ['product_category_id', $req->categoryId]);
+                array_push($whereArr, ['products.product_category_id', $req->categoryId]);
             }
         }
-        $data = ProductCategory::with(['products' => function ($query) use ($whereArr) {
-            $query->with('productXProductVariances', 'productXProductVariances.productVariance')
-                ->has('productXProductMaterials')
-                ->has('productCategory')
-                ->where($whereArr);
-        }])->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
-        $data = $data->orderBy('created_at', 'ASC')->get();
-        $data->transform(function (ProductCategory $item) {
-            $arr = [];
-            foreach ($item->products as $product) {
-                array_push($arr, ProductHelper::addAttribute($product));
-            }
-            $item->products = $arr;
-            return $item;
-        });
+        $data = ProductCategory::select('product_categories.id', 'product_categories.name', 'product_categories.description')
+            ->with(['products' => function ($query) use ($whereArr) {
+                $query->with(
+                    'promo:id,name,is_percent,amount,end_date',
+                    'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
+                    'productXProductVariances:id,product_id,product_variance_id,additional_price',
+                    'productXProductVariances.productVariance:id,name,description'
+                )
+                    ->where($whereArr)
+                    ->getModel()
+                    ->selectImportant()
+                    ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
+                    ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
+                    ->groupBy('products.id');
+            }])
+            ->join('products', 'product_categories.id', '=', 'products.product_category_id')
+            ->where('product_categories.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+            ->orderBy('product_categories.created_at', 'ASC')
+            ->groupBy('product_categories.id')
+            ->get();
         return response()->json($data, 200);
     }
 
@@ -74,41 +96,45 @@ class SelfServiceController extends Controller
     public function fetchProduct(Request $req)
     {
         $whereArr = [
-            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-            ['selling_type_id', 1],
-            ['is_sales', 1],
+            ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['products.selling_type_id', 1],
+            ['products.is_sales', 1],
         ];
-        // category favourite
+        // filter category
         if ($req->has('categoryId') && $req->categoryId != '') {
             if ($req->categoryId == 'favourite') {
-                array_push($whereArr, ['rate', '>=', 3]);
+                array_push($whereArr, ['products.rate', '>=', 3]);
             }
             if ($req->categoryId != 'all' && $req->categoryId != 'favourite') {
-                array_push($whereArr, ['product_category_id', $req->categoryId]);
+                array_push($whereArr, ['products.product_category_id', $req->categoryId]);
             }
         }
-        $data = Product::with('productXProductVariances', 'productXProductVariances.productVariance')
-            ->has('productXProductMaterials')
-            ->has('productCategory')
+        $data = new Product;
+        $data = $data->selectImportant()
+            ->with(
+                'promo:id,name,is_percent,amount,end_date',
+                'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
+                'productXProductVariances:id,product_id,product_variance_id,additional_price',
+                'productXProductVariances.productVariance:id,name,description'
+            )
+            ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
+            ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
             ->where($whereArr);
         // search
         if ($req->has('search') && $req->search != "") {
             $data->where([
-                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-                ['is_sales', 1],
-                ['selling_type_id', 1],
-                ['name', 'like', "%$req->search%"]
+                ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['products.is_sales', 1],
+                ['products.selling_type_id', 1],
+                ['products.name', 'like', "%$req->search%"]
             ])->orWhere([
-                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-                ['is_sales', 1],
-                ['selling_type_id', 1],
-                ['code', 'like', "%$req->search%"]
+                ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['products.is_sales', 1],
+                ['products.selling_type_id', 1],
+                ['products.code', 'like', "%$req->search%"]
             ]);
         }
-        $data = $data->orderBy('created_at', 'ASC')->get();
-        $data->transform(function (Product $item) {
-            return ProductHelper::addAttribute($item);
-        });
+        $data = $data->orderBy('products.created_at', 'ASC')->get();
         return response()->json($data, 200);
     }
 
@@ -172,5 +198,4 @@ class SelfServiceController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-    
 }

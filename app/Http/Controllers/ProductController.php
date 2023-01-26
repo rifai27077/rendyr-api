@@ -125,7 +125,7 @@ class ProductController extends Controller
             ['products.selling_type_id', 1],
             ['products.is_sales', 1],
         ];
-        // category favourite
+        // filter category
         if ($req->has('categoryId') && $req->categoryId != '') {
             if ($req->categoryId == 'favourite') {
                 array_push($whereArr, ['products.rate', '>=', 3]);
@@ -133,37 +133,9 @@ class ProductController extends Controller
             if ($req->categoryId != 'all' && $req->categoryId != 'favourite') {
                 array_push($whereArr, ['products.product_category_id', $req->categoryId]);
             }
-        }        
-        $data = Product::select(
-            'products.id',
-            'products.outlet_id',
-            'products.product_category_id',
-            'products.promo_id',
-            'products.selling_type_id',
-            'products.is_bundle',
-            'products.code',
-            'products.image',
-            'products.name',
-            'products.uom_id',
-            'products.uom_name',
-            'products.maintain_stock',
-            'products.allow_quote_price',
-            'products.allow_quote_quantity',
-            'products.is_service',
-            'products.is_retail',
-            'products.rate',
-            'products.sales_price',
-            'products.room_type',
-        )
-            ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
-            ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
-            ->with(
-                'promo:id,name,is_percent,amount,end_date',
-                'productXProductVariances:id,product_id,product_variance_id,additional_price',
-                'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
-            )
-            ->where($whereArr)
-            ->groupBy('products.id');
+        }
+        $data = new Product;
+        $data = $data->selectImportant()->where($whereArr);
         // search
         if ($req->has('search') && $req->search != "") {
             $data->where([
@@ -181,15 +153,26 @@ class ProductController extends Controller
         $data = $data->orderBy('products.created_at', 'ASC');
         // get count
         $count = $data->count();
+        // join & other sub queries
+        $data = $data
+            ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
+            ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
+            ->with(
+                'promo:id,name,is_percent,amount,end_date',
+                'productXProductVariances:id,product_id,product_variance_id,additional_price',
+                'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
+            );
+        // group by
+        $data = $data->groupBy('products.id');
         // paginate data
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->skip($skip)->take($req->limit)->get();
         } else {
             $data = $data->get();
-        }        
+        }
         // return response
-        return response()->json([            
+        return response()->json([
             'total_row' => $count,
             'data' => $data,
         ]);
@@ -224,11 +207,10 @@ class ProductController extends Controller
     // get
     public function get(Request $req, $id)
     {
-        $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory', 'outlet')->find($id);
+        $data = new Product;
+        $data = $data->selectImportant()->find($id);
         if (!$data)
             return response()->make('', 204);
-        $removeProductXProductMaterials = false;
-        $data = ProductHelper::addAttribute($data, $removeProductXProductMaterials);
         // response
         return response()->json($data);
     }
@@ -236,15 +218,23 @@ class ProductController extends Controller
     // get by barcode
     public function getByBarcode(Request $req, $barcode)
     {
-        $data = Product::with('productCategory', 'promo', 'productXProductMaterials.productMaterial.inventory', 'productXProductVariances')
+        $data = new Product;
+        $data = $data->selectImportant()
+            ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
+            ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
+            ->with(
+                'promo:id,name,is_percent,amount,end_date',
+                'productXProductVariances:id,product_id,product_variance_id,additional_price',
+                'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
+            )
             ->where([
-                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-                ['code', $barcode]
-            ])->first();
+                ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['products.code', $barcode]
+            ])
+            ->groupBy('products.id')
+            ->first();
         if (!$data)
             return response()->make('', 204);
-        $removeProductXProductMaterials = false;
-        $data = ProductHelper::addAttribute($data, $removeProductXProductMaterials);
         // response
         return response()->json($data);
     }
