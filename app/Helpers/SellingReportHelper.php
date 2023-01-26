@@ -482,8 +482,7 @@ class SellingReportHelper
             }
             $iterator++;
         }
-        $report = ClosingReport::where('outlet_id', $outletId)
-            ->whereDate('time_open', Carbon::now()->format('Y-m-d'))->orderBy('created_at', 'DESC')->first();
+        $report = ClosingReport::where('outlet_id', $outletId)->orderBy('time_open', 'DESC')->first();
         if ($report == null) {
             $report = new ClosingReport();
             $report->time_open = Carbon::now()->format('Y-m-d') . '07:00:00';

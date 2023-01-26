@@ -24,7 +24,7 @@ use function Clue\StreamFilter\fun;
 class UserController extends Controller
 {
 
-    private $filePath = "kasair/image/profile/default-profile.svg";
+    private $filePath = "image/profile/default-profile.svg";
 
     // get delivery agent datatable
     public function getDeliveryAgentDataTable(Request $req)

@@ -90,13 +90,9 @@ class OutletController extends Controller
         // paginate
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->orderBy('created_at', 'DESC')
-                ->orderBy('name', 'ASC')
-                ->skip($skip)->take($req->limit)->get();
+            $data = $data->skip($skip)->take($req->limit)->get();
         } else {
-            $data = $data->orderBy('created_at', 'DESC')
-                ->orderBy('name', 'ASC')
-                ->get();
+            $data = $data->get();
         }
         $data = $data->transform(function (Outlet $item) {
             $subscriptionStatus = BillingHelper::outletStatus($item->id);
@@ -366,8 +362,9 @@ class OutletController extends Controller
             if ($req->has('send_report') && $req->send_report == 1) {
                 $order = SellingReportHelper::getTodaySelling($outlet->id);
                 // get owner email
+                $firstOutlet = $outlet->company->firstOutlet();
                 $owner = User::where([
-                    ['outlet_id', $outlet->id],
+                    ['outlet_id', $firstOutlet->id],
                 ])->whereHas('userXRole', function (Builder $query) {
                     $query->where('role_id', Constant::$ROLE_OWNER);
                 })->orderBy('created_at', 'ASC')->limit(1)->first();

@@ -155,10 +155,10 @@ class CashierHelper
             $data = json_decode($data, true);
         $workstate = Workstate::find(3);
         // find user
-        if ($data['agent_id'] != '')
+        if (array_key_exists('agent_id', $data) && $data['agent_id'] != '')
             $agent = User::find($data['agent_id']);
         // find vehicle
-        if ($data['vehicle_id'] != '')
+        if (array_key_exists('vehicle_id', $data) && $data['vehicle_id'] != '')
             $vehicle = Vehicle::find($data['vehicle_id']);
         // check pupose
         $delivery = new OrderDelivery;
@@ -177,12 +177,14 @@ class CashierHelper
             $delivery->vehicle_id = $vehicle->id;
             $delivery->vehicle_name = $vehicle->name;
         }
-        $delivery->workstate_id = $workstate->id;
-        $delivery->workstate_name = $workstate->name;
-        $delivery->delivery_date = date('Y-m-d H:i:s');
+        if (isset($data['customer_id']) && $data['customer_id'] != null && $data['customer_id'] != '')
+            $delivery->customer_id = $data['customer_id'];
         $delivery->recipient_name = $data['customer_name'];
         $delivery->phone = $data['customer_phone'];
         $delivery->address = $data['customer_address'];
+        $delivery->workstate_id = $workstate->id;
+        $delivery->workstate_name = $workstate->name;
+        $delivery->delivery_date = date('Y-m-d H:i:s');        
         $delivery->city = $data['city'];
         $delivery->postal_fee = $data['postal_fee'];
         $delivery->no_shipping = $data['no_shipping'];
@@ -310,10 +312,11 @@ class CashierHelper
                 'postal_fee' => $data['postal_fee'],
                 'no_shipping' => $data['no_shipping'],
                 'city' => $data['city']
-            ];
+            ];            
             foreach ($data as $key => $value) {
-                if (str_contains('delivery_', $key)) {
-                    array_push($newData, [str_replace('delivery_', '', $key) => $value]);
+                if (str_contains($key, 'delivery_')) {
+                    $newData[str_replace('delivery_', '', $key)] = $value;
+                    // array_push($newData, [str_replace('delivery_', '', $key) => $value]);
                 }
             }
             CashierHelper::storeOrderDelivery($req, $newData, $orderId);
@@ -470,6 +473,8 @@ class CashierHelper
                 }
                 $orderDetail->unit_amount = $unitAmount;
                 $orderDetail->promo_amount = $item['product_promo'];
+                if (array_key_exists('promo', $item) && $item['promo'] != null)
+                    $orderDetail->promo_percentage_amount = $item['promo']['amount'];
                 $orderDetail->total_amount = $item['subtotal'];
                 if ($order->tax_amount != 0) {
                     $orderDetail->tax_amount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
@@ -614,7 +619,10 @@ class CashierHelper
     // Referal Code History
     public static function storeReferalCodeHistory($order, $req)
     {
-        $referalCode = ReferalCode::where('referal_code', $req->referal_code)->first();
+        $referalCode = ReferalCode::where([
+            ['referal_code', $req->referal_code],
+            ['outlet_id', $order->outlet_id]
+        ])->first();
         $marketingCashback = $referalCode->marketing_cashback_type == 1 ? ($order->final_amount * $referalCode->marketing_cashback / 100) : $referalCode->marketing_cashback;
         $saldoBefore = MarketingFeeHistory::where('outlet_id', $order->outlet_id)->orderBy('id', 'DESC')->first()->saldo ?? 0;
         $feeHistory = new MarketingFeeHistory();
