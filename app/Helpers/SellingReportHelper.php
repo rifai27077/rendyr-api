@@ -329,8 +329,7 @@ class SellingReportHelper
 
     public static function getClosingDataPreview($outletId)
     {
-        // $data = ClosingReport::find($closingId);
-        // $now = Carbon::now()->format('Y-m-d H:i:s');
+       
         $data = ClosingReport::orderBy('id', 'DESC')->first();
         if (!$data) {
             return null;
