@@ -27,15 +27,91 @@ class Product extends Model
         'is_sales' => 1
     ];
 
-    protected $appends = ['stock'];
+    protected $appends = [
+        'stock',
+        'manage_stock',
+        'is_expired',
+        'expired_date',
+        'is_promo_expired',
+        'has_commission'
+    ];
 
     /**
      * append attributes
      */
 
     public function getStockAttribute()
-    {        
+    {
         return ProductHelper::getStock(null, $this->id);
+    }
+
+    public function getManageStockAttribute()
+    {
+        return $this->maintain_stock;
+    }
+
+    public function getExpiredDateAttribute()
+    {
+        $expiredDate = null;
+        if ($this->is_bundle == 0) {
+            foreach ($this->productXProductMaterials as $productXProductMaterial) {
+                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                if ($currentExpiredDate != null) {
+                    $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));                    
+                }
+            }
+        } else if ($this->is_bundle == 1) {
+            foreach ($this->parentProductBundle as $value) {
+                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
+                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                    if ($currentExpiredDate != null) {
+                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));                        
+                    }
+                }
+            }
+        }
+        return round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+    }
+
+    public function getIsExpiredAttribute()
+    {
+        $isExpired = false;
+        if ($this->is_bundle == 0) {
+            foreach ($this->productXProductMaterials as $productXProductMaterial) {
+                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                if ($currentExpiredDate != null) {                    
+                    $isExpired = true;
+                }
+            }
+        } else if ($this->is_bundle == 1) {
+            foreach ($this->parentProductBundle as $value) {
+                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
+                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                    if ($currentExpiredDate != null) {                        
+                        $isExpired = true;
+                    }
+                }
+            }
+        }
+        return $isExpired;
+    }
+
+    public function getIsPromoExpiredAttribute()
+    {
+        if ($this->promo) {
+            if (date('Y-m-d') > date('Y-m-d', strtotime($this->promo->end_date))) {
+                $promoExpired = true;
+                $this->promo->amount = 0;
+            } else {
+                $promoExpired = false;
+            }
+        } else $promoExpired = false;
+        return $promoExpired;        
+    }
+
+    public function getHasCommissionAttribute()
+    {
+        return $this->commissionXProducts()->count() == 0 ? 0 : 1;
     }
 
     /**
@@ -153,5 +229,4 @@ class Product extends Model
             '0' => 'Tidak',
         ];
     }
-
 }

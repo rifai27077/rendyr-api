@@ -126,46 +126,46 @@ class ProductHelper
     // complete custom attribute product
     public static function addAttribute(Product $item, $removeProductXProductMaterials = true)
     {
-        $arr = [];
-        $isExpired = false;
-        $expiredDate = null;        
-        if ($item->is_bundle == 0) {
-            foreach ($item->productXProductMaterials as $productXProductMaterial) {                
-                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                if ($currentExpiredDate != null) {
-                    $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
-                    $isExpired = true;
-                }
-            }
-        } else if ($item->is_bundle == 1) {
-            foreach ($item->parentProductBundle as $value) {
-                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {                    
-                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                    if ($currentExpiredDate != null) {
-                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
-                        $isExpired = true;
-                    }
-                }
-            }
-        }
-        if ($item->promo) {
-            if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
-                $promoExpired = true;
-                $item->promo->amount = 0;
-            } else {
-                $promoExpired = false;
-            }
-        } else $promoExpired = false;
-        $item['is_promo_expired'] = $promoExpired;
-        $item['is_expired'] = $isExpired;
-        $item['manage_stock'] = $item->maintain_stock;;
-        $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
-        $item['has_commission'] = $item->commissionXProducts()->count() == 0 ? 0 : 1;        
-        if ($removeProductXProductMaterials) {
-            return collect($item)->forget('product_x_product_materials');
-        } else {
-            return collect($item);
-        }
+        // $arr = [];
+        // $isExpired = false;
+        // $expiredDate = null;        
+        // if ($item->is_bundle == 0) {
+        //     foreach ($item->productXProductMaterials as $productXProductMaterial) {                
+        //         $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+        //         if ($currentExpiredDate != null) {
+        //             $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+        //             $isExpired = true;
+        //         }
+        //     }
+        // } else if ($item->is_bundle == 1) {
+        //     foreach ($item->parentProductBundle as $value) {
+        //         foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {                    
+        //             $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+        //             if ($currentExpiredDate != null) {
+        //                 $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+        //                 $isExpired = true;
+        //             }
+        //         }
+        //     }
+        // }
+        // if ($item->promo) {
+        //     if (date('Y-m-d') > date('Y-m-d', strtotime($item->promo->end_date))) {
+        //         $promoExpired = true;
+        //         $item->promo->amount = 0;
+        //     } else {
+        //         $promoExpired = false;
+        //     }
+        // } else $promoExpired = false;
+        // $item['is_promo_expired'] = $promoExpired;
+        // $item['is_expired'] = $isExpired;
+        // $item['manage_stock'] = $item->maintain_stock;;
+        // $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+        // $item['has_commission'] = $item->commissionXProducts()->count() == 0 ? 0 : 1;        
+        // if ($removeProductXProductMaterials) {
+        //     return collect($item)->forget('product_x_product_materials');
+        // } else {
+        //     return collect($item);
+        // }
     }
 
     // make folder temp is not available at server
