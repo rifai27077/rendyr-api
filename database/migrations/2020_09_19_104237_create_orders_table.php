@@ -24,19 +24,20 @@ class CreateOrdersTable extends Migration
             $table->integer('coupon_id');
             $table->integer('workstate_id');
             $table->integer('order_type_id');
-            $table->integer('quotation_id')->nullable();        // for sales order
+            $table->integer('quotation_id')->nullable(); // for sales order
             $table->integer('payment_method_id')->nullable();
             $table->integer('employee_id')->nullable();
 
             //
             $table->string('payment_method_name')->nullable();
             $table->string('code');
+            $table->integer('number')->nullable();
             $table->dateTime('transaction_date');
             $table->string('user_name')->nullable();
             $table->integer('is_customer_member')->default(0);
             $table->string('customer_type_name');
             $table->string('customer_name');
-            $table->string('customer_address')->nullable();     // for sales order
+            $table->string('customer_address')->nullable(); // for sales order
             $table->string('coupon_name');
             $table->decimal('total_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);
