@@ -107,7 +107,8 @@ class OrderController extends Controller
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
             ->with(
-                'customer',
+                'customer:id,outlet_id,customer_type_id,name,email,phone,address',
+                'customer.membership:customer_id,id',
                 'orderDetails',
                 'orderDetails.product:id,maintain_stock',
                 'payment',

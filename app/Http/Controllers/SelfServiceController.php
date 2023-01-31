@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
-use App\Helpers\ProductHelper;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductCategory;
