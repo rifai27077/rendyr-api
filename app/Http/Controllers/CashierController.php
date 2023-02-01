@@ -177,7 +177,7 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
             $order->code = CashierHelper::generateCode($req);
-            if ($req->order_number != null)
+            if ($req->order_number != null && $req->order_number != '')
                 $order->number = $req->order_number;
             if ($req->has('custom_date') && $req->custom_date != '') {
                 $time = date('H:i:s');
@@ -272,7 +272,8 @@ class CashierController extends Controller
             $order = Order::findOrFail($req->order_id);
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
-            $order->number = $req->order_number;
+            if ($req->order_number != "")
+                $order->number = $req->order_number;
             $order->customer_id = $req->customer_id;
             $order->coupon_id = $coupon->id;
             $order->workstate_id = $workstate->id;
@@ -370,7 +371,7 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
             $order->code = CashierHelper::generateCode($req);
-            if ($req->order_number != null)
+            if ($req->order_number != null && $req->order_number != '')
                 $order->number = $req->order_number;
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->is_customer_member = $req->is_customer_member;
@@ -439,7 +440,8 @@ class CashierController extends Controller
             $order = Order::findOrFail($req->order_id);
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
-            $order->number = $req->order_number;
+            if ($req->order_number != "")
+                $order->number = $req->order_number;
             $order->customer_id = $req->customer_id;
             $order->user_id = $req->user_id;
             $order->coupon_id = $coupon->id;
