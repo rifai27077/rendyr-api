@@ -54,7 +54,7 @@ class Product extends Model
         if ($this->is_bundle == 0) {
             foreach ($this->productXProductMaterials as $productXProductMaterial) {
                 $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                if ($currentExpiredDate != null) {
+                if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
                     $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
                 }
             }
@@ -62,13 +62,15 @@ class Product extends Model
             foreach ($this->parentProductBundle as $value) {
                 foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                    if ($currentExpiredDate != null) {
+                    if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
                         $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
                     }
                 }
             }
         }
-        return round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+        if ($expiredDate)
+            return round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+        return 0;
     }
 
     public function getIsExpiredAttribute()
@@ -77,7 +79,7 @@ class Product extends Model
         if ($this->is_bundle == 0) {
             foreach ($this->productXProductMaterials as $productXProductMaterial) {
                 $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                if ($currentExpiredDate != null) {
+                if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
                     $isExpired = true;
                 }
             }
@@ -85,7 +87,7 @@ class Product extends Model
             foreach ($this->parentProductBundle as $value) {
                 foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
                     $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                    if ($currentExpiredDate != null) {
+                    if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
                         $isExpired = true;
                     }
                 }
