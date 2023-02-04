@@ -192,6 +192,8 @@ class CashierController extends Controller
             $order->coupon_name = $coupon->name;
             $order->total_amount = $req->total;
             $order->final_amount = $req->final_total_after_tax;
+            $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            $order->is_quote = $req->has('is_quote') ? $req->is_quote : 0;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
@@ -381,6 +383,8 @@ class CashierController extends Controller
             $order->coupon_name = $req->coupon_name;
             $order->total_amount = $req->total;
             $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
+            $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            $order->is_quote = $req->has('is_quote') ? $req->is_quote : 0;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
@@ -455,6 +459,8 @@ class CashierController extends Controller
             $order->coupon_name = $req->coupon_name;
             $order->total_amount = $req->total;
             $order->final_amount = $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
+            $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            $order->is_quote = $req->has('is_quote') ? $req->is_quote : 0;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
