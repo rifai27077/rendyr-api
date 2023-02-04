@@ -41,6 +41,8 @@ class CreateOrdersTable extends Migration
             $table->string('coupon_name');
             $table->decimal('total_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);
+            $table->decimal('final_amount_after_quote', 19, 2);
+            $table->integer('is_quote')->default(0);
             $table->decimal('coupon_amount', 19, 2)->default(0);
             $table->decimal('referal_discount_amount', 19, 2)->default(0);
             $table->decimal('total_promo_amount', 19, 2)->default(0);
