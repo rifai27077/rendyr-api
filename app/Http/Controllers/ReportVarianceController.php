@@ -24,78 +24,33 @@ class ReportVarianceController extends Controller
         try {
             // Query Data
 
+            $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfDay();
+
             //if 7 day
             if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay();
-
-                $data = Order::selectRaw('
-                      sum(order_details.final_amount) as total_amount')
-                    ->where('order_details.outlet_id', $req->outlet_id)
-                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
-                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->where('orders.workstate_id', 2)
-                    ->get();
-                return response()->json($data);
             }
             // if this month
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-                // $data = OrderDetail::whereBetween('created_at', [$dateEnd, $dateStart])->where('outlet_id', $req->outlet_id)
-                //     ->sum("total_amount");
-                $data = Order::selectRaw('
-                sum(order_details.final_amount) as total_amount')
-                    ->where('order_details.outlet_id', $req->outlet_id)
-                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
-                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->where('orders.workstate_id', 2)
-                    ->get();
-                return response()->json($data);
             }
             // if this month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                sum(order_details.final_amount) as total_amount')
-                    ->where('order_details.outlet_id', $req->outlet_id)
-                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
-                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->where('orders.workstate_id', 2)
-                    ->get();
-
-                return response()->json($data);
             }
             // if last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                sum(order_details.final_amount) as total_amount')
-                    ->where('order_details.outlet_id', $req->outlet_id)
-                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
-                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->where('orders.workstate_id', 2)
-                    ->get();
-
-                return response()->json($data);
             }
             // if this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                sum(order_details.final_amount) as total_amount')
-                    ->where('order_details.outlet_id', $req->outlet_id)
-                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
-                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->where('orders.workstate_id', 2)
-                    ->get();
-                return response()->json($data);
             } else if ($req->date_type == "custom") {
 
                 $dateStart = Carbon::parse($req->dateStart)
@@ -106,15 +61,24 @@ class ReportVarianceController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
 
-                $data = Order::selectRaw('
-                sum(order_details.final_amount) as total_amount')
-                    ->where('order_details.outlet_id', $req->outlet_id)
-                    ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
-                    ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->where('orders.workstate_id', 2)
-                    ->get();
-                return response()->json($data);
+                // $data = Order::selectRaw('
+                // sum(order_details.final_amount) as total_amount')
+                //     ->where('order_details.outlet_id', $req->outlet_id)
+                //     ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                //     ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                //     ->where('orders.workstate_id', 2)
+                //     ->get();
+                // return response()->json($data);
             }
+
+            $data = Order::selectRaw('
+            sum(order_details.final_amount_after_quote) as total_amount')
+                ->where('order_details.outlet_id', $req->outlet_id)
+                ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
+                ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->where('orders.workstate_id', 2)
+                ->get();
+            return response()->json($data);
 
             // Return JSON
 
@@ -419,21 +383,21 @@ class ReportVarianceController extends Controller
             }
 
             $data = Order::selectRaw('
-            orders.transaction_date                                 as created_at,
-            orders.user_name                                        as user_name,
-            orders.order_type_name                                  as order_type_name,
+            orders.transaction_date                         as created_at,
+            orders.user_name                                as user_name,
+            orders.order_type_name                          as order_type_name,
             concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
-            order_details.amount                                    as amount,
-            order_details.is_quote                                  as is_quote,
-            order_details.promo_amount*quantity                     as promo_amount,
-            order_details.item_coupon_amount*quantity               as coupon_amount,
-            order_details.product_variance_id                       as variance,
-            product_categories.name                                 as product_category_name,
-            order_details.tax_amount                                as tax_amount,
-            sum(order_details.final_amount)                         as total_amount,
-            sum(order_details.final_amount_after_quote)             as total_amount_after_quote,
-            order_details.total_amount                              as total,
-            sum(order_details.quantity)                             as quantity')
+            order_details.amount                            as amount,
+            order_details.is_quote                            as is_quote,
+            order_details.promo_amount*quantity             as promo_amount,
+            order_details.item_coupon_amount*quantity       as coupon_amount,
+            order_details.product_variance_id               as variance,
+            product_categories.name                         as product_category_name,
+            order_details.tax_amount                        as tax_amount,
+            sum(order_details.final_amount)                      as total_amount,
+            sum(order_details.final_amount_after_quote)          as total_amount_after_quote,
+            order_details.total_amount                      as total,
+            sum(order_details.quantity)                          as quantity')
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('orders.workstate_id', 2)
@@ -469,7 +433,13 @@ class ReportVarianceController extends Controller
                     return $amount;
                 })
                 ->addColumn('quantity', function ($data) {
-                    return $data->quantity;
+                    // return $data->quantity;
+                    $strt = explode('.', $data->quantity);
+                    if ($strt[1] == "00") {
+                        return $strt[0];
+                    } else {
+                        return $data->quantity;
+                    }
                 })
                 ->addColumn('total', function ($data) {
                     $amount = number_format($data->total);
@@ -1089,7 +1059,14 @@ class ReportVarianceController extends Controller
                         return number_format($amount);
                     })
                     ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
+                        // return $data->quantity;
+                        $strt = explode('.', $data->quantity);
+                        // dd($strt);
+                        if ($strt[1] == "00") {
+                            return $strt[0];
+                        } else {
+                            return $data->quantity;
+                        }
                     })
                     ->addColumn('total_amount', function ($data) {
                         $dataAmount =  number_format($data->total_amount);
@@ -1180,7 +1157,7 @@ class ReportVarianceController extends Controller
                 orders.coupon_amount        as coupon_amount,
                 order_details.tax_amount           as tax_amount,
                 order_details.total_amount as total,
-                order_details.final_amount as total_amount,
+                order_details.final_amount_after_quote as final_amount_after_quote,
                 order_details.quantity as quantity')
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
@@ -1219,7 +1196,13 @@ class ReportVarianceController extends Controller
                     return $data->order_type_name;
                 })
                 ->addColumn('quantity', function ($data) {
-                    return $data->quantity;
+
+                    $strt = explode('.', $data->quantity);
+                    if ($strt[1] == "00") {
+                        return $strt[0];
+                    } else {
+                        return $data->quantity;
+                    }
                 })
                 ->addColumn('promo_amount', function ($data) {
                     $amount =  number_format($data->promo_amount);
@@ -1236,7 +1219,7 @@ class ReportVarianceController extends Controller
                 ->addColumn('total_amount', function ($data) {
 
                     // $dataAmount =  number_format($data->total_amount);
-                    $dataAmount =  number_format($data->total + $data->tax_amount);
+                    $dataAmount =  number_format($data->final_amount_after_quote);
                     return $dataAmount;
                 })
                 //
