@@ -1864,7 +1864,8 @@ class ReportController extends Controller
                     sum(order_details.tax_amount)   as tax_amount,
                     sum(order_details.quantity)     as quantity,
                     payment_methods.name            as payment_method,
-                    orders.final_amount             as total_amount
+                    orders.final_amount             as total_amount,
+                    orders.description              as notes
                 '
             )
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
@@ -1885,7 +1886,7 @@ class ReportController extends Controller
                     return $data->nameDetail;
                 })
                 ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
+                    return date('d-m-Y H:i', strtotime($data->created_at));
                 })
                 ->addColumn('order_id', function ($data) {
                     return $data->order_id;
@@ -1917,6 +1918,9 @@ class ReportController extends Controller
                 ->addColumn('total_amount', function ($data) {
                     $dataAmount =  number_format($data->total_amount);
                     return $dataAmount;
+                })
+                ->addColumn('notes', function ($data) {
+                    return $data->notes;
                 })
 
                 ->make(true);

@@ -419,18 +419,21 @@ class ReportVarianceController extends Controller
             }
 
             $data = Order::selectRaw('
-                    orders.transaction_date                 as created_at,
-                    orders.order_type_name                  as order_type_name,
-                    concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
-                    order_details.amount                    as amount,
-                    sum(order_details.promo_amount*quantity)         as promo_amount,
-                    orders.coupon_amount                    as coupon_amount,
-                    order_details.product_variance_id       as variance,
-                    product_categories.name                 as product_category_name,
-                    sum(order_details.tax_amount)           as tax_amount,
-                    sum(order_details.final_amount)         as total_amount,
-                    sum(order_details.total_amount)         as total,
-                    sum(order_details.quantity)             as quantity')
+            orders.transaction_date                                 as created_at,
+            orders.user_name                                        as user_name,
+            orders.order_type_name                                  as order_type_name,
+            concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
+            order_details.amount                                    as amount,
+            order_details.is_quote                                  as is_quote,
+            order_details.promo_amount*quantity                     as promo_amount,
+            order_details.item_coupon_amount*quantity               as coupon_amount,
+            order_details.product_variance_id                       as variance,
+            product_categories.name                                 as product_category_name,
+            order_details.tax_amount                                as tax_amount,
+            sum(order_details.final_amount)                         as total_amount,
+            sum(order_details.final_amount_after_quote)             as total_amount_after_quote,
+            order_details.total_amount                              as total,
+            sum(order_details.quantity)                             as quantity')
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('orders.workstate_id', 2)
@@ -486,9 +489,10 @@ class ReportVarianceController extends Controller
                 // })
                 ->addColumn('total_amount', function ($data) {
                     // columnt final_maount on table still give coupon to every items
-                    $dataAmount = number_format($data->total + $data->tax_amount);
+                    // $dataAmount = number_format($data->total + $data->tax_amount);
+                    $dataAmount = number_format($data->total_amount_after_quote);
                     return $dataAmount;
-                })                
+                })
                 ->make(true);
         } catch (\Exception $e) {
 
@@ -1230,7 +1234,7 @@ class ReportVarianceController extends Controller
                     return $amount;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    
+
                     // $dataAmount =  number_format($data->total_amount);
                     $dataAmount =  number_format($data->total + $data->tax_amount);
                     return $dataAmount;
