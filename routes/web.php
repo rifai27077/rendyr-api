@@ -44,7 +44,7 @@ $api->version('v1', function ($api) {
             $api->get('/no-auth/fetch-favourite-products', 'SelfServiceController@fetchFavouriteProduct');
             $api->get('/no-auth/fetch-categories-with-products', 'SelfServiceController@fetchCategoryWithProduct');
             $api->get('/no-auth/fetch-products', 'SelfServiceController@fetchProduct');
-            $api->get('/no-auth/fetch-product-categories', 'ProductCategoryController@fetch');
+            $api->get('/no-auth/fetch-product-categories', 'SelfServiceController@fetchProductCategory');
             $api->get('/no-auth/get-outlet/{id}', 'OutletController@getDetailedData');
             $api->post('/no-auth/make-order', 'SelfServiceController@makeOrder');
             $api->get('/no-auth/get-product-variant/{product_id}', 'SelfServiceController@getProductVarian');
@@ -323,6 +323,12 @@ $api->version('v1', function ($api) {
             $api->post('/manage-outlet/give-bonus-package/{outlet_id}', 'ManageOutletController@giveBonusPackage');
             // Set Interaction Status
             $api->post('/manage-outlet/set-interaction-status/{outlet_id}', 'ManageOutletController@setInteractionStatus');
+
+            /**
+             * Reset Data Outlet Route
+             */
+            // 
+            $api->post('/reset/{outlet_id}', 'ResetController@reset');
 
             /**
              * Manage Company Referal History Route

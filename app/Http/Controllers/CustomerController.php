@@ -106,8 +106,7 @@ class CustomerController extends Controller
         if ($req->has('search') && $req->search != '') {
             array_push($whereArr, ['name', 'like', "%$req->search%"]);
         }
-        $data = Customer::where($whereArr)
-            ->with('customerType:id,name', 'membership:customer_id,id');
+        $data = Customer::where($whereArr)->with('customerType:id,name', 'membership:customer_id,id');
         // get count
         $count = $data->count();
         // paginate

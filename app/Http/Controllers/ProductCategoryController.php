@@ -25,7 +25,8 @@ class ProductCategoryController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        $data = ProductCategory::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        $data = ProductCategory::select('id', 'name', 'description')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
         return response()->json($data);
     }
 
@@ -93,5 +94,4 @@ class ProductCategoryController extends Controller
             'message' => 'Berhasil Menghapus Data!'
         ]);
     }
-
 }

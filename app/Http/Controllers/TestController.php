@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Billing;
 use Illuminate\Http\Request;
 
 class TestController extends Controller

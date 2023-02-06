@@ -19,12 +19,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManagerStatic as Image;
 
-use function Clue\StreamFilter\fun;
-
 class UserController extends Controller
 {
 
-    private $filePath = "kasair/image/profile/default-profile.svg";
+    private $filePath = "image/profile/default-profile.svg";
 
     // get delivery agent datatable
     public function getDeliveryAgentDataTable(Request $req)
@@ -430,9 +428,14 @@ class UserController extends Controller
     // fetch delivery agent
     public function fetchDeliveryAgent(Request $req)
     {
-        $data = User::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->whereHas('userXRole', function (Builder $query) {
-            $query->where('role_id', Constant::$ROLE_STAFF);
-        });
+        $data = User::where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['is_owner', 0]
+        ])
+            ->whereHas('userXRole', function (Builder $query) {
+                $query->where('role_id', Constant::$ROLE_STAFF);
+            });
+        // search
         if ($req->has('search') && $req->search != '')
             $data = $data->where('name', 'LIKE', "%$req->search%");
         // get count
@@ -440,7 +443,7 @@ class UserController extends Controller
         // paginate
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->skip($skip)->take($req->page)->get();
+            $data = $data->skip($skip)->take($req->limit)->get();
         } else {
             $data = $data->get();
         }

@@ -106,7 +106,18 @@ class OrderController extends Controller
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
-            ->with('orderDetails', 'payment', 'orderDelivery', 'orderService', 'orderPickup', 'orderPickup.workstate', 'orderPickup.itemType')
+            ->with(
+                'customer:id,outlet_id,customer_type_id,name,email,phone,address',
+                'customer.membership:customer_id,id',
+                'orderDetails',
+                'orderDetails.product:id,maintain_stock',
+                'payment',
+                'orderDelivery',
+                'orderService',
+                'orderPickup',
+                'orderPickup.workstate',
+                'orderPickup.itemType'
+            )
             ->has('workstate')
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
@@ -181,8 +192,7 @@ class OrderController extends Controller
             $item['first_printer_is_disabled'] = $item->outlet->first_printer_is_disabled ?? 1;
             $item['second_printer_is_disabled'] = $item->outlet->second_printer_is_disabled ?? 1;
             $item['order_items'] = OrderHelper::getOrderItems($item);
-            return collect($item)
-                ->forget('customer')
+            return collect($item)                
                 ->forget('outlet');
         });
         return response()->json([
@@ -487,8 +497,7 @@ class OrderController extends Controller
             $item['payment_status'] = $item['workstate_name'];
             $item['workstate_name'] = $item->orderService->workstate_name;
             $item['order_items'] = OrderHelper::getOrderItems($item);
-            return collect($item)
-                ->forget('customer')
+            return collect($item)                
                 ->forget('outlet');
         });
         return response()->json([
@@ -845,7 +854,7 @@ class OrderController extends Controller
         ]);
         if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        try {            
+        try {
             CashierHelper::storeOrderService($req, $req, $id, 'update');
             // Return Success Message
             return response()->json([

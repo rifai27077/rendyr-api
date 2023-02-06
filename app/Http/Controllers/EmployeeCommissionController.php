@@ -120,7 +120,6 @@ class EmployeeCommissionController extends Controller
             ['user_id', $userId],
             ['order_workstate_id', 2]
         ])->orderBy('created_at', 'DESC')->first();
-
         return response()->json($data);
     }
 

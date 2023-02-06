@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Helpers\ProductHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,12 +27,95 @@ class Product extends Model
         'is_sales' => 1
     ];
 
+    protected $appends = [
+        'stock',
+        'manage_stock',
+        'is_expired',
+        'expired_date',
+        'is_promo_expired',
+        'has_commission'
+    ];
 
-    /**
-     * Eloquent Relation
-     */
+    // append attributes
 
-    // Belongs
+    public function getStockAttribute()
+    {
+        return ProductHelper::getStock(null, $this->id);
+    }
+
+    public function getManageStockAttribute()
+    {
+        return $this->maintain_stock;
+    }
+
+    public function getExpiredDateAttribute()
+    {
+        $expiredDate = null;
+        if ($this->is_bundle == 0) {
+            foreach ($this->productXProductMaterials as $productXProductMaterial) {
+                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
+                    $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                }
+            }
+        } else if ($this->is_bundle == 1) {
+            foreach ($this->parentProductBundle as $value) {
+                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
+                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                    if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
+                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                    }
+                }
+            }
+        }
+        if ($expiredDate)
+            return round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+        return 0;
+    }
+
+    public function getIsExpiredAttribute()
+    {
+        $isExpired = false;
+        if ($this->is_bundle == 0) {
+            foreach ($this->productXProductMaterials as $productXProductMaterial) {
+                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
+                    $isExpired = true;
+                }
+            }
+        } else if ($this->is_bundle == 1) {
+            foreach ($this->parentProductBundle as $value) {
+                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
+                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
+                    if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
+                        $isExpired = true;
+                    }
+                }
+            }
+        }
+        return $isExpired;
+    }
+
+    public function getIsPromoExpiredAttribute()
+    {
+        if ($this->promo) {
+            if (date('Y-m-d') > date('Y-m-d', strtotime($this->promo->end_date))) {
+                $promoExpired = true;
+                $this->promo->amount = 0;
+            } else {
+                $promoExpired = false;
+            }
+        } else $promoExpired = false;
+        return $promoExpired;
+    }
+
+    public function getHasCommissionAttribute()
+    {
+        return $this->commissionXProducts()->count() == 0 ? 0 : 1;
+    }
+
+    // Eloquent Relation
+
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
@@ -52,8 +136,6 @@ class Product extends Model
         return $this->belongsTo(SellingType::class);
     }
 
-
-    // Has
     public function parentProductBundle()
     {
         return $this->hasMany(ProductXBundle::class, 'parent_product_id');
@@ -125,10 +207,7 @@ class Product extends Model
         return $this->hasManyThrough(Commission::class, CommissionXProduct::class, 'product_id', 'id', 'id', 'commission_id');
     }
 
-
-    /**
-     * GetAttribute
-     */
+    // Cast     
 
     public function getisSalesAttribute($attribute)
     {
@@ -141,6 +220,33 @@ class Product extends Model
             '1' => 'Ya',
             '0' => 'Tidak',
         ];
+    }
+
+    // Other
+
+    public function selectImportant()
+    {
+        return $this->select(
+            'products.id',
+            'products.outlet_id',
+            'products.product_category_id',
+            'products.promo_id',
+            'products.selling_type_id',
+            'products.is_bundle',
+            'products.code',
+            'products.image',
+            'products.name',
+            'products.uom_id',
+            'products.uom_name',
+            'products.maintain_stock',
+            'products.allow_quote_price',
+            'products.allow_quote_quantity',
+            'products.is_service',
+            'products.is_retail',
+            'products.rate',
+            'products.sales_price',
+            'products.room_type',
+        );
     }
 
 }

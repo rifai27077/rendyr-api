@@ -90,13 +90,9 @@ class OutletController extends Controller
         // paginate
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->orderBy('created_at', 'DESC')
-                ->orderBy('name', 'ASC')
-                ->skip($skip)->take($req->limit)->get();
+            $data = $data->skip($skip)->take($req->limit)->get();
         } else {
-            $data = $data->orderBy('created_at', 'DESC')
-                ->orderBy('name', 'ASC')
-                ->get();
+            $data = $data->get();
         }
         $data = $data->transform(function (Outlet $item) {
             $subscriptionStatus = BillingHelper::outletStatus($item->id);
@@ -366,8 +362,9 @@ class OutletController extends Controller
             if ($req->has('send_report') && $req->send_report == 1) {
                 $order = SellingReportHelper::getTodaySelling($outlet->id);
                 // get owner email
+                $firstOutlet = $outlet->company->firstOutlet();
                 $owner = User::where([
-                    ['outlet_id', $outlet->id],
+                    ['outlet_id', $firstOutlet->id],
                 ])->whereHas('userXRole', function (Builder $query) {
                     $query->where('role_id', Constant::$ROLE_OWNER);
                 })->orderBy('created_at', 'ASC')->limit(1)->first();
@@ -447,6 +444,10 @@ class OutletController extends Controller
         $totalNonCashSelling = SellingReportHelper::getTodayNonCashSelling($outletId, $closing_data->time_open);
         $refundAmount = SellingReportHelper::getTodayRefundAmount($outletId, $closing_data->time_open);
 
+        $totalSystemAmount = $totalCashSelling + $closing_data->starting_report;
+        // $difference = abs($totalSystemAmount -  0);
+
+
         $data['closing_data']->cash_flow_debit = $cashFlowDebit;
         $data['closing_data']->cash_flow_kredit = $cashFlowKredit;
         $data['closing_data']->cash_flow_balance = $cashFlowBalance;
@@ -460,9 +461,9 @@ class OutletController extends Controller
         $data['closing_data']->paid_transaction_count = SellingReportHelper::getTodayPaidTransactionCount($outletId, $closing_data->time_open);
         $data['closing_data']->unpaid_transaction_count = SellingReportHelper::getTodayUnpaidTransactionCount($outletId, $closing_data->time_open);
         $data['closing_data']->unpaid_order_amount = SellingReportHelper::getTodayUnpaidOrderAmount($outletId, $closing_data->time_open);
-        $data['closing_data']->system_total_amount = $data['closing_data']->total_cash_balance;
+        $data['closing_data']->system_total_amount = $totalSystemAmount;
         $data['closing_data']->actual_total_amount = 0;
-        $data['closing_data']->difference = abs($data['closing_data']->system_total_amount -  $data['closing_data']->actual_total_amount);
+        $data['closing_data']->difference = 0;
 
         $response = [
             'report_data' => $data,

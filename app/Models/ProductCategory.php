@@ -36,7 +36,7 @@ class ProductCategory extends Model
 
     // Has
     public function products()
-    {
+    {        
         return $this->hasMany(Product::class);
     }
 

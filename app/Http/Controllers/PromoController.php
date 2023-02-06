@@ -74,13 +74,19 @@ class PromoController extends Controller
     // product using this promo
     public function detail(Request $req, $id)
     {
-        $data = Product::has('productCategory')
-            ->with('productCategory:id,name')
-            ->select('products.*')
+        $data = new Product;
+        $data = $data->selectImportant()
+            ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
             ->where('products.promo_id', $id);
+        // search
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where('products.name', 'like', "%$req->search%");
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('products.name');
+        $data = $data
+            ->with('productCategory:id,name')
+            ->groupBy('products.id');
         return DataTables::eloquent($data)
             ->addIndexColumn()
             ->editColumn('display_sales_price', function ($data) {
@@ -238,5 +244,4 @@ class PromoController extends Controller
             'message' => 'Berhasil Menghapus Produk!'
         ]);
     }
-
 }
