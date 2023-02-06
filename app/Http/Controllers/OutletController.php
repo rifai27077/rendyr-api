@@ -444,6 +444,10 @@ class OutletController extends Controller
         $totalNonCashSelling = SellingReportHelper::getTodayNonCashSelling($outletId, $closing_data->time_open);
         $refundAmount = SellingReportHelper::getTodayRefundAmount($outletId, $closing_data->time_open);
 
+        $totalSystemAmount = $totalCashSelling + $closing_data->starting_report;
+        // $difference = abs($totalSystemAmount -  0);
+
+
         $data['closing_data']->cash_flow_debit = $cashFlowDebit;
         $data['closing_data']->cash_flow_kredit = $cashFlowKredit;
         $data['closing_data']->cash_flow_balance = $cashFlowBalance;
@@ -457,9 +461,9 @@ class OutletController extends Controller
         $data['closing_data']->paid_transaction_count = SellingReportHelper::getTodayPaidTransactionCount($outletId, $closing_data->time_open);
         $data['closing_data']->unpaid_transaction_count = SellingReportHelper::getTodayUnpaidTransactionCount($outletId, $closing_data->time_open);
         $data['closing_data']->unpaid_order_amount = SellingReportHelper::getTodayUnpaidOrderAmount($outletId, $closing_data->time_open);
-        $data['closing_data']->system_total_amount = $data['closing_data']->total_cash_balance;
+        $data['closing_data']->system_total_amount = $totalSystemAmount;
         $data['closing_data']->actual_total_amount = 0;
-        $data['closing_data']->difference = abs($data['closing_data']->system_total_amount -  $data['closing_data']->actual_total_amount);
+        $data['closing_data']->difference = 0;
 
         $response = [
             'report_data' => $data,

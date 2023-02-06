@@ -325,6 +325,12 @@ $api->version('v1', function ($api) {
             $api->post('/manage-outlet/set-interaction-status/{outlet_id}', 'ManageOutletController@setInteractionStatus');
 
             /**
+             * Reset Data Outlet Route
+             */
+            // 
+            $api->post('/reset/{outlet_id}', 'ResetController@reset');
+
+            /**
              * Manage Company Referal History Route
              */
             
