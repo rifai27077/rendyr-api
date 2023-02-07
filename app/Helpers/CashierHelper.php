@@ -184,7 +184,7 @@ class CashierHelper
         $delivery->address = $data['customer_address'];
         $delivery->workstate_id = $workstate->id;
         $delivery->workstate_name = $workstate->name;
-        $delivery->delivery_date = date('Y-m-d H:i:s');        
+        $delivery->delivery_date = date('Y-m-d H:i:s');
         $delivery->city = $data['city'];
         $delivery->postal_fee = $data['postal_fee'];
         $delivery->no_shipping = $data['no_shipping'];
@@ -312,7 +312,7 @@ class CashierHelper
                 'postal_fee' => $data['postal_fee'],
                 'no_shipping' => $data['no_shipping'],
                 'city' => $data['city']
-            ];            
+            ];
             foreach ($data as $key => $value) {
                 if (str_contains($key, 'delivery_')) {
                     $newData[str_replace('delivery_', '', $key)] = $value;
@@ -577,6 +577,10 @@ class CashierHelper
     public static function storePayment($req, $order, $coupon, $paymentMethod)
     {
         $methodId = '1';
+        if ($order->is_quote == 1)
+            $nonCashPaymentAmount = $req->quoted_final_total_after_tax;
+        else
+            $nonCashPaymentAmount = $req->final_total_after_tax;
         $payment = new Payment;
         $payment->outlet_id = $req->outlet_id;
         $payment->order_id = $order->id;
@@ -587,21 +591,21 @@ class CashierHelper
         $payment->payment_amount = $req->cash_payment_amount;
         if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
             $methodId = $req->bank_account;
-            $payment->payment_amount = $req->final_total_after_tax;
+            $payment->payment_amount = $nonCashPaymentAmount;            
         } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
             $methodId = Constant::$PAYMENT_EDC;
             $payment->bank_id = $req->bank_id;
             $payment->card_type = $req->card_type;
             $payment->card_number = $req->card_number;
             $payment->struct_edc = $req->struct_edc;
-            $payment->payment_amount = $req->final_total_after_tax;
+            $payment->payment_amount = $nonCashPaymentAmount;
         } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
             $methodId = $req->e_wallet_id;
             $payment->e_wallet_id = $req->e_wallet_id;
-            $payment->payment_amount = $req->final_total_after_tax;
+            $payment->payment_amount = $nonCashPaymentAmount;
         } else if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
             $methodId = $req->other_payment_method;
-            $payment->payment_amount = $req->final_total_after_tax;
+            $payment->payment_amount = $nonCashPaymentAmount;
         }
         $payment->payment_method_id = $methodId;
         $payment->payment_method_name = $paymentMethod->name;
