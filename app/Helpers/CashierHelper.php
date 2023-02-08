@@ -445,7 +445,8 @@ class CashierHelper
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
                 $orderDetail->product_status_id = 1;
-                $orderDetail->promo_id = $item['promo_id'] ?? 0;
+                if ($item['is_quote'] == 0)
+                    $orderDetail->promo_id = $item['promo_id'] ?? 0;
                 $orderDetail->product_id = $item['product_id'];
                 $orderDetail->product_variance_id = $item['product_varian_id'];
                 $orderDetail->product_name = $item['product_name'];
@@ -472,8 +473,9 @@ class CashierHelper
                     $unitAmount += $material->total_unit_price * $item['quantity'];
                 }
                 $orderDetail->unit_amount = $unitAmount;
-                $orderDetail->promo_amount = $item['product_promo'];
-                if (array_key_exists('promo', $item) && $item['promo'] != null)
+                if ($item['is_quote'] == 0)
+                    $orderDetail->promo_amount = $item['product_promo'];
+                if (array_key_exists('promo', $item) && $item['promo'] != null && $item['is_quote'] == 0)
                     $orderDetail->promo_percentage_amount = $item['promo']['amount'];
                 $orderDetail->total_amount = $item['subtotal'];
                 if ($order->tax_amount != 0) {
@@ -591,7 +593,7 @@ class CashierHelper
         $payment->payment_amount = $req->cash_payment_amount;
         if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
             $methodId = $req->bank_account;
-            $payment->payment_amount = $nonCashPaymentAmount;            
+            $payment->payment_amount = $nonCashPaymentAmount;
         } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
             $methodId = Constant::$PAYMENT_EDC;
             $payment->bank_id = $req->bank_id;
