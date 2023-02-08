@@ -508,7 +508,7 @@ class CashierHelper
                 $orderDetail->allow_quote_price = array_key_exists('allow_quote_price', $item) ? $item['allow_quote_price'] : 0;
                 $orderDetail->allow_quote_quantity = array_key_exists('allow_quote_quantity', $item) ? $item['allow_quote_quantity'] : 0;
                 $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
-                $orderDetail->final_amount_after_quote = array_key_exists('subtotal_after_quote', $item) ? $item['subtotal_after_quote'] : $orderDetail->final_amount;
+                $orderDetail->final_amount_after_quote = array_key_exists('subtotal_after_quote', $item) ? $item['subtotal_after_quote'] + $orderDetail->tax_amount : $orderDetail->final_amount;
                 $orderDetail->is_quote = array_key_exists('is_quote', $item) ? $item['is_quote'] : 0;
                 $orderDetail->item_notes = $item['notes'];
                 // if checkout
