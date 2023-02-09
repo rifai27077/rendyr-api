@@ -1890,7 +1890,7 @@ class ReportController extends Controller
                     orders.is_quote                     as is_quote,
                     orders.customer_name                as name,
                     orders.user_name                    as user_name,
-                    orders.total_item_coupon_amount     as coupon_amount,
+                    orders.coupon_amount     as coupon_amount,
                     orders.total_promo_amount           as promo_amount,
                     sum(order_details.tax_amount)       as tax_amount,
                     sum(order_details.quantity)         as quantity,
@@ -1962,6 +1962,9 @@ class ReportController extends Controller
                 })
                 ->addColumn('notes', function ($data) {
                     return $data->notes;
+                })
+                ->addColumn('user_name', function ($data) {
+                    return $data->user_name;
                 })
                 ->addColumn('is_quote', function ($data) {
 
@@ -2216,7 +2219,7 @@ class ReportController extends Controller
             payment_methods.id                  as order_id,
             sum(order_details.quantity)         as quantity,
             payment_methods.name                as payment_method,
-            orders.final_amount_after_quote     as total_amount')
+            sum(order_details.final_amount_after_quote)     as total_amount')
 
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')

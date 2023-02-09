@@ -342,17 +342,17 @@ class ReportVarianceController extends Controller
             }
 
             $data = Order::selectRaw('
-            orders.transaction_date                         as created_at,
-            orders.user_name                                as user_name,
-            orders.order_type_name                          as order_type_name,
+            orders.transaction_date                              as created_at,
+            orders.user_name                                     as user_name,
+            orders.order_type_name                               as order_type_name,
             concat(order_details.product_name,"#",order_details.product_variance_id)  as product_names,
-            order_details.amount                            as amount,
-            order_details.is_quote                            as is_quote,
-            order_details.promo_amount*quantity             as promo_amount,
-            order_details.item_coupon_amount*quantity       as coupon_amount,
-            order_details.product_variance_id               as variance,
-            product_categories.name                         as product_category_name,
-            order_details.tax_amount                        as tax_amount,
+            order_details.amount                                 as amount,
+            order_details.is_quote                               as is_quote,
+            order_details.promo_amount*quantity                  as promo_amount,
+            order_details.coupon_amount                          as coupon_amount,
+            order_details.product_variance_id                    as variance,
+            product_categories.name                              as product_category_name,
+            order_details.tax_amount                             as tax_amount,
             sum(order_details.final_amount)                      as total_amount,
             sum(order_details.final_amount_after_quote)          as total_amount_after_quote,
             order_details.total_amount                           as total,
@@ -388,6 +388,9 @@ class ReportVarianceController extends Controller
                 ->addColumn('product_category_name', function ($data) {
                     return $data->product_category_name;
                 })
+                // ->addColumn('user_name', function ($data) {
+                //     return $data->user_name;
+                // })
                 ->addColumn('amount', function ($data) {
                     $amount = number_format($data->amount);
                     return $amount;
@@ -409,6 +412,14 @@ class ReportVarianceController extends Controller
                     $amount = number_format($data->tax_amount);
                     return $amount;
                 })
+                // ->addColumn('is_quote', function ($data) {
+
+                //     if ($data->is_quote) {
+                //         return "Transaksi DiQuote";
+                //     } else {
+                //         return "-";
+                //     }
+                // })
                 // ->addColumn('promo_amount', function ($data) {
                 //     $amount =  number_format($data->promo_amount);
                 //     return $amount;
@@ -626,11 +637,13 @@ class ReportVarianceController extends Controller
             $data = Order::selectRaw('
                 orders.transaction_date     as created_at,
                 orders.order_type_name      as order_type_name,
+                orders.user_name                                as user_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
                 order_details.product_variance_id   as variance,
                 order_details.promo_amount*quantity         as promo_amount,
                 orders.coupon_amount        as coupon_amount,
+                order_details.is_quote           as is_quote,
                 order_details.tax_amount           as tax_amount,
                 order_details.total_amount as total,
                 order_details.final_amount_after_quote as final_amount_after_quote,
@@ -671,6 +684,9 @@ class ReportVarianceController extends Controller
                 ->addColumn('order_type', function ($data) {
                     return $data->order_type_name;
                 })
+                ->addColumn('user_name', function ($data) {
+                    return $data->user_name;
+                })
                 ->addColumn('quantity', function ($data) {
 
                     $strt = explode('.', $data->quantity);
@@ -697,6 +713,14 @@ class ReportVarianceController extends Controller
                     // $dataAmount =  number_format($data->total_amount);
                     $dataAmount =  number_format($data->final_amount_after_quote);
                     return $dataAmount;
+                })
+                ->addColumn('is_quote', function ($data) {
+
+                    if ($data->is_quote) {
+                        return "Transaksi DiQuote";
+                    } else {
+                        return "-";
+                    }
                 })
                 //
                 ->make(true);
