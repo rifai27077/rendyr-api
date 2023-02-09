@@ -478,8 +478,15 @@ class CashierHelper
                 if (array_key_exists('promo', $item) && $item['promo'] != null && $item['is_quote'] == 0)
                     $orderDetail->promo_percentage_amount = $item['promo']['amount'];
                 $orderDetail->total_amount = $item['subtotal'];
+                $taxAmount = 0;
+                $quotedTaxAmount = 0;
                 if ($order->tax_amount != 0) {
-                    $orderDetail->tax_amount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                    $taxAmount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                    $quotedTaxAmount = ($req->tax_percentage / 100) * ($item['subtotal_after_quote']);
+                    if ($item['is_quote'] == 0)
+                        $orderDetail->tax_amount = $taxAmount;
+                    else
+                        $orderDetail->tax_amount = $quotedTaxAmount;
                 } else {
                     $orderDetail->tax_amount = $order->tax_amount;
                 }
@@ -500,15 +507,17 @@ class CashierHelper
                         $orderDetail->coupon_amount = $couponAmount;
                     }
                 }
-                $orderDetail->referal_discount_amount = $order->referal_discount_amount ?? 0;
+                // TODO : calculate referal discount amount
+                $referalPercentage = $order->referal_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                $orderDetail->referal_discount_amount = round($referalPercentage * ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)));
                 // membership discount
-                $membershipPercentage = $order->membership_discount_amount / ($orderDetail->total_amount + $orderDetail->tax_amount);
-                $membershipAmount = ($orderDetail->total_amount + $orderDetail->tax_amount) * $membershipPercentage;
+                $membershipPercentage = $order->membership_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                $membershipAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $membershipPercentage);
                 $orderDetail->membership_discount_amount = $membershipAmount;
                 $orderDetail->allow_quote_price = array_key_exists('allow_quote_price', $item) ? $item['allow_quote_price'] : 0;
                 $orderDetail->allow_quote_quantity = array_key_exists('allow_quote_quantity', $item) ? $item['allow_quote_quantity'] : 0;
-                $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
-                $orderDetail->final_amount_after_quote = array_key_exists('subtotal_after_quote', $item) ? $item['subtotal_after_quote'] + $orderDetail->tax_amount : $orderDetail->final_amount;
+                $orderDetail->final_amount = ($orderDetail->total_amount + $taxAmount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                $orderDetail->final_amount_after_quote = array_key_exists('subtotal_after_quote', $item) ? $item['subtotal_after_quote'] + $quotedTaxAmount : $orderDetail->final_amount;
                 $orderDetail->is_quote = array_key_exists('is_quote', $item) ? $item['is_quote'] : 0;
                 $orderDetail->item_notes = $item['notes'];
                 // if checkout
