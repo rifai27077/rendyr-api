@@ -46,6 +46,8 @@ class CreateQuotationsTable extends Migration
             // $table->string('order_type_name')->default('');
             // $table->string('order_type_description')->default(''); // order type => ojek online dan bungkus
             $table->text('description')->default('');
+            // reset
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

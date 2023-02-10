@@ -35,6 +35,8 @@ class CreateDeliveryOrdersTable extends Migration
             $table->text('remarks')->default('');
             $table->integer('status')->default(0);
             $table->integer('printed_count')->default(0);
+            // reset
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

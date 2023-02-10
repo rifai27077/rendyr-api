@@ -60,6 +60,8 @@ class CreateOrdersTable extends Migration
             $table->decimal('total_discount_amount', 19, 2)->default(0);
 
             $table->text('description')->default('');
+            // reset
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });
