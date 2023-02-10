@@ -328,7 +328,9 @@ $api->version('v1', function ($api) {
              * Reset Data Outlet Route
              */
             // 
+            $api->get('/reset', 'ResetController@index');
             $api->post('/reset/{outlet_id}', 'ResetController@reset');
+            $api->post('/rollback/{outlet_id}/{reset_id}', 'ResetController@rollback');
 
             /**
              * Manage Company Referal History Route

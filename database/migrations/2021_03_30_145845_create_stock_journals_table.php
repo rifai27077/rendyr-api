@@ -28,6 +28,9 @@ class CreateStockJournalsTable extends Migration
             $table->decimal('unit_price', 19, 2);
             $table->integer('in_out');
             $table->text('description')->nullable();
+            // reset
+            $table->integer('reset_id')->default(0);
+            
             $table->softDeletes();
             $table->timestamps();
         });

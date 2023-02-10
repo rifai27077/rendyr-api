@@ -48,6 +48,10 @@ class CreatePaymentsTable extends Migration
             $table->decimal('change_amount', 19, 2);
             $table->text('description')->nullable();
             $table->integer('is_void')->default(0);
+
+            // reset
+            $table->integer('reset_id')->default(0);
+            
             $table->softDeletes();
             $table->timestamps();
         });

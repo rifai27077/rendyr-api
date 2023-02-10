@@ -36,6 +36,8 @@ class CreateQuotationDetailsTable extends Migration
             $table->decimal('final_amount', 19, 2);
             $table->string('item_notes');
             $table->integer('discount_percentage');
+            // reset
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

@@ -18,6 +18,7 @@ class CreateResetsTable extends Migration
             $table->integer('outlet_id');
             $table->dateTime('start_reset_date');
             $table->dateTime('end_reset_date');
+            $table->integer('status_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

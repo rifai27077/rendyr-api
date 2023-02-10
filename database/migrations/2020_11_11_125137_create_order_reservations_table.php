@@ -21,6 +21,9 @@ class CreateOrderReservationsTable extends Migration
             $table->integer('order_id');
             $table->integer('workstate_id');
 
+            // reset
+            $table->integer('reset_id')->default(0);
+
             //
             $table->string('workstate_name');
             $table->dateTime('reservation_date');
