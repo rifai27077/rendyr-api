@@ -15,7 +15,7 @@ class CreateResetsTable extends Migration
     {
         Schema::create('resets', function (Blueprint $table) {
             $table->id();
-            $table->integer('outlet_id');
+            $table->integer('outlet_id')->index('outlet_id');
             $table->dateTime('start_reset_date');
             $table->dateTime('end_reset_date');
             $table->integer('status_id')->default(0);

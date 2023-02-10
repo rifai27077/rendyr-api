@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProductMaterialRequest;
 use App\Models\Inventory;
-use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductMaterial;
 use Illuminate\Http\Request;

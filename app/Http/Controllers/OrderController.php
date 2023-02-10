@@ -41,6 +41,7 @@ class OrderController extends Controller
             ->with('outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled')
             ->with('customer:customer_id,name,email,address,phone')
             ->with('customer.membership:customer_id,id')
+            ->with('orderTables.table:id,name')
             ->with('orderDelivery')
             ->with('orderPickup')
             ->with('orderService')
@@ -105,10 +106,11 @@ class OrderController extends Controller
     public function fetchSavedOrder(Request $req)
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
-            ->whereNull('source_input')
+            ->whereNull('source_input')            
             ->with(
                 'customer:id,outlet_id,customer_type_id,name,email,phone,address',
                 'customer.membership:customer_id,id',
+                'orderTables.table:id,name',
                 'orderDetails',
                 'orderDetails.product:id,maintain_stock',
                 'payment',

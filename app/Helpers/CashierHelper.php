@@ -184,7 +184,7 @@ class CashierHelper
         $delivery->address = $data['customer_address'];
         $delivery->workstate_id = $workstate->id;
         $delivery->workstate_name = $workstate->name;
-        $delivery->delivery_date = date('Y-m-d H:i:s');        
+        $delivery->delivery_date = date('Y-m-d H:i:s');
         $delivery->city = $data['city'];
         $delivery->postal_fee = $data['postal_fee'];
         $delivery->no_shipping = $data['no_shipping'];
@@ -312,7 +312,7 @@ class CashierHelper
                 'postal_fee' => $data['postal_fee'],
                 'no_shipping' => $data['no_shipping'],
                 'city' => $data['city']
-            ];            
+            ];
             foreach ($data as $key => $value) {
                 if (str_contains($key, 'delivery_')) {
                     $newData[str_replace('delivery_', '', $key)] = $value;
@@ -445,7 +445,8 @@ class CashierHelper
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
                 $orderDetail->product_status_id = 1;
-                $orderDetail->promo_id = $item['promo_id'] ?? 0;
+                if ($item['is_quote'] == 0)
+                    $orderDetail->promo_id = $item['promo_id'] ?? 0;
                 $orderDetail->product_id = $item['product_id'];
                 $orderDetail->product_variance_id = $item['product_varian_id'];
                 $orderDetail->product_name = $item['product_name'];
@@ -472,18 +473,29 @@ class CashierHelper
                     $unitAmount += $material->total_unit_price * $item['quantity'];
                 }
                 $orderDetail->unit_amount = $unitAmount;
-                $orderDetail->promo_amount = $item['product_promo'];
-                if (array_key_exists('promo', $item) && $item['promo'] != null)
+                if ($item['is_quote'] == 0)
+                    $orderDetail->promo_amount = $item['product_promo'];
+                if (array_key_exists('promo', $item) && $item['promo'] != null && $item['is_quote'] == 0)
                     $orderDetail->promo_percentage_amount = $item['promo']['amount'];
                 $orderDetail->total_amount = $item['subtotal'];
+                $taxAmount = 0;
+                $quotedTaxAmount = 0;
                 if ($order->tax_amount != 0) {
-                    $orderDetail->tax_amount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                    $taxAmount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                    $quotedTaxAmount = ($req->tax_percentage / 100) * ($item['subtotal_after_quote']);
+                    if ($item['is_quote'] == 0)
+                        $orderDetail->tax_amount = $taxAmount;
+                    else
+                        $orderDetail->tax_amount = $quotedTaxAmount;
                 } else {
                     $orderDetail->tax_amount = $order->tax_amount;
                 }
+                // set referal discount amount
+                $referalPercentage = $order->referal_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                $orderDetail->referal_discount_amount = round($referalPercentage * ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)));
+                // set coupon amount
                 if (!$coupon)
                     $coupon = Coupon::find($order->coupon_id);
-                // coupon
                 if ($order->coupon_id != null && $order->coupon_id != 1 && $coupon != null) {
                     $couponAmount = $coupon->amount;
                     $couponMaxAmount = intval($coupon->max_amount);
@@ -491,29 +503,28 @@ class CashierHelper
                     if ($couponIsPercent == 1) {
                         $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponAmount;
                         if ($couponAmount > $couponMaxAmount && $couponMaxAmount != 0) $couponAmount = $couponMaxAmount;
-                        $orderDetail->coupon_amount = $couponAmount;
                     } else {
                         $couponPercentage = $couponAmount / ($order->total_amount + $order->tax_amount);
                         $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponPercentage;
-                        $orderDetail->coupon_amount = $couponAmount;
                     }
+                    $orderDetail->coupon_amount = $couponAmount + $orderDetail->referal_discount_amount;
                 }
-                $orderDetail->referal_discount_amount = $order->referal_discount_amount ?? 0;
-                // membership discount
-                $membershipPercentage = $order->membership_discount_amount / ($orderDetail->total_amount + $orderDetail->tax_amount);
-                $membershipAmount = ($orderDetail->total_amount + $orderDetail->tax_amount) * $membershipPercentage;
+                // set membership discount
+                $membershipPercentage = $order->membership_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                $membershipAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $membershipPercentage);
                 $orderDetail->membership_discount_amount = $membershipAmount;
                 $orderDetail->allow_quote_price = array_key_exists('allow_quote_price', $item) ? $item['allow_quote_price'] : 0;
                 $orderDetail->allow_quote_quantity = array_key_exists('allow_quote_quantity', $item) ? $item['allow_quote_quantity'] : 0;
-                $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                $orderDetail->final_amount = ($orderDetail->total_amount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - $orderDetail->referal_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $taxAmount);
+                $orderDetail->final_amount_after_quote = $item['subtotal_after_quote'] - $membershipAmount - $orderDetail->coupon_amount - $orderDetail->referal_discount_amount + $quotedTaxAmount;
+                $orderDetail->is_quote = array_key_exists('is_quote', $item) ? $item['is_quote'] : 0;
                 $orderDetail->item_notes = $item['notes'];
                 // if checkout
                 if ($purpose == 'checkout') {
                     // production room status
                     $orderDetail->product_status_id = 3;
                 }
-                $orderDetail->is_employee_commission = $item['is_employee_commission'];
-                // TRUE PROCESS
+                $orderDetail->is_employee_commission = $item['is_employee_commission'];                
                 $orderDetail->is_commission_percent = $item['is_commission_percent'];
                 $orderDetail->commission_amount = $item['commission_amount'];
                 $orderDetail->online_reseller_id = $item['online_reseller_id'];
@@ -575,6 +586,10 @@ class CashierHelper
     public static function storePayment($req, $order, $coupon, $paymentMethod)
     {
         $methodId = '1';
+        if ($order->is_quote == 1)
+            $nonCashPaymentAmount = $req->quoted_final_total_after_tax;
+        else
+            $nonCashPaymentAmount = $req->final_total_after_tax;
         $payment = new Payment;
         $payment->outlet_id = $req->outlet_id;
         $payment->order_id = $order->id;
@@ -585,21 +600,21 @@ class CashierHelper
         $payment->payment_amount = $req->cash_payment_amount;
         if ($req->payment_method_id == Constant::$PAYMENT_TRANSFER) {
             $methodId = $req->bank_account;
-            $payment->payment_amount = $req->final_total_after_tax;
+            $payment->payment_amount = $nonCashPaymentAmount;
         } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
             $methodId = Constant::$PAYMENT_EDC;
             $payment->bank_id = $req->bank_id;
             $payment->card_type = $req->card_type;
             $payment->card_number = $req->card_number;
             $payment->struct_edc = $req->struct_edc;
-            $payment->payment_amount = $req->final_total_after_tax;
+            $payment->payment_amount = $nonCashPaymentAmount;
         } else if ($req->payment_method_id == Constant::$PAYMENT_EWALLET) {
             $methodId = $req->e_wallet_id;
             $payment->e_wallet_id = $req->e_wallet_id;
-            $payment->payment_amount = $req->final_total_after_tax;
+            $payment->payment_amount = $nonCashPaymentAmount;
         } else if ($req->payment_method_id == Constant::$PAYMENT_OTHER) {
             $methodId = $req->other_payment_method;
-            $payment->payment_amount = $req->final_total_after_tax;
+            $payment->payment_amount = $nonCashPaymentAmount;
         }
         $payment->payment_method_id = $methodId;
         $payment->payment_method_name = $paymentMethod->name;
@@ -607,6 +622,8 @@ class CashierHelper
         $payment->user_name = $req->user_name;
         $payment->total_amount = $req->total;
         $payment->final_amount = $req->final_total_after_tax;
+        $payment->final_amount_after_quote = $order->final_amount_after_quote;
+        $payment->is_quote = $order->is_quote;
         $payment->coupon_amount = $req->coupon_amount;
         $payment->total_promo_amount = $req->total_promo_amount;
         $payment->membership_discount_amount = $req->membership_discount;

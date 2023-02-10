@@ -77,7 +77,7 @@ class SellingReportHelper
         $topCountQty = 0;
         $top = $top->where('outlet_id', $outlet_id)->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount) as final_amount ,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) DESC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
+        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount_after_quote) as final_amount ,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) DESC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
 
         if ($top !== null) {
             $topCountAmount = $top['final_amount'];
@@ -88,7 +88,7 @@ class SellingReportHelper
         $bottomCountQty = 0;
         $bottom = $bottom->where('outlet_id', $outlet_id)->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount) as final_amount,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) ASC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
+        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount_after_quote) as final_amount,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) ASC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
 
         if ($bottom !== null) {
             $bottomCountAmount = $bottom['final_amount'];
@@ -99,10 +99,10 @@ class SellingReportHelper
         $orderDetail = $orderDetail->where('outlet_id', $outlet_id)->whereBetween('created_at', [$dateStart, $dateEnd])->first();
 
         $result = [
-            'topOrder' => intval($order->max('final_amount')),
+            'topOrder' => intval($order->max('final_amount_after_quote')),
             'topCount' => $topCountQty,
             'topCountAmount' => $topCountAmount,
-            'bottomOrder' => intval($order->min('final_amount')),
+            'bottomOrder' => intval($order->min('final_amount_after_quote')),
             'bottomCount' => $bottomCountQty,
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
@@ -165,10 +165,10 @@ class SellingReportHelper
         $topCountQty = 0;
         $top = $top->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount - commission_amount) as final_amount ,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) DESC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
+        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount_after_quote - commission_amount) as final_amount_after_quote ,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) DESC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
 
         if ($top !== null) {
-            $topCountAmount = $top['final_amount'];
+            $topCountAmount = $top['final_amount_after_quote'];
             $topCountQty = $top['quantity'];
         }
 
@@ -176,10 +176,10 @@ class SellingReportHelper
         $bottomCountQty = 0;
         $bottom = $bottom->whereHas('order', function (Builder $query) {
             $query->where('workstate_id', 2);
-        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount - commission_amount) as final_amount,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) ASC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
+        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount_after_quote - commission_amount) as final_amount_after_quote,product_id')->groupBy('product_id')->orderByRaw('SUM(quantity) ASC')->where('deleted_at', null)->whereBetween('created_at', [$dateStart, $dateEnd])->limit(1)->first();
 
         if ($bottom !== null) {
-            $bottomCountAmount = $bottom['final_amount'];
+            $bottomCountAmount = $bottom['final_amount_after_quote'];
             $bottomCountQty = $bottom['quantity'];
         }
 
@@ -200,10 +200,10 @@ class SellingReportHelper
         $membership = $orderDetail->selectRaw('SUM(membership_discount_amount) as membership')->whereBetween('created_at', [$dateStart, $dateEnd])->get();
 
         $result = [
-            'topOrder' => intval($order->max('final_amount')),
+            'topOrder' => intval($order->max('final_amount_after_quote')),
             'topCount' => $topCountQty,
             'topCountAmount' => $topCountAmount,
-            'bottomOrder' => intval($order->min('final_amount')),
+            'bottomOrder' => intval($order->min('final_amount_after_quote')),
             'bottomCount' => $bottomCountQty,
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,

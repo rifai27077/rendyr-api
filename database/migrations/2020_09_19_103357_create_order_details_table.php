@@ -33,7 +33,7 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('allow_quote_price')->default(0);
             $table->integer('allow_quote_quantity')->default(0);
             $table->string('product_name');
-            $table->decimal('quantity',19, 2);
+            $table->decimal('quantity', 19, 2);
             $table->decimal('unit_amount', 19, 2);
             $table->decimal('default_amount', 19, 2);
             $table->decimal('amount', 19, 2);
@@ -45,7 +45,9 @@ class CreateOrderDetailsTable extends Migration
             $table->decimal('coupon_amount', 19, 2);
             $table->decimal('referal_discount_amount', 19, 2)->default(0);
             $table->decimal('membership_discount_amount', 19, 2)->default(0);
-            $table->decimal('final_amount', 19, 10);
+            $table->decimal('final_amount', 19, 2);
+            $table->decimal('final_amount_after_quote', 19, 2);
+            $table->integer('is_quote')->default(0);
             $table->string('item_notes');
             // for sales order & quotation
             $table->integer('discount_percentage');

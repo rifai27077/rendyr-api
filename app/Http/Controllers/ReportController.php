@@ -670,7 +670,7 @@ class ReportController extends Controller
                 orders.order_type_name      as order_type_name,
                 order_details.product_name  as product_name,
                 product_categories.name     as product_category_name,
-                order_details.final_amount as total_amount,
+                order_details.final_amount_after_quote as total_amount,
                 order_details.quantity as quantity')
                     ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                     ->Join('products', 'products.id', '=', 'order_details.product_id')
@@ -1852,19 +1852,52 @@ class ReportController extends Controller
             }
 
             // BACKUP            
+            // $data = Order::selectRaw(
+            //     '
+            //         orders.id                       as nameDetail,
+            //         orders.transaction_date         as created_at,
+            //         orders.order_type_name          as order_type_name,
+            //         orders.id                       as order_id,
+            //         orders.customer_name            as name,
+            //         orders.coupon_amount            as coupon_amount,
+            //         sum(order_details.promo_amount) as promo_amount,
+            //         sum(order_details.tax_amount)   as tax_amount,
+            //         sum(order_details.quantity)     as quantity,
+            //         payment_methods.name            as payment_method,
+            //         orders.final_amount             as total_amount,
+            //         orders.description              as notes
+            //     '
+            // )
+            //     ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+            //     ->join('products', 'products.id', '=', 'order_details.product_id')
+            //     ->join('payments', 'payments.order_id', '=', 'orders.id')
+            //     ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
+            //     ->where('orders.workstate_id', 2)
+            //     ->where('orders.outlet_id', $req->id)
+            //     ->where('order_details.deleted_at', null)
+            //     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            //     ->groupBy('orders.id')
+            //     ->orderBy('orders.id', 'ASC')
+
+
             $data = Order::selectRaw(
                 '
-                    orders.id                       as nameDetail,
-                    orders.transaction_date         as created_at,
-                    orders.order_type_name          as order_type_name,
-                    orders.id                       as order_id,
-                    orders.customer_name            as name,
-                    orders.coupon_amount            as coupon_amount,
-                    sum(order_details.promo_amount) as promo_amount,
-                    sum(order_details.tax_amount)   as tax_amount,
-                    sum(order_details.quantity)     as quantity,
-                    payment_methods.name            as payment_method,
-                    orders.final_amount             as total_amount
+                    orders.id                           as nameDetail,
+                    orders.transaction_date             as created_at,
+                    orders.order_type_name              as order_type_name,
+                    orders.id                           as order_id,
+                    orders.code                         as code,
+                    orders.is_quote                     as is_quote,
+                    orders.customer_name                as name,
+                    orders.user_name                    as user_name,
+                    orders.coupon_amount     as coupon_amount,
+                    orders.total_promo_amount           as promo_amount,
+                    sum(order_details.tax_amount)       as tax_amount,
+                    sum(order_details.quantity)         as quantity,
+                    payment_methods.name                as payment_method,
+                    orders.total_amount                 as default_amount,
+                    orders.final_amount                 as total_amount,
+                    orders.final_amount_after_quote     as total_amount_after_quote
                 '
             )
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
@@ -1885,10 +1918,13 @@ class ReportController extends Controller
                     return $data->nameDetail;
                 })
                 ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
+                    return date('d-m-Y H:i', strtotime($data->created_at));
                 })
                 ->addColumn('order_id', function ($data) {
                     return $data->order_id;
+                })
+                ->addColumn('transaction_id', function ($data) {
+                    return $data->code;
                 })
                 ->addColumn('name', function ($data) {
                     return $data->name;
@@ -1900,7 +1936,13 @@ class ReportController extends Controller
                     return $data->payment_method;
                 })
                 ->addColumn('quantity', function ($data) {
-                    return $data->quantity;
+                    // return $data->quantity;
+                    $strt = explode('.', $data->quantity);
+                    if ($strt[1] == "00") {
+                        return $strt[0];
+                    } else {
+                        return $data->quantity;
+                    }
                 })
                 ->addColumn('promo_amount', function ($data) {
                     $dataAmount =  number_format($data->promo_amount);
@@ -1915,8 +1957,22 @@ class ReportController extends Controller
                     return $dataAmount;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount =  number_format($data->total_amount);
+                    $dataAmount =  number_format($data->total_amount_after_quote);
                     return $dataAmount;
+                })
+                ->addColumn('notes', function ($data) {
+                    return $data->notes;
+                })
+                ->addColumn('user_name', function ($data) {
+                    return $data->user_name;
+                })
+                ->addColumn('is_quote', function ($data) {
+
+                    if ($data->is_quote) {
+                        return "Transaksi DiQuote";
+                    } else {
+                        return "-";
+                    }
                 })
 
                 ->make(true);
@@ -1933,6 +1989,8 @@ class ReportController extends Controller
         try {
 
             // Query Data
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
             // Where Day Custom
             if ($req->date_type == "custom") {
 
@@ -1944,242 +2002,74 @@ class ReportController extends Controller
                 $dateEnd = Carbon::parse($req->dateEnd)
                     ->endOfDay()
                     ->toDateTimeString();
-
-                $data = Order::selectRaw('
-                    product_categories.name         as nameDetail,
-                    product_categories.id           as order_id,
-                    sum(order_details.quantity)     as quantity,
-                    product_categories.name         as product_category_name,
-                    sum(order_details.total_amount)             as total_amount,
-                    sum(order_details.tax_amount)               as tax_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('product_categories.name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
-                        return $dataAmount;
-                    })
-                    ->make(true);
             }
             // Where this day
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    product_categories.name         as nameDetail,
-                    product_categories.id           as order_id,
-                    sum(order_details.quantity)     as quantity,
-                    product_categories.name         as product_category_name,
-                    sum(order_details.total_amount)             as total_amount,
-                    sum(order_details.tax_amount)               as tax_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('product_categories.name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
-                        return $dataAmount;
-                    })
-                    ->make(true);
             }
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    product_categories.name         as nameDetail,
-                    product_categories.id           as order_id,
-                    sum(order_details.quantity)     as quantity,
-                    product_categories.name         as product_category_name,
-                    sum(order_details.total_amount)             as total_amount,
-                    sum(order_details.tax_amount)               as tax_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('product_categories.name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
-                        return $dataAmount;
-                    })
-                    ->make(true);
             }
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                product_categories.name         as nameDetail,
-                product_categories.id           as order_id,
-                sum(order_details.quantity)     as quantity,
-                product_categories.name         as product_category_name,
-                sum(order_details.total_amount)             as total_amount,
-                sum(order_details.tax_amount)               as tax_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('product_categories.name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
-                        return $dataAmount;
-                    })
-                    ->make(true);
             }
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    product_categories.name         as nameDetail,
-                    product_categories.id           as order_id,
-                    sum(order_details.quantity)     as quantity,
-                    product_categories.name         as product_category_name,
-                    sum(order_details.total_amount)             as total_amount,
-                    sum(order_details.tax_amount)               as tax_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('product_categories.name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
-                        return $dataAmount;
-                    })
-                    ->make(true);
             }
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                product_categories.name         as nameDetail,
-                product_categories.id           as order_id,
-                sum(order_details.quantity)     as quantity,
-                product_categories.name         as product_category_name,
-                sum(order_details.total_amount)             as total_amount,
-                sum(order_details.tax_amount)               as tax_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('product_categories.name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('product_category_name', function ($data) {
-                        return $data->product_category_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount + $data->tax_amount);
-                        return $dataAmount;
-                    })
-                    ->make(true);
             }
+
+            $data = Order::selectRaw('
+                    product_categories.name                                 as nameDetail,
+                    product_categories.id                                   as order_id,
+                    sum(order_details.quantity)                             as quantity,
+                    product_categories.name                                 as product_category_name,
+                    sum(order_details.final_amount_after_quote)             as total_amount,
+                    sum(order_details.tax_amount)                           as tax_amount')
+
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at', null)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->groupBy('product_categories.name')
+                ->get();
+
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('nameDetail', function ($data) {
+                    return $data->nameDetail;
+                })
+                ->addColumn('quantity', function ($data) {
+                    // return $data->quantity;
+                    $strt = explode('.', $data->quantity);
+                    if ($strt[1] == "00") {
+                        return $strt[0];
+                    } else {
+                        return $data->quantity;
+                    }
+                })
+                ->addColumn('product_category_name', function ($data) {
+                    return $data->product_category_name;
+                })
+                ->addColumn('total_amount', function ($data) {
+                    // $dataAmount =  number_format($data->total_amount + $data->tax_amount);
+                    $dataAmount =  number_format($data->total_amount);
+                    return $dataAmount;
+                })
+                ->make(true);
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
@@ -2192,6 +2082,9 @@ class ReportController extends Controller
         try {
 
             // Query Data
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+
             // Where Day Custom
             if ($req->date_type == "custom") {
 
@@ -2203,236 +2096,66 @@ class ReportController extends Controller
                 $dateEnd = Carbon::parse($req->dateEnd)
                     ->endOfDay()
                     ->toDateTimeString();
-
-                $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,
-                    orders.order_type_id                as order_id,
-                    orders.order_type_name              as order_type_name,
-                    sum(order_details.final_amount)     as total_amount,
-                    sum(order_details.quantity)         as quantity')
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('orders.order_type_name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('order_type_name', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // Where this day
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,
-                    orders.order_type_id                as order_id,
-                    orders.order_type_name              as order_type_name,
-                    sum(order_details.final_amount)     as total_amount,
-                    sum(order_details.quantity)         as quantity')
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('orders.order_type_name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('order_type_name', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,
-                    orders.order_type_id                as order_id,
-                    orders.order_type_name              as order_type_name,
-                    sum(order_details.final_amount)     as total_amount,
-                    sum(order_details.quantity)         as quantity')
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('orders.order_type_name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('order_type_name', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,
-                    orders.order_type_id                as order_id,
-                    orders.order_type_name              as order_type_name,
-                    sum(order_details.final_amount)     as total_amount,
-                    sum(order_details.quantity)         as quantity')
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('orders.order_type_name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('order_type_name', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    orders.order_type_name              as nameDetail,
-                    orders.order_type_id                as order_id,
-                    orders.order_type_name              as order_type_name,
-                    sum(order_details.final_amount)     as total_amount,
-                    sum(order_details.quantity)         as quantity')
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('orders.order_type_name')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('order_type_name', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+            }
 
-                $data = Order::selectRaw('
+            $data = Order::selectRaw('
                     orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
-                    sum(order_details.final_amount)     as total_amount,
+                    sum(order_details.final_amount_after_quote)     as total_amount,
                     sum(order_details.quantity)         as quantity')
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('orders.order_type_name')
-                    ->get();
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at', null)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->groupBy('orders.order_type_name')
+                ->get();
 
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('order_type_name', function ($data) {
-                        return $data->order_type_name;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('nameDetail', function ($data) {
+                    return $data->nameDetail;
+                })
+                ->addColumn('quantity', function ($data) {
+                    return $data->quantity;
+                })
+                ->addColumn('order_type_name', function ($data) {
+                    return $data->order_type_name;
+                })
+                ->addColumn('total_amount', function ($data) {
+                    $dataAmount =  number_format($data->total_amount);
+                    return $dataAmount;
+                })
 
-                    ->make(true);
-            }
+                ->make(true);
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
@@ -2446,6 +2169,8 @@ class ReportController extends Controller
         try {
 
             // Query Data
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
             // Where Day Custom
             if ($req->date_type == "custom") {
 
@@ -2457,296 +2182,80 @@ class ReportController extends Controller
                 $dateEnd = Carbon::parse($req->dateEnd)
                     ->endOfDay()
                     ->toDateTimeString();
-
-                $data = Order::selectRaw('
-                    payment_methods.name                as nameDetail,
-                    payment_methods.id                  as order_id,
-                    sum(order_details.quantity)         as quantity,
-                    payment_methods.name                as payment_method,
-                    sum(order_details.final_amount)     as total_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->join('payments', 'payments.order_id', '=', 'orders.id')
-                    ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('payment_methods.name')
-                    ->orderBy('orders.id', 'ASC')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('name', function ($data) {
-                        return $data->payment_method;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // Where this day
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    payment_methods.name                as nameDetail,
-                    payment_methods.id                  as order_id,
-                    sum(order_details.quantity)         as quantity,
-                    payment_methods.name                as payment_method,
-                    sum(order_details.final_amount)     as total_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->join('payments', 'payments.order_id', '=', 'orders.id')
-                    ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('payment_methods.name')
-                    ->orderBy('orders.id', 'ASC')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('name', function ($data) {
-                        return $data->payment_method;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // Where yesterday
             else if ($req->date_type == "yesterday") {
                 $dateStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    payment_methods.name                as nameDetail,
-                    payment_methods.id                  as order_id,
-                    sum(order_details.quantity)         as quantity,
-                    payment_methods.name                as payment_method,
-                    sum(payments.final_amount)     as total_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->join('payments', 'payments.order_id', '=', 'orders.id')
-                    ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('payment_methods.name')
-                    ->orderBy('orders.id', 'ASC')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('name', function ($data) {
-                        return $data->payment_method;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // Where last 7 days
             else if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    payment_methods.name                as nameDetail,
-                    payment_methods.id                  as order_id,
-                    sum(order_details.quantity)         as quantity,
-                    payment_methods.name                as payment_method,
-                    sum(order_details.final_amount)     as total_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->join('payments', 'payments.order_id', '=', 'orders.id')
-                    ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('payment_methods.name')
-                    ->orderBy('orders.id', 'ASC')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('name', function ($data) {
-                        return $data->payment_method;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // Where This Month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    payment_methods.name                as nameDetail,
-                    payment_methods.id                  as order_id,
-                    sum(order_details.quantity)         as quantity,
-                    payment_methods.name                as payment_method,
-                    sum(order_details.final_amount)     as total_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->join('payments', 'payments.order_id', '=', 'orders.id')
-                    ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('payment_methods.name')
-                    ->orderBy('orders.id', 'ASC')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('name', function ($data) {
-                        return $data->payment_method;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // where last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                    payment_methods.name                as nameDetail,
-                    payment_methods.id                  as order_id,
-                    sum(order_details.quantity)         as quantity,
-                    payment_methods.name                as payment_method,
-                    sum(order_details.final_amount)     as total_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->join('payments', 'payments.order_id', '=', 'orders.id')
-                    ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('payment_methods.name')
-                    ->orderBy('orders.id', 'ASC')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('name', function ($data) {
-                        return $data->payment_method;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
             // where this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-                $data = Order::selectRaw('
-                payment_methods.name                as nameDetail,
-                payment_methods.id                  as order_id,
-                sum(order_details.quantity)         as quantity,
-                payment_methods.name                as payment_method,
-                sum(order_details.final_amount)     as total_amount')
-
-                    ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                    ->Join('products', 'products.id', '=', 'order_details.product_id')
-                    ->join('payments', 'payments.order_id', '=', 'orders.id')
-                    ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                    ->where('orders.workstate_id', 2)
-                    ->where('orders.outlet_id', $req->id)
-                    ->where('order_details.deleted_at', null)
-                    ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                    ->groupBy('payment_methods.name')
-                    ->orderBy('orders.id', 'ASC')
-                    ->get();
-
-                return DataTables::of($data)
-                    ->addIndexColumn()
-                    ->addColumn('nameDetail', function ($data) {
-                        return $data->nameDetail;
-                    })
-                    ->addColumn('name', function ($data) {
-                        return $data->payment_method;
-                    })
-                    ->addColumn('quantity', function ($data) {
-                        return $data->quantity;
-                    })
-                    ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->total_amount);
-                        return $dataAmount;
-                    })
-
-                    ->make(true);
             }
+
+            $data = Order::selectRaw('
+            payment_methods.name                as nameDetail,
+            payment_methods.id                  as order_id,
+            sum(order_details.quantity)         as quantity,
+            payment_methods.name                as payment_method,
+            sum(order_details.final_amount_after_quote)     as total_amount')
+
+                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->Join('products', 'products.id', '=', 'order_details.product_id')
+                ->join('payments', 'payments.order_id', '=', 'orders.id')
+                ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->id)
+                ->where('order_details.deleted_at', null)
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->groupBy('payment_methods.name')
+                ->orderBy('orders.id', 'ASC')
+                ->get();
+
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('nameDetail', function ($data) {
+                    return $data->nameDetail;
+                })
+                ->addColumn('name', function ($data) {
+                    return $data->payment_method;
+                })
+                ->addColumn('quantity', function ($data) {
+                    // return $data->quantity;
+                    $strt = explode('.', $data->quantity);
+                    if ($strt[1] == "00") {
+                        return $strt[0];
+                    } else {
+                        return $data->quantity;
+                    }
+                })
+                ->addColumn('total_amount', function ($data) {
+                    $dataAmount =  number_format($data->total_amount);
+                    return $dataAmount;
+                })
+
+                ->make(true);
         } catch (\Exception $e) {
 
             return response()->json($e->getMessage(), 500);
@@ -2847,121 +2356,46 @@ class ReportController extends Controller
          */
 
         //  need outlet id from variable $outlet_id in view selling-report.php
+        $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+        $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
 
         if ($req->date_type == "days") {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            orders.order_type_name            as order_type_name,
-            sum(order_details.final_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('orders.order_type_name')
-                ->get();
         } else if ($req->date_type == "thisDay") {
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            orders.order_type_name            as order_type_name,
-            sum(order_details.final_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('orders.order_type_name')
-                ->get();
         } else if ($req->date_type == "yesterday") {
             $dateStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            orders.order_type_name            as order_type_name,
-            sum(order_details.final_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('orders.order_type_name')
-                ->get();
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            orders.order_type_name            as order_type_name,
-            sum(order_details.final_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('orders.order_type_name')
-                ->get();
         } else if ($req->date_type == "lastMonth") {
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            orders.order_type_name            as order_type_name,
-            sum(order_details.final_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('orders.order_type_name')
-                ->get();
         } else if ($req->date_type == "year") {
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            orders.order_type_name            as order_type_name,
-            sum(order_details.final_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('orders.order_type_name')
-                ->get();
         } else if ($req->date_type == "custom") {
             $dateStart = $req->start;
             $dateEnd = $req->end;
-
-            $data = Order::selectRaw('
-            orders.order_type_name            as order_type_name,
-            sum(order_details.final_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('orders.order_type_name')
-                ->get();
         } else {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            orders.order_type_name            as order_type_name,
-            sum(order_details.final_amount)   as total_amount')
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('orders.order_type_name')
-                ->get();
         }
+
+        $data = Order::selectRaw('
+        orders.order_type_name            as order_type_name,
+        sum(order_details.final_amount_after_quote)   as total_amount')
+            ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+            ->where('orders.workstate_id', 2)
+            ->where('orders.outlet_id', $req->id)
+            ->where('order_details.deleted_at', null)
+            ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            ->groupBy('orders.order_type_name')
+            ->get();
 
         return response()->json($data);
     }
@@ -2978,142 +2412,48 @@ class ReportController extends Controller
          */
 
         //  need outlet id from variable $outlet_id in view selling-report.php
-
+        $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+        $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
         if ($req->date_type == "days") {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            product_categories.name     as product_category_name,
-            sum(order_details.final_amount) as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('product_categories.name')
-                ->get();
         } else if ($req->date_type == "thisDay") {
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-            $data = Order::selectRaw('
-            product_categories.name     as product_category_name,
-            sum(order_details.final_amount) as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('product_categories.name')
-                ->get();
         } else if ($req->date_type == "yesterday") {
             $dateStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
-            $data = Order::selectRaw('
-            product_categories.name     as product_category_name,
-            sum(order_details.final_amount) as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('product_categories.name')
-                ->get();
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-            $data = Order::selectRaw('
-            product_categories.name     as product_category_name,
-            sum(order_details.final_amount) as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('product_categories.name')
-                ->get();
         } else if ($req->date_type == "lastMonth") {
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            product_categories.name     as product_category_name,
-            sum(order_details.final_amount) as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('product_categories.name')
-                ->get();
         } else if ($req->date_type == "year") {
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            product_categories.name     as product_category_name,
-            sum(order_details.final_amount) as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('product_categories.name')
-                ->get();
         } else if ($req->date_type == "custom") {
             $dateStart = $req->start;
             $dateEnd = $req->end;
-
-            $data = Order::selectRaw('
-            product_categories.name     as product_category_name,
-            sum(order_details.final_amount) as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('product_categories.name')
-                ->get();
         } else {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            product_categories.name     as product_category_name,
-            sum(order_details.final_amount) as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('product_categories.name')
-                ->get();
         }
+
+        $data = Order::selectRaw('
+            product_categories.name     as product_category_name,
+            sum(order_details.final_amount_after_quote) as total_amount')
+
+            ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+            ->Join('products', 'products.id', '=', 'order_details.product_id')
+            ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+            ->where('orders.workstate_id', 2)
+            ->where('orders.outlet_id', $req->id)
+            ->where('order_details.deleted_at', null)
+            ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            ->groupBy('product_categories.name')
+            ->get();
 
         return response()->json($data);
     }
@@ -3134,7 +2474,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount_after_quote) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -3148,7 +2488,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount_after_quote) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -3162,7 +2502,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount_after_quote) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -3176,7 +2516,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount_after_quote) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -3190,7 +2530,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount_after_quote) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -3204,7 +2544,7 @@ class ReportController extends Controller
             $dateStart = $req->start;
             $dateEnd = $req->end;
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount_after_quote) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -3218,7 +2558,7 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
-            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount) as total')
+            $data = OrderDetail::selectRaw('date(order_details.updated_at) as transaction_date, SUM(order_details.final_amount_after_quote) as total')
                 ->leftJoin('orders', 'orders.id', '=', 'order_details.id')
                 ->whereBetween('order_details.updated_at', [$dateStart, $dateEnd])
                 ->where('order_details.outlet_id', $req->id)
@@ -3243,160 +2583,49 @@ class ReportController extends Controller
          */
 
         //  need outlet id from variable $outlet_id in view selling-report.php
+        $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+        $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+
         if ($req->date_type == "days") {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-                    payment_methods.name              as payment_method,
-                    sum(order_details.final_amount)   as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->join('payments', 'payments.order_id', '=', 'orders.id')
-                ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('payment_methods.name')
-                ->orderBy('orders.id', 'ASC')
-                ->get();
-
-
-            return response()->json($data);
         } else if ($req->date_type == "thisDay") {
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-
-
-            $data = Order::selectRaw('
-                    payment_methods.name              as payment_method,
-                    sum(order_details.final_amount)   as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->join('payments', 'payments.order_id', '=', 'orders.id')
-                ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('payment_methods.name')
-                ->orderBy('orders.id', 'ASC')
-                ->get();
-
-
-
-            return response()->json($data);
         } else if ($req->date_type == "thisMonth") {
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-            payment_methods.name              as payment_method,
-            sum(order_details.final_amount)   as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->join('payments', 'payments.order_id', '=', 'orders.id')
-                ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('payment_methods.name')
-                ->orderBy('orders.id', 'ASC')
-                ->get();
-
-            return response()->json($data);
         } else if ($req->date_type == "lastMonth") {
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-
-            $data = Order::selectRaw('
-                    payment_methods.name              as payment_method,
-                    sum(order_details.final_amount)   as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->join('payments', 'payments.order_id', '=', 'orders.id')
-                ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('payment_methods.name')
-                ->orderBy('orders.id', 'ASC')
-                ->get();
-
-            return response()->json($data);
         } else if ($req->date_type == "year") {
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-                    payment_methods.name              as payment_method,
-                    sum(order_details.final_amount)   as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->join('payments', 'payments.order_id', '=', 'orders.id')
-                ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('payment_methods.name')
-                ->orderBy('orders.id', 'ASC')
-                ->get();
-
-            return response()->json($data);
         } else if ($req->date_type == "custom") {
             $dateStart = $req->start;
             $dateEnd = $req->end;
-
-            $data = Order::selectRaw('
-                    payment_methods.name              as payment_method,
-                    sum(order_details.final_amount)   as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->join('payments', 'payments.order_id', '=', 'orders.id')
-                ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('payment_methods.name')
-                ->orderBy('orders.id', 'ASC')
-                ->get();
-
-            return response()->json($data);
         } else {
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-            $data = Order::selectRaw('
-                    payment_methods.name              as payment_method,
-                    sum(order_details.final_amount)   as total_amount')
-
-                ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->join('payments', 'payments.order_id', '=', 'orders.id')
-                ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->id)
-                ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('payment_methods.name')
-                ->orderBy('orders.id', 'ASC')
-                ->get();
-
-            return response()->json($data);
         }
+        $data = Order::selectRaw('
+        payment_methods.name              as payment_method,
+        sum(order_details.final_amount_after_quote)   as total_amount')
+
+            ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
+            ->Join('products', 'products.id', '=', 'order_details.product_id')
+            ->join('payments', 'payments.order_id', '=', 'orders.id')
+            ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
+            ->where('orders.workstate_id', 2)
+            ->where('orders.outlet_id', $req->id)
+            ->where('order_details.deleted_at', null)
+            ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            ->groupBy('payment_methods.name')
+            ->orderBy('orders.id', 'ASC')
+            ->get();
+
+
+        return response()->json($data);
     }
 
 
@@ -3490,7 +2719,7 @@ class ReportController extends Controller
                     payments.payment_code          as code,
                     order_details.product_name     as name,
                     order_details.quantity         as quantity,
-                    order_details.final_amount     as amount')
+                    order_details.final_amount_after_quote     as amount')
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->join('payments', 'payments.order_id', '=', 'orders.id')
                 ->where('orders.outlet_id', $req->outlet_id)
@@ -3507,7 +2736,13 @@ class ReportController extends Controller
                     return $data->name;
                 })
                 ->addColumn('quantity', function ($data) {
-                    return $data->quantity;
+                    // return $data->quantity;
+                    $strt = explode('.', $data->quantity);
+                    if ($strt[1] == "00") {
+                        return $strt[0];
+                    } else {
+                        return $data->quantity;
+                    }
                 })
                 ->addColumn('amount', function ($data) {
                     $dataAmount =   number_format($data->amount);
@@ -3561,11 +2796,12 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
+
             $data = Order::selectRaw('
             payments.payment_code          as code,
             order_details.product_name     as name,
             order_details.quantity         as quantity,
-            order_details.final_amount     as amount')
+            order_details.final_amount_after_quote     as amount')
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->join('payments', 'payments.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
@@ -3584,7 +2820,13 @@ class ReportController extends Controller
                     return $data->name;
                 })
                 ->addColumn('quantity', function ($data) {
-                    return $data->quantity;
+                    // return $data->quantity;
+                    $strt = explode('.', $data->quantity);
+                    if ($strt[1] == "00") {
+                        return $strt[0];
+                    } else {
+                        return $data->quantity;
+                    }
                 })
                 ->addColumn('amount', function ($data) {
                     $dataAmount =   number_format($data->amount);
@@ -3643,7 +2885,7 @@ class ReportController extends Controller
             payments.payment_code          as code,
             order_details.product_name     as name,
             order_details.quantity         as quantity,
-            order_details.total_amount     as amount,
+            order_details.final_amount_after_quote     as amount,
             order_details.tax_amount       as tax_amount')
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->join('payments', 'payments.order_id', '=', 'orders.id')
@@ -3665,10 +2907,16 @@ class ReportController extends Controller
                     return $data->name;
                 })
                 ->addColumn('quantity', function ($data) {
-                    return $data->quantity;
+                    // return $data->quantity;
+                    $strt = explode('.', $data->quantity);
+                    if ($strt[1] == "00") {
+                        return $strt[0];
+                    } else {
+                        return $data->quantity;
+                    }
                 })
                 ->addColumn('amount', function ($data) {
-                    $dataAmount = number_format($data->amount + $data->tax_amount);
+                    $dataAmount = number_format($data->amount);
                     return $dataAmount;
                 })
                 //
@@ -3723,7 +2971,7 @@ class ReportController extends Controller
                     payments.payment_code          as code,
                     order_details.product_name     as name,
                     order_details.quantity         as quantity,
-                    order_details.final_amount     as amount')
+                    order_details.final_amount_after_quote     as amount')
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->join('payments', 'payments.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
@@ -3742,7 +2990,13 @@ class ReportController extends Controller
                     return $data->name;
                 })
                 ->addColumn('quantity', function ($data) {
-                    return $data->quantity;
+                    // return $data->quantity;
+                    $strt = explode('.', $data->quantity);
+                    if ($strt[1] == "00") {
+                        return $strt[0];
+                    } else {
+                        return $data->quantity;
+                    }
                 })
                 ->addColumn('amount', function ($data) {
                     $dataAmount =   number_format($data->amount);

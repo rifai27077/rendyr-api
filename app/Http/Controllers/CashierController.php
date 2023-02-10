@@ -177,6 +177,8 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
             $order->code = CashierHelper::generateCode($req);
+            if ($req->order_number != null && $req->order_number != '')
+                $order->number = $req->order_number;
             if ($req->has('custom_date') && $req->custom_date != '') {
                 $time = date('H:i:s');
                 $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
@@ -190,6 +192,8 @@ class CashierController extends Controller
             $order->coupon_name = $coupon->name;
             $order->total_amount = $req->total;
             $order->final_amount = $req->final_total_after_tax;
+            $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            $order->is_quote = $req->has('is_quote') ? $req->is_quote : 0;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
@@ -270,6 +274,8 @@ class CashierController extends Controller
             $order = Order::findOrFail($req->order_id);
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            if ($req->order_number != "")
+                $order->number = $req->order_number;
             $order->customer_id = $req->customer_id;
             $order->coupon_id = $coupon->id;
             $order->workstate_id = $workstate->id;
@@ -367,6 +373,8 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
             $order->code = CashierHelper::generateCode($req);
+            if ($req->order_number != null && $req->order_number != '')
+                $order->number = $req->order_number;
             $order->transaction_date = date("Y-m-d H:i:s");
             $order->is_customer_member = $req->is_customer_member;
             $order->customer_type_name = $req->customer_type_name;
@@ -375,6 +383,8 @@ class CashierController extends Controller
             $order->coupon_name = $req->coupon_name;
             $order->total_amount = $req->total;
             $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
+            $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            $order->is_quote = $req->has('is_quote') ? $req->is_quote : 0;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
@@ -434,6 +444,8 @@ class CashierController extends Controller
             $order = Order::findOrFail($req->order_id);
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            if ($req->order_number != "")
+                $order->number = $req->order_number;
             $order->customer_id = $req->customer_id;
             $order->user_id = $req->user_id;
             $order->coupon_id = $coupon->id;
@@ -447,6 +459,8 @@ class CashierController extends Controller
             $order->coupon_name = $req->coupon_name;
             $order->total_amount = $req->total;
             $order->final_amount = $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
+            $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            $order->is_quote = $req->has('is_quote') ? $req->is_quote : 0;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;

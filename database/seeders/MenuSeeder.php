@@ -107,7 +107,7 @@ class MenuSeeder extends Seeder
         ]);
 
         DB::table('menus')->insert([
-            'name' => 'Promo',
+            'name' => 'Diskon Promo',
             'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/promo/',
@@ -630,7 +630,7 @@ class MenuSeeder extends Seeder
 
         // Master Membership
         DB::table('menus')->insert([
-            'name' => 'Daftar Keanggotaan',
+            'name' => 'Daftar Membership',
             'menu_group_id' => 6,
             'menu_type_id' => 2,
             'navigation_to' => '/membership/',
