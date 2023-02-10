@@ -490,9 +490,12 @@ class CashierHelper
                 } else {
                     $orderDetail->tax_amount = $order->tax_amount;
                 }
+                // set referal discount amount
+                $referalPercentage = $order->referal_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                $orderDetail->referal_discount_amount = round($referalPercentage * ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)));
+                // set coupon amount
                 if (!$coupon)
                     $coupon = Coupon::find($order->coupon_id);
-                // coupon
                 if ($order->coupon_id != null && $order->coupon_id != 1 && $coupon != null) {
                     $couponAmount = $coupon->amount;
                     $couponMaxAmount = intval($coupon->max_amount);
@@ -500,24 +503,20 @@ class CashierHelper
                     if ($couponIsPercent == 1) {
                         $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponAmount;
                         if ($couponAmount > $couponMaxAmount && $couponMaxAmount != 0) $couponAmount = $couponMaxAmount;
-                        $orderDetail->coupon_amount = $couponAmount;
                     } else {
                         $couponPercentage = $couponAmount / ($order->total_amount + $order->tax_amount);
                         $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponPercentage;
-                        $orderDetail->coupon_amount = $couponAmount;
                     }
+                    $orderDetail->coupon_amount = $couponAmount + $orderDetail->referal_discount_amount;
                 }
-                // TODO : calculate referal discount amount
-                $referalPercentage = $order->referal_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
-                $orderDetail->referal_discount_amount = round($referalPercentage * ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)));
-                // membership discount
+                // set membership discount
                 $membershipPercentage = $order->membership_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
                 $membershipAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $membershipPercentage);
                 $orderDetail->membership_discount_amount = $membershipAmount;
                 $orderDetail->allow_quote_price = array_key_exists('allow_quote_price', $item) ? $item['allow_quote_price'] : 0;
                 $orderDetail->allow_quote_quantity = array_key_exists('allow_quote_quantity', $item) ? $item['allow_quote_quantity'] : 0;
-                $orderDetail->final_amount = ($orderDetail->total_amount + $taxAmount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
-                $orderDetail->final_amount_after_quote = array_key_exists('subtotal_after_quote', $item) ? $item['subtotal_after_quote'] + $quotedTaxAmount : $orderDetail->final_amount;
+                $orderDetail->final_amount = ($orderDetail->total_amount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - $orderDetail->referal_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $taxAmount);
+                $orderDetail->final_amount_after_quote = $item['subtotal_after_quote'] - $membershipAmount - $orderDetail->coupon_amount - $orderDetail->referal_discount_amount + $quotedTaxAmount;
                 $orderDetail->is_quote = array_key_exists('is_quote', $item) ? $item['is_quote'] : 0;
                 $orderDetail->item_notes = $item['notes'];
                 // if checkout
@@ -525,8 +524,7 @@ class CashierHelper
                     // production room status
                     $orderDetail->product_status_id = 3;
                 }
-                $orderDetail->is_employee_commission = $item['is_employee_commission'];
-                // TRUE PROCESS
+                $orderDetail->is_employee_commission = $item['is_employee_commission'];                
                 $orderDetail->is_commission_percent = $item['is_commission_percent'];
                 $orderDetail->commission_amount = $item['commission_amount'];
                 $orderDetail->online_reseller_id = $item['online_reseller_id'];
