@@ -494,25 +494,18 @@ class CashierHelper
                 $referalPercentage = $order->referal_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
                 $orderDetail->referal_discount_amount = round($referalPercentage * ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)));
                 // set coupon amount
-                if (!$coupon)
-                    $coupon = Coupon::find($order->coupon_id);
-                if ($order->coupon_id != null && $order->coupon_id != 1 && $coupon != null) {
-                    $couponAmount = $coupon->amount;
-                    $couponMaxAmount = intval($coupon->max_amount);
-                    $couponIsPercent = $coupon->is_percent;
-                    if ($couponIsPercent == 1) {
-                        $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponAmount;
-                        if ($couponAmount > $couponMaxAmount && $couponMaxAmount != 0) $couponAmount = $couponMaxAmount;
-                    } else {
-                        $couponPercentage = $couponAmount / ($order->total_amount + $order->tax_amount);
-                        $couponAmount = ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) * $couponPercentage;
-                    }
-                    $orderDetail->coupon_amount = $couponAmount + $orderDetail->referal_discount_amount;
+                $couponAmount = 0;
+                $totalCouponAmount = $order->coupon_amount;
+                if ($order->coupon_id != null && $order->coupon_id != 1 && $totalCouponAmount > 0) {
+                    $couponPercentage = $totalCouponAmount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                    $couponAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $couponPercentage);                    
                 }
+                $orderDetail->coupon_amount = $couponAmount;
                 // set membership discount
                 $membershipPercentage = $order->membership_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
                 $membershipAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $membershipPercentage);
                 $orderDetail->membership_discount_amount = $membershipAmount;
+                // set other data
                 $orderDetail->allow_quote_price = array_key_exists('allow_quote_price', $item) ? $item['allow_quote_price'] : 0;
                 $orderDetail->allow_quote_quantity = array_key_exists('allow_quote_quantity', $item) ? $item['allow_quote_quantity'] : 0;
                 $orderDetail->final_amount = ($orderDetail->total_amount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - $orderDetail->referal_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $taxAmount);
@@ -524,7 +517,7 @@ class CashierHelper
                     // production room status
                     $orderDetail->product_status_id = 3;
                 }
-                $orderDetail->is_employee_commission = $item['is_employee_commission'];                
+                $orderDetail->is_employee_commission = $item['is_employee_commission'];
                 $orderDetail->is_commission_percent = $item['is_commission_percent'];
                 $orderDetail->commission_amount = $item['commission_amount'];
                 $orderDetail->online_reseller_id = $item['online_reseller_id'];
