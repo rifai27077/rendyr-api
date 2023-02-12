@@ -642,9 +642,11 @@ class ReportVarianceController extends Controller
                 product_categories.name     as product_category_name,
                 order_details.product_variance_id   as variance,
                 order_details.promo_amount*quantity         as promo_amount,
-                orders.coupon_amount        as coupon_amount,
+                order_details.amount        as unit_price,
+                order_details.coupon_amount        as coupon_amount,
                 order_details.is_quote           as is_quote,
                 order_details.tax_amount           as tax_amount,
+                order_details.membership_discount_amount           as membership_discount_amount,
                 order_details.total_amount as total,
                 order_details.final_amount_after_quote as final_amount_after_quote,
                 order_details.quantity as quantity')
@@ -696,12 +698,20 @@ class ReportVarianceController extends Controller
                         return $data->quantity;
                     }
                 })
+                ->addColumn('unit_price', function ($data) {
+                    $amount =  number_format($data->unit_price);
+                    return $amount;
+                })
                 ->addColumn('promo_amount', function ($data) {
                     $amount =  number_format($data->promo_amount);
                     return $amount;
                 })
                 ->addColumn('coupon_amount', function ($data) {
                     $amount =  number_format($data->coupon_amount);
+                    return $amount;
+                })
+                ->addColumn('membership_discount_amount', function ($data) {
+                    $amount =  number_format($data->membership_discount_amount);
                     return $amount;
                 })
                 ->addColumn('tax_amount', function ($data) {

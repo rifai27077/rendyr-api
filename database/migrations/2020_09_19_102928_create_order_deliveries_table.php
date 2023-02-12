@@ -38,6 +38,9 @@ class CreateOrderDeliveriesTable extends Migration
             $table->string('city'); //kota            
             $table->string('no_shipping'); //no pengiriman
 
+            // reset
+            $table->integer('reset_id')->default(0);
+
             $table->text('description')->default('');
             $table->softDeletes();
             $table->timestamps();

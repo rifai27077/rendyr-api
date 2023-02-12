@@ -53,6 +53,9 @@ class CreateOrderDetailsTable extends Migration
             $table->integer('discount_percentage');
             $table->decimal('discount_amount', 19, 2)->default(0);
 
+            // reset
+            $table->integer('reset_id')->default(0);
+
             $table->softDeletes();
             $table->timestamps();
         });

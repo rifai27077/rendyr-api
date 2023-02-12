@@ -1890,8 +1890,9 @@ class ReportController extends Controller
                     orders.is_quote                     as is_quote,
                     orders.customer_name                as name,
                     orders.user_name                    as user_name,
-                    orders.coupon_amount     as coupon_amount,
+                    orders.coupon_amount                as coupon_amount,
                     orders.total_promo_amount           as promo_amount,
+                    orders.membership_discount_amount   as membership_discount_amount,
                     sum(order_details.tax_amount)       as tax_amount,
                     sum(order_details.quantity)         as quantity,
                     payment_methods.name                as payment_method,
@@ -1952,12 +1953,20 @@ class ReportController extends Controller
                     $dataAmount =  number_format($data->coupon_amount);
                     return $dataAmount;
                 })
+                ->addColumn('membership_discount_amount', function ($data) {
+                    $dataAmount =  number_format($data->membership_discount_amount);
+                    return $dataAmount;
+                })
                 ->addColumn('tax_amount', function ($data) {
                     $dataAmount =  number_format($data->tax_amount);
                     return $dataAmount;
                 })
                 ->addColumn('total_amount', function ($data) {
                     $dataAmount =  number_format($data->total_amount_after_quote);
+                    return $dataAmount;
+                })
+                ->addColumn('total_amount_before', function ($data) {
+                    $dataAmount =  number_format($data->total_amount);
                     return $dataAmount;
                 })
                 ->addColumn('notes', function ($data) {
