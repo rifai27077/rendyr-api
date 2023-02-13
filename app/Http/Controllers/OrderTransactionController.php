@@ -138,6 +138,7 @@ class OrderTransactionController extends Controller
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $req->final_amount;
+            $order->final_amount_after_quote = $order->final_amount;
             $order->total_promo_amount = 0;
             $order->membership_discount_amount = 0;
             $order->order_type_description = "";
@@ -190,6 +191,7 @@ class OrderTransactionController extends Controller
                 }
                 $orderDetail->tax_amount = $orderDetail->total_amount * $taxPercentage;
                 $orderDetail->final_amount = ($orderDetail->total_amount + $orderDetail->tax_amount - $orderDetail->coupon_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
+                $orderDetail->final_amount_after_quote = $orderDetail->final_amount_after_quote;
                 $orderDetail->discount_amount = $item->discount_amount;
                 $orderDetail->discount_percentage = $item->discount_percentage;
                 $orderDetail->item_notes = "";
@@ -228,6 +230,7 @@ class OrderTransactionController extends Controller
             $order->shipping_fee = $req->shipping_fee == '' ? 0 : str_replace('.', '', $req->shipping_fee);
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $req->final_amount;
+            $order->final_amount_after_quote = $req->final_amount_after_quote;
             $order->description = $req->has('description') ? $req->description : '';
             if ($req->payment_method == 2) {
                 $order->payment_method_id = $req->payment_method_id;
