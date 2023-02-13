@@ -17,8 +17,14 @@ class CreateMembershipTypesTable extends Migration
             $table->id();
 
             //
+            $table->integer('outlet_id');
+            $table->decimal('max_amount', 19, 2)->default(0);
+            $table->decimal('amount', 19, 2);
+            $table->integer('is_percent')->default(0);
+            // 
             $table->string('name');
             $table->string('description');
+
             $table->softDeletes();
             $table->timestamps();
         });

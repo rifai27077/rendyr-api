@@ -353,7 +353,12 @@ $api->version('v1', function ($api) {
             $api->delete('/membership/{id}', 'MembershipController@delete');
 
             // membershiptypecontroller
+            $api->get('/membership-types', 'MembershipTypeController@datatable');
             $api->get('/membership-types/fetch', 'MembershipTypeController@fetch');
+            $api->get('/membership-type/{id}', 'MembershipTypeController@get');
+            $api->post('/membership-type', 'MembershipTypeController@store');
+            $api->put('/membership-type/{id}', 'MembershipTypeController@update');
+            $api->delete('/membership-type/{id}', 'MembershipTypeController@delete');
 
             // modecontroller
             $api->get('/modes/fetch', 'ModeController@fetch');
