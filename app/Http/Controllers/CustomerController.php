@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\Util;
 use App\Models\Customer;
 use App\Models\Membership;
+use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Payment;
 use Illuminate\Http\Request;
@@ -223,23 +224,35 @@ class CustomerController extends Controller
         $validator = $this->validation($req);
         if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        $customer = new Customer;
-        $customer->outlet_id = $req->outlet_id;
-        if ($req->has('customer_type_id') && $req->customer_type_id != 0 && $req->customer_type_id != '')
-            $customer->customer_type_id = $req->customer_type_id;
-        $customer->name = $req->name;
-        $customer->phone = $req->phone;
-        $customer->email = $req->has('email') ? $req->email : '';
-        $customer->address = $req->has('address') ? Util::cleanText($req->address) : '';
-        $customer->description = $req->has('description') ? Util::cleanText($req->description) : '';
-        $customer->save();
-        // response
-        return response()->json([
-            'title' => 'success',
-            'message' => 'Berhasil Menambah Data!',
-            'name' => $customer->name,
-            'id' => $customer->id
-        ]);
+        return DB::transaction(function () use ($req) {
+            $customer = new Customer;
+            $customer->outlet_id = $req->outlet_id;
+            if ($req->has('customer_type_id') && $req->customer_type_id != 0 && $req->customer_type_id != '')
+                $customer->customer_type_id = $req->customer_type_id;
+            $customer->name = $req->name;
+            $customer->phone = $req->phone;
+            $customer->email = $req->has('email') ? $req->email : '';
+            $customer->address = $req->has('address') ? Util::cleanText($req->address) : '';
+            $customer->description = $req->has('description') ? Util::cleanText($req->description) : '';
+            $customer->save();
+            // update order customer_id
+            if ($req->has('order_id')) {
+                $order = Order::find($req->order_id);
+                if ($order) {
+                    $order->customer_type_id = $customer->customer_type_id;
+                    $order->customer_id = $customer->id;
+                    $order->customer_name = $customer->name;
+                    $order->save();
+                }
+            }
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menambah Data!',
+                'name' => $customer->name,
+                'id' => $customer->id
+            ]);
+        });
     }
 
     // update
