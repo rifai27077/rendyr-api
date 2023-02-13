@@ -121,7 +121,7 @@ class ExpenseController extends Controller
     {
         $month = Carbon::now()->format('m');
         $year = Carbon::now()->format('Y');
-        $expenseCategories = ExpenseCategory::where('is_general', 1)->get();
+        $expenseCategories = ExpenseCategory::where('is_general', 1)->where('outlet_id', $outletId)->get();
         $expense = Expense::where('outlet_id', $outletId);
         if ($req->has('time_series')) {
             // weekly
