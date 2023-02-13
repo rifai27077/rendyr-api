@@ -530,7 +530,7 @@ class OrderController extends Controller
             $struct->mobile_qr_code = env('APP_FRONTEND_URL') . '/order?id=' . $order->id . '&code=' . $order->code;
             $struct->custom_mobile_qr_code = $outlet->qr_code_url == "" ? env('APP_FRONTEND_URL') : $outlet->qr_code_url;
             $struct->custom_qr_code = base64_encode(QrCode::format('png')->size(60)->style('round')->generate($outlet->qr_code_url == "" ? env('APP_FRONTEND_URL') : $outlet->qr_code_url));
-            $struct->struct_image = $outlet->struct_image ?? 'kasair/image/struct-logo/logo-placeholder.png';
+            $struct->image = $outlet->struct_image ?? 'kasair/image/struct-logo/logo-placeholder.png';
             $struct->outlet_address = $outlet->address;
             $order->struct = $struct;
         }
