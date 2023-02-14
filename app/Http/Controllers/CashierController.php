@@ -171,6 +171,7 @@ class CashierController extends Controller
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            $order->membership_type_id = $req->has('membership_type_id') ? $req->membership_type_id : null;
             $order->customer_id = $req->customer_id;
             $order->user_id = $req->has('user_id') ? $req->user_id : 0;
             $order->coupon_id = $coupon->id;
@@ -213,9 +214,8 @@ class CashierController extends Controller
             }
             // check membership
             $pointReward = false;
-            if (Membership::where('customer_id', $req->customer_id)->first() != null) {
+            if (Membership::select('id', 'customer_id')->where('customer_id', $req->customer_id)->first() != null)
                 $pointReward = true;
-            }
             // store payments
             CashierHelper::storePayment($req, $order, $coupon, $paymentMethod);
             if ($req->order_type_id == '1' && $req->has('order_table')) {
@@ -274,6 +274,7 @@ class CashierController extends Controller
             $order = Order::findOrFail($req->order_id);
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            $order->membership_type_id = $req->has('membership_type_id') ? $req->membership_type_id : null;
             if ($req->order_number != "")
                 $order->number = $req->order_number;
             $order->customer_id = $req->customer_id;
@@ -367,6 +368,7 @@ class CashierController extends Controller
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            $order->membership_type_id = $req->has('membership_type_id') ? $req->membership_type_id : null;
             $order->customer_id = $req->customer_id;
             $order->user_id = $req->user_id;
             $order->coupon_id = $coupon->id;
@@ -444,6 +446,7 @@ class CashierController extends Controller
             $order = Order::findOrFail($req->order_id);
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
+            $order->membership_type_id = $req->has('membership_type_id') ? $req->membership_type_id : null;
             if ($req->order_number != "")
                 $order->number = $req->order_number;
             $order->customer_id = $req->customer_id;

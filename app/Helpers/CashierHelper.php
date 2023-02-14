@@ -434,9 +434,8 @@ class CashierHelper
     public static function storeOrderDetails($req, $order, $purpose, $pointReward, $customerId, $command = '', Coupon $coupon = null)
     {
         $request = $req['request'];
-        if (Util::checkJSON($request)) {
+        if (Util::checkJSON($request))
             $request = json_decode($request, true);
-        }
         $countStock = null;
         $sumQuantity = 1;
         foreach ($request as $item) {
