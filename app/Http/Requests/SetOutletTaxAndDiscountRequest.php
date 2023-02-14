@@ -26,7 +26,7 @@ class SetOutletTaxAndDiscountRequest extends FormRequest
         return [
             'tax_amount' => 'required|numeric|max:99',
             'back_office_tax_amount' => 'required|numeric|max:99',
-            'membership_discount_amount' => 'required|numeric|max:99'
+            // 'membership_discount_amount' => 'required|numeric|max:99'
         ];
     }
 
