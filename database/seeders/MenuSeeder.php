@@ -113,7 +113,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/promo/',
             'icon_url' => 'fas fa-tags',
             'android_icon' => '@drawable/ic_tags_solid',
-            'order' => 4,
+            'order' => 5,
             'description' => '
             <span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
 <p> &emsp; <b> Menu promo</b> digunakan untuk menambahkan promo yang dapat melekat pada produk barang/jasa yang ditawarkan. kita dapat menambahkan nama promonya, kemudian potongannya juga bisa kita atur, bisa menggunakan potongan dalam bentuk nominal bahkan bisa dalam bentuk persen(%) juga, kemudian kita bisa mengatur tanggal berlaku dan tanggal kadaluarsa dari promo tersebut. Contoh: nama promonya adalah "kopi asik", kemudian masukan tipe potongannya misal "5%" , kemudian bisa diatur tanggal berlaku dan kadaluarsa promo tersebut.</p>
@@ -148,7 +148,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/coupon/',
             'icon_url' => 'fas fa-percent',
             'android_icon' => '@drawable/ic_percent_solid',
-            'order' => 5,
+            'order' => 6,
             'description' => '
             <span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
 <p> &emsp; <b> Menu kupon</b> digunakan untuk menambahkan daftar kupon. menu kupon ini memberi diskon ketika kita sedang dalam pembayaran. kita dapat menambahkan nama kuponnya, kemudian besar potongannya juga bisa kita atur, bisa menggunakan potongan dalam bentuk nominal bahkan bisa dalam bentuk persen(%) juga, kemudian kita bisa mengatur tanggal berlaku dan tanggal kadaluarsa dari kupon tersebut. Contoh: nama kuponnya adalah "kupon akhir tahun", kemudian masukan tipe potongannya misal "Rp 2.000" , kemudian bisa diatur tanggal berlaku dan kadaluarsa kupon tersebut.  </p>
@@ -604,7 +604,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/delivery-list/',
             'icon_url' => 'fas fa-shipping-fast',
             'android_icon' => '@drawable/ic_shipping_fast_solid',
-            'order' => 6,
+            'order' => 7,
             'description' => '<span style="font-size: 17px;font-weight: 600;"> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu daftar pengiriman</b> ini kita dapat melihat daftar pengiriman yang tersedia pada outlet ini. kita bisa mencarinya dalam range waktu atau bisa dengan cara mengetiknya pada icon cari yang terletak pada pojok kanan atas.</p>
             <p> <b> Video tutorial bisa dilihat di:</b><a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a></p> '
@@ -631,12 +631,12 @@ class MenuSeeder extends Seeder
         // Master Membership
         DB::table('menus')->insert([
             'name' => 'Daftar Membership',
-            'menu_group_id' => 6,
+            'menu_group_id' => 2,
             'menu_type_id' => 2,
             'navigation_to' => '/membership/',
             'icon_url' => 'fas fa-id-card-alt',
             'android_icon' => '@drawable/ic_id_card_alt_solid',
-            'order' => 1,
+            'order' => 4,
             'description' => '<span <a href="https://www.youtube.com/kasair" target="_blank"> https://www.youtube.com/kasair</a>> Hai sobat UMKM </span>
             <p> &emsp; <b> Menu Daftar Keanggotaan</b> bertujuan untuk menambah daftar keanggotaan/membership. hanya dengan mengisi tanggal daftar, nama pelanggan yang sudah terdaftar atau bisa menambahkan pelanggan baru, dan tipe member sudah bisa menambah daftar keanggotan/membership. contoh: tanggal daftar "21/12/2021", lalu pilih pelanggan misal "mila", lalu tipe membernya misal "general" lalu klik simpan.</p>
             <p> <b>Langkah membuat daftar keanggotaan sebagai berikut: </b></p>
@@ -1194,7 +1194,7 @@ class MenuSeeder extends Seeder
             'navigation_to' => '/pickup-list/',
             'icon_url' => 'fas fa-dolly-flatbed',
             'android_icon' => '@drawable/ic_dolly_flatbed_solid',
-            'order' => 9,
+            'order' => 10,
             'description' => ''
         ]);
     }
