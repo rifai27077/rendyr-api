@@ -110,10 +110,14 @@ class CustomerController extends Controller
             ['id', '!=', 1],
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
         ];
-        if ($req->has('search') && $req->search != '') {
+        // filter by name
+        if ($req->has('search') && $req->search != '')
             array_push($whereArr, ['name', 'like', "%$req->search%"]);
-        }
-        $data = Customer::where($whereArr)->with('customerType:id,name', 'membership:customer_id,id');
+        $data = Customer::where($whereArr)->with(
+            'customerType:id,name',
+            'membership:id,customer_id',
+            'membership.membershipType:id,amount,max_amount,is_percent,name'
+        );
         // get count
         $count = $data->count();
         // paginate

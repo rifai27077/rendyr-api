@@ -37,29 +37,29 @@ class OrderController extends Controller
             ->whereHas('orderDetails.product', function (Builder $query) {
                 $query->where('selling_type_id', 1);
             })
-            ->with('payment:order_id,user_id,user_name,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id')
-            ->with('outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled')
-            ->with('customer:customer_id,name,email,address,phone')
-            ->with('customer.membership:customer_id,id')
-            ->with('membershipType:id,amount,max_amount,is_percent,name')
-            ->with('orderTables.table:id,name')
-            ->with('orderDelivery')
-            ->with('orderPickup')
-            ->with('orderService')
-            ->with('orderReservation');
+            ->with(
+                'payment:order_id,user_id,user_name,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id',
+                'outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled',
+                'customer:id,name,email,address,phone',
+                'customer.membership:customer_id,id',
+                'membershipType:id,amount,max_amount,is_percent,name',
+                'orderTables.table:id,name',
+                'orderDelivery',
+                'orderPickup',
+                'orderService',
+                'orderReservation',
+            );
         // filter periode
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime($req->startDate)))
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '' && $req->workstate_id != 0) {
+        if ($req->has('workstate_id') && $req->workstate_id != '' && $req->workstate_id != 0)
             $data = $data->where('workstate_id', $req->workstate_id);
-        }
         // filter order type
-        if ($req->has('order_type_id') && $req->order_type_id != '') {
+        if ($req->has('order_type_id') && $req->order_type_id != '')
             $data = $data->where('order_type_id', $req->order_type_id);
-        }
         $data = $data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC');
         return DataTables::eloquent($data)
             ->addIndexColumn()
@@ -107,10 +107,11 @@ class OrderController extends Controller
     public function fetchSavedOrder(Request $req)
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
-            ->whereNull('source_input')            
+            ->whereNull('source_input')
             ->with(
                 'customer:id,outlet_id,customer_type_id,name,email,phone,address',
                 'customer.membership:customer_id,id',
+                'membershipType:id,amount,max_amount,is_percent,name',
                 'orderTables.table:id,name',
                 'orderDetails',
                 'orderDetails.product:id,maintain_stock',
@@ -195,7 +196,7 @@ class OrderController extends Controller
             $item['first_printer_is_disabled'] = $item->outlet->first_printer_is_disabled ?? 1;
             $item['second_printer_is_disabled'] = $item->outlet->second_printer_is_disabled ?? 1;
             $item['order_items'] = OrderHelper::getOrderItems($item);
-            return collect($item)                
+            return collect($item)
                 ->forget('outlet');
         });
         return response()->json([
@@ -500,7 +501,7 @@ class OrderController extends Controller
             $item['payment_status'] = $item['workstate_name'];
             $item['workstate_name'] = $item->orderService->workstate_name;
             $item['order_items'] = OrderHelper::getOrderItems($item);
-            return collect($item)                
+            return collect($item)
                 ->forget('outlet');
         });
         return response()->json([
