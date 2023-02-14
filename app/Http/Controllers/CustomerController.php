@@ -50,36 +50,46 @@ class CustomerController extends Controller
     // datatable
     public function index(Request $req)
     {
-        $data = Customer::where([
-            ['customers.outlet_id', $req->outlet_id],
-            ['customers.id', '!=', 1]
-        ]);
-        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-            $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
-        }
-        if ($req->has('purpose') && $req->purpose == 'select') {
-            $data->doesntHave('membership');
-        }
-        if ($req->has('excepts') && $req->excepts != '') {
+        $data = Customer::with(
+            'membership:id,outlet_id,customer_id,membership_type_id,registration_date,membership_expired,point_reward,point_claimed,point_balance',
+            'membership.membershipType:id,amount,max_amount,is_percent,name',
+            'customerType:id,name'
+        )
+            ->select('customers.*')
+            ->where([
+                ['customers.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['customers.id', '!=', 1]
+            ]);
+        // filter by date
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
+            $data->whereBetween('customers.created_at', [$req->startDate, $req->endDate]);
+        // filter excepts
+        if ($req->has('excepts') && $req->excepts != '')
             $data->whereNotIn('customers.id', $req->excepts);
-        }
-        if ($req->has('customer_type_id') && $req->customer_type_id != '') {
-            $data = $data->where('customer_type_id', $req->customer_type_id);
-        }
+        // filter by customer_type_id
+        if ($req->has('customer_type_id') && $req->customer_type_id != '')
+            $data = $data->where('customers.customer_type_id', $req->customer_type_id);
+        // filter by loyality
         if ($req->has('loyalFilter') && is_numeric($req->loyalFilter)) {
-            if ($req->loyalFilter == 1) {
+            if ($req->loyalFilter == 1)
                 $take = 20;
-            } else if ($req->loyalFilter == 2) {
+            else if ($req->loyalFilter == 2)
                 $take = 50;
-            } else if ($req->loyalFilter == 3) {
+            else if ($req->loyalFilter == 3)
                 $take = 100;
-            }
             $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                ->selectRaw('SUM(final_amount) as total_spending, customer_id, customers.*')->groupBy('customer_id')
-                ->orderBy('total_spending', 'DESC')->take($take);
+                ->selectRaw('SUM(final_amount) as total_spending, payments.customer_id, customers.*')
+                ->groupBy('payments.customer_id')
+                ->orderBy('total_spending', 'DESC')
+                ->take($take);
         } else {
-            $data = $data->orderBy('created_at', 'DESC');
+            $data = $data->orderBy('customers.created_at', 'DESC');
         }
+        // filter customer who don`t have membership
+        if ($req->has('purpose') && $req->purpose == 'select')
+            $data->leftJoin('memberships', 'memberships.customer_id', 'customers.id')
+                ->where('memberships.customer_id', null);
+        // return datatables        
         return DataTables::eloquent($data)
             ->addIndexColumn()
             ->editColumn('created_at', function ($data) {
@@ -88,13 +98,9 @@ class CustomerController extends Controller
             ->addColumn('is_membership', function ($data) {
                 return $data->membership ? true : false;
             })
-            ->addColumn('membership', function ($data) {
-                return $data->membership ? $data->membership->id : false;
-            })
             ->addColumn('customer_type_name', function ($data) {
                 return $data->customerType->name ?? '';
-            })
-            ->make(true);
+            })->make(true);
     }
 
     // fetch
