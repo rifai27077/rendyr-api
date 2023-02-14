@@ -20,6 +20,7 @@ class CreateOrdersTable extends Migration
             $table->integer('outlet_id');
             $table->integer('customer_type_id')->nullable();
             $table->integer('customer_id');
+            $table->integer('membership_type_id')->index('membership_type_id');
             $table->integer('user_id')->nullable();
             $table->integer('coupon_id');
             $table->integer('workstate_id');
@@ -37,7 +38,7 @@ class CreateOrdersTable extends Migration
             $table->integer('is_customer_member')->default(0);
             $table->string('customer_type_name');
             $table->string('customer_name');
-            $table->string('customer_address')->nullable(); // for sales order
+            $table->string('customer_address')->nullable(); // for sales order            
             $table->string('coupon_name');
             $table->decimal('total_amount', 19, 2);
             $table->decimal('final_amount', 19, 2);

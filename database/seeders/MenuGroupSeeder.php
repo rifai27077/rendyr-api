@@ -53,7 +53,7 @@ class MenuGroupSeeder extends Seeder
 
         $data = new MenuGroup();
         $data->is_showed = 0;
-        $data->name = 'Membership & Pemasaran';
+        $data->name = 'Pemasaran';
         $data->icon = 'fad fa-id-card-alt';
         $data->save();
 

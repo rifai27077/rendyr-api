@@ -534,7 +534,7 @@ class OutletController extends Controller
         $outlet->tax_amount = $req->tax_amount;
         $outlet->back_office_enable_tax = $req->back_office_enable_tax;
         $outlet->back_office_tax_amount = $req->back_office_tax_amount;
-        $outlet->membership_discount = $req->membership_discount_amount;
+        // $outlet->membership_discount = $req->membership_discount_amount;
         $outlet->save();
         // return response
         return response()->json([

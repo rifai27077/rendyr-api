@@ -43,6 +43,11 @@ class Order extends Model
         return $this->belongsTo(CustomerType::class);
     }
 
+    public function membershipType()
+    {
+        return $this->belongsTo(MembershipType::class);
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class)->withTrashed();
