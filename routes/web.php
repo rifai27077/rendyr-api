@@ -347,6 +347,8 @@ $api->version('v1', function ($api) {
 
             // membershipcontroller
             $api->get('/memberships', 'MembershipController@index');
+            $api->get('/memberships/fetch', 'MembershipController@fetch');
+            $api->get('/memberships/pagination', 'MembershipController@getPagination');
             $api->get('/membership/{id}', 'MembershipController@get');
             $api->post('/membership', 'MembershipController@store');
             $api->post('/membership/claim-point/{id}', 'MembershipController@claimPoint');

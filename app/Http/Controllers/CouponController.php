@@ -120,7 +120,7 @@ class CouponController extends Controller
     {
         $coupon = Coupon::where('outlet_id', $outletId)->get();
         $order = Order::selectRaw('count(*) as count_id, coupon_id, coupon_name')
-            ->whereIn('coupon_id', $coupon->pluck('id'))
+            ->whereIn('coupon_id', $coupon->pluck('id'))->where('workstate_id', 2)
             ->groupBy('coupon_id')
             ->get();
         $data = ['value' => [], 'data' => $order->pluck('count_id', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];
@@ -132,8 +132,8 @@ class CouponController extends Controller
     public function getChartPrice(Request $req, $outletId)
     {
         $coupon = Coupon::where('outlet_id', $outletId)->get();
-        $order = Order::selectRaw('SUM(coupon_amount) as total_amount, coupon_name, coupon_id')
-            ->whereIn('coupon_id', $coupon->pluck('id'))
+        $order = Order::selectRaw('SUM(coupon_amount-referal_discount_amount) as total_amount, coupon_name, coupon_id')
+            ->whereIn('coupon_id', $coupon->pluck('id'))->where('workstate_id', 2)
             ->groupBy('coupon_id')
             ->get();
         $data = ['value' => [], 'data' => $order->pluck('total_amount', 'coupon_id'), 'categories' => $coupon->pluck('name'), 'coupon_id' => $coupon->pluck('id')];

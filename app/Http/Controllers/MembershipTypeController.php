@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
 use App\Http\Requests\MembershipTypeRequest;
+use App\Models\Membership;
 use App\Models\MembershipType;
 
 class MembershipTypeController extends Controller
@@ -19,6 +20,9 @@ class MembershipTypeController extends Controller
         ])->orderBy('id', 'DESC');
         $item = DataTables::eloquent($data)
             ->addIndexColumn()
+            ->addColumn('total_member', function ($data) {
+                return Membership::where('outlet_id', $data->outlet_id)->where('membership_type_id', $data->id)->count();
+            })
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
