@@ -49,7 +49,7 @@ class CustomerController extends Controller
 
     // datatable
     public function index(Request $req)
-    {
+    {        
         $data = Customer::with(
             'membership:id,outlet_id,customer_id,membership_type_id,registration_date,membership_expired,point_reward,point_claimed,point_balance',
             'membership.membershipType:id,amount,max_amount,is_percent,name',
@@ -87,8 +87,9 @@ class CustomerController extends Controller
         }
         // filter customer who don`t have membership
         if ($req->has('purpose') && $req->purpose == 'select')
-            $data->leftJoin('memberships', 'memberships.customer_id', 'customers.id')
-                ->where('memberships.customer_id', null);
+            $data->doesntHave('membership');
+            // $data->leftJoin('memberships', 'memberships.customer_id', 'customers.id')
+            //     ->where('memberships.deleted_at', '!=', null);
         // return datatables        
         return DataTables::eloquent($data)
             ->addIndexColumn()
@@ -100,7 +101,7 @@ class CustomerController extends Controller
             })
             ->addColumn('customer_type_name', function ($data) {
                 return $data->customerType->name ?? '';
-            })->make(true);
+            })->make(true);        
     }
 
     // fetch
