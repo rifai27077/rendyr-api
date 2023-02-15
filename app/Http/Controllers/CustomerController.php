@@ -116,7 +116,7 @@ class CustomerController extends Controller
             array_push($whereArr, ['name', 'like', "%$req->search%"]);
         $data = Customer::where($whereArr)->with(
             'customerType:id,name',
-            'membership:id,customer_id',
+            'membership:id,customer_id,membership_type_id',
             'membership.membershipType:id,amount,max_amount,is_percent,name'
         );
         // get count
