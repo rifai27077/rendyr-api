@@ -37,13 +37,15 @@ class MembershipController extends Controller
             ->addColumn('customer_phone', function ($data) {
                 return $data->customer->phone ?? '';
             })
-            // ->addColumn('membership_discount_amount', function ($data) {
-            //     $order = Order::selectRaw('SUM(membership_discount_amount) as total_amount, customer_id')
-            //         ->where('customer_id', $data->customer_id)->where('workstate_id', 2)
-            //         ->get();
-            //         dd($order);
-            //     return $data->customer->phone ?? '';
-            // })
+            ->addColumn('membership_discount_amount', function ($data) {
+                // $order = Order::selectRaw('SUM(membership_discount_amount) as total_amount, customer_id')
+                //     ->where('customer_id', $data->customer_id)->where('workstate_id', 2)
+                //     ->get();
+                //     dd($order);
+
+                // $order = Order::where('customer_id', $data->customer_id)->where('workstate_id', 2)->selectRaw('SUM(membership_discount_amount) as total_amount, customer_id');
+                return '';
+            })
             ->editColumn('registration_date', function ($data) {
                 return date('d-m-Y', strtotime($data->registration_date));
             })
