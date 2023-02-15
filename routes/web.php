@@ -172,6 +172,7 @@ $api->version('v1', function ($api) {
 
             // customercontroller - TODO
             $api->get('/customers', 'CustomerController@index');
+            $api->get('/customers-testing', 'CustomerController@testing');
             $api->post('/customer', 'CustomerController@store');
             $api->put('/customer/{id}', 'CustomerController@update');
             $api->delete('/customer/{id}', 'CustomerController@delete');
@@ -358,6 +359,7 @@ $api->version('v1', function ($api) {
             $api->get('/membership-types', 'MembershipTypeController@datatable');
             $api->get('/membership-types/fetch', 'MembershipTypeController@fetch');
             $api->get('/membership-type/{id}', 'MembershipTypeController@get');
+            $api->get('/membership-type/total-member/{outlet_id}/{membership_type_id}', 'MembershipTypeController@getTotalMember');
             $api->post('/membership-type', 'MembershipTypeController@store');
             $api->put('/membership-type/{id}', 'MembershipTypeController@update');
             $api->delete('/membership-type/{id}', 'MembershipTypeController@delete');

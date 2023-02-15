@@ -15,13 +15,15 @@ class MembershipTypeController extends Controller
     public function datatable(Request $req)
     {
         $data = MembershipType::where([
-            ['id', '!=', 1],
             ['outlet_id', $req->outlet_id],
-        ])->orderBy('id', 'DESC');
+        ])->orWhere('id', 1);
         $item = DataTables::eloquent($data)
             ->addIndexColumn()
-            ->addColumn('total_member', function ($data) {
-                return Membership::where('outlet_id', $data->outlet_id)->where('membership_type_id', $data->id)->count();
+            ->addColumn('total_member', function ($data) use($req){
+                // dd($req);
+                // $teset = Membership::where('outlet_id', $req->outlet_id)->where('membership_type_id', $data->id)->count();
+                // dd($teset, $data->outlet_id, $data->id);
+                return Membership::where('outlet_id', $req->outlet_id)->where('membership_type_id', $data->id)->count();
             })
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -69,6 +71,16 @@ class MembershipTypeController extends Controller
             return response()->make('', 204);
         // response
         return response()->json($data);
+    }
+
+    public function getTotalMember($outlet_id, $membership_type_id)
+    {
+        // Query Data
+        $data = Membership::where('outlet_id', $outlet_id)->where('membership_type_id', $membership_type_id)->count();
+        // response
+        return response()->json([
+            'total_member' => $data,
+        ]);
     }
 
     // store

@@ -47,6 +47,34 @@ class CustomerController extends Controller
         ]);
     }
 
+    public function testing(Request $req)
+    {
+        $data = Customer::with(
+            'membership:id,outlet_id,customer_id,membership_type_id,registration_date,membership_expired,point_reward,point_claimed,point_balance',
+            'membership.membershipType:id,amount,max_amount,is_percent,name',
+            'customerType:id,name'
+        )
+            ->select('customers.*')
+            ->where([
+                ['customers.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['customers.id', '!=', 1]
+            ]);
+
+    //          ->whereNotExists(function ( $query){
+    //             $query->select('collection_opt_in.id')->from('collection_opt_in')->
+    //                 whereColumn('collection_opt_in.client_id', '=', 'client_vendor_relationship.client_id')-> 
+    //                      whereColumn('collection_opt_in.vendor_id', '=', 'client_vendor_relationship.vendor_id');
+    //                 })
+    //                 ->groupBy('client_vendor_relationship.id')
+    //                 ->get();
+        $data = $data->leftJoin('memberships', 'memberships.customer_id', 'customers.id')->select('customers.*', 'memberships.*', 'memberships.deleted_at as memberships_deleted_at')
+                ->whereNull('memberships.deleted_at');
+        // $data = $data->whereNotExists(function ($query){
+        //     $query->select('memberships.id')->from('memberships')->whereColumn('memberships.customer_id', '=', 'customers.id');
+        // });
+        return $data->get();
+    }
+
     // datatable
     public function index(Request $req)
     {
