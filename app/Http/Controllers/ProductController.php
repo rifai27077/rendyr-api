@@ -114,12 +114,6 @@ class ProductController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        // OLD QUERY
-        // $data = Product::with('productXProductVariances:id,product_id,product_variance_id,additional_price')
-        //     ->with('promo:id,name,is_percent,amount')            
-        //     ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
-        //     ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
-        //     ->where($whereArr);
         $whereArr = [
             ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['products.selling_type_id', 1],
@@ -161,7 +155,9 @@ class ProductController extends Controller
                 'promo:id,name,is_percent,amount,end_date',
                 'productXProductVariances:id,product_id,product_variance_id,additional_price',
                 'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
-            );
+            )
+            ->whereNull('product_x_product_material.deleted_at')
+            ->whereNull('product_categories.deleted_at');
         // group by
         $data = $data->groupBy('products.id');
         // paginate data
@@ -174,7 +170,7 @@ class ProductController extends Controller
         // return response
         return response()->json([
             'total_row' => $count,
-            'data' => $data,
+            'data' => $data
         ]);
     }
 
