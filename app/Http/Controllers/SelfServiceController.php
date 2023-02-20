@@ -155,6 +155,7 @@ class SelfServiceController extends Controller
             $order->total_amount = str_replace(['.', ','], ['', ''], $req->total);
             $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->total_promo);
             $order->final_amount = str_replace(['.', ','], ['', ''], $req->final_total);
+            $order->final_amount_after_quote = $order->final_amount;
             $order->membership_discount_amount = 0;
             $order->tax_amount = str_replace(['.', ','], ['', ''], $req->tax_amount);
             $order->coupon_amount = 0;
