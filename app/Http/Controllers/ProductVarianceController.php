@@ -91,7 +91,7 @@ class ProductVarianceController extends Controller
     // delete
     public function delete($id)
     {
-        $productVariance = ProductVariance::with('productXProductVariance:id')->find($id);
+        $productVariance = ProductVariance::with('productXProductVariance:id,product_variance_id')->find($id);
         if (!$productVariance)
             return response()->make('', 204);
         if ($productVariance->productXProductVariance->count() > 0)
