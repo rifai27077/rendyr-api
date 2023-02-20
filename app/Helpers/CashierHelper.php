@@ -58,23 +58,24 @@ class CashierHelper
     }
 
     // store order table
-    public static function storeOrderTable($data, $orderId, $purpose, $selfService = false)
+    public static function storeOrderTable($data, $orderId, $outletId, $purpose, $selfService = false)
     {
         if (Util::checkJSON($data))
             $data = json_decode($data, true);
         // no table used
         if ($data == "null" || empty($data)) {
-            $db = new OrderTable;
-            $db->order_id = $orderId;
-            $db->save();
-            if (!$selfService) {
+            // $db = new OrderTable;
+            // $db->order_id = $orderId;
+            // $db->save();
+            if (!$selfService)
                 Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
-            }
             return;
         }
         if ($purpose == 'update') {
             OrderTable::where('order_id', $orderId)->delete();
-            DB::table('tables')->update(['is_available' => 1]);
+            DB::table('tables')
+                ->where('outlet_id', $outletId)
+                ->update(['is_available' => 1]);
         } else if ($purpose == 'checkoutSavedOrder') {
             OrderTable::where('order_id', $orderId)->delete();
         }
@@ -497,7 +498,7 @@ class CashierHelper
                 $totalCouponAmount = $order->coupon_amount;
                 if ($order->coupon_id != null && $order->coupon_id != 1 && $totalCouponAmount > 0) {
                     $couponPercentage = $totalCouponAmount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
-                    $couponAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $couponPercentage);                    
+                    $couponAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $couponPercentage);
                 }
                 $orderDetail->coupon_amount = $couponAmount;
                 // set membership discount
