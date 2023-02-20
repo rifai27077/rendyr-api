@@ -22,7 +22,7 @@ use Intervention\Image\ImageManagerStatic as Image;
 class UserController extends Controller
 {
 
-    private $filePath = "image/profile/default-profile.svg";
+    private $filePath = "kasair/image/profile/default-profile.svg";
 
     // get delivery agent datatable
     public function getDeliveryAgentDataTable(Request $req)
