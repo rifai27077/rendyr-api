@@ -31,10 +31,12 @@ class ProductController extends Controller
     public function index(Request $req)
     {
         $data = new Product;
-        $data = $data->with(
-            'productCategory:id,name',
-            'contentProductBundle:id',
-        )->where('products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+        $data = $data->selectImportant()
+            ->with(
+                'productXProductMaterial:id,product_id,product_material_id,quantity,total_unit_price',
+                'productCategory:id,name',
+                'contentProductBundle:id',
+            )->where('products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->select('products.*');
         if ($req->has('search') && $req->search != '') {
             $data = $data->where('products.name', 'like', "%$req->search%")
@@ -96,7 +98,7 @@ class ProductController extends Controller
                 return $data->variantCount();
             });
         }
-        return $dataTable->make(true);        
+        return $dataTable->make(true);
     }
 
     // fetch id & name only
