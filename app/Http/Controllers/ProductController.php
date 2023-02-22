@@ -29,15 +29,20 @@ class ProductController extends Controller
 
     // datatable
     public function index(Request $req)
-    {
+    {        
         $data = new Product;
         $data = $data->selectImportant()
             ->with(
-                'productXProductMaterial:id,product_id,product_material_id,quantity,total_unit_price',
+                'commissionXProducts:id,commission_id,product_id',
+                'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
+                'productXProductMaterials.productMaterial:id,uom_id,name,is_bundle,is_retail,min_stock,expired_date,description',
+                'productXProductMaterials.productMaterial.inventory:id,product_material_id,uom_id,quantity,unit_price',
+                'parentProductBundle:id,parent_product_id,content_product_id,content_product_name,quantity',
+                'contentProductBundle:id,parent_product_id,content_product_id,content_product_name,quantity',
                 'productCategory:id,name',
-                'contentProductBundle:id',
-            )->where('products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
-            ->select('products.*');
+                'promo:id,name,amount,start_date,end_date'
+            )
+            ->where('products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         if ($req->has('search') && $req->search != '') {
             $data = $data->where('products.name', 'like', "%$req->search%")
                 ->orWhere('products.code', 'like', "%$req->search%");
@@ -46,7 +51,7 @@ class ProductController extends Controller
             $data = $data->where('products.promo_id', null)
                 ->orWhere('products.promo_id', 1);
         }
-        if ($req->has('from_sales_order') && $req->from_sales_order != '') {
+        if (($req->has('from_sales_order') && $req->from_sales_order != '') || ($req->has('with_variant_count') && $req->with_variant_count == 1)) {
             $data = $data->with('productXProductVariances:id,outlet_id,product_id,product_variance_id,additional_price');
         }
         if ($req->has('users') && $req->users != '') {
@@ -93,12 +98,11 @@ class ProductController extends Controller
                 return $data->contentProductBundle == null ? 0 : 1;
             });
         // add product variant count column
-        if ($req->has('with_variant_count') && $req->with_variant_count == 1) {
+        if ($req->has('with_variant_count') && $req->with_variant_count == 1)
             $dataTable->addColumn('variant_count', function (Product $data) {
                 return $data->variantCount();
             });
-        }
-        return $dataTable->make(true);
+        return $dataTable->make(true);        
     }
 
     // fetch id & name only
