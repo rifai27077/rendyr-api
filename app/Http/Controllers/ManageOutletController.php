@@ -31,6 +31,12 @@ class ManageOutletController extends Controller
                 });
             }
 
+            if ($req->has('keyword') && $req->keyword != '') {
+                $data = $data->where('name', 'like', "%$req->keyword%")->orWhereHas('company', function(Builder $query) use($req){
+                    $query->where('name', 'like', "%$req->keyword%");
+                });
+            }
+
             if ($req->has('outlet_id') && $req->outlet_id != '') {
                 $data = $data->whereId($req->outlet_id);
             }
