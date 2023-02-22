@@ -251,6 +251,7 @@ class Product extends Model
             'products.rate',
             'products.sales_price',
             'products.room_type',
+            'products.description',
         );
     }
 }
