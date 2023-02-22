@@ -168,14 +168,15 @@ class SelfServiceController extends Controller
             if ($req->table_id != 'takeaway')
                 $table = Tables::find($req->table_id);
             if ($table) {
-                $tableArr = [];
-                array_push($tableArr, array(
-                    'capacity' => 1,
-                    'max_capacity' => $table->capacity,
-                    'table_id' => $req->table_id,
-                    'table_name' => $table->name ?? 'Meja' . $req->table_id
-                ));
-                CashierHelper::storeOrderTable($tableArr, $order->id, 'save', true);
+                $tableArr = [
+                    array(
+                        'capacity' => 1,
+                        'max_capacity' => $table->capacity,
+                        'table_id' => $req->table_id,
+                        'table_name' => $table->name ?? 'Meja' . $req->table_id
+                    )
+                ];
+                CashierHelper::storeOrderTable($tableArr, $order->id, $order->outlet_id, 'save', true);
             }
             CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id);
             // response
