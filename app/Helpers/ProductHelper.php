@@ -34,8 +34,10 @@ class ProductHelper
     {
         if (!$data && !$productId)
             return 0;
-        if (!$data) $data = Product::find($productId);
-        if (!$data) return 0;
+        if (!$data)
+            $data = Product::find($productId);
+        if (!$data)
+            return 0;
         $arr = [];
         if ($data->is_bundle == 0) {
             foreach ($data->productXProductMaterials as $productXProductMaterial) {

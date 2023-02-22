@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\ProductHelper;
 use App\Helpers\StorageHelper;
 use App\Http\Requests\ImportProductRequest;
 use App\Http\Requests\ProductRequest;
@@ -30,19 +29,29 @@ class ProductController extends Controller
 
     // datatable
     public function index(Request $req)
-    {
-        $whereArr = [['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]];
-        $orWhereArr = [['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]];
-        $data = Product::with('productCategory:id,name')->select('products.*');
+    {        
+        $data = new Product;
+        $data = $data->selectImportant()
+            ->with(
+                'commissionXProducts:id,commission_id,product_id',
+                'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
+                'productXProductMaterials.productMaterial:id,uom_id,name,is_bundle,is_retail,min_stock,expired_date,description',
+                'productXProductMaterials.productMaterial.inventory:id,product_material_id,uom_id,quantity,unit_price',
+                'parentProductBundle:id,parent_product_id,content_product_id,content_product_name,quantity',
+                'contentProductBundle:id,parent_product_id,content_product_id,content_product_name,quantity',
+                'productCategory:id,name',
+                'promo:id,name,amount,start_date,end_date'
+            )
+            ->where('products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         if ($req->has('search') && $req->search != '') {
-            array_push($whereArr, ['products.name', 'like', "%$req->search%"]);
-            array_push($orWhereArr, ['products.name', 'like', "%$req->search%"]);
+            $data = $data->where('products.name', 'like', "%$req->search%")
+                ->orWhere('products.code', 'like', "%$req->search%");
         }
         if ($req->has('promo') && $req->promo == 'without-promo') {
-            array_push($whereArr, ['products.promo_id', null]);
-            array_push($orWhereArr, ['products.promo_id', 1]);
+            $data = $data->where('products.promo_id', null)
+                ->orWhere('products.promo_id', 1);
         }
-        if ($req->has('from_sales_order') && $req->from_sales_order != '') {
+        if (($req->has('from_sales_order') && $req->from_sales_order != '') || ($req->has('with_variant_count') && $req->with_variant_count == 1)) {
             $data = $data->with('productXProductVariances:id,outlet_id,product_id,product_variance_id,additional_price');
         }
         if ($req->has('users') && $req->users != '') {
@@ -58,13 +67,12 @@ class ProductController extends Controller
                 }
             });
         }
-        // category
-        if ($req->has('category_id') && $req->category_id != '')
-            $data = $data->whereIn('products.product_category_id', $req->category_id);
         // except ids
         if ($req->has('excepts') && $req->excepts != '')
             $data = $data->whereNotIn('products.id', $req->excepts);
-        $data = $data->where($whereArr)->orWhere($orWhereArr);
+        // category
+        if ($req->has('category_id') && $req->category_id != '')
+            $data = $data->whereIn('products.product_category_id', $req->category_id);
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('products.rate', 'DESC')->orderBy('products.created_at', 'DESC');
@@ -72,9 +80,6 @@ class ProductController extends Controller
             ->addIndexColumn()
             ->addColumn('is_category_deleted', function ($data) {
                 return $data->productCategory->trashed();
-            })
-            ->addColumn('selling_type_name', function ($data) {
-                return $data->sellingType->name ?? '';
             })
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -91,17 +96,13 @@ class ProductController extends Controller
             })
             ->addColumn('is_bundle_content', function ($data) {
                 return $data->contentProductBundle == null ? 0 : 1;
-            })
-            ->addColumn('stock', function ($data) {
-                return ProductHelper::getStock($data);
             });
         // add product variant count column
-        if ($req->has('with_variant_count') && $req->with_variant_count == 1) {
+        if ($req->has('with_variant_count') && $req->with_variant_count == 1)
             $dataTable->addColumn('variant_count', function (Product $data) {
                 return $data->variantCount();
             });
-        }
-        return $dataTable->make(true);
+        return $dataTable->make(true);        
     }
 
     // fetch id & name only
@@ -114,12 +115,7 @@ class ProductController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        // OLD QUERY
-        // $data = Product::with('productXProductVariances:id,product_id,product_variance_id,additional_price')
-        //     ->with('promo:id,name,is_percent,amount')            
-        //     ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
-        //     ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
-        //     ->where($whereArr);
+        DB::enableQueryLog();
         $whereArr = [
             ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['products.selling_type_id', 1],
@@ -161,7 +157,9 @@ class ProductController extends Controller
                 'promo:id,name,is_percent,amount,end_date',
                 'productXProductVariances:id,product_id,product_variance_id,additional_price',
                 'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
-            );
+            )
+            ->whereNull('product_x_product_material.deleted_at')
+            ->whereNull('product_categories.deleted_at');
         // group by
         $data = $data->groupBy('products.id');
         // paginate data
@@ -175,6 +173,7 @@ class ProductController extends Controller
         return response()->json([
             'total_row' => $count,
             'data' => $data,
+            'log' => DB::getQueryLog()
         ]);
     }
 

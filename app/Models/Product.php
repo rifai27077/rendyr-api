@@ -40,7 +40,7 @@ class Product extends Model
 
     public function getStockAttribute()
     {
-        return ProductHelper::getStock(null, $this->id);
+        return ProductHelper::getStock($this);
     }
 
     public function getManageStockAttribute()
@@ -111,7 +111,7 @@ class Product extends Model
 
     public function getHasCommissionAttribute()
     {
-        return $this->commissionXProducts()->count() == 0 ? 0 : 1;
+        return $this->commissionXProducts->count() == 0 ? 0 : 1;
     }
 
     // Eloquent Relation
@@ -174,12 +174,17 @@ class Product extends Model
 
     public function variantCount()
     {
-        return $this->hasMany(ProductXProductVariance::class)->count();
+        return $this->productXProductVariances->count();
     }
 
     public function commissionXProducts()
     {
         return $this->hasMany(CommissionXProduct::class);
+    }
+
+    public function commissionXProductsCount()
+    {
+        return $this->hasMany(CommissionXProduct::class)->count();
     }
 
     public function commissionXOnlineReseller()
@@ -246,7 +251,7 @@ class Product extends Model
             'products.rate',
             'products.sales_price',
             'products.room_type',
+            'products.description',
         );
     }
-
 }

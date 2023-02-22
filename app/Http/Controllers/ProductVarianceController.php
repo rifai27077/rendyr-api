@@ -91,10 +91,10 @@ class ProductVarianceController extends Controller
     // delete
     public function delete($id)
     {
-        $productVariance = ProductVariance::find($id);
+        $productVariance = ProductVariance::with('productXProductVariance:id,product_variance_id')->find($id);
         if (!$productVariance)
             return response()->make('', 204);
-        if ($productVariance->has('productXProductVariance'))
+        if ($productVariance->productXProductVariance->count() > 0)
             return response()->json([
                 'title' => 'Pemberitahuan',
                 'message' => 'Varian ini sudah dipakai produk, sehingga tidak bisa dihapus',
