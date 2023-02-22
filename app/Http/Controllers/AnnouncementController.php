@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Announcement;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -34,17 +35,21 @@ class AnnouncementController extends Controller
     {
         $data = new Announcement();
 
-        // if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-        //     $data = $data->where('show_time', '>=', $req->startDate);
-        //     $data = $data->where('show_time', '<=', $req->endDate);
-        // }
+        if ($req->has('keyword') && $req->keyword != '') {
+            $data = $data->where('title', 'like', "%$req->keyword%")->orWhere('description', 'like', "%$req->keyword%");
+        }
 
-        // if ($req->has('status') && $req->status != '') {
-        //     $data = $data->where('status', $req->status);
-        // }
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
+            $data = $data->where('show_time', '>=', $req->startDate);
+            $data = $data->where('show_time', '<=', $req->endDate);
+        }
+
+        if ($req->has('status') && $req->status != '') {
+            $data = $data->where('status', $req->status);
+        }
 
         // Return DataTable
-        return DataTables::of($data->orderBy('show_time', 'DESC')->get())
+        return DataTables::of($data->orderBy('id', 'DESC')->get())
             ->addIndexColumn()
             ->addColumn('action', function ($data) use ($req) {
                 $url = 'announcement';
@@ -63,6 +68,9 @@ class AnnouncementController extends Controller
             })
             ->editColumn('show_time', function ($data) {
                 return date('d-m-Y H:i:s', strtotime($data->show_time));
+            })
+            ->editColumn('send_time', function ($data) {
+                return date('d-m-Y H:i:s', strtotime($data->send_time));
             })
             ->rawColumns(['action'])
             ->make(true);
@@ -260,6 +268,7 @@ class AnnouncementController extends Controller
         $response = curl_exec($ch);
 
         $announcement->status = 2;
+        $announcement->send_time = Carbon::now()->format("Y-m-d H:i:s");
         $announcement->save();
 
         // Return Success Message
