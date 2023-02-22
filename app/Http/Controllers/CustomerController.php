@@ -60,15 +60,15 @@ class CustomerController extends Controller
                 ['customers.id', '!=', 1]
             ]);
 
-    //          ->whereNotExists(function ( $query){
-    //             $query->select('collection_opt_in.id')->from('collection_opt_in')->
-    //                 whereColumn('collection_opt_in.client_id', '=', 'client_vendor_relationship.client_id')-> 
-    //                      whereColumn('collection_opt_in.vendor_id', '=', 'client_vendor_relationship.vendor_id');
-    //                 })
-    //                 ->groupBy('client_vendor_relationship.id')
-    //                 ->get();
+        //          ->whereNotExists(function ( $query){
+        //             $query->select('collection_opt_in.id')->from('collection_opt_in')->
+        //                 whereColumn('collection_opt_in.client_id', '=', 'client_vendor_relationship.client_id')-> 
+        //                      whereColumn('collection_opt_in.vendor_id', '=', 'client_vendor_relationship.vendor_id');
+        //                 })
+        //                 ->groupBy('client_vendor_relationship.id')
+        //                 ->get();
         $data = $data->leftJoin('memberships', 'memberships.customer_id', 'customers.id')->select('customers.*', 'memberships.*', 'memberships.deleted_at as memberships_deleted_at')
-                ->whereNull('memberships.deleted_at');
+            ->whereNull('memberships.deleted_at');
         // $data = $data->whereNotExists(function ($query){
         //     $query->select('memberships.id')->from('memberships')->whereColumn('memberships.customer_id', '=', 'customers.id');
         // });
@@ -77,7 +77,7 @@ class CustomerController extends Controller
 
     // datatable
     public function index(Request $req)
-    {        
+    {
         $data = Customer::with(
             'membership:id,outlet_id,customer_id,membership_type_id,registration_date,membership_expired,point_reward,point_claimed,point_balance',
             'membership.membershipType:id,amount,max_amount,is_percent,name',
@@ -107,6 +107,7 @@ class CustomerController extends Controller
                 $take = 100;
             $data = $data->join('payments', 'payments.customer_id', 'customers.id')
                 ->selectRaw('SUM(final_amount) as total_spending, payments.customer_id, customers.*')
+                ->whereNull('payments.deleted_at')
                 ->groupBy('payments.customer_id')
                 ->orderBy('total_spending', 'DESC')
                 ->take($take);
@@ -116,8 +117,6 @@ class CustomerController extends Controller
         // filter customer who don`t have membership
         if ($req->has('purpose') && $req->purpose == 'select')
             $data->doesntHave('membership');
-            // $data->leftJoin('memberships', 'memberships.customer_id', 'customers.id')
-            //     ->where('memberships.deleted_at', '!=', null);
         // return datatables        
         return DataTables::eloquent($data)
             ->addIndexColumn()
@@ -129,7 +128,7 @@ class CustomerController extends Controller
             })
             ->addColumn('customer_type_name', function ($data) {
                 return $data->customerType->name ?? '';
-            })->make(true);        
+            })->make(true);
     }
 
     // fetch
@@ -232,9 +231,13 @@ class CustomerController extends Controller
             // $query->where('name', '!=', 'Walk in Customer');
             $query->where('id', '!=', '1')->orWhere('name', '!=', 'Walk in Customer');
         });
-        $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
-        $customer = $customer->selectRaw('COUNT(*) as total_order, customer_id, customers.name')
-            ->groupBy('customer_id')->orderBy('total_order', 'DESC')->take(50)->get();
+        $customer = $customer->join('customers', 'customers.id', '=', 'customer_id')
+            ->selectRaw('COUNT(*) as total_order, customer_id, customers.name')
+            ->whereNull('customers.deleted_at')
+            ->groupBy('customer_id')
+            ->orderBy('total_order', 'DESC')
+            ->take(50)
+            ->get();
         // response
         $data = ['value' => [], 'data' => $customer->pluck('total_order'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
         return $data;
@@ -248,9 +251,13 @@ class CustomerController extends Controller
             // $query->where('name', '!=', 'Walk in Customer');
             $query->where('id', '!=', '1')->orWhere('name', '!=', 'Walk in Customer');
         });
-        $customer = $customer->join('customers', 'customers.id', '=', 'customer_id');
-        $customer = $customer->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.name')
-            ->groupBy('customer_id')->orderBy('shopping_amount', 'DESC')->take(50)->get();
+        $customer = $customer->join('customers', 'customers.id', '=', 'customer_id')
+            ->selectRaw('SUM(final_amount) as shopping_amount, customer_id, customers.name')
+            ->whereNull('customers.deleted_at')
+            ->groupBy('customer_id')
+            ->orderBy('shopping_amount', 'DESC')
+            ->take(50)
+            ->get();
         // response
         $data = ['value' => [], 'data' => $customer->pluck('shopping_amount'), 'categories' => $customer->pluck('name'), 'customer_id' => $customer->pluck('customer_id')];
         return $data;
