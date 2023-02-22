@@ -23,8 +23,7 @@ class CreateProductXBundleTable extends Migration
             $table->string('content_product_name');
 
             //
-            $table->integer('quantity');
-            // $table->decimal('total_unit_price', 19, 2);
+            $table->integer('quantity');            
             $table->softDeletes();
             $table->timestamps();
         });
