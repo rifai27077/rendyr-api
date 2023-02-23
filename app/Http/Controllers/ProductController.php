@@ -119,7 +119,6 @@ class ProductController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        DB::enableQueryLog();
         $whereArr = [
             ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['products.selling_type_id', 1],
@@ -176,8 +175,7 @@ class ProductController extends Controller
         // return response
         return response()->json([
             'total_row' => $count,
-            'data' => $data,
-            'log' => DB::getQueryLog()
+            'data' => $data
         ]);
     }
 
