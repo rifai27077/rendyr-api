@@ -34,6 +34,8 @@ class SelfServiceController extends Controller
             ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
             ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
             ->where($whereArr)
+            ->whereNull('product_categories.deleted_at')
+            ->whereNull('product_x_product_material.deleted_at')
             ->groupBy('products.id')
             ->orderBy('products.created_at', 'ASC')
             ->get();
@@ -45,6 +47,7 @@ class SelfServiceController extends Controller
     {
         $data = ProductCategory::select('product_categories.id', 'product_categories.name', 'product_categories.description')
             ->join('products', 'product_categories.id', '=', 'products.product_category_id')
+            ->whereNull('products.deleted_at')
             ->where('product_categories.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->groupBy('product_categories.id')
             ->get();
@@ -81,9 +84,12 @@ class SelfServiceController extends Controller
                     ->selectImportant()
                     ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
                     ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
+                    ->whereNull('product_categories.deleted_at')
+                    ->whereNull('product_x_product_material.deleted_at')
                     ->groupBy('products.id');
             }])
             ->join('products', 'product_categories.id', '=', 'products.product_category_id')
+            ->whereNull('products.deleted_at')
             ->where('product_categories.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->orderBy('product_categories.created_at', 'ASC')
             ->groupBy('product_categories.id')
@@ -118,6 +124,8 @@ class SelfServiceController extends Controller
             )
             ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
             ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
+            ->whereNull('product_categories.deleted_at')
+            ->whereNull('product_x_product_material.deleted_at')
             ->where($whereArr);
         // search
         if ($req->has('search') && $req->search != "") {
