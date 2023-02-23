@@ -29,7 +29,7 @@ class ProductController extends Controller
 
     // datatable
     public function index(Request $req)
-    {        
+    {
         $data = new Product;
         $data = $data->selectImportant()
             ->with(
@@ -41,15 +41,18 @@ class ProductController extends Controller
                 'contentProductBundle:id,parent_product_id,content_product_id,content_product_name,quantity',
                 'productCategory:id,name',
                 'promo:id,name,amount,start_date,end_date'
-            )
-            ->where('products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+            );
         if ($req->has('search') && $req->search != '') {
-            $data = $data->where('products.name', 'like', "%$req->search%")
-                ->orWhere('products.code', 'like', "%$req->search%");
+            $data = $data->where(function ($query) use ($req) {
+                $query->where('products.name', 'like', "%$req->search%")
+                    ->orWhere('products.code', 'like', "%$req->search%");
+            });
         }
         if ($req->has('promo') && $req->promo == 'without-promo') {
-            $data = $data->where('products.promo_id', null)
-                ->orWhere('products.promo_id', 1);
+            $data = $data->where(function ($query) use ($req) {
+                $query->where('products.promo_id', null)
+                    ->orWhere('products.promo_id', 1);
+            });
         }
         if (($req->has('from_sales_order') && $req->from_sales_order != '') || ($req->has('with_variant_count') && $req->with_variant_count == 1)) {
             $data = $data->with('productXProductVariances:id,outlet_id,product_id,product_variance_id,additional_price');
@@ -73,6 +76,7 @@ class ProductController extends Controller
         // category
         if ($req->has('category_id') && $req->category_id != '')
             $data = $data->whereIn('products.product_category_id', $req->category_id);
+        $data = $data->where('products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('products.rate', 'DESC')->orderBy('products.created_at', 'DESC');
@@ -102,7 +106,7 @@ class ProductController extends Controller
             $dataTable->addColumn('variant_count', function (Product $data) {
                 return $data->variantCount();
             });
-        return $dataTable->make(true);        
+        return $dataTable->make(true);
     }
 
     // fetch id & name only
