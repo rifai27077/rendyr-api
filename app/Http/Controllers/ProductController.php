@@ -292,7 +292,7 @@ class ProductController extends Controller
             }
             $product->maintain_stock = $maintain_stock;
             $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-            $product->description = $req->has('description') ? $req->description : 0;
+            $product->description = $req->description;
             $product->save();
             if ($product->is_retail == 1) {
                 // Insert ProductMaterial
@@ -398,7 +398,7 @@ class ProductController extends Controller
             }
             $product->maintain_stock = $maintain_stock;
             $product->sales_price = str_replace(['.', ','], ['', ''], $req->sales_price);
-            $product->description = $req->has('description') ? $req->description : 0;
+            $product->description = $req->description;
             $product->save();
             if ($product->is_retail == 1) {
                 // Insert ProductMaterial
