@@ -239,6 +239,13 @@ class Outlet extends Model
         return $this->hasMany(Billing::class);
     }
 
+    public function paidBilling()
+    {
+        return $this->hasMany(Billing::class)
+            ->select('id', 'workstate_id', 'subscription_package_id')
+            ->where('workstate_id', 14);
+    }
+
     public function latestBill()
     {
         return $this->hasOne(Billing::class)->latest();
@@ -258,5 +265,4 @@ class Outlet extends Model
     {
         return $this->belongsTo(Mode::class);
     }
-
 }

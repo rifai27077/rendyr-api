@@ -27,6 +27,7 @@ use App\Http\Requests\SetOutletWebsiteMarqueRequest;
 use App\Models\CashFlow;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Intervention\Image\ImageManagerStatic as Image;
@@ -79,9 +80,13 @@ class OutletController extends Controller
     // fetch by company id
     public function fetchByCompanyId(Request $req, $companyId)
     {
-        $data = Outlet::with('company:id,name')
-            ->with('mode:id,name,image')
-            ->where('company_id', $companyId);
+        DB::enableQueryLog();
+        $data = Outlet::with(
+            'company:id,name',
+            'mode:id,name,image',
+            'paidBilling',
+            'latestBill'
+        )->where('company_id', $companyId);
         // filter name
         if ($req->has('search') && $req->search != '')
             $data = $data->where('name', 'like', "%$req->search%");
@@ -95,7 +100,7 @@ class OutletController extends Controller
             $data = $data->get();
         }
         $data = $data->transform(function (Outlet $item) {
-            $subscriptionStatus = BillingHelper::outletStatus($item->id);
+            $subscriptionStatus = BillingHelper::outletStatus($item->id, $item);
             $dayDiff = $subscriptionStatus['day_diff'];
             $item['day_diff'] = $dayDiff;
             $item['subscribe_status'] = $subscriptionStatus['status'];
@@ -109,7 +114,8 @@ class OutletController extends Controller
         // response
         return response()->json([
             'total_row' => $count,
-            'data' => $data
+            'data' => $data,
+            'log' => DB::getQueryLog()
         ]);
     }
 
