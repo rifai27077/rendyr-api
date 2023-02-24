@@ -102,7 +102,7 @@ class BillingHelper
                         'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
                         'day_diff' => $dayDiff,
                         'billing_id' => $billing->id,
-                        'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
+                        'package' => $billing->subscriptionPackage,
                         'workstate_id' => $billing->workstate_id,
                         'outlet_message' => 'Belum Berlangganan',
                     ];
@@ -111,7 +111,7 @@ class BillingHelper
                         'status' => 'paid',
                         'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
                         'day_diff' => $dayDiff,
-                        'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
+                        'package' => $billing->subscriptionPackage,
                         'workstate_id' => $billing->workstate_id,
                         'outlet_message' => 'Belum Berlangganan',
                     ];
@@ -120,7 +120,7 @@ class BillingHelper
                         'status' => 'subscribe',
                         'message' => 'Voucher langganan anda tersisa ' . $dayDiff . ' hari',
                         'day_diff' => $dayDiff,
-                        'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
+                        'package' => $billing->subscriptionPackage,
                         'workstate_id' => $billing->workstate_id,
                         'outlet_message' => 'Masa Berlangganan',
                     ];

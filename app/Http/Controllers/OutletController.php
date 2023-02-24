@@ -80,12 +80,12 @@ class OutletController extends Controller
     // fetch by company id
     public function fetchByCompanyId(Request $req, $companyId)
     {
-        DB::enableQueryLog();
         $data = Outlet::with(
             'company:id,name',
             'mode:id,name,image',
             'paidBilling',
-            'latestBill'
+            'paidBilling.subscriptionPackage:id,name',
+            'latestBill:id,outlet_id,workstate_id'
         )->where('company_id', $companyId);
         // filter name
         if ($req->has('search') && $req->search != '')
@@ -114,8 +114,7 @@ class OutletController extends Controller
         // response
         return response()->json([
             'total_row' => $count,
-            'data' => $data,
-            'log' => DB::getQueryLog()
+            'data' => $data            
         ]);
     }
 

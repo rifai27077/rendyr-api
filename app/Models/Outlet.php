@@ -242,8 +242,10 @@ class Outlet extends Model
     public function paidBilling()
     {
         return $this->hasMany(Billing::class)
-            ->select('id', 'workstate_id', 'subscription_package_id')
-            ->where('workstate_id', 14);
+            ->select('id', 'outlet_id', 'workstate_id', 'subscription_package_id')            
+            ->where('workstate_id', 14)
+            ->orderByDesc('created_at', 'DESC')
+            ->limit(1);
     }
 
     public function latestBill()
