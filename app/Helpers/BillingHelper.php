@@ -14,7 +14,7 @@ class BillingHelper
     // get pending billing count by outlet id
     public static function getPendingBillingCount($outletId)
     {
-        return Billing::select('id', 'outlet_id', 'end_date', 'workstate_id')
+        return Billing::select('id')
             ->where([
                 ['end_date', '>=', date('Y-m-d')],
                 ['outlet_id', $outletId],
@@ -134,7 +134,7 @@ class BillingHelper
                 ];
             }
         }
-        // Return Response
+        // response
         return $response;
     }
 
