@@ -231,9 +231,6 @@ class SellingReportHelper
             $query->where("transaction_date", "<=", $data->time_close);
         })->groupBy('product_id')->get();
         $arr = [];
-        // total amount
-        // $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-        //     ->where("transaction_date", ">=", $data->time_open)->first()->final_amount ?? 0);
         // total non cash detail
         array_push($arr, [
             'label' => 'EDC',
@@ -329,7 +326,7 @@ class SellingReportHelper
 
     public static function getClosingDataPreview($outletId)
     {
-       
+
         $data = ClosingReport::orderBy('id', 'DESC')->first();
         if (!$data) {
             return null;
@@ -487,7 +484,7 @@ class SellingReportHelper
             $report = new ClosingReport();
             $report->time_open = Carbon::now()->format('Y-m-d') . '07:00:00';
         }
-        $report->time_close = Carbon::now();
+        $report->time_close = date('Y-m-d H:i:s');
         $report->cash_flow_debit = $cashFlowDebit;
         $report->cash_flow_kredit = $cashFlowKredit;
         $report->cash_flow_balance = $cashFlowBalance;
