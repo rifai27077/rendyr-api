@@ -482,9 +482,12 @@ class SellingReportHelper
         $report = ClosingReport::where('outlet_id', $outletId)->orderBy('time_open', 'DESC')->first();
         if ($report == null) {
             $report = new ClosingReport();
-            $report->time_open = Carbon::now()->format('Y-m-d') . '07:00:00';
+            $report->time_open = Carbon::now()->format('Y-m-d ') . '07:00:00';
+            $report->outlet_id = $outletId;
+            $report->staff_id = $req->staff_id;
+            $report->staff_name = $req->staff_name;
         }
-        $report->time_close = date('Y-m-d H:i:s');
+        $report->time_close = Carbon::now()->format('Y-m-d H:i:s');
         $report->cash_flow_debit = $cashFlowDebit;
         $report->cash_flow_kredit = $cashFlowKredit;
         $report->cash_flow_balance = $cashFlowBalance;
