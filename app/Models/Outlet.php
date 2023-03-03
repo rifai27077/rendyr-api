@@ -239,6 +239,11 @@ class Outlet extends Model
         return $this->hasMany(Billing::class);
     }
 
+    public function billingLast()
+    {
+        return $this->hasMany(Billing::class)->orderBy('id', 'DESC');
+    }
+
     public function latestBill()
     {
         return $this->hasOne(Billing::class)->latest();

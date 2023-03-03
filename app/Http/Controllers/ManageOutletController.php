@@ -24,7 +24,8 @@ class ManageOutletController extends Controller
     {
         try {
             // Query Data
-            $data = Outlet::where('id', '!=', 1);
+            $data = new Outlet();
+            $data = $data->where('id', '!=', 1);
             if ($req->has('outlet_name') && $req->outlet_name != '') {
                 $data = $data->where('name', 'like', "%$req->outlet_name%")->orWhereHas('company', function(Builder $query) use($req){
                     $query->where('name', 'like', "%$req->outlet_name%");
@@ -66,7 +67,7 @@ class ManageOutletController extends Controller
             if ($req->has('active') && $req->active != '') {
                 if ($req->active == '1') {
                     // outlet yang aktif
-                    $data = $data->where('active_period', '>=', 0);
+                    $data = $data->where('active_period', '>', 0);
                     // $data = $data->where('is_suspended', 0);
                 } else if ($req->active == '2') {
                     // outlet yang seminggu lagi expired
@@ -91,6 +92,14 @@ class ManageOutletController extends Controller
                     // Expired Trial
                     $now = Carbon::now()->format('Y-m-d');
                     $data = $data->where('end_date', '<', $now)->whereDoesntHave('billings');
+                } else if ($req->active == '6') {
+                    // Non Aktif
+                    $data = $data->where('active_period', -1);
+                } else if ($req->active == '7') {
+                    // Bonus
+                    $data = $data->where('active_period', '>', 0)->whereHas('latestBill', function(Builder $query){
+                        $query->whereIn('subscription_package_id', [10, 11, 12]);
+                    });
                 }
             }
             if ($req->has('is_approach') && $req->is_approach != '') {
@@ -119,16 +128,22 @@ class ManageOutletController extends Controller
                     $status = "";
                     if ($data->active_period == 0 && $data->end_date >= $now) {
                         $status = "Trial";
-                    } else if ($data->active_periode > 0) {
-                        $status = "Berlangganan";
-                    } else if ($data->active_periode == -1) {
-                        $billing = Billing::where('outlet_id', $data->outlet_id)->where('workstate_id', 14)->first();
+                    } else if ($data->active_period > 0) {
+                        $status = "";
+                        $billing = Billing::where('outlet_id', $data->id)->where('workstate_id', 14)->whereIn('subscription_package_id', [10, 11, 12])->orderBy('id', 'DESC')->first();
+                        if ($billing) {
+                            $status = "Bonus";
+                        } else {
+                            $status = "Berlangganan";
+                        }
+                    } else if ($data->active_period == -1) {
+                        $billing = Billing::where('outlet_id', $data->id)->orderBy('id', 'DESC')->where('workstate_id', 14)->first();
                         if ($billing) {
                             $status = "Expired langganan";
                         } else {
                             $status = "Expired trial";
                         }
-                    } else if ($data->active_periode == 0 && $data->end_date < $now) {
+                    } else if ($data->active_period == 0 && $data->end_date < $now) {
                         $status = "Expired trial";
                     }
                     return $status;
