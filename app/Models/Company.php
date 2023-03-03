@@ -52,6 +52,6 @@ class Company extends Model
 
     public function getOutletCount()
     {
-        return $this->outlets()->count();
+        return $this->outlets->count();
     }
 }

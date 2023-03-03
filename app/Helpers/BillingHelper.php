@@ -14,7 +14,7 @@ class BillingHelper
     // get pending billing count by outlet id
     public static function getPendingBillingCount($outletId)
     {
-        return Billing::select('id', 'outlet_id', 'end_date', 'workstate_id')
+        return Billing::select('id')
             ->where([
                 ['end_date', '>=', date('Y-m-d')],
                 ['outlet_id', $outletId],
@@ -23,13 +23,14 @@ class BillingHelper
     }
 
     // Get day between now and outlet end_date
-    public static function getEndDate($outlet_id, $subscribe)
+    public static function getEndDate($outletId, $subscribe, Outlet $outlet = null)
     {
-        $outlet = Outlet::whereId($outlet_id)->first();
+        if (!$outlet)
+            $outlet = Outlet::select('end_date', 'active_period')->find($outletId);
         $outletEndDate = $outlet->end_date;
-        if ($subscribe) {
+        if ($subscribe)
             return $outlet->active_period;
-        } else {
+        else {
             $compareDate = strtotime($outletEndDate) - strtotime(Carbon::now()->format('Y-m-d'));
             $dayDiff = round($compareDate / (60 * 60 * 24));
             return $dayDiff;
@@ -61,16 +62,21 @@ class BillingHelper
     }
 
     // Outlet Subscription Status
-    public static function outletStatus($outlet_id)
+    public static function outletStatus($outletId, Outlet $outlet = null)
     {
         $response = [];
-        $billing = Billing::where([
-            ['outlet_id', $outlet_id],
-            ['workstate_id', 14]
-        ])->orderByDesc('created_at', 'DESC')->first();
+        if (!$outlet)
+            $billing = Billing::select('id', 'workstate_id', 'subscription_package_id')
+                ->where([
+                    ['outlet_id', $outletId],
+                    ['workstate_id', 14]
+                ])->orderByDesc('created_at', 'DESC')->first();
+        else {
+            $billing = $outlet->paidBilling->first();
+        }
         $billing ? $subscribe = true : $subscribe = false;
         // get day to outlet end_date
-        $dayDiff = BillingHelper::getEndDate($outlet_id, $subscribe);
+        $dayDiff = BillingHelper::getEndDate($outletId, $subscribe, $outlet);
         if (!$subscribe) { // not subscribed
             if ($dayDiff == 0) {
                 // $message = 'Masa coba gratis akan berakhir hari ini';
@@ -96,7 +102,7 @@ class BillingHelper
                         'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
                         'day_diff' => $dayDiff,
                         'billing_id' => $billing->id,
-                        'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
+                        'package' => $billing->subscriptionPackage,
                         'workstate_id' => $billing->workstate_id,
                         'outlet_message' => 'Belum Berlangganan',
                     ];
@@ -105,7 +111,7 @@ class BillingHelper
                         'status' => 'paid',
                         'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
                         'day_diff' => $dayDiff,
-                        'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
+                        'package' => $billing->subscriptionPackage,
                         'workstate_id' => $billing->workstate_id,
                         'outlet_message' => 'Belum Berlangganan',
                     ];
@@ -114,7 +120,7 @@ class BillingHelper
                         'status' => 'subscribe',
                         'message' => 'Voucher langganan anda tersisa ' . $dayDiff . ' hari',
                         'day_diff' => $dayDiff,
-                        'package' => SubscriptionPackage::whereId($billing->subscription_package_id)->first(),
+                        'package' => $billing->subscriptionPackage,
                         'workstate_id' => $billing->workstate_id,
                         'outlet_message' => 'Masa Berlangganan',
                     ];
@@ -126,31 +132,9 @@ class BillingHelper
                     'message' => 'Masa Berlangganan Sudah Berakhir',
                     'outlet_message' => 'Belum Berlangganan',
                 ];
-                // if ($dayDiff == 0) {
-                //     $response = [
-                //         'status' => 'grace-period',
-                //         'day_diff' => $dayDiff,
-                //         'message' => 'Masa Toleransi Akan Berakhir Hari Ini',
-                //         'outlet_message' => 'Masa Toleransi'
-                //     ];
-                // } else if ($dayDiff > 0) {
-                //     $response = [
-                //         'status' => 'grace-period',
-                //         'day_diff' => $dayDiff,
-                //         'message' => 'Masa Berlangganan Sudah Berakhir, Masa Toleransi Tersisa ' . $dayDiff . ' Hari',
-                //         'outlet_message' => 'Masa Toleransi'
-                //     ];
-                // } else {
-                //     $response = [
-                //         'status' => 'ended',
-                //         'day_diff' => $dayDiff,
-                //         'message' => 'Masa Berlangganan Sudah Berakhir',
-                //         'outlet_message' => 'Masa Berlangganan'
-                //     ];
-                // }
             }
         }
-        // Return Response
+        // response
         return $response;
     }
 

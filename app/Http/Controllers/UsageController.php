@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\StockJournalHelper;
 use App\Models\DetailStockOpname;
-use App\Models\Inventory;
 use App\Models\Outlet;
 use App\Models\StockOpname;
 use App\Models\Usage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class UsageController extends Controller
@@ -141,4 +138,5 @@ class UsageController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+    
 }

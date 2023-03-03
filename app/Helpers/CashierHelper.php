@@ -491,18 +491,23 @@ class CashierHelper
                     $orderDetail->tax_amount = $order->tax_amount;
                 }
                 // set referal discount amount
-                $referalPercentage = $order->referal_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                $totalAmountWithoutPromoAmount = ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                $referalPercentage = 0;
+                if ($totalAmountWithoutPromoAmount > 0)
+                    $referalPercentage = $order->referal_discount_amount / $totalAmountWithoutPromoAmount;
                 $orderDetail->referal_discount_amount = round($referalPercentage * ($orderDetail->total_amount + $orderDetail->tax_amount - ($orderDetail->promo_amount * $orderDetail->quantity)));
                 // set coupon amount
                 $couponAmount = 0;
                 $totalCouponAmount = $order->coupon_amount;
-                if ($order->coupon_id != null && $order->coupon_id != 1 && $totalCouponAmount > 0) {
-                    $couponPercentage = $totalCouponAmount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                if ($order->coupon_id != null && $order->coupon_id != 1 && $totalCouponAmount > 0 && $totalAmountWithoutPromoAmount > 0) {
+                    $couponPercentage = $totalCouponAmount / $totalAmountWithoutPromoAmount;
                     $couponAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $couponPercentage);
                 }
                 $orderDetail->coupon_amount = $couponAmount;
                 // set membership discount
-                $membershipPercentage = $order->membership_discount_amount / ($order->total_amount - $order->total_promo_amount + $order->tax_amount);
+                $membershipPercentage = 0;
+                if ($totalAmountWithoutPromoAmount > 0)
+                    $membershipPercentage = $order->membership_discount_amount / $totalAmountWithoutPromoAmount;
                 $membershipAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $membershipPercentage);
                 $orderDetail->membership_discount_amount = $membershipAmount;
                 // set other data

@@ -11,9 +11,14 @@ class ProductHelper
     // product rate
     public static function rated($outlet_id)
     {
-        $data = OrderDetail::where('outlet_id', $outlet_id)->selectRaw('SUM(quantity) as quantity, product_id')->groupBy('product_id')->orderBy('quantity', 'DESC')->get();
-        foreach ($data as $index => $datas) {
-            $product = Product::find($datas['product_id']);
+        $data = OrderDetail::with('product')
+            ->where('outlet_id', $outlet_id)
+            ->selectRaw('SUM(quantity) as quantity, product_id')
+            ->groupBy('product_id')
+            ->orderBy('quantity', 'DESC')
+            ->get();
+        foreach ($data as $index => $value) {
+            $product = $value->product;
             if ($product) {
                 if ($index >= 0 && $index <= 2) {
                     $product->rate = 5;

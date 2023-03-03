@@ -31,11 +31,20 @@ class AuthHelper
                 'title' => 'error',
                 'message' => 'Email tidak terdaftar',
             ], 422);
+        $outlet = Outlet::with(
+            'company:id,name',
+            'company.outlets:id,company_id',
+            'mode:id,name,image,description',
+            'paidBilling',
+            'paidBilling.subscriptionPackage:id,name',
+            'pendingBilling'
+        )
+            ->find($user->outlet_id);
         // set fcm token
         if ($req->has('fcm_token') && $req->fcm_token != "" && $req->fcm_token != $user->fcm_token)
             AuthHelper::setFcmToken($req->fcm_token ?? "", $user);
         // get subscribe status
-        $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
+        $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id, $outlet);
         $dayDiff = $subscriptionStatus['day_diff'];
         // check is account active
         if ($user->is_active == 0)
@@ -51,19 +60,17 @@ class AuthHelper
             ], 422);
         if ($dayDiff < 0) $expired = true;
         $activePeriod = 0;
-        $token = $user->createToken('KasairToken');
+        // generate token
+        $token = $user->createToken('KasairToken')->accessToken;
         if ($firstTime == Constant::$AUTH_LOGIN) {
             // update product rate
             ProductHelper::rated($user->outlet_id);
             // decrease voucher usage
             UsageHelper::decreaseSubscribeVoucher($user);
-            if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR) {
+            if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR)
                 $activePeriod = $user->outlet->active_period ?? 0;
-            }
         }
-        $outlet = Outlet::select('id', 'mode_id')->find($user->outlet_id);
         $modes = Mode::select('id', 'name', 'image')->get();
-        $currentMode = $modes->firstWhere('id', $outlet->mode_id);
         $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
         if ($outlet->mode_id > 2)
             $orderTypes = $orderTypes->whereHas('modeXOrderTypes', function (Builder $query) use ($outlet) {
@@ -73,12 +80,13 @@ class AuthHelper
         $accessableMenuDir = MenuHelper::getAccessableMenuDir($user->userXRole->role_id, $user->outlet_id);
         $sidebarMenu = MenuHelper::getSidebar($user->userXRole->role_id, $user->outlet_id, null, $outlet->mode_id);
         $navbarMenu = MenuHelper::getNavbar($user->userXRole->role_id, $user->outlet_id);
+        // response
         return response()->json([
             'title' => 'success',
             'message' => 'Sign In Berhasil',
-            'outlet_count' => $user->outlet->company->getOutletCount(),
-            'pending_billing_count' => BillingHelper::getPendingBillingCount($user->outlet_id),
-            'token' => $token->accessToken,
+            'outlet_count' => $outlet->company->outlets->count(),
+            'pending_billing_count' => $outlet->pendingBilling->count(),
+            'token' => $token,
             'user_id' => $user->id,
             'user_image' => $user->profile_image,
             'user_name' => explode(" ", $user->name)[0],
@@ -86,25 +94,26 @@ class AuthHelper
             'user_role_id' => $user->userXRole->role_id,
             'user_role_name' => $user->userXRole->role->name,
             'outlet_id' => $user->outlet_id,
-            'outlet_name' => $user->outlet->name,
-            'outlet_phone' => $user->outlet->phone,
-            'outlet_address' => $user->outlet->address,
-            'outlet_qr_code_url' => $user->outlet->qr_code_url,
-            'struct_id' => $user->outlet->struct_id,
-            'struct_image' => $user->outlet->struct_image,
-            'tax' => $user->outlet->enable_tax,
-            'tax_amount' => $user->outlet->tax_amount,
-            'back_office_tax' => $user->outlet->back_office_enable_tax,
-            'back_office_tax_amount' => $user->outlet->back_office_tax_amount,
-            'membership_discount' => $user->outlet->membership_discount,
-            'is_open' => $user->outlet->is_open,
-            'end_date' => $user->outlet->end_date,
-            'company_id' => $user->outlet->company_id,
+            'outlet_name' => $outlet->name,
+            'outlet_phone' => $outlet->phone,
+            'outlet_address' => $outlet->address,
+            'outlet_qr_code_url' => $outlet->qr_code_url,
+            'struct_id' => $outlet->struct_id,
+            'struct_image' => $outlet->struct_image,
+            'tax' => $outlet->enable_tax,
+            'tax_amount' => $outlet->tax_amount,
+            'back_office_tax' => $outlet->back_office_enable_tax,
+            'back_office_tax_amount' => $outlet->back_office_tax_amount,
+            'membership_discount' => $outlet->membership_discount,
+            'is_open' => $outlet->is_open,
+            'end_date' => $outlet->end_date,
+            'company_id' => $outlet->company_id,
             'expired' => $expired,
             'active_period' => $activePeriod,
-            'feature_setting' => $user->outlet->feature_setting,
-            'feature_preset' => $user->outlet->feature_preset ?? 1,
-            'mode' => json_decode(json_encode($currentMode)),
+            'feature_setting' => $outlet->feature_setting,
+            'feature_preset' => $outlet->feature_preset ?? 1,
+            'outlet' => $outlet,
+            'mode' => json_decode(json_encode($outlet->mode)),
             'modes' => $modes,
             'order_types' => $orderTypes,
             'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
@@ -195,9 +204,8 @@ class AuthHelper
             $activation->code = Str::random(6);
             $activation->save();
             // return response            
-            $token = $user->createToken('KasairToken');
-            $modes = Mode::select('id', 'name', 'image')->get();
-            $currentMode = $modes->firstWhere('id', $outlet->mode_id);
+            $token = $user->createToken('KasairToken')->accessToken;
+            $modes = Mode::select('id', 'name', 'image')->get();            
             $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
             if ($outlet->mode_id > 2)
                 $orderTypes = $orderTypes->whereHas('modeXOrderTypes', function (Builder $query) use ($outlet) {
@@ -212,7 +220,7 @@ class AuthHelper
             return response()->json([
                 'title' => 'success',
                 'message' => 'Sign In Berhasil',
-                'token' => $token->accessToken,
+                'token' => $token,
                 'outlet_count' => 1,
                 'pending_billing_count' => BillingHelper::getPendingBillingCount($user->outlet_id),
                 'user_id' => $user->id,
@@ -222,25 +230,26 @@ class AuthHelper
                 'user_role_id' => $user->userXRole->role_id,
                 'user_role_name' => $user->userXRole->role->name,
                 'outlet_id' => $user->outlet_id,
-                'outlet_name' => $user->outlet->name,
-                'outlet_phone' => $user->outlet->phone,
-                'outlet_address' => $user->outlet->address,
-                'outlet_qr_code_url' => $user->outlet->qr_code_url,
-                'struct_id' => $user->outlet->struct_id,
-                'struct_image' => $user->outlet->struct_image,
-                'tax' => $user->outlet->enable_tax,
-                'tax_amount' => $user->outlet->tax_amount,
-                'back_office_tax' => $user->outlet->back_office_enable_tax,
-                'back_office_tax_amount' => $user->outlet->back_office_tax_amount,
-                'membership_discount' => $user->outlet->membership_discount,
-                'is_open' => $user->outlet->is_open,
-                'end_date' => $user->outlet->end_date,
-                'company_id' => $user->outlet->company_id,
+                'outlet_name' => $outlet->name,
+                'outlet_phone' => $outlet->phone,
+                'outlet_address' => $outlet->address,
+                'outlet_qr_code_url' => $outlet->qr_code_url,
+                'struct_id' => $outlet->struct_id,
+                'struct_image' => $outlet->struct_image,
+                'tax' => $outlet->enable_tax,
+                'tax_amount' => $outlet->tax_amount,
+                'back_office_tax' => $outlet->back_office_enable_tax,
+                'back_office_tax_amount' => $outlet->back_office_tax_amount,
+                'membership_discount' => $outlet->membership_discount,
+                'is_open' => $outlet->is_open,
+                'end_date' => $outlet->end_date,
+                'company_id' => $outlet->company_id,
                 'expired' => false,
                 'active_period' => -1,
-                'feature_setting' => $user->outlet->feature_setting,
-                'feature_preset' => $user->outlet->feature_preset ?? 1,
-                'mode' => json_decode(json_encode($currentMode)),
+                'feature_setting' => $outlet->feature_setting,
+                'feature_preset' => $outlet->feature_preset ?? 1,
+                'outlet' => $outlet,
+                'mode' => json_decode(json_encode($outlet->mode)),
                 'modes' => $modes,
                 'order_types' => $orderTypes,
                 'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
