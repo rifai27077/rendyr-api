@@ -278,7 +278,10 @@ class BillingController extends Controller
                     }
                 })
                 ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
+                    return date('d-m-Y H:i:s', strtotime($data->created_at));
+                })
+                ->editColumn('paid_at', function ($data) {
+                    return $data->paid_at == null || $data->paid_at == "0000-00-00 00:00:00" ? "" : date('d-m-Y H:i:s', strtotime($data->paid_at));
                 })
                 ->make(true);
         } catch (\Exception $e) {
