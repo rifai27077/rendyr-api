@@ -188,11 +188,11 @@ class InvoiceController extends Controller
             $invoice->save();
             // void order
             $order = Order::find($invoice->order_id);
-            $order->workstate_id = 15;
-            $order->workstate_name = 'Batal';
-            $order->save();
-            // void quotation (if any)
-            // TODO
+            if ($order) {
+                $order->workstate_id = 15;
+                $order->workstate_name = 'Batal';
+                $order->save();
+            }            
             // restore stock
             $orderDetails = OrderDetail::where('order_id', $invoice->order_id)->get();
             foreach ($orderDetails as $value) {
@@ -271,5 +271,4 @@ class InvoiceController extends Controller
             ]);
         });
     }
-
 }
