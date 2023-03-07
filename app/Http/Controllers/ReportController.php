@@ -269,7 +269,7 @@ class ReportController extends Controller
 
             $profit = 0;
 
-            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity')
+            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity, SUM(order_details.final_amount_after_quote) as final_after_quote')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
@@ -295,7 +295,10 @@ class ReportController extends Controller
                 ->get();
 
             foreach ($data as $key => $value) {
+
                 $data[$key]->sum_quantity = $order[$key]->sum_quantity;
+                $data[$key]->final_after_quote = $order[$key]->final_after_quote;
+                // dd($data);
 
                 // get supplier data
                 $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
@@ -317,8 +320,9 @@ class ReportController extends Controller
 
             foreach ($data as $key => $value) {
                 $unit_price = intVal(round($value->unit_price));
-                $income = $value->sales_price * $value->sum_quantity;
-                $modal =   $unit_price * $value->sum_quantity;
+                // $income = $value->sales_price * $value->sum_quantity;
+                $income = $value->final_after_quote;
+                $modal =  $unit_price * $value->sum_quantity;
 
                 $profit += ($income - $modal);
             }
@@ -1266,7 +1270,7 @@ class ReportController extends Controller
                 //         ->make(true);
             }
 
-            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity')
+            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity,SUM(order_details.final_amount_after_quote) as final_after_quote')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
@@ -1293,6 +1297,7 @@ class ReportController extends Controller
 
             foreach ($data as $key => $value) {
                 $data[$key]->sum_quantity = $order[$key]->sum_quantity;
+                $data[$key]->final_after_quote = $order[$key]->final_after_quote;
 
                 // get supplier data
                 $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
@@ -1325,6 +1330,7 @@ class ReportController extends Controller
             // foreach ($data as $key => $val) {
 
             // }
+            // dd($data);
 
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -1357,17 +1363,26 @@ class ReportController extends Controller
                 })
                 ->addColumn('income', function ($data) {
 
-                    $income = $data->sales_price * $data->sum_quantity;
+                    // $income = $data->sales_price * $data->sum_quantity;
+                    $income = $data->final_after_quote;
                     $omset =   number_format($income);
                     return $omset;
                 })
                 ->addColumn('profit', function ($data) {
                     $unit_price = intVal(round($data->unit_price));
                     $capital = $unit_price * $data->sum_quantity;
-                    $income = $data->sales_price * $data->sum_quantity;
+                    $income = $data->final_after_quote;
 
                     $laba =   number_format($income - $capital);
                     return $laba;
+                })
+                ->addColumn('is_quote', function ($data) {
+                    // dd($data->is_quote);
+                    if ($data->is_quote == 1) {
+                        return "Transaksi Diquote";
+                    }else{
+                        return "-";
+                    }
                 })
 
                 ->make(true);
