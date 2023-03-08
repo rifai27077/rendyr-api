@@ -24,7 +24,7 @@ class PromoRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'promo_type_id' => 'nullable|numeric',
             'name' => 'required|min:3',
@@ -34,6 +34,10 @@ class PromoRequest extends FormRequest
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date'
         ];
+        if ($this->has('is_percent') && $this->is_percent == 1) {
+            $rules['amount'] = 'required|numeric|max:100';            
+        }
+        return $rules;
     }
 
     public function messages(): array
@@ -42,7 +46,8 @@ class PromoRequest extends FormRequest
             'required' => 'Kolom :attribute tidak boleh kosong',
             'min' => 'Kolom :attribute minimal 3 digit',
             'numeric' => 'Kolom :attribute harus berupa angka',
-            'after' => 'Kolom :attriubute harus sesudah tanggal berlaku'
+            'after' => 'Kolom :attriubute harus sesudah tanggal berlaku',
+            'max' => ' Maksimal 100%'
         ];
     }
 
