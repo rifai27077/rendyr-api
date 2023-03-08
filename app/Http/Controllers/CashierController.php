@@ -91,7 +91,7 @@ class CashierController extends Controller
             ], 422);
         }
         // coupon amount exceeded total payment
-        if ($coupon->is_percent == 0 && $coupon->amount >= $req->total) {
+        if ($coupon->is_percent == 0 && $coupon->amount > $req->total) {
             return response()->json([
                 'code' => 'Total Belanja Minimal Rp ' . number_format($coupon->amount, 0, '.', '.'),
             ], 422);
