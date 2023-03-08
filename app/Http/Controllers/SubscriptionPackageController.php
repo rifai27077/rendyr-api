@@ -77,7 +77,8 @@ class SubscriptionPackageController extends Controller
     {
         try {
             // Query Data
-            $data = SubscriptionPackage::whereIn('id', [10, 11, 12, 13, 14, 15])->get();
+            // $data = SubscriptionPackage::whereIn('id', [10, 11, 12, 13, 14, 15])->get();
+            $data = SubscriptionPackage::whereIn('is_bonus', [1])->orderBy('is_bonus')->get();
             // Return JSON
             return response()->json($data);
         } catch (\Exception $e) {
