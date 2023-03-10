@@ -242,9 +242,7 @@ class BillingController extends Controller
             if ($req->has('outlet_id') && $req->outlet_id != '') {
                 $data = $data->where('outlet_id', $req->outlet_id);
             }
-
             $data = $data->orderBy('id', 'DESC');
-            // dd($data->get());
             return DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('company_name', function ($data) {
@@ -282,6 +280,30 @@ class BillingController extends Controller
                 })
                 ->editColumn('paid_at', function ($data) {
                     return $data->paid_at == null || $data->paid_at == "0000-00-00 00:00:00" ? "" : date('d-m-Y H:i:s', strtotime($data->paid_at));
+                })
+                ->addColumn('owner_email', function ($data) {
+                    $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
+                    $owner = User::where([
+                        ['is_owner', 1],
+                        ['outlet_id', $firstOutlet->id]
+                    ])->first();
+                    if ($owner) {
+                        return $owner->email ?? '';
+                    } else {
+                        return '-';
+                    }
+                })
+                ->addColumn('owner_phone', function ($data) {
+                    $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
+                    $owner = User::where([
+                        ['is_owner', 1],
+                        ['outlet_id', $firstOutlet->id]
+                    ])->first();
+                    if ($owner) {
+                        return $owner->phone == '' ? $firstOutlet->phone : $owner->phone;
+                    } else {
+                        return '-';
+                    }
                 })
                 ->make(true);
         } catch (\Exception $e) {
