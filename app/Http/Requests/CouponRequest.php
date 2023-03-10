@@ -33,8 +33,10 @@ class CouponRequest extends FormRequest
             'end_date' => 'required|date|after:start_date',
             'amount' => 'required',
         ];
-        if ($this->has('is_percent')  && $this->is_percent == 1)
+        if ($this->has('is_percent')  && $this->is_percent == 1) {
+            $rules['amount'] = 'required|numeric|max:100';
             $rules['max_amount'] = Rule::requiredIf($this->is_percent == 1);
+        }
         return $rules;
     }
 
@@ -44,7 +46,8 @@ class CouponRequest extends FormRequest
             'required' => 'Kolom :attribute tidak boleh kosong',
             'min' => 'Kolom :attribute minimal 3 digit',
             'numeric' => 'Kolom :attribute harus berupa angka',
-            'after' => 'Kolom :attriubute harus sesudah tanggal berlaku'
+            'after' => 'Kolom :attriubute harus sesudah tanggal berlaku',
+            'max' => ' Maksimal 100%'
         ];
     }
 
