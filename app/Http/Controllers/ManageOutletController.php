@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AlatWaHelper;
 use App\Models\Billing;
 use App\Models\Company;
 use App\Models\CompanyReferal;
@@ -27,13 +28,13 @@ class ManageOutletController extends Controller
             $data = new Outlet();
             $data = $data->where('id', '!=', 1);
             if ($req->has('outlet_name') && $req->outlet_name != '') {
-                $data = $data->where('name', 'like', "%$req->outlet_name%")->orWhereHas('company', function(Builder $query) use($req){
+                $data = $data->where('name', 'like', "%$req->outlet_name%")->orWhereHas('company', function (Builder $query) use ($req) {
                     $query->where('name', 'like', "%$req->outlet_name%");
                 });
             }
 
             if ($req->has('keyword') && $req->keyword != '') {
-                $data = $data->where('name', 'like', "%$req->keyword%")->orWhereHas('company', function(Builder $query) use($req){
+                $data = $data->where('name', 'like', "%$req->keyword%")->orWhereHas('company', function (Builder $query) use ($req) {
                     $query->where('name', 'like', "%$req->keyword%");
                 });
             }
@@ -72,14 +73,14 @@ class ManageOutletController extends Controller
                 } else if ($req->active == '2') {
                     // outlet yang seminggu lagi expired
                     $now = Carbon::now()->format('Y-m-d');
-                    $data = $data->where('active_period', '<', 7)->where('active_period', '>', 0)->whereHas('billings', function(Builder $query){
+                    $data = $data->where('active_period', '<', 7)->where('active_period', '>', 0)->whereHas('billings', function (Builder $query) {
                         $query->where('workstate_id', 14);
                     });
                     // $nextWeek = Carbon::now()->addDays(7)->format('Y-m-d');
                     // $data = $data->where('end_date', '>=', $now)->where('end_date', '<=', $nextWeek);
                 } else if ($req->active == '3') {
                     // outlet yang sudah expired
-                    $data = $data->where('active_period', '<=', 0)->whereHas('billings', function(Builder $query){
+                    $data = $data->where('active_period', '<=', 0)->whereHas('billings', function (Builder $query) {
                         $query->where('workstate_id', 14);
                     });
                     // $data = $data->where('active_period', '<=', 0)->has('billings');
@@ -97,7 +98,7 @@ class ManageOutletController extends Controller
                     $data = $data->where('active_period', -1);
                 } else if ($req->active == '7') {
                     // Bonus
-                    $data = $data->where('active_period', '>', 0)->whereHas('latestBill', function(Builder $query){
+                    $data = $data->where('active_period', '>', 0)->whereHas('latestBill', function (Builder $query) {
                         $query->whereIn('subscription_package_id', [10, 11, 12]);
                     });
                 }
@@ -151,6 +152,22 @@ class ManageOutletController extends Controller
                 ->addColumn('total_interaction', function ($data) {
                     $data = $data->interactions->count();
                     return $data;
+                })
+                ->addColumn('latest_billing', function ($data) {
+                    // $data = $data->latestBill;
+                    $billing = Billing::where('outlet_id', $data->id)->orderBy('id', 'DESC')->first();
+                    if ($billing) {
+                        if ($billing->workstate_name == 'Unpaid') {
+                            $billing->workstate_name = 'Menunggu Pembayaran';
+                        } else if ($billing->workstate_name == 'Paid') {
+                            $billing->workstate_name = 'Lunas';
+                        } else if ($billing->workstate_name == 'Confirmed' && $billing->subscription_package_price != 0) {
+                            $billing->workstate_name = 'Terkonfirmasi Lunas';
+                        } else if ($billing->workstate_name == 'Confirmed' && $billing->subscription_package_price == 0) {
+                            $billing->workstate_name = 'Bonus';
+                        }
+                    }
+                    return $billing;
                 })
                 ->editColumn('interaction_status', function ($data) {
                     $interactionStatus = json_decode($data->interaction_status);
@@ -226,7 +243,7 @@ class ManageOutletController extends Controller
                 })
                 ->addColumn('referal_code', function ($data) {
                     // $data = $data->companyReferal ?? '';
-                    $data = $data->company->referal_code ?? ''; 
+                    $data = $data->company->referal_code ?? '';
                     return $data;
                 })
                 ->rawColumns(['action'])
@@ -555,6 +572,7 @@ class ManageOutletController extends Controller
         try {
             // Query Data
             $data = new Billing();
+            $billing = new Billing();
 
             $now = Carbon::now();
             $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
@@ -569,6 +587,8 @@ class ManageOutletController extends Controller
                 }
 
                 $data = $data->where('created_at', '>', $now->subDays(6));
+                $billing = $billing->where('created_at', '>', $now->subDays(6));
+                // $data = $data->hasNot('billings');
                 $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
                     ->groupBy('outlet_id')->orderBy('register_date');
             } else if ($req->timeseries == 'double_lastmonth') {
@@ -578,8 +598,9 @@ class ManageOutletController extends Controller
                 for ($a = 0; $a < count($categories); $a++) {
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
-
                 $data = $data->where('created_at', '>', $now->subDays(29));
+                $billing = $billing->where('created_at', '>', $now->subDays(29));
+
                 $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
                     ->groupBy('outlet_id')->orderBy('register_date');
             } else if ($req->timeseries == 'double_lastyear') {
@@ -619,19 +640,28 @@ class ManageOutletController extends Controller
                 }
 
                 $data = $data->where('created_at', '>', $now->subDays(364));
+                $billing = $billing->where('created_at', '>', $now->subDays(364));
 
                 $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m")) as register_date, (DATE_FORMAT(created_at, "%m")) as month_number')
                     ->groupBy('outlet_id')->orderBy('register_date');
             }
+            $billing = $billing->whereIn('outlet_id', $data->pluck('outlet_id'))->where('workstate_id', 14)->get();
+            $data = $data->get()->toArray();
+            $newData = [];
+            for ($a = 0; $a < count($data); $a++) {
 
-            $data = $data->get()->transform(function ($item) {
-                $item['is_subscribe'] = 1;
-                $item['is_subscribe_name'] = "Total outlet: ";
-                $item['total_outlet'] = 1;
-                return $item;
-            });
+                $totalBillingAtThatTime = $billing->where('outlet_id', $data[$a]['outlet_id'])->count();
 
-            return $data = ['data' => $data, 'categories' => $categories, 'month_number' => $monthNumber];
+                if ($totalBillingAtThatTime == 1) {
+                    $data[$a]['is_subscribe'] = 1;
+                    $data[$a]['is_subscribe_name'] = "Total outlet: ";
+                    $data[$a]['total_outlet'] = 1;
+
+                    array_push($newData, $data[$a]);
+                }
+            }
+
+            return $data = ['data' => $newData, 'categories' => $categories, 'month_number' => $monthNumber];
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -691,7 +721,7 @@ class ManageOutletController extends Controller
                 $outlet = Outlet::find($req->outlet_id);
                 $outlet->interaction_status = json_encode($interactionStatus);
                 $outlet->save();
-
+                $this->interactionSendMessage($req->outlet_id, $outlet->interaction_status);
                 return $outlet;
             });
             // Return Success Message
@@ -699,6 +729,108 @@ class ManageOutletController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Memberikan Bonus Paket!',
                 'id' => $data->id
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function interactionSendMessage($outlet_id, $interactionStatus)
+    {
+        try {
+            $outlet = Outlet::find($outlet_id);
+
+            $header = array(
+                "Content-Type: application/json",
+                "Authorization: " . env("ALATWA_API_KEY")
+            );
+            $message = "";
+            $interactionStatus = json_decode($interactionStatus);
+            if($interactionStatus[count($interactionStatus) - 1] == 1){
+                $message = "sapaan 1";
+            }else if($interactionStatus[count($interactionStatus) - 1] == 2){
+                $message = "sapaan 2";
+            }else if($interactionStatus[count($interactionStatus) - 1] == 3){
+                $message = "sapaan 3";
+            }else if($interactionStatus[count($interactionStatus) - 1] == 4){
+                $message = "sapaan 4";
+            }else if($interactionStatus[count($interactionStatus) - 1] == 5){
+                $message = "sapaan 5";
+            }
+
+            $data = array(
+                "device" => env("ALATWA_DEVICE"),
+                "type" => "text",
+                "phone" => $outlet->phone,
+                "message" => $message
+            );
+
+            // $convertPhone = "";
+            // if(substr($outlet->phone, 0, 2) == "08" ){
+            //     $convertPhone = "62" . substr($outlet->phone, 1);
+            // }
+
+            $param_post = json_encode($data, JSON_PRETTY_PRINT);
+            $post        = curl_init("https://app.alatwa.com/api/send/message/text");
+            curl_setopt($post, CURLOPT_HTTPHEADER, $header);
+            curl_setopt($post, CURLOPT_POST, 1);
+            curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
+            curl_setopt($post, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($post, CURLOPT_CONNECTTIMEOUT, 0);
+            curl_setopt($post, CURLOPT_TIMEOUT, 5);
+            $response = curl_exec($post);
+            curl_close($post);
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengirim Pesan!',
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function sendMessage(Request $req, $outlet_id)
+    {
+        try {
+            $outlet = Outlet::find($outlet_id);
+
+            $header = array(
+                "Content-Type: application/json",
+                "Authorization: " . env("ALATWA_API_KEY")
+            );
+            $data = array(
+                "device" => env("ALATWA_DEVICE"),
+                "type" => "text",
+                "phone" => $outlet->phone,
+                "message" => $outlet->name . " \n " . $outlet->phone
+            );
+
+            // $convertPhone = "";
+            // if(substr($outlet->phone, 0, 2) == "08" ){
+            //     $convertPhone = "62" . substr($outlet->phone, 1);
+            // }
+
+            $param_post = json_encode($data, JSON_PRETTY_PRINT);
+            $post        = curl_init("https://app.alatwa.com/api/send/message/text");
+            curl_setopt($post, CURLOPT_HTTPHEADER, $header);
+            curl_setopt($post, CURLOPT_POST, 1);
+            curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
+            curl_setopt($post, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($post, CURLOPT_CONNECTTIMEOUT, 0);
+            curl_setopt($post, CURLOPT_TIMEOUT, 5);
+            $response = curl_exec($post);
+            curl_close($post);
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengirim Pesan!',
             ]);
         } catch (\Exception $e) {
 

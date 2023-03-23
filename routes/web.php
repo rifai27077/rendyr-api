@@ -92,6 +92,7 @@ $api->version('v1', function ($api) {
             $api->get('/billing/get-by-id/{id}', 'BillingController@getById');
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
             $api->get('/billing/get-vendor-billing-count/', 'BillingController@getVendorBillingCount');
+            $api->post('/billing/vendor-send-message/{outlet_id}', 'BillingController@vendorSendMessage');
             // Get Detail of Billing Vendor
             $api->get('/billing/get-vendor-billing-detail/{id}', 'BillingController@getDetailVendorBilling');
             // Vendor Confirm Billing
@@ -324,6 +325,8 @@ $api->version('v1', function ($api) {
             $api->post('/manage-outlet/give-bonus-package/{outlet_id}', 'ManageOutletController@giveBonusPackage');
             // Set Interaction Status
             $api->post('/manage-outlet/set-interaction-status/{outlet_id}', 'ManageOutletController@setInteractionStatus');
+            // Set Message
+            $api->post('/manage-outlet/send-message/{outlet_id}', 'ManageOutletController@sendMessage');
 
             /**
              * Reset Data Outlet Route
