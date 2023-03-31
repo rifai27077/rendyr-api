@@ -587,7 +587,7 @@ class ManageOutletController extends Controller
                 }
 
                 $data = $data->where('created_at', '>', $now->subDays(6));
-                $billing = $billing->where('created_at', '>', $now->subDays(6));
+                // $billing = $billing->where('created_at', '>', $now->subDays(6));
                 // $data = $data->hasNot('billings');
                 $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
                     ->groupBy('outlet_id')->orderBy('register_date');
@@ -599,7 +599,7 @@ class ManageOutletController extends Controller
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
                 $data = $data->where('created_at', '>', $now->subDays(29));
-                $billing = $billing->where('created_at', '>', $now->subDays(29));
+                // $billing = $billing->where('created_at', '>', $now->subDays(29));
 
                 $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
                     ->groupBy('outlet_id')->orderBy('register_date');
@@ -640,7 +640,7 @@ class ManageOutletController extends Controller
                 }
 
                 $data = $data->where('created_at', '>', $now->subDays(364));
-                $billing = $billing->where('created_at', '>', $now->subDays(364));
+                // $billing = $billing->where('created_at', '>', $now->subDays(364));
 
                 $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m")) as register_date, (DATE_FORMAT(created_at, "%m")) as month_number')
                     ->groupBy('outlet_id')->orderBy('register_date');

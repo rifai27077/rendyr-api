@@ -1351,6 +1351,10 @@ $api->version('v1', function ($api) {
 
         // check
         $api->get('/no-auth/pickup-orders/fetch', 'PickupOrderController@fetch');
+        
+        // test send wa
+        // $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
+        // $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
 
         // get base64 encoded kasair logo
         $api->get('/base64-kasair-logo', function () {

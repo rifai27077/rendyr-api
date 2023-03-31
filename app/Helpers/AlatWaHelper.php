@@ -2,9 +2,15 @@
 
 namespace App\Helpers;
 
+use App\Models\Billing;
+use App\Models\Outlet;
+use App\Models\SubscriptionPackage;
+use App\Models\User;
+
 class AlatWaHelper
 {
-    public function testSend(){
+    public function testSend()
+    {
         $header = array(
             "Content-Type: application/json",
             "Authorization: " . env("ALATWA_API_KEY")
@@ -27,7 +33,22 @@ class AlatWaHelper
         curl_close($post);
     }
 
-    public function sendText($phone){
+    // Ucapan Terima Kasih - Pendaftar Baru (tanpa invoice)
+    public static function sendWaAfterRegister($outlet_id)
+    {
+        $outlet = Outlet::find($outlet_id);
+        // $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
+
+        $owner = User::where([
+            ['is_owner', 1],
+            ['outlet_id', $outlet->company_id]
+        ])->first();
+
+        $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
+        $ownerEmail = $owner->email ?? '';
+
+        $message = "Halo..Kakak👋, terimakasih dan selamat telah mendaftar aplikasi kasir online Kasair POS #UrusBisnisBisa Santai\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\n\n#PalingMurahUntukNusantara\nHanya Rp.20 ribu/bulan atau Rp. 500/hari\n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id, bisa bayar pakai qris, gopay, ovo, shopeepay, link aja, dana, bca, mandiri, bri, bni dan alfamart.\n\nIngin tanya-tanya dulu tentang fitur Kasir POS? bisa langsung reply ke nomor whatsapp ini\n\nAtau gabung aja di webinar Kasair POS setiap 🗓️ *Kamis*, 🕒 *5.00 - 16.30*  Via 🎦 *ZOOM*.\n\nLink ZOOM webinar:\nhttps://bit.ly/zoom_kasairpos\n\nGratis dan insightfull banget pastinya. Bebas tanya-tanya seputar Kasair POS dan bisa request fitur jg lho.\n\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️  https://bit.ly/m/aplikasikasirmurah";
+
         $header = array(
             "Content-Type: application/json",
             "Authorization: " . env("ALATWA_API_KEY")
@@ -35,8 +56,8 @@ class AlatWaHelper
         $data = array(
             "device" => env("ALATWA_DEVICE"),
             "type" => "text",
-            "phone" => $phone,
-            "message" => "Ini pesan testing"
+            "phone" => $outlet->phone,
+            "message" => $message
         );
 
         $param_post = json_encode($data, JSON_PRETTY_PRINT);
@@ -47,6 +68,59 @@ class AlatWaHelper
         curl_setopt($post, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($post, CURLOPT_CONNECTTIMEOUT, 0);
         curl_setopt($post, CURLOPT_TIMEOUT, 5);
+        $response = curl_exec($post);
         curl_close($post);
+        // echo $response;
+
+        $outlet->is_sent_wa_after_register = 1;
+        $outlet->save();
+
+        return $response;
+    }
+
+    // Ucapan Terima Kasih - Pendaftar Baru (tanpa invoice)
+    public static function sendWaAfterCreateInvoice($outlet_id, $subscription_package_id, $billing_id)
+    {
+        $outlet = Outlet::find($outlet_id);
+        $owner = User::where([
+            ['is_owner', 1],
+            ['outlet_id', $outlet->company_id]
+        ])->first();
+        $subscriptionPackage = SubscriptionPackage::find($subscription_package_id);
+        $billing = Billing::find($billing_id);
+
+
+        $subscriptionPackageName = $subscriptionPackage->name ?? '';
+        $subscriptionPackagePrice = $subscriptionPackage->price ? number_format(intval($subscriptionPackage->price),0,",",".") : '';
+        $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
+        $ownerEmail = $owner->email ?? '';
+        $paymentMethod = $billing->payment_method ?? '';
+
+        $message = "Halo..Kakak👋 , terima kasih dan selamat telah mendaftar aplikasi kasir online Kasair POS  #UrusBisnisBisaSantai\nSelangkah lagi kakak bisa menikmati fitur-fitur Kasair POS untuk mendukung operasional bisnis toko/outlet kakak.\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\nPaket Langganan: *$subscriptionPackageName, Rp.$subscriptionPackagePrice*\nMetode bayar: *$paymentMethod*\nYuk selesaikan pembayaran kakak klik https://app.kasair.id\n\n#PalingMurahUntukNusantara\nHanya Rp.20 ribu/bulan atau Rp.500/hari\n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id , bisa bayar pakai qris, gopay, ovo shopee pay, link aja, dana, bca, mandiri, bri, bni dan alfamart.\n\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\nAtau gabung aja di webinar Kasair POS setiap 🗓️ *Kamis*, 🕒 *5.00 - 16.30*  Via 🎦 *ZOOM*.\nLink ZOOM webinar:\nhttps://bit.ly/zoom_kasairpos\n\nGratis dan insightfull banget pastinya. Bebas tanya-tanya seputar Kasair POS dan bisa request fitur jg lho.\n\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️ https://bit.ly/m/aplikasikasirmurah";
+
+        $header = array(
+            "Content-Type: application/json",
+            "Authorization: " . env("ALATWA_API_KEY")
+        );
+        $data = array(
+            "device" => env("ALATWA_DEVICE"),
+            "type" => "text",
+            "phone" => $outlet->phone,
+            "message" => $message
+        );
+
+        $param_post = json_encode($data, JSON_PRETTY_PRINT);
+        $post        = curl_init("https://app.alatwa.com/api/send/message/text");
+        curl_setopt($post, CURLOPT_HTTPHEADER, $header);
+        curl_setopt($post, CURLOPT_POST, 1);
+        curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
+        curl_setopt($post, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($post, CURLOPT_CONNECTTIMEOUT, 0);
+        curl_setopt($post, CURLOPT_TIMEOUT, 5);
+        $response = curl_exec($post);
+        curl_close($post);
+        // echo $response;
+
+        return $response;
     }
 }
