@@ -18,6 +18,7 @@ class CreateAnnouncementsTable extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->dateTime('show_time')->nullable();
+            $table->dateTime('send_time')->nullable();
             $table->integer('status')->default(1);
             $table->integer('all_outlets')->default(1);
             $table->text('outlets')->default('[]');

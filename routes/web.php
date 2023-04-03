@@ -92,6 +92,7 @@ $api->version('v1', function ($api) {
             $api->get('/billing/get-by-id/{id}', 'BillingController@getById');
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
             $api->get('/billing/get-vendor-billing-count/', 'BillingController@getVendorBillingCount');
+            $api->post('/billing/vendor-send-message/{outlet_id}', 'BillingController@vendorSendMessage');
             // Get Detail of Billing Vendor
             $api->get('/billing/get-vendor-billing-detail/{id}', 'BillingController@getDetailVendorBilling');
             // Vendor Confirm Billing
@@ -324,6 +325,8 @@ $api->version('v1', function ($api) {
             $api->post('/manage-outlet/give-bonus-package/{outlet_id}', 'ManageOutletController@giveBonusPackage');
             // Set Interaction Status
             $api->post('/manage-outlet/set-interaction-status/{outlet_id}', 'ManageOutletController@setInteractionStatus');
+            // Set Message
+            $api->post('/manage-outlet/send-message/{outlet_id}', 'ManageOutletController@sendMessage');
 
             /**
              * Reset Data Outlet Route
@@ -1348,6 +1351,10 @@ $api->version('v1', function ($api) {
 
         // check
         $api->get('/no-auth/pickup-orders/fetch', 'PickupOrderController@fetch');
+        
+        // test send wa
+        // $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
+        // $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
 
         // get base64 encoded kasair logo
         $api->get('/base64-kasair-logo', function () {

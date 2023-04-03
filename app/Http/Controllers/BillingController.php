@@ -242,9 +242,7 @@ class BillingController extends Controller
             if ($req->has('outlet_id') && $req->outlet_id != '') {
                 $data = $data->where('outlet_id', $req->outlet_id);
             }
-
             $data = $data->orderBy('id', 'DESC');
-            // dd($data->get());
             return DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('company_name', function ($data) {
@@ -282,6 +280,30 @@ class BillingController extends Controller
                 })
                 ->editColumn('paid_at', function ($data) {
                     return $data->paid_at == null || $data->paid_at == "0000-00-00 00:00:00" ? "" : date('d-m-Y H:i:s', strtotime($data->paid_at));
+                })
+                ->addColumn('owner_email', function ($data) {
+                    $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
+                    $owner = User::where([
+                        ['is_owner', 1],
+                        ['outlet_id', $firstOutlet->id]
+                    ])->first();
+                    if ($owner) {
+                        return $owner->email ?? '';
+                    } else {
+                        return '-';
+                    }
+                })
+                ->addColumn('owner_phone', function ($data) {
+                    $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
+                    $owner = User::where([
+                        ['is_owner', 1],
+                        ['outlet_id', $firstOutlet->id]
+                    ])->first();
+                    if ($owner) {
+                        return $owner->phone == '' ? $firstOutlet->phone : $owner->phone;
+                    } else {
+                        return '-';
+                    }
                 })
                 ->make(true);
         } catch (\Exception $e) {
@@ -332,6 +354,50 @@ class BillingController extends Controller
             $data = Billing::whereId($id)->with('outlet')->first();
             return response()->json($data);
         } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function vendorSendMessage(Request $req, $outlet_id)
+    {
+        try {
+            $outlet = Outlet::find($outlet_id);
+
+            $header = array(
+                "Content-Type: application/json",
+                "Authorization: " . env("ALATWA_API_KEY")
+            );
+            $data = array(
+                "device" => env("ALATWA_DEVICE"),
+                "type" => "text",
+                "phone" => $outlet->phone,
+                "message" =>"billing " . $outlet->name . " \n " . $outlet->phone
+            );
+
+            // $convertPhone = "";
+            // if(substr($outlet->phone, 0, 2) == "08" ){
+            //     $convertPhone = "62" . substr($outlet->phone, 1);
+            // }
+
+            $param_post = json_encode($data, JSON_PRETTY_PRINT);
+            $post        = curl_init("https://app.alatwa.com/api/send/message/text");
+            curl_setopt($post, CURLOPT_HTTPHEADER, $header);
+            curl_setopt($post, CURLOPT_POST, 1);
+            curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
+            curl_setopt($post, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($post, CURLOPT_CONNECTTIMEOUT, 0);
+            curl_setopt($post, CURLOPT_TIMEOUT, 5);
+            $response = curl_exec($post);
+            curl_close($post);
+
+            // Return Success Message
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengirim Pesan!',
+            ]);
+        } catch (\Exception $e) {
+
+            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

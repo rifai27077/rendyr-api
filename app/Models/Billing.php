@@ -57,4 +57,9 @@ class Billing extends Model
     {
         return $this->belongsTo(XenditPaymentMethod::class, 'payment_bank', 'code');
     }
+
+    public function billings()
+    {
+        return $this->hasMany(Billing::class, 'outlet_id');
+    }
 }
