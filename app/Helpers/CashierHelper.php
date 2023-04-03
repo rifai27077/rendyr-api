@@ -503,7 +503,10 @@ class CashierHelper
                     $couponPercentage = $totalCouponAmount / $totalAmountWithoutPromoAmount;
                     $couponAmount = round(($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $orderDetail->tax_amount) * $couponPercentage);
                 }
-                $orderDetail->coupon_amount = $couponAmount;
+                if ($couponAmount > 0)
+                    $orderDetail->coupon_amount = $couponAmount;
+                else
+                    $orderDetail->coupon_amount = $orderDetail->referal_discount_amount;
                 // set membership discount
                 $membershipPercentage = 0;
                 if ($totalAmountWithoutPromoAmount > 0)
@@ -513,8 +516,8 @@ class CashierHelper
                 // set other data
                 $orderDetail->allow_quote_price = array_key_exists('allow_quote_price', $item) ? $item['allow_quote_price'] : 0;
                 $orderDetail->allow_quote_quantity = array_key_exists('allow_quote_quantity', $item) ? $item['allow_quote_quantity'] : 0;
-                $orderDetail->final_amount = ($orderDetail->total_amount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - $orderDetail->referal_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $taxAmount);
-                $orderDetail->final_amount_after_quote = $item['subtotal_after_quote'] - $membershipAmount - $orderDetail->coupon_amount - $orderDetail->referal_discount_amount + $quotedTaxAmount;
+                $orderDetail->final_amount = ($orderDetail->total_amount - $orderDetail->coupon_amount - $orderDetail->membership_discount_amount - ($orderDetail->promo_amount * $orderDetail->quantity) + $taxAmount);
+                $orderDetail->final_amount_after_quote = $item['subtotal_after_quote'] - $membershipAmount - $orderDetail->coupon_amount + $quotedTaxAmount;
                 $orderDetail->is_quote = array_key_exists('is_quote', $item) ? $item['is_quote'] : 0;
                 $orderDetail->item_notes = $item['notes'];
                 // if checkout
