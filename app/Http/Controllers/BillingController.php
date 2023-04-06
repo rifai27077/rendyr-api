@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AlatWaHelper;
 use App\Helpers\BillingHelper;
 use Illuminate\Http\Request;
 use App\Models\Billing;
@@ -398,6 +399,19 @@ class BillingController extends Controller
         } catch (\Exception $e) {
 
             // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
+    public function sendWaAfterInvoicePaid($outlet_id, $subscription_package_id, $billing_id)
+    {
+        try {
+            $data = AlatWaHelper::sendWaAfterInvoicePaid($outlet_id, $subscription_package_id, $billing_id);
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengirim Pesan!'
+            ]);
+        } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
     }

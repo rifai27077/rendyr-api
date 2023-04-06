@@ -26,4 +26,9 @@ class TestController extends Controller
         $sendwa = AlatWaHelper::sendWaAfterCreateInvoice($outlet_id, $subscription_package_id, $billing_id);
         return $sendwa;
     }
+    public function testSendWaAfterInvoicePaid($outlet_id, $subscription_package_id, $billing_id)
+    {
+        $sendwa = AlatWaHelper::sendWaAfterInvoicePaid($outlet_id, $subscription_package_id, $billing_id);
+        return $sendwa;
+    }
 }

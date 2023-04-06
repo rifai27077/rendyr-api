@@ -116,6 +116,8 @@ $api->version('v1', function ($api) {
             // chart billing
             $api->get('/billing/chart', 'BillingController@chartBilling');
             $api->get('/billing/chart-double', 'BillingController@doubleChartBilling');
+            // send wa invoice
+            $api->get('/billing/send-wa-after-invoice-paid/{outlet_id}/{subscription_package_id}/{billing_id}', 'BillingController@sendWaAfterInvoicePaid');
 
             // cashflowcontroller
             $api->get('/cashflows', 'CashFlowController@index');
@@ -1353,8 +1355,9 @@ $api->version('v1', function ($api) {
         $api->get('/no-auth/pickup-orders/fetch', 'PickupOrderController@fetch');
         
         // test send wa
-        // $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
-        // $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
+        $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
+        $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
+        $api->get('/test/send-wa-after-invoice-paid/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterInvoicePaid');
 
         // get base64 encoded kasair logo
         $api->get('/base64-kasair-logo', function () {
