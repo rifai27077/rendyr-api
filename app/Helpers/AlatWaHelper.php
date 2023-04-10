@@ -114,7 +114,7 @@ class AlatWaHelper
         $outlet = Outlet::find($outlet_id);
         $owner = User::where([
             ['is_owner', 1],
-            ['outlet_id', $outlet->company_id]
+            ['outlet_id', $outlet->id]
         ])->first();
         $subscriptionPackage = SubscriptionPackage::find($subscription_package_id);
         $billing = Billing::find($billing_id);
@@ -160,7 +160,7 @@ class AlatWaHelper
         $outlet = Outlet::find($outlet_id);
         $owner = User::where([
             ['is_owner', 1],
-            ['outlet_id', $outlet->company_id]
+            ['outlet_id', $outlet->id]
         ])->first();
         $subscriptionPackage = SubscriptionPackage::find($subscription_package_id);
         $billing = Billing::find($billing_id);
