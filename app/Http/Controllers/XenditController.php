@@ -443,6 +443,9 @@ class XenditController extends Controller
                             'workstate_name' => 'Paid'
                         ]);
 
+                        // send wa payment confirmation success
+                        TestController::testSendWaAfterInvoicePaid($bill->outlet_id,$bill->subscription_package_id,$bill->id);
+
                         return response()->json("Success", 200); // success
                     } else {
                         return response()->json("Data Invoice Undefined", 404); // invoice undefined
