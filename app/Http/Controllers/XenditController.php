@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AlatWaHelper;
 use App\Helpers\BillingHelper;
 use App\Helpers\Constant;
 use Xendit\Xendit;
@@ -82,6 +83,8 @@ class XenditController extends Controller
             $bill->xendit_invoice_id = $createInvoice['id'];
             $bill->invoice_id = env('XENDIT_INV') . strtotime($data->created_at);
             $bill->save();
+            // send wa
+            AlatWaHelper::sendWaAfterCreateInvoice($bill->outlet_id, $package->id, $bill->id);
             // Return JSON
             return response()->json([
                 'xendit_id' => $bill->xendit_invoice_id,
@@ -443,8 +446,8 @@ class XenditController extends Controller
                             'workstate_name' => 'Paid'
                         ]);
 
-                        // send wa payment confirmation success
-                        TestController::testSendWaAfterInvoicePaid($bill->outlet_id,$bill->subscription_package_id,$bill->id);
+                        // send wa payment confirmation success                        
+                        AlatWaHelper::sendWaAfterInvoicePaid($bill->outlet_id, $bill->subscription_package_id, $bill->id);
 
                         return response()->json("Success", 200); // success
                     } else {
