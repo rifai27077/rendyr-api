@@ -121,7 +121,7 @@ class AlatWaHelper
 
 
         $subscriptionPackageName = $subscriptionPackage->name ?? '';
-        $subscriptionPackagePrice = $subscriptionPackage->price ? number_format(intval($subscriptionPackage->price), 0, ",", ".") : '';
+        $subscriptionPackagePrice = $subscriptionPackage->price_before ? number_format(intval($subscriptionPackage->price_before), 0, ",", ".") : '';
         $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
         $ownerEmail = $owner->email ?? '';
         $paymentMethod = $billing->payment_method ?? '';
@@ -135,7 +135,7 @@ class AlatWaHelper
         $data = array(
             "device" => env("ALATWA_DEVICE"),
             "type" => "text",
-            "phone" => $outlet->phone,
+            "phone" => $ownerPhone,
             "message" => $message
         );
 
@@ -167,7 +167,7 @@ class AlatWaHelper
 
 
         $subscriptionPackageName = $subscriptionPackage->name ?? '';
-        $subscriptionPackagePrice = $subscriptionPackage->price ? number_format(intval($subscriptionPackage->price), 0, ",", ".") : '';
+        $subscriptionPackagePrice = $subscriptionPackage->price_before ? number_format(intval($subscriptionPackage->price_before), 0, ",", ".") : '';
         $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
         $ownerEmail = $owner->email ?? '';
         $paymentMethod = $billing->payment_method ?? '';
@@ -182,7 +182,7 @@ class AlatWaHelper
         $data = array(
             "device" => env("ALATWA_DEVICE"),
             "type" => "text",
-            "phone" => $outlet->phone,
+            "phone" => $ownerPhone,
             "message" => $message
         );
 
