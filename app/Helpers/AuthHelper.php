@@ -203,9 +203,9 @@ class AuthHelper
             $activation->token = Str::random(12);
             $activation->code = Str::random(6);
             $activation->save();
-            // return response            
+            // set other required data
             $token = $user->createToken('KasairToken')->accessToken;
-            $modes = Mode::select('id', 'name', 'image')->get();            
+            $modes = Mode::select('id', 'name', 'image')->get();
             $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
             if ($outlet->mode_id > 2)
                 $orderTypes = $orderTypes->whereHas('modeXOrderTypes', function (Builder $query) use ($outlet) {
@@ -217,6 +217,9 @@ class AuthHelper
             $navbarMenu = MenuHelper::getNavbar($user->userXRole->role_id, $user->outlet_id);
             // get subscribe status
             $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
+            // send wa
+            AlatWaHelper::newSendWaAfterRegister($user, $outlet);            
+            // return response
             return response()->json([
                 'title' => 'success',
                 'message' => 'Sign In Berhasil',
