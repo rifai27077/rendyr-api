@@ -30,7 +30,8 @@ class CreateInvoicesTable extends Migration
             $table->integer('status');
             $table->integer('delivery_status');
             $table->text('notes')->nullable();
-
+            // reset
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });
