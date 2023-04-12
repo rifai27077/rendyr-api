@@ -31,7 +31,6 @@ class DatabaseSeeder extends Seeder
         OrderService::truncate();
         OrderDetail::truncate();
         OrderReservation::truncate();
-        Billing::truncate();
         ProductXBundle::truncate();
 
         // master configuration
@@ -39,6 +38,7 @@ class DatabaseSeeder extends Seeder
         $this->call(MembershipTypeSeeder::class);
         $this->call(CompanySeeder::class);
         $this->call(OutletSeeder::class);
+        $this->call(BillingSeeder::class);
         $this->call(LoginSplashScreenSeeder::class);
         $this->call(UomSeeder::class);
         $this->call(OutletXUomSeeder::class);
@@ -95,4 +95,5 @@ class DatabaseSeeder extends Seeder
         $this->call(XenditTextSeeder::class);
         $this->call(PickupItemTypeSeeder::class);
     }
+
 }
