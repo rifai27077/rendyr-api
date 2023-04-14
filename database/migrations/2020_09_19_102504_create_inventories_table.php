@@ -24,7 +24,7 @@ class CreateInventoriesTable extends Migration
             //
             $table->decimal('quantity', 19, 2)->default(0);
             $table->decimal('unit_price', 19, 2);
-            
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

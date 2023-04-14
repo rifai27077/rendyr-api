@@ -2,10 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Commission;
+use App\Models\CommissionXEmployee;
+use App\Models\CommissionXOnlineReseller;
+use App\Models\CommissionXProduct;
+use App\Models\Coupon;
+use App\Models\Customer;
+use App\Models\CustomerType;
 use App\Models\DeliveryOrder;
 use App\Models\Inventory;
 use App\Models\InventoryXReset;
 use App\Models\Invoice;
+use App\Models\Membership;
+use App\Models\MembershipType;
 use App\Models\Order;
 use App\Models\OrderDelivery;
 use App\Models\OrderDetail;
@@ -15,12 +24,23 @@ use App\Models\OrderTable;
 use App\Models\Payment;
 use App\Models\PickupOrder;
 use App\Models\Po;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\ProductMaterial;
+use App\Models\ProductVariance;
+use App\Models\ProductXBundle;
+use App\Models\ProductXProductMaterial;
+use App\Models\ProductXProductVariance;
+use App\Models\Promo;
+use App\Models\PromoType;
 use App\Models\Quotation;
 use App\Models\QuotationDetail;
 use App\Models\Reset;
 use App\Models\SaleOrder;
 use App\Models\StockJournal;
+use App\Models\Supplier;
 use App\Models\Tables;
+use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +48,50 @@ use Yajra\DataTables\DataTables;
 
 class ResetController extends Controller
 {
+
+    // TRANSACTIONAL TABLE
+    // - orders
+    // - order_details
+    // - pickup_orders
+    // - order_services
+    // - order_tables
+    // - order_deliveries
+    // - order_reservations
+    // - payments
+    // - stock_journals
+    // - po
+    // - quotation
+    // - quotation_details
+    // - sale_orders
+    // - delivery_orders
+    // - invoices
+    // - tables
+    // - inventories (bukan di hapus, tapi set semua quantity nya jadi 0)
+
+    // MASTER TABLE
+    /*
+     * customers
+     * customer_types
+     * memberships
+     * membership_types
+     * promos
+     * promo_types
+     * coupons
+     * products
+     * product_categories
+     * product_variances
+     * product_x_product_variance
+     * product_materials
+     * inventories
+     * product_x_product_material
+     * product_x_bundle
+     * commissions
+     * commission_x_product
+     * commission_x_employee
+     * commission_x_online_reseller
+     * suppliers
+     * vehicles
+     */
 
     // datatable
     public function index(Request $req)
@@ -55,27 +119,9 @@ class ResetController extends Controller
     }
 
     // reset
-    public function reset($outlet_id)
+    public function reset(Request $req, $outlet_id)
     {
-        // - orders
-        // - order_details
-        // - pickup_orders
-        // - order_services
-        // - order_tables
-        // - order_deliveries
-        // - order_reservations
-        // - payments
-        // - stock_journals
-        // - po
-        // - quotation
-        // - quotation_details
-        // - sale_orders
-        // - delivery_orders
-        // - invoices
-        // - tables
-        // - inventories (bukan di hapus, tapi set semua quantity nya jadi 0)
-
-        DB::transaction(function () use ($outlet_id) {
+        DB::transaction(function () use ($req, $outlet_id) {
             // initialize master data reset
             $reset = new Reset();
             $reset->outlet_id = $outlet_id;
@@ -83,7 +129,7 @@ class ResetController extends Controller
             $order = Order::where('outlet_id', $outlet_id)->get();
             $orderId = $order->pluck('id');
 
-            // soft delete
+            // soft delete transactional data
             Order::where('outlet_id', $outlet_id)->delete();
             OrderDetail::where('outlet_id', $outlet_id)->delete();
             PickupOrder::where('outlet_id', $outlet_id)->delete();
@@ -110,12 +156,60 @@ class ResetController extends Controller
             $inventoryResult = $inventory->get()->transform(function ($item) use ($reset) {
                 $item->inventory_id = $item->id;
                 $item->reset_id = $reset->id;
-                return $item;
+                return collect($item)->forget('id');
             })->toArray();
             InventoryXReset::insert($inventoryResult);
 
             // update inventory quantity to 0
             $inventory->update(['quantity' => 0]);
+
+            // soft delete master data
+            if ($req->has('reset_master') && $req->reset_master == "true") {
+                Customer::where('outlet_id', $outlet_id)->delete();
+                CustomerType::where('outlet_id', $outlet_id)->delete();
+                Membership::where('outlet_id', $outlet_id)->delete();
+                MembershipType::where('outlet_id', $outlet_id)->delete();
+                Promo::where('outlet_id', $outlet_id)->delete();
+                PromoType::where('outlet_id', $outlet_id)->delete();
+                Coupon::where('outlet_id', $outlet_id)->delete();
+                Product::where('outlet_id', $outlet_id)->delete();
+                ProductCategory::where('outlet_id', $outlet_id)->delete();
+                ProductVariance::where('outlet_id', $outlet_id)->delete();
+                ProductXProductVariance::where('outlet_id', $outlet_id)->delete();
+                ProductMaterial::where('outlet_id', $outlet_id)->delete();
+                Inventory::where('outlet_id', $outlet_id)->delete();
+                ProductXProductMaterial::where('outlet_id', $outlet_id)->delete();
+                ProductXBundle::where('outlet_id', $outlet_id)->delete();
+                Commission::where('outlet_id', $outlet_id)->delete();
+                CommissionXProduct::where('outlet_id', $outlet_id)->delete();
+                CommissionXEmployee::where('outlet_id', $outlet_id)->delete();
+                CommissionXOnlineReseller::where('outlet_id', $outlet_id)->delete();
+                Supplier::where('outlet_id', $outlet_id)->delete();
+                Vehicle::where('outlet_id', $outlet_id)->delete();
+                
+                // set reset id
+                Customer::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                CustomerType::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                Membership::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                MembershipType::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                Promo::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                PromoType::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                Coupon::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                Product::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                ProductCategory::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                ProductVariance::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                ProductXProductVariance::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                ProductMaterial::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                Inventory::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                ProductXProductMaterial::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                ProductXBundle::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                Commission::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                CommissionXProduct::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                CommissionXEmployee::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                CommissionXOnlineReseller::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                Supplier::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+                Vehicle::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            }
 
             // set reset id
             Order::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
@@ -144,24 +238,6 @@ class ResetController extends Controller
     // rollback reset
     public function rollback($outlet_id, $reset_id)
     {
-        // - orders
-        // - order_details
-        // - pickup_orders
-        // - order_services
-        // - order_tables
-        // - order_deliveries
-        // - order_reservations
-        // - payments
-        // - stock_journals
-        // - po
-        // - quotation
-        // - quotation_details
-        // - sale_orders
-        // - delivery_orders
-        // - invoices
-        // - tables
-        // - inventories (bukan di hapus, tapi set semua quantity nya jadi 0)
-
         $reset = Reset::where([
             ['id', $reset_id],
             ['outlet_id', $outlet_id]
@@ -169,7 +245,29 @@ class ResetController extends Controller
         if (!$reset)
             return response()->make('', 204);
         DB::transaction(function () use ($reset) {
-            // rollback
+            // rollback master data
+            Customer::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            CustomerType::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            Membership::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            MembershipType::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            Promo::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            PromoType::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            Coupon::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            Product::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            ProductCategory::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            ProductVariance::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            ProductXProductVariance::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            ProductMaterial::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            Inventory::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            ProductXProductMaterial::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            ProductXBundle::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            Commission::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            CommissionXProduct::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            CommissionXEmployee::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            CommissionXOnlineReseller::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            Supplier::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            Vehicle::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
+            // rollback transactional data
             Order::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
             OrderDetail::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
             PickupOrder::where('reset_id', $reset->id)->onlyTrashed()->update(['deleted_at' => null]);
@@ -194,7 +292,8 @@ class ResetController extends Controller
                     $inventory->deleted_at = null;
                     $inventory->save();
                 }
-            }
+            }            
+            // update reset status
             $reset->status_id = 1;
             $reset->save();
         });

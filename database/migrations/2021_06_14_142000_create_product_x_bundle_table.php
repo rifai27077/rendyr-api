@@ -23,7 +23,8 @@ class CreateProductXBundleTable extends Migration
             $table->string('content_product_name');
 
             //
-            $table->integer('quantity');            
+            $table->integer('quantity');
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

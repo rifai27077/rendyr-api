@@ -18,6 +18,7 @@ class CreateProductVariancesTable extends Migration
             $table->integer('outlet_id');
             $table->string('name');
             $table->text('description');
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

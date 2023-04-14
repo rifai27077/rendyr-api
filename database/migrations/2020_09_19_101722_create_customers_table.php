@@ -29,6 +29,7 @@ class CreateCustomersTable extends Migration
             $table->text('description')->default('');
             $table->integer('order')->default(0);
             $table->decimal('shopping_amount', 19, 2);
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

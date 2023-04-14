@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Billing;
+use App\Models\InventoryXReset;
 use App\Models\OrderDelivery;
 use App\Models\OrderDetail;
 use App\Models\OrderReservation;
@@ -11,6 +12,7 @@ use App\Models\OrderTable;
 use App\Models\ProductXBundle;
 use App\Models\Quotation;
 use App\Models\QuotationDetail;
+use App\Models\Reset;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -32,6 +34,8 @@ class DatabaseSeeder extends Seeder
         OrderDetail::truncate();
         OrderReservation::truncate();
         ProductXBundle::truncate();
+        Reset::truncate();
+        InventoryXReset::truncate();
 
         // master configuration
         $this->call(StructSeeder::class);

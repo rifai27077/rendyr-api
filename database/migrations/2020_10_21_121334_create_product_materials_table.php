@@ -27,6 +27,7 @@ class CreateProductMaterialsTable extends Migration
             $table->integer('min_stock')->default(1);
             $table->date('expired_date')->nullable();
             $table->string('description')->default("");
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });
