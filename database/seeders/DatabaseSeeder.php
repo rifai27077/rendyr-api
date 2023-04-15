@@ -41,8 +41,7 @@ class DatabaseSeeder extends Seeder
         $this->call(StructSeeder::class);
         $this->call(MembershipTypeSeeder::class);
         $this->call(CompanySeeder::class);
-        $this->call(OutletSeeder::class);
-        $this->call(BillingSeeder::class);
+        $this->call(OutletSeeder::class);        
         $this->call(LoginSplashScreenSeeder::class);
         $this->call(UomSeeder::class);
         $this->call(OutletXUomSeeder::class);
@@ -98,6 +97,7 @@ class DatabaseSeeder extends Seeder
         $this->call(XenditPaymentMethodSeeder::class);
         $this->call(XenditTextSeeder::class);
         $this->call(PickupItemTypeSeeder::class);
+        $this->call(BillingSeeder::class);
     }
 
 }
