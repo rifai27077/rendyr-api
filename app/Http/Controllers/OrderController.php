@@ -173,7 +173,7 @@ class OrderController extends Controller
             // type reservation
             if ($req->type_reservation == "true")
                 array_push($arr, 7);
-            if ($req->order_pickup == "true")
+            if ($req->type_pickup == "true")
                 array_push($arr, 8);
             $data->whereIn('order_type_id', $arr);
         }

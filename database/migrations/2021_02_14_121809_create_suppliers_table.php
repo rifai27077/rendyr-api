@@ -27,6 +27,7 @@ class CreateSuppliersTable extends Migration
             $table->text('address');
             $table->text('description')->nullable();
             $table->softDeletes();
+            $table->integer('reset_id')->default(0);
             $table->timestamps();
         });
     }

@@ -23,6 +23,7 @@ class CreateProductCategoriesTable extends Migration
             $table->string('name');
             $table->text('description')->default('');
             $table->softDeletes();
+            $table->integer('reset_id')->default(0);
             $table->timestamps();
         });
     }

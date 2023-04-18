@@ -639,6 +639,7 @@ $api->version('v1', function ($api) {
 
             // productcontroller
             $api->get('/products', 'ProductController@index');
+            $api->get('/products/get-all', 'ProductController@getAll');
             $api->get('/products/fetch', 'ProductController@fetch');
             $api->get('/products/fetch-name', 'ProductController@fetchName');
             $api->get('/products/get-datatable-non-bundle', 'ProductController@getDataTableNonBundle');

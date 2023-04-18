@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Billing;
+use App\Models\InventoryXReset;
 use App\Models\OrderDelivery;
 use App\Models\OrderDetail;
 use App\Models\OrderReservation;
@@ -11,6 +12,7 @@ use App\Models\OrderTable;
 use App\Models\ProductXBundle;
 use App\Models\Quotation;
 use App\Models\QuotationDetail;
+use App\Models\Reset;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -31,14 +33,15 @@ class DatabaseSeeder extends Seeder
         OrderService::truncate();
         OrderDetail::truncate();
         OrderReservation::truncate();
-        Billing::truncate();
         ProductXBundle::truncate();
+        Reset::truncate();
+        InventoryXReset::truncate();
 
         // master configuration
         $this->call(StructSeeder::class);
         $this->call(MembershipTypeSeeder::class);
         $this->call(CompanySeeder::class);
-        $this->call(OutletSeeder::class);
+        $this->call(OutletSeeder::class);        
         $this->call(LoginSplashScreenSeeder::class);
         $this->call(UomSeeder::class);
         $this->call(OutletXUomSeeder::class);
@@ -94,5 +97,7 @@ class DatabaseSeeder extends Seeder
         $this->call(XenditPaymentMethodSeeder::class);
         $this->call(XenditTextSeeder::class);
         $this->call(PickupItemTypeSeeder::class);
+        $this->call(BillingSeeder::class);
     }
+
 }

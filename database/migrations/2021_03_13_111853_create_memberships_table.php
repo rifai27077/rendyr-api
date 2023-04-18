@@ -27,6 +27,7 @@ class CreateMembershipsTable extends Migration
             $table->integer('point_reward')->default(0);
             $table->integer('point_claimed')->default(0);
             $table->integer('point_balance')->default(0);
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

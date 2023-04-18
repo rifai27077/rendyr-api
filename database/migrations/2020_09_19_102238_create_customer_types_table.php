@@ -22,6 +22,7 @@ class CreateCustomerTypesTable extends Migration
             //
             $table->string('name');
             $table->text('description')->default('');
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

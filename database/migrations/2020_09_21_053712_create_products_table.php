@@ -39,6 +39,7 @@ class CreateProductsTable extends Migration
             $table->decimal('sales_price', 19, 2);
             $table->integer('room_type')->default(1);
             $table->text('description')->default('');
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

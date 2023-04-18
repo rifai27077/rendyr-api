@@ -25,6 +25,7 @@ class CreateCommissionsTable extends Migration
             $table->integer('is_percent')->default(0);
             $table->decimal('amount', 19, 2);
             $table->text('description');
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

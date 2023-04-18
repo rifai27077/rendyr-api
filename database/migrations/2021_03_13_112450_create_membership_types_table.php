@@ -24,7 +24,7 @@ class CreateMembershipTypesTable extends Migration
             // 
             $table->string('name');
             $table->string('description');
-
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

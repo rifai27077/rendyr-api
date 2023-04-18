@@ -109,6 +109,24 @@ class ProductController extends Controller
         return $dataTable->make(true);
     }
 
+    // get all
+    public function getAll(Request $req)
+    {        
+        $data = [];
+        if ($req->has('outlet_id')) {
+            $data = new Product;
+            $data = $data->selectImportant()                
+                ->where('outlet_id', $req->outlet_id)
+                ->orderBy('name', 'ASC')
+                ->get();
+            $data->each(function($item) {
+                $item->setAppends([]);
+            });
+        }
+        // response
+        return response()->json($data);
+    }
+
     // fetch id & name only
     public function fetchName(Request $req)
     {

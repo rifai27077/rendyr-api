@@ -27,6 +27,7 @@ class CreateCouponsTable extends Migration
             $table->text('description')->default('');
             $table->dateTime('start_date');
             $table->dateTime('end_date');
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

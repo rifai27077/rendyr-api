@@ -25,6 +25,7 @@ class CreateCommissionXEmployeeTable extends Migration
             $table->string('commission_name');
             $table->integer('is_percent')->default(0);
             $table->decimal('commission_amount', 19, 2);
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

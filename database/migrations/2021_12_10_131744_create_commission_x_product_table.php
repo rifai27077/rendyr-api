@@ -14,8 +14,8 @@ class CreateCommissionXProductTable extends Migration
     public function up()
     {
         Schema::create('commission_x_product', function (Blueprint $table) {
+            $table->id();
 
-            
             // foreign
             $table->integer('outlet_id');
             $table->integer('commission_id');
@@ -25,6 +25,7 @@ class CreateCommissionXProductTable extends Migration
             $table->string('commission_name');
             $table->integer('is_percent')->default(0);
             $table->decimal('commission_amount', 19, 2);
+            $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });
