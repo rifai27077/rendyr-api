@@ -1023,7 +1023,7 @@ $api->version('v1', function ($api) {
             // get
             $api->get('/table/{id}', 'TablesController@get');
             //store
-            $api->post('/table', 'TablesController@store');
+            $api->post('/table', 'TablesController@newStore');
             // update
             $api->put('/table/{id}', 'TablesController@update');
             //delete
