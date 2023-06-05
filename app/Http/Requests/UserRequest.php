@@ -29,7 +29,7 @@ class UserRequest extends FormRequest
             'role_id' => 'required|exists:App\Models\Role,id',
             'profile_image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'name' => 'required|min:3',
-            'email' => 'required|email:rfc,dns|unique:users,email,NULL,id,deleted_at,NULL',
+            'email' => 'required|email|unique:users,email,NULL,id,deleted_at,NULL',
             'password' => 'required|min:3',
             'absence_pin' => 'required|digits:6',
             'salary' => Rule::requiredIf($this->has('role_id') && $this->role_id != 1),
@@ -37,7 +37,7 @@ class UserRequest extends FormRequest
             'description' => 'nullable'
         ];
         if ($this->route()[2] != null) {
-            $rules['email'] = 'required|email:rfc,dns|unique:users,email,' . $this->route()[2]['id'] . ',id,deleted_at,NULL';
+            $rules['email'] = 'required|email|unique:users,email,' . $this->route()[2]['id'] . ',id,deleted_at,NULL';
             $rules['password'] = 'nullable|min:3|confirmed';
             $rules['absence_pin'] = 'nullable|digits:6|confirmed';
         }
