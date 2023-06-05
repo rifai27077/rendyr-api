@@ -410,8 +410,7 @@ class XenditController extends Controller
                     if ($bill) {
                         // Query Insert Data
                         $subscription = SubscriptionPackage::find($bill->subscription_package_id);
-                        $outlet = Outlet::whereId($bill->outlet_id)->first();
-                        // $endDate = date('Y-m-d', strtotime($outlet->end_date . ' + ' . $subscription->days . ' days'));
+                        $outlet = Outlet::whereId($bill->outlet_id)->first();                        
                         if ($outlet->end_date <= Carbon::now()->format('Y-m-d')) {
                             $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
                         } else {
