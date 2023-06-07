@@ -10,6 +10,7 @@ use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
 
 class ExpenseReportController extends Controller
@@ -57,15 +58,16 @@ class ExpenseReportController extends Controller
 
     public function otherExpense($id, $dateStart, $dateEnd, $expenseCategoryId)
     {
-        $data = Expense::with(
-            'expenseCategory',
-            'paymentMethod:id,name'
-        )
+        $data = Expense::with('expenseCategory')
+            ->leftJoin('payment_methods', function ($join) {
+                $join->on('payment_methods.id', '=', 'expenses.fund_resource');
+            })
+            ->selectRaw('expenses.*, COALESCE(payment_methods.name, "Cash") AS payment_method_name')
             ->where([
-                ['expense_category_id', $expenseCategoryId],
-                ['outlet_id', $id]
+                ['expenses.expense_category_id', $expenseCategoryId],
+                ['expenses.outlet_id', $id]
             ])
-            ->whereBetween('created_at', [$dateStart, $dateEnd])
+            ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])
             ->get();
         return $data;
     }
@@ -163,7 +165,7 @@ class ExpenseReportController extends Controller
             expenses.amount as total,
             expenses.description as deskripsi,
             expense_categories.name as category,
-            payment_methods.name as payment_method_name
+            COALESCE(payment_methods.name, "Cash") AS payment_method_name
         ')
             ->join(
                 'expense_categories',
@@ -171,12 +173,9 @@ class ExpenseReportController extends Controller
                 '=',
                 'expenses.expense_category_id'
             )
-            ->join(
-                'payment_methods',
-                'payment_methods.id',
-                '=',
-                'expenses.fund_resource'
-            )
+            ->leftJoin('payment_methods', function ($join) {
+                $join->on('payment_methods.id', '=', 'expenses.fund_resource');
+            })
             ->where('expenses.outlet_id', $id)
             // ->groupBy('expenses.expense_category_id')
             ->whereBetween('expenses.expense_date', [$dateStart, $dateEnd])
