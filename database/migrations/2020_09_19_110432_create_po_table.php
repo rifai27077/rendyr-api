@@ -21,6 +21,7 @@ class CreatePoTable extends Migration
             $table->integer('product_material_id');
             $table->integer('supplier_id')->nullable();
             $table->integer('expense_category_id')->default(2);
+            $table->integer('payment_method_id')->default(0);
 
             //
             $table->dateTime('po_date');

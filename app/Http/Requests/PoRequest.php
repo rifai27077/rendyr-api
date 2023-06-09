@@ -28,6 +28,7 @@ class PoRequest extends FormRequest
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
             'supplier_id' => 'nullable|exists:App\Models\Supplier,id',
             'product_material_id' => 'required|numeric|exists:App\Models\ProductMaterial,id',
+            'payment_method_id' => 'required',
             'po_date' => 'required|date',
             'total_price' => 'required',
             'quantity' => ['required', 'numeric', new QuantityIsDecimal($this->product_material_id)],
@@ -51,10 +52,10 @@ class PoRequest extends FormRequest
         return [
             'total_price' => 'total pembelian',
             'product_material_id' => 'bahan baku',
+            'payment_method_id' => 'sumber dana',
             'supplier_id' => 'supplier',
             'po_date' => 'tanggal',
             'quantity' => 'jumlah'
         ];
     }
-
 }

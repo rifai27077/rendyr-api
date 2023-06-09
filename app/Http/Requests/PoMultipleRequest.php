@@ -26,6 +26,7 @@ class PoMultipleRequest extends FormRequest
         return [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'supplier_id' => 'nullable|exists:App\Models\Supplier,id',
+            'payment_method_id' => 'required',
             'po_date' => 'required|date',
             'items' => 'required'
         ];
@@ -46,6 +47,7 @@ class PoMultipleRequest extends FormRequest
         return [
             'total_price' => 'total pembelian',
             'supplier_id' => 'supplier',
+            'payment_method_id' => 'sumber dana',
             'items' => 'item',
             'po_date' => 'tanggal',
         ];
