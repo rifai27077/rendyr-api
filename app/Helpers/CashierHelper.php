@@ -2,7 +2,7 @@
 
 namespace App\Helpers;
 
-use App\Models\CommissionXEmployee;
+use App\Models\CommissionXProduct;
 use App\Models\Quotation;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -536,20 +536,21 @@ class CashierHelper
                     $employeeCount = count($item['employees']);
                     // insert to `employee_commissions` table
                     foreach ($item['employees'] as $value) {
-                        $commissionXEmployee = CommissionXEmployee::where('employee_id', $value['id'])->first();
-                        $employeeAmount = $commissionXEmployee->commission_amount ?? 0;
-                        if ($commissionXEmployee != null) {
-                            if ($commissionXEmployee->is_percent == 1) {
+                        $commissionXProduct = CommissionXProduct::select('commission_amount', 'is_percent')
+                            ->where('product_id', $orderDetail->product_id)
+                            ->first();
+                        $employeeAmount = $commissionXProduct->commission_amount ?? 0;
+                        if ($commissionXProduct != null) {
+                            if ($commissionXProduct->is_percent == 1)
                                 $feeAmount = ($orderDetail->amount * $employeeAmount / 100) * $item['quantity'] / $employeeCount;
-                            } else {
+                            else
                                 $feeAmount = $employeeAmount * $item['quantity'] / $employeeCount;
-                            }
                             $commission = new EmployeeCommission();
-                            // get employee latest fee total (saldo)
                             $latestSaldo = EmployeeCommission::where([
                                 ['user_id', $value['id']],
                                 ['order_workstate_id', 2]
-                            ])->orderBy('created_at', 'DESC')
+                            ])
+                                ->orderBy('created_at', 'DESC')
                                 ->first()->saldo ?? 0;
                             $commission->outlet_id = $req->outlet_id;
                             $commission->user_id = $value['id'];
