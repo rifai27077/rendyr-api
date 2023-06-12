@@ -17,7 +17,6 @@ use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
-use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
@@ -32,29 +31,6 @@ use Intervention\Image\ImageManagerStatic as Image;
 
 class CashierHelper
 {
-
-    // store new customer - TODO check functionality
-    public static function storeNewCustomer($req, $data, $orderId, $purpose)
-    {
-        if ($purpose == 'update') {
-            $customer = Customer::find($req->customer_id);
-        } else {
-            $customer = new Customer;
-        }
-        $customer->outlet_id = $req->outlet_id;
-        $customer->name = $data['customer_name'];
-        $customer->phone = $data['customer_phone'];
-        if (array_key_exists('customer_email', $data)) $customer->email = $data['customer_email'];
-        if (array_key_exists('customer_address', $data)) $customer->address = $data['customer_address'];
-        $customer->save();
-        $order = Order::find($orderId);
-        if ($order) {
-            $order->customer_id = $customer->id;
-            $order->customer_name = $customer->name;
-            $order->save();
-        }
-    }
-
     // store order table
     public static function storeOrderTable($data, $orderId, $outletId, $purpose, $selfService = false)
     {
@@ -141,7 +117,7 @@ class CashierHelper
         $service->save();
         // create new customer based on inserted data
         if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1) {
-            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
+            CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
         }
     }
 
@@ -191,7 +167,7 @@ class CashierHelper
         $delivery->save();
         // create new customer based on inserted data
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
+            CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
         }
     }
 
@@ -224,7 +200,7 @@ class CashierHelper
         $reservation->save();
         // create new customer based on inserted data
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
+            CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
         }
     }
 
@@ -302,7 +278,7 @@ class CashierHelper
         $pickup->save();
         // create new customer based on inserted data
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            CashierHelper::storeNewCustomer($req, $data, $orderId, $isUpdate ? 'update' : '');
+            CustomerHelper::storeFromOrder($req, $data, $orderId, $isUpdate ? 'update' : '');
         }
         // insert delivery data
         if (array_key_exists('is_delivery', $data) && $data['is_delivery'] == 1) {
@@ -534,8 +510,8 @@ class CashierHelper
                     EmployeeCommissionHelper::storeFromOrder($order, $orderDetail);
                 }
                 $sumQuantity += $item['quantity'];
-                $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;                
-                if ($purpose == 'checkout') {                    
+                $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
+                if ($purpose == 'checkout') {
                     if ($countStock) {
                         CashierHelper::countStock($item);
                         StockJournalHelper::storeFromOrderDetail($orderDetail);

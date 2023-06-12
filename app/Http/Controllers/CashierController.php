@@ -166,7 +166,7 @@ class CashierController extends Controller
             else
                 $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
             $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
-            if ($req->order_type_id == 0) $req->order_type_id = 1;
+            if ($req->order_type_id == 0) $req->merge(['order_type_id' => 1]);
             // store order
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
@@ -363,7 +363,7 @@ class CashierController extends Controller
         return DB::transaction(function () use ($req) {
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $workstate = Workstate::whereId(1)->first();
-            if ($req->order_type_id == 0) $req->order_type_id = 1;
+            if ($req->order_type_id == 0) $req->merge(['order_type_id' => 1]);
             // store orders
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
@@ -441,7 +441,7 @@ class CashierController extends Controller
         return DB::transaction(function () use ($req) {
             $coupon = Coupon::whereId(1)->first();
             $workstate = Workstate::whereId(1)->first();
-            if ($req->order_type_id == 0) $req->order_type_id = 1;
+            if ($req->order_type_id == 0) $req->merge(['order_type_id' => 1]);
             // store orders
             $order = Order::findOrFail($req->order_id);
             $order->outlet_id = $req->outlet_id;
