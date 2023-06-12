@@ -9,7 +9,7 @@ class OutletXUomHelper
 {
 
     // insert predefined outlet_x_uom for new outlet
-    public function insertPredefinedData($outletId)
+    public static function insertPredefinedData($outletId)
     {
         $uoms = Uom::select('id')->get();
         $arr = [];
