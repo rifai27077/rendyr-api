@@ -658,7 +658,12 @@ class OrderController extends Controller
     // Void Order
     public function void(Request $req, $id)
     {
-        DB::transaction(function () use ($req, $id) {
+        return DB::transaction(function () use ($req, $id) {
+            if (EmployeeCommissionHelper::checkUserBalance($id))
+                return response()->json([
+                    'title' => 'Gagal melakukan void',
+                    'message' => 'Sisa saldo komisi pegawai tidak cukup untuk void'
+                ], 500);
             $order = Order::find($id);
             $order->workstate_id = Constant::$ORDER_VOID;
             $order->workstate_name = 'Batal';
@@ -675,11 +680,11 @@ class OrderController extends Controller
                     }
                 }
             }
-        });
-        return response()->json([
-            'title' => 'success',
-            'message' => 'Berhasil Membatalkan Order!'
-        ]);
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Membatalkan Order!'
+            ]);
+        });        
     }
 
     // Split Order

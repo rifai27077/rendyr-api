@@ -80,44 +80,36 @@ class EmployeeCommissionController extends Controller
     // DataTable
     public function getByEmployee(Request $req, $userId)
     {
-        try {
-            $data = EmployeeCommission::selectRaw('
+        $data = EmployeeCommission::selectRaw('
                     employee_commissions.*,
                     COALESCE(order_details.product_name, "") AS product_name,
                     COALESCE(order_details.quantity, "") AS product_qty
                 ')
-                ->leftJoin('order_details', function ($join) {
-                    $join->on('order_details.id', '=', 'employee_commissions.order_detail_id');
-                })
-                ->where([
-                    ['employee_commissions.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-                    ['employee_commissions.user_id', $userId],
-                    ['employee_commissions.order_workstate_id', 2]
-                ]);
-            if ($req->has('startDate') && $req->startDate != "" && $req->has('endDate') && $req->endDate != "")
-                $data = $data->whereBetween('employee_commissions.created_at', [
-                    Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'),
-                    Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')
-                ]);
-            $data = $data->orderBy('employee_commissions.id', 'DESC');
-            return DataTables::eloquent($data)
-                ->addIndexColumn()
-                ->editColumn('fee_amount', function ($data) {
-                    return 'Rp ' . number_format($data->fee_amount, 0, '.', '.');
-                })
-                ->editColumn('claim_amount', function ($data) {
-                    return 'Rp ' . number_format($data->claim_amount, 0, '.', '.');
-                })
-                ->editColumn('saldo', function ($data) {
-                    return 'Rp ' . number_format($data->saldo, 0, '.', '.');
-                })
-                ->addColumn('date', function ($data) {
-                    return date('d-m-Y', strtotime($data->created_at));
-                })
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+            ->leftJoin('order_details', function ($join) {
+                $join->on('order_details.id', '=', 'employee_commissions.order_detail_id');
+            })
+            ->where([
+                ['employee_commissions.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['employee_commissions.user_id', $userId]
+            ]);
+        if ($req->has('startDate') && $req->startDate != "" && $req->has('endDate') && $req->endDate != "")
+            $data = $data->whereBetween('employee_commissions.created_at', [
+                Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'),
+                Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')
+            ]);
+        $data = $data->orderBy('employee_commissions.id', 'DESC');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()            
+            ->editColumn('claim_amount', function ($data) {
+                return 'Rp ' . number_format($data->claim_amount, 0, '.', '.');
+            })
+            ->editColumn('saldo', function ($data) {
+                return 'Rp ' . number_format($data->saldo, 0, '.', '.');
+            })
+            ->addColumn('date', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->make(true);
     }
 
     public function getLastCommission(Request $req, $userId)

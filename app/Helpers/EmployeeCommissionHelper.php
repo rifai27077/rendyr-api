@@ -11,18 +11,41 @@ class EmployeeCommissionHelper
 {
     public static function getUserBalance($userId)
     {
-        $balance = EmployeeCommission::where([
-            ['user_id', $userId],
-            ['order_workstate_id', 2]
-        ])->orderBy('created_at', 'DESC')
+        $balance = EmployeeCommission::select('saldo')
+            ->where('user_id', $userId)
+            ->orderBy('created_at', 'DESC')
             ->first()
             ->saldo ?? 0;
         return $balance;
     }
 
+    public static function checkUserBalance($orderId): bool
+    {
+        $result = false;
+        $orderDetailIds = OrderDetail::select('id')
+            ->where('order_id', $orderId)
+            ->get()
+            ->pluck('id');
+        $totalFeeAmount = EmployeeCommission::selectRaw('SUM(fee_amount) AS fee_amount')
+            ->whereIn('order_detail_id', $orderDetailIds)
+            ->first()->fee_amount ?? 0;
+        $employeeCommissions = EmployeeCommission::select('user_id', 'saldo')
+            ->whereIn('order_detail_id', $orderDetailIds)
+            ->get()
+            ->transform(function ($item) {
+                $item->saldo = EmployeeCommissionHelper::getUserBalance($item->user_id);
+                return $item;
+            });
+        foreach ($employeeCommissions as $data) {
+            $result = $data->saldo < $totalFeeAmount;
+            if ($result) break;
+        }
+        return $result;
+    }
+
     public static function storeFromOrder(Order $order, OrderDetail $orderDetail)
     {
-        $employees = json_decode($orderDetail->employees_id);
+        $employees = json_decode($orderDetail->employees_id, true);
         $count = count($employees);
         foreach ($employees as $employee) {
             $commissionXProduct = CommissionXProduct::select('commission_amount', 'is_percent')
@@ -31,9 +54,9 @@ class EmployeeCommissionHelper
             $employeeAmount = $commissionXProduct->commission_amount ?? 0;
             if ($commissionXProduct != null) {
                 if ($commissionXProduct->is_percent == 1)
-                    $feeAmount = ($orderDetail->amount * $employeeAmount / 100) * $employee['quantity'] / $count;
+                    $feeAmount = ($orderDetail->amount * $employeeAmount / 100) * $orderDetail->quantity / $count;
                 else
-                    $feeAmount = $employeeAmount * $employee['quantity'] / $count;
+                    $feeAmount = $employeeAmount * $orderDetail->quantity / $count;
             }
             $commission = new EmployeeCommission();
             $balance = EmployeeCommissionHelper::getUserBalance($employee['id']);
@@ -50,6 +73,27 @@ class EmployeeCommissionHelper
 
     public static function void(OrderDetail $orderDetail)
     {
-        $data = new EmployeeCommission();
+        $employeeCommissions = EmployeeCommission::select('outlet_id', 'user_id', 'order_detail_id', 'fee_amount', 'saldo')
+            ->where('order_detail_id', $orderDetail->id)
+            ->get()
+            ->transform(function ($item) {
+                $item->saldo = EmployeeCommissionHelper::getUserBalance($item->user_id);
+                return $item;
+            });
+        $arrInsert = [];
+        foreach ($employeeCommissions as $value) {
+            $feeAmount = $value->fee_amount * -1;
+            array_push($arrInsert, [
+                'outlet_id' => $value->outlet_id,
+                'user_id' => $value->user_id,
+                'order_detail_id' => $value->order_detail_id,
+                'fee_amount' => $feeAmount,
+                'claim_amount' => 0,
+                'saldo' => $value->saldo + $feeAmount,
+                'order_workstate_id' => Constant::$ORDER_VOID,
+                'description' => 'Void Order'
+            ]);
+        }
+        if (count($arrInsert) > 0) EmployeeCommission::insert($arrInsert);
     }
 }
