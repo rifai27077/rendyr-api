@@ -33,6 +33,7 @@ class StockJournalController extends Controller
                     $po->quantity = $data->quantity;
                     $po->unit_price = $data->unit_price;
                     $po->total_amount = $totalPrice;
+                    $po->payment_method_id = $req->payment_method_id;
                     $po->description = $data->description;
                     $po->save();
                     // update inventory
