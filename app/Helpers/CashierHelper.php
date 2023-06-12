@@ -533,41 +533,11 @@ class CashierHelper
                 $orderDetail->save();
                 // employee commission (if enabled)
                 if ($orderDetail->is_employee_commission == 1 && $purpose == 'checkout') {
-                    $employeeCount = count($item['employees']);
-                    // insert to `employee_commissions` table
-                    foreach ($item['employees'] as $value) {
-                        $commissionXProduct = CommissionXProduct::select('commission_amount', 'is_percent')
-                            ->where('product_id', $orderDetail->product_id)
-                            ->first();
-                        $employeeAmount = $commissionXProduct->commission_amount ?? 0;
-                        if ($commissionXProduct != null) {
-                            if ($commissionXProduct->is_percent == 1)
-                                $feeAmount = ($orderDetail->amount * $employeeAmount / 100) * $item['quantity'] / $employeeCount;
-                            else
-                                $feeAmount = $employeeAmount * $item['quantity'] / $employeeCount;
-                            $commission = new EmployeeCommission();
-                            $latestSaldo = EmployeeCommission::where([
-                                ['user_id', $value['id']],
-                                ['order_workstate_id', 2]
-                            ])
-                                ->orderBy('created_at', 'DESC')
-                                ->first()->saldo ?? 0;
-                            $commission->outlet_id = $req->outlet_id;
-                            $commission->user_id = $value['id'];
-                            $commission->order_detail_id = $orderDetail->id;
-                            $commission->fee_amount = $feeAmount;
-                            $commission->claim_amount = 0;
-                            $commission->saldo = $latestSaldo + $feeAmount;
-                            $commission->order_workstate_id = $order->workstate_id;
-                            $commission->save();
-                        }
-                    }
+                    EmployeeCommissionHelper::storeFromOrder($order, $orderDetail);
                 }
                 $sumQuantity += $item['quantity'];
-                $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
-                // if checkout
-                if ($purpose == 'checkout') {
-                    // count stock
+                $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;                
+                if ($purpose == 'checkout') {                    
                     if ($countStock) {
                         CashierHelper::countStock($item);
                         StockJournalHelper::storeFromOrderDetail($orderDetail);
