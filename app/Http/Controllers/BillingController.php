@@ -372,7 +372,7 @@ class BillingController extends Controller
                 "device" => env("ALATWA_DEVICE"),
                 "type" => "text",
                 "phone" => $outlet->phone,
-                "message" =>"billing " . $outlet->name . " \n " . $outlet->phone
+                "message" => "billing " . $outlet->name . " \n " . $outlet->phone
             );
 
             // $convertPhone = "";
@@ -420,17 +420,9 @@ class BillingController extends Controller
     // Get Outlet Expired
     public function checkOutletSubscription(Request $req, $outlet_id)
     {
-        try {
-
-            $response = BillingHelper::outletStatus($outlet_id);
-
-            // Return JSON
-            return response()->json($response);
-        } catch (\Exception $e) {
-
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+        $response = BillingHelper::outletStatus($outlet_id);
+        // Return JSON
+        return response()->json($response);
     }
 
 
