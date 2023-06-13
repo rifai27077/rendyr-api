@@ -28,7 +28,7 @@ class TablesRequest extends FormRequest
             'name' => 'required|min:3',
             'table_amount' => 'required',
             'people_number' => 'required|numeric|min:1',
-            'count_per_floor' => 'array',
+            'count_per_floor' => 'array|min:2',
             'count_per_floor.*' => 'required|numeric|min:1' 
         ];
         if ($this->has('count_per_floor') && is_array($this->count_per_floor))
