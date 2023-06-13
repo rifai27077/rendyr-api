@@ -125,9 +125,9 @@ class TablesController extends Controller
         }
     }
 
-    // store table (NEW)
-    public function newStore(TablesRequest $req)
-    {        
+    // store
+    public function store(TablesRequest $req)
+    {
         $arrInsert = [];
         if ($req->has('count_per_floor') && count($req->count_per_floor) > 0) {  // per floor
             $tableCounter = 1;
@@ -145,7 +145,7 @@ class TablesController extends Controller
                     $i++;
                     $tableCounter++;
                 }
-            }            
+            }
         } else {  // single floor
             $i = 1;
             while ($i <= $req->table_amount) {
@@ -158,7 +158,7 @@ class TablesController extends Controller
                     'updated_at' => Carbon::now()
                 ]);
                 $i++;
-            }            
+            }
         }
         if (count($arrInsert) > 0) Tables::insert($arrInsert);
         // return response
@@ -166,48 +166,6 @@ class TablesController extends Controller
             'title' => 'success',
             'message' => 'Berhasil Menambah Data'
         ], 200);
-    }
-
-    // store table
-    public function store(Request $req)
-    {
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-
-        try {
-
-            if ($req->has('floor') && $req->floor != '') {
-                for ($i = 1; $i <= $req->table_amount; $i++) {
-                    $table = new Tables;
-                    $table->outlet_id = $req->outlet_id;
-                    $table->name = $req->name . ' ' . $i;
-                    $table->floor = $req->floor;
-                    $table->save();
-                }
-            } else {
-                for ($i = 1; $i <= $req->table_amount; $i++) {
-                    $table = new Tables;
-                    $table->outlet_id = $req->outlet_id;
-                    $table->name = $req->name . ' ' . $i;
-                    $table->floor = "Lantai Utama";
-                    $table->save();
-                }
-            }
-
-
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data'
-            ], 200);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
     }
 
     public function update(Request $req, $id)
