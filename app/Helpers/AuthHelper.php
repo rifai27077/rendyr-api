@@ -68,7 +68,7 @@ class AuthHelper
             // decrease voucher usage
             UsageHelper::decreaseSubscribeVoucher($user);
             if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR)
-                $activePeriod = BillingHelper::getEndDate($outlet);
+                $activePeriod = BillingHelper::getEndDate($outlet->id, $outlet);
         }
         $modes = Mode::select('id', 'name', 'image')->get();
         $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
