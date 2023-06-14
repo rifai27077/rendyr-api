@@ -26,6 +26,7 @@ class StockJournalRequest extends FormRequest
         return [
             'source_ref' => 'required',
             'quantity' => 'required|numeric',
+            'payment_method_id' => 'required',
             'total_price' => 'required',
             'description' => 'required',
         ];
@@ -45,6 +46,7 @@ class StockJournalRequest extends FormRequest
         return [
             'quantity' => 'jumlah pembelian',
             'total_price' => 'total pembelian',
+            'payment_method_id' => 'sumber dana',
             'description' => 'alasan edit'
         ];
     }

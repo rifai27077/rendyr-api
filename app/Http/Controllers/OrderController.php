@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
 use App\Helpers\Constant;
+use App\Helpers\EmployeeCommissionHelper;
 use App\Helpers\OrderHelper;
+use App\Models\EmployeeCommission;
 use App\Models\Order;
 use App\Models\OrderDelivery;
 use App\Models\User;
@@ -656,31 +658,33 @@ class OrderController extends Controller
     // Void Order
     public function void(Request $req, $id)
     {
-        try {
-            DB::transaction(function () use ($req, $id) {
-                $order = Order::find($id);
-                $order->workstate_id = Constant::$ORDER_VOID;
-                $order->workstate_name = 'Batal';
-                if ($req->notes != '') $order->description = $req->notes;
-                $order->save();
-                if ($req->has('workstate_id') && $req->workstate_id == Constant::$ORDER_PAID) {
-                    foreach ($order->orderDetails as $orderDetail) {
-                        if ($orderDetail->product->maintain_stock == 1) {
-                            CashierHelper::restoreStock($orderDetail);
-                        }
+        return DB::transaction(function () use ($req, $id) {
+            if (EmployeeCommissionHelper::checkUserBalance($id))
+                return response()->json([
+                    'title' => 'Gagal melakukan void',
+                    'message' => 'Sisa saldo komisi pegawai tidak cukup untuk void'
+                ], 500);
+            $order = Order::find($id);
+            $order->workstate_id = Constant::$ORDER_VOID;
+            $order->workstate_name = 'Batal';
+            if ($req->notes != '') $order->description = $req->notes;
+            $order->save();
+            if ($req->has('workstate_id') && $req->workstate_id == Constant::$ORDER_PAID) {
+                $payment = Payment::where('order_id', $order->id)->first();
+                $payment->is_void = 1;
+                $payment->save();
+                foreach ($order->orderDetails as $orderDetail) {
+                    if ($orderDetail->product->maintain_stock == 1) {
+                        CashierHelper::restoreStock($orderDetail);
+                        EmployeeCommissionHelper::void($orderDetail);
                     }
-                    $payment = Payment::where('order_id', $order->id)->first();
-                    $payment->is_void = 1;
-                    $payment->save();
                 }
-            });
+            }
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Membatalkan Order!'
             ]);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
-        }
+        });        
     }
 
     // Split Order
@@ -723,15 +727,19 @@ class OrderController extends Controller
                 $order->description = $originOrder->description;
                 $order->save();
                 // insert split result order detail
-                $req->tax_amount = $req->new_tax_amount;
-                $req->tax_percentage = $req->new_tax_percentage;
+                $req->merge([
+                    'tax_amount' => $req->new_tax_amount,
+                    'tax_percentage' => $req->new_tax_percentage
+                ]);
                 CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, 'split_order');
                 // delete old origin order detail
                 OrderDetail::where('order_id', $originOrder->id)->forceDelete();
-                // insert origin order detail
-                $req['request'] = $req->origin_order_items;
-                $req->tax_amount = $req->origin_tax_amount;
-                $req->tax_percentage = $req->origin_tax_percentage;
+                // insert origin order detail                
+                $req->merge([
+                    'request' => $req->origin_order_items,
+                    'tax_amount' => $req->origin_tax_amount,
+                    'tax_percentage' => $req->origin_tax_percentage
+                ]);
                 CashierHelper::storeOrderDetails($req, $originOrder, 'save_order', false, $originOrder->customer_id, 'split_order');
             });
             // Return Success Message
@@ -787,8 +795,10 @@ class OrderController extends Controller
                 $originOrderRequest = $req['request'];
                 $newOrderRequest = $req['request'];
                 // Query Insert Data To `order_details` Table
-                $req->tax_amount = $req->new_tax_amount;
-                $req->tax_percentage = $req->new_tax_percentage;
+                $req->merge([
+                    'tax_amount' => $req->new_tax_amount,
+                    'tax_percentage' => $req->new_tax_percentage
+                ]);
                 foreach ($newOrderRequest as $key => $field) {
                     $newOrderRequest[$key]['quantity'] = $field['divided_quantity'];
                 }
@@ -804,10 +814,10 @@ class OrderController extends Controller
                     'divide_order',
                 );
                 // Query Insert Data To `order_details` Table
-                $req->tax_amount = $req->origin_tax_amount;
-                $req->tax_percentage = $req->origin_tax_percentage;
                 $req->merge([
-                    'request' => $originOrderRequest
+                    'request' => $originOrderRequest,
+                    'tax_amount' => $req->origin_tax_amount,
+                    'tax_percentage' => $req->origin_tax_percentage
                 ]);
                 CashierHelper::storeOrderDetails(
                     $req,

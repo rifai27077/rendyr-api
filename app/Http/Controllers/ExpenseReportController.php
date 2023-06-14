@@ -554,9 +554,6 @@ class ExpenseReportController extends Controller
         try {
 
             $table = null;
-            // if ($req->category == ) {
-            //     $table = CashFlow::where('is_debit', 0);
-            // } else            
             request()->merge(['category' => str_replace("%20", " ", $req->category)]);
             if ($req->category == "Stok Material") {
                 $table = new Po;
