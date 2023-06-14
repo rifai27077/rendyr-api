@@ -111,15 +111,26 @@ class ProductController extends Controller
 
     // get all
     public function getAll(Request $req)
-    {        
+    {
         $data = [];
         if ($req->has('outlet_id')) {
             $data = new Product;
-            $data = $data->selectImportant()                
+            $data = $data->selectImportant()
+                ->select(
+                    'id',
+                    'name',
+                    'code',
+                    'uom_name',
+                    'maintain_stock',
+                    'is_service',
+                    'is_retail',
+                    'sales_price',
+                    'description'
+                )
                 ->where('outlet_id', $req->outlet_id)
                 ->orderBy('name', 'ASC')
                 ->get();
-            $data->each(function($item) {
+            $data->each(function ($item) {
                 $item->setAppends([]);
             });
         }

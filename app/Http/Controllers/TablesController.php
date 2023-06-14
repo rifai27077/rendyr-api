@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TablesRequest;
 use App\Models\Tables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -121,6 +122,44 @@ class TablesController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    // store table (NEW)
+    public function newStore(TablesRequest $req)
+    {
+        // insert data
+        if (count($req->count_per_floor) > 0) {  // per floor
+            $tableCounter = 1;
+            foreach ($req->count_per_floor as $index => $countPerFloor) {
+                $i = 1;
+                while ($i <= intVal($countPerFloor)) {
+                    $table = new Tables;
+                    $table->outlet_id = $req->outlet_id;
+                    $table->name = "$req->name $tableCounter";
+                    $table->capacity = $req->people_number;
+                    $table->floor = "Lantai " . ($index + 1);
+                    $table->save();
+                    $i++;
+                    $tableCounter++;
+                }
+            }
+        } else {  // single floor
+            $i = 1;
+            while ($i <= $req->table_amount) {
+                $table = new Tables;
+                $table->outlet_id = $req->outlet_id;
+                $table->name = $req->name . ' ' . $i;
+                $table->capacity = $req->people_number;
+                $table->floor = "Lantai Utama";
+                $table->save();
+                $i++;
+            }
+        }
+        // return response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menambah Data'
+        ], 200);
     }
 
     // store table
