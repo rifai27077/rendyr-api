@@ -4,11 +4,13 @@ namespace App\Helpers;
 
 use App\Models\Billing;
 use App\Models\CompanyReferal;
+use App\Models\SubscriptionPackage;
 use App\Models\Outlet;
 use Carbon\Carbon;
 
 class BillingHelper
 {
+
     // get pending billing count by outlet id
     public static function getPendingBillingCount($outletId)
     {
@@ -21,13 +23,18 @@ class BillingHelper
     }
 
     // Get day between now and outlet end_date
-    public static function getEndDate($outletId, Outlet $outlet = null)
+    public static function getEndDate($outletId, $subscribe, Outlet $outlet = null)
     {
         if (!$outlet)
             $outlet = Outlet::select('end_date', 'active_period')->find($outletId);
-        $compareDate = strtotime($outlet->end_date) - strtotime(Carbon::now()->format('Y-m-d'));
-        $dayDiff = round($compareDate / (60 * 60 * 24));
-        return $dayDiff;
+        $outletEndDate = $outlet->end_date;
+        if ($subscribe)
+            return $outlet->active_period;
+        else {
+            $compareDate = strtotime($outletEndDate) - strtotime(Carbon::now()->format('Y-m-d'));
+            $dayDiff = round($compareDate / (60 * 60 * 24));
+            return $dayDiff;
+        }
     }
 
     // outlet subscribe payment status
@@ -58,32 +65,38 @@ class BillingHelper
     public static function outletStatus($outletId, Outlet $outlet = null)
     {
         $response = [];
-        if (!$outlet) {
+        if (!$outlet)
             $billing = Billing::select('id', 'workstate_id', 'subscription_package_id')
                 ->where([
                     ['outlet_id', $outletId],
                     ['workstate_id', 14]
-                ])
-                ->orderByDesc('created_at', 'DESC')
-                ->first();
-        } else {
+                ])->orderByDesc('created_at', 'DESC')->first();
+        else {
             $billing = $outlet->paidBilling->first();
         }
         $billing ? $subscribe = true : $subscribe = false;
-        $dayDiff = BillingHelper::getEndDate($outletId, $outlet);
-        if (!$subscribe) {
-            $message = '';
-            if ($dayDiff <= 0)
+        // get day to outlet end_date
+        $dayDiff = BillingHelper::getEndDate($outletId, $subscribe, $outlet);
+        if (!$subscribe) { // not subscribed
+            if ($dayDiff == 0) {
+                // $message = 'Masa coba gratis akan berakhir hari ini';
                 $message = 'Anda belum berlangganan';
+            } else if ($dayDiff < 0) {
+                // $message = 'Masa coba gratis sudah berakhir';
+                $message = 'Anda belum berlangganan';
+            } else {
+                // $message = 'Anda sedang dalam masa coba gratis dan tersisa ' . $dayDiff . ' Hari';
+                $message = '';
+            }
             $response = [
                 'status' => 'not-subscribe',
                 'day_diff' => $dayDiff,
                 'message' => $message,
                 'outlet_message' => 'Belum Berlangganan',
             ];
-        } else if ($subscribe) {
+        } else if ($subscribe) { // has subscribed      
             if ($dayDiff > 0) {
-                if ($billing->workstate_id == 12) {
+                if ($billing->workstate_id == 12) { // has pending billing
                     $response = [
                         'status' => 'unpaid',
                         'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
@@ -93,7 +106,16 @@ class BillingHelper
                         'workstate_id' => $billing->workstate_id,
                         'outlet_message' => 'Belum Berlangganan',
                     ];
-                } else if ($billing->workstate_id == 14) {
+                } else if ($billing->workstate_id == 13) { // unused for now
+                    $response = [
+                        'status' => 'paid',
+                        'message' => 'Harap Tunggu Admin Kasair Konfirmasi Pembayaran Anda',
+                        'day_diff' => $dayDiff,
+                        'package' => $billing->subscriptionPackage,
+                        'workstate_id' => $billing->workstate_id,
+                        'outlet_message' => 'Belum Berlangganan',
+                    ];
+                } else if ($billing->workstate_id == 14) { // subscribe done and running
                     $response = [
                         'status' => 'subscribe',
                         'message' => 'Voucher langganan anda tersisa ' . $dayDiff . ' hari',
