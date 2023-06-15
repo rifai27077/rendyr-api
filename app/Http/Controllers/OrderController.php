@@ -36,20 +36,19 @@ class OrderController extends Controller
     {
         $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->whereNull('source_input')
-            ->whereHas('orderDetails.product', function (Builder $query) {
-                $query->where('selling_type_id', 1);
-            })
             ->with(
                 'payment:order_id,user_id,user_name,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id',
                 'outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled',
                 'customer:id,name,email,address,phone',
                 'customer.membership:customer_id,id',
                 'membershipType:id,amount,max_amount,is_percent,name',
+                'orderDetails:order_id,product_id,product_name,quantity',
+                'orderDetails.product',
                 'orderTables.table:id,name',
                 'orderDelivery',
                 'orderPickup',
                 'orderService',
-                'orderReservation',
+                'orderReservation'
             );
         // filter periode
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
@@ -551,7 +550,10 @@ class OrderController extends Controller
     {
         $data = OrderDetail::whereHas('order', function (Builder $query) use ($orderId) {
             $query->where('id', $orderId);
-        })->has('product.productXProductMaterials')->get()->map(function (OrderDetail $item) {
+        })->with(
+            'product',
+            'product.productXProductMaterialsWithTrashed'
+        )->get()->transform(function (OrderDetail $item) {
             $arr = [];
             $isExpired = false;
             $expiredDate = null;
@@ -631,7 +633,8 @@ class OrderController extends Controller
             return collect($item)->forget('product')
                 ->forget('promo');
         });
-        return $data;
+        // response
+        return response()->json($data);
     }
 
     // get qr code
@@ -684,7 +687,7 @@ class OrderController extends Controller
                 'title' => 'success',
                 'message' => 'Berhasil Membatalkan Order!'
             ]);
-        });        
+        });
     }
 
     // Split Order
