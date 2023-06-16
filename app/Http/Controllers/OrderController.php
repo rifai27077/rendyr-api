@@ -677,9 +677,9 @@ class OrderController extends Controller
                 $payment->is_void = 1;
                 $payment->save();
                 foreach ($order->orderDetails as $orderDetail) {
+                    EmployeeCommissionHelper::void($orderDetail);
                     if ($orderDetail->product->maintain_stock == 1) {
-                        CashierHelper::restoreStock($orderDetail);
-                        EmployeeCommissionHelper::void($orderDetail);
+                        CashierHelper::restoreStock($orderDetail);                        
                     }
                 }
             }
