@@ -6,6 +6,7 @@ use App\Models\CommissionXProduct;
 use App\Models\EmployeeCommission;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use Carbon\Carbon;
 
 class EmployeeCommissionHelper
 {
@@ -93,7 +94,9 @@ class EmployeeCommissionHelper
                 'claim_amount' => 0,
                 'saldo' => $value->saldo + $feeAmount,
                 'order_workstate_id' => Constant::$ORDER_VOID,
-                'description' => 'Void Order'
+                'description' => 'Void Order',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
             ]);
         }
         if (count($arrInsert) > 0) EmployeeCommission::insert($arrInsert);
