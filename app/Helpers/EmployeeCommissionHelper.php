@@ -55,7 +55,7 @@ class EmployeeCommissionHelper
             $commissionAmount = $commissionXProduct->commission_amount ?? 0;
             if ($commissionXProduct != null) {
                 if ($commissionXProduct->is_percent == 1) {
-                    $amount = ($orderDetail->final_amount_after_quote - $orderDetail->tax_amount) / $orderDetail->quantity;
+                    $amount = ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) / $orderDetail->quantity;
                     $feeAmount = ($amount * ($commissionAmount / 100)) * ($orderDetail->quantity / $count);
                 } else {
                     $feeAmount = $commissionAmount * ($orderDetail->quantity / $count);
