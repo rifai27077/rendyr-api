@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TablesRequest;
 use App\Models\Tables;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -123,46 +125,47 @@ class TablesController extends Controller
         }
     }
 
-    // store table
-    public function store(Request $req)
+    // store
+    public function store(TablesRequest $req)
     {
-        // Validasi Data
-        $validator = $this->validation($req);
-
-        // Gagal
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-
-        try {
-
-            if ($req->has('floor') && $req->floor != '') {
-                for ($i = 1; $i <= $req->table_amount; $i++) {
-                    $table = new Tables;
-                    $table->outlet_id = $req->outlet_id;
-                    $table->name = $req->name . ' ' . $i;
-                    $table->floor = $req->floor;
-                    $table->save();
-                }
-            } else {
-                for ($i = 1; $i <= $req->table_amount; $i++) {
-                    $table = new Tables;
-                    $table->outlet_id = $req->outlet_id;
-                    $table->name = $req->name . ' ' . $i;
-                    $table->floor = "Lantai Utama";
-                    $table->save();
+        $arrInsert = [];
+        if ($req->has('count_per_floor') && count($req->count_per_floor) > 0) {  // per floor
+            $tableCounter = 1;
+            foreach ($req->count_per_floor as $index => $countPerFloor) {
+                $i = 1;
+                while ($i <= intVal($countPerFloor)) {
+                    array_push($arrInsert, [
+                        'outlet_id' => $req->outlet_id,
+                        'name' => "$req->name $tableCounter",
+                        'capacity' => $req->people_number,
+                        'floor' => "Lantai " . ($index + 1),
+                        'created_at' => Carbon::now(),
+                        'updated_at' => Carbon::now()
+                    ]);
+                    $i++;
+                    $tableCounter++;
                 }
             }
-
-
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Berhasil Menambah Data'
-            ], 200);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        } else {  // single floor
+            $i = 1;
+            while ($i <= $req->table_amount) {
+                array_push($arrInsert, [
+                    'outlet_id' => $req->outlet_id,
+                    'name' => "$req->name $i",
+                    'capacity' => $req->people_number,
+                    'floor' => "Lantai Utama",
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
+                $i++;
+            }
         }
+        if (count($arrInsert) > 0) Tables::insert($arrInsert);
+        // return response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menambah Data'
+        ], 200);
     }
 
     public function update(Request $req, $id)

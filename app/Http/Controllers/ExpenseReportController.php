@@ -10,6 +10,7 @@ use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
 
 class ExpenseReportController extends Controller
@@ -57,12 +58,17 @@ class ExpenseReportController extends Controller
 
     public function otherExpense($id, $dateStart, $dateEnd, $expenseCategoryId)
     {
-
         $data = Expense::with('expenseCategory')
-            ->where('expense_category_id', $expenseCategoryId)
-            ->where('outlet_id', $id)
-            ->whereBetween('created_at', [$dateStart, $dateEnd])->get();
-
+            ->leftJoin('payment_methods', function ($join) {
+                $join->on('payment_methods.id', '=', 'expenses.fund_resource');
+            })
+            ->selectRaw('expenses.*, COALESCE(payment_methods.name, "Cash") AS payment_method_name')
+            ->where([
+                ['expenses.expense_category_id', $expenseCategoryId],
+                ['expenses.outlet_id', $id]
+            ])
+            ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])
+            ->get();
         return $data;
     }
 
@@ -153,7 +159,23 @@ class ExpenseReportController extends Controller
         //     ->where('expenses.expense_category_id', 6)
         //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd]);
 
-        $electronic = Expense::selectRaw('expenses.explanation as name, expenses.amount as total, expense_categories.name as category, expenses.description as deskripsi')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
+        $electronic = Expense::selectRaw('
+            expenses.explanation as name,
+            expenses.fund_resource as fund_resource,
+            expenses.amount as total,
+            expenses.description as deskripsi,
+            expense_categories.name as category,
+            COALESCE(payment_methods.name, "Cash") AS payment_method_name
+        ')
+            ->join(
+                'expense_categories',
+                'expense_categories.id',
+                '=',
+                'expenses.expense_category_id'
+            )
+            ->leftJoin('payment_methods', function ($join) {
+                $join->on('payment_methods.id', '=', 'expenses.fund_resource');
+            })
             ->where('expenses.outlet_id', $id)
             // ->groupBy('expenses.expense_category_id')
             ->whereBetween('expenses.expense_date', [$dateStart, $dateEnd])
@@ -481,7 +503,6 @@ class ExpenseReportController extends Controller
             // } 
             // else 
             if ($nameCategory == "semua") {
-
                 return DataTables::of($this->showAll($id, $dateStart, $dateEnd))
                     ->addIndexColumn()
                     ->addColumn('name', function ($data) {
@@ -494,15 +515,13 @@ class ExpenseReportController extends Controller
                         return $data->category;
                     })
                     ->addColumn('total', function ($data) {
-                        $dataAmount =  number_format($data->total);
+                        $dataAmount = number_format($data->total);
                         return $dataAmount;
                     })
                     ->make(true);
             } else {
                 $getCategory = ExpenseCategory::where('name', 'LIKE', "%$nameCategory%")->where('outlet_id', $id)->first();
-
                 $category = $getCategory->id;
-                // dd($category);
                 return DataTables::of($this->otherExpense($id, $dateStart, $dateEnd, $category))
                     ->addIndexColumn()
                     ->editColumn('created_at', function ($data) {
@@ -518,14 +537,12 @@ class ExpenseReportController extends Controller
                         return $data->expenseCategory->name;
                     })
                     ->addColumn('total_amount', function ($data) {
-                        $dataAmount =  number_format($data->amount);
+                        $dataAmount = number_format($data->amount);
                         return $dataAmount;
                     })
-
                     ->make(true);
             }
         } catch (\Exception $e) {
-
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -537,11 +554,7 @@ class ExpenseReportController extends Controller
         try {
 
             $table = null;
-            // if ($req->category == ) {
-            //     $table = CashFlow::where('is_debit', 0);
-            // } else 
-            $req->category = str_replace("%20", " ", $req->category);
-
+            request()->merge(['category' => str_replace("%20", " ", $req->category)]);
             if ($req->category == "Stok Material") {
                 $table = new Po;
             } else if ($req->category == "Penggajian") {

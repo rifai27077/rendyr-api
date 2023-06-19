@@ -166,7 +166,7 @@ class CashierController extends Controller
             else
                 $paymentMethod = PaymentMethod::whereId($req->payment_method_id)->first();
             $workstate = Workstate::whereId(Constant::$ORDER_PAID)->first();
-            if ($req->order_type_id == 0) $req->order_type_id = 1;
+            if ($req->order_type_id == 0) $req->merge(['order_type_id' => 1]);
             // store order
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
@@ -179,7 +179,7 @@ class CashierController extends Controller
             $order->order_type_id = $req->order_type_id;
             $order->code = CashierHelper::generateCode($req);
             if ($req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
-                $order->number = $req->order_number;                
+                $order->number = $req->order_number;
             if ($req->has('custom_date') && $req->custom_date != '') {
                 $time = date('H:i:s');
                 $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
@@ -193,7 +193,10 @@ class CashierController extends Controller
             $order->coupon_name = $coupon->name;
             $order->total_amount = $req->total;
             $order->final_amount = $req->final_total_after_tax;
-            $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            if ($req->is_quote == 0)
+                $order->final_amount_after_quote = $order->final_amount;
+            else
+                $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
             $order->is_quote = $req->has('is_quote') ? $req->is_quote : 0;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
@@ -295,6 +298,11 @@ class CashierController extends Controller
             $order->referal_discount_amount = $req->referal_code_discount;
             $order->total_amount = $req->total;
             $order->final_amount = $req->final_total_after_tax;
+            if ($req->is_quote == 0)
+                $order->final_amount_after_quote = $order->final_amount;
+            else
+                $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            $order->is_quote = $req->is_quote;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
             $order->tax_amount = $req->has('tax_amount') ? $req->tax_amount : 0;
@@ -363,7 +371,7 @@ class CashierController extends Controller
         return DB::transaction(function () use ($req) {
             $coupon = Coupon::whereId($req->coupon_id)->first();
             $workstate = Workstate::whereId(1)->first();
-            if ($req->order_type_id == 0) $req->order_type_id = 1;
+            if ($req->order_type_id == 0) $req->merge(['order_type_id' => 1]);
             // store orders
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
@@ -385,7 +393,10 @@ class CashierController extends Controller
             $order->coupon_name = $req->coupon_name;
             $order->total_amount = $req->total;
             $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
-            $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            if ($req->is_quote == 0)
+                $order->final_amount_after_quote = $order->final_amount;
+            else
+                $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
             $order->is_quote = $req->has('is_quote') ? $req->is_quote : 0;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;
@@ -441,7 +452,7 @@ class CashierController extends Controller
         return DB::transaction(function () use ($req) {
             $coupon = Coupon::whereId(1)->first();
             $workstate = Workstate::whereId(1)->first();
-            if ($req->order_type_id == 0) $req->order_type_id = 1;
+            if ($req->order_type_id == 0) $req->merge(['order_type_id' => 1]);
             // store orders
             $order = Order::findOrFail($req->order_id);
             $order->outlet_id = $req->outlet_id;
@@ -462,7 +473,10 @@ class CashierController extends Controller
             $order->coupon_name = $req->coupon_name;
             $order->total_amount = $req->total;
             $order->final_amount = $order->final_amount = $req->tax_amount == 0 ? $order->total_amount : $req->final_total_after_tax;
-            $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
+            if ($req->is_quote == 0)
+                $order->final_amount_after_quote = $order->final_amount;
+            else
+                $order->final_amount_after_quote = $req->has('quoted_final_total_after_tax') ? $req->quoted_final_total_after_tax : $req->final_total_after_tax;
             $order->is_quote = $req->has('is_quote') ? $req->is_quote : 0;
             $order->total_promo_amount = $req->total_promo_amount;
             $order->membership_discount_amount = $req->membership_discount;

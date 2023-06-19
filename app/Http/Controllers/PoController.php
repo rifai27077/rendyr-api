@@ -1345,6 +1345,7 @@ class PoController extends Controller
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
             $po->product_material_id = $req->product_material_id;
+            $po->payment_method_id = $req->payment_method_id;
             $po->supplier_id = $req->has('supplier_id') ? $req->supplier_id : null;
             $po->is_consignment = $req->has('is_consignment') ? $req->is_consignment : 0;
             $po->po_number = $req->has('po_number') ? $req->po_number : '';
@@ -1382,6 +1383,7 @@ class PoController extends Controller
                 $po->outlet_id = $req->outlet_id;
                 $po->product_material_id = $item->id;
                 $po->supplier_id = $req->has('supplier_id') ? $req->supplier_id : null;
+                $po->payment_method_id = $req->payment_method_id;
                 $po->is_consignment = $req->has('is_consignment') ? $req->is_consignment : 0;
                 $po->po_number = $req->has('po_number') ? $req->po_number : '';
                 $po->po_date = $req->po_date;

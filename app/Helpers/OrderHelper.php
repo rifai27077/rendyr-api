@@ -6,8 +6,6 @@ use App\Models\Order;
 
 class OrderHelper
 {
-
-    // get simple order detail items
     public static function getOrderItems(Order $order): array
     {
         $orderItems = [];
@@ -20,5 +18,4 @@ class OrderHelper
         }
         return $orderItems;
     }
-
 }

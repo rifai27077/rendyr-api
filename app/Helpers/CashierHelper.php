@@ -2,7 +2,6 @@
 
 namespace App\Helpers;
 
-use App\Models\CommissionXEmployee;
 use App\Models\Quotation;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -18,8 +17,6 @@ use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\ProductXProductMaterial;
 use App\Models\Tables;
-use App\Models\Customer;
-use App\Models\EmployeeCommission;
 use App\Models\Invoice;
 use App\Models\MarketingFeeHistory;
 use App\Models\Membership;
@@ -34,29 +31,6 @@ use Intervention\Image\ImageManagerStatic as Image;
 
 class CashierHelper
 {
-
-    // store new customer - TODO check functionality
-    public static function storeNewCustomer($req, $data, $orderId, $purpose)
-    {
-        if ($purpose == 'update') {
-            $customer = Customer::find($req->customer_id);
-        } else {
-            $customer = new Customer;
-        }
-        $customer->outlet_id = $req->outlet_id;
-        $customer->name = $data['customer_name'];
-        $customer->phone = $data['customer_phone'];
-        if (array_key_exists('customer_email', $data)) $customer->email = $data['customer_email'];
-        if (array_key_exists('customer_address', $data)) $customer->address = $data['customer_address'];
-        $customer->save();
-        $order = Order::find($orderId);
-        if ($order) {
-            $order->customer_id = $customer->id;
-            $order->customer_name = $customer->name;
-            $order->save();
-        }
-    }
-
     // store order table
     public static function storeOrderTable($data, $orderId, $outletId, $purpose, $selfService = false)
     {
@@ -143,7 +117,7 @@ class CashierHelper
         $service->save();
         // create new customer based on inserted data
         if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1) {
-            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
+            CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
         }
     }
 
@@ -193,7 +167,7 @@ class CashierHelper
         $delivery->save();
         // create new customer based on inserted data
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
+            CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
         }
     }
 
@@ -226,7 +200,7 @@ class CashierHelper
         $reservation->save();
         // create new customer based on inserted data
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            CashierHelper::storeNewCustomer($req, $data, $orderId, $purpose);
+            CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
         }
     }
 
@@ -304,7 +278,7 @@ class CashierHelper
         $pickup->save();
         // create new customer based on inserted data
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
-            CashierHelper::storeNewCustomer($req, $data, $orderId, $isUpdate ? 'update' : '');
+            CustomerHelper::storeFromOrder($req, $data, $orderId, $isUpdate ? 'update' : '');
         }
         // insert delivery data
         if (array_key_exists('is_delivery', $data) && $data['is_delivery'] == 1) {
@@ -533,40 +507,11 @@ class CashierHelper
                 $orderDetail->save();
                 // employee commission (if enabled)
                 if ($orderDetail->is_employee_commission == 1 && $purpose == 'checkout') {
-                    $employeeCount = count($item['employees']);
-                    // insert to `employee_commissions` table
-                    foreach ($item['employees'] as $value) {
-                        $commissionXEmployee = CommissionXEmployee::where('employee_id', $value['id'])->first();
-                        $employeeAmount = $commissionXEmployee->commission_amount ?? 0;
-                        if ($commissionXEmployee != null) {
-                            if ($commissionXEmployee->is_percent == 1) {
-                                $feeAmount = ($orderDetail->amount * $employeeAmount / 100) * $item['quantity'] / $employeeCount;
-                            } else {
-                                $feeAmount = $employeeAmount * $item['quantity'] / $employeeCount;
-                            }
-                            $commission = new EmployeeCommission();
-                            // get employee latest fee total (saldo)
-                            $latestSaldo = EmployeeCommission::where([
-                                ['user_id', $value['id']],
-                                ['order_workstate_id', 2]
-                            ])->orderBy('created_at', 'DESC')
-                                ->first()->saldo ?? 0;
-                            $commission->outlet_id = $req->outlet_id;
-                            $commission->user_id = $value['id'];
-                            $commission->order_detail_id = $orderDetail->id;
-                            $commission->fee_amount = $feeAmount;
-                            $commission->claim_amount = 0;
-                            $commission->saldo = $latestSaldo + $feeAmount;
-                            $commission->order_workstate_id = $order->workstate_id;
-                            $commission->save();
-                        }
-                    }
+                    EmployeeCommissionHelper::storeFromOrder($order, $orderDetail);
                 }
                 $sumQuantity += $item['quantity'];
                 $item['manage_stock'] == 1 ? $countStock = true : $countStock = false;
-                // if checkout
                 if ($purpose == 'checkout') {
-                    // count stock
                     if ($countStock) {
                         CashierHelper::countStock($item);
                         StockJournalHelper::storeFromOrderDetail($orderDetail);

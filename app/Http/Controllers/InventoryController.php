@@ -53,7 +53,8 @@ class InventoryController extends Controller
             ->orderColumn('stock_with_uom', function ($query, $order) {
                 $query->reorder('quantity', $order);
             })
-            ->orderColumn('unit_price', function ($query, $order) {            $query->getQuery()->orders = [];
+            ->orderColumn('unit_price', function ($query, $order) {
+                $query->getQuery()->orders = [];
                 $query->reorder('unit_price', $order);
             })
             ->make(true);
@@ -76,7 +77,11 @@ class InventoryController extends Controller
     // product / product material history datatable
     public function materialHistory(Request $req, $productMaterialId)
     {
-        $data = StockJournal::where([
+        $data = StockJournal::with(
+            'productMaterial',
+            'productMaterial.uom',
+            'po:id,payment_method_id,description'
+        )->where([
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['product_material_id', $productMaterialId]
         ]);
@@ -101,7 +106,7 @@ class InventoryController extends Controller
                 if (fmod($data->quantity, 2) != 0.00) return number_format($data->quantity, 2);
                 else return intval($data->quantity);
             })
-            ->addColumn('last_id', function ($data) use($lastId) {
+            ->addColumn('last_id', function ($data) use ($lastId) {
                 if ($lastId) return $lastId->id;
                 return $data->id;
             })
@@ -128,10 +133,6 @@ class InventoryController extends Controller
                 $query->getQuery()->orders = [];
                 $query->orderBy('quantity', $order);
             })
-            ->orderColumn('created_at', function ($query, $order) {
-                $query->getQuery()->orders = [];
-                $query->orderBy('created_at', $order);
-            })
             ->orderColumn('status', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('in_out', $order);
@@ -146,5 +147,4 @@ class InventoryController extends Controller
             })
             ->make(true);
     }
-
 }
