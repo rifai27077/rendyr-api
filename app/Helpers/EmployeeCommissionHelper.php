@@ -58,10 +58,7 @@ class EmployeeCommissionHelper
             $arrFeeAmount = [];
             foreach ($commissionXProducts as $commissionXProduct) {
                 if ($commissionXProduct->is_percent == 1) {
-                    if ($orderDetail->is_quote == 0)
-                        $amount = ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity)) / $orderDetail->quantity;
-                    else
-                        $amount = ($orderDetail->final_amount_after_quote - $orderDetail->tax_amount) / $orderDetail->quantity; // TODO : perlu di test
+                    $amount = OrderDetailHelper::getProductAmount($orderDetail);
                     $feeAmount = ($amount * ($commissionXProduct->commission_amount / 100)) * ($orderDetail->quantity / $count);
                 } else {
                     $feeAmount = $commissionXProduct->commission_amount * ($orderDetail->quantity / $count);
