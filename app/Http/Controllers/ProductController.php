@@ -60,6 +60,13 @@ class ProductController extends Controller
         if ($req->has('users') && $req->users != '') {
             $data = $data->whereDoesntHave('commissionXEmployee', function (Builder $query) use ($req) {
                 $query->whereIn('employee_id', $req->users);
+                if ($req->has('commission_id') && $req->commission_id != '')
+                    $query = $query->where('commission_x_employee.commission_id', '!=', $req->commission_id);
+            });
+        }
+        if ($req->has('commission_id') && $req->commission_id != '' && !$req->has('purpose')) {
+            $data = $data->whereDoesntHave('commissionXProducts', function (Builder $query) use ($req) {
+                $query->where('commission_id', '!=', $req->commission_id);
             });
         }
         if ($req->has('onlineResellers') && $req->onlineResellers != '') {

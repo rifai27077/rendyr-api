@@ -61,25 +61,30 @@ class UserController extends Controller
     // Index Page
     public function index(Request $req)
     {
-        $excepts = [$req->user_id, 2];
         $data = User::where([
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['is_owner', 0]
-        ])->whereNotIn('id', $excepts);
-        // filter date
-        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
+        ]);
+        $excepts = [$req->user_id, 2];
+        if ($req->has('excepts') && $req->excepts != '')
+            $excepts = array_merge($req->excepts, $excepts);
+        $data = $data->whereNotIn('id', $excepts);
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
             $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
-        }
-        if ($req->has('excepts') && $req->excepts != '') {
-            $data = $data->whereNotIn('id', $req->excepts);
-        }
         if ($req->has('products') && $req->products != '') {
             $data = $data->whereDoesntHave('commissionXProduct', function (Builder $query) use ($req) {
                 $query->whereIn('product_id', $req->products);
+                if ($req->has('commission_id') && $req->commission_id != '')
+                    $query = $query->where('commission_x_product.commission_id', '!=', $req->commission_id);
             });
         }
+        if ($req->has('commission_id') && $req->commission_id != '' && !$req->has('purpose'))
+            $data = $data->whereDoesntHave('commissionXEmployees', function (Builder $query) use ($req) {
+                $query->where('commission_id', '!=', $req->commission_id);
+            });
         // return datatable
-        return DataTables::of($data->orderBy('created_at', 'DESC')->get())
+        $data = $data->orderBy('created_at', 'DESC')->get();
+        return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('user_role_name', function ($data) {
                 return $data->userXRole->role->name ?? '';
