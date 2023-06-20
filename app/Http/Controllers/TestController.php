@@ -14,12 +14,10 @@ class TestController extends Controller
 {
     public function index(Request $req)
     {
-        $outletId = 1050;        
-        EmployeeCommission::where([
-            ['outlet_id', $outletId]
-        ])->chunkById(200, function ($items) {
+        $outletId = 1050;
+        EmployeeCommission::where('outlet_id', $outletId)->chunkById(200, function ($items) {
             foreach ($items as $key => $item) {
-                $balance = $item->fee_amount;
+                $balance = 0;
                 if ($key > 0)
                     $balance = EmployeeCommission::select('saldo')->where([
                         ['user_id', $item->user_id],
