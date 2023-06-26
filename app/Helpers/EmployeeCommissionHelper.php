@@ -15,7 +15,7 @@ class EmployeeCommissionHelper
     {
         $balance = EmployeeCommission::select('saldo')
             ->where('user_id', $userId)
-            ->orderBy('created_at', 'DESC')
+            ->orderBy('id', 'DESC')
             ->first()
             ->saldo ?? 0;
         return $balance;
