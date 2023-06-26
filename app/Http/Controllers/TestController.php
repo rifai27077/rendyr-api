@@ -9,7 +9,7 @@ class TestController extends Controller
 {
     public function index(Request $req)
     {
-        return response()->json(['message' => 'Nothing to see here']);
+        return response()->json(['message' => 'hello world']);
     }
 
     public function testSendWaAfterRegister($outlet_id)

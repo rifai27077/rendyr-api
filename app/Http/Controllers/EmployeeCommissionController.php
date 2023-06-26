@@ -55,7 +55,8 @@ class EmployeeCommissionController extends Controller
     {
         $data = User::where([
             ['outlet_id', $req->outlet_id],
-            ['is_owner', '!=', 1]
+            ['is_owner', '!=', 1],
+            ['id', '!=', 2]
         ])->orderBy('created_at', 'DESC')->get();
         return DataTables::of($data)
             ->addIndexColumn()
