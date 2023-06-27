@@ -217,7 +217,7 @@ class ProductController extends Controller
             ->with(
                 'contentProductBundle:id,parent_product_id,content_product_id,content_product_name,quantity',
                 'productCategory:id,name',
-            );
+            )->where('outlet_id', $req->outlet_id);
         if ($req->has('search') && $req->search != '')
             $data = $data->where(function ($query) use ($req) {
                 $query->where('products.name', 'like', "%$req->search%")
