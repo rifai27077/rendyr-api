@@ -26,8 +26,10 @@ class ProductCategoryController extends Controller
     public function fetch(Request $req)
     {
         $data = ProductCategory::select('id', 'name', 'description')
-            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
-        return response()->json($data);
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where('name', 'like', "%$req->search%");
+        return response()->json($data->get());
     }
 
     // fetch name
