@@ -631,6 +631,7 @@ $api->version('v1', function ($api) {
             // productcategorycontroller
             $api->get('/product-categories', 'ProductCategoryController@index');
             $api->get('/product-categories/fetch', 'ProductCategoryController@fetch');
+            $api->get('/product-categories/fetch-paging', 'ProductCategoryController@fetchPaging');
             $api->get('/product-categories/fetch-name', 'ProductCategoryController@fetchName');
             $api->get('/product-category/{id}', 'ProductCategoryController@get');
             $api->post('/product-category', 'ProductCategoryController@store');
