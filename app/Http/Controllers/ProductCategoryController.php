@@ -35,7 +35,7 @@ class ProductCategoryController extends Controller
             ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         if ($req->has('search') && $req->search != '')
             $data = $data->where('name', 'like', "%$req->search%");
-        $count = $data->count();        
+        $count = $data->count();
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->orderBy('created_at', 'DESC')

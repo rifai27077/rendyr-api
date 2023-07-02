@@ -224,7 +224,7 @@ class ProductController extends Controller
                     ->orWhere('products.code', 'like', "%$req->search%");
             });
         if ($req->has('category_id') && $req->category_id != '')
-            $data = $data->whereIn('products.product_category_id', $req->category_id);
+            $data = $data->whereIn('products.product_category_id', json_decode($req->category_id, true));
         $data = $data->orderBy('products.created_at', 'ASC');
         $count = $data->count();
         if ($req->has('paginate') && $req->paginate == "true") {
