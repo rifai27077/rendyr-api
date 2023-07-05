@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Helpers\AlatWaHelper;
 use App\Helpers\Constant;
 use App\Helpers\EmployeeCommissionHelper;
+use App\Helpers\OrderDetailHelper;
+use App\Models\CommissionXEmployee;
+use App\Models\CommissionXProduct;
 use App\Models\EmployeeCommission;
+use App\Models\Order;
 use App\Models\OrderDetail;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -19,18 +23,77 @@ class TestController extends Controller
 
     public function fixData()
     {
-        $orderDetail = OrderDetail::find(264365);
-        $this->void($orderDetail);
-        OrderDetail::where('id', 264365)->update(['employees_id' => '[{"id":1409}]']);
-        $orderDetail = OrderDetail::find(264365);
-        EmployeeCommissionHelper::storeFromOrder($orderDetail->order, $orderDetail);
-        // second process
-        $orderDetails = OrderDetail::whereIn('id', [263140, 263141]);
-        $orderDetails->update(['employees_id' => '[{"id":1410}]']);
-        foreach ($orderDetails->get() as $item) {
-            EmployeeCommissionHelper::storeFromOrder($item->order, $item);
-        }
+        $orderDetail = OrderDetail::find(262653);
+        $this->partialVoid($orderDetail, 1408);
+        OrderDetail::where('id', 262653)->update(['employees_id' => '[{"id":1411},{"id":1409}]']);
+        $orderDetail = OrderDetail::find(262653);
+        $this->partialInsert($orderDetail->order, $orderDetail, 1411);
         return response()->json(['message' => 'successfull']);
+    }
+
+    public function partialInsert(Order $order, OrderDetail $orderDetail, $userId)
+    {
+        $employees = json_decode($orderDetail->employees_id, true);
+        $count = count($employees);
+        $commissionIds = CommissionXEmployee::select('commission_id')->where('employee_id', $userId)->pluck('commission_id');
+        $commissionXProducts = CommissionXProduct::select('commission_amount', 'is_percent')
+            ->whereIn('commission_id', $commissionIds)
+            ->where('product_id', $orderDetail->product_id)
+            ->get();
+        $arrFeeAmount = [];
+        foreach ($commissionXProducts as $commissionXProduct) {
+            if ($commissionXProduct->is_percent == 1) {
+                $amount = OrderDetailHelper::getProductAmount($orderDetail);
+                $feeAmount = ($amount * ($commissionXProduct->commission_amount / 100)) * ($orderDetail->quantity / $count);
+            } else {
+                $feeAmount = $commissionXProduct->commission_amount * ($orderDetail->quantity / $count);
+            }
+            array_push($arrFeeAmount, $feeAmount);
+        }
+        if (count($arrFeeAmount) > 0) {
+            $feeAmount = max($arrFeeAmount);
+            $commission = new EmployeeCommission();
+            $balance = EmployeeCommissionHelper::getUserBalance($userId);
+            $commission->outlet_id = $order->outlet_id;
+            $commission->user_id = $userId;
+            $commission->order_detail_id = $orderDetail->id;
+            $commission->fee_amount = $feeAmount;
+            $commission->claim_amount = 0;
+            $commission->saldo = $balance + $feeAmount;
+            $commission->order_workstate_id = $order->workstate_id;
+            $commission->save();
+        }
+    }
+
+    public function partialVoid(OrderDetail $orderDetail, $userId)
+    {
+        $employeeCommissions = EmployeeCommission::select('outlet_id', 'user_id', 'order_detail_id', 'fee_amount', 'saldo')
+            ->where([
+                ['order_detail_id', $orderDetail->id],
+                ['user_id', $userId]
+            ])
+            ->get()
+            ->transform(function ($item) {
+                $item->saldo = EmployeeCommissionHelper::getUserBalance($item->user_id);
+                return $item;
+            });
+        $arrInsert = [];
+        foreach ($employeeCommissions as $value) {
+            $feeAmount = $value->fee_amount * -1;
+            array_push($arrInsert, [
+                'outlet_id' => $value->outlet_id,
+                'user_id' => $value->user_id,
+                'order_detail_id' => $value->order_detail_id,
+                'fee_amount' => $feeAmount,
+                'claim_amount' => 0,
+                'saldo' => $value->saldo + $feeAmount,
+                'order_workstate_id' => Constant::$ORDER_VOID,
+                'description' => 'Kesalahan input komisi',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ]);
+        }
+        if (count($arrInsert) > 0) EmployeeCommission::insert($arrInsert);
     }
 
     public function void(OrderDetail $orderDetail)
