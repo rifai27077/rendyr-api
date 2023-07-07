@@ -23,11 +23,14 @@ class TestController extends Controller
 
     public function fixData()
     {
-        $orderDetail = OrderDetail::find(262653);
-        $this->partialVoid($orderDetail, 1408);
-        OrderDetail::where('id', 262653)->update(['employees_id' => '[{"id":1411},{"id":1409}]']);
-        $orderDetail = OrderDetail::find(262653);
-        $this->partialInsert($orderDetail->order, $orderDetail, 1411);
+        $orderDetail = OrderDetail::find(265795);
+        $orderDetail->employees_id = '[{"id":1411}]';
+        $orderDetail->save();
+        EmployeeCommissionHelper::storeFromOrder($orderDetail->order, $orderDetail);
+        $orderDetail = OrderDetail::find(265796);
+        $orderDetail->employees_id = '[{"id":1411}]';
+        $orderDetail->save();
+        EmployeeCommissionHelper::storeFromOrder($orderDetail->order, $orderDetail);
         return response()->json(['message' => 'successfull']);
     }
 
