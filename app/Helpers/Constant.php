@@ -4,13 +4,16 @@ namespace App\Helpers;
 
 class Constant
 {
-
     // order time filter
     public static $ORDER_TODAY = 1;
     public static $ORDER_YESTERDAY = 2;
     public static $ORDER_THIS_WEEK = 3;
     public static $ORDER_THIS_MONTH = 4;
     public static $ORDER_CUSTOM_CALENDAR = 5;
+
+    // time range
+    public static $MONTHLY = 1;
+    public static $ANNUAL = 2;
 
     // table invoices status & delivery_status
     public static $INVOICE_UNPAID = 0;
@@ -81,5 +84,4 @@ class Constant
 
     // pickup order default image
     public static $PICKUP_DEFAULT_FILEPATH = "kasair/image/pickup-list/default-image.svg";
-
 }

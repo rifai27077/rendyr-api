@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Constant;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Carbon\CarbonPeriod;
+use DateInterval;
+use DateTime;
+use Illuminate\Support\Facades\DB;
 
 class OrderDetailController extends Controller
 {
-
-    // get by product id
     public function getDataTableByProductId(Request $req, $productId)
     {
         $data = OrderDetail::with('order:id,code,customer_name')->where([
@@ -55,7 +57,6 @@ class OrderDetailController extends Controller
             ->make(true);
     }
 
-    // get graphic by product id
     public function getGraphicByProductId(Request $req, $productId)
     {
         $data = OrderDetail::with('order')->where([
@@ -68,7 +69,6 @@ class OrderDetailController extends Controller
         return response()->json($data);
     }
 
-    // general product annual
     public function generalGraphicYear(Request $req)
     {
         $data = OrderDetail::with('order')->where([
@@ -79,7 +79,6 @@ class OrderDetailController extends Controller
         return response()->json($data);
     }
 
-    // general product monthly
     public function generalGraphicMonth(Request $req)
     {
         $data = OrderDetail::with('order')->where([
@@ -90,7 +89,6 @@ class OrderDetailController extends Controller
         return response()->json($data);
     }
 
-    // general product category monthly
     public function generalGraphicCategoryMonth(Request $req)
     {
         $data = Order::selectRaw('
@@ -111,7 +109,6 @@ class OrderDetailController extends Controller
         return response()->json($data);
     }
 
-    // general product category
     public function generalGraphicCategory(Request $req)
     {
         $data = Order::selectRaw('
@@ -132,7 +129,6 @@ class OrderDetailController extends Controller
         return response()->json($data);
     }
 
-    // graphic by product id monthly
     public function graphicByProductIdMonth(Request $req, $productId)
     {
         $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->subDays(30))
@@ -160,7 +156,6 @@ class OrderDetailController extends Controller
         return response()->json($data);
     }
 
-    // graphic by product id annual
     public function graphicByProductIdYear(Request $req, $productId)
     {
         $periodes = CarbonPeriod::create(Carbon::now()->subDays(365)->format('Y-m-d'), '1 month', Carbon::now()->format('Y-m-d'));
@@ -211,4 +206,106 @@ class OrderDetailController extends Controller
         return response()->json($data);
     }
 
+    public function getAndroidGraphicNew(Request $req)
+    {
+        $dates = [];
+        $startDate = new DateTime();
+        $i = 0;
+        while ($i < 31) {
+            $date = $startDate->format('Y-m-d');
+            $dates[] = $date;
+            $startDate->sub(new DateInterval('P1D'));
+            $i++;
+        }
+        $dates = array_reverse($dates);
+        $result = [];
+        $query = OrderDetail::select(
+            'id',
+            'order_id',
+            'product_id',
+            'product_name',
+            'quantity',
+            'final_amount',
+            DB::raw('DATE(created_at) as date')
+        )->where('outlet_id', $req->outlet_id);
+        if ($req->has('time_range') && $req->time_range != '') {
+            if ($req->time_range == Constant::$MONTHLY)
+                $query = $query->whereBetween('created_at', [
+                    Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),
+                    Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
+                ]);
+            else if ($req->time_range == Constant::$ANNUAL)
+                $query = $query->whereBetween('created_at', [
+                    Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),
+                    Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
+                ]);
+        }
+        $data = $query->get();
+        $products = $query->select('product_id', 'product_name')->groupBy('product_id')->get();
+        foreach ($products as $product) {
+            $items = [];
+            foreach ($dates as $date) {
+                $amounts = $data->where('date', $date)->where('product_id', $product['product_id'])->pluck('final_amount');
+                array_push($items, ['date' => $date, 'amount' => array_sum($amounts->toArray())]);
+            }
+            array_push($result, [
+                'name' => $product['product_name'],
+                'items' => $items
+            ]);
+        }
+        return response()->json($result, 200);
+    }
+
+    public function getAndroidGraphic(Request $req)
+    {
+        $dates = [];
+        $startDate = new DateTime();
+        $i = 0;
+        while ($i < 30) {
+            $date = $startDate->format('Y-m-d');
+            $dates[] = $date;
+            $startDate->sub(new DateInterval('P1D'));
+            $i++;
+        }
+        $result = [];
+        $query = OrderDetail::select(
+            'id',
+            'order_id',
+            'product_id',
+            'product_name',
+            'quantity',
+            'final_amount',
+            DB::raw('DATE(created_at) as date')
+        )->where('outlet_id', $req->outlet_id);
+        if ($req->has('time_range') && $req->time_range != '') {
+            if ($req->time_range == Constant::$MONTHLY)
+                $query = $query->whereBetween('created_at', [
+                    Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),
+                    Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
+                ]);
+            else if ($req->time_range == Constant::$ANNUAL)
+                $query = $query->whereBetween('created_at', [
+                    Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),
+                    Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
+                ]);
+        }
+        $data = $query->get();
+        $productNames = $query->select('product_id', 'product_name')->groupBy('product_id')->get();
+        foreach ($dates as $date) {
+            $values = $data->where('date', $date)->values()->map(function ($item) {
+                return [
+                    'id' => $item['product_id'],
+                    'amount' => $item['final_amount']
+                ];
+            });
+            array_push($result, [
+                'date' => $date,
+                'value' => $values
+            ]);
+        }
+        return response()->json([
+            'products' => $productNames,
+            'result' => $result
+        ], 200);
+    }
 }
