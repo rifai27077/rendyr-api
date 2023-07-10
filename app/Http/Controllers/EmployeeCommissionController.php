@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\EmployeeCommissionHelper;
 use App\Helpers\OrderDetailHelper;
 use App\Models\EmployeeCommission;
 use App\Models\User;
@@ -146,14 +147,9 @@ class EmployeeCommissionController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
-        $claimAmount = str_replace(['.', ','], ['', ''], $req->claim_amount);
-        // $saldoBefore = EmployeeCommission::where('outlet_id', $req->outlet_id)->orderBy('id', 'DESC')->first()->saldo ?? 0;
-        $saldoBefore = EmployeeCommission::where([
-            ['user_id', $userId],
-            ['outlet_id', $req->outlet_id],
-            ['order_workstate_id', 2]
-        ])->orderBy('created_at', 'DESC')->first()->saldo ?? 0;
-        if ($claimAmount > $saldoBefore) {
+        $claimAmount = str_replace(['.', ','], ['', ''], $req->claim_amount);        
+        $balance = EmployeeCommissionHelper::getUserBalance($userId);
+        if ($claimAmount > $balance) {
             return response()->json([
                 'claim_amount' => 'Nominal tidak boleh klaim melebihi jumlah saldo'
             ], 422);
@@ -163,7 +159,7 @@ class EmployeeCommissionController extends Controller
         $commissionHistory->user_id = $userId;
         $commissionHistory->claim_amount = $claimAmount;
         $commissionHistory->fee_amount = 0;
-        $commissionHistory->saldo = $saldoBefore - $commissionHistory->claim_amount;
+        $commissionHistory->saldo = $balance - $commissionHistory->claim_amount;
         $commissionHistory->order_workstate_id = 2;
         $commissionHistory->save();
         return response()->json([

@@ -24,10 +24,8 @@ use Intervention\Image\ImageManagerStatic as Image;
 
 class ProductController extends Controller
 {
-
     protected $defaultFilePath = "kasair/image/product/default-product.svg";
 
-    // datatable
     public function index(Request $req)
     {
         $data = new Product;
@@ -116,7 +114,6 @@ class ProductController extends Controller
         return $dataTable->make(true);
     }
 
-    // get all
     public function getAll(Request $req)
     {
         $data = [];
@@ -145,14 +142,12 @@ class ProductController extends Controller
         return response()->json($data);
     }
 
-    // fetch id & name only
     public function fetchName(Request $req)
     {
         $data = Product::select('id', 'name')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
         return response()->json($data);
     }
 
-    // fetch
     public function fetch(Request $req)
     {
         $whereArr = [
@@ -215,7 +210,41 @@ class ProductController extends Controller
         ]);
     }
 
-    // get detailed data
+    public function fetchMaster(Request $req)
+    {
+        $data = new Product;
+        $data = $data->selectImportant()
+            ->with(
+                'contentProductBundle:id,parent_product_id,content_product_id,content_product_name,quantity',
+                'productCategory:id,name',
+            )->where('outlet_id', $req->outlet_id);
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where(function ($query) use ($req) {
+                $query->where('products.name', 'like', "%$req->search%")
+                    ->orWhere('products.code', 'like', "%$req->search%");
+            });
+        if ($req->has('category_id') && $req->category_id != '') {
+            $categoryIds = json_decode($req->category_id, true);
+            if (count($categoryIds) > 0)
+                $data = $data->whereIn('products.product_category_id', $categoryIds);
+        }
+        $data = $data->orderBy('products.created_at', 'ASC');
+        $count = $data->count();
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
+        }
+        $data->each(function ($item) {
+            $item->setAppends([]);
+        });
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
+    }
+
     public function getDetailedData($id)
     {
         $data = Product::find($id);
@@ -241,7 +270,6 @@ class ProductController extends Controller
         return response()->json($data, 200);
     }
 
-    // get
     public function get(Request $req, $id)
     {
         $data = new Product;
@@ -252,7 +280,6 @@ class ProductController extends Controller
         return response()->json($data);
     }
 
-    // get by barcode
     public function getByBarcode(Request $req, $barcode)
     {
         $data = new Product;
@@ -276,7 +303,6 @@ class ProductController extends Controller
         return response()->json($data);
     }
 
-    // store
     public function store(ProductRequest $req)
     {
         return DB::transaction(function () use ($req) {
@@ -379,7 +405,6 @@ class ProductController extends Controller
         });
     }
 
-    // copy
     public function copy(ProductRequest $req)
     {
         $product = DB::transaction(function () use ($req) {
@@ -516,7 +541,6 @@ class ProductController extends Controller
         ]);
     }
 
-    // import excel
     public function import(ImportProductRequest $req)
     {
         return DB::transaction(function () use ($req) {
@@ -543,7 +567,6 @@ class ProductController extends Controller
         });
     }
 
-    // update
     public function update(ProductRequest $req, $id)
     {
         return DB::transaction(function () use ($req, $id) {
@@ -652,7 +675,6 @@ class ProductController extends Controller
         });
     }
 
-    // delete
     public function delete($id)
     {
         return DB::transaction(function () use ($id) {
@@ -690,7 +712,6 @@ class ProductController extends Controller
         });
     }
 
-    // datatable non bundle product
     public function getDataTableNonBundle(Request $req)
     {
         $data = Product::with('productCategory:id,name')
@@ -716,7 +737,6 @@ class ProductController extends Controller
             ->make(true);
     }
 
-    // datatable by product material id
     public function getDataTableByProductMaterialId(Request $req, $productMaterialId)
     {
         $data = Product::with('productCategory:id,name')
@@ -738,7 +758,6 @@ class ProductController extends Controller
             ->make(true);
     }
 
-    // get product which is having recipe
     public function getHasProductMaterial(Request $req)
     {
         $data = Product::has('productCategory')
@@ -759,7 +778,6 @@ class ProductController extends Controller
             ->make(true);
     }
 
-    // get product which is not having recipe
     public function getHasNoProductMaterial(Request $req)
     {
         $data = Product::has('productCategory')
@@ -821,7 +839,6 @@ class ProductController extends Controller
         });
     }
 
-    // get top 10 sell products
     public function bestSell(Request $req)
     {
         $data = Product::has('productXProductMaterials')->has('productCategory')->where([
@@ -839,7 +856,6 @@ class ProductController extends Controller
         return response()->json($data);
     }
 
-    // fetch productXProductVariance data - TO BE REMOVED LATER
     public function getProductXProductVariance(Request $req, $productId)
     {
         $data = ProductXProductVariance::where('product_id', $productId)->get()->transform(function (ProductXProductVariance $item) {

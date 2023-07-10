@@ -56,7 +56,7 @@ $api->version('v1', function ($api) {
             $api->get('/user-absence/{id}', 'AbsenceController@users');
             $api->get('/absence/get-today-summary/{userId}', 'AbsenceController@getTodaySummary');
             $api->get('/absence/{id}', 'OutletController@index');
-            $api->get('/get-staff/{id}', 'AbsenceController@get_absence');            
+            $api->get('/get-staff/{id}', 'AbsenceController@get_absence');
             $api->post('/absence/presence/{userId}', 'AbsenceController@presence');
             $api->put('/absence/leave/{userId}', 'AbsenceController@leave');
             $api->post('/absence/{userId}', 'AbsenceController@store');
@@ -87,7 +87,7 @@ $api->version('v1', function ($api) {
             // $api->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
             // Get Unconfirmed Billing For vendor            
             $api->get('/billing/get-recent-bill', 'BillingController@getRecentBill');
-            $api->get('/billing/count-pending-billing', 'BillingController@getPendingBillingCountByOutletId');            
+            $api->get('/billing/count-pending-billing', 'BillingController@getPendingBillingCountByOutletId');
             $api->get('/billing/fetch', 'BillingController@fetch');
             $api->get('/billing/get-by-id/{id}', 'BillingController@getById');
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
@@ -341,7 +341,7 @@ $api->version('v1', function ($api) {
             /**
              * Manage Company Referal History Route
              */
-            
+
             $api->get('/company-referal-histories', 'CompanyReferalHistoryController@index');
             $api->get('/company-referal-histories/fetch-by-company-id/{companyId}', 'CompanyReferalHistoryController@fetchByCompanyId');
             // $api->get('/company-referal-history/{id}', 'CompanyReferalHistoryController@get');
@@ -631,6 +631,7 @@ $api->version('v1', function ($api) {
             // productcategorycontroller
             $api->get('/product-categories', 'ProductCategoryController@index');
             $api->get('/product-categories/fetch', 'ProductCategoryController@fetch');
+            $api->get('/product-categories/fetch-paging', 'ProductCategoryController@fetchPaging');
             $api->get('/product-categories/fetch-name', 'ProductCategoryController@fetchName');
             $api->get('/product-category/{id}', 'ProductCategoryController@get');
             $api->post('/product-category', 'ProductCategoryController@store');
@@ -642,6 +643,7 @@ $api->version('v1', function ($api) {
             $api->get('/products/get-all', 'ProductController@getAll');
             $api->get('/products/fetch', 'ProductController@fetch');
             $api->get('/products/fetch-name', 'ProductController@fetchName');
+            $api->post('/products/fetch-master', 'ProductController@fetchMaster');
             $api->get('/products/get-datatable-non-bundle', 'ProductController@getDataTableNonBundle');
             $api->get('/products/get-datatable-by-product-material/{productMaterialId}', 'ProductController@getDataTableByProductMaterialId');
             $api->post('/product', 'ProductController@store');
@@ -1354,7 +1356,7 @@ $api->version('v1', function ($api) {
 
         // check
         $api->get('/no-auth/pickup-orders/fetch', 'PickupOrderController@fetch');
-        
+
         // test send wa
         $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
         $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
