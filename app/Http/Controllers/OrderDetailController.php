@@ -218,6 +218,7 @@ class OrderDetailController extends Controller
             'product_name',
             'quantity',
             'final_amount',
+            'final_amount_after_quote',
             DB::raw("DATE(created_at) as date"),
             DB::raw("MONTH(created_at) as month")
         )->where('outlet_id', $req->outlet_id);
@@ -257,7 +258,7 @@ class OrderDetailController extends Controller
         foreach ($products as $product) {
             $items = [];
             foreach ($dates as $date) {
-                $amounts = $data->where($lookup, $date)->where('product_id', $product['product_id'])->pluck('final_amount');
+                $amounts = $data->where($lookup, $date)->where('product_id', $product['product_id'])->pluck('final_amount_after_quote');
                 array_push($items, ['date' => $date, 'amount' => array_sum($amounts->toArray())]);
             }
             array_push($result, [
