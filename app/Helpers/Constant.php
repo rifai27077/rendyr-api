@@ -15,6 +15,10 @@ class Constant
     public static $MONTHLY = 1;
     public static $ANNUAL = 2;
 
+    // group type
+    public static $PRODUCT = 1;
+    public static $CATEGORY = 2;
+
     // table invoices status & delivery_status
     public static $INVOICE_UNPAID = 0;
     public static $INVOICE_PAID = 1;
