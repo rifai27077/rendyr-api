@@ -61,8 +61,10 @@ class ProductMaterialController extends Controller
     {
         $data = ProductMaterial::has('inventory')
             ->has('productThroughProductXProductMaterialManageStock')
-            ->with('inventory:product_material_id,unit_price,quantity')
-            ->with('uom:id,name')
+            ->with(
+                'inventory:product_material_id,unit_price,quantity',
+                'uom:id,name',
+            )
             ->select('product_materials.*')
             ->where([
                 ['product_materials.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
