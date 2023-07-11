@@ -9,9 +9,7 @@ class TestController extends Controller
 {
     public function index(Request $req)
     {
-        $controller = new OrderDetailController;
-        return $controller->getAndroidGraphicNew($req);
-        // return response()->json(['message' => 'hello world']);
+        return response()->json(['message' => 'hello world']);
     }
 
     public function testSendWaAfterRegister($outlet_id)

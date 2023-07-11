@@ -153,12 +153,15 @@ class OrderDetailController extends Controller
 
     public function graphicByProductIdMonth(Request $req, $productId)
     {
-        $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->subDays(30))
+        $orderDetail = OrderDetail::join('orders', function ($join) {
+            $join->on('orders.id', '=', 'order_details.order_id');
+        })->whereBetween('order_details.created_at', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->where([
-                ['product_id', $productId],
-                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]
+                ['order_details.product_id', $productId],
+                ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['orders.workstate_id', Constant::$ORDER_PAID]
             ])
-            ->selectRaw('SUM(final_amount_after_quote) as final_amount, date_format(created_at, "%d-%m-%Y") as transaction_date')
+            ->selectRaw('SUM(order_details.final_amount_after_quote) as final_amount, date_format(order_details.created_at, "%d-%m-%Y") as transaction_date')
             ->groupBy('transaction_date')->get();
         $periodes = CarbonPeriod::create(Carbon::now()->subDays(29)->format('Y-m-d'), Carbon::now()->addDay()->format('Y-m-d'));
         $periodes = $periodes->toArray();
@@ -208,12 +211,15 @@ class OrderDetailController extends Controller
                 $periodes[$a] =  $periodes[$a]->format('F Y');
             }
         }
-        $orderDetail = OrderDetail::where('created_at', '>=', Carbon::now()->subDays(365)->format('Y-m-d'))
+        $orderDetail = OrderDetail::join('orders', function ($join) {
+            $join->on('orders.id', '=', 'order_details.order_id');
+        })->whereBetween('order_details.created_at', [Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->where([
-                ['product_id', $productId],
-                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]
+                ['order_details.product_id', $productId],
+                ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['orders.workstate_id', Constant::$ORDER_PAID]
             ])
-            ->selectRaw('SUM(final_amount_after_quote) as final_amount, date_format(created_at, "%Y-%m") as transaction_date')
+            ->selectRaw('SUM(order_details.final_amount_after_quote) as final_amount, date_format(order_details.created_at, "%Y-%m") as transaction_date')
             ->groupBy('transaction_date')->get();
         // response
         $data = [
@@ -226,6 +232,78 @@ class OrderDetailController extends Controller
             'month_number' => $monthNumber
         ];
         return response()->json($data);
+    }
+
+    public function getAndroidGraphicByProduct(Request $req, $productId)
+    {
+        $lookup = '';
+        $dates = [];
+        $result = [];
+        $query = OrderDetail::select(
+            'order_details.id',
+            'order_details.order_id',
+            'orders.workstate_id',
+            'product_id AS result_id',
+            'product_name AS result_name',
+            'order_details.quantity',
+            'order_details.final_amount',
+            'order_details.final_amount_after_quote',
+            DB::raw("DATE(order_details.created_at) AS date"),
+            DB::raw("DATE_FORMAT(order_details.created_at, '%c-%Y') AS month")
+        )->join('orders', function ($join) {
+            $join->on('orders.id', '=', 'order_details.order_id');
+        })->where([
+            ['order_details.outlet_id', $req->outlet_id],
+            ['product_id', $productId],
+            ['orders.workstate_id', Constant::$ORDER_PAID]
+        ]);
+        if ($req->has('time_range') && $req->time_range != '') {
+            if ($req->time_range == Constant::$MONTHLY) {
+                $lookup = 'date';
+                $startDate = new DateTime();
+                $i = 0;
+                while ($i < 31) {
+                    $date = $startDate->format('Y-m-d');
+                    $dates[] = $date;
+                    $startDate->sub(new DateInterval('P1D'));
+                    $i++;
+                }
+                $dates = array_reverse($dates);
+                $query = $query->whereBetween('order_details.created_at', [
+                    Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),
+                    Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
+                ]);
+            } else if ($req->time_range == Constant::$ANNUAL) {
+                $lookup = 'month';
+                $startDate = Carbon::now()->startOfMonth();
+                $i = 1;
+                while ($i <= 13) {
+                    $date = $startDate->format('n-Y');
+                    $dates[] = $date;
+                    $startDate->sub(new DateInterval('P1M'));
+                    $i++;
+                }
+                $dates = array_reverse($dates);
+                $query = $query->whereBetween('order_details.created_at', [
+                    Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),
+                    Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
+                ]);
+            }
+        }
+        $data = $query->get();
+        $products = $query->groupBy('result_id')->get();
+        foreach ($products as $product) {
+            $items = [];
+            foreach ($dates as $date) {
+                $amounts = $data->where($lookup, $date)->where('result_id', $product['result_id'])->pluck('final_amount_after_quote');
+                array_push($items, ['date' => $date, 'amount' => array_sum($amounts->toArray())]);
+            }
+            array_push($result, [
+                'name' => $product['result_name'],
+                'items' => $items
+            ]);
+        }
+        return response()->json($result, 200);
     }
 
     public function getAndroidGraphicNew(Request $req)

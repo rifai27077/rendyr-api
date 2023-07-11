@@ -530,6 +530,7 @@ $api->version('v1', function ($api) {
             $api->get('/order-details/general-graphic-by-product-month/{productId}', 'OrderDetailController@graphicByProductIdMonth');
             $api->get('/order-details/general-graphic-by-product-year/{productId}', 'OrderDetailController@graphicByProductIdYear');
             $api->get('/order-details/android-graphic', 'OrderDetailController@getAndroidGraphicNew');
+            $api->get('/order-details/android-graphic/{productId}', 'OrderDetailController@getAndroidGraphicByProduct');
 
             // ordertransactioncontroller
             $api->get('/order-transactions', 'OrderTransactionController@index');
