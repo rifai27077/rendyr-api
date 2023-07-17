@@ -1346,8 +1346,7 @@ $api->version('v1', function ($api) {
 
         // API test route
         $api->get('/', 'Controller@welcome');
-        $api->get('/test', 'TestController@index');        
-        $api->get('/fix', 'TestController@fixData');
+        $api->get('/test', 'TestController@index');
         $api->get('/try', 'trysort@index');
 
         // get server time
