@@ -144,14 +144,13 @@ class EmployeeCommissionController extends Controller
     public function claimCommission(Request $req, $userId)
     {
         $validator = $this->validation($req);
-        if ($validator->fails()) {
+        if ($validator->fails())
             return response()->json($validator->errors(), 422);
-        }
-        $claimAmount = str_replace(['.', ','], ['', ''], $req->claim_amount);        
-        $balance = EmployeeCommissionHelper::getUserBalance($userId);
+        $claimAmount = str_replace(['.', ','], ['', ''], $req->claim_amount);
+        $balance = round(EmployeeCommissionHelper::getUserBalance($userId));        
         if ($claimAmount > $balance) {
             return response()->json([
-                'claim_amount' => 'Nominal tidak boleh klaim melebihi jumlah saldo'
+                'claim_amount' => 'Nominal klaim tidak boleh melebihi jumlah saldo'
             ], 422);
         }
         $commissionHistory = new EmployeeCommission();
