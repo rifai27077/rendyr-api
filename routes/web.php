@@ -1054,18 +1054,12 @@ $api->version('v1', function ($api) {
             /**
              * Unit of Measurement Route
              */
-
-            // Index Page
             $api->get('/uoms', 'UomController@index');
-            // Get All Uom Data
             $api->get('/uoms/fetch/{outletId}', 'UomController@fetch');
-            // Get One Row Data
+            $api->get('/uoms/fetch-android/{outletId}', 'UomController@fetchAndroid');
             $api->get('/uom/{id}', 'UomController@get');
-            // Store Data
             $api->post('/uom', 'UomController@store');
-            // Update Data
             $api->put('/uom/{id}', 'UomController@update');
-            // Delete Data
             $api->delete('/uom/{id}', 'UomController@delete');
 
             /**
