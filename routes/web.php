@@ -646,6 +646,7 @@ $api->version('v1', function ($api) {
             $api->get('/products/fetch', 'ProductController@fetch');
             $api->get('/products/fetch-name', 'ProductController@fetchName');
             $api->post('/products/fetch-master', 'ProductController@fetchMaster');
+            $api->post('/products/fetch-non-bundle', 'ProductController@fetchNonBundle');
             $api->get('/products/get-datatable-non-bundle', 'ProductController@getDataTableNonBundle');
             $api->get('/products/get-datatable-by-product-material/{productMaterialId}', 'ProductController@getDataTableByProductMaterialId');
             $api->post('/product', 'ProductController@store');

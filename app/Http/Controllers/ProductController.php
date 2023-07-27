@@ -712,6 +712,35 @@ class ProductController extends Controller
         });
     }
 
+    public function fetchNonBundle(Request $req)
+    {
+        $data = Product::select('id', 'image', 'name', 'sales_price')
+            ->with('productCategory:id,name');
+        if ($req->has('except_ids') && $req->except_ids != '') {
+            $exceptIds = json_decode($req->except_ids, true);
+            if (count($exceptIds) > 0)
+                $data = $data->whereNotIn('id', $exceptIds);
+        }
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where('name', 'like', "%$req->search%");
+        $count = $data->count();
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->orderBy('created_at', 'DESC')
+                ->orderBy('name', 'ASC')
+                ->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->orderBy('created_at', 'DESC')
+                ->orderBy('name', 'ASC')
+                ->get();
+        }
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
+    }
+
     public function getDataTableNonBundle(Request $req)
     {
         $data = Product::with('productCategory:id,name')
