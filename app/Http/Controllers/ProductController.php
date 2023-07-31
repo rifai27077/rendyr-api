@@ -714,7 +714,8 @@ class ProductController extends Controller
 
     public function fetchNonBundle(Request $req)
     {
-        $data = Product::select('id', 'image', 'name', 'sales_price')
+        $data = Product::select('id', 'product_category_id', 'image', 'name', 'sales_price')
+            ->where('outlet_id', $req->outlet_id)
             ->with('productCategory:id,name');
         if ($req->has('except_ids') && $req->except_ids != '') {
             $exceptIds = json_decode($req->except_ids, true);
@@ -734,6 +735,9 @@ class ProductController extends Controller
                 ->orderBy('name', 'ASC')
                 ->get();
         }
+        $data->each(function ($item) {
+            $item->setAppends([]);
+        });
         // response
         return response()->json([
             'total_row' => $count,
