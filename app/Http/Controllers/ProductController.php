@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\ProductMaterial;
 use App\Models\Inventory;
+use App\Models\ProductSimple;
 use App\Models\ProductXBundle;
 use App\Models\ProductXProductMaterial;
 use App\Models\ProductXProductVariance;
@@ -253,21 +254,72 @@ class ProductController extends Controller
         $selectedProductId = [];
         $selectedBundle = [];
         foreach ($data->parentProductBundle as $index => $value) {
+            $contentProduct = $value->contentProduct;
             array_push($selectedProductId, $value->content_product_id);
             array_push($selectedBundle, [
-                $index + 1, $value->contentProduct->image, $value->content_product_name, $value->quantity . " Pcs", null, $value->content_product_id
+                'id' => $value->content_product_id,
+                'number' => $index + 1,
+                'image' => $contentProduct->image,
+                'name' => $value->content_product_name,
+                'qty' => "$value->quantity Pcs",
             ]);
         }
+        $productMaterial = $data->productXProductMaterials->first()->productMaterial;
         $data->selected_product_id = $selectedProductId;
         $data->selected_bundle = $selectedBundle;
-        $data->expired_date = $data->productXProductMaterials->first()->productMaterial->expired_date ?? null;
-        $data->unit_price = $data->productXProductMaterials->first()->productMaterial->inventory->unit_price ?? 0;
+        $data->expired_date = $productMaterial->expired_date ?? null;
+        $data->unit_price = $productMaterial->inventory->unit_price ?? 0;
         $data->product_category_name = $data->productCategory->name ?? '';
         $data->is_category_deleted = $data->productCategory->trashed();
         $data->promo_name = $data->promo->name ?? '';
         $data->is_bundle_content = $data->contentProductBundle == null ? 0 : 1;
         // response
         return response()->json($data, 200);
+    }
+
+    public function getDetailedDataNew($id)
+    {        
+        $data = new ProductSimple;
+        $data = $data
+            ->selectImportant()
+            ->with('productMaterial.inventory:product_material_id,unit_price')
+            ->with('productMaterial:product_materials.id,product_materials.expired_date')
+            ->with('promo:id,name')
+            ->with('productCategory:id,name')
+            ->find($id);
+        if (!$data)
+            return response()->make('', 204);
+        $selectedProductId = [];
+        $selectedBundle = [];
+        $parentBundle = ProductXBundle::select(
+            'id',
+            'content_product_id',
+            'content_product_name',
+            'quantity'
+        )->where('parent_product_id', $id)->get();
+        $contentBundle = Product::select('id', 'image')->whereIn('id', $parentBundle->pluck('content_product_id'))->get();
+        $isBundleContent = ProductXBundle::selectRaw('COUNT(id) as count')->where('content_product_id', $id)->first()->count;
+        foreach ($parentBundle as $index => $value) {
+            array_push($selectedProductId, $value->content_product_id);
+            array_push($selectedBundle, [
+                'id' => $value->content_product_id,
+                'number' => $index + 1,
+                'image' => $contentBundle->find($value->content_product_id)->image,
+                'name' => $value->content_product_name,
+                'qty' => "$value->quantity Pcs",
+            ]);
+        }
+        $productMaterial = $data->productMaterial;
+        $data->selected_product_id = $selectedProductId;
+        $data->selected_bundle = $selectedBundle;
+        $data->expired_date = $productMaterial->expired_date ?? null;
+        $data->unit_price = $productMaterial->inventory->unit_price ?? 0;
+        $data->product_category_name = $data->productCategory->name ?? '';
+        $data->is_category_deleted = $data->productCategory->trashed();
+        $data->promo_name = $data->promo->name ?? '';
+        $data->is_bundle_content = $isBundleContent > 0 ? 1 : 0;
+        // response
+        return response()->json([$data], 200);
     }
 
     public function get(Request $req, $id)
@@ -343,9 +395,9 @@ class ProductController extends Controller
             $product->allow_quote_quantity = $req->has('allow_quote_quantity') ? $req->allow_quote_quantity : 0;
             $maintain_stock = $req->has('maintain_stock') ? $req->maintain_stock : 0;
             if ($product->is_bundle == 1) {
-                $bundleData = json_decode($req->bundle_data);
+                $bundleData = json_decode($req->bundle_data, true);
                 foreach ($bundleData as $value) {
-                    $contentProduct = Product::find($value[3]);
+                    $contentProduct = Product::select('id', 'maintain_stock')->find($value['id']);
                     if ($contentProduct && $contentProduct->maintain_stock == 1) {
                         $maintain_stock = 1;
                         break;
@@ -385,14 +437,14 @@ class ProductController extends Controller
             }
             if ($product->is_bundle == 1) {
                 // Insert ProductXBundle
-                $bundleData = json_decode($req->bundle_data);
+                $bundleData = json_decode($req->bundle_data, true);
                 foreach ($bundleData as $data) {
                     $productXBundle = new ProductXBundle();
                     $productXBundle->outlet_id = $req->outlet_id;
                     $productXBundle->parent_product_id = $product->id;
-                    $productXBundle->content_product_id = $data[3];
-                    $productXBundle->content_product_name = $data[1];
-                    $productXBundle->quantity = explode(" ", $data[2])[0];
+                    $productXBundle->content_product_id = $data['id'];
+                    $productXBundle->content_product_name = $data['name'];
+                    $productXBundle->quantity = explode(" ", $data['qty'])[0];
                     $productXBundle->save();
                 }
             }
@@ -448,9 +500,9 @@ class ProductController extends Controller
             $product->allow_quote_quantity = $req->has('allow_quote_quantity') ? $req->allow_quote_quantity : 0;
             $maintain_stock = $req->has('maintain_stock') ? $req->maintain_stock : 0;
             if ($product->is_bundle == 1) {
-                $bundleData = json_decode($req->bundle_data);
+                $bundleData = json_decode($req->bundle_data, true);
                 foreach ($bundleData as $value) {
-                    $contentProduct = Product::find($value[3]);
+                    $contentProduct = Product::select('id', 'maintain_stock')->find($value['id']);
                     if ($contentProduct && $contentProduct->maintain_stock == 1) {
                         $maintain_stock = 1;
                         break;
@@ -505,14 +557,14 @@ class ProductController extends Controller
             }
             if ($product->is_bundle == 1) {
                 // Insert ProductXBundle
-                $bundleData = json_decode($req->bundle_data);
+                $bundleData = json_decode($req->bundle_data, true);
                 foreach ($bundleData as $data) {
                     $productXBundle = new ProductXBundle();
                     $productXBundle->outlet_id = $req->outlet_id;
                     $productXBundle->parent_product_id = $product->id;
-                    $productXBundle->content_product_id = $data[3];
-                    $productXBundle->content_product_name = $data[1];
-                    $productXBundle->quantity = explode(" ", $data[2])[0];
+                    $productXBundle->content_product_id = $data['id'];
+                    $productXBundle->content_product_name = $data['name'];
+                    $productXBundle->quantity = explode(" ", $data['qty'])[0];
                     $productXBundle->save();
                 }
             }
@@ -611,9 +663,9 @@ class ProductController extends Controller
             $product->allow_quote_quantity = $req->has('allow_quote_quantity') ? $req->allow_quote_quantity : $product->allow_quote_quantity;
             $maintain_stock = $req->has('maintain_stock') ? $req->maintain_stock : 0;
             if ($product->is_bundle == 1) {
-                $bundleData = json_decode($req->bundle_data);
-                foreach ($bundleData as $key => $value) {
-                    $contentProduct = Product::find($value[3]);
+                $bundleData = json_decode($req->bundle_data, true);
+                foreach ($bundleData as $value) {
+                    $contentProduct = Product::select('id', 'maintain_stock')->find($value['id']);
                     if ($contentProduct && $contentProduct->maintain_stock == 1) {
                         $maintain_stock = 1;
                         break;
@@ -655,14 +707,14 @@ class ProductController extends Controller
             ProductXBundle::where('parent_product_id', $id)->forceDelete();
             if ($product->is_bundle == 1) {
                 // Insert ProductXBundle
-                $bundleData = json_decode($req->bundle_data);
+                $bundleData = json_decode($req->bundle_data, true);
                 foreach ($bundleData as $data) {
                     $productXBundle = new ProductXBundle();
                     $productXBundle->outlet_id = $req->outlet_id;
                     $productXBundle->parent_product_id = $product->id;
-                    $productXBundle->content_product_id = $data[3];
-                    $productXBundle->content_product_name = $data[1];
-                    $productXBundle->quantity = explode(" ", $data[2])[0];
+                    $productXBundle->content_product_id = $data['id'];
+                    $productXBundle->content_product_name = $data['name'];
+                    $productXBundle->quantity = explode(" ", $data['qty'])[0];
                     $productXBundle->save();
                 }
             }
@@ -753,10 +805,8 @@ class ProductController extends Controller
                 ['products.is_bundle', 0],
                 ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]
             ]);
-        // filter excepts
         if ($req->has('excepts') && $req->excepts != '')
             $data = $data->whereNotIn('products.id', $req->excepts);
-        // default order
         if (!$req->has('order'))
             $data = $data->orderBy('products.created_at', 'DESC');
         return DataTables::eloquent($data)
@@ -806,7 +856,7 @@ class ProductController extends Controller
                 return 'Rp ' . number_format($data->sales_price);
             })
             ->addColumn('has_recipe', function (Product $data) {
-                return $data->getDefaultMaterial() == 0 && $data->productXProductMaterials->count() != 0;
+                return $data->getDefaultMaterialCount() == 0 && $data->productXProductMaterials->count() != 0;
             })
             ->make(true);
     }

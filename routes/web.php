@@ -662,6 +662,7 @@ $api->version('v1', function ($api) {
             $api->get('/product/get-by-barcode/{barcode}', 'ProductController@getByBarcode');
             $api->get('/product/{id}', 'ProductController@get');
             $api->get('/product/get-detailed/{id}', 'ProductController@getDetailedData');
+            $api->get('/product/get-detailed-new/{id}', 'ProductController@getDetailedDataNew');
             // DO NOT DELETE - FOR ANDROID USAGE (TO BE REMOVED LATER) - TODO
             $api->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');
 

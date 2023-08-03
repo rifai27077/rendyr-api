@@ -157,12 +157,18 @@ class Product extends Model
         return $this->hasMany(ProductXProductMaterial::class);
     }
 
+    public function productMaterial()
+    {
+        return $this->hasOneThrough(ProductMaterial::class, ProductXProductMaterial::class, 'product_id', 'id', 'id', 'product_material_id')
+            ->where('is_retail', '1');
+    }
+
     public function productXProductMaterialsWithTrashed()
     {
         return $this->hasMany(ProductXProductMaterial::class)->withTrashed();
     }
 
-    public function getDefaultMaterial()
+    public function getDefaultMaterialCount()
     {
         return $this->hasManyThrough(ProductMaterial::class, ProductXProductMaterial::class, 'product_id', 'id', 'id', 'product_material_id')
             ->where('is_retail', '1')->count();
