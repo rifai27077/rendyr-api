@@ -48,6 +48,7 @@ class EmployeeCommissionHelper
     public static function storeFromOrder(Order $order, OrderDetail $orderDetail)
     {
         $employees = json_decode($orderDetail->employees_id, true);
+        $employees = array_unique($employees, SORT_REGULAR);
         $count = count($employees);
         foreach ($employees as $employee) {
             $commissionIds = CommissionXEmployee::select('commission_id')->where('employee_id', $employee['id'])->pluck('commission_id');
