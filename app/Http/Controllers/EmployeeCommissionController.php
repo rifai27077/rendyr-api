@@ -16,10 +16,9 @@ class EmployeeCommissionController extends Controller
     public function validation($req)
     {
         return Validator::make($req->all(), [
-            'claim_amount' => 'required|numeric'
+            'claim_amount' => 'required'
         ], [
-            'required' => 'Harap isi nominal saldo',
-            'numeric' => 'Nominal harus berupa angka'
+            'required' => 'Harap isi nominal saldo'
         ]);
     }
 
@@ -147,7 +146,7 @@ class EmployeeCommissionController extends Controller
         if ($validator->fails())
             return response()->json($validator->errors(), 422);
         $claimAmount = str_replace(['.', ','], ['', ''], $req->claim_amount);
-        $balance = round(EmployeeCommissionHelper::getUserBalance($userId));        
+        $balance = round(EmployeeCommissionHelper::getUserBalance($userId));
         if ($claimAmount > $balance) {
             return response()->json([
                 'claim_amount' => 'Nominal klaim tidak boleh melebihi jumlah saldo'
