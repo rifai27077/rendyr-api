@@ -278,14 +278,16 @@ class ProductController extends Controller
     }
 
     public function getDetailedDataNew($id)
-    {        
+    {
         $data = new ProductSimple;
         $data = $data
             ->selectImportant()
-            ->with('productMaterial.inventory:product_material_id,unit_price')
-            ->with('productMaterial:product_materials.id,product_materials.expired_date')
-            ->with('promo:id,name')
-            ->with('productCategory:id,name')
+            ->with(
+                'productMaterial.inventory:product_material_id,unit_price',
+                'productMaterial:product_materials.id,product_materials.expired_date',
+                'promo:id,name',
+                'productCategory:id,name'
+            )
             ->find($id);
         if (!$data)
             return response()->make('', 204);
@@ -297,15 +299,17 @@ class ProductController extends Controller
             'content_product_name',
             'quantity'
         )->where('parent_product_id', $id)->get();
-        $contentBundle = Product::select('id', 'image')->whereIn('id', $parentBundle->pluck('content_product_id'))->get();
+        $contentBundles = Product::select('id', 'image', 'sales_price')->whereIn('id', $parentBundle->pluck('content_product_id'))->get();
         $isBundleContent = ProductXBundle::selectRaw('COUNT(id) as count')->where('content_product_id', $id)->first()->count;
         foreach ($parentBundle as $index => $value) {
+            $contentBundle = $contentBundles->find($value->content_product_id);
             array_push($selectedProductId, $value->content_product_id);
             array_push($selectedBundle, [
                 'id' => $value->content_product_id,
                 'number' => $index + 1,
-                'image' => $contentBundle->find($value->content_product_id)->image,
+                'image' => $contentBundle->image,
                 'name' => $value->content_product_name,
+                'sales_price' => $contentBundle->sales_price,
                 'qty' => "$value->quantity Pcs",
             ]);
         }
@@ -319,7 +323,7 @@ class ProductController extends Controller
         $data->promo_name = $data->promo->name ?? '';
         $data->is_bundle_content = $isBundleContent > 0 ? 1 : 0;
         // response
-        return response()->json([$data], 200);
+        return response()->json($data, 200);
     }
 
     public function get(Request $req, $id)
