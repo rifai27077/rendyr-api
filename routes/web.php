@@ -670,6 +670,7 @@ $api->version('v1', function ($api) {
             $api->get('/product-variances', 'ProductVarianceController@index');
             $api->get('/product-variances/fetch', 'ProductVarianceController@fetch');
             $api->get('/product-variances/fetch-by-product/{productId}', 'ProductVarianceController@fetchByProduct');
+            $api->get('/product-variances/fetch-by-product-android/{productId}', 'ProductVarianceController@fetchByProductAndroid');
             $api->get('/product-variance/{id}', 'ProductVarianceController@get');
             $api->post('/product-variance', 'ProductVarianceController@store');
             $api->put('/product-variance/{id}', 'ProductVarianceController@update');
@@ -1342,7 +1343,7 @@ $api->version('v1', function ($api) {
 
         // API test route
         $api->get('/', 'Controller@welcome');
-        $api->get('/test', 'TestController@index');
+        $api->get('/test', 'TestController@index');        
         $api->get('/try', 'trysort@index');
 
         // get server time
