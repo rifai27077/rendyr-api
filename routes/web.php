@@ -669,6 +669,7 @@ $api->version('v1', function ($api) {
             // productvariancecontroller
             $api->get('/product-variances', 'ProductVarianceController@index');
             $api->get('/product-variances/fetch', 'ProductVarianceController@fetch');
+            $api->get('/product-variances/fetch-android', 'ProductVarianceController@fetchAndroid');
             $api->get('/product-variances/fetch-by-product/{productId}', 'ProductVarianceController@fetchByProduct');
             $api->get('/product-variances/fetch-by-product-android/{productId}', 'ProductVarianceController@fetchByProductAndroid');
             $api->get('/product-variance/{id}', 'ProductVarianceController@get');
