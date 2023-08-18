@@ -646,6 +646,7 @@ $api->version('v1', function ($api) {
             $api->get('/products/fetch', 'ProductController@fetch');
             $api->get('/products/fetch-name', 'ProductController@fetchName');
             $api->post('/products/fetch-master', 'ProductController@fetchMaster');
+            $api->post('/products/fetch-non-bundle', 'ProductController@fetchNonBundle');
             $api->get('/products/get-datatable-non-bundle', 'ProductController@getDataTableNonBundle');
             $api->get('/products/get-datatable-by-product-material/{productMaterialId}', 'ProductController@getDataTableByProductMaterialId');
             $api->post('/product', 'ProductController@store');
@@ -661,13 +662,16 @@ $api->version('v1', function ($api) {
             $api->get('/product/get-by-barcode/{barcode}', 'ProductController@getByBarcode');
             $api->get('/product/{id}', 'ProductController@get');
             $api->get('/product/get-detailed/{id}', 'ProductController@getDetailedData');
+            $api->get('/product/get-detailed-new/{id}', 'ProductController@getDetailedDataNew');
             // DO NOT DELETE - FOR ANDROID USAGE (TO BE REMOVED LATER) - TODO
             $api->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');
 
             // productvariancecontroller
             $api->get('/product-variances', 'ProductVarianceController@index');
             $api->get('/product-variances/fetch', 'ProductVarianceController@fetch');
+            $api->get('/product-variances/fetch-android', 'ProductVarianceController@fetchAndroid');
             $api->get('/product-variances/fetch-by-product/{productId}', 'ProductVarianceController@fetchByProduct');
+            $api->get('/product-variances/fetch-by-product-android/{productId}', 'ProductVarianceController@fetchByProductAndroid');
             $api->get('/product-variance/{id}', 'ProductVarianceController@get');
             $api->post('/product-variance', 'ProductVarianceController@store');
             $api->put('/product-variance/{id}', 'ProductVarianceController@update');
@@ -1053,18 +1057,12 @@ $api->version('v1', function ($api) {
             /**
              * Unit of Measurement Route
              */
-
-            // Index Page
             $api->get('/uoms', 'UomController@index');
-            // Get All Uom Data
             $api->get('/uoms/fetch/{outletId}', 'UomController@fetch');
-            // Get One Row Data
+            $api->get('/uoms/fetch-android/{outletId}', 'UomController@fetchAndroid');
             $api->get('/uom/{id}', 'UomController@get');
-            // Store Data
             $api->post('/uom', 'UomController@store');
-            // Update Data
             $api->put('/uom/{id}', 'UomController@update');
-            // Delete Data
             $api->delete('/uom/{id}', 'UomController@delete');
 
             /**
@@ -1346,7 +1344,7 @@ $api->version('v1', function ($api) {
 
         // API test route
         $api->get('/', 'Controller@welcome');
-        $api->get('/test', 'TestController@index');
+        $api->get('/test', 'TestController@index');        
         $api->get('/try', 'trysort@index');
 
         // get server time
