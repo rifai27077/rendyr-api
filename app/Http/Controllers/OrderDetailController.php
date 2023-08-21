@@ -57,6 +57,27 @@ class OrderDetailController extends Controller
             ->make(true);
     }
 
+    public function fetchByProductId(Request $req, $productId)
+    {
+        $data = OrderDetail::with('order:id,code,customer_name')->where([
+            ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['order_details.product_id', $productId]
+        ]);        
+        $count = $data->count();
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->orderBy('order_details.created_at', 'DESC')
+                ->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->orderBy('order_details.created_at', 'DESC')
+                ->get();
+        }
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
+    }
+
     public function getGraphicByProductId(Request $req, $productId)
     {
         $data = OrderDetail::join('orders', function ($join) {

@@ -522,6 +522,7 @@ $api->version('v1', function ($api) {
 
             // orderdetailcontroller
             $api->get('order-details/get-datatable-by-product/{productId}', 'OrderDetailController@getDataTableByProductId');
+            $api->get('order-details/fetch-by-product/{productId}', 'OrderDetailController@fetchByProductId');
             $api->get('order-details/get-graphic-by-product/{productId}', 'OrderDetailController@getGraphicByProductId');
             $api->get('/order-details/general-graphic/year', 'OrderDetailController@generalGraphicYear');
             $api->get('/order-details/general-graphic/month', 'OrderDetailController@generalGraphicMonth');
@@ -1344,7 +1345,7 @@ $api->version('v1', function ($api) {
 
         // API test route
         $api->get('/', 'Controller@welcome');
-        $api->get('/test', 'TestController@index');        
+        $api->get('/test', 'TestController@index');
         $api->get('/try', 'trysort@index');
 
         // get server time
