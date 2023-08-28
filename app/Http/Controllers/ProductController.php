@@ -6,6 +6,7 @@ use App\Helpers\StorageHelper;
 use App\Http\Requests\ImportProductRequest;
 use App\Http\Requests\ProductRequest;
 use App\Imports\ProductsImport;
+use App\Models\CommissionXProduct;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -702,6 +703,8 @@ class ProductController extends Controller
             if ($productXProductMaterial->count() != 0) {
                 $productXProductMaterial->forceDelete();
             }
+            // delete commission x product
+            CommissionXProduct::where('product_id', $id)->delete();
             // delete product
             $product->delete();
             // response
