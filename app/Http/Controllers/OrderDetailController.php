@@ -327,6 +327,78 @@ class OrderDetailController extends Controller
         return response()->json($result, 200);
     }
 
+    public function getAndroidQuantityGraphicByProduct(Request $req, $productId)
+    {
+        $lookup = '';
+        $dates = [];
+        $result = [];
+        $query = OrderDetail::select(
+            'order_details.id',
+            'order_details.order_id',
+            'orders.workstate_id',
+            'product_id AS result_id',
+            'product_name AS result_name',
+            'order_details.quantity',
+            'order_details.final_amount',
+            'order_details.final_amount_after_quote',
+            DB::raw("DATE(order_details.created_at) AS date"),
+            DB::raw("DATE_FORMAT(order_details.created_at, '%c-%Y') AS month")
+        )->join('orders', function ($join) {
+            $join->on('orders.id', '=', 'order_details.order_id');
+        })->where([
+            ['order_details.outlet_id', $req->outlet_id],
+            ['product_id', $productId],
+            ['orders.workstate_id', Constant::$ORDER_PAID]
+        ]);
+        if ($req->has('time_range') && $req->time_range != '') {
+            if ($req->time_range == Constant::$MONTHLY) {
+                $lookup = 'date';
+                $startDate = new DateTime();
+                $i = 0;
+                while ($i < 31) {
+                    $date = $startDate->format('Y-m-d');
+                    $dates[] = $date;
+                    $startDate->sub(new DateInterval('P1D'));
+                    $i++;
+                }
+                $dates = array_reverse($dates);
+                $query = $query->whereBetween('order_details.created_at', [
+                    Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),
+                    Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
+                ]);
+            } else if ($req->time_range == Constant::$ANNUAL) {
+                $lookup = 'month';
+                $startDate = Carbon::now()->startOfMonth();
+                $i = 1;
+                while ($i <= 13) {
+                    $date = $startDate->format('n-Y');
+                    $dates[] = $date;
+                    $startDate->sub(new DateInterval('P1M'));
+                    $i++;
+                }
+                $dates = array_reverse($dates);
+                $query = $query->whereBetween('order_details.created_at', [
+                    Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),
+                    Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
+                ]);
+            }
+        }
+        $data = $query->get();
+        $products = $query->groupBy('result_id')->get();
+        foreach ($products as $product) {
+            $items = [];
+            foreach ($dates as $date) {
+                $amounts = $data->where($lookup, $date)->where('result_id', $product['result_id'])->pluck('quantity');
+                array_push($items, ['date' => $date, 'amount' => array_sum($amounts->toArray())]);
+            }
+            array_push($result, [
+                'name' => $product['result_name'],
+                'items' => $items
+            ]);
+        }
+        return response()->json($result, 200);
+    }
+
     public function getAndroidGraphicNew(Request $req)
     {
         $lookup = '';
