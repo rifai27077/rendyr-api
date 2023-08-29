@@ -143,6 +143,40 @@ class ProductController extends Controller
         return response()->json($data);
     }
 
+    public function export(Request $req)
+    {
+        $result = [];
+        if ($req->has('outlet_id')) {
+            $data = ProductSimple::select(
+                'id',
+                'name',
+                'code',
+                'uom_name',
+                'maintain_stock',
+                'is_service',
+                'is_retail',
+                'sales_price',
+                'description'
+            )->where('outlet_id', $req->outlet_id)
+                ->orderBy('name', 'ASC')
+                ->get();
+            foreach ($data as $value) {
+                array_push($result, [
+                    $value->name,
+                    $value->code,
+                    $value->uom_name,
+                    $value->maintain_stock == 1 ? "Ya" : "Tidak",
+                    $value->is_service == 1 ? "Ya" : "Tidak",
+                    $value->is_retail == 1 ? "Ya" : "Tidak",
+                    $value->sales_price,
+                    $value->description
+                ]);
+            }
+        }
+        // response
+        return response()->json($result);
+    }
+
     public function fetchName(Request $req)
     {
         $data = Product::select('id', 'name')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
