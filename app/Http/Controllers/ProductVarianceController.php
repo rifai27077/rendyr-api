@@ -46,9 +46,13 @@ class ProductVarianceController extends Controller
     public function fetchAndroid(Request $req)
     {
         $data = ProductVariance::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        if ($req->has('product_id') && $req->product_id != '')
+            $data = $data->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
+                $query->where('product_id', $req->has('product_id') ? $req->product_id : 0);
+            });
         if ($req->has('search') && $req->search != '')
             $data = $data->where('name', 'LIKE', "%$req->search%");
-        $count = $data->count();        
+        $count = $data->count();
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->orderBy('created_at', 'DESC')
@@ -58,7 +62,7 @@ class ProductVarianceController extends Controller
             $data = $data->orderBy('created_at', 'DESC')
                 ->orderBy('name', 'ASC')
                 ->get();
-        }        
+        }
         return response()->json([
             'total_row' => $count,
             'data' => $data

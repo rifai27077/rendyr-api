@@ -645,7 +645,7 @@ $api->version('v1', function ($api) {
             // productcontroller
             $api->get('/products', 'ProductController@index');
             $api->get('/products/get-all', 'ProductController@getAll');
-            $api->get('/products/export', 'ProductController@getExport');
+            $api->get('/products/export', 'ProductController@export');
             $api->get('/products/fetch', 'ProductController@fetch');
             $api->get('/products/fetch-name', 'ProductController@fetchName');
             $api->post('/products/fetch-master', 'ProductController@fetchMaster');
