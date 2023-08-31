@@ -264,7 +264,7 @@ class ProductController extends Controller
             if (count($categoryIds) > 0)
                 $data = $data->whereIn('products.product_category_id', $categoryIds);
         }
-        $data = $data->orderBy('products.created_at', 'ASC');
+        $data = $data->orderBy('products.rate', 'DESC')->orderBy('products.created_at', 'DESC');
         $count = $data->count();
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;

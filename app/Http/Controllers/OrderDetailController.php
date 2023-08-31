@@ -40,7 +40,7 @@ class OrderDetailController extends Controller
                 }
             })
             ->editColumn('created_at', function ($data) {
-                return date('d-m-Y', strtotime($data->created_at));
+                return date('d-m-Y H:i', strtotime($data->created_at));
             })
             ->orderColumn('quantity', function ($query, $order) {
                 $query->reorder('quantity', $order);
@@ -83,9 +83,9 @@ class OrderDetailController extends Controller
         $data = OrderDetail::join('orders', function ($join) {
             $join->on('orders.id', '=', 'order_details.order_id');
         })->where([
-            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['orders.workstate_id', Constant::$ORDER_PAID],
-            ['product_id', $productId]
+            ['order_details.product_id', $productId]
         ])->selectRaw('DAY(order_details.created_at) as date, SUM(order_details.final_amount) as final_amount, SUM(order_details.quantity) as quantity')
             ->groupBy('date')
             ->get();
@@ -275,7 +275,7 @@ class OrderDetailController extends Controller
             $join->on('orders.id', '=', 'order_details.order_id');
         })->where([
             ['order_details.outlet_id', $req->outlet_id],
-            ['product_id', $productId],
+            ['order_details.product_id', $productId],
             ['orders.workstate_id', Constant::$ORDER_PAID]
         ]);
         if ($req->has('time_range') && $req->time_range != '') {
