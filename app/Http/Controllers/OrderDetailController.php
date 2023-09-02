@@ -86,7 +86,7 @@ class OrderDetailController extends Controller
             ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['orders.workstate_id', Constant::$ORDER_PAID],
             ['order_details.product_id', $productId]
-        ])->selectRaw('DAY(order_details.created_at) as date, SUM(order_details.final_amount) as final_amount, SUM(order_details.quantity) as quantity')
+        ])->selectRaw('DAY(orders.transaction_date) as date, SUM(order_details.final_amount) as final_amount, SUM(order_details.quantity) as quantity')
             ->groupBy('date')
             ->get();
         // response
@@ -269,8 +269,8 @@ class OrderDetailController extends Controller
             'order_details.quantity',
             'order_details.final_amount',
             'order_details.final_amount_after_quote',
-            DB::raw("DATE(order_details.created_at) AS date"),
-            DB::raw("DATE_FORMAT(order_details.created_at, '%c-%Y') AS month")
+            DB::raw("DATE(orders.transaction_date) AS date"),
+            DB::raw("DATE_FORMAT(orders.transaction_date, '%c-%Y') AS month")
         )->join('orders', function ($join) {
             $join->on('orders.id', '=', 'order_details.order_id');
         })->where([
@@ -290,7 +290,7 @@ class OrderDetailController extends Controller
                     $i++;
                 }
                 $dates = array_reverse($dates);
-                $query = $query->whereBetween('order_details.created_at', [
+                $query = $query->whereBetween('orders.transaction_date', [
                     Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),
                     Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
                 ]);
@@ -305,7 +305,7 @@ class OrderDetailController extends Controller
                     $i++;
                 }
                 $dates = array_reverse($dates);
-                $query = $query->whereBetween('order_details.created_at', [
+                $query = $query->whereBetween('orders.transaction_date', [
                     Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),
                     Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
                 ]);
@@ -341,8 +341,8 @@ class OrderDetailController extends Controller
             'order_details.quantity',
             'order_details.final_amount',
             'order_details.final_amount_after_quote',
-            DB::raw("DATE(order_details.created_at) AS date"),
-            DB::raw("DATE_FORMAT(order_details.created_at, '%c-%Y') AS month")
+            DB::raw("DATE(orders.transaction_date) AS date"),
+            DB::raw("DATE_FORMAT(orders.transaction_date, '%c-%Y') AS month")
         )->join('orders', function ($join) {
             $join->on('orders.id', '=', 'order_details.order_id');
         })->where([
@@ -362,7 +362,7 @@ class OrderDetailController extends Controller
                     $i++;
                 }
                 $dates = array_reverse($dates);
-                $query = $query->whereBetween('order_details.created_at', [
+                $query = $query->whereBetween('orders.transaction_date', [
                     Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),
                     Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
                 ]);
@@ -377,7 +377,7 @@ class OrderDetailController extends Controller
                     $i++;
                 }
                 $dates = array_reverse($dates);
-                $query = $query->whereBetween('order_details.created_at', [
+                $query = $query->whereBetween('orders.transaction_date', [
                     Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),
                     Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
                 ]);
@@ -416,8 +416,8 @@ class OrderDetailController extends Controller
                     'order_details.quantity',
                     'order_details.final_amount',
                     'order_details.final_amount_after_quote',
-                    DB::raw("DATE(order_details.created_at) AS date"),
-                    DB::raw("MONTH(order_details.created_at) AS month")
+                    DB::raw("DATE(orders.transaction_date) AS date"),
+                    DB::raw("MONTH(orders.transaction_date) AS month")
                 )->join('orders', function ($join) {
                     $join->on('orders.id', '=', 'order_details.order_id');
                 })->where([
@@ -434,8 +434,8 @@ class OrderDetailController extends Controller
                     'order_details.quantity',
                     'order_details.final_amount',
                     'order_details.final_amount_after_quote',
-                    DB::raw("DATE(order_details.created_at) AS date"),
-                    DB::raw("MONTH(order_details.created_at) AS month")
+                    DB::raw("DATE(orders.transaction_date) AS date"),
+                    DB::raw("MONTH(orders.transaction_date) AS month")
                 )->join('products', function ($join) {
                     $join->on('order_details.product_id', '=', 'products.id');
                 })->join('orders', function ($join) {
@@ -460,7 +460,7 @@ class OrderDetailController extends Controller
                     $i++;
                 }
                 $dates = array_reverse($dates);
-                $query = $query->whereBetween('order_details.created_at', [
+                $query = $query->whereBetween('orders.transaction_date', [
                     Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'),
                     Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
                 ]);
@@ -473,7 +473,7 @@ class OrderDetailController extends Controller
                     $dates[] = $date->format('n');
                     $i++;
                 }
-                $query = $query->whereBetween('order_details.created_at', [
+                $query = $query->whereBetween('orders.transaction_date', [
                     Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'),
                     Carbon::now()->endOfDay()->format('Y-m-d H:i:s')
                 ]);
