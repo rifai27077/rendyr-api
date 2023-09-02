@@ -59,17 +59,17 @@ class OrderDetailController extends Controller
 
     public function fetchByProductId(Request $req, $productId)
     {
-        $data = OrderDetail::with('order:id,code,customer_name')->where([
+        $data = OrderDetail::with('order:id,code,customer_name,transaction_date')->where([
             ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['order_details.product_id', $productId]
-        ]);        
+        ]);
         $count = $data->count();
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->orderBy('order_details.created_at', 'DESC')
+            $data = $data->orderBy('orders.transaction_date', 'DESC')
                 ->skip($skip)->take($req->limit)->get();
         } else {
-            $data = $data->orderBy('order_details.created_at', 'DESC')
+            $data = $data->orderBy('orders.transaction_date', 'DESC')
                 ->get();
         }
         return response()->json([
