@@ -336,7 +336,7 @@ class XenditController extends Controller
                 'payment_channel' => $req->input('payment_channel')
             ];
 
-            if ($req->input('status') === "PAID" || $req->input('status') === "COMPLETED") {
+            if ($req->input('status') === "PAID" || $req->input('status') === "SUCCEEDED" || $req->input('status') === "COMPLETED") {
 
                 try {
                     // get billing
@@ -383,7 +383,7 @@ class XenditController extends Controller
                         ]);
 
                         // return
-                        return response()->json("Success", 200);
+                        return response()->json("success", 200);
                     } else {
                         return response()->json("Data Invoice Undefined", 404);
                     }
@@ -448,7 +448,7 @@ class XenditController extends Controller
                         // send wa payment confirmation success                        
                         AlatWaHelper::sendWaAfterInvoicePaid($bill->outlet_id, $bill->subscription_package_id, $bill->id);
 
-                        return response()->json("Success", 200); // success
+                        return response()->json("success", 200); // success
                     } else {
                         return response()->json("Data Invoice Undefined", 404); // invoice undefined
                     }
