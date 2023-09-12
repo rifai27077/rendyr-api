@@ -59,7 +59,7 @@ class AuthHelper
                 'message' => 'Password tidak valid',
             ], 422);
         if ($dayDiff < 0) $expired = true;
-        $activePeriod = 0;
+        $activePeriod = -1;
         // generate token
         $token = $user->createToken('KasairToken')->accessToken;
         if ($firstTime == Constant::$AUTH_LOGIN) {
@@ -68,7 +68,7 @@ class AuthHelper
             // decrease voucher usage
             UsageHelper::decreaseSubscribeVoucher($user);
             if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR)
-                $activePeriod = BillingHelper::getEndDate($outlet->id, $outlet);
+                $activePeriod = BillingHelper::getEndDate($outlet->id, $outlet) - 1;
         }
         $modes = Mode::select('id', 'name', 'image')->get();
         $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
@@ -218,7 +218,7 @@ class AuthHelper
             // get subscribe status
             $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
             // send wa
-            AlatWaHelper::newSendWaAfterRegister($user, $outlet);            
+            AlatWaHelper::newSendWaAfterRegister($user, $outlet);
             // return response
             return response()->json([
                 'title' => 'success',
