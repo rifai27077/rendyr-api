@@ -763,7 +763,6 @@ $api->version('v1', function ($api) {
              */
             $api->post('/xendit/invoice/create', 'XenditController@createInvoice');
             $api->put('/xendit/invoice/update/{billingId}', 'XenditController@updateInvoice');
-            // $api->post('/xendit/invoice/qris', 'XenditController@get ');
 
 
             /**
