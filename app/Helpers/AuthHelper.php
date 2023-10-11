@@ -68,7 +68,7 @@ class AuthHelper
             // decrease voucher usage
             UsageHelper::decreaseSubscribeVoucher($user);
             if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR)
-                $activePeriod = BillingHelper::getEndDate($outlet->id, $outlet) - 1;
+                $activePeriod = BillingHelper::getEndDate($outlet->id, $outlet);
         }
         $modes = Mode::select('id', 'name', 'image')->get();
         $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
@@ -120,7 +120,8 @@ class AuthHelper
             'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
             'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
             'status' => $subscriptionStatus['status'],
-            'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : ''
+            'subscribe_message' => $subscriptionStatus['message'],
+            'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',
         ]);
     }
 
@@ -165,7 +166,7 @@ class AuthHelper
             $outlet->website_image = EmailActivationHelper::setWebsiteImages();
             $outlet->feature_setting = EmailActivationHelper::setfeatureSettings();
             $outlet->feature_preset = 1;
-            $outlet->active_period = -1;
+            $outlet->active_period = 0;
             $outlet->save();
             // create outlet menu access
             EmailActivationHelper::setOutletMenuAccess($outlet);
@@ -259,7 +260,8 @@ class AuthHelper
                 'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
                 'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
                 'status' => $subscriptionStatus['status'],
-                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : ''
+                'subscribe_message' => $subscriptionStatus['message'],
+                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',                
             ]);
         });
     }

@@ -75,9 +75,8 @@ class CompanyController extends Controller
             $item['day_diff'] = $dayDiff;
             $item['subscribe_status'] = $subscriptionStatus['status'];
             $hasPendingBill = 0;
-            if ($item->latestBill) {
+            if ($item->latestBill)
                 $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
-            }
             $item['has_pending_bill'] = $hasPendingBill;
             return $item;
         });
