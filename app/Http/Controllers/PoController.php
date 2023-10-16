@@ -7,7 +7,6 @@ use App\Http\Requests\PoMultipleRequest;
 use App\Http\Requests\PoRequest;
 use App\Models\Inventory;
 use App\Models\Po;
-use App\Models\Product;
 use App\Models\ProductXProductMaterial;
 use App\Models\StockJournal;
 use Illuminate\Database\Eloquent\Builder;

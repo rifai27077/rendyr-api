@@ -263,7 +263,7 @@ class XenditController extends Controller
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
                 curl_setopt($ch, CURLOPT_POST, 1);
                 // curl_setopt($ch, CURLOPT_POSTFIELDS, "external_id=" . $data['external_id'] . "&amount=" . $bill->subscription_package_price . "&type=DYNAMIC&callback_url=https://payment-gateway.wellmagicmediadigital.com/api/xendit/invoice");
-                curl_setopt($ch, CURLOPT_POSTFIELDS, "external_id=" . $data['external_id'] . "&amount=" . $bill->subscription_package_price . "&type=DYNAMIC&callback_url=https://payment.wellmagicmediadigital.com/api/xendit/qris");
+                curl_setopt($ch, CURLOPT_POSTFIELDS, "external_id=" . $data['external_id'] . "&amount=" . $bill->subscription_package_price . "&type=DYNAMIC&callback_url=https://payment.wellmagic.id/api/xendit/qris&channel_code=ID_LINKAJA");
                 // curl_setopt($ch, CURLOPT_POSTFIELDS, "external_id=" . $data['external_id'] . "&amount=" . $bill->subscription_package_price . "&type=DYNAMIC");
                 curl_setopt($ch, CURLOPT_USERPWD, 'xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY' . ':' . '');
                 $headers = array();
@@ -336,7 +336,7 @@ class XenditController extends Controller
                 'payment_channel' => $req->input('payment_channel')
             ];
 
-            if ($req->input('status') === "PAID" || $req->input('status') === "COMPLETED") {
+            if ($req->input('status') === "PAID" || $req->input('status') === "SUCCEEDED" || $req->input('status') === "COMPLETED") {
 
                 try {
                     // get billing
@@ -383,7 +383,7 @@ class XenditController extends Controller
                         ]);
 
                         // return
-                        return response()->json("Success", 200);
+                        return response()->json("success", 200);
                     } else {
                         return response()->json("Data Invoice Undefined", 404);
                     }
@@ -448,7 +448,7 @@ class XenditController extends Controller
                         // send wa payment confirmation success                        
                         AlatWaHelper::sendWaAfterInvoicePaid($bill->outlet_id, $bill->subscription_package_id, $bill->id);
 
-                        return response()->json("Success", 200); // success
+                        return response()->json("success", 200); // success
                     } else {
                         return response()->json("Data Invoice Undefined", 404); // invoice undefined
                     }

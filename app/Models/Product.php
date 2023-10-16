@@ -36,8 +36,6 @@ class Product extends Model
         'has_commission'
     ];
 
-    // append attributes
-
     public function getStockAttribute()
     {
         return ProductHelper::getStock($this);
@@ -114,8 +112,6 @@ class Product extends Model
         return $this->commissionXProducts->count() == 0 ? 0 : 1;
     }
 
-    // Eloquent Relation
-
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
@@ -161,12 +157,18 @@ class Product extends Model
         return $this->hasMany(ProductXProductMaterial::class);
     }
 
+    public function productMaterial()
+    {
+        return $this->hasOneThrough(ProductMaterial::class, ProductXProductMaterial::class, 'product_id', 'id', 'id', 'product_material_id')
+            ->where('is_retail', '1');
+    }
+
     public function productXProductMaterialsWithTrashed()
     {
         return $this->hasMany(ProductXProductMaterial::class)->withTrashed();
     }
 
-    public function getDefaultMaterial()
+    public function getDefaultMaterialCount()
     {
         return $this->hasManyThrough(ProductMaterial::class, ProductXProductMaterial::class, 'product_id', 'id', 'id', 'product_material_id')
             ->where('is_retail', '1')->count();
@@ -217,8 +219,6 @@ class Product extends Model
         return $this->hasManyThrough(Commission::class, CommissionXProduct::class, 'product_id', 'id', 'id', 'commission_id');
     }
 
-    // Cast     
-
     public function getisSalesAttribute($attribute)
     {
         return $this->is_salesOptions()[$attribute];
@@ -231,8 +231,6 @@ class Product extends Model
             '0' => 'Tidak',
         ];
     }
-
-    // Other
 
     public function selectImportant()
     {

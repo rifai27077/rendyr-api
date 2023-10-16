@@ -56,7 +56,7 @@ $api->version('v1', function ($api) {
             $api->get('/user-absence/{id}', 'AbsenceController@users');
             $api->get('/absence/get-today-summary/{userId}', 'AbsenceController@getTodaySummary');
             $api->get('/absence/{id}', 'OutletController@index');
-            $api->get('/get-staff/{id}', 'AbsenceController@get_absence');            
+            $api->get('/get-staff/{id}', 'AbsenceController@get_absence');
             $api->post('/absence/presence/{userId}', 'AbsenceController@presence');
             $api->put('/absence/leave/{userId}', 'AbsenceController@leave');
             $api->post('/absence/{userId}', 'AbsenceController@store');
@@ -87,7 +87,7 @@ $api->version('v1', function ($api) {
             // $api->get('/billing/xendit/{xendit_id}', 'BillingController@getDetailBilling');
             // Get Unconfirmed Billing For vendor            
             $api->get('/billing/get-recent-bill', 'BillingController@getRecentBill');
-            $api->get('/billing/count-pending-billing', 'BillingController@getPendingBillingCountByOutletId');            
+            $api->get('/billing/count-pending-billing', 'BillingController@getPendingBillingCountByOutletId');
             $api->get('/billing/fetch', 'BillingController@fetch');
             $api->get('/billing/get-by-id/{id}', 'BillingController@getById');
             $api->get('/billing/get-vendor-billing/', 'BillingController@getVendorBilling');
@@ -341,7 +341,7 @@ $api->version('v1', function ($api) {
             /**
              * Manage Company Referal History Route
              */
-            
+
             $api->get('/company-referal-histories', 'CompanyReferalHistoryController@index');
             $api->get('/company-referal-histories/fetch-by-company-id/{companyId}', 'CompanyReferalHistoryController@fetchByCompanyId');
             // $api->get('/company-referal-history/{id}', 'CompanyReferalHistoryController@get');
@@ -522,6 +522,7 @@ $api->version('v1', function ($api) {
 
             // orderdetailcontroller
             $api->get('order-details/get-datatable-by-product/{productId}', 'OrderDetailController@getDataTableByProductId');
+            $api->get('order-details/fetch-by-product/{productId}', 'OrderDetailController@fetchByProductId');
             $api->get('order-details/get-graphic-by-product/{productId}', 'OrderDetailController@getGraphicByProductId');
             $api->get('/order-details/general-graphic/year', 'OrderDetailController@generalGraphicYear');
             $api->get('/order-details/general-graphic/month', 'OrderDetailController@generalGraphicMonth');
@@ -529,6 +530,9 @@ $api->version('v1', function ($api) {
             $api->get('/order-details/general-graphic/category/month', 'OrderDetailController@generalGraphicCategoryMonth');
             $api->get('/order-details/general-graphic-by-product-month/{productId}', 'OrderDetailController@graphicByProductIdMonth');
             $api->get('/order-details/general-graphic-by-product-year/{productId}', 'OrderDetailController@graphicByProductIdYear');
+            $api->get('/order-details/android-graphic', 'OrderDetailController@getAndroidGraphicNew');
+            $api->get('/order-details/android-graphic/{productId}', 'OrderDetailController@getAndroidGraphicByProduct');
+            $api->get('/order-details/android-quantity-graphic/{productId}', 'OrderDetailController@getAndroidQuantityGraphicByProduct');
 
             // ordertransactioncontroller
             $api->get('/order-transactions', 'OrderTransactionController@index');
@@ -631,6 +635,7 @@ $api->version('v1', function ($api) {
             // productcategorycontroller
             $api->get('/product-categories', 'ProductCategoryController@index');
             $api->get('/product-categories/fetch', 'ProductCategoryController@fetch');
+            $api->get('/product-categories/fetch-paging', 'ProductCategoryController@fetchPaging');
             $api->get('/product-categories/fetch-name', 'ProductCategoryController@fetchName');
             $api->get('/product-category/{id}', 'ProductCategoryController@get');
             $api->post('/product-category', 'ProductCategoryController@store');
@@ -640,8 +645,11 @@ $api->version('v1', function ($api) {
             // productcontroller
             $api->get('/products', 'ProductController@index');
             $api->get('/products/get-all', 'ProductController@getAll');
+            $api->get('/products/export', 'ProductController@export');
             $api->get('/products/fetch', 'ProductController@fetch');
             $api->get('/products/fetch-name', 'ProductController@fetchName');
+            $api->post('/products/fetch-master', 'ProductController@fetchMaster');
+            $api->post('/products/fetch-non-bundle', 'ProductController@fetchNonBundle');
             $api->get('/products/get-datatable-non-bundle', 'ProductController@getDataTableNonBundle');
             $api->get('/products/get-datatable-by-product-material/{productMaterialId}', 'ProductController@getDataTableByProductMaterialId');
             $api->post('/product', 'ProductController@store');
@@ -657,13 +665,16 @@ $api->version('v1', function ($api) {
             $api->get('/product/get-by-barcode/{barcode}', 'ProductController@getByBarcode');
             $api->get('/product/{id}', 'ProductController@get');
             $api->get('/product/get-detailed/{id}', 'ProductController@getDetailedData');
+            $api->get('/product/get-detailed-new/{id}', 'ProductController@getDetailedDataNew');
             // DO NOT DELETE - FOR ANDROID USAGE (TO BE REMOVED LATER) - TODO
             $api->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');
 
             // productvariancecontroller
             $api->get('/product-variances', 'ProductVarianceController@index');
             $api->get('/product-variances/fetch', 'ProductVarianceController@fetch');
+            $api->get('/product-variances/fetch-android', 'ProductVarianceController@fetchAndroid');
             $api->get('/product-variances/fetch-by-product/{productId}', 'ProductVarianceController@fetchByProduct');
+            $api->get('/product-variances/fetch-by-product-android/{productId}', 'ProductVarianceController@fetchByProductAndroid');
             $api->get('/product-variance/{id}', 'ProductVarianceController@get');
             $api->post('/product-variance', 'ProductVarianceController@store');
             $api->put('/product-variance/{id}', 'ProductVarianceController@update');
@@ -1049,18 +1060,12 @@ $api->version('v1', function ($api) {
             /**
              * Unit of Measurement Route
              */
-
-            // Index Page
             $api->get('/uoms', 'UomController@index');
-            // Get All Uom Data
             $api->get('/uoms/fetch/{outletId}', 'UomController@fetch');
-            // Get One Row Data
+            $api->get('/uoms/fetch-android/{outletId}', 'UomController@fetchAndroid');
             $api->get('/uom/{id}', 'UomController@get');
-            // Store Data
             $api->post('/uom', 'UomController@store');
-            // Update Data
             $api->put('/uom/{id}', 'UomController@update');
-            // Delete Data
             $api->delete('/uom/{id}', 'UomController@delete');
 
             /**
@@ -1354,7 +1359,7 @@ $api->version('v1', function ($api) {
 
         // check
         $api->get('/no-auth/pickup-orders/fetch', 'PickupOrderController@fetch');
-        
+
         // test send wa
         $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
         $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');

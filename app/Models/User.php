@@ -87,8 +87,13 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         return $this->hasMany(EmployeeCommission::class)->orderBy('id', 'DESC');
     }
 
-    public function commissionXProduct()
+    public function commissionXEmployees()
     {
+        return $this->hasMany(CommissionXEmployee::class, 'employee_id');
+    }
+
+    public function commissionXProduct()
+    {        
         return $this->hasManyThrough(CommissionXProduct::class, CommissionXEmployee::class, 'employee_id', 'commission_id', 'id', 'commission_id');
     }
 

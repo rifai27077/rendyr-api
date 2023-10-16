@@ -48,7 +48,7 @@ class UomController extends Controller
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
                 })
-                ->addColumn('action', function($data) use($req) {
+                ->addColumn('action', function ($data) use ($req) {
                     $url = 'unit-of-measurement';
                     $outlet_id = '';
                     return view('component.uom_action_column', compact('data', 'url', 'outlet_id'))->render();
@@ -62,13 +62,35 @@ class UomController extends Controller
         }
     }
 
-    // fetch
     public function fetch($outletId)
     {
         $data = Uom::where('id', '!=', 6)->whereHas('outletXUom', function (Builder $query) use ($outletId) {
             $query->where('outlet_id', $outletId);
         })->get();
         return response()->json($data);
+    }
+
+    public function fetchAndroid(Request $req, $outletId)
+    {
+        $data = Uom::select('id', 'name')
+            ->where('id', '!=', 6)
+            ->whereHas('outletXUom', function (Builder $query) use ($outletId) {
+                $query->where('outlet_id', $outletId);
+            });
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where('name', 'like', "%$req->search%");
+        $count = $data->count();
+        if ($req->has('paginate') && $req->paginate == 'true') {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else {
+            $data = $data->get();
+        }
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // Get All Uom Data
@@ -248,5 +270,4 @@ class UomController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

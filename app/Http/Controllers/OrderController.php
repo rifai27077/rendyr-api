@@ -6,7 +6,6 @@ use App\Helpers\CashierHelper;
 use App\Helpers\Constant;
 use App\Helpers\EmployeeCommissionHelper;
 use App\Helpers\OrderHelper;
-use App\Models\EmployeeCommission;
 use App\Models\Order;
 use App\Models\OrderDelivery;
 use App\Models\User;

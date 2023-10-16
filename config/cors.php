@@ -35,8 +35,7 @@ return [
     'allowed_origins' => [
         env('CORS'),
         env('CORS_SELF_SERVICE'),
-        'https://payment.wellmagicmediadigital.com',
-        'https://payment-gateway.wellmagicmediadigital.com',
+        'https://payment.wellmagic.id'
     ],
 
     /*
