@@ -351,12 +351,13 @@ class ExpenseReportController extends Controller
         //     ->where('expense_category_id', 7)
         //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
 
+        // dd($tempArr);
         // setting key name
-        $material[0]['name'] = "Stok Material";
+        // $material[0]['name'] = "Stok Material";
         $arr = json_encode(
             array_merge(
                 // json_decode($general, true),
-                json_decode($material, true),
+                // json_decode($material, true),
                 // json_decode($payroll[], true),
                 // json_decode($internet, true),
                 // json_decode($stationary, true),
@@ -370,6 +371,105 @@ class ExpenseReportController extends Controller
 
         return response($arr);
     }
+
+    // public function expenseChart(Request $req)
+    // {
+    //     $arr = [];
+
+
+    //     if ($req->date_type == "days") {
+    //         $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+    //         $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+    //     } else if ($req->date_type == 'thisDay') { // Sum this Day
+    //         $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+    //         $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+    //     } else if ($req->date_type == "thisMonth") {
+    //         $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+    //         $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+    //     } else if ($req->date_type == "lastMonth") {
+    //         $dateStart = Carbon::now()->subMonth()->firstOfMonth()->format('Y-m-d H:i:s');
+    //         $dateEnd = Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d H:i:s');
+    //     } else if ($req->date_type == "year") {
+    //         $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+    //         $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
+    //     } else if ($req->date_type == "custom") {
+    //         $dateStart = $req->start;
+    //         $dateEnd = $req->end;
+    //     } else {
+    //         $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+    //         $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
+    //     }
+    //     $id = $req->id;
+
+    //     // sum
+    //     // $general = CashFlow::selectRaw('expense_categories.name as name,sum(cash_flows.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'cash_flows.expense_category_id')
+    //     //     ->where('cash_flows.outlet_id', $id)->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd])->get();
+
+    //     $material = Po::selectRaw('expense_categories.name as name,sum(po.total_amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')->where('po.outlet_id', $id)
+    //         ->whereBetween('po_date', [$dateStart, $dateEnd])->get();
+
+    //     // $payroll = Payroll::selectRaw('expense_categories.name as name,sum(payrolls.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'payrolls.expense_category_id')
+    //     //     ->where('payrolls.outlet_id', $id)
+    //     //     ->whereBetween('payrolls.created_at', [$dateStart, $dateEnd])->get();
+
+    //     $categoryData = ExpenseCategory::where('outlet_id', $id)->get();
+    //     $tempArr = [];
+    //     foreach ($categoryData as $key => $val) {
+    //         # code...
+
+    //         if ($val->name != "Stok Material" && $val->name != "Penggajian" && $val->name != "Umum" && $val->name != "Bahan Baku") {
+    //             $data = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
+    //                 ->where('expenses.outlet_id', $id)
+    //                 ->where('expense_category_id', $val->id)
+    //                 ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
+
+    //             // dd($data[0]['total']);
+    //             // $dataArr = [
+    //             //     "name" =>
+    //             //     "total" => $data[0]['total'] ?? 0
+    //             // ];
+
+    //             array_push($tempArr, $data[0]);
+    //         }
+    //     }
+
+
+
+
+    //     // $stationary = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
+    //     //     ->where('expenses.outlet_id', $id)
+    //     //     ->where('expense_category_id', 5)
+    //     //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
+
+    //     // $operational = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
+    //     //     ->where('expenses.outlet_id', $id)
+    //     //     ->where('expense_category_id', 6)
+    //     //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
+
+    //     // $electronic = Expense::selectRaw('expense_categories.name as name,sum(expenses.amount) as total')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
+    //     //     ->where('expenses.outlet_id', $id)
+    //     //     ->where('expense_category_id', 7)
+    //     //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])->get();
+
+    //     // setting key name
+    //     $material[0]['name'] = "Stok Material";
+    //     $arr = json_encode(
+    //         array_merge(
+    //             // json_decode($general, true),
+    //             json_decode($material, true),
+    //             // json_decode($payroll[], true),
+    //             // json_decode($internet, true),
+    //             // json_decode($stationary, true),
+    //             // json_decode($operational, true),
+    //             // json_decode($electronic, true),
+    //             $tempArr
+    //         )
+
+    //     );
+
+
+    //     return response($arr);
+    // }
 
 
 
