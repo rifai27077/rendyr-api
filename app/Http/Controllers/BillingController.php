@@ -420,8 +420,7 @@ class BillingController extends Controller
     // Get Outlet Expired
     public function checkOutletSubscription(Request $req, $outlet_id)
     {
-        $response = BillingHelper::outletStatus($outlet_id);
-        // Return JSON
+        $response = BillingHelper::outletStatus($outlet_id);    
         return response()->json($response);
     }
 

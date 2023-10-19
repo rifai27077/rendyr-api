@@ -59,7 +59,7 @@ class AuthHelper
                 'message' => 'Password tidak valid',
             ], 422);
         if ($dayDiff < 0) $expired = true;
-        $activePeriod = 0;
+        $activePeriod = -1;
         // generate token
         $token = $user->createToken('KasairToken')->accessToken;
         if ($firstTime == Constant::$AUTH_LOGIN) {
@@ -120,7 +120,8 @@ class AuthHelper
             'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
             'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
             'status' => $subscriptionStatus['status'],
-            'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : ''
+            'subscribe_message' => $subscriptionStatus['message'],
+            'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',
         ]);
     }
 
@@ -165,7 +166,7 @@ class AuthHelper
             $outlet->website_image = EmailActivationHelper::setWebsiteImages();
             $outlet->feature_setting = EmailActivationHelper::setfeatureSettings();
             $outlet->feature_preset = 1;
-            $outlet->active_period = -1;
+            $outlet->active_period = 0;
             $outlet->save();
             // create outlet menu access
             EmailActivationHelper::setOutletMenuAccess($outlet);
@@ -218,7 +219,7 @@ class AuthHelper
             // get subscribe status
             $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id);
             // send wa
-            AlatWaHelper::newSendWaAfterRegister($user, $outlet);            
+            AlatWaHelper::newSendWaAfterRegister($user, $outlet);
             // return response
             return response()->json([
                 'title' => 'success',
@@ -259,7 +260,8 @@ class AuthHelper
                 'sidebar_menu' => json_encode($sidebarMenu ? $sidebarMenu : []),
                 'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
                 'status' => $subscriptionStatus['status'],
-                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : ''
+                'subscribe_message' => $subscriptionStatus['message'],
+                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',                
             ]);
         });
     }

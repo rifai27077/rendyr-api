@@ -58,7 +58,7 @@ class BillingHelper
     public static function outletStatus($outletId, Outlet $outlet = null)
     {
         $response = [];
-        if (!$outlet) {
+        if (!$outlet)
             $billing = Billing::select('id', 'workstate_id', 'subscription_package_id')
                 ->where([
                     ['outlet_id', $outletId],
@@ -66,9 +66,8 @@ class BillingHelper
                 ])
                 ->orderByDesc('created_at', 'DESC')
                 ->first();
-        } else {
+        else
             $billing = $outlet->paidBilling->first();
-        }
         $billing ? $subscribe = true : $subscribe = false;
         $dayDiff = BillingHelper::getEndDate($outletId, $outlet);
         if (!$subscribe) {
@@ -86,7 +85,7 @@ class BillingHelper
                 if ($billing->workstate_id == 12) {
                     $response = [
                         'status' => 'unpaid',
-                        'message' => 'Anda Memiliki Tagihan Untuk Dibayar',
+                        'message' => 'Anda memiliki tagihan untuk dibayar',
                         'day_diff' => $dayDiff,
                         'billing_id' => $billing->id,
                         'package' => $billing->subscriptionPackage,
@@ -103,16 +102,24 @@ class BillingHelper
                         'outlet_message' => 'Masa Berlangganan',
                     ];
                 }
+            } else if ($dayDiff == 0) {
+                $response = [
+                    'status' => 'subscribe',
+                    'message' => 'Masa berlangganan anda akan berakhir hari ini',
+                    'day_diff' => $dayDiff,
+                    'package' => $billing->subscriptionPackage,
+                    'workstate_id' => $billing->workstate_id,
+                    'outlet_message' => 'Masa Berlangganan',
+                ];
             } else {
                 $response = [
                     'status' => 'ended',
                     'day_diff' => $dayDiff,
-                    'message' => 'Masa Berlangganan Sudah Berakhir',
+                    'message' => 'Masa berlangganan sudah berakhir',
                     'outlet_message' => 'Belum Berlangganan',
                 ];
             }
-        }
-        // response
+        }        
         return $response;
     }
 
