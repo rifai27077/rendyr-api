@@ -31,14 +31,9 @@ class ProductXProductVarianceController extends Controller
         $count = $data->count();
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
-            $data = $data->orderBy('created_at', 'DESC')
-                ->orderBy('name', 'ASC')
-                ->skip($skip)->take($req->limit)->get();
-        } else {
-            $data = $data->orderBy('created_at', 'DESC')
-                ->orderBy('name', 'ASC')
-                ->get();
-        }
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else
+            $data = $data->get();
         $data = $data->transform(function (ProductXProductVariance $item) {
             $item->variant_name = $item->productVariance->name ?? '';
             return collect($item)->forget('product_variance');

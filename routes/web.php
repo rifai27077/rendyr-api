@@ -1026,10 +1026,11 @@ $api->version('v1', function ($api) {
              * Table Route
              */
 
-            // index-table
+            // index-table            
             $api->get('/table-data', 'TablesController@list');
             // index all data
             $api->get('/table', 'TablesController@index');
+            $api->get('/table/fetch', 'TablesController@fetch');
             $api->get('/table/get-card-mode', 'TablesController@getCardMode');
             $api->get('/table/download-qr-code/{id}', 'TablesController@downloadQrCode');
             // get

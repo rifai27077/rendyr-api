@@ -29,6 +29,23 @@ class TablesController extends Controller
         ]);
     }
 
+    public function fetch(Request $req)
+    {
+        $data = Tables::select('id', 'floor', 'capacity', 'name', 'is_available')
+            ->where('outlet_id', $req->outlet_id);
+        $count = $data->count();
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->orderBy('floor')
+                ->skip($skip)->take($req->limit)->get();
+        } else
+            $data = $data->orderBy('floor')->get();
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
+    }
+
     // list table
     public function list(Request $req)
     {
