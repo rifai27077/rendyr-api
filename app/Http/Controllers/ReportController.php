@@ -2740,7 +2740,7 @@ class ReportController extends Controller
 
             $data = Order::selectRaw('
 
-                    payments.payment_code          as code,
+                    orders.code                    as code,
                     order_details.product_name     as name,
                     order_details.quantity         as quantity,
                     order_details.final_amount_after_quote     as amount')
@@ -2782,6 +2782,7 @@ class ReportController extends Controller
     }
     public function detailOrderType(Request $req)
     {
+        // dd($req);
         try {
 
             if ($req->date_type == "custom") {
@@ -2822,7 +2823,7 @@ class ReportController extends Controller
             }
 
             $data = Order::selectRaw('
-            payments.payment_code          as code,
+            orders.code          as code,
             order_details.product_name     as name,
             order_details.quantity         as quantity,
             order_details.final_amount_after_quote     as amount')

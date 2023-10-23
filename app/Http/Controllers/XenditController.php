@@ -403,7 +403,7 @@ class XenditController extends Controller
     {
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
             try {
-
+                
                 if ($req->has('invoice_id') && $req->invoice_id != null) {
                     // get billing
                     $bill = Billing::where('invoice_id', $req->invoice_id)->first();

@@ -107,8 +107,8 @@ class SellingReportHelper
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,
             'bottom' => $bottom,
-            'membership' => $orderDetail->membership,
-            'promo' => $orderDetail->promo,
+            'membership' => $orderDetail->membership ?? 0,
+            'promo' => $orderDetail->promo ?? 0,
             'coupon' => round($orderDetail->coupon)
         ];
         return $result;
