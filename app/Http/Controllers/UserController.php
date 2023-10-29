@@ -308,7 +308,7 @@ class UserController extends Controller
                 return $data->userXRole->role->name ?? '';
             })
             ->addColumn('salary', function ($data) {
-                return $data->employee->salary;
+                return $data->employee->salary ?? '';
             })
             ->make(true);
     }

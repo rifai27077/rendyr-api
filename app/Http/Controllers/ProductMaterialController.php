@@ -315,8 +315,7 @@ class ProductMaterialController extends Controller
     // get & check product code with product in the other outlet
     public function getCode(Request $req)
     {
-        $data = Product::select('id, outlet_id, code')
-            ->where([
+        $data = Product::select('id', 'outlet_id', 'code')->where([
                 ['code', $req->has('code') ? $req->code : ''],
                 ['outlet_id', $req->has('destination_outlet') ? $req->destination_outlet : 0]
             ])->first();
