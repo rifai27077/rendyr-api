@@ -982,10 +982,13 @@ class ProductController extends Controller
 
     public function getProductXProductVariance(Request $req, $productId)
     {
-        $data = ProductXProductVariance::where('product_id', $productId)->get()->transform(function (ProductXProductVariance $item) {
-            $item->variant_name = $item->productVariance->name ?? '';
-            return $item;
-        });
+        $data = ProductXProductVariance::with('productVariance:id,name')
+            ->where('product_id', $productId)
+            ->get()
+            ->transform(function (ProductXProductVariance $item) {
+                $item->variant_name = $item->productVariance->name ?? '';
+                return $item;
+            });
         // response
         return response()->json($data);
     }

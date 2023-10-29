@@ -14,12 +14,35 @@ class ProductXProductVarianceController extends Controller
     // get by product id
     public function getByProductid(Request $req, $productId)
     {
-        $data = ProductXProductVariance::where('product_id', $productId)->get()->transform(function (ProductXProductVariance $item) {
-            $item->variant_name = $item->productVariance->name ?? '';
-            return $item;
-        });
+        $data = ProductXProductVariance::with('productVariance:id,name')
+            ->where('product_id', $productId)
+            ->get()
+            ->transform(function (ProductXProductVariance $item) {
+                $item->variant_name = $item->productVariance->name ?? '';
+                return $item;
+            });
         // response
         return response()->json($data);
+    }
+
+    public function fetchByProductId(Request $req, $productId)
+    {
+        $data = ProductXProductVariance::with('productVariance:id,name')->where('product_id', $productId);
+        $count = $data->count();
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else
+            $data = $data->get();
+        $data = $data->transform(function (ProductXProductVariance $item) {
+            $item->variant_name = $item->productVariance->name ?? '';
+            return collect($item)->forget('product_variance');
+        });
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
     // datatable by product id
@@ -92,5 +115,4 @@ class ProductXProductVarianceController extends Controller
             'message' => 'Berhasil Menghapus Data!'
         ]);
     }
-
 }

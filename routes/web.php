@@ -682,6 +682,7 @@ $api->version('v1', function ($api) {
 
             // productxproductvariancecontroller - TODO
             $api->get('/product-x-product-variance/get-by-product/{productId}', 'ProductXProductVarianceController@getByProductid');
+            $api->get('/product-x-product-variance/fetch-by-product/{productId}', 'ProductXProductVarianceController@fetchByProductid');
             $api->get('/product-x-product-variance/get-datatable-by-product/{productId}', 'ProductXProductVarianceController@getDatatableByProductId');
             $api->post('/product-x-product-variance', 'ProductXProductVarianceController@store');
             $api->put('/product-x-product-variance/update-additional-price', 'ProductXProductVarianceController@updateAdditionalPrice');
@@ -1025,10 +1026,11 @@ $api->version('v1', function ($api) {
              * Table Route
              */
 
-            // index-table
+            // index-table            
             $api->get('/table-data', 'TablesController@list');
             // index all data
             $api->get('/table', 'TablesController@index');
+            $api->get('/table/fetch', 'TablesController@fetch');
             $api->get('/table/get-card-mode', 'TablesController@getCardMode');
             $api->get('/table/download-qr-code/{id}', 'TablesController@downloadQrCode');
             // get
