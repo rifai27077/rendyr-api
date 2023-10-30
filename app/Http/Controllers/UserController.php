@@ -410,6 +410,38 @@ class UserController extends Controller
         return response()->json($commissionXEmployee->pluck('employee'));
     }
 
+    public function fetchByCommissionProduct($productId, Request $req)
+    {
+        $commissionXProduct = CommissionXProduct::select('commission_id')
+            ->where('product_id', $productId)->whereHas('commission', function (Builder $query) {
+                $query->where('is_online_reseller', 0);
+            })->get()->pluck('commission_id');
+        $commissionXEmployee = CommissionXEmployee::select('employee_id')
+            ->whereIn('commission_id', $commissionXProduct)->whereHas('employee')
+            ->get()->pluck('employee_id');
+        $data = User::with(
+            'userXRole',
+            'userXRole.role'
+        )->whereIn('id', $commissionXEmployee);
+        if ($req->has('search') && $req->search != '')
+            $data = $data->where('name', 'like', "%$req->search%");
+        $count = $data->count();
+        if ($req->has('paginate') && $req->paginate == "true") {
+            $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
+            $data = $data->skip($skip)->take($req->limit)->get();
+        } else
+            $data = $data->get();
+        $data = $data->transform(function ($item) {
+            $item['role_name'] = $item->userXRole->role->name ?? '-';
+            return collect($item)->forget('user_x_role');
+        });
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
+    }
+
     // fetch all employee
     public function fetchEmployee(Request $req)
     {
@@ -421,17 +453,21 @@ class UserController extends Controller
         ])->whereHas('userXRole', function (Builder $query) {
             $query->where('role_id', '!=', 1);
         });
+        $count = $data->count();
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->skip($skip)->take($req->limit)->get();
-        } else {
+        } else
             $data = $data->get();
-        }
-        // Return JSON
-        return response()->json($data->transform(function ($item) {
-            $item['role_name'] = $item->userXRole->role->name ?? 'kesalahan';
+        $data = $data->transform(function ($item) {
+            $item['role_name'] = $item->userXRole->role->name ?? '-';
             return collect($item)->forget('user_x_role');
-        }));
+        });
+        // response
+        return response()->json([
+            'total_row' => $count,
+            'data' => $data
+        ]);
     }
 
 

@@ -178,7 +178,7 @@ class OrderController extends Controller
             $data->whereIn('order_type_id', $arr);
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '')
+        if ($req->has('workstate_id') && $req->workstate_id != '' && $req->workstate_id != 0)
             $data->where('workstate_id', $req->workstate_id);
         // get count
         $count = $data->count();
@@ -678,7 +678,7 @@ class OrderController extends Controller
                 foreach ($order->orderDetails as $orderDetail) {
                     EmployeeCommissionHelper::void($orderDetail);
                     if ($orderDetail->product->maintain_stock == 1) {
-                        CashierHelper::restoreStock($orderDetail);                        
+                        CashierHelper::restoreStock($orderDetail);
                     }
                 }
             }

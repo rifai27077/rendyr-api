@@ -68,7 +68,7 @@ class CouponController extends Controller
         $whereArr = [['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]];
         // filter search
         if ($req->has('search') && $req->search != '') {
-            array_push($whereArr, [['name', 'like', "%$req->search%"]]);
+            array_push($whereArr, ['name', 'like', "%$req->search%"]);
         }
         $data = Coupon::where($whereArr)->orderBy('end_date', 'DESC');
         // get count

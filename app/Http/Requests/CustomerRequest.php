@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Customer;
 use App\Rules\EmailUnique;
 use Dingo\Api\Http\FormRequest;
 
@@ -26,7 +27,7 @@ class CustomerRequest extends FormRequest
     {
         $rules = [
             'outlet_id' => 'required|numeric|exists:App\Models\Outlet,id',
-            'email' => ['nullable', 'email:rfc,dns', new EmailUnique($this->outlet_id, new Customer)],
+            'email' => ['nullable', 'email:rfc,dns', new EmailUnique($this->outlet_id, new Customer())],
             'name' => 'required|min:3',
             'phone' => 'required|numeric',
             'customer_type_id' => 'nullable',

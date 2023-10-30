@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PickupAndDeliveryOrderRequest;
+use App\Models\Customer;
 use App\Models\OrderType;
+use App\Rules\EmailUnique;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -128,7 +130,7 @@ class OrderTypeController extends Controller
             'time_end' => 'required',
             'customer_name' => 'required',
             'customer_phone' => 'required|numeric',
-            'email' => 'nullable'
+            'email' => ['nullable', 'email:rfc,dns', new EmailUnique($req->outlet_id, new Customer())],
         ];
         if ($req->has('save_customer') && $req->save_customer == 1) {
             $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
