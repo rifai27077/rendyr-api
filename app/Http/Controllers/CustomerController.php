@@ -106,7 +106,7 @@ class CustomerController extends Controller
             else if ($req->loyalFilter == 3)
                 $take = 100;
             $data = $data->join('payments', 'payments.customer_id', 'customers.id')
-                ->selectRaw('SUM(final_amount) as total_spending, payments.customer_id, customers.*')
+                ->selectRaw('SUM(payments.final_amount) as total_spending, payments.customer_id')
                 ->whereNull('payments.deleted_at')
                 ->groupBy('payments.customer_id')
                 ->orderBy('total_spending', 'DESC')
