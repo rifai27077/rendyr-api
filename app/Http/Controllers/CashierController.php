@@ -206,7 +206,7 @@ class CashierController extends Controller
             $order->referal_discount_amount = $req->referal_code_discount;
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
-            $order->order_type_description = $req->order_type_description;
+            $order->order_type_description = $req->has('order_type_description') ? $req->order_type_description : "";
             $order->description = $req->notes;
             $order->save();
             // store referal code
@@ -309,7 +309,7 @@ class CashierController extends Controller
             $order->tax_percentage = $req->tax_percentage;
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
-            $order->order_type_description = $req->order_type_description;
+            $order->order_type_description = $req->has('order_type_description') ? $req->order_type_description : "";
             $order->description = $req->notes;
             $order->save();
             // store referal code
@@ -406,7 +406,7 @@ class CashierController extends Controller
             $order->referal_discount_amount = $req->referal_code_discount;
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
-            $order->order_type_description = $req->order_type_description;
+            $order->order_type_description = $req->has('order_type_description') ? $req->order_type_description : "";
             $order->description = '';
             $order->save();
             if ($req->order_type_id == '1' && $req->has('order_table')) {
@@ -486,7 +486,7 @@ class CashierController extends Controller
             $order->referal_discount_amount = $req->referal_code_discount;
             $order->workstate_name = $workstate->name;
             $order->order_type_name = $req->order_type_name;
-            $order->order_type_description = $req->order_type_description;
+            $order->order_type_description = $req->has('order_type_description') ? $req->order_type_description : "";
             $order->description = '';
             $order->save();
             if ($req->order_type_id == '1' && $req->has('order_table')) {

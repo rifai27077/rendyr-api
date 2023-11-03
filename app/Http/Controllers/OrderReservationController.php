@@ -109,7 +109,7 @@ class OrderReservationController extends Controller
             $data->whereDate('reservation_date', '<=', $req->endDate);
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
+        if ($req->has('workstate_id') && $req->workstate_id != '' && $req->workstate_id != 0) {
             $data->where('workstate_id', $req->workstate_id);
         }
         // filter customer name
@@ -197,4 +197,5 @@ class OrderReservationController extends Controller
             'id' => $reservation->id
         ]);
     }
+    
 }

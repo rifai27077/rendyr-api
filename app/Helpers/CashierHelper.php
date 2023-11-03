@@ -108,17 +108,18 @@ class CashierHelper
         $service->order_id = $orderId;
         $service->workstate_id = $workstate->id;
         $service->receive_time = $finalReceiveTime;
-        $service->taker_name = $data['taker_name'] == '' ? $data['customer_name'] : $data['taker_name'];
+        if (array_key_exists('taker_name', $data))
+            $service->taker_name = $data['taker_name'];
         $service->receiver_name = $data['customer_name'];
         if ($finalTakeTime != '-') $service->take_time = $finalTakeTime;
         if ($finalFinishTime != '-') $service->finish_time = $finalFinishTime;
         $service->workstate_name = $workstate->name;
-        $service->description = $data['description'];
+        if (array_key_exists('description', $data))
+            $service->description = $data['description'];
         $service->save();
         // create new customer based on inserted data
-        if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1) {
+        if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1)
             CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
-        }
     }
 
     // store order delivery
@@ -163,7 +164,8 @@ class CashierHelper
         $delivery->city = $data['city'];
         $delivery->postal_fee = $data['postal_fee'];
         $delivery->no_shipping = $data['no_shipping'];
-        $delivery->description = $data['description'];
+        if (array_key_exists('description', $data))
+            $delivery->description = $data['description'];
         $delivery->save();
         // create new customer based on inserted data
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
@@ -196,7 +198,8 @@ class CashierHelper
         $reservation->customer_name = $data['customer_name'];
         $reservation->phone = $data['customer_phone'];
         $reservation->email = $data['email'];
-        $reservation->description = $data['description'];
+        if (array_key_exists('description', $data))
+            $reservation->description = $data['description'];
         $reservation->save();
         // create new customer based on inserted data
         if (isset($data['save_customer']) && $data['save_customer'] == 1) {
@@ -274,12 +277,12 @@ class CashierHelper
         }
         $pickup->image = $filePath;
         $pickup->item_type_id = $data['item_type_id'];
-        $pickup->description = $data['description'];
+        if (array_key_exists('description', $data))
+            $pickup->description = $data['description'];
         $pickup->save();
         // create new customer based on inserted data
-        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
+        if (isset($data['save_customer']) && $data['save_customer'] == 1)
             CustomerHelper::storeFromOrder($req, $data, $orderId, $isUpdate ? 'update' : '');
-        }
         // insert delivery data
         if (array_key_exists('is_delivery', $data) && $data['is_delivery'] == 1) {
             $newData = [
