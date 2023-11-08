@@ -66,7 +66,7 @@ class WorkstateController extends Controller
     {
         try {
 
-            if ($req->modal_order == "true") {
+            if ($req->has('modal_order') && $req->modal_order == "true") {
                 // Query Data
                 $data = Workstate::where('workstate_type_id', 4)->get();
             } else {
