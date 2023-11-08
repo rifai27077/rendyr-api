@@ -25,6 +25,7 @@ class CreateOrdersTable extends Migration
             $table->integer('coupon_id');
             $table->integer('workstate_id');
             $table->integer('order_type_id');
+            $table->integer('ojek_id')->nullable();
             $table->integer('quotation_id')->nullable(); // for sales order
             $table->integer('payment_method_id')->nullable();
             $table->integer('employee_id')->nullable();

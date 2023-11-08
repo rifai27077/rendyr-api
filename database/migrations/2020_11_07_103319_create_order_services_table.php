@@ -25,6 +25,7 @@ class CreateOrderServicesTable extends Migration
             $table->string('taker_name'); // nama pengambil
             $table->datetime('receive_time'); // waktu terima
             $table->string('receiver_name'); // nama penerima
+            $table->string('phone'); // nama penerima
             $table->datetime('take_time')->nullable(); // waktu ambil
             $table->datetime('finish_time')->nullable(); // waktu selesai
             $table->string('workstate_name');

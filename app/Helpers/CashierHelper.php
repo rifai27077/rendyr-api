@@ -111,6 +111,8 @@ class CashierHelper
         if (array_key_exists('taker_name', $data))
             $service->taker_name = $data['taker_name'];
         $service->receiver_name = $data['customer_name'];
+        if (array_key_exists('customer_phone', $data))
+            $service->phone = $data['customer_phone'];
         if ($finalTakeTime != '-') $service->take_time = $finalTakeTime;
         if ($finalFinishTime != '-') $service->finish_time = $finalFinishTime;
         $service->workstate_name = $workstate->name;

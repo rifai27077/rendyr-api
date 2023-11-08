@@ -208,6 +208,9 @@ class CashierController extends Controller
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->has('order_type_description') ? $req->order_type_description : "";
             $order->description = $req->notes;
+            if ($req->order_type_id == '4' && $req->has('ojek_id'))
+                // store ojek
+                $order->ojek_id = $req->ojek_id;
             $order->save();
             // store referal code
             if ($req->has('referal_code') && $req->has('referal_code_discount')) {
@@ -408,15 +411,15 @@ class CashierController extends Controller
             $order->order_type_name = $req->order_type_name;
             $order->order_type_description = $req->has('order_type_description') ? $req->order_type_description : "";
             $order->description = '';
+            if ($req->order_type_id == '3')
+                $order->customer_address = json_decode($req->order_delivery, true)['customer_address'];
             $order->save();
             if ($req->order_type_id == '1' && $req->has('order_table')) {
                 // store order tables
                 CashierHelper::storeOrderTable($req->order_table, $order->id, $order->outlet_id, 'save');
             } else if ($req->order_type_id == '3') {
                 // store order deliveries                
-                $delivery = $req->order_delivery;
-                CashierHelper::storeOrderDelivery($req, $delivery, $order->id);
-                $order->customer_address = json_decode($delivery, true)['customer_address'];
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
                 $order->save();
             } else if ($req->order_type_id == '5') {
                 // store order services
