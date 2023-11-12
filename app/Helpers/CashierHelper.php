@@ -199,7 +199,8 @@ class CashierHelper
         $reservation->time_end = $data['time_end'];
         $reservation->customer_name = $data['customer_name'];
         $reservation->phone = $data['customer_phone'];
-        $reservation->email = $data['email'];
+        if (array_key_exists('email', $data))
+            $reservation->email = $data['email'];
         if (array_key_exists('description', $data))
             $reservation->description = $data['description'];
         $reservation->save();

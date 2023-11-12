@@ -96,13 +96,14 @@ class OutletController extends Controller
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->skip($skip)->take($req->limit)->get();
-        } else {
+        } else
             $data = $data->get();
-        }
         $data = $data->transform(function (Outlet $item) {
             $subscriptionStatus = BillingHelper::outletStatus($item->id, $item);
             $dayDiff = $subscriptionStatus['day_diff'];
             $item['day_diff'] = $dayDiff;
+            $item['active_period'] = $dayDiff;
+            $item['subscribe_message'] = $subscriptionStatus['message'];
             $item['subscribe_status'] = $subscriptionStatus['status'];
             $item['package_name'] = isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : 'Belum berlangganan';
             $hasPendingBill = 0;
@@ -114,7 +115,7 @@ class OutletController extends Controller
         // response
         return response()->json([
             'total_row' => $count,
-            'data' => $data            
+            'data' => $data
         ]);
     }
 

@@ -58,6 +58,7 @@ class OrderTypeController extends Controller
         ], [
             'required' => ':attribute tidak boleh kosong',
             'numeric' => ':attribute harus berupa angka',
+            'customer_address.min' => ":attribute minimal 5 karakter huruf"
         ], [
             'customer_name' => 'Nama penerima',
             'customer_phone' => 'Telepon',
