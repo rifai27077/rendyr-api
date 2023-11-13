@@ -169,12 +169,12 @@ class OrderController extends Controller
                 array_push($arr, 5);
             // type delivery
             if ($req->type_delivery == "true")
-                array_push($arr, 6);
+                array_push($arr, 3);
             // type reservation
             if ($req->type_reservation == "true")
-                array_push($arr, 7);
+                array_push($arr, 6);
             if ($req->type_pickup == "true")
-                array_push($arr, 8);
+                array_push($arr, 7);
             $data->whereIn('order_type_id', $arr);
         }
         // filter workstate
