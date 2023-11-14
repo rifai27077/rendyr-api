@@ -81,7 +81,7 @@ class CompanyController extends Controller
             $item['day_diff'] = $dayDiff;
             $item['active_period'] = $dayDiff;
             $item['subscribe_message'] = $subscriptionStatus['message'];
-            $item['subscribe_status'] = $subscriptionStatus['status'];            
+            $item['subscribe_status'] = $subscriptionStatus['status'];
             $hasPendingBill = 0;
             if ($item->latestBill)
                 $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
@@ -231,11 +231,12 @@ class CompanyController extends Controller
                     ], 422);
                 }
             }
-            if ((!$req->has('enable_tax') || $req->enable_tax == '') && (!$req->has('tax_name') || $req->tax_name == '') && (!$req->has('tax_amount') || $req->tax_amount == '')) {
-                $req->enable_tax = '0';
-                $req->tax_name = 'Tidak Ada Pajak';
-                $req->tax_amount = 0;
-            }
+            if ((!$req->has('enable_tax') || $req->enable_tax == '') && (!$req->has('tax_name') || $req->tax_name == '') && (!$req->has('tax_amount') || $req->tax_amount == ''))
+                $req->merge([
+                    'enable_tax' => '0',
+                    'tax_name' => 'Tidak Ada Pajak',
+                    'tax_amount' => 0
+                ]);
             $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
             if ($oldCode->count() != 0) {
                 $oldCode = $oldCode->first()->code;
@@ -245,9 +246,8 @@ class CompanyController extends Controller
                 if (strlen($newCode) > 6) {
                     $newCode = substr($newCode, strlen($newCode) - 6);
                 }
-            } else {
+            } else
                 $newCode = '00001';
-            }
             $startDate = date('Y-m-d');
             $dateEnd = date('Y-m-d', strtotime($startDate . ' - 1 days'));
             $outlet = new Outlet;
