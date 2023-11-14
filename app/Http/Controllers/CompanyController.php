@@ -66,14 +66,22 @@ class CompanyController extends Controller
     // get outlet list
     public function getOutletList(Request $req, $id)
     {
-        $data = Outlet::with('mode:id,name,image')->where('company_id', $id);
+        $data = Outlet::with(
+            'company:id,name',
+            'mode:id,name,image',
+            'paidBilling',
+            'paidBilling.subscriptionPackage:id,name',
+            'latestBill:id,outlet_id,workstate_id'
+        )->where('company_id', $id);
         if ($req->has('except') && $req->except != '')
             $data = $data->whereNotIn('id', [$req->except]);
         $data = $data->get()->transform(function (Outlet $item) {
             $subscriptionStatus = BillingHelper::outletStatus($item->id);
             $dayDiff = $subscriptionStatus['day_diff'];
             $item['day_diff'] = $dayDiff;
-            $item['subscribe_status'] = $subscriptionStatus['status'];
+            $item['active_period'] = $dayDiff;
+            $item['subscribe_message'] = $subscriptionStatus['message'];
+            $item['subscribe_status'] = $subscriptionStatus['status'];            
             $hasPendingBill = 0;
             if ($item->latestBill)
                 $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;

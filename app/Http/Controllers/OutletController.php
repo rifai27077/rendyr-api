@@ -27,11 +27,9 @@ use App\Http\Requests\SetOutletWebsiteMarqueRequest;
 use App\Models\CashFlow;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Intervention\Image\ImageManagerStatic as Image;
-use Yajra\DataTables\DataTables;
 
 class OutletController extends Controller
 {
