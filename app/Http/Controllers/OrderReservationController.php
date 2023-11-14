@@ -85,7 +85,8 @@ class OrderReservationController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        $data = OrderReservation::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = OrderReservation::with('order.orderDetails', 'order')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter time
         if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
@@ -130,6 +131,7 @@ class OrderReservationController extends Controller
                 }
             }
             $item['order_items'] = $orderItems;
+            $item['payment_status_id'] = $item->order->workstate_id;
             return collect($item)->forget('order')->forget('orderDetails');
         });
         // response
@@ -197,5 +199,4 @@ class OrderReservationController extends Controller
             'id' => $reservation->id
         ]);
     }
-    
 }
