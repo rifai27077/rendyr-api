@@ -35,38 +35,26 @@ class CashierHelper
     public static function storeOrderTable($data, $orderId, $outletId, $purpose, $selfService = false)
     {
         if (Util::checkJSON($data))
-            $data = json_decode($data, true);
-        // no table used
+            $data = json_decode($data, true);        
         if ($data == "null" || empty($data)) {
-            // $db = new OrderTable;
-            // $db->order_id = $orderId;
-            // $db->save();
             if (!$selfService)
                 Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
             return;
         }
-        if ($purpose == 'update') {
-            OrderTable::where('order_id', $orderId)->delete();
-            DB::table('tables')
-                ->where('outlet_id', $outletId)
-                ->update(['is_available' => 1]);
-        } else if ($purpose == 'checkoutSavedOrder') {
-            OrderTable::where('order_id', $orderId)->delete();
+        // delete previous table usage
+        if ($purpose == 'update' || $purpose == 'checkoutSavedOrder') {
+            $orderTable = OrderTable::select('id', 'order_id', 'table_id')->where('order_id', $orderId);
+            $tableIds = $orderTable->get()->pluck('table_id');
+            if (count($tableIds) > 0)
+                DB::table('tables')
+                    ->whereIn('id', $tableIds)
+                    ->update(['is_available' => 1]);
+            $orderTable->delete();
         }
         // store table usage
         foreach ($data as $table) {
-            if ($purpose == 'checkoutSavedOrder') {
-                $db = new OrderTable;
-                Tables::whereId($table['table_id'])->update(['is_available' => 1]);
-            } else if ($purpose == 'update') {
-                $db = new OrderTable;
-                Tables::whereId($table['table_id'])->update(['is_available' => 0]);
-            } else if ($purpose == 'save') {
-                $db = new OrderTable;
-                Tables::whereId($table['table_id'])->update(['is_available' => 0]);
-            } else {
-                $db = new OrderTable;
-            }
+            Tables::whereId($table['table_id'])->update(['is_available' => 0]);
+            $db = new OrderTable;
             $db->order_id = $orderId;
             $db->table_id = $table['table_id'];
             $db->people_number = $table['capacity'];
@@ -295,7 +283,6 @@ class CashierHelper
             foreach ($data as $key => $value) {
                 if (str_contains($key, 'delivery_')) {
                     $newData[str_replace('delivery_', '', $key)] = $value;
-                    // array_push($newData, [str_replace('delivery_', '', $key) => $value]);
                 }
             }
             CashierHelper::storeOrderDelivery($req, $newData, $orderId);
