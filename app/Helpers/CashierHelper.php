@@ -25,6 +25,7 @@ use App\Models\PickupOrder;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ReferalCode;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Intervention\Image\ImageManagerStatic as Image;
@@ -35,7 +36,7 @@ class CashierHelper
     public static function storeOrderTable($data, $orderId, $outletId, $purpose, $selfService = false)
     {
         if (Util::checkJSON($data))
-            $data = json_decode($data, true);        
+            $data = json_decode($data, true);
         if ($data == "null" || empty($data)) {
             if (!$selfService)
                 Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
@@ -52,14 +53,19 @@ class CashierHelper
             $orderTable->delete();
         }
         // store table usage
-        foreach ($data as $table) {
-            Tables::whereId($table['table_id'])->update(['is_available' => 0]);
-            $db = new OrderTable;
-            $db->order_id = $orderId;
-            $db->table_id = $table['table_id'];
-            $db->people_number = $table['capacity'];
-            $db->save();
-        }
+        $data = collect($data);
+        Tables::whereIn('id', $data->pluck('table_id'))->update(['is_available' => 0]);
+        $data = $data->transform(function ($item) use ($orderId) {
+            $item['order_id'] = $orderId;
+            $item['people_number'] = $item['capacity'];
+            $item['created_at'] = Carbon::now();
+            $item['updated_at'] = Carbon::now();
+            return collect($item)
+                ->forget('table_name')
+                ->forget('max_capacity')
+                ->forget('capacity');
+        })->toArray();
+        OrderTable::insert($data);
     }
 
     // store order service
