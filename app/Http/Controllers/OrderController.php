@@ -667,20 +667,30 @@ class OrderController extends Controller
                     'title' => 'Gagal melakukan void',
                     'message' => 'Sisa saldo komisi pegawai tidak cukup untuk void'
                 ], 500);
+            // void order
             $order = Order::find($id);
             $order->workstate_id = Constant::$ORDER_VOID;
             $order->workstate_name = 'Batal';
-            if ($req->notes != '') $order->description = $req->notes;
+            if ($req->notes != '')
+                $order->description = $req->notes;
             $order->save();
+            // delete table usage
+            $orderTable = OrderTable::select('id', 'order_id', 'table_id')->where('order_id', $id);
+            $tableIds = $orderTable->get()->pluck('table_id');
+            if (count($tableIds) > 0)
+                DB::table('tables')
+                    ->whereIn('id', $tableIds)
+                    ->update(['is_available' => 1]);
+            $orderTable->delete();
+            // void payment, commission, & stock
             if ($req->has('workstate_id') && $req->workstate_id == Constant::$ORDER_PAID) {
                 $payment = Payment::where('order_id', $order->id)->first();
                 $payment->is_void = 1;
                 $payment->save();
                 foreach ($order->orderDetails as $orderDetail) {
                     EmployeeCommissionHelper::void($orderDetail);
-                    if ($orderDetail->product->maintain_stock == 1) {
+                    if ($orderDetail->product->maintain_stock == 1)
                         CashierHelper::restoreStock($orderDetail);
-                    }
                 }
             }
             return response()->json([
