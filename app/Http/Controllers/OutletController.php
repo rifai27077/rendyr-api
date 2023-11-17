@@ -80,6 +80,8 @@ class OutletController extends Controller
     {
         $data = Outlet::with(
             'company:id,name',
+            'city:id,name',
+            'province:id,name',
             'mode:id,name,image',
             'paidBilling',
             'paidBilling.subscriptionPackage:id,name',
@@ -104,6 +106,8 @@ class OutletController extends Controller
             $item['subscribe_message'] = $subscriptionStatus['message'];
             $item['subscribe_status'] = $subscriptionStatus['status'];
             $item['package_name'] = isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : 'Belum berlangganan';
+            $item['city_name'] = $item->city != null ? $item->city->name : '';
+            $item['province_name'] = $item->province != null ? $item->province->name : '';
             $hasPendingBill = 0;
             if ($item->latestBill)
                 $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;

@@ -69,6 +69,8 @@ class CompanyController extends Controller
         $data = Outlet::with(
             'company:id,name',
             'mode:id,name,image',
+            'city:id,name',
+            'province:id,name',
             'paidBilling',
             'paidBilling.subscriptionPackage:id,name',
             'latestBill:id,outlet_id,workstate_id'
@@ -82,6 +84,8 @@ class CompanyController extends Controller
             $item['active_period'] = $dayDiff;
             $item['subscribe_message'] = $subscriptionStatus['message'];
             $item['subscribe_status'] = $subscriptionStatus['status'];
+            $item['city_name'] = $item->city != null ? $item->city->name : '';
+            $item['province_name'] = $item->province != null ? $item->province->name : '';
             $hasPendingBill = 0;
             if ($item->latestBill)
                 $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
