@@ -185,6 +185,10 @@ class CompanyController extends Controller
                 $outlet->store_type = $req->store_type;
             }
             $outlet->outlet_pin = Crypt::encrypt($req->outlet_pin);
+            $outlet->address = $req->address;
+            $outlet->province_id = $req->province_id;
+            $outlet->city_id = $req->city_id;
+            $company->address = $req->address;
             $outlet->save();
             $company->save();
             try {
