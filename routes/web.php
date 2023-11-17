@@ -765,6 +765,9 @@ $api->version('v1', function ($api) {
             $api->post('/xendit/invoice/create', 'XenditController@createInvoice');
             $api->put('/xendit/invoice/update/{billingId}', 'XenditController@updateInvoice');
 
+            // region
+            $api->get('/regions/cities', 'RegionController@getCity');
+            $api->get('/regions/provinces', 'RegionController@getProvince');
 
             /**
              * Report Route
