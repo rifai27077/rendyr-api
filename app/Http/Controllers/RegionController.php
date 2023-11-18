@@ -11,7 +11,8 @@ class RegionController extends Controller
     public function getCity(Request $req)
     {
         $data = Region::select('id', 'parent_id', 'code', 'name')
-            ->where('parent_id', '!=', 0);
+            ->where('parent_id', '!=', 0)
+            ->orderBy('name');
         if ($req->has('province_id') && $req->province_id != '' && $req->province_id != '0')
             $data = $data->where('parent_id', $req->province_id);
         return response()->json($data->get());
@@ -21,6 +22,7 @@ class RegionController extends Controller
     {
         $data = Region::select('id', 'parent_id', 'code', 'name')
             ->where('parent_id', 0)
+            ->orderBy('name')
             ->get();
         return response()->json($data);
     }
