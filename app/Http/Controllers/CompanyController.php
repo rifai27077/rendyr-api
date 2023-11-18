@@ -227,7 +227,7 @@ class CompanyController extends Controller
                 $image = $req->file('image');
                 $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $compressedImg = Image::make($image->getRealPath());
-                $compressedImg->encode('jpg', 50);
+                $compressedImg->encode('jpg', 30);
                 try {
                     // upload image s3
                     $filePath = StorageHelper::store("/images/outlet/", $imageName, $compressedImg, true);
@@ -326,7 +326,7 @@ class CompanyController extends Controller
             $image = $req->file('image');
             $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
             $compressedImg = Image::make($image->getRealPath());
-            $compressedImg->encode('jpg', 50);
+            $compressedImg->encode('jpg', 30);
             try {
                 // upload image s3
                 $filePath = StorageHelper::store("/images/outlet/", $imageName, $compressedImg, true);
