@@ -267,6 +267,8 @@ class CompanyController extends Controller
             $outlet->marque = $outlet->name;
             $outlet->code = $newCode;
             $outlet->address = $req->address;
+            $outlet->province_id = $req->province_id;
+            $outlet->city_id = $req->city_id;
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
             $outlet->enable_tax = $req->enable_tax;
@@ -339,6 +341,8 @@ class CompanyController extends Controller
         }
         $outlet->name = $req->name;
         $outlet->address = $req->address;
+        $outlet->province_id = $req->province_id;
+        $outlet->city_id = $req->city_id;
         $outlet->phone = $req->phone;
         $outlet->description = $req->has('description') ? $req->description : '';
         $outlet->save();
