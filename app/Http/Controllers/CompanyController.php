@@ -211,9 +211,14 @@ class CompanyController extends Controller
             if ($activate)
                 // delete activation code
                 $activate->delete();
+            $subscriptionStatus = BillingHelper::outletStatus($outlet->id, $outlet);
             // response
             return response()->json([
-                'outlet_name' => $outlet->name
+                'expired' => false,
+                'outlet_name' => $outlet->name,
+                'active_period' => $subscriptionStatus['day_diff'],
+                'status' => $subscriptionStatus['status'],
+                'subscribe_message' => $subscriptionStatus['message'],
             ]);
         });
     }
