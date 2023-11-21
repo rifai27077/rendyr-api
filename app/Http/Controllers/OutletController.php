@@ -131,7 +131,11 @@ class OutletController extends Controller
     // get detailed data
     public function getDetailedData(Request $req, $id)
     {
-        $data = Outlet::with('company')->find($id);
+        $data = Outlet::with(
+            'company',
+            'city:id,name',
+            'province:id,name',
+        )->find($id);
         if (!$data)
             return response()->make('', 204);
         $ownerEmail = User::where([
@@ -139,6 +143,8 @@ class OutletController extends Controller
             ['outlet_id', $id]
         ])->first();
         $data->owner_email = $ownerEmail;
+        $data->city_name = $data->city != null ? $data->city->name : '';
+        $data->province_name = $data->province != null ? $data->province->name : '';
         // response
         return response()->json($data);
     }
