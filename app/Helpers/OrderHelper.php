@@ -10,10 +10,7 @@ class OrderHelper
     {
         $orderItems = [];
         foreach ($order->orderDetails as $value) {
-            if (fmod($value->quantity, 1) !== 0.00)
-                $realQuantity = number_format($value->quantity, 2);
-            else
-                $realQuantity = intVal($value->quantity);
+            $realQuantity = Util::cleanDecimal($value->quantity);
             array_push($orderItems, "$realQuantity x $value->product_name");
         }
         return $orderItems;
