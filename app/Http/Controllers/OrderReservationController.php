@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\Constant;
+use App\Helpers\OrderHelper;
 use App\Models\OrderReservation;
 use App\Models\Workstate;
 use App\Models\Customer;
@@ -49,15 +50,14 @@ class OrderReservationController extends Controller
     // datatable
     public function index(Request $req)
     {
-        $data = OrderReservation::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = OrderReservation::with('order')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter periode
-        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') 
             $data = $data->whereDate('created_at', '>=', $req->startDate)->whereDate('created_at', '<=', $req->endDate);
-        }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
+        if ($req->has('workstate_id') && $req->workstate_id != '') 
             $data->where('workstate_id', $req->workstate_id);
-        }
         // datatable
         return DataTables::eloquent($data->orderBy('reservation_date'))
             ->addIndexColumn()
@@ -71,13 +71,7 @@ class OrderReservationController extends Controller
                 return $data->order->workstate_name;
             })
             ->addColumn('order_items', function ($data) {
-                $arr = [];
-                if ($data->order) {
-                    foreach ($data->order->orderDetails as $index => $value) {
-                        array_push($arr, "$value->quantity x $value->product_name");
-                    }
-                }
-                return $arr;
+                return OrderHelper::getOrderItems($data->order);
             })
             ->make(true);
     }
