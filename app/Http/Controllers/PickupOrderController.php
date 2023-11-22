@@ -55,11 +55,8 @@ class PickupOrderController extends Controller
         if ($req->has('with_items') && $req->with_items == 'true')
             $dataTable->addColumn('items', function ($data) {
                 $arr = [];
-                if ($data->order) {
-                    foreach ($data->order->orderDetails as $index => $value) {
-                        array_push($arr, "$value->quantity x $value->product_name");
-                    }
-                }
+                if ($data->order)
+                    $arr = OrderHelper::getOrderItems($data->order);
                 return $arr;
             });
         return $dataTable->make(true);
