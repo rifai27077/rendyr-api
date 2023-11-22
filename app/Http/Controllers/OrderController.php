@@ -218,9 +218,10 @@ class OrderController extends Controller
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
-            $data = $data->where('workstate_id', $req->workstate_id);
-        }
+        if ($req->has('workstate_id') && $req->workstate_id != '')
+            $data = $data->whereHas("orderDelivery", function (Builder $query) use ($req) {
+                $query->where("workstate_id", $req->workstate_id);
+            });
         // if role = agent delivery
         if ($req->has('role_id') && $req->role_id == 3) {
             $data = $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
@@ -233,11 +234,7 @@ class OrderController extends Controller
                 return $data->orderDelivery->recipient_name ?? '';
             })
             ->addColumn('items', function ($data) {
-                $arr = [];
-                foreach ($data->orderDetails as $index => $value) {
-                    array_push($arr, "$value->quantity x $value->product_name");
-                }
-                return $arr;
+                return OrderHelper::getOrderItems($data);
             })
             ->addColumn('phone', function ($data) {
                 return $data->orderDelivery->phone ?? '';
@@ -385,30 +382,25 @@ class OrderController extends Controller
             ->with('payment:order_id,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id')
             ->with('outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled')
             ->with('customer:customer_id,name,address,phone')
-            ->with('customer.membership:customer_id,id')
-            ->with('orderDelivery')
-            ->with('orderService')
-            ->with('orderReservation');
+            ->with('customer.membership:customer_id,id')            
+            ->with('orderService');
         // filter periode
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime($req->startDate)))
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
-            $data = $data->where('workstate_id', $req->workstate_id);
-        }
+        if ($req->has('workstate_id') && $req->workstate_id != '')
+            $data = $data->whereHas('orderService', function (Builder $query) use ($req) {
+                $query->where('workstate_id', $req->workstate_id);
+            });
         return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
             ->addIndexColumn()
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name ?? '';
             })
             ->addColumn('items', function ($data) {
-                $arr = [];
-                foreach ($data->orderDetails as $index => $value) {
-                    array_push($arr, "$value->quantity x $value->product_name");
-                }
-                return $arr;
+                return OrderHelper::getOrderItems($data);
             })
             ->addColumn('taker_name', function ($data) {
                 return $data->orderService->taker_name;
