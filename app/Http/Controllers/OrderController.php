@@ -76,13 +76,12 @@ class OrderController extends Controller
                 $arr = [];
                 foreach ($data->orderDetails as $value) {
                     $roomType = $value->product->room_type;
-                    if (in_array(1, $arr) && $roomType == 1) {
+                    if (in_array(1, $arr) && in_array(2, $arr))
                         break;
-                    }
-                    if (in_array(2, $arr) && $roomType == 2) {
-                        break;
-                    }
-                    array_push($arr, $roomType);
+                    if (!in_array(1, $arr) && $roomType == 1)
+                        array_push($arr, $roomType);
+                    if (!in_array(2, $arr) && $roomType == 2)
+                        array_push($arr, $roomType);
                 }
                 return $arr;
             })
