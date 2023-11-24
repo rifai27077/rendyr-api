@@ -74,11 +74,15 @@ class OrderController extends Controller
             })
             ->addColumn('printer', function ($data) {
                 $arr = [];
-                foreach ($data->orderDetails as $index => $value) {
-                    array_push($arr, $value->product->room_type);
-                    if (in_array(1, $arr) && in_array(2, $arr)) {
+                foreach ($data->orderDetails as $value) {
+                    $roomType = $value->product->room_type;
+                    if (in_array(1, $arr) && $roomType == 1) {
                         break;
                     }
+                    if (in_array(2, $arr) && $roomType == 2) {
+                        break;
+                    }
+                    array_push($arr, $roomType);
                 }
                 return $arr;
             })
@@ -382,7 +386,7 @@ class OrderController extends Controller
             ->with('payment:order_id,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id')
             ->with('outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled')
             ->with('customer:customer_id,name,address,phone')
-            ->with('customer.membership:customer_id,id')            
+            ->with('customer.membership:customer_id,id')
             ->with('orderService');
         // filter periode
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
