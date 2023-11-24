@@ -216,15 +216,21 @@ class OutletController extends Controller
     public function setPrinter(Request $req, $id)
     {
         $validator = Validator::make($req->all(), [
-            'cashier_printer_name' => 'nullable',
+            'cashier_printer_name' => 'required',
             'cashier_printer_type' => 'nullable',
             'cashier_printer_address' => 'nullable',
-            'first_printer_name' => 'nullable',
+            'first_printer_name' => 'required',
             'first_printer_type' => 'nullable',
             'first_printer_address' => 'nullable',
-            'second_printer_name' => 'nullable',
+            'second_printer_name' => 'required',
             'second_printer_type' => 'nullable',
             'second_printer_address' => 'nullable'
+        ], [
+            'required' => ':attribute tidak boleh kosong'
+        ], [
+            'cashier_printer_name' => 'Nama printer',
+            'first_printer_name' => 'Nama printer',
+            'second_printer_name' => 'Nama printer'
         ]);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
