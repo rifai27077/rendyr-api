@@ -29,8 +29,8 @@ class XenditController extends Controller
             $data = new Billing;
             $data->company_id = $req->company_id;
             if ($req->has_referal_discount == 1 && $package->id != 1) {
-                $referalDiscount = intval($package->price) * (Constant::$COMPANY_REFERAL_DISCOUNT / 100);
-                $xenditReferalDiscount = $referalDiscount * $package->days;
+                // $referalDiscount = intval($package->price) * (Constant::$COMPANY_REFERAL_DISCOUNT / 100);
+                // $xenditReferalDiscount = $referalDiscount * $package->days;
                 $data->is_referal_discount = 1;
                 $data->referal_owner_company_id = $req->referal_owner_company_id;
             }
@@ -108,8 +108,8 @@ class XenditController extends Controller
             $data = Billing::find($billingId);
             $data->company_id = $req->company_id;
             if ($req->has_referal_discount == 1 && $package->id != 1) {
-                $referalDiscount = intval($package->price) * (Constant::$COMPANY_REFERAL_DISCOUNT / 100);
-                $xenditReferalDiscount = $referalDiscount * $package->days;
+                // $referalDiscount = intval($package->price) * (Constant::$COMPANY_REFERAL_DISCOUNT / 100);
+                // $xenditReferalDiscount = $referalDiscount * $package->days;
                 $data->is_referal_discount = 1;
                 $data->referal_owner_company_id = $req->referal_owner_company_id;
             }
