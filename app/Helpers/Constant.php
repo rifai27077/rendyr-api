@@ -28,7 +28,7 @@ class Constant
 
     // user company referal code discount
     public static $COMPANY_REFERAL_DISCOUNT = 10;
-    public static $COMPANY_REFERAL_FEE = 50000;
+    public static $COMPANY_REFERAL_FEE = 40000;
 
     public static $COMPANY_REFERAL_LENGTH = 5;
 

@@ -367,10 +367,9 @@ class XenditController extends Controller
                             'is_suspended' => 0
                         ]);
 
-                        // give fee to referal code owner - TODO
-                        if ($bill->subscription_package_id != 1) {
+                        // give fee to referal code owner
+                        if ($bill->subscription_package_id != 13)
                             BillingHelper::addReferalFee($bill);
-                        }
 
                         // Set Billing Status
                         $bill->update([
@@ -403,14 +402,14 @@ class XenditController extends Controller
     {
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
             try {
-                
+
                 if ($req->has('invoice_id') && $req->invoice_id != null) {
                     // get billing
                     $bill = Billing::where('invoice_id', $req->invoice_id)->first();
                     if ($bill) {
                         // Query Insert Data
                         $subscription = SubscriptionPackage::find($bill->subscription_package_id);
-                        $outlet = Outlet::whereId($bill->outlet_id)->first();                        
+                        $outlet = Outlet::whereId($bill->outlet_id)->first();
                         if ($outlet->end_date <= Carbon::now()->format('Y-m-d')) {
                             $endDate = Carbon::now()->addDays($subscription->days)->format('Y-m-d');
                         } else {
@@ -430,7 +429,7 @@ class XenditController extends Controller
                             'is_suspended' => 0
                         ]);
 
-                        if ($bill->subscription_package_id != 1)
+                        if ($bill->subscription_package_id != 13)
                             BillingHelper::addReferalFee($bill);
 
                         // Set Billing Status

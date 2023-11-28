@@ -6,9 +6,7 @@ use App\Helpers\MarketingFeeHistoryHelper;
 use App\Http\Requests\ReferalCodeRequest;
 use App\Models\MarketingPartner;
 use App\Models\ReferalCode;
-use App\Rules\MarketingReferalCode;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class ReferalCodeController extends Controller
