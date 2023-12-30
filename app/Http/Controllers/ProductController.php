@@ -193,28 +193,20 @@ class ProductController extends Controller
         ];
         // filter category
         if ($req->has('categoryId') && $req->categoryId != '') {
-            if ($req->categoryId == 'favourite') {
+            if ($req->categoryId == 'favourite')
                 array_push($whereArr, ['products.rate', '>=', 3]);
-            }
-            if ($req->categoryId != 'all' && $req->categoryId != 'favourite') {
+            if ($req->categoryId != 'all' && $req->categoryId != 'favourite')
                 array_push($whereArr, ['products.product_category_id', $req->categoryId]);
-            }
         }
         $data = new Product;
-        $data = $data->selectImportant()->where($whereArr);
+        $data = $data->selectImportant()
+            ->where($whereArr);
         // search
         if ($req->has('search') && $req->search != "") {
-            $data->where([
-                ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-                ['products.is_sales', 1],
-                ['products.selling_type_id', 1],
-                ['products.name', 'like', "%$req->search%"]
-            ])->orWhere([
-                ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-                ['products.is_sales', 1],
-                ['products.selling_type_id', 1],
-                ['products.code', 'like', "%$req->search%"]
-            ]);
+            $data = $data->where(function ($query) use ($req) {
+                $query->where('products.name', 'like', "%$req->search%")
+                    ->orWhere('products.code', 'like', "%$req->search%");
+            });
         }
         $data = $data->orderBy('products.created_at', 'ASC');
         // get count
