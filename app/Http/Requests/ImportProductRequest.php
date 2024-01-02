@@ -45,5 +45,4 @@ class ImportProductRequest extends FormRequest
             'outlet_id' => 'Outlet'
         ];
     }
-
 }

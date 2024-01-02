@@ -99,7 +99,7 @@ class OutletController extends Controller
         } else
             $data = $data->get();
         $data = $data->transform(function (Outlet $item) {
-            $subscriptionStatus = BillingHelper::outletStatus($item->id, $item);
+            $subscriptionStatus = BillingHelper::outletStatus($item->id);
             $dayDiff = $subscriptionStatus['day_diff'];
             $item['day_diff'] = $dayDiff;
             $item['active_period'] = $dayDiff;
