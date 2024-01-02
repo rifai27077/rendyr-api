@@ -8,6 +8,7 @@ use App\Models\ProductCategory;
 use App\Models\ProductMaterial;
 use App\Models\ProductXProductMaterial;
 use App\Models\Uom;
+use App\Rules\ProductCode;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithValidation;
@@ -40,10 +41,10 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
             }
         }
         return $result;
-    }
+    }    
 
     public function model(array $row)
-    {
+    {        
         return DB::transaction(function () use ($row) {
             $categoryId = 0;
             $uomId = 4;
@@ -129,6 +130,7 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
         return [
             'nama' => 'required',
             'harga_jual' => 'required',
+            'barcode' => ['nullable', new ProductCode($this->outletId)],
             'kategori' => 'required',
             'satuan' => 'required'
         ];
@@ -137,11 +139,11 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
     public function customValidationMessages(): array
     {
         return [
-            'hpp.numeric' => 'kolom :attribute harus berupa angka',
-            'nama.required' => 'kolom :attribute tidak ditemukan di dalam file',
-            'harga_jual.required' => 'kolom :attribute tidak ditemukan di dalam file',
-            'kategori.required' => 'kolom :attribute tidak ditemukan di dalam file',
-            'satuan.required' => 'kolom :attribute tidak ditemukan di dalam file',
+            'hpp.numeric' => 'Kolom :attribute harus berupa angka',
+            'nama.required' => 'Kolom :attribute tidak ditemukan di dalam file',
+            'harga_jual.required' => 'Kolom :attribute tidak ditemukan di dalam file',
+            'kategori.required' => 'Kolom :attribute tidak ditemukan di dalam file',
+            'satuan.required' => 'Kolom :attribute tidak ditemukan di dalam file',
         ];
     }
 }

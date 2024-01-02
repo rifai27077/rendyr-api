@@ -635,9 +635,12 @@ class ProductController extends Controller
                     $failures = $e->failures();
                     $error = [];
                     foreach ($failures as $failure) {
+                        $row = $failure->row();
                         $key = $failure->attribute();
                         $value = $failure->errors();
                         $error[$key] = $value;
+                        $error['row'] = $row;
+                        $error['column_name'] = $key;
                     }
                     return response()->json($error, 422);
                 }
