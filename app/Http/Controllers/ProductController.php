@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Constant;
+use App\Helpers\ProductHelper;
 use App\Helpers\StorageHelper;
 use App\Http\Requests\ImportProductRequest;
 use App\Http\Requests\ProductRequest;
@@ -14,15 +16,18 @@ use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\ProductMaterial;
 use App\Models\Inventory;
+use App\Models\ProductCategory;
 use App\Models\ProductSimple;
 use App\Models\ProductXBundle;
 use App\Models\ProductXProductMaterial;
 use App\Models\ProductXProductVariance;
+use App\Models\Uom;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Intervention\Image\ImageManagerStatic as Image;
+use PhpParser\Node\Stmt\Const_;
 
 class ProductController extends Controller
 {
@@ -622,6 +627,177 @@ class ProductController extends Controller
             'message' => 'Berhasil Mengcopy Produk!',
             'id' => $product->id
         ]);
+    }
+
+    public function newImport(ImportProductRequest $req)
+    {
+        $file = $req->file('file');
+        if ($file) {
+            $result = ProductHelper::validateExcel($req);
+            if (!empty($result['errors']))
+                return response()->json($result['errors'], 422);
+            $rows = $result['rows'];
+            // find similar categories
+            $categories = collect($rows)->groupBy('kategori')->keys();
+            $findCategories = ProductCategory::select('id', 'name')
+                ->where('outlet_id', $req->outlet_id)
+                ->where(function ($query) use ($categories) {
+                    foreach ($categories as $index => $category) {
+                        if ($index == 0) $query->whereRaw("LOWER(TRIM(name)) = ?", [$category]);
+                        else $query->orWhereRaw("LOWER(TRIM(name)) = ?", [$category]);
+                    }
+                })
+                ->orderBy('name')
+                ->get();
+            // find similar uoms
+            $uoms = collect($rows)->groupBy('satuan')->keys();
+            $findUoms = Uom::select('id', 'name', 'description')
+                ->where(function ($query) use ($uoms) {
+                    foreach ($uoms as $index => $uom) {
+                        if ($index == 0)
+                            $query->whereRaw("LOWER(TRIM(name)) = ?", [$uom])
+                                ->orWhereRaw("LOWER(TRIM(description)) = ?", [$uom]);
+                        else
+                            $query->orWhereRaw("LOWER(TRIM(name)) = ?", [$uom])
+                                ->orWhereRaw("LOWER(TRIM(description)) = ?", [$uom]);
+                    }
+                })
+                ->orderBy('name')
+                ->get();
+            $productCategoryIds = DB::transaction(function () use ($findCategories, $categories, $req) {
+                // insert categories
+                $newCategories = [];
+                if (count($findCategories) > 0) {
+                    $categories->diff($findCategories->pluck('name'))->map(function ($item) use ($req) {
+                        array_push($newCategories, [
+                            'name' => $item,
+                            'outlet_id' => $req->outlet_id,
+                            'description' => 'ditambahkan melalui import file',
+                            'created_at' => Carbon::now(),
+                            'updated_at' => Carbon::now()
+                        ]);
+                    });
+                } else {
+                    foreach ($categories as $category) {
+                        array_push($newCategories, [
+                            'name' => $category,
+                            'outlet_id' => $req->outlet_id,
+                            'description' => 'ditambahkan melalui import file',
+                            'created_at' => Carbon::now(),
+                            'updated_at' => Carbon::now()
+                        ]);
+                    }
+                }
+                ProductCategory::insert($newCategories);
+                return ProductCategory::select('id', 'name')
+                    ->where('outlet_id', $req->outlet_id)
+                    ->orderBy('id', 'desc')
+                    ->limit(count($categories))
+                    ->get()
+                    ->sortBy('id');
+            });
+            return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
+                $newProducts = [];
+                foreach ($rows as $row) {
+                    $sanitizedPrice = preg_replace('/[^0-9]/', '', $row['harga_jual']);
+                    if ($sanitizedPrice == '') $sanitizedPrice = 0;
+                    $productCategory = $findCategories->first(function ($item) use ($row) {
+                        return $item['name'] == $row['kategori'];
+                    });
+                    $newProductCategory = $productCategoryIds->first(function ($item) use ($row) {
+                        return $item['name'] == $row['kategori'];
+                    });
+                    $uom = $findUoms->first(function ($item) use ($row) {
+                        return ($item['name'] == $row['satuan'] || $item['description'] == $row['satuan']);
+                    });
+                    array_push($newProducts, [
+                        'name' => $row['nama'],
+                        'outlet_id' => $req->outlet_id,
+                        'product_category_id' => $productCategory->id ?? $newProductCategory->id,
+                        'sales_price' => $sanitizedPrice,
+                        'image' => $this->defaultFilePath,
+                        'code' => array_key_exists('barcode', $row) ? $row['barcode'] : '',
+                        'is_service' => 0,
+                        'uom_id' => $uom->id ?? Constant::$UOM_ID,
+                        'uom_name' => $uom->name ?? Constant::$UOM_NAME,
+                        'selling_type_id' => 1,
+                        'is_sales' => 1,
+                        'is_bundle' => 0,
+                        'is_retail' => 1,
+                        'maintain_stock' => 0,
+                        'description' => 'ditambahkan melalui import file',
+                        'created_at' => Carbon::now(),
+                        'updated_at' => Carbon::now()
+                    ]);
+                }
+                // insert products
+                ProductSimple::insert($newProducts);
+                $productIds = ProductSimple::select('id', 'name', 'uom_id')
+                    ->where('outlet_id', $req->outlet_id)
+                    ->orderBy('id', 'desc')
+                    ->limit(count($rows))
+                    ->get()
+                    ->sortBy('id');
+                $productIds = array_values($productIds->toArray());
+                $newMaterials = [];
+                foreach ($rows as $index => $row) {
+                    array_push($newMaterials, [
+                        'outlet_id' => $req->outlet_id,
+                        'uom_id' => $productIds[$index]['uom_id'],
+                        'is_bundle' => 0,
+                        'is_retail' => 1,
+                        'name' => $row['nama'],
+                        'description' => 'ditambahkan melalui import file',
+                        'expired_date' => null,
+                        'created_at' => Carbon::now(),
+                        'updated_at' => Carbon::now()
+                    ]);
+                }
+                // insert product_materials
+                ProductMaterial::insert($newMaterials);
+                $productMaterialIds = ProductMaterial::select('id', 'name')
+                    ->where('outlet_id', $req->outlet_id)
+                    ->orderBy('id', 'desc')
+                    ->limit(count($rows))
+                    ->get()
+                    ->sortBy('id');
+                $productMaterialIds = array_values($productMaterialIds->toArray());
+                $newInventories = [];
+                foreach ($rows as $index => $row) {
+                    $sanitizedHpp = array_key_exists('hpp', $row) ? preg_replace('/[^0-9]/', '', $row['hpp']) : '';
+                    if ($sanitizedHpp == '') $sanitizedHpp = 0;
+                    array_push($newInventories, [
+                        'outlet_id' => $req->outlet_id,
+                        'uom_id' => $productIds[$index]['uom_id'],
+                        'product_material_id' => $productMaterialIds[$index]['id'],
+                        'unit_price' => $sanitizedHpp,
+                        'created_at' => Carbon::now(),
+                        'updated_at' => Carbon::now()
+                    ]);
+                }
+                // insert inventories
+                Inventory::insert($newInventories);
+                $inventoryIds = Inventory::select('id', 'unit_price')
+                    ->where('outlet_id', $req->outlet_id)
+                    ->orderBy('id', 'desc')
+                    ->limit(count($rows))
+                    ->get()
+                    ->sortBy('id');
+                $inventoryIds = array_values($inventoryIds->toArray());
+                $newProductXProductMaterial = [];
+                foreach ($rows as $index => $row) {
+                    array_push($newProductXProductMaterial, [
+                        'outlet_id' => $req->outlet_id,
+                        'product_id' => $productIds[$index]['id'],
+                        'product_material_id' => $productMaterialIds[$index]['id'],
+                        'quantity' => 1,
+                        'total_unit_price' => $inventoryIds[$index]['unit_price'],
+                    ]);
+                }
+                ProductXProductMaterial::insert($newProductXProductMaterial);
+                return response()->json([]);
+            });
+        }
     }
 
     public function import(ImportProductRequest $req)
