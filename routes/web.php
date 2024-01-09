@@ -1354,7 +1354,6 @@ $api->version('v1', function ($api) {
         // API test route
         $api->get('/', 'Controller@welcome');
         $api->post('/test', 'TestController@index');
-        $api->post('/excel', 'ProductController@newImport');
         $api->get('/try', 'trysort@index');
 
         // get server time

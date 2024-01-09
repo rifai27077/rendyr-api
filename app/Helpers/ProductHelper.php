@@ -2,8 +2,7 @@
 
 namespace App\Helpers;
 
-use App\Imports\ProductsImportChunk;
-use App\Imports\ProductsImportCollection;
+use App\Imports\ProductsImportValidator;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Rules\ProductCode;
@@ -197,7 +196,7 @@ class ProductHelper
             $errors = ['heading' => 'Heading table tidak terdeteksi dibaris pertama, harap periksa kembali file excel anda'];
         else {
             $messages = [];
-            $rows = (new ProductsImportChunk($req->outlet_id, ''))->toArray($file)[0];
+            $rows = (new ProductsImportValidator)->toArray($file)[0];
             $rows = array_map(function ($row) {
                 return array_map(function ($value) {
                     return strtolower(trim($value));

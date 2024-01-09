@@ -3,34 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\AlatWaHelper;
-use App\Helpers\ProductHelper;
-use App\Http\Requests\ImportProductRequest;
-use App\Imports\ProductsImportChunk;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class TestController extends Controller
 {
-    public function index(ImportProductRequest $req)
+    public function index()
     {
-        $file = $req->file('file');
-        DB::enableQueryLog();
-        if ($file) {
-            $validate = ProductHelper::validateExcel($req);
-            if (!empty($validate['errors']))
-                return response()->json($validate['errors'], 422);
-            (new ProductsImportChunk($req->outlet_id, ''))->import($file);
-            return response()->json([
-                'log' => DB::getQueryLog()
-            ]);
-        }
-    }
-
-    public function excel(Request $req)
-    {
-        $file = $req->file('file');
-        if ($file)
-            return ProductHelper::validateExcel($req);
+        return response()->json('Test');
     }
 
     public function testSendWaAfterRegister($outlet_id)
