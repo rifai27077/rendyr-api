@@ -736,6 +736,7 @@ class ProductController extends Controller
                     ->where('outlet_id', $req->outlet_id)
                     ->orderBy('id', 'desc')
                     ->limit(count($rows))
+                    ->lockForUpdate()
                     ->get()
                     ->sortBy('id');
                 $productIds = array_values($productIds->toArray());
@@ -759,6 +760,7 @@ class ProductController extends Controller
                     ->where('outlet_id', $req->outlet_id)
                     ->orderBy('id', 'desc')
                     ->limit(count($rows))
+                    ->lockForUpdate()
                     ->get()
                     ->sortBy('id');
                 $productMaterialIds = array_values($productMaterialIds->toArray());
@@ -781,6 +783,7 @@ class ProductController extends Controller
                     ->where('outlet_id', $req->outlet_id)
                     ->orderBy('id', 'desc')
                     ->limit(count($rows))
+                    ->lockForUpdate()
                     ->get()
                     ->sortBy('id');
                 $inventoryIds = array_values($inventoryIds->toArray());
