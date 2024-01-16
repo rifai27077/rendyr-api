@@ -74,11 +74,14 @@ class OrderController extends Controller
             })
             ->addColumn('printer', function ($data) {
                 $arr = [];
-                foreach ($data->orderDetails as $index => $value) {
-                    array_push($arr, $value->product->room_type);
-                    if (in_array(1, $arr) && in_array(2, $arr)) {
+                foreach ($data->orderDetails as $value) {
+                    $roomType = $value->product->room_type;
+                    if (in_array(1, $arr) && in_array(2, $arr))
                         break;
-                    }
+                    if (!in_array(1, $arr) && $roomType == 1)
+                        array_push($arr, $roomType);
+                    if (!in_array(2, $arr) && $roomType == 2)
+                        array_push($arr, $roomType);
                 }
                 return $arr;
             })
@@ -169,12 +172,12 @@ class OrderController extends Controller
                 array_push($arr, 5);
             // type delivery
             if ($req->type_delivery == "true")
-                array_push($arr, 6);
+                array_push($arr, 3);
             // type reservation
             if ($req->type_reservation == "true")
-                array_push($arr, 7);
+                array_push($arr, 6);
             if ($req->type_pickup == "true")
-                array_push($arr, 8);
+                array_push($arr, 7);
             $data->whereIn('order_type_id', $arr);
         }
         // filter workstate
@@ -218,9 +221,10 @@ class OrderController extends Controller
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
-            $data = $data->where('workstate_id', $req->workstate_id);
-        }
+        if ($req->has('workstate_id') && $req->workstate_id != '')
+            $data = $data->whereHas("orderDelivery", function (Builder $query) use ($req) {
+                $query->where("workstate_id", $req->workstate_id);
+            });
         // if role = agent delivery
         if ($req->has('role_id') && $req->role_id == 3) {
             $data = $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
@@ -233,11 +237,7 @@ class OrderController extends Controller
                 return $data->orderDelivery->recipient_name ?? '';
             })
             ->addColumn('items', function ($data) {
-                $arr = [];
-                foreach ($data->orderDetails as $index => $value) {
-                    array_push($arr, "$value->quantity x $value->product_name");
-                }
-                return $arr;
+                return OrderHelper::getOrderItems($data);
             })
             ->addColumn('phone', function ($data) {
                 return $data->orderDelivery->phone ?? '';
@@ -269,9 +269,11 @@ class OrderController extends Controller
     // General Use return JSON
     public function fetchDeliveryOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+        $data = Order::where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['order_type_id', 3]
+        ])
             ->whereNull('source_input')
-            ->where('order_type_id', 3)
             ->with('orderDetails', 'payment', 'orderDelivery')
             ->has('workstate')
             ->has('orderDelivery')
@@ -282,47 +284,43 @@ class OrderController extends Controller
         if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
-                $data->whereDate('transaction_date', date('Y-m-d'));
+                $data = $data->whereDate('transaction_date', date('Y-m-d'));
             } else if ($timeFilter == Constant::$ORDER_YESTERDAY) {
-                $data->whereDate('transaction_date', date('Y-m-d', strtotime('-1 days')));
+                $data = $data->whereDate('transaction_date', date('Y-m-d', strtotime('-1 days')));
             } else if ($timeFilter == Constant::$ORDER_THIS_WEEK) {
-                $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime('-7 days')))
+                $data = $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime('-7 days')))
                     ->whereDate('transaction_date', '<=', date('Y-m-d'));
             } else if ($timeFilter == Constant::$ORDER_THIS_MONTH) {
-                $data->whereDate('transaction_date', '>=', Carbon::now()->firstOfMonth()->format('Y-m-d'))
+                $data = $data->whereDate('transaction_date', '>=', Carbon::now()->firstOfMonth()->format('Y-m-d'))
                     ->whereDate('transaction_date', '<=', date('Y-m-d'));
             }
         }
         // filter custom date
-        if ($req->has('startDate') && $req->startDate != '') {
-            $data->whereDate('transaction_date', '>=', $req->startDate);
-        }
-        if ($req->has('endDate') && $req->endDate != '') {
-            $data->whereDate('transaction_date', '<=', $req->endDate);
-        }
+        if ($req->has('startDate') && $req->startDate != '')
+            $data = $data->whereDate('transaction_date', '>=', $req->startDate);
+        if ($req->has('endDate') && $req->endDate != '')
+            $data = $data->whereDate('transaction_date', '<=', $req->endDate);
         // filter customer name
-        if ($req->has('search_customer') && $req->search_customer != '') {
-            $data->where('customer_name', 'LIKE', "%$req->search_customer%");
-        }
+        if ($req->has('search_customer') && $req->search_customer != '')
+            $data = $data->where('customer_name', 'LIKE', "%$req->search_customer%");
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
-            $data->whereHas("orderDelivery", function (Builder $query) use ($req) {
+        if ($req->has('workstate_id') && $req->workstate_id != '' && $req->workstate_id != 0)
+            $data = $data->whereHas("orderDelivery", function (Builder $query) use ($req) {
                 $query->where("workstate_id", $req->workstate_id);
             });
-        }
         // check role
-        if ($req->role_id == 3) {
+        if ($req->role_id == 3)
             $data = $data->whereHas('orderDelivery', function (Builder $query) use ($req) {
                 $query->where('agent_id', $req->user_id);
             });
-        }
         // get count
         $count = $data->count();
         // paginate
         $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
-            ->orderBy('created_at', 'DESC')->get();
+            ->orderBy('created_at', 'DESC')
+            ->get();
         $data->transform(function ($item) {
             $item['customer_name'] = $item->orderDelivery->recipient_name ?? '';
             $item['phone'] = $item->orderDelivery->phone ?? '';
@@ -388,29 +386,24 @@ class OrderController extends Controller
             ->with('outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled')
             ->with('customer:customer_id,name,address,phone')
             ->with('customer.membership:customer_id,id')
-            ->with('orderDelivery')
-            ->with('orderService')
-            ->with('orderReservation');
+            ->with('orderService');
         // filter periode
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime($req->startDate)))
                 ->whereDate('transaction_date', '<=', date('Y-m-d', strtotime($req->endDate)));
         }
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
-            $data = $data->where('workstate_id', $req->workstate_id);
-        }
+        if ($req->has('workstate_id') && $req->workstate_id != '')
+            $data = $data->whereHas('orderService', function (Builder $query) use ($req) {
+                $query->where('workstate_id', $req->workstate_id);
+            });
         return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
             ->addIndexColumn()
             ->addColumn('receiver_name', function ($data) {
                 return $data->orderService->receiver_name ?? '';
             })
             ->addColumn('items', function ($data) {
-                $arr = [];
-                foreach ($data->orderDetails as $index => $value) {
-                    array_push($arr, "$value->quantity x $value->product_name");
-                }
-                return $arr;
+                return OrderHelper::getOrderItems($data);
             })
             ->addColumn('taker_name', function ($data) {
                 return $data->orderService->taker_name;
@@ -439,9 +432,11 @@ class OrderController extends Controller
     // fetch service order
     public function fetchServiceOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+        $data = Order::where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['order_type_id', 5]
+        ])
             ->whereNull('source_input')
-            ->where('order_type_id', 5)
             ->with('orderDetails', 'payment', 'orderService')
             ->has('workstate')
             ->has('orderService')
@@ -452,39 +447,40 @@ class OrderController extends Controller
         if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
-                $data->whereDate('transaction_date', date('Y-m-d'));
+                $data = $data->whereDate('transaction_date', date('Y-m-d'));
             } else if ($timeFilter == Constant::$ORDER_YESTERDAY) {
-                $data->whereDate('transaction_date', date('Y-m-d', strtotime('-1 days')));
+                $data = $data->whereDate('transaction_date', date('Y-m-d', strtotime('-1 days')));
             } else if ($timeFilter == Constant::$ORDER_THIS_WEEK) {
-                $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime('-7 days')))
+                $data = $data->whereDate('transaction_date', '>=', date('Y-m-d', strtotime('-7 days')))
                     ->whereDate('transaction_date', '<=', date('Y-m-d'));
             } else if ($timeFilter == Constant::$ORDER_THIS_MONTH) {
-                $data->whereDate('transaction_date', '>=', Carbon::now()->firstOfMonth()->format('Y-m-d'))
+                $data = $data->whereDate('transaction_date', '>=', Carbon::now()->firstOfMonth()->format('Y-m-d'))
                     ->whereDate('transaction_date', '<=', date('Y-m-d'));
             }
         }
         // filter custom date
-        if ($req->has('startDate') && $req->startDate != '') {
-            $data->whereDate('transaction_date', '>=', $req->startDate);
-        }
-        if ($req->has('endDate') && $req->endDate != '') {
-            $data->whereDate('transaction_date', '<=', $req->endDate);
-        }
+        if ($req->has('startDate') && $req->startDate != '')
+            $data = $data->whereDate('transaction_date', '>=', $req->startDate);
+        if ($req->has('endDate') && $req->endDate != '')
+            $data = $data->whereDate('transaction_date', '<=', $req->endDate);
         // filter customer name
-        if ($req->has('search_customer') && $req->search_customer != '') {
-            $data->where('customer_name', 'LIKE', "%$req->search_customer%");
-        }
+        if ($req->has('search_customer') && $req->search_customer != '')
+            $data = $data->whereHas('orderService', function (Builder $query) use ($req) {
+                $query->where('receiver_name', 'LIKE', "%$req->search_customer%");
+            });
         // filter workstate
-        if ($req->has('workstate_id') && $req->workstate_id != '') {
-            $data->where('workstate_id', $req->workstate_id);
-        }
+        if ($req->has('workstate_id') && $req->workstate_id != '' && $req->workstate_id != 0)
+            $data = $data->whereHas('orderService', function (Builder $query) use ($req) {
+                $query->where('workstate_id', $req->workstate_id);
+            });
         // get count
         $count = $data->count();
         // paginate
         $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
         $data = $data->skip($skip)->take($req->limit);
         $data = $data->orderBy('workstate_id', 'ASC')
-            ->orderBy('created_at', 'DESC')->get();
+            ->orderBy('created_at', 'DESC')
+            ->get();
         $data->map(function ($item) {
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
             $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
@@ -666,20 +662,30 @@ class OrderController extends Controller
                     'title' => 'Gagal melakukan void',
                     'message' => 'Sisa saldo komisi pegawai tidak cukup untuk void'
                 ], 500);
+            // void order
             $order = Order::find($id);
             $order->workstate_id = Constant::$ORDER_VOID;
             $order->workstate_name = 'Batal';
-            if ($req->notes != '') $order->description = $req->notes;
+            if ($req->notes != '')
+                $order->description = $req->notes;
             $order->save();
+            // delete table usage
+            $orderTable = OrderTable::select('id', 'order_id', 'table_id')->where('order_id', $id);
+            $tableIds = $orderTable->get()->pluck('table_id');
+            if (count($tableIds) > 0)
+                DB::table('tables')
+                    ->whereIn('id', $tableIds)
+                    ->update(['is_available' => 1]);
+            $orderTable->delete();
+            // void payment, commission, & stock
             if ($req->has('workstate_id') && $req->workstate_id == Constant::$ORDER_PAID) {
                 $payment = Payment::where('order_id', $order->id)->first();
                 $payment->is_void = 1;
                 $payment->save();
                 foreach ($order->orderDetails as $orderDetail) {
                     EmployeeCommissionHelper::void($orderDetail);
-                    if ($orderDetail->product->maintain_stock == 1) {
+                    if ($orderDetail->product->maintain_stock == 1)
                         CashierHelper::restoreStock($orderDetail);
-                    }
                 }
             }
             return response()->json([

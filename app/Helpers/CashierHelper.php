@@ -25,6 +25,7 @@ use App\Models\PickupOrder;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ReferalCode;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Intervention\Image\ImageManagerStatic as Image;
@@ -36,42 +37,35 @@ class CashierHelper
     {
         if (Util::checkJSON($data))
             $data = json_decode($data, true);
-        // no table used
         if ($data == "null" || empty($data)) {
-            // $db = new OrderTable;
-            // $db->order_id = $orderId;
-            // $db->save();
             if (!$selfService)
                 Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
             return;
         }
-        if ($purpose == 'update') {
-            OrderTable::where('order_id', $orderId)->delete();
-            DB::table('tables')
-                ->where('outlet_id', $outletId)
-                ->update(['is_available' => 1]);
-        } else if ($purpose == 'checkoutSavedOrder') {
-            OrderTable::where('order_id', $orderId)->delete();
+        // delete previous table usage
+        if ($purpose == 'update' || $purpose == 'checkoutSavedOrder') {
+            $orderTable = OrderTable::select('id', 'order_id', 'table_id')->where('order_id', $orderId);
+            $tableIds = $orderTable->get()->pluck('table_id');
+            if (count($tableIds) > 0)
+                DB::table('tables')
+                    ->whereIn('id', $tableIds)
+                    ->update(['is_available' => 1]);
+            $orderTable->delete();
         }
         // store table usage
-        foreach ($data as $table) {
-            if ($purpose == 'checkoutSavedOrder') {
-                $db = new OrderTable;
-                Tables::whereId($table['table_id'])->update(['is_available' => 1]);
-            } else if ($purpose == 'update') {
-                $db = new OrderTable;
-                Tables::whereId($table['table_id'])->update(['is_available' => 0]);
-            } else if ($purpose == 'save') {
-                $db = new OrderTable;
-                Tables::whereId($table['table_id'])->update(['is_available' => 0]);
-            } else {
-                $db = new OrderTable;
-            }
-            $db->order_id = $orderId;
-            $db->table_id = $table['table_id'];
-            $db->people_number = $table['capacity'];
-            $db->save();
-        }
+        $data = collect($data);
+        Tables::whereIn('id', $data->pluck('table_id'))->update(['is_available' => 0]);
+        $data = $data->transform(function ($item) use ($orderId) {
+            $item['order_id'] = $orderId;
+            $item['people_number'] = $item['capacity'];
+            $item['created_at'] = Carbon::now();
+            $item['updated_at'] = Carbon::now();
+            return collect($item)
+                ->forget('table_name')
+                ->forget('max_capacity')
+                ->forget('capacity');
+        })->toArray();
+        OrderTable::insert($data);
     }
 
     // store order service
@@ -108,17 +102,20 @@ class CashierHelper
         $service->order_id = $orderId;
         $service->workstate_id = $workstate->id;
         $service->receive_time = $finalReceiveTime;
-        $service->taker_name = $data['taker_name'] == '' ? $data['customer_name'] : $data['taker_name'];
+        if (array_key_exists('taker_name', $data))
+            $service->taker_name = $data['taker_name'];
         $service->receiver_name = $data['customer_name'];
+        if (array_key_exists('customer_phone', $data))
+            $service->phone = $data['customer_phone'];
         if ($finalTakeTime != '-') $service->take_time = $finalTakeTime;
         if ($finalFinishTime != '-') $service->finish_time = $finalFinishTime;
         $service->workstate_name = $workstate->name;
-        $service->description = $data['description'];
+        if (array_key_exists('description', $data))
+            $service->description = $data['description'];
         $service->save();
         // create new customer based on inserted data
-        if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1) {
+        if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1)
             CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
-        }
     }
 
     // store order delivery
@@ -163,12 +160,12 @@ class CashierHelper
         $delivery->city = $data['city'];
         $delivery->postal_fee = $data['postal_fee'];
         $delivery->no_shipping = $data['no_shipping'];
-        $delivery->description = $data['description'];
+        if (array_key_exists('description', $data))
+            $delivery->description = $data['description'];
         $delivery->save();
         // create new customer based on inserted data
-        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
+        if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1)
             CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
-        }
     }
 
     // store order reservation
@@ -195,13 +192,14 @@ class CashierHelper
         $reservation->time_end = $data['time_end'];
         $reservation->customer_name = $data['customer_name'];
         $reservation->phone = $data['customer_phone'];
-        $reservation->email = $data['email'];
-        $reservation->description = $data['description'];
+        if (array_key_exists('customer_email', $data))
+            $reservation->email = $data['customer_email'];
+        if (array_key_exists('description', $data))
+            $reservation->description = $data['description'];
         $reservation->save();
         // create new customer based on inserted data
-        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
+        if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1)
             CustomerHelper::storeFromOrder($req, $data, $orderId, $purpose);
-        }
     }
 
     // store order pickup
@@ -274,12 +272,12 @@ class CashierHelper
         }
         $pickup->image = $filePath;
         $pickup->item_type_id = $data['item_type_id'];
-        $pickup->description = $data['description'];
+        if (array_key_exists('description', $data))
+            $pickup->description = $data['description'];
         $pickup->save();
         // create new customer based on inserted data
-        if (isset($data['save_customer']) && $data['save_customer'] == 1) {
+        if (array_key_exists('save_customer', $data) && isset($data['save_customer']) && $data['save_customer'] == 1)
             CustomerHelper::storeFromOrder($req, $data, $orderId, $isUpdate ? 'update' : '');
-        }
         // insert delivery data
         if (array_key_exists('is_delivery', $data) && $data['is_delivery'] == 1) {
             $newData = [
@@ -291,7 +289,6 @@ class CashierHelper
             foreach ($data as $key => $value) {
                 if (str_contains($key, 'delivery_')) {
                     $newData[str_replace('delivery_', '', $key)] = $value;
-                    // array_push($newData, [str_replace('delivery_', '', $key) => $value]);
                 }
             }
             CashierHelper::storeOrderDelivery($req, $newData, $orderId);

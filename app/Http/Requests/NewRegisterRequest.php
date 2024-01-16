@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\EmailIsActive;
 use Dingo\Api\Http\FormRequest;
 
 class NewRegisterRequest extends FormRequest
@@ -48,8 +47,7 @@ class NewRegisterRequest extends FormRequest
     {
         return [
             'name' => 'nama lengkap',
-            'phone' => 'nomor telepon',            
+            'phone' => 'nomor telepon'
         ];
     }
-
 }

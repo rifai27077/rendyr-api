@@ -1,0 +1,3110 @@
+[
+    {
+        "id": "1",
+        "code": "11",
+        "name": "NANGGROE ACEH DARUSSALAM",
+        "parent_id": "0"
+    },
+    {
+        "id": "2",
+        "code": "11.01",
+        "name": "KABUPATEN ACEH SELATAN",
+        "parent_id": "1"
+    },
+    {
+        "id": "3",
+        "code": "11.02",
+        "name": "KABUPATEN ACEH TENGGGARA",
+        "parent_id": "1"
+    },
+    {
+        "id": "4",
+        "code": "11.03",
+        "name": "KABUPATEN ACEH TIMUR",
+        "parent_id": "1"
+    },
+    {
+        "id": "5",
+        "code": "11.04",
+        "name": "KABUPATEN ACEH TENGAH",
+        "parent_id": "1"
+    },
+    {
+        "id": "6",
+        "code": "11.05",
+        "name": "KABUPATEN ACEH BARAT",
+        "parent_id": "1"
+    },
+    {
+        "id": "7",
+        "code": "11.06",
+        "name": "KABUPATEN ACEH BESAR",
+        "parent_id": "1"
+    },
+    {
+        "id": "8",
+        "code": "11.07",
+        "name": "KABUPATEN PIDIE",
+        "parent_id": "1"
+    },
+    {
+        "id": "9",
+        "code": "11.08",
+        "name": "KABUPATEN ACEH UTARA",
+        "parent_id": "1"
+    },
+    {
+        "id": "10",
+        "code": "11.09",
+        "name": "KABUPATEN SIMEULUE",
+        "parent_id": "1"
+    },
+    {
+        "id": "11",
+        "code": "11.1",
+        "name": "KABUPATEN ACEH SINGKIL",
+        "parent_id": "1"
+    },
+    {
+        "id": "12",
+        "code": "11.11",
+        "name": "KABUPATEN BIREUN",
+        "parent_id": "1"
+    },
+    {
+        "id": "13",
+        "code": "11.12",
+        "name": "KABUPATEN ACEH BARAT DAYA",
+        "parent_id": "1"
+    },
+    {
+        "id": "14",
+        "code": "11.13",
+        "name": "KABUPATEN GAYO LUES",
+        "parent_id": "1"
+    },
+    {
+        "id": "15",
+        "code": "11.14",
+        "name": "KABUPATEN ACEH JAYA",
+        "parent_id": "1"
+    },
+    {
+        "id": "16",
+        "code": "11.15",
+        "name": "KABUPATEN NAGAN RAYA",
+        "parent_id": "1"
+    },
+    {
+        "id": "17",
+        "code": "11.16",
+        "name": "KABUPATEN ACEH TAMIANG",
+        "parent_id": "1"
+    },
+    {
+        "id": "18",
+        "code": "11.17",
+        "name": "KABUPATEN BENER MERIAH",
+        "parent_id": "1"
+    },
+    {
+        "id": "19",
+        "code": "11.71",
+        "name": "KOTA BANDA ACEH",
+        "parent_id": "1"
+    },
+    {
+        "id": "20",
+        "code": "11.72",
+        "name": "KOTA SABANG",
+        "parent_id": "1"
+    },
+    {
+        "id": "21",
+        "code": "11.73",
+        "name": "KOTA LHOKSEUMAWE",
+        "parent_id": "1"
+    },
+    {
+        "id": "22",
+        "code": "11.74",
+        "name": "KOTA LANGSA",
+        "parent_id": "1"
+    },
+    {
+        "id": "23",
+        "code": "12",
+        "name": "SUMATERA UTARA",
+        "parent_id": "0"
+    },
+    {
+        "id": "24",
+        "code": "12.01",
+        "name": "KABUPATEN TAPANULI TENGAH",
+        "parent_id": "23"
+    },
+    {
+        "id": "25",
+        "code": "12.02",
+        "name": "KABUPATEN TAPANULI UTARA",
+        "parent_id": "23"
+    },
+    {
+        "id": "26",
+        "code": "12.03",
+        "name": "KABUPATEN TAPANULI SELATAN",
+        "parent_id": "23"
+    },
+    {
+        "id": "27",
+        "code": "12.04",
+        "name": "KABUPATEN NIAS",
+        "parent_id": "23"
+    },
+    {
+        "id": "28",
+        "code": "12.05",
+        "name": "KABUPATEN LANGKAT",
+        "parent_id": "23"
+    },
+    {
+        "id": "29",
+        "code": "12.06",
+        "name": "KABUPATEN KARO",
+        "parent_id": "23"
+    },
+    {
+        "id": "30",
+        "code": "12.07",
+        "name": "KABUPATEN DELI SERDANG",
+        "parent_id": "23"
+    },
+    {
+        "id": "31",
+        "code": "12.08",
+        "name": "KABUPATEN SIMALUNGUN",
+        "parent_id": "23"
+    },
+    {
+        "id": "32",
+        "code": "12.09",
+        "name": "KABUPATEN ASAHAN",
+        "parent_id": "23"
+    },
+    {
+        "id": "33",
+        "code": "12.1",
+        "name": "KABUPATEN LABUHAN BATU",
+        "parent_id": "23"
+    },
+    {
+        "id": "34",
+        "code": "12.11",
+        "name": "KABUPATEN DAIRI",
+        "parent_id": "23"
+    },
+    {
+        "id": "35",
+        "code": "12.12",
+        "name": "KABUPATEN TOBA SAMOSIR",
+        "parent_id": "23"
+    },
+    {
+        "id": "36",
+        "code": "12.13",
+        "name": "KABUPATEN MANDAILING NATAL",
+        "parent_id": "23"
+    },
+    {
+        "id": "37",
+        "code": "12.14",
+        "name": "KABUPATEN NIAS SELATAN",
+        "parent_id": "23"
+    },
+    {
+        "id": "38",
+        "code": "12.15",
+        "name": "KABUPATEN PAKPAK BARAT",
+        "parent_id": "23"
+    },
+    {
+        "id": "39",
+        "code": "12.16",
+        "name": "KABUPATEN HUMBANG HASUNDUTAN",
+        "parent_id": "23"
+    },
+    {
+        "id": "40",
+        "code": "12.17",
+        "name": "KABUPATEN SAMOSIR",
+        "parent_id": "23"
+    },
+    {
+        "id": "41",
+        "code": "12.18",
+        "name": "KABUPATEN SERDANG BEDAGAI",
+        "parent_id": "23"
+    },
+    {
+        "id": "42",
+        "code": "12.71",
+        "name": "KOTA MEDAN",
+        "parent_id": "23"
+    },
+    {
+        "id": "43",
+        "code": "12.72",
+        "name": "KOTA PEMATANG SIANTAR",
+        "parent_id": "23"
+    },
+    {
+        "id": "44",
+        "code": "12.73",
+        "name": "KOTA SIBOLGA",
+        "parent_id": "23"
+    },
+    {
+        "id": "45",
+        "code": "12.74",
+        "name": "KOTA TANJUNG BALAI",
+        "parent_id": "23"
+    },
+    {
+        "id": "46",
+        "code": "12.75",
+        "name": "KOTA BINJAI",
+        "parent_id": "23"
+    },
+    {
+        "id": "47",
+        "code": "12.76",
+        "name": "KOTA TEBING TINGGI",
+        "parent_id": "23"
+    },
+    {
+        "id": "48",
+        "code": "12.77",
+        "name": "KOTA PADANG SIDEMPUAN",
+        "parent_id": "23"
+    },
+    {
+        "id": "49",
+        "code": "13",
+        "name": "SUMATERA BARAT",
+        "parent_id": "0"
+    },
+    {
+        "id": "50",
+        "code": "13.01",
+        "name": "KABUPATEN PESISIR SELATAN",
+        "parent_id": "49"
+    },
+    {
+        "id": "51",
+        "code": "13.02",
+        "name": "KABUPATEN SOLOK",
+        "parent_id": "49"
+    },
+    {
+        "id": "52",
+        "code": "13.03",
+        "name": "KABUPATEN SW.LUNTO/SIJUNJUNG",
+        "parent_id": "49"
+    },
+    {
+        "id": "53",
+        "code": "13.04",
+        "name": "KABUPATEN TANAH DATAR",
+        "parent_id": "49"
+    },
+    {
+        "id": "54",
+        "code": "13.05",
+        "name": "KABUPATEN PADANG PARIAMAN",
+        "parent_id": "49"
+    },
+    {
+        "id": "55",
+        "code": "13.06",
+        "name": "KABUPATEN AGAM",
+        "parent_id": "49"
+    },
+    {
+        "id": "56",
+        "code": "13.07",
+        "name": "KABUPATEN LIMA PULUH KOTA",
+        "parent_id": "49"
+    },
+    {
+        "id": "57",
+        "code": "13.08",
+        "name": "KABUPATEN PASAMAN",
+        "parent_id": "49"
+    },
+    {
+        "id": "58",
+        "code": "13.09",
+        "name": "KABUPATEN KEPULAUAN MENTAWAI",
+        "parent_id": "49"
+    },
+    {
+        "id": "59",
+        "code": "13.10",
+        "name": "KABUPATEN DHARMASRAYA",
+        "parent_id": "49"
+    },
+    {
+        "id": "60",
+        "code": "13.11",
+        "name": "KABUPATEN SOLOK SELATAN",
+        "parent_id": "49"
+    },
+    {
+        "id": "61",
+        "code": "13.12",
+        "name": "KABUPATEN PASAMAN BARAT",
+        "parent_id": "49"
+    },
+    {
+        "id": "62",
+        "code": "13.71",
+        "name": "KOTA PADANG",
+        "parent_id": "49"
+    },
+    {
+        "id": "63",
+        "code": "13.72",
+        "name": "KOTA SOLOK",
+        "parent_id": "49"
+    },
+    {
+        "id": "64",
+        "code": "13.73",
+        "name": "KOTA SAWAHLUNTO",
+        "parent_id": "49"
+    },
+    {
+        "id": "65",
+        "code": "13.74",
+        "name": "KOTA PADANG PANJANG",
+        "parent_id": "49"
+    },
+    {
+        "id": "66",
+        "code": "13.75",
+        "name": "KOTA BUKIT TINGGI",
+        "parent_id": "49"
+    },
+    {
+        "id": "67",
+        "code": "13.76",
+        "name": "KOTA PAYAKUMBU",
+        "parent_id": "49"
+    },
+    {
+        "id": "68",
+        "code": "13.77",
+        "name": "KOTA PARIAMAN",
+        "parent_id": "49"
+    },
+    {
+        "id": "69",
+        "code": "14",
+        "name": "RIAU",
+        "parent_id": "0"
+    },
+    {
+        "id": "70",
+        "code": "14.01",
+        "name": "KABUPATEN KAMPAR",
+        "parent_id": "69"
+    },
+    {
+        "id": "71",
+        "code": "14.02",
+        "name": "KABUPATEN INDRAGIRI HULU",
+        "parent_id": "69"
+    },
+    {
+        "id": "72",
+        "code": "14.03",
+        "name": "KABUPATEN BENGKALIS",
+        "parent_id": "69"
+    },
+    {
+        "id": "73",
+        "code": "14.04",
+        "name": "KABUPATEN INDRAGIRI HILIR",
+        "parent_id": "69"
+    },
+    {
+        "id": "74",
+        "code": "14.05",
+        "name": "KABUPATEN PELALAWAN",
+        "parent_id": "69"
+    },
+    {
+        "id": "75",
+        "code": "14.06",
+        "name": "KABUPATEN ROKAN HULU",
+        "parent_id": "69"
+    },
+    {
+        "id": "76",
+        "code": "14.07",
+        "name": "KABUPATEN ROKAN HILIR",
+        "parent_id": "69"
+    },
+    {
+        "id": "77",
+        "code": "14.08",
+        "name": "KABUPATEN SIAK",
+        "parent_id": "69"
+    },
+    {
+        "id": "78",
+        "code": "14.09",
+        "name": "KABUPATEN KUANTAN SINGINGI",
+        "parent_id": "69"
+    },
+    {
+        "id": "79",
+        "code": "14.71",
+        "name": "KOTA PEKAN BARU",
+        "parent_id": "69"
+    },
+    {
+        "id": "80",
+        "code": "14.72",
+        "name": "KOTA DUMAI",
+        "parent_id": "69"
+    },
+    {
+        "id": "81",
+        "code": "15",
+        "name": "JAMBI",
+        "parent_id": "0"
+    },
+    {
+        "id": "82",
+        "code": "15.01",
+        "name": "KABUPATEN KERINCI",
+        "parent_id": "81"
+    },
+    {
+        "id": "83",
+        "code": "15.02",
+        "name": "KABUPATEN MERANGIN",
+        "parent_id": "81"
+    },
+    {
+        "id": "84",
+        "code": "15.03",
+        "name": "KABUPATEN SAROLANGUN",
+        "parent_id": "81"
+    },
+    {
+        "id": "85",
+        "code": "15.04",
+        "name": "KABUPATEN BATANGHARI",
+        "parent_id": "81"
+    },
+    {
+        "id": "86",
+        "code": "15.05",
+        "name": "KABUPATEN MUARO JAMBI",
+        "parent_id": "81"
+    },
+    {
+        "id": "87",
+        "code": "15.06",
+        "name": "KABUPATEN TANJUNG JABUNG BARAT",
+        "parent_id": "81"
+    },
+    {
+        "id": "88",
+        "code": "15.07",
+        "name": "KABUPATEN TANJUNG JABUNG TIMUR",
+        "parent_id": "81"
+    },
+    {
+        "id": "89",
+        "code": "15.08",
+        "name": "KABUPATEN BUNGO",
+        "parent_id": "81"
+    },
+    {
+        "id": "90",
+        "code": "15.09",
+        "name": "KABUPATEN TEBO",
+        "parent_id": "81"
+    },
+    {
+        "id": "91",
+        "code": "15.71",
+        "name": "KOTA JAMBI",
+        "parent_id": "81"
+    },
+    {
+        "id": "92",
+        "code": "16",
+        "name": "SUMATERA SELATAN",
+        "parent_id": "0"
+    },
+    {
+        "id": "93",
+        "code": "16.01",
+        "name": "KABUPATEN OGAN KOMERING ULU",
+        "parent_id": "92"
+    },
+    {
+        "id": "94",
+        "code": "16.02",
+        "name": "KABUPATEN OGAN KOMERING ILIR",
+        "parent_id": "92"
+    },
+    {
+        "id": "95",
+        "code": "16.03",
+        "name": "KABUPATEN MUARA ENIM",
+        "parent_id": "92"
+    },
+    {
+        "id": "96",
+        "code": "16.04",
+        "name": "KABUPATEN LAHAT",
+        "parent_id": "92"
+    },
+    {
+        "id": "97",
+        "code": "16.05",
+        "name": "KABUPATEN MUSI RAWAS",
+        "parent_id": "92"
+    },
+    {
+        "id": "98",
+        "code": "16.06",
+        "name": "KABUPATEN MUSI BANYUASIN",
+        "parent_id": "92"
+    },
+    {
+        "id": "99",
+        "code": "16.07",
+        "name": "KABUPATEN BANYUASIN",
+        "parent_id": "92"
+    },
+    {
+        "id": "100",
+        "code": "16.08",
+        "name": "KABUPATEN OKU TIMUR",
+        "parent_id": "92"
+    },
+    {
+        "id": "101",
+        "code": "16.09",
+        "name": "KABUPATEN OKU SELATAN",
+        "parent_id": "92"
+    },
+    {
+        "id": "102",
+        "code": "16.10",
+        "name": "KABUPATEN OGAN ILIR",
+        "parent_id": "92"
+    },
+    {
+        "id": "103",
+        "code": "16.71",
+        "name": "KOTA PALEMBANG",
+        "parent_id": "92"
+    },
+    {
+        "id": "104",
+        "code": "16.72",
+        "name": "KOTA PAGAR ALAM",
+        "parent_id": "92"
+    },
+    {
+        "id": "105",
+        "code": "16.73",
+        "name": "KOTA LUBUK LINGGAU",
+        "parent_id": "92"
+    },
+    {
+        "id": "106",
+        "code": "16.74",
+        "name": "KOTA PRABUMULIH",
+        "parent_id": "92"
+    },
+    {
+        "id": "107",
+        "code": "17",
+        "name": "BENGKULU",
+        "parent_id": "0"
+    },
+    {
+        "id": "108",
+        "code": "17.01",
+        "name": "KABUPATEN BENGKULU SELATAN",
+        "parent_id": "107"
+    },
+    {
+        "id": "109",
+        "code": "17.02",
+        "name": "KABUPATEN REJANG LEBONG",
+        "parent_id": "107"
+    },
+    {
+        "id": "110",
+        "code": "17.03",
+        "name": "KABUPATEN BENGKULU UTARA",
+        "parent_id": "107"
+    },
+    {
+        "id": "111",
+        "code": "17.04",
+        "name": "KABUPATEN KAUR",
+        "parent_id": "107"
+    },
+    {
+        "id": "112",
+        "code": "17.05",
+        "name": "KABUPATEN SELUMA",
+        "parent_id": "107"
+    },
+    {
+        "id": "113",
+        "code": "17.06",
+        "name": "KABUPATEN MUKO MUKO",
+        "parent_id": "107"
+    },
+    {
+        "id": "114",
+        "code": "17.07",
+        "name": "KABUPATEN LEBONG",
+        "parent_id": "107"
+    },
+    {
+        "id": "115",
+        "code": "17.08",
+        "name": "KABUPATEN KEPAHIANG",
+        "parent_id": "107"
+    },
+    {
+        "id": "116",
+        "code": "17.71",
+        "name": "KOTA BENGKULU",
+        "parent_id": "107"
+    },
+    {
+        "id": "117",
+        "code": "18",
+        "name": "LAMPUNG",
+        "parent_id": "0"
+    },
+    {
+        "id": "118",
+        "code": "18.01",
+        "name": "KABUPATEN LAMPUNG SELATAN",
+        "parent_id": "117"
+    },
+    {
+        "id": "119",
+        "code": "18.02",
+        "name": "KABUPATEN LAMPUNG TENGAH",
+        "parent_id": "117"
+    },
+    {
+        "id": "120",
+        "code": "18.03",
+        "name": "KABUPATEN LAMPUNG UTARA",
+        "parent_id": "117"
+    },
+    {
+        "id": "121",
+        "code": "18.04",
+        "name": "KABUPATEN LAMPUNG BARAT",
+        "parent_id": "117"
+    },
+    {
+        "id": "122",
+        "code": "18.05",
+        "name": "KABUPATEN TULANG BAWANG",
+        "parent_id": "117"
+    },
+    {
+        "id": "123",
+        "code": "18.06",
+        "name": "KABUPATEN TANGGAMUS",
+        "parent_id": "117"
+    },
+    {
+        "id": "124",
+        "code": "18.07",
+        "name": "KABUPATEN LAMPUNG TIMUR",
+        "parent_id": "117"
+    },
+    {
+        "id": "125",
+        "code": "18.08",
+        "name": "KABUPATEN WAY KANAN",
+        "parent_id": "117"
+    },
+    {
+        "id": "126",
+        "code": "18.71",
+        "name": "KOTA BANDAR LAMPUNG",
+        "parent_id": "117"
+    },
+    {
+        "id": "127",
+        "code": "18.72",
+        "name": "KOTA METRO",
+        "parent_id": "117"
+    },
+    {
+        "id": "128",
+        "code": "19",
+        "name": "KEP. BANGKA BELITUNG",
+        "parent_id": "0"
+    },
+    {
+        "id": "129",
+        "code": "19.01",
+        "name": "KABUPATEN BANGKA",
+        "parent_id": "128"
+    },
+    {
+        "id": "130",
+        "code": "19.02",
+        "name": "KABUPATEN BELITUNG",
+        "parent_id": "128"
+    },
+    {
+        "id": "131",
+        "code": "19.03",
+        "name": "KABUPATEN BANGKA SELATAN",
+        "parent_id": "128"
+    },
+    {
+        "id": "132",
+        "code": "19.04",
+        "name": "KABUPATEN BANGKA TENGAH",
+        "parent_id": "128"
+    },
+    {
+        "id": "133",
+        "code": "19.05",
+        "name": "KABUPATEN BANGKA BARAT",
+        "parent_id": "128"
+    },
+    {
+        "id": "134",
+        "code": "19.06",
+        "name": "KABUPATEN BANGKA TIMUR",
+        "parent_id": "128"
+    },
+    {
+        "id": "135",
+        "code": "19.71",
+        "name": "KOTA PANGKAL PINANG",
+        "parent_id": "128"
+    },
+    {
+        "id": "136",
+        "code": "21",
+        "name": "KEPULAUAN RIAU",
+        "parent_id": "0"
+    },
+    {
+        "id": "137",
+        "code": "21.01",
+        "name": "KABUPATEN KEPULAUAN RIAU",
+        "parent_id": "136"
+    },
+    {
+        "id": "138",
+        "code": "21.02",
+        "name": "KABUPATEN KARIMUN",
+        "parent_id": "136"
+    },
+    {
+        "id": "139",
+        "code": "21.03",
+        "name": "KABUPATEN NATUNA",
+        "parent_id": "136"
+    },
+    {
+        "id": "140",
+        "code": "21.04",
+        "name": "KABUPATEN LINGGA",
+        "parent_id": "136"
+    },
+    {
+        "id": "141",
+        "code": "21.71",
+        "name": "KOTA BATAM",
+        "parent_id": "136"
+    },
+    {
+        "id": "142",
+        "code": "21.72",
+        "name": "KOTA TANJUNG PINANG",
+        "parent_id": "136"
+    },
+    {
+        "id": "143",
+        "code": "31",
+        "name": "DKI JAKARTA",
+        "parent_id": "0"
+    },
+    {
+        "id": "144",
+        "code": "31.01",
+        "name": "KABUPATEN ADM. KEP. SERIBU",
+        "parent_id": "143"
+    },
+    {
+        "id": "145",
+        "code": "31.71",
+        "name": "KOTA JAKARTA PUSAT",
+        "parent_id": "143"
+    },
+    {
+        "id": "146",
+        "code": "31.72",
+        "name": "KOTA JAKARTA UTARA",
+        "parent_id": "143"
+    },
+    {
+        "id": "147",
+        "code": "31.73",
+        "name": "KOTA JAKARTA BARAT",
+        "parent_id": "143"
+    },
+    {
+        "id": "148",
+        "code": "31.74",
+        "name": "KOTA JAKARTA SELATAN",
+        "parent_id": "143"
+    },
+    {
+        "id": "149",
+        "code": "31.75",
+        "name": "KOTA JAKARTA TIMUR",
+        "parent_id": "143"
+    },
+    {
+        "id": "150",
+        "code": "32",
+        "name": "JAWA BARAT",
+        "parent_id": "0"
+    },
+    {
+        "id": "151",
+        "code": "32.01",
+        "name": "KABUPATEN BOGOR",
+        "parent_id": "150"
+    },
+    {
+        "id": "152",
+        "code": "32.02",
+        "name": "KABUPATEN SUKABUMI",
+        "parent_id": "150"
+    },
+    {
+        "id": "153",
+        "code": "32.03",
+        "name": "KABUPATEN CIANJUR",
+        "parent_id": "150"
+    },
+    {
+        "id": "154",
+        "code": "32.04",
+        "name": "KABUPATEN BANDUNG",
+        "parent_id": "150"
+    },
+    {
+        "id": "155",
+        "code": "32.05",
+        "name": "KABUPATEN GARUT",
+        "parent_id": "150"
+    },
+    {
+        "id": "156",
+        "code": "32.06",
+        "name": "KABUPATEN TASIKMALAYA",
+        "parent_id": "150"
+    },
+    {
+        "id": "157",
+        "code": "32.07",
+        "name": "KABUPATEN CIAMIS",
+        "parent_id": "150"
+    },
+    {
+        "id": "158",
+        "code": "32.08",
+        "name": "KABUPATEN KUNINGAN",
+        "parent_id": "150"
+    },
+    {
+        "id": "159",
+        "code": "32.09",
+        "name": "KABUPATEN CIREBON",
+        "parent_id": "150"
+    },
+    {
+        "id": "160",
+        "code": "32.10",
+        "name": "KABUPATEN MAJALENGKA",
+        "parent_id": "150"
+    },
+    {
+        "id": "161",
+        "code": "32.11",
+        "name": "KABUPATEN SUMEDANG",
+        "parent_id": "150"
+    },
+    {
+        "id": "162",
+        "code": "32.12",
+        "name": "KABUPATEN INDRAMAYU",
+        "parent_id": "150"
+    },
+    {
+        "id": "163",
+        "code": "32.13",
+        "name": "KABUPATEN SUBANG",
+        "parent_id": "150"
+    },
+    {
+        "id": "164",
+        "code": "32.14",
+        "name": "KABUPATEN PURWAKARTA",
+        "parent_id": "150"
+    },
+    {
+        "id": "165",
+        "code": "32.15",
+        "name": "KABUPATEN KARAWANG",
+        "parent_id": "150"
+    },
+    {
+        "id": "166",
+        "code": "32.16",
+        "name": "KABUPATEN BEKASI",
+        "parent_id": "150"
+    },
+    {
+        "id": "167",
+        "code": "32.71",
+        "name": "KOTA BOGOR",
+        "parent_id": "150"
+    },
+    {
+        "id": "168",
+        "code": "32.72",
+        "name": "KOTA SUKABUMI",
+        "parent_id": "150"
+    },
+    {
+        "id": "169",
+        "code": "32.73",
+        "name": "KOTA BANDUNG",
+        "parent_id": "150"
+    },
+    {
+        "id": "170",
+        "code": "32.74",
+        "name": "KOTA CIREBON",
+        "parent_id": "150"
+    },
+    {
+        "id": "171",
+        "code": "32.75",
+        "name": "KOTA BEKASI",
+        "parent_id": "150"
+    },
+    {
+        "id": "172",
+        "code": "32.76",
+        "name": "KOTA DEPOK",
+        "parent_id": "150"
+    },
+    {
+        "id": "173",
+        "code": "32.77",
+        "name": "KOTA CIMAHI",
+        "parent_id": "150"
+    },
+    {
+        "id": "174",
+        "code": "32.78",
+        "name": "KOTA TASIKMALAYA",
+        "parent_id": "150"
+    },
+    {
+        "id": "175",
+        "code": "32.79",
+        "name": "KOTA BANJAR",
+        "parent_id": "150"
+    },
+    {
+        "id": "176",
+        "code": "33.00",
+        "name": "JAWA TENGAH",
+        "parent_id": "0"
+    },
+    {
+        "id": "177",
+        "code": "33.01",
+        "name": "KABUPATEN CILACAP",
+        "parent_id": "176"
+    },
+    {
+        "id": "178",
+        "code": "33.02",
+        "name": "KABUPATEN BANYUMAS",
+        "parent_id": "176"
+    },
+    {
+        "id": "179",
+        "code": "33.03",
+        "name": "KABUPATEN PURBALINGGA",
+        "parent_id": "176"
+    },
+    {
+        "id": "180",
+        "code": "33.04",
+        "name": "KABUPATEN BANJARNEGARA",
+        "parent_id": "176"
+    },
+    {
+        "id": "181",
+        "code": "33.05",
+        "name": "KABUPATEN KEBUMEN",
+        "parent_id": "176"
+    },
+    {
+        "id": "182",
+        "code": "33.06",
+        "name": "KABUPATEN PURWOREJO",
+        "parent_id": "176"
+    },
+    {
+        "id": "183",
+        "code": "33.07",
+        "name": "KABUPATEN WONOSOBO",
+        "parent_id": "176"
+    },
+    {
+        "id": "184",
+        "code": "33.08",
+        "name": "KABUPATEN MAGELANG",
+        "parent_id": "176"
+    },
+    {
+        "id": "185",
+        "code": "33.09",
+        "name": "KABUPATEN BOYOLALI",
+        "parent_id": "176"
+    },
+    {
+        "id": "186",
+        "code": "33.10",
+        "name": "KABUPATEN KLATEN",
+        "parent_id": "176"
+    },
+    {
+        "id": "187",
+        "code": "33.11",
+        "name": "KABUPATEN SUKOHARJO",
+        "parent_id": "176"
+    },
+    {
+        "id": "188",
+        "code": "33.12",
+        "name": "KABUPATEN WONOGIRI",
+        "parent_id": "176"
+    },
+    {
+        "id": "189",
+        "code": "33.13",
+        "name": "KABUPATEN KARANGANYAR",
+        "parent_id": "176"
+    },
+    {
+        "id": "190",
+        "code": "33.14",
+        "name": "KABUPATEN SRAGEN",
+        "parent_id": "176"
+    },
+    {
+        "id": "191",
+        "code": "33.15",
+        "name": "KABUPATEN GROBOGAN",
+        "parent_id": "176"
+    },
+    {
+        "id": "192",
+        "code": "33.16",
+        "name": "KABUPATEN BLORA",
+        "parent_id": "176"
+    },
+    {
+        "id": "193",
+        "code": "33.17",
+        "name": "KABUPATEN REMBANG",
+        "parent_id": "176"
+    },
+    {
+        "id": "194",
+        "code": "33.18",
+        "name": "KABUPATEN PATI",
+        "parent_id": "176"
+    },
+    {
+        "id": "195",
+        "code": "33.19",
+        "name": "KABUPATEN KUDUS",
+        "parent_id": "176"
+    },
+    {
+        "id": "196",
+        "code": "33.20",
+        "name": "KABUPATEN JEPARA",
+        "parent_id": "176"
+    },
+    {
+        "id": "197",
+        "code": "33.21",
+        "name": "KABUPATEN DEMAK",
+        "parent_id": "176"
+    },
+    {
+        "id": "198",
+        "code": "33.22",
+        "name": "KABUPATEN SEMARANG",
+        "parent_id": "176"
+    },
+    {
+        "id": "199",
+        "code": "33.23",
+        "name": "KABUPATEN TEMANGGUNG",
+        "parent_id": "176"
+    },
+    {
+        "id": "200",
+        "code": "33.24",
+        "name": "KABUPATEN KENDAL",
+        "parent_id": "176"
+    },
+    {
+        "id": "201",
+        "code": "33.25",
+        "name": "KABUPATEN BATANG",
+        "parent_id": "176"
+    },
+    {
+        "id": "202",
+        "code": "33.26",
+        "name": "KABUPATEN PEKALONGAN",
+        "parent_id": "176"
+    },
+    {
+        "id": "203",
+        "code": "33.27",
+        "name": "KABUPATEN PEMALANG",
+        "parent_id": "176"
+    },
+    {
+        "id": "204",
+        "code": "33.28",
+        "name": "KABUPATEN TEGAL",
+        "parent_id": "176"
+    },
+    {
+        "id": "205",
+        "code": "33.29",
+        "name": "KABUPATEN BREBES",
+        "parent_id": "176"
+    },
+    {
+        "id": "206",
+        "code": "33.71",
+        "name": "KOTA MAGELANG",
+        "parent_id": "176"
+    },
+    {
+        "id": "207",
+        "code": "33.72",
+        "name": "KOTA SURAKARTA",
+        "parent_id": "176"
+    },
+    {
+        "id": "208",
+        "code": "33.73",
+        "name": "KOTA SALATIGA",
+        "parent_id": "176"
+    },
+    {
+        "id": "209",
+        "code": "33.74",
+        "name": "KOTA SEMARANG",
+        "parent_id": "176"
+    },
+    {
+        "id": "210",
+        "code": "33.75",
+        "name": "KOTA PEKALONGAN",
+        "parent_id": "176"
+    },
+    {
+        "id": "211",
+        "code": "33.76",
+        "name": "KOTA TEGAL",
+        "parent_id": "176"
+    },
+    {
+        "id": "212",
+        "code": "34.00",
+        "name": "D.I  YOGYAKARTA",
+        "parent_id": "0"
+    },
+    {
+        "id": "213",
+        "code": "34.01",
+        "name": "KABUPATEN KULON PROGO",
+        "parent_id": "212"
+    },
+    {
+        "id": "214",
+        "code": "34.02",
+        "name": "KABUPATEN BANTUL",
+        "parent_id": "212"
+    },
+    {
+        "id": "215",
+        "code": "34.03",
+        "name": "KABUPATEN GUNUNG KIDUL",
+        "parent_id": "212"
+    },
+    {
+        "id": "216",
+        "code": "34.04",
+        "name": "KABUPATEN SLEMAN",
+        "parent_id": "212"
+    },
+    {
+        "id": "217",
+        "code": "34.71",
+        "name": "KOTA YOGYAKARTA",
+        "parent_id": "212"
+    },
+    {
+        "id": "218",
+        "code": "35.00",
+        "name": "JAWA TIMUR",
+        "parent_id": "0"
+    },
+    {
+        "id": "219",
+        "code": "35.01",
+        "name": "KABUPATEN PACITAN",
+        "parent_id": "218"
+    },
+    {
+        "id": "220",
+        "code": "35.02",
+        "name": "KABUPATEN PONOROGO",
+        "parent_id": "218"
+    },
+    {
+        "id": "221",
+        "code": "35.03",
+        "name": "KABUPATEN TRENGGALEK",
+        "parent_id": "218"
+    },
+    {
+        "id": "222",
+        "code": "35.04",
+        "name": "KABUPATEN TULUNGAGUNG",
+        "parent_id": "218"
+    },
+    {
+        "id": "223",
+        "code": "35.05",
+        "name": "KABUPATEN BLITAR",
+        "parent_id": "218"
+    },
+    {
+        "id": "224",
+        "code": "35.06",
+        "name": "KABUPATEN KEDIRI",
+        "parent_id": "218"
+    },
+    {
+        "id": "225",
+        "code": "35.07",
+        "name": "KABUPATEN MALANG",
+        "parent_id": "218"
+    },
+    {
+        "id": "226",
+        "code": "35.08",
+        "name": "KABUPATEN LUMAJANG",
+        "parent_id": "218"
+    },
+    {
+        "id": "227",
+        "code": "35.09",
+        "name": "KABUPATEN JEMBER",
+        "parent_id": "218"
+    },
+    {
+        "id": "228",
+        "code": "35.10",
+        "name": "KABUPATEN BANYUWANGI",
+        "parent_id": "218"
+    },
+    {
+        "id": "229",
+        "code": "35.11",
+        "name": "KABUPATEN BONDOWOSO",
+        "parent_id": "218"
+    },
+    {
+        "id": "230",
+        "code": "35.12",
+        "name": "KABUPATEN SITUBONDO",
+        "parent_id": "218"
+    },
+    {
+        "id": "231",
+        "code": "35.13",
+        "name": "KABUPATEN PROBOLINGGO",
+        "parent_id": "218"
+    },
+    {
+        "id": "232",
+        "code": "35.14",
+        "name": "KABUPATEN PASURUAN",
+        "parent_id": "218"
+    },
+    {
+        "id": "233",
+        "code": "35.15",
+        "name": "KABUPATEN SIDOARJO",
+        "parent_id": "218"
+    },
+    {
+        "id": "234",
+        "code": "35.16",
+        "name": "KABUPATEN MOJOKERTO",
+        "parent_id": "218"
+    },
+    {
+        "id": "235",
+        "code": "35.17",
+        "name": "KABUPATEN JOMBANG",
+        "parent_id": "218"
+    },
+    {
+        "id": "236",
+        "code": "35.18",
+        "name": "KABUPATEN NGANJUK",
+        "parent_id": "218"
+    },
+    {
+        "id": "237",
+        "code": "35.19",
+        "name": "KABUPATEN MADIUN",
+        "parent_id": "218"
+    },
+    {
+        "id": "238",
+        "code": "35.20",
+        "name": "KABUPATEN MAGETAN",
+        "parent_id": "218"
+    },
+    {
+        "id": "239",
+        "code": "35.21",
+        "name": "KABUPATEN NGAWI",
+        "parent_id": "218"
+    },
+    {
+        "id": "240",
+        "code": "35.22",
+        "name": "KABUPATEN BOJONEGORO",
+        "parent_id": "218"
+    },
+    {
+        "id": "241",
+        "code": "35.23",
+        "name": "KABUPATEN TUBAN",
+        "parent_id": "218"
+    },
+    {
+        "id": "242",
+        "code": "35.24",
+        "name": "KABUPATEN LAMONGAN",
+        "parent_id": "218"
+    },
+    {
+        "id": "243",
+        "code": "35.25",
+        "name": "KABUPATEN GRESIK",
+        "parent_id": "218"
+    },
+    {
+        "id": "244",
+        "code": "35.26",
+        "name": "KABUPATEN BANGKALAN",
+        "parent_id": "218"
+    },
+    {
+        "id": "245",
+        "code": "35.27",
+        "name": "KABUPATEN SAMPANG",
+        "parent_id": "218"
+    },
+    {
+        "id": "246",
+        "code": "35.28",
+        "name": "KABUPATEN PAMEKASAN",
+        "parent_id": "218"
+    },
+    {
+        "id": "247",
+        "code": "35.29",
+        "name": "KABUPATEN SUMENEP",
+        "parent_id": "218"
+    },
+    {
+        "id": "248",
+        "code": "35.71",
+        "name": "KOTA KEDIRI",
+        "parent_id": "218"
+    },
+    {
+        "id": "249",
+        "code": "35.72",
+        "name": "KOTA BLITAR",
+        "parent_id": "218"
+    },
+    {
+        "id": "250",
+        "code": "35.73",
+        "name": "KOTA MALANG",
+        "parent_id": "218"
+    },
+    {
+        "id": "251",
+        "code": "35.74",
+        "name": "KOTA PROBOLINGGO",
+        "parent_id": "218"
+    },
+    {
+        "id": "252",
+        "code": "35.75",
+        "name": "KOTA PASURUAN",
+        "parent_id": "218"
+    },
+    {
+        "id": "253",
+        "code": "35.76",
+        "name": "KOTA MOJOKERTO",
+        "parent_id": "218"
+    },
+    {
+        "id": "254",
+        "code": "35.77",
+        "name": "KOTA MADIUN",
+        "parent_id": "218"
+    },
+    {
+        "id": "255",
+        "code": "35.78",
+        "name": "KOTA SURABAYA",
+        "parent_id": "218"
+    },
+    {
+        "id": "256",
+        "code": "35.79",
+        "name": "KOTA BATU",
+        "parent_id": "218"
+    },
+    {
+        "id": "257",
+        "code": "36.00",
+        "name": "BANTEN",
+        "parent_id": "0"
+    },
+    {
+        "id": "258",
+        "code": "36.01",
+        "name": "KABUPATEN PANDEGLANG",
+        "parent_id": "257"
+    },
+    {
+        "id": "259",
+        "code": "36.02",
+        "name": "KABUPATEN LEBAK",
+        "parent_id": "257"
+    },
+    {
+        "id": "260",
+        "code": "36.03",
+        "name": "KABUPATEN TANGERANG",
+        "parent_id": "257"
+    },
+    {
+        "id": "261",
+        "code": "36.04",
+        "name": "KABUPATEN SERANG",
+        "parent_id": "257"
+    },
+    {
+        "id": "262",
+        "code": "36.71",
+        "name": "KOTA TANGERANG",
+        "parent_id": "257"
+    },
+    {
+        "id": "263",
+        "code": "36.72",
+        "name": "KOTA CILEGON",
+        "parent_id": "257"
+    },
+    {
+        "id": "264",
+        "code": "36.73",
+        "name": "KOTA SERANG",
+        "parent_id": "257"
+    },
+    {
+        "id": "265",
+        "code": "51.00",
+        "name": "BALI",
+        "parent_id": "0"
+    },
+    {
+        "id": "266",
+        "code": "51.01",
+        "name": "KABUPATEN JEMBARANA",
+        "parent_id": "265"
+    },
+    {
+        "id": "267",
+        "code": "51.02",
+        "name": "KABUPATEN TABANAN",
+        "parent_id": "265"
+    },
+    {
+        "id": "268",
+        "code": "51.03",
+        "name": "KABUPATEN BADUNG",
+        "parent_id": "265"
+    },
+    {
+        "id": "269",
+        "code": "51.04",
+        "name": "KABUPATEN GIANYAR",
+        "parent_id": "265"
+    },
+    {
+        "id": "270",
+        "code": "51.05",
+        "name": "KABUPATEN KLUNGKUNG",
+        "parent_id": "265"
+    },
+    {
+        "id": "271",
+        "code": "51.06",
+        "name": "KABUPATEN BANGLI",
+        "parent_id": "265"
+    },
+    {
+        "id": "272",
+        "code": "51.07",
+        "name": "KABUPATEN KARANGASEM",
+        "parent_id": "265"
+    },
+    {
+        "id": "273",
+        "code": "51.08",
+        "name": "KABUPATEN BULELENG",
+        "parent_id": "265"
+    },
+    {
+        "id": "274",
+        "code": "51.71",
+        "name": "KOTA DENPASAR",
+        "parent_id": "265"
+    },
+    {
+        "id": "275",
+        "code": "52.00",
+        "name": "NUSA TENGGARA BARAT",
+        "parent_id": "0"
+    },
+    {
+        "id": "276",
+        "code": "52.01",
+        "name": "KABUPATEN LOMBOK BARAT",
+        "parent_id": "275"
+    },
+    {
+        "id": "277",
+        "code": "52.02",
+        "name": "KABUPATEN LOMBOK TENGAH",
+        "parent_id": "275"
+    },
+    {
+        "id": "278",
+        "code": "52.03",
+        "name": "KABUPATEN LOMBOK TIMUR",
+        "parent_id": "275"
+    },
+    {
+        "id": "279",
+        "code": "52.04",
+        "name": "KABUPATEN SUMBAWA",
+        "parent_id": "275"
+    },
+    {
+        "id": "280",
+        "code": "52.05",
+        "name": "KABUPATEN DOMPU",
+        "parent_id": "275"
+    },
+    {
+        "id": "281",
+        "code": "52.06",
+        "name": "KABUPATEN BIMA",
+        "parent_id": "275"
+    },
+    {
+        "id": "282",
+        "code": "52.07",
+        "name": "KABUPATEN SUMBAWA BARAT",
+        "parent_id": "275"
+    },
+    {
+        "id": "283",
+        "code": "52.71",
+        "name": "KOTA MATARAM",
+        "parent_id": "275"
+    },
+    {
+        "id": "284",
+        "code": "52.72",
+        "name": "KOTA BIMA",
+        "parent_id": "275"
+    },
+    {
+        "id": "285",
+        "code": "53.00",
+        "name": "NUSA TENGGARA TIMUR",
+        "parent_id": "0"
+    },
+    {
+        "id": "286",
+        "code": "53.01",
+        "name": "KABUPATEN KUPANG",
+        "parent_id": "285"
+    },
+    {
+        "id": "287",
+        "code": "53.02",
+        "name": "KABUPATEN TIMOR TENGAH SELATAN",
+        "parent_id": "285"
+    },
+    {
+        "id": "288",
+        "code": "53.03",
+        "name": "KABUPATEN TIMOR TENGAH UTARA",
+        "parent_id": "285"
+    },
+    {
+        "id": "289",
+        "code": "53.04",
+        "name": "KABUPATEN BELU",
+        "parent_id": "285"
+    },
+    {
+        "id": "290",
+        "code": "53.05",
+        "name": "KABUPATEN ALOR",
+        "parent_id": "285"
+    },
+    {
+        "id": "291",
+        "code": "53.06",
+        "name": "KABUPATEN FLORES TIMUR",
+        "parent_id": "285"
+    },
+    {
+        "id": "292",
+        "code": "53.07",
+        "name": "KABUPATEN SIKKA",
+        "parent_id": "285"
+    },
+    {
+        "id": "293",
+        "code": "53.08",
+        "name": "KABUPATEN ENDE",
+        "parent_id": "285"
+    },
+    {
+        "id": "294",
+        "code": "53.09",
+        "name": "KABUPATEN NGADA",
+        "parent_id": "285"
+    },
+    {
+        "id": "295",
+        "code": "53.10",
+        "name": "KABUPATEN MANGGARAI",
+        "parent_id": "285"
+    },
+    {
+        "id": "296",
+        "code": "53.11",
+        "name": "KABUPATEN SUMBA TIMUR",
+        "parent_id": "285"
+    },
+    {
+        "id": "297",
+        "code": "53.12",
+        "name": "KABUPATEN SUMBA BARAT",
+        "parent_id": "285"
+    },
+    {
+        "id": "298",
+        "code": "53.13",
+        "name": "KABUPATEN LEMBATA",
+        "parent_id": "285"
+    },
+    {
+        "id": "299",
+        "code": "53.14",
+        "name": "KABUPATEN ROTE NDAO",
+        "parent_id": "285"
+    },
+    {
+        "id": "300",
+        "code": "53.15",
+        "name": "KABUPATEN MANGGARAI BARAT",
+        "parent_id": "285"
+    },
+    {
+        "id": "301",
+        "code": "53.71",
+        "name": "KOTA KUPANG",
+        "parent_id": "285"
+    },
+    {
+        "id": "302",
+        "code": "61.00",
+        "name": "KALIMANTAN BARAT",
+        "parent_id": "0"
+    },
+    {
+        "id": "303",
+        "code": "61.01",
+        "name": "KABUPATEN SAMBAS",
+        "parent_id": "302"
+    },
+    {
+        "id": "304",
+        "code": "61.02",
+        "name": "KABUPATEN MEMPAWAH",
+        "parent_id": "302"
+    },
+    {
+        "id": "305",
+        "code": "61.03",
+        "name": "KABUPATEN SANGGAU",
+        "parent_id": "302"
+    },
+    {
+        "id": "306",
+        "code": "61.04",
+        "name": "KABUPATEN KETAPANG",
+        "parent_id": "302"
+    },
+    {
+        "id": "307",
+        "code": "61.05",
+        "name": "KABUPATEN SINTANG",
+        "parent_id": "302"
+    },
+    {
+        "id": "308",
+        "code": "61.06",
+        "name": "KABUPATEN KAPUAS HULU",
+        "parent_id": "302"
+    },
+    {
+        "id": "309",
+        "code": "61.07",
+        "name": "KABUPATEN BENGKAYANG",
+        "parent_id": "302"
+    },
+    {
+        "id": "310",
+        "code": "61.08",
+        "name": "KABUPATEN LANDAK",
+        "parent_id": "302"
+    },
+    {
+        "id": "311",
+        "code": "61.10",
+        "name": "KABUPATEN MELAWI",
+        "parent_id": "302"
+    },
+    {
+        "id": "312",
+        "code": "61.09",
+        "name": "KABUPATEN SEKADAU",
+        "parent_id": "302"
+    },
+    {
+        "id": "313",
+        "code": "61.71",
+        "name": "KOTA PONTIANAK",
+        "parent_id": "302"
+    },
+    {
+        "id": "314",
+        "code": "61.72",
+        "name": "KOTA SINGKAWANG",
+        "parent_id": "302"
+    },
+    {
+        "id": "315",
+        "code": "62.00",
+        "name": "KALIMANTAN TENGAH",
+        "parent_id": "0"
+    },
+    {
+        "id": "316",
+        "code": "62.01",
+        "name": "KABUPATEN KOTAWARINGIN BARAT",
+        "parent_id": "315"
+    },
+    {
+        "id": "317",
+        "code": "62.02",
+        "name": "KABUPATEN KOTAWARINGIN TIMUR",
+        "parent_id": "315"
+    },
+    {
+        "id": "318",
+        "code": "62.03",
+        "name": "KABUPATEN KAPUAS",
+        "parent_id": "315"
+    },
+    {
+        "id": "319",
+        "code": "62.04",
+        "name": "KABUPATEN BARITO SELATAN",
+        "parent_id": "315"
+    },
+    {
+        "id": "320",
+        "code": "62.05",
+        "name": "KABUPATEN BARITO UTARA",
+        "parent_id": "315"
+    },
+    {
+        "id": "321",
+        "code": "62.06",
+        "name": "KABUPATEN KATINGAN",
+        "parent_id": "315"
+    },
+    {
+        "id": "322",
+        "code": "62.07",
+        "name": "KABUPATEN SERUYAN",
+        "parent_id": "315"
+    },
+    {
+        "id": "323",
+        "code": "62.08",
+        "name": "KABUPATEN SUKAMARA",
+        "parent_id": "315"
+    },
+    {
+        "id": "324",
+        "code": "62.09",
+        "name": "KABUPATEN LAMANDAU",
+        "parent_id": "315"
+    },
+    {
+        "id": "325",
+        "code": "62.10",
+        "name": "KABUPATEN GUNUNG MAS",
+        "parent_id": "315"
+    },
+    {
+        "id": "326",
+        "code": "62.11",
+        "name": "KABUPATEN PULANG PISAU",
+        "parent_id": "315"
+    },
+    {
+        "id": "327",
+        "code": "62.12",
+        "name": "KABUPATEN MURUNG RAYA",
+        "parent_id": "315"
+    },
+    {
+        "id": "328",
+        "code": "62.13",
+        "name": "KABUPATEN BARITO TIMOR",
+        "parent_id": "315"
+    },
+    {
+        "id": "329",
+        "code": "62.71",
+        "name": "KOTA PALANGKARAYA",
+        "parent_id": "315"
+    },
+    {
+        "id": "330",
+        "code": "63.00",
+        "name": "KALIMANTAN SELATAN",
+        "parent_id": "0"
+    },
+    {
+        "id": "331",
+        "code": "63.01",
+        "name": "KABUPATEN TANAH LAUT",
+        "parent_id": "330"
+    },
+    {
+        "id": "332",
+        "code": "63.02",
+        "name": "KABUPATEN KOTA BARU",
+        "parent_id": "330"
+    },
+    {
+        "id": "333",
+        "code": "63.03",
+        "name": "KABUPATEN BANJAR",
+        "parent_id": "330"
+    },
+    {
+        "id": "334",
+        "code": "63.04",
+        "name": "KABUPATEN BARITO KUALA",
+        "parent_id": "330"
+    },
+    {
+        "id": "335",
+        "code": "63.05",
+        "name": "KABUPATEN TAPIN",
+        "parent_id": "330"
+    },
+    {
+        "id": "336",
+        "code": "63.06",
+        "name": "KABUPATEN HULU SUNGAI SELATAM",
+        "parent_id": "330"
+    },
+    {
+        "id": "337",
+        "code": "63.07",
+        "name": "KABUPATEN HULU SUNGAI TENGAH",
+        "parent_id": "330"
+    },
+    {
+        "id": "338",
+        "code": "63.08",
+        "name": "KABUPATEN HULU SUNGAI UTARA",
+        "parent_id": "330"
+    },
+    {
+        "id": "339",
+        "code": "63.09",
+        "name": "KABUPATEN TABALONG",
+        "parent_id": "330"
+    },
+    {
+        "id": "340",
+        "code": "63.10",
+        "name": "KABUPATEN TANAH BUMBU",
+        "parent_id": "330"
+    },
+    {
+        "id": "341",
+        "code": "63.11",
+        "name": "KABUPATEN BALANGAN",
+        "parent_id": "330"
+    },
+    {
+        "id": "342",
+        "code": "63.71",
+        "name": "KOTA BANJARMASIN",
+        "parent_id": "330"
+    },
+    {
+        "id": "343",
+        "code": "63.72",
+        "name": "KOTA BANJARBARU",
+        "parent_id": "330"
+    },
+    {
+        "id": "344",
+        "code": "64.00",
+        "name": "KALIMANTAN TIMUR",
+        "parent_id": "0"
+    },
+    {
+        "id": "345",
+        "code": "64.01",
+        "name": "KABUPATEN PASER",
+        "parent_id": "344"
+    },
+    {
+        "id": "346",
+        "code": "64.02",
+        "name": "KABUPATEN KUTAI KERTANEGARA",
+        "parent_id": "344"
+    },
+    {
+        "id": "347",
+        "code": "64.03",
+        "name": "KABUPATEN BERAU",
+        "parent_id": "344"
+    },
+    {
+        "id": "348",
+        "code": "64.04",
+        "name": "KABUPATEN BULUNGAN (PINDAH KE PROV. KALIMANTAN UTARA)",
+        "parent_id": "-1"
+    },
+    {
+        "id": "349",
+        "code": "64.05",
+        "name": "KABUPATEN NUNUKAN (PINDAH KE PROV. KALIMANTAN UTARA)",
+        "parent_id": "-1"
+    },
+    {
+        "id": "350",
+        "code": "64.06",
+        "name": "KABUPATEN MALINAU",
+        "parent_id": "-1"
+    },
+    {
+        "id": "351",
+        "code": "64.07",
+        "name": "KABUPATEN KUTAI BARAT",
+        "parent_id": "344"
+    },
+    {
+        "id": "352",
+        "code": "64.08",
+        "name": "KABUPATEN KUTAI TIMUR",
+        "parent_id": "344"
+    },
+    {
+        "id": "353",
+        "code": "64.09",
+        "name": "KABUPATEN PENAJAM PASER UTARA",
+        "parent_id": "344"
+    },
+    {
+        "id": "354",
+        "code": "64.71",
+        "name": "KOTA BALIKPAPAN",
+        "parent_id": "344"
+    },
+    {
+        "id": "355",
+        "code": "64.72",
+        "name": "KOTA SAMARINDA",
+        "parent_id": "344"
+    },
+    {
+        "id": "356",
+        "code": "64.73",
+        "name": "KOTA TARAKAN (PINDAH KE PROV. KALIMANTAN UTARA)",
+        "parent_id": "-1"
+    },
+    {
+        "id": "357",
+        "code": "64.74",
+        "name": "KOTA BONTANG",
+        "parent_id": "344"
+    },
+    {
+        "id": "358",
+        "code": "71.00",
+        "name": "SULAWESI UTARA",
+        "parent_id": "0"
+    },
+    {
+        "id": "359",
+        "code": "71.01",
+        "name": "KABUPATEN BOLAANG MONGONDOW",
+        "parent_id": "358"
+    },
+    {
+        "id": "360",
+        "code": "71.02",
+        "name": "KABUPATEN MINAHASA",
+        "parent_id": "358"
+    },
+    {
+        "id": "361",
+        "code": "71.03",
+        "name": "KABUPATEN KEPULAUAN SANGIHE",
+        "parent_id": "358"
+    },
+    {
+        "id": "362",
+        "code": "71.04",
+        "name": "KABUPATEN KEPULAUAN TALAUT",
+        "parent_id": "358"
+    },
+    {
+        "id": "363",
+        "code": "71.05",
+        "name": "KABUPATEN MINAHASA SELATAN",
+        "parent_id": "358"
+    },
+    {
+        "id": "364",
+        "code": "71.06",
+        "name": "KABUPATEN MINAHASA UTARA",
+        "parent_id": "358"
+    },
+    {
+        "id": "365",
+        "code": "71.71",
+        "name": "KOTA MANADO",
+        "parent_id": "358"
+    },
+    {
+        "id": "366",
+        "code": "71.72",
+        "name": "KOTA BITUNG",
+        "parent_id": "358"
+    },
+    {
+        "id": "367",
+        "code": "71.73",
+        "name": "KOTA TOMOHON",
+        "parent_id": "358"
+    },
+    {
+        "id": "368",
+        "code": "72.00",
+        "name": "SULAWESI TENGAH",
+        "parent_id": "0"
+    },
+    {
+        "id": "369",
+        "code": "72.01",
+        "name": "KABUPATEN BANGGAI",
+        "parent_id": "368"
+    },
+    {
+        "id": "370",
+        "code": "72.02",
+        "name": "KABUPATEN POSO",
+        "parent_id": "368"
+    },
+    {
+        "id": "371",
+        "code": "72.03",
+        "name": "KABUPATEN DONGGALA",
+        "parent_id": "368"
+    },
+    {
+        "id": "372",
+        "code": "72.04",
+        "name": "KABUPATEN TOLI TOLI",
+        "parent_id": "368"
+    },
+    {
+        "id": "373",
+        "code": "72.05",
+        "name": "KABUPATEN BUOL",
+        "parent_id": "368"
+    },
+    {
+        "id": "374",
+        "code": "72.06",
+        "name": "KABUPATEN MOROWALI",
+        "parent_id": "368"
+    },
+    {
+        "id": "375",
+        "code": "72.07",
+        "name": "KABUPATEN BANGGAI KEPULAUAN",
+        "parent_id": "368"
+    },
+    {
+        "id": "376",
+        "code": "72.08",
+        "name": "KABUPATEN PARIGI MOUTONG",
+        "parent_id": "368"
+    },
+    {
+        "id": "377",
+        "code": "72.09",
+        "name": "KABUPATEN TOJO UNA UNA",
+        "parent_id": "368"
+    },
+    {
+        "id": "378",
+        "code": "72.71",
+        "name": "KOTA PALU",
+        "parent_id": "368"
+    },
+    {
+        "id": "379",
+        "code": "73.00",
+        "name": "SULAWESI SELATAN",
+        "parent_id": "0"
+    },
+    {
+        "id": "380",
+        "code": "73.01",
+        "name": "KABUPATEN SELAYAR",
+        "parent_id": "379"
+    },
+    {
+        "id": "381",
+        "code": "73.02",
+        "name": "KABUPATEN BULUKUMBA",
+        "parent_id": "379"
+    },
+    {
+        "id": "382",
+        "code": "73.03",
+        "name": "KABUPATEN BANTAENG",
+        "parent_id": "379"
+    },
+    {
+        "id": "383",
+        "code": "73.04",
+        "name": "KABUPATEN JENEPONTO",
+        "parent_id": "379"
+    },
+    {
+        "id": "384",
+        "code": "73.05",
+        "name": "KABUPATEN TAKALAR",
+        "parent_id": "379"
+    },
+    {
+        "id": "385",
+        "code": "73.06",
+        "name": "KABUPATEN GOWA",
+        "parent_id": "379"
+    },
+    {
+        "id": "386",
+        "code": "73.07",
+        "name": "KABUPATEN SINJAI",
+        "parent_id": "379"
+    },
+    {
+        "id": "387",
+        "code": "73.08",
+        "name": "KABUPATEN BONE",
+        "parent_id": "379"
+    },
+    {
+        "id": "388",
+        "code": "73.09",
+        "name": "KABUPATEN MAROS",
+        "parent_id": "379"
+    },
+    {
+        "id": "389",
+        "code": "73.10",
+        "name": "KABUPATEN PANGKAJENE KEP.",
+        "parent_id": "379"
+    },
+    {
+        "id": "390",
+        "code": "73.11",
+        "name": "KABUPATEN BARRU",
+        "parent_id": "379"
+    },
+    {
+        "id": "391",
+        "code": "73.12",
+        "name": "KABUPATEN SOPPENG",
+        "parent_id": "379"
+    },
+    {
+        "id": "392",
+        "code": "73.13",
+        "name": "KABUPATEN WAJO",
+        "parent_id": "379"
+    },
+    {
+        "id": "393",
+        "code": "73.14",
+        "name": "KABUPATEN SIDENRENG RAPANG",
+        "parent_id": "379"
+    },
+    {
+        "id": "394",
+        "code": "73.15",
+        "name": "KABUPATEN PINRANG",
+        "parent_id": "379"
+    },
+    {
+        "id": "395",
+        "code": "73.16",
+        "name": "KABUPATEN ENREKANG",
+        "parent_id": "379"
+    },
+    {
+        "id": "396",
+        "code": "73.17",
+        "name": "KABUPATEN LUWU",
+        "parent_id": "379"
+    },
+    {
+        "id": "397",
+        "code": "73.18",
+        "name": "KABUPATEN TANA TORAJA",
+        "parent_id": "379"
+    },
+    {
+        "id": "398",
+        "code": "73.19",
+        "name": "KABUPATEN POLEWALI MAMASA",
+        "parent_id": "379"
+    },
+    {
+        "id": "399",
+        "code": "73.20",
+        "name": "KABUPATEN MAJENE",
+        "parent_id": "379"
+    },
+    {
+        "id": "400",
+        "code": "73.21",
+        "name": "KABUPATEN MAMUJU",
+        "parent_id": "379"
+    },
+    {
+        "id": "401",
+        "code": "73.22",
+        "name": "KABUPATEN LUWU UTARA",
+        "parent_id": "379"
+    },
+    {
+        "id": "402",
+        "code": "73.23",
+        "name": "KABUPATEN MAMASA",
+        "parent_id": "379"
+    },
+    {
+        "id": "403",
+        "code": "73.24",
+        "name": "KABUPATEN LUWU TIMUR",
+        "parent_id": "379"
+    },
+    {
+        "id": "404",
+        "code": "73.25",
+        "name": "KABUPATEN MAMUJU UTARA",
+        "parent_id": "379"
+    },
+    {
+        "id": "405",
+        "code": "73.71",
+        "name": "KOTA MAKASSAR",
+        "parent_id": "379"
+    },
+    {
+        "id": "406",
+        "code": "73.72",
+        "name": "KOTA PARE PARE",
+        "parent_id": "379"
+    },
+    {
+        "id": "407",
+        "code": "73.73",
+        "name": "KOTA PALOPO",
+        "parent_id": "379"
+    },
+    {
+        "id": "408",
+        "code": "74.00",
+        "name": "SULAWESI TENGGARA",
+        "parent_id": "0"
+    },
+    {
+        "id": "409",
+        "code": "74.01",
+        "name": "KABUPATEN KOLAKA",
+        "parent_id": "408"
+    },
+    {
+        "id": "410",
+        "code": "74.02",
+        "name": "KABUPATEN KONAWE",
+        "parent_id": "408"
+    },
+    {
+        "id": "411",
+        "code": "74.03",
+        "name": "KABUPATEN MUNA",
+        "parent_id": "408"
+    },
+    {
+        "id": "412",
+        "code": "74.04",
+        "name": "KABUPATEN BUTON",
+        "parent_id": "408"
+    },
+    {
+        "id": "413",
+        "code": "74.05",
+        "name": "KABUPATEN KONAWE SELATAN",
+        "parent_id": "408"
+    },
+    {
+        "id": "414",
+        "code": "74.06",
+        "name": "KABUPATEN BOMBANA",
+        "parent_id": "408"
+    },
+    {
+        "id": "415",
+        "code": "74.07",
+        "name": "KABUPATEN WAKATOBI",
+        "parent_id": "408"
+    },
+    {
+        "id": "416",
+        "code": "74.08",
+        "name": "KABUPATEN KOLAKA UTARA",
+        "parent_id": "408"
+    },
+    {
+        "id": "417",
+        "code": "74.71",
+        "name": "KOTA KENDARI",
+        "parent_id": "408"
+    },
+    {
+        "id": "418",
+        "code": "74.72",
+        "name": "KOTA BAU BAU",
+        "parent_id": "408"
+    },
+    {
+        "id": "419",
+        "code": "75.00",
+        "name": "GORONTALO",
+        "parent_id": "0"
+    },
+    {
+        "id": "420",
+        "code": "75.01",
+        "name": "KABUPATEN GORONTALO",
+        "parent_id": "419"
+    },
+    {
+        "id": "421",
+        "code": "75.02",
+        "name": "KABUPATEN  BOALEMO",
+        "parent_id": "419"
+    },
+    {
+        "id": "422",
+        "code": "75.03",
+        "name": "KABUPATEN BONE BOLANGO",
+        "parent_id": "419"
+    },
+    {
+        "id": "423",
+        "code": "75.04",
+        "name": "KABUPATEN PAHUWATO",
+        "parent_id": "419"
+    },
+    {
+        "id": "424",
+        "code": "75.71",
+        "name": "KOTA GORONTALO",
+        "parent_id": "419"
+    },
+    {
+        "id": "425",
+        "code": "76.00",
+        "name": "SULAWESI BARAT",
+        "parent_id": "0"
+    },
+    {
+        "id": "426",
+        "code": "76.01",
+        "name": "KABUPATEN MAMUJU UTARA",
+        "parent_id": "425"
+    },
+    {
+        "id": "427",
+        "code": "76.02",
+        "name": "KABUPATEN MAMUJU",
+        "parent_id": "425"
+    },
+    {
+        "id": "428",
+        "code": "76.03",
+        "name": "KABUPATEN MAMASA",
+        "parent_id": "425"
+    },
+    {
+        "id": "429",
+        "code": "76.04",
+        "name": "KABUPATEN POLEWALI MAMASA",
+        "parent_id": "425"
+    },
+    {
+        "id": "430",
+        "code": "76.05",
+        "name": "KABUPATEN MAJENE",
+        "parent_id": "425"
+    },
+    {
+        "id": "431",
+        "code": "81.00",
+        "name": "MALUKU",
+        "parent_id": "0"
+    },
+    {
+        "id": "432",
+        "code": "81.01",
+        "name": "KABUPATEN MALUKU TENGAH",
+        "parent_id": "431"
+    },
+    {
+        "id": "433",
+        "code": "81.02",
+        "name": "KABUPATEN MALUKU TENGGARA",
+        "parent_id": "431"
+    },
+    {
+        "id": "434",
+        "code": "81.03",
+        "name": "KABUPATEN MALUKU TENGGARA BARAT",
+        "parent_id": "431"
+    },
+    {
+        "id": "435",
+        "code": "81.04",
+        "name": "KABUPATEN BURU",
+        "parent_id": "431"
+    },
+    {
+        "id": "436",
+        "code": "81.05",
+        "name": "KABUPATEN SERAM BAGIAN TIMUR",
+        "parent_id": "431"
+    },
+    {
+        "id": "437",
+        "code": "81.06",
+        "name": "KABUPATEN SERAM BAGIAN BARAT",
+        "parent_id": "431"
+    },
+    {
+        "id": "438",
+        "code": "81.07",
+        "name": "KABUPATEN KEPULAUAN ARU",
+        "parent_id": "431"
+    },
+    {
+        "id": "439",
+        "code": "81.71",
+        "name": "KOTA AMBON",
+        "parent_id": "431"
+    },
+    {
+        "id": "440",
+        "code": "82.00",
+        "name": "MALUKU UTARA",
+        "parent_id": "0"
+    },
+    {
+        "id": "441",
+        "code": "82.01",
+        "name": "KABUPATEN HALMAHERA BARAT",
+        "parent_id": "440"
+    },
+    {
+        "id": "442",
+        "code": "82.02",
+        "name": "KABUPATEN HALMAHERA TENGAH",
+        "parent_id": "440"
+    },
+    {
+        "id": "443",
+        "code": "82.03",
+        "name": "KABUPATEN HALMAHERA UTARA",
+        "parent_id": "440"
+    },
+    {
+        "id": "444",
+        "code": "82.04",
+        "name": "KABUPATEN HALMAHERA SELATAN",
+        "parent_id": "440"
+    },
+    {
+        "id": "445",
+        "code": "82.05",
+        "name": "KABUPATEN KEPULAUAN SULA",
+        "parent_id": "440"
+    },
+    {
+        "id": "446",
+        "code": "82.06",
+        "name": "KABUPATEN HALMAHERA TIMUR",
+        "parent_id": "440"
+    },
+    {
+        "id": "447",
+        "code": "82.71",
+        "name": "KOTA TERNATE",
+        "parent_id": "440"
+    },
+    {
+        "id": "448",
+        "code": "82.72",
+        "name": "KOTA TIDORE KEPULAUAN",
+        "parent_id": "440"
+    },
+    {
+        "id": "449",
+        "code": "91.00",
+        "name": "PAPUA",
+        "parent_id": "0"
+    },
+    {
+        "id": "450",
+        "code": "91.01",
+        "name": "KABUPATEN MERAUKE",
+        "parent_id": "449"
+    },
+    {
+        "id": "451",
+        "code": "91.02",
+        "name": "KABUPATEN JAYAWIJAYA",
+        "parent_id": "449"
+    },
+    {
+        "id": "452",
+        "code": "91.03",
+        "name": "KABUPATEN JAYAPURA",
+        "parent_id": "449"
+    },
+    {
+        "id": "453",
+        "code": "91.04",
+        "name": "KABUPATEN NABIRE",
+        "parent_id": "449"
+    },
+    {
+        "id": "454",
+        "code": "91.05",
+        "name": "KABUPATEN YAPEN WAROPEN",
+        "parent_id": "449"
+    },
+    {
+        "id": "455",
+        "code": "91.06",
+        "name": "KABUPATEN BIAK NUMFOR",
+        "parent_id": "449"
+    },
+    {
+        "id": "456",
+        "code": "91.07",
+        "name": "KABUPATEN PUNCAK JAYA",
+        "parent_id": "449"
+    },
+    {
+        "id": "457",
+        "code": "91.08",
+        "name": "KABUPATEN PANIAI",
+        "parent_id": "449"
+    },
+    {
+        "id": "458",
+        "code": "91.09",
+        "name": "KABUPATEN MIMIKA",
+        "parent_id": "449"
+    },
+    {
+        "id": "459",
+        "code": "91.10",
+        "name": "KABUPATEN SARMI",
+        "parent_id": "449"
+    },
+    {
+        "id": "460",
+        "code": "91.11",
+        "name": "KABUPATEN KEEROM",
+        "parent_id": "449"
+    },
+    {
+        "id": "461",
+        "code": "91.12",
+        "name": "KABUPATEN PEGUNUNGAN BINTANG",
+        "parent_id": "449"
+    },
+    {
+        "id": "462",
+        "code": "91.13",
+        "name": "KABUPATEN YAHUKIMO",
+        "parent_id": "449"
+    },
+    {
+        "id": "463",
+        "code": "91.14",
+        "name": "KABUPATEN TOLIKARA",
+        "parent_id": "449"
+    },
+    {
+        "id": "464",
+        "code": "91.15",
+        "name": "KABUPATEN WAROPEN",
+        "parent_id": "449"
+    },
+    {
+        "id": "465",
+        "code": "91.16",
+        "name": "KABUPATEN BOVEN DIGOEL",
+        "parent_id": "449"
+    },
+    {
+        "id": "466",
+        "code": "91.17",
+        "name": "KABUPATEN MAPPI",
+        "parent_id": "449"
+    },
+    {
+        "id": "467",
+        "code": "91.18",
+        "name": "KABUPATEN ASMAT",
+        "parent_id": "449"
+    },
+    {
+        "id": "468",
+        "code": "91.19",
+        "name": "KABUPATEN ASMAT",
+        "parent_id": "449"
+    },
+    {
+        "id": "469",
+        "code": "91.71",
+        "name": "KOTA JAYAPURA",
+        "parent_id": "449"
+    },
+    {
+        "id": "470",
+        "code": "92.00",
+        "name": "PAPUA BARAT",
+        "parent_id": "0"
+    },
+    {
+        "id": "471",
+        "code": "92.01",
+        "name": "KABUPATEN SORONG",
+        "parent_id": "470"
+    },
+    {
+        "id": "472",
+        "code": "92.02",
+        "name": "KABUPATEN MANOKWARI",
+        "parent_id": "470"
+    },
+    {
+        "id": "473",
+        "code": "92.03",
+        "name": "KABUPATEN FAK FAK",
+        "parent_id": "470"
+    },
+    {
+        "id": "474",
+        "code": "92.04",
+        "name": "KABUPATEN SORONG SELATAN",
+        "parent_id": "470"
+    },
+    {
+        "id": "475",
+        "code": "92.05",
+        "name": "KABUPATEN TELUK BENTUNI",
+        "parent_id": "470"
+    },
+    {
+        "id": "476",
+        "code": "92.06",
+        "name": "KABUPATEN TELUK WONDAMA",
+        "parent_id": "470"
+    },
+    {
+        "id": "477",
+        "code": "92.07",
+        "name": "KABUPATEN KAIMANA",
+        "parent_id": "470"
+    },
+    {
+        "id": "478",
+        "code": "92.71",
+        "name": "KOTA SORONG",
+        "parent_id": "470"
+    },
+    {
+        "id": "479",
+        "code": "65.00",
+        "name": "KALIMANTAN UTARA",
+        "parent_id": "0"
+    },
+    {
+        "id": "480",
+        "code": "65.01",
+        "name": "KABUPANTEN BULUNGAN",
+        "parent_id": "479"
+    },
+    {
+        "id": "481",
+        "code": "65.02",
+        "name": "KABUPATEN MALINAU",
+        "parent_id": "479"
+    },
+    {
+        "id": "482",
+        "code": "65.03",
+        "name": "KABUPATEN NUNUKAN",
+        "parent_id": "479"
+    },
+    {
+        "id": "483",
+        "code": "65.04",
+        "name": "KABUPATEN TANA TIDUNG",
+        "parent_id": "479"
+    },
+    {
+        "id": "484",
+        "code": "65.71",
+        "name": "KOTA TARAKAN",
+        "parent_id": "479"
+    },
+    {
+        "id": "485",
+        "code": "11.18",
+        "name": "KABUPATEN PIDIE JAYA",
+        "parent_id": "1"
+    },
+    {
+        "id": "486",
+        "code": "11.75",
+        "name": "KOTA SUBULUSSALAM",
+        "parent_id": "1"
+    },
+    {
+        "id": "487",
+        "code": "11.19",
+        "name": "KABUPATEN BATU BARA",
+        "parent_id": "23"
+    },
+    {
+        "id": "488",
+        "code": "11.20",
+        "name": "KABUPATEN PADANG LAWAS UTARA",
+        "parent_id": "23"
+    },
+    {
+        "id": "489",
+        "code": "11.21",
+        "name": "KABUPATEN PADANG LAWAS",
+        "parent_id": "23"
+    },
+    {
+        "id": "490",
+        "code": "11.22",
+        "name": "KABUPATEN LABUHAN BATU SELATAN",
+        "parent_id": "23"
+    },
+    {
+        "id": "491",
+        "code": "11.23",
+        "name": "KABUPATEN LABUHAN BATU UTARA",
+        "parent_id": "23"
+    },
+    {
+        "id": "492",
+        "code": "11.24",
+        "name": "KABUPATEN NIAS UTARA",
+        "parent_id": "23"
+    },
+    {
+        "id": "493",
+        "code": "11.25",
+        "name": "KABUPATEN NIAS BARAT",
+        "parent_id": "23"
+    },
+    {
+        "id": "494",
+        "code": "11.78",
+        "name": "KOTA GUNUNGSITOLI",
+        "parent_id": "23"
+    },
+    {
+        "id": "495",
+        "code": "15.72",
+        "name": "KOTA SUNGAIPENUH",
+        "parent_id": "81"
+    },
+    {
+        "id": "496",
+        "code": "16.11",
+        "name": "KABUPATEN EMPAT LAWANG",
+        "parent_id": "92"
+    },
+    {
+        "id": "497",
+        "code": "16.12",
+        "name": "KABUPATEN PENUKAL ABAB LEMATANG ILIR",
+        "parent_id": "92"
+    },
+    {
+        "id": "498",
+        "code": "16.13",
+        "name": "KABUPATEN MUSI RAWAS UTARA",
+        "parent_id": "92"
+    },
+    {
+        "id": "499",
+        "code": "17.09",
+        "name": "KABUPATEN BENGKULU TENGAH",
+        "parent_id": "107"
+    },
+    {
+        "id": "500",
+        "code": "18.09",
+        "name": "KABUPATEN PESAWARAN",
+        "parent_id": "117"
+    },
+    {
+        "id": "501",
+        "code": "18.10",
+        "name": "KABUPATEN PRINGSEWU",
+        "parent_id": "117"
+    },
+    {
+        "id": "502",
+        "code": "18.11",
+        "name": "KABUPATEN MESUJI",
+        "parent_id": "117"
+    },
+    {
+        "id": "503",
+        "code": "18.12",
+        "name": "KABUPATEN TULANG BAWANG BARAT",
+        "parent_id": "117"
+    },
+    {
+        "id": "504",
+        "code": "18.13",
+        "name": "KABUPATEN PESISIR BARAT",
+        "parent_id": "117"
+    },
+    {
+        "id": "505",
+        "code": "21.05",
+        "name": "KABUPATEN KEPULAUAN ANAMBAS",
+        "parent_id": "136"
+    },
+    {
+        "id": "506",
+        "code": "32.17",
+        "name": "KABUPATEN BANDUNG BARAT",
+        "parent_id": "150"
+    },
+    {
+        "id": "507",
+        "code": "32.18",
+        "name": "KABUPATEN PANGANDARAN",
+        "parent_id": "150"
+    },
+    {
+        "id": "508",
+        "code": "36.74",
+        "name": "KOTA TANGERANG SELATAN",
+        "parent_id": "257"
+    },
+    {
+        "id": "509",
+        "code": "52.08",
+        "name": "KABUPATEN LOMBOK UTARA",
+        "parent_id": "275"
+    },
+    {
+        "id": "510",
+        "code": "53.16",
+        "name": "KABUPATEN NAGEKEO",
+        "parent_id": "285"
+    },
+    {
+        "id": "511",
+        "code": "53.17",
+        "name": "KABUPATEN SUMBA TENGAH",
+        "parent_id": "285"
+    },
+    {
+        "id": "512",
+        "code": "53.18",
+        "name": "KABUPATEN SUMBA BARAT DAYA",
+        "parent_id": "285"
+    },
+    {
+        "id": "513",
+        "code": "53.19",
+        "name": "KABUPATEN MANGGARAI TIMUR",
+        "parent_id": "285"
+    },
+    {
+        "id": "514",
+        "code": "53.20",
+        "name": "KABUPATEN SABU RAIJUA",
+        "parent_id": "285"
+    },
+    {
+        "id": "515",
+        "code": "53.21",
+        "name": "KABUPATEN MALAKA",
+        "parent_id": "285"
+    },
+    {
+        "id": "516",
+        "code": "61.11",
+        "name": "KABUPATEN KAYONG UTARA",
+        "parent_id": "302"
+    },
+    {
+        "id": "517",
+        "code": "61.12",
+        "name": "KABUPATEN KUBU RAYA",
+        "parent_id": "302"
+    },
+    {
+        "id": "518",
+        "code": "64.11",
+        "name": "KABUPATEN MAHAKAM ULU",
+        "parent_id": "344"
+    }
+]

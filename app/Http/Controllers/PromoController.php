@@ -22,6 +22,9 @@ class PromoController extends Controller
                 ['promos.id', '!=', 1],
                 ['promos.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]
             ]);
+        if ($req->has('startDate') && $req->startDate != '' && $req->has('endDate') && $req->endDate != '')
+            $data = $data->whereDate('start_date', '>=', $req->startDate)
+                ->whereDate('end_date', '<=', $req->endDate);
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('promos.end_date', 'DESC');
@@ -31,18 +34,16 @@ class PromoController extends Controller
                 return date('d-m-Y', strtotime($data->start_date)) . " s/d " . date('d-m-Y', strtotime($data->end_date));
             })
             ->editColumn('display_amount', function ($data) {
-                if ($data->is_percent == 1) {
+                if ($data->is_percent == 1)
                     return ($data->amount * 100) . '%';
-                } else {
+                else
                     return 'Rp ' . number_format($data->amount, 0, null, '.');
-                }
             })
             ->editColumn('is_expired', function ($data) {
                 $endDate = date('Y-m-d', strtotime($data->end_date));
                 $now = date('Y-m-d');
-                if ($endDate < $now) {
+                if ($endDate < $now)
                     return 1;
-                }
                 return 0;
             })
             ->make(true);

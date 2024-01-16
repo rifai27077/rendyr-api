@@ -765,6 +765,9 @@ $api->version('v1', function ($api) {
             $api->post('/xendit/invoice/create', 'XenditController@createInvoice');
             $api->put('/xendit/invoice/update/{billingId}', 'XenditController@updateInvoice');
 
+            // region
+            $api->get('/regions/cities', 'RegionController@getCity');
+            $api->get('/regions/provinces', 'RegionController@getProvince');
 
             /**
              * Report Route
@@ -1359,9 +1362,6 @@ $api->version('v1', function ($api) {
                 "server_time" => date('Y-m-d H:i:s')
             ]);
         });
-
-        // check
-        $api->get('/no-auth/pickup-orders/fetch', 'PickupOrderController@fetch');
 
         // test send wa
         $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');

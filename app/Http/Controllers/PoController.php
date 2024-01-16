@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\StockJournalHelper;
+use App\Helpers\Util;
 use App\Http\Requests\PoMultipleRequest;
 use App\Http\Requests\PoRequest;
 use App\Models\Inventory;
@@ -603,11 +604,12 @@ class PoController extends Controller
             //     $query->where('is_retail', 1);
             // });
 
-            $data = StockJournal::where('outlet_id', $req->outlet_id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                $query->where('is_retail', 1);
-            });
-            if ($req->has('product') && $req->product != '') {
-                // dd($req->product);
+            $data = StockJournal::where('outlet_id', $req->outlet_id)
+                ->with('productMaterial.uom')
+                ->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                });
+            if ($req->has('product') && $req->product != '') {                
                 $product = json_decode($req->product);
                 $data->whereIn('product_material_id', $product);
             }
@@ -720,7 +722,7 @@ class PoController extends Controller
                     return date('d-m-Y', strtotime($data->created_at));
                 })
                 ->editColumn('quantity', function ($data) {
-                    return $data->quantity . ' ' . $data->productMaterial->uom->name ?? 'Pcs';
+                    return Util::cleanDecimal($data->quantity) . ' ' . $data->productMaterial->uom->name ?? 'Pcs';
                 })
                 ->editColumn('po_number', function ($data) {
                     return $data->po->po_number ?? '';
@@ -1292,6 +1294,9 @@ class PoController extends Controller
                 })
                 ->addColumn('supplier_name', function ($data) {
                     return $data->supplier->name ?? '';
+                })
+                ->editColumn('quantity', function ($data) {
+                    return Util::cleanDecimal($data->quantity);
                 })
                 ->rawColumns(['action'])
                 ->make(true);

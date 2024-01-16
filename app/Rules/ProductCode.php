@@ -2,7 +2,7 @@
 
 namespace App\Rules;
 
-use App\Models\Product;
+use App\Models\ProductSimple;
 use Illuminate\Contracts\Validation\Rule;
 
 class ProductCode implements Rule
@@ -10,6 +10,7 @@ class ProductCode implements Rule
 
     private $outletId;
     private $id = 0;
+    private $productName = "";
 
     /**
      * Create a new rule instance.
@@ -37,12 +38,14 @@ class ProductCode implements Rule
         ];
         if ($this->id != 0)
             array_push($whereArr, ['id', '!=', $this->id]);
-        $find = Product::where($whereArr);
-        if ($find->count() != 0) {
+        $find = ProductSimple::select('id', 'name')
+            ->where($whereArr)
+            ->first();
+        if ($find) {
+            $this->productName = $find->name;
             return false;
-        } else {
+        } else 
             return true;
-        }
     }
 
     /**
@@ -52,7 +55,6 @@ class ProductCode implements Rule
      */
     public function message()
     {
-        return 'Kode produk ini sudah dipakai produk lain';
+        return "Kode produk ini sudah dipakai oleh produk '" . $this->productName . "'";
     }
-    
 }

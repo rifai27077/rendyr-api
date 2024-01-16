@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Billing;
 use App\Models\InventoryXReset;
 use App\Models\OrderDelivery;
 use App\Models\OrderDetail;
@@ -38,10 +37,11 @@ class DatabaseSeeder extends Seeder
         InventoryXReset::truncate();
 
         // master configuration
+        $this->call(RegionSeeder::class);
         $this->call(StructSeeder::class);
         $this->call(MembershipTypeSeeder::class);
         $this->call(CompanySeeder::class);
-        $this->call(OutletSeeder::class);        
+        $this->call(OutletSeeder::class);
         $this->call(LoginSplashScreenSeeder::class);
         $this->call(UomSeeder::class);
         $this->call(OutletXUomSeeder::class);
@@ -99,5 +99,4 @@ class DatabaseSeeder extends Seeder
         $this->call(PickupItemTypeSeeder::class);
         $this->call(BillingSeeder::class);
     }
-
 }

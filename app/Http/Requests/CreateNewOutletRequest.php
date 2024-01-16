@@ -28,6 +28,8 @@ class CreateNewOutletRequest extends FormRequest
             'name' => 'required|min:3',
             'store_type' => 'required',
             'phone' => 'required|numeric',
+            'city_id' => 'required|exists:App\Models\Region,id',
+            'province_id' => 'required|exists:App\Models\Region,id',
             'address' => 'required|min:3',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:5120',
             'description' => 'nullable',
@@ -48,7 +50,8 @@ class CreateNewOutletRequest extends FormRequest
             'mimes' => 'gambar harus berformat JPEG, JPG, PNG',
             'image.max' => 'Ukuran maksimal :attribute 5Mb',
             'digits' => ':attribute harus memiliki panjang 6 karakter',
-            'confirmed' => 'Konfirmasi :attribute Tidak Sesuai'
+            'confirmed' => 'Konfirmasi :attribute Tidak Sesuai',
+            'exists' => ':attribute tidak terdaftar di sistem'
         ];
     }
 
@@ -60,8 +63,9 @@ class CreateNewOutletRequest extends FormRequest
             'address' => 'Alamat',
             'store_type' => 'Jenis Usaha',
             'image' => 'Gambar',
-            'outlet_pin' => 'Pin outlet'
+            'outlet_pin' => 'Pin outlet',
+            'city_id' => 'Kota / Kabupaten',
+            'province_id' => 'Provinsi'
         ];
     }
-
 }

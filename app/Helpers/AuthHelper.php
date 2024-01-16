@@ -149,6 +149,7 @@ class AuthHelper
             $company->save();
             // create outlet
             $dateStart = date('Y-m-d');
+            $dateEnd = date("Y-m-d", strtotime("-1 day"));
             $outlet->company_id = $company->id;
             $outlet->struct_id = 1;
             $outlet->name = "";
@@ -161,12 +162,12 @@ class AuthHelper
             $outlet->is_open = 1;
             $outlet->phone = $req->phone;
             $outlet->start_date = $dateStart;
-            $outlet->end_date = $dateStart;
+            $outlet->end_date = $dateEnd;
             $outlet->marque = "";
             $outlet->website_image = EmailActivationHelper::setWebsiteImages();
             $outlet->feature_setting = EmailActivationHelper::setfeatureSettings();
             $outlet->feature_preset = 1;
-            $outlet->active_period = 0;
+            $outlet->active_period = -1;
             $outlet->save();
             // create outlet menu access
             EmailActivationHelper::setOutletMenuAccess($outlet);
@@ -261,7 +262,7 @@ class AuthHelper
                 'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
                 'status' => $subscriptionStatus['status'],
                 'subscribe_message' => $subscriptionStatus['message'],
-                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',                
+                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',
             ]);
         });
     }

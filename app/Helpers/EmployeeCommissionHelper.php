@@ -28,18 +28,19 @@ class EmployeeCommissionHelper
             ->where('order_id', $orderId)
             ->get()
             ->pluck('id');
-        $totalFeeAmount = EmployeeCommission::selectRaw('SUM(fee_amount) AS fee_amount')
-            ->whereIn('order_detail_id', $orderDetailIds)
-            ->first()->fee_amount ?? 0;
-        $employeeCommissions = EmployeeCommission::select('user_id', 'saldo')
+        $employeeCommissions = EmployeeCommission::select('user_id', 'saldo', 'fee_amount')
             ->whereIn('order_detail_id', $orderDetailIds)
             ->get()
-            ->transform(function ($item) {
+            ->transform(function ($item) use ($orderDetailIds) {
                 $item->saldo = EmployeeCommissionHelper::getUserBalance($item->user_id);
+                $item->total_fee_amount = EmployeeCommission::selectRaw('SUM(fee_amount) AS fee_amount')
+                    ->where('user_id', $item->user_id)
+                    ->whereIn('order_detail_id', $orderDetailIds)
+                    ->first()->fee_amount ?? 0;
                 return $item;
             });
         foreach ($employeeCommissions as $data) {
-            $result = $data->saldo < $totalFeeAmount;
+            $result = $data->saldo < $data->total_fee_amount;
             if ($result) break;
         }
         return $result;

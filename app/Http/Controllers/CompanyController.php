@@ -66,14 +66,26 @@ class CompanyController extends Controller
     // get outlet list
     public function getOutletList(Request $req, $id)
     {
-        $data = Outlet::with('mode:id,name,image')->where('company_id', $id);
+        $data = Outlet::with(
+            'company:id,name',
+            'mode:id,name,image',
+            'city:id,name',
+            'province:id,name',
+            'paidBilling',
+            'paidBilling.subscriptionPackage:id,name',
+            'latestBill:id,outlet_id,workstate_id'
+        )->where('company_id', $id);
         if ($req->has('except') && $req->except != '')
             $data = $data->whereNotIn('id', [$req->except]);
         $data = $data->get()->transform(function (Outlet $item) {
             $subscriptionStatus = BillingHelper::outletStatus($item->id);
             $dayDiff = $subscriptionStatus['day_diff'];
             $item['day_diff'] = $dayDiff;
+            $item['active_period'] = $dayDiff;
+            $item['subscribe_message'] = $subscriptionStatus['message'];
             $item['subscribe_status'] = $subscriptionStatus['status'];
+            $item['city_name'] = $item->city != null ? $item->city->name : '';
+            $item['province_name'] = $item->province != null ? $item->province->name : '';
             $hasPendingBill = 0;
             if ($item->latestBill)
                 $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
@@ -177,6 +189,10 @@ class CompanyController extends Controller
                 $outlet->store_type = $req->store_type;
             }
             $outlet->outlet_pin = Crypt::encrypt($req->outlet_pin);
+            $outlet->address = $req->address;
+            $outlet->province_id = $req->province_id;
+            $outlet->city_id = $req->city_id;
+            $company->address = $req->address;
             $outlet->save();
             $company->save();
             try {
@@ -195,9 +211,14 @@ class CompanyController extends Controller
             if ($activate)
                 // delete activation code
                 $activate->delete();
+            $subscriptionStatus = BillingHelper::outletStatus($outlet->id, $outlet);
             // response
             return response()->json([
-                'outlet_name' => $outlet->name
+                'expired' => false,
+                'outlet_name' => $outlet->name,
+                'active_period' => $subscriptionStatus['day_diff'],
+                'status' => $subscriptionStatus['status'],
+                'subscribe_message' => $subscriptionStatus['message'],
             ]);
         });
     }
@@ -211,7 +232,7 @@ class CompanyController extends Controller
                 $image = $req->file('image');
                 $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $compressedImg = Image::make($image->getRealPath());
-                $compressedImg->encode('jpg', 50);
+                $compressedImg->encode('jpg', 30);
                 try {
                     // upload image s3
                     $filePath = StorageHelper::store("/images/outlet/", $imageName, $compressedImg, true);
@@ -223,11 +244,12 @@ class CompanyController extends Controller
                     ], 422);
                 }
             }
-            if ((!$req->has('enable_tax') || $req->enable_tax == '') && (!$req->has('tax_name') || $req->tax_name == '') && (!$req->has('tax_amount') || $req->tax_amount == '')) {
-                $req->enable_tax = '0';
-                $req->tax_name = 'Tidak Ada Pajak';
-                $req->tax_amount = 0;
-            }
+            if ((!$req->has('enable_tax') || $req->enable_tax == '') && (!$req->has('tax_name') || $req->tax_name == '') && (!$req->has('tax_amount') || $req->tax_amount == ''))
+                $req->merge([
+                    'enable_tax' => '0',
+                    'tax_name' => 'Tidak Ada Pajak',
+                    'tax_amount' => 0
+                ]);
             $oldCode = Outlet::where('company_id', $req->company_id)->orderBy('created_at', 'DESC');
             if ($oldCode->count() != 0) {
                 $oldCode = $oldCode->first()->code;
@@ -237,9 +259,8 @@ class CompanyController extends Controller
                 if (strlen($newCode) > 6) {
                     $newCode = substr($newCode, strlen($newCode) - 6);
                 }
-            } else {
+            } else
                 $newCode = '00001';
-            }
             $startDate = date('Y-m-d');
             $dateEnd = date('Y-m-d', strtotime($startDate . ' - 1 days'));
             $outlet = new Outlet;
@@ -251,6 +272,8 @@ class CompanyController extends Controller
             $outlet->marque = $outlet->name;
             $outlet->code = $newCode;
             $outlet->address = $req->address;
+            $outlet->province_id = $req->province_id;
+            $outlet->city_id = $req->city_id;
             $outlet->tax_name = $req->tax_name;
             $outlet->tax_amount = $req->tax_amount;
             $outlet->enable_tax = $req->enable_tax;
@@ -308,7 +331,7 @@ class CompanyController extends Controller
             $image = $req->file('image');
             $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
             $compressedImg = Image::make($image->getRealPath());
-            $compressedImg->encode('jpg', 50);
+            $compressedImg->encode('jpg', 30);
             try {
                 // upload image s3
                 $filePath = StorageHelper::store("/images/outlet/", $imageName, $compressedImg, true);
@@ -323,6 +346,8 @@ class CompanyController extends Controller
         }
         $outlet->name = $req->name;
         $outlet->address = $req->address;
+        $outlet->province_id = $req->province_id;
+        $outlet->city_id = $req->city_id;
         $outlet->phone = $req->phone;
         $outlet->description = $req->has('description') ? $req->description : '';
         $outlet->save();

@@ -27,11 +27,9 @@ use App\Http\Requests\SetOutletWebsiteMarqueRequest;
 use App\Models\CashFlow;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Intervention\Image\ImageManagerStatic as Image;
-use Yajra\DataTables\DataTables;
 
 class OutletController extends Controller
 {
@@ -82,6 +80,8 @@ class OutletController extends Controller
     {
         $data = Outlet::with(
             'company:id,name',
+            'city:id,name',
+            'province:id,name',
             'mode:id,name,image',
             'paidBilling',
             'paidBilling.subscriptionPackage:id,name',
@@ -96,15 +96,18 @@ class OutletController extends Controller
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->skip($skip)->take($req->limit)->get();
-        } else {
+        } else
             $data = $data->get();
-        }
         $data = $data->transform(function (Outlet $item) {
-            $subscriptionStatus = BillingHelper::outletStatus($item->id, $item);
+            $subscriptionStatus = BillingHelper::outletStatus($item->id);
             $dayDiff = $subscriptionStatus['day_diff'];
             $item['day_diff'] = $dayDiff;
+            $item['active_period'] = $dayDiff;
+            $item['subscribe_message'] = $subscriptionStatus['message'];
             $item['subscribe_status'] = $subscriptionStatus['status'];
             $item['package_name'] = isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : 'Belum berlangganan';
+            $item['city_name'] = $item->city != null ? $item->city->name : '';
+            $item['province_name'] = $item->province != null ? $item->province->name : '';
             $hasPendingBill = 0;
             if ($item->latestBill)
                 $hasPendingBill = $item->latestBill->workstate_id == 12 ? 1 : 0;
@@ -114,7 +117,7 @@ class OutletController extends Controller
         // response
         return response()->json([
             'total_row' => $count,
-            'data' => $data            
+            'data' => $data
         ]);
     }
 
@@ -128,7 +131,11 @@ class OutletController extends Controller
     // get detailed data
     public function getDetailedData(Request $req, $id)
     {
-        $data = Outlet::with('company')->find($id);
+        $data = Outlet::with(
+            'company',
+            'city:id,name',
+            'province:id,name',
+        )->find($id);
         if (!$data)
             return response()->make('', 204);
         $ownerEmail = User::where([
@@ -136,6 +143,8 @@ class OutletController extends Controller
             ['outlet_id', $id]
         ])->first();
         $data->owner_email = $ownerEmail;
+        $data->city_name = $data->city != null ? $data->city->name : '';
+        $data->province_name = $data->province != null ? $data->province->name : '';
         // response
         return response()->json($data);
     }
@@ -207,15 +216,21 @@ class OutletController extends Controller
     public function setPrinter(Request $req, $id)
     {
         $validator = Validator::make($req->all(), [
-            'cashier_printer_name' => 'nullable',
+            'cashier_printer_name' => 'required',
             'cashier_printer_type' => 'nullable',
             'cashier_printer_address' => 'nullable',
-            'first_printer_name' => 'nullable',
+            'first_printer_name' => 'required',
             'first_printer_type' => 'nullable',
             'first_printer_address' => 'nullable',
-            'second_printer_name' => 'nullable',
+            'second_printer_name' => 'required',
             'second_printer_type' => 'nullable',
             'second_printer_address' => 'nullable'
+        ], [
+            'required' => ':attribute tidak boleh kosong'
+        ], [
+            'cashier_printer_name' => 'Nama printer',
+            'first_printer_name' => 'Nama printer',
+            'second_printer_name' => 'Nama printer'
         ]);
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);

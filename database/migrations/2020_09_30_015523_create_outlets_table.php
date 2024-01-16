@@ -19,10 +19,12 @@ class CreateOutletsTable extends Migration
             $dateEnd = date('Y-m-d', strtotime($dateStart . ' + 14 days'));
             $table->id();
             $table->integer('company_id');
+            $table->integer('province_id');
+            $table->integer('city_id');
             $table->integer('struct_id')->nullable();
             $table->string('name');
             $table->string('store_type');
-            $table->string('cashier_printer_name')->default('Kasir')->nullable();            
+            $table->string('cashier_printer_name')->default('Kasir')->nullable();
             $table->integer('cashier_printer_width')->default(48);
             $table->integer('cashier_printer_type')->default(1);
             $table->string('cashier_printer_address')->nullable();

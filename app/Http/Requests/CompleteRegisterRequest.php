@@ -27,8 +27,11 @@ class CompleteRegisterRequest extends FormRequest
             'company_id' => 'required|exists:App\Models\Company,id',
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
             'user_id' => 'required|exists:App\Models\User,id',
+            'city_id' => 'required|exists:App\Models\Region,id',
+            'province_id' => 'required|exists:App\Models\Region,id',
             'name' => 'required|min:3',
             'store_type' => 'required',
+            'address' => 'required',
             'outlet_pin' => 'required|numeric|digits:6|confirmed'
         ];
     }
@@ -38,9 +41,10 @@ class CompleteRegisterRequest extends FormRequest
         return [
             'required' => 'Kolom :attribute tidak boleh kosong',
             'min' => 'Kolom :attribute minimal 3 digit',
-            'numeric' => 'Kolom :attribute harus berupa angka',            
+            'numeric' => 'Kolom :attribute harus berupa angka',
             'digits' => ':attribute harus memiliki panjang 6 karakter',
-            'confirmed' => 'Konfirmasi :attribute Tidak Sesuai'
+            'confirmed' => 'Konfirmasi :attribute Tidak Sesuai',
+            'exists' => ':attribute tidak terdaftar di sistem'
         ];
     }
 
@@ -48,9 +52,11 @@ class CompleteRegisterRequest extends FormRequest
     {
         return [
             'name' => 'Nama',
-            'store_type' => 'Jenis Usaha',            
-            'outlet_pin' => 'Pin outlet'
+            'store_type' => 'Jenis Usaha',
+            'outlet_pin' => 'Pin outlet',
+            'address' => 'Alamat lengkap',
+            'city_id' => 'Kota / Kabupaten',
+            'province_id' => 'Provinsi'
         ];
     }
-
 }

@@ -58,6 +58,7 @@ class OrderTypeController extends Controller
         ], [
             'required' => ':attribute tidak boleh kosong',
             'numeric' => ':attribute harus berupa angka',
+            'customer_address.min' => ":attribute minimal 5 karakter huruf"
         ], [
             'customer_name' => 'Nama penerima',
             'customer_phone' => 'Telepon',
@@ -130,12 +131,12 @@ class OrderTypeController extends Controller
             'time_end' => 'required',
             'customer_name' => 'required',
             'customer_phone' => 'required|numeric',
-            'email' => ['nullable', 'email:rfc,dns', new EmailUnique($req->outlet_id, new Customer())],
+            'customer_email' => ['nullable', 'email:rfc,dns', new EmailUnique($req->outlet_id, new Customer())],
         ];
         if ($req->has('save_customer') && $req->save_customer == 1) {
-            $rules['email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
+            $rules['customer_email'] = 'nullable|email:rfc,dns|unique:customers,email,NULL,id,deleted_at,NULL';
         } else {
-            $rules['email'] = 'nullable';
+            $rules['customer_email'] = 'nullable';
         }
         $validator = Validator::make($req->all(), $rules, [
             'required' => ':attribute tidak boleh kosong',

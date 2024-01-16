@@ -28,6 +28,16 @@ class Outlet extends Model
 
 
     // Belongs
+    public function city()
+    {
+        return $this->belongsTo(Region::class, 'city_id');
+    }
+
+    public function province()
+    {
+        return $this->belongsTo(Region::class, 'province_id');
+    }
+
     public function company()
     {
         return $this->belongsTo(Company::class);
