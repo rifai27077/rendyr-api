@@ -287,6 +287,7 @@ class ProductController extends Controller
                 'id' => $value->content_product_id,
                 'number' => $index + 1,
                 'image' => $contentProduct->image,
+                'sales_price' => $contentProduct->sales_price,
                 'name' => $value->content_product_name,
                 'qty' => "$value->quantity Pcs",
             ]);
