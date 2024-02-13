@@ -691,7 +691,7 @@ class ManageOutletController extends Controller
 
                 $outlet = Outlet::find($req->outlet_id);
                 $outlet->active_period += $package->days;
-                $outlet->end_date = date('Y-m-d', strtotime("$outlet->end_date + $package->days days"));
+                $outlet->end_date = date('Y-m-d', strtotime(date('Y-m-d') . " + $package->days days"));
                 $outlet->save();
 
                 return $data;
@@ -747,15 +747,15 @@ class ManageOutletController extends Controller
             );
             $message = "";
             $interactionStatus = json_decode($interactionStatus);
-            if($interactionStatus[count($interactionStatus) - 1] == 1){
+            if ($interactionStatus[count($interactionStatus) - 1] == 1) {
                 $message = "sapaan 1";
-            }else if($interactionStatus[count($interactionStatus) - 1] == 2){
+            } else if ($interactionStatus[count($interactionStatus) - 1] == 2) {
                 $message = "sapaan 2";
-            }else if($interactionStatus[count($interactionStatus) - 1] == 3){
+            } else if ($interactionStatus[count($interactionStatus) - 1] == 3) {
                 $message = "sapaan 3";
-            }else if($interactionStatus[count($interactionStatus) - 1] == 4){
+            } else if ($interactionStatus[count($interactionStatus) - 1] == 4) {
                 $message = "sapaan 4";
-            }else if($interactionStatus[count($interactionStatus) - 1] == 5){
+            } else if ($interactionStatus[count($interactionStatus) - 1] == 5) {
                 $message = "sapaan 5";
             }
 
