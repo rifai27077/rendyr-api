@@ -640,7 +640,7 @@ class ManageOutletController extends Controller
 
                 $outlet = Outlet::find($req->outlet_id);
                 $outlet->active_period += $package->days;
-                $outlet->end_date = date('Y-m-d', strtotime("$outlet->end_date + $package->days days"));
+                $outlet->end_date = date('Y-m-d', strtotime(date('Y-m-d') . " + $package->days days"));
                 $outlet->save();
 
                 return $data;
