@@ -41,16 +41,16 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
             }
         }
         return $result;
-    }    
+    }
 
     public function model(array $row)
-    {        
+    {
         return DB::transaction(function () use ($row) {
             $categoryId = 0;
             $uomId = 4;
             $uomName = 'Pcs';
-            // find similar category
-            $findCategory = ProductCategory::whereRaw('lower(name) like (?) AND outlet_id = (?)', ["%{$row['kategori']}%", $this->outletId])->first();
+            // find similar category            
+            $findCategory = ProductCategory::whereRaw('lower(trim(name)) like (?) AND outlet_id = (?)', ["%" . trim($row['kategori']) . "%", $this->outletId])->first();
             if ($findCategory) {
                 $categoryId = $findCategory->id;
             } else {
@@ -62,8 +62,8 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
                 $category->save();
                 $categoryId = $category->id;
             }
-            // find similar uom
-            $findUom = Uom::whereRaw('lower(name) like (?)', ["%{$row['kategori']}%"])->first();
+            // find similar uom            
+            $findUom = Uom::whereRaw('lower(trim(name)) like (?)', ["%" . trim($row['satuan']) . "%"])->first();
             if ($findUom) {
                 $uomId = $findUom->id;
                 $uomName = $findUom->name;
