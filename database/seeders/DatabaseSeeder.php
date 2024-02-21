@@ -11,6 +11,7 @@ use App\Models\OrderTable;
 use App\Models\ProductXBundle;
 use App\Models\Quotation;
 use App\Models\QuotationDetail;
+use App\Models\Region;
 use App\Models\Reset;
 use Illuminate\Database\Seeder;
 
@@ -35,6 +36,7 @@ class DatabaseSeeder extends Seeder
         ProductXBundle::truncate();
         Reset::truncate();
         InventoryXReset::truncate();
+        Region::truncate();
 
         // master configuration
         $this->call(RegionSeeder::class);
