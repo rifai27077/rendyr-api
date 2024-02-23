@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Billing;
-use App\Models\Company;
 use App\Models\Message;
 use App\Models\Outlet;
 use App\Models\SubscriptionPackage;
@@ -20,7 +19,6 @@ class ManageOutletController extends Controller
 
     public function index(Request $req)
     {
-        DB::enableQueryLog();
         $data = Outlet::with(
             'owner',
             'company',
@@ -177,7 +175,7 @@ class ManageOutletController extends Controller
                 $email = "-";
                 if ($data->owner)
                     $email = $data->owner->email;
-                else {                    
+                else {
                     if ($data->company->outlet->owner)
                         $email = $data->company->outlet->owner->email;
                 }
@@ -197,7 +195,7 @@ class ManageOutletController extends Controller
                 return $data->company->referal_code;
             })
             ->rawColumns(['action'])
-            ->make(true);        
+            ->make(true);
     }
 
     // Get By Id
@@ -765,7 +763,7 @@ class ManageOutletController extends Controller
             // }
 
             $param_post = json_encode($data, JSON_PRETTY_PRINT);
-            $post        = curl_init("https://app.alatwa.com/api/send/message/text");
+            $post = curl_init("https://app.alatwa.com/api/send/message/text");
             curl_setopt($post, CURLOPT_HTTPHEADER, $header);
             curl_setopt($post, CURLOPT_POST, 1);
             curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
