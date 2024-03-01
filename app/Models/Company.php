@@ -25,6 +25,11 @@ class Company extends Model
     /**
      * Eloquent Relation
      */
+    public function outlet()
+    {
+        return $this->hasOne(Outlet::class);
+    }
+
     public function outlets()
     {
         return $this->hasMany(Outlet::class);

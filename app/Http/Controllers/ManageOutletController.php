@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Billing;
-use App\Models\Company;
 use App\Models\Message;
 use App\Models\Outlet;
 use App\Models\SubscriptionPackage;
@@ -18,237 +17,185 @@ use Yajra\DataTables\Facades\DataTables;
 class ManageOutletController extends Controller
 {
 
-    // Index Page
     public function index(Request $req)
     {
-        try {
-            // Query Data
-            $data = new Outlet();
-            $data = $data->where('id', '!=', 1);
-            if ($req->has('outlet_name') && $req->outlet_name != '') {
-                $data = $data->where('name', 'like', "%$req->outlet_name%")->orWhereHas('company', function (Builder $query) use ($req) {
-                    $query->where('name', 'like', "%$req->outlet_name%");
-                });
-            }
-
-            if ($req->has('keyword') && $req->keyword != '') {
-                $data = $data->where('name', 'like', "%$req->keyword%")->orWhereHas('company', function (Builder $query) use ($req) {
-                    $query->where('name', 'like', "%$req->keyword%");
-                });
-            }
-
-            if ($req->has('outlet_id') && $req->outlet_id != '') {
-                $data = $data->whereId($req->outlet_id);
-            }
-            if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                // $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
-                $data = $data->whereBetween('created_at', [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]);
-            }
-            if ($req->has('interaction') && $req->interaction != '') {
-                $data->where(function ($query) use ($req) {
-                    if ($req->interaction == "s1") {
-                        $query->where('interaction_status', 'not like', '%1%');
-                    }
-                    if ($req->interaction == "s2") {
-                        $query->where('interaction_status', 'not like', '%1%')->orWhere('interaction_status', 'not like', '%2%');
-                    }
-                    if ($req->interaction == "s3") {
-                        $query->where('interaction_status', 'not like', '%1%')->orWhere('interaction_status', 'not like', '%2%')->orWhere('interaction_status', 'not like', '%3%');
-                    }
-                    if ($req->interaction == "s4") {
-                        $query->has('billings')->where('active_period', '>', 0)->where('interaction_status', 'not like', '%4%');
-                    }
-                    if ($req->interaction == "s5") {
-                        $query->has('billings')->where('active_period', -1);
-                    }
-                });
-            }
-            if ($req->has('active') && $req->active != '') {
-                if ($req->active == '1') {
-                    // outlet yang aktif
-                    $data = $data->where('active_period', '>', 0);
-                    // $data = $data->where('is_suspended', 0);
-                } else if ($req->active == '2') {
-                    // outlet yang seminggu lagi expired
-                    $now = Carbon::now()->format('Y-m-d');
-                    $data = $data->where('active_period', '<', 7)->where('active_period', '>', 0)->whereHas('billings', function (Builder $query) {
-                        $query->where('workstate_id', 14);
-                    });
-                    // $nextWeek = Carbon::now()->addDays(7)->format('Y-m-d');
-                    // $data = $data->where('end_date', '>=', $now)->where('end_date', '<=', $nextWeek);
-                } else if ($req->active == '3') {
-                    // outlet yang sudah expired
-                    $data = $data->where('active_period', '<=', 0)->whereHas('billings', function (Builder $query) {
-                        $query->where('workstate_id', 14);
-                    });
-                    // $data = $data->where('active_period', '<=', 0)->has('billings');
-                    // $data = $data->where('is_suspended', 1);
-                } else if ($req->active == '4') {
-                    $now = Carbon::now()->format('Y-m-d');
-                    $nextWeek = Carbon::now()->addDays(7)->format('Y-m-d');
-                    $data = $data->where('end_date', '>=', $now)->where('end_date', '<=', $nextWeek)->whereDoesntHave('billings');
-                } else if ($req->active == '5') {
-                    // Expired Trial
-                    $now = Carbon::now()->format('Y-m-d');
-                    $data = $data->where('end_date', '<', $now)->whereDoesntHave('billings');
-                } else if ($req->active == '6') {
-                    // Non Aktif
-                    $data = $data->where('active_period', -1);
-                } else if ($req->active == '7') {
-                    // Bonus
-                    $data = $data->where('active_period', '>', 0)->whereHas('latestBill', function (Builder $query) {
-                        $query->whereIn('subscription_package_id', [10, 11, 12]);
-                    });
-                }
-            }
-            if ($req->has('is_approach') && $req->is_approach != '') {
-                if ($req->is_approach == 1) {
-                    $data = $data->has('interactions');
-                } else {
-                    $data = $data->doesntHave('interactions');
-                }
-            }
-            $data = $data->orderBy('id', 'DESC');
-            return DataTables::eloquent($data)
-                ->addIndexColumn()
-                ->addColumn('action', function ($data) use ($req) {
-                    $now = date('Y-m-d');
-                    $datediff = strtotime($data->end_date) - strtotime($now);
-                    $finalDateDiff = round($datediff / (60 * 60 * 24));
-                    $url = 'manage-outlet';
-                    return view('component.manage_outlet_action_column', compact('data', 'url', 'finalDateDiff'))->render();
-                })
-                ->addColumn('suspend_status', function ($data) {
-                    // $data->is_suspended == 1 ? $status = 'Diblokir' : $status = 'Aktif';
-                    // $data->active_period < 0 ? $status = 'Tidak Aktif' : $status = 'Aktif';
-                    // dd($data);
-                    $now = Carbon::now()->format('Y-m-d');
-
-                    $status = "";
-                    if ($data->active_period == 0 && $data->end_date >= $now) {
-                        $status = "Trial";
-                    } else if ($data->active_period > 0) {
-                        $status = "";
-                        $billing = Billing::where('outlet_id', $data->id)->where('workstate_id', 14)->whereIn('subscription_package_id', [10, 11, 12])->orderBy('id', 'DESC')->first();
-                        if ($billing) {
-                            $status = "Bonus";
-                        } else {
-                            $status = "Berlangganan";
-                        }
-                    } else if ($data->active_period == -1) {
-                        $billing = Billing::where('outlet_id', $data->id)->orderBy('id', 'DESC')->where('workstate_id', 14)->first();
-                        if ($billing) {
-                            $status = "Expired langganan";
-                        } else {
-                            $status = "Expired trial";
-                        }
-                    } else if ($data->active_period == 0 && $data->end_date < $now) {
-                        $status = "Expired trial";
-                    }
-                    return $status;
-                })
-                ->addColumn('total_interaction', function ($data) {
-                    $data = $data->interactions->count();
-                    return $data;
-                })
-                ->addColumn('latest_billing', function ($data) {
-                    // $data = $data->latestBill;
-                    $billing = Billing::where('outlet_id', $data->id)->orderBy('id', 'DESC')->first();
-                    if ($billing) {
-                        if ($billing->workstate_name == 'Unpaid') {
-                            $billing->workstate_name = 'Menunggu Pembayaran';
-                        } else if ($billing->workstate_name == 'Paid') {
-                            $billing->workstate_name = 'Lunas';
-                        } else if ($billing->workstate_name == 'Confirmed' && $billing->subscription_package_price != 0) {
-                            $billing->workstate_name = 'Terkonfirmasi Lunas';
-                        } else if ($billing->workstate_name == 'Confirmed' && $billing->subscription_package_price == 0) {
-                            $billing->workstate_name = 'Bonus';
-                        }
-                    }
-                    return $billing;
-                })
-                ->editColumn('interaction_status', function ($data) {
-                    $interactionStatus = json_decode($data->interaction_status);
-                    return $interactionStatus;
-                })
-                ->addColumn('interaction_status_display', function ($data) {
-                    $interactionStatus = json_decode($data->interaction_status);
-                    sort($interactionStatus);
-                    $interactionStatusDisplay = [];
-                    for ($a = 0; $a < count($interactionStatus); $a++) {
-                        if ($interactionStatus[$a] == 1) {
-                            array_push($interactionStatusDisplay, "Sapaan 1");
-                        }
-                        if ($interactionStatus[$a] == 2) {
-                            array_push($interactionStatusDisplay, "Sapaan 2");
-                        }
-                        if ($interactionStatus[$a] == 3) {
-                            array_push($interactionStatusDisplay, "Sapaan 3");
-                        }
-                        if ($interactionStatus[$a] == 4) {
-                            array_push($interactionStatusDisplay, "Sapaan 4");
-                        }
-                        if ($interactionStatus[$a] == 5) {
-                            array_push($interactionStatusDisplay, "Sapaan 5");
-                        }
-                    }
-
-                    return $interactionStatusDisplay;
-                })
-                ->editColumn('start_date', function ($data) {
-                    return date('d-m-Y', strtotime($data->start_date));
-                })
-                ->addColumn('company_name', function (Outlet $data) {
-                    return Company::find($data->company_id)->name ?? '';
-                })
-                ->addColumn('owner_email', function (Outlet $data) {
-                    if ($data->has('users')) {
-                        $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
-                    } else {
-                        $firstOutlet = $data;
-                    }
-                    $owner = User::where([
-                        ['is_owner', 1],
-                        ['outlet_id', $firstOutlet->id]
-                    ])->first();
-                    if ($owner) {
-                        return $owner->email ?? '';
-                    } else {
-                        return '-';
-                    }
-                })
-                ->editColumn('end_date', function ($data) {
-                    return date('d-m-Y', strtotime($data->end_date));
-                })
-                ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y H:i:s', strtotime($data->created_at));
-                })
-                ->editColumn('owner_phone', function (Outlet $data) {
-                    if ($data->has('users')) {
-                        $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
-                    } else {
-                        $firstOutlet = $data;
-                    }
-                    $owner = User::where([
-                        ['is_owner', 1],
-                        ['outlet_id', $firstOutlet->id]
-                    ])->first();
-                    if ($owner) {
-                        return $owner->phone == '' ? $firstOutlet->phone : $owner->phone;
-                    } else {
-                        return '-';
-                    }
-                })
-                ->addColumn('referal_code', function ($data) {
-                    // $data = $data->companyReferal ?? '';
-                    $data = $data->company->referal_code ?? '';
-                    return $data;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        $data = Outlet::with(
+            'owner',
+            'company',
+            'company.outlet',
+            'company.outlet.owner:outlet_id,name,email,phone',
+            'latestBill',
+            'interactions'
+        )->where('id', '!=', 1);
+        if ($req->has('outlet_id') && $req->outlet_id != '')
+            $data = $data->whereId($req->outlet_id);
+        if ($req->has('outlet_name') && $req->outlet_name != '')
+            $data = $data->where('name', 'like', "%$req->outlet_name%")->orWhereHas('company', function (Builder $query) use ($req) {
+                $query->where('name', 'like', "%$req->outlet_name%");
+            });
+        if ($req->has('keyword') && $req->keyword != '')
+            $data = $data->where('name', 'like', "%$req->keyword%")->orWhereHas('company', function (Builder $query) use ($req) {
+                $query->where('name', 'like', "%$req->keyword%");
+            });
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
+            $data = $data->whereBetween(
+                'created_at',
+                [Carbon::parse($req->startDate)->startOfDay()->format('Y-m-d H:i:s'), Carbon::parse($req->endDate)->endOfDay()->format('Y-m-d H:i:s')]
+            );
+        if ($req->has('interaction') && $req->interaction != '') {
+            $data = $data->where(function ($query) use ($req) {
+                if ($req->interaction == "s1")
+                    $query->where('interaction_status', 'not like', '%1%');
+                if ($req->interaction == "s2")
+                    $query->where('interaction_status', 'not like', '%1%')->orWhere('interaction_status', 'not like', '%2%');
+                if ($req->interaction == "s3")
+                    $query->where('interaction_status', 'not like', '%1%')->orWhere('interaction_status', 'not like', '%2%')->orWhere('interaction_status', 'not like', '%3%');
+                if ($req->interaction == "s4")
+                    $query->has('billings')->where([
+                        ['end_date', '>=', Carbon::now()->format('Y-m-d')],
+                        ['interaction_status', 'not like', '%4%']
+                    ]);
+                if ($req->interaction == "s5")
+                    $query->has('billings')->where('end_date', '<=', Carbon::now()->format('Y-m-d'));
+            });
         }
+        if ($req->has('active') && $req->active != '') {
+            $now = Carbon::now()->format('Y-m-d');
+            if ($req->active == '1') {
+                // outlet yang aktif
+                $data = $data->whereHas('latestBill', function (Builder $query) {
+                    $query->whereNotIn('subscription_package_id', [10, 11, 12]);
+                })->where('end_date', ">=", $now);
+            } else if ($req->active == '2') {
+                // outlet yang seminggu lagi expired
+                $nextWeek = Carbon::now()->addDays(7)->format('Y-m-d');
+                $data = $data->whereHas('latestBill', function (Builder $query) {
+                    $query->whereNotIn('subscription_package_id', [10, 11, 12]);
+                })->where([
+                    ['end_date', '>=', $now],
+                    ['end_date', '<=', $nextWeek]
+                ]);
+            } else if ($req->active == '3') {
+                // outlet yang sudah expired
+                $data = $data->whereHas('latestBill', function (Builder $query) {
+                    $query->whereNotIn('subscription_package_id', [10, 11, 12]);
+                })->where('end_date', '<=', $now);
+            } else if ($req->active == '4') {
+                // belum langganan
+                $data = $data->doesntHave('latestBill');
+            } else if ($req->active == '5') {
+                // bonus
+                $data = $data->whereHas('latestBill', function (Builder $query) {
+                    $query->whereIn('subscription_package_id', [10, 11, 12]);
+                });
+            }
+        }
+        if ($req->has('is_approach') && $req->is_approach != '') {
+            if ($req->is_approach == 1)
+                $data = $data->has('interactions');
+            else
+                $data = $data->doesntHave('interactions');
+        }
+        $data = $data->orderBy('id', 'DESC');
+        return DataTables::eloquent($data)
+            ->addIndexColumn()
+            ->addColumn('action', function ($data) use ($req) {
+                $now = date('Y-m-d');
+                $datediff = strtotime($data->end_date) - strtotime($now);
+                $finalDateDiff = round($datediff / (60 * 60 * 24));
+                $url = 'manage-outlet';
+                return view('component.manage_outlet_action_column', compact('data', 'url', 'finalDateDiff'))->render();
+            })
+            ->addColumn('suspend_status', function ($data) {
+                $status = "";
+                if ($data->latestBill) {
+                    $bill = $data->latestBill;
+                    if ($bill->workstate_id == 14)
+                        $status = "Berlangganan";
+                    else
+                        $status = "Menunggu Pembayaran";
+                } else
+                    $status = "Belum Berlangganan";
+                return $status;
+            })
+            ->addColumn('total_interaction', function ($data) {
+                return $data->interactions->count();
+            })
+            ->addColumn('latest_billing', function ($data) {
+                $billing = $data->latestBill;
+                if ($billing) {
+                    if ($billing->workstate_id == 12)
+                        $billing->workstate_name = 'Menunggu Pembayaran';
+                    else if ($billing->workstate_id == 14)
+                        $billing->workstate_name = 'Lunas';
+                    else if ($billing->workstate_name == 14 && $billing->subscription_package_price == 0)
+                        $billing->workstate_name = 'Bonus';
+                }
+                return $billing;
+            })
+            ->editColumn('interaction_status', function ($data) {
+                return json_decode($data->interaction_status);
+            })
+            ->addColumn('interaction_status_display', function ($data) {
+                $interactionStatus = json_decode($data->interaction_status);
+                sort($interactionStatus);
+                $interactionStatusDisplay = [];
+                for ($a = 0; $a < count($interactionStatus); $a++) {
+                    if ($interactionStatus[$a] == 1) {
+                        array_push($interactionStatusDisplay, "Sapaan 1");
+                    }
+                    if ($interactionStatus[$a] == 2) {
+                        array_push($interactionStatusDisplay, "Sapaan 2");
+                    }
+                    if ($interactionStatus[$a] == 3) {
+                        array_push($interactionStatusDisplay, "Sapaan 3");
+                    }
+                    if ($interactionStatus[$a] == 4) {
+                        array_push($interactionStatusDisplay, "Sapaan 4");
+                    }
+                    if ($interactionStatus[$a] == 5) {
+                        array_push($interactionStatusDisplay, "Sapaan 5");
+                    }
+                }
+                return $interactionStatusDisplay;
+            })
+            ->editColumn('start_date', function ($data) {
+                return date('d-m-Y', strtotime($data->start_date));
+            })
+            ->editColumn('end_date', function ($data) {
+                return date('d-m-Y', strtotime($data->end_date));
+            })
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y H:i:s', strtotime($data->created_at));
+            })
+            ->addColumn('company_name', function (Outlet $data) {
+                return $data->company->name;
+            })
+            ->addColumn('owner_email', function (Outlet $data) {
+                $email = "-";
+                if ($data->owner)
+                    $email = $data->owner->email;
+                else {
+                    if ($data->company->outlet->owner)
+                        $email = $data->company->outlet->owner->email;
+                }
+                return $email;
+            })
+            ->editColumn('owner_phone', function (Outlet $data) {
+                $phone = "";
+                if ($data->owner)
+                    $phone = $data->owner->phone;
+                else {
+                    if ($data->company->outlet->owner)
+                        $phone = $data->company->outlet->owner->phone;
+                }
+                return $phone;
+            })
+            ->addColumn('referal_code', function ($data) {
+                return $data->company->referal_code;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     // Get By Id
@@ -816,7 +763,7 @@ class ManageOutletController extends Controller
             // }
 
             $param_post = json_encode($data, JSON_PRETTY_PRINT);
-            $post        = curl_init("https://app.alatwa.com/api/send/message/text");
+            $post = curl_init("https://app.alatwa.com/api/send/message/text");
             curl_setopt($post, CURLOPT_HTTPHEADER, $header);
             curl_setopt($post, CURLOPT_POST, 1);
             curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
