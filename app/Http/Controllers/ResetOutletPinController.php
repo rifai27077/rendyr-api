@@ -34,6 +34,7 @@ class ResetOutletPinController extends Controller
         $activation = new EmailActivationCode();
         $activation->email = $req->email;
         $activation->user_id = $user->id;
+        $activation->outlet_id = $req->outlet_id;
         $activation->expired_at = $expiredAt;
         $activation->token = Str::random(12);
         $activation->code = Str::random(6);
@@ -77,10 +78,7 @@ class ResetOutletPinController extends Controller
             ], 422);
         }
         return DB::transaction(function () use ($req, $activate) {
-            $user = User::find($activate->user_id);
-            if (!$user)
-                return response()->make('', 204);
-            $outlet = Outlet::find($user->outlet_id);
+            $outlet = Outlet::find($activate->outlet_id);
             $outlet->outlet_pin = Crypt::encrypt($req->outlet_pin);
             $outlet->save();
             // delete code
@@ -92,5 +90,4 @@ class ResetOutletPinController extends Controller
             ]);
         });
     }
-
 }
