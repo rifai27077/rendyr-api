@@ -86,6 +86,7 @@ $app->routeMiddleware([
     App\Http\Middleware\TrimStringsMiddleware::class,
     'auth' => App\Http\Middleware\Authenticate::class,
     'cors' => Fruitcake\Cors\HandleCors::class,
+    'logger' => App\Http\Middleware\LogMiddleware::class,
     // 'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class,
 ]);
 
