@@ -60,10 +60,6 @@ class AuthHelper
             ], 422);
         if ($dayDiff < 0) $expired = true;
         $activePeriod = -1;
-        // revoke old token
-        foreach ($user->tokens as $user) {
-            $user->delete();
-        }
         // generate token
         $token = $user->createToken('KasairToken')->accessToken;
         if ($firstTime == Constant::$AUTH_LOGIN) {
