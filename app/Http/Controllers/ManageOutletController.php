@@ -618,27 +618,24 @@ class ManageOutletController extends Controller
     {
         try {
             $data = DB::transaction(function () use ($req) {
-                // Query Insert Data
                 $package = SubscriptionPackage::whereId($req->package_id)->first();
 
                 $data = new Billing;
                 $data->company_id = $req->company_id;
-
                 $data->outlet_id = $req->outlet_id;
                 $data->subscription_package_id = $package->id;
                 $data->outlet_name = $req->outlet_name;
                 $data->subscription_package_name = $package->name;
                 $data->subscription_package_duration = $package->days;
                 $data->subscription_package_price = $package->price;
-                // $data->subscription_package_price = ($package->price*$package->days) - $referalDiscount;
-                // $data->tax_amount = $req->ppn;
                 $data->workstate_id = 14;
                 $data->workstate_name = 'Confirmed';
                 $data->save();
 
+                // update outlet expired_date
                 $outlet = Outlet::find($req->outlet_id);
                 $outlet->active_period += $package->days;
-                $outlet->end_date = date('Y-m-d', strtotime(date('Y-m-d') . " + $package->days days"));
+                $outlet->end_date = date('Y-m-d', strtotime($outlet->end_date . " + $package->days days"));
                 $outlet->save();
 
                 return $data;
