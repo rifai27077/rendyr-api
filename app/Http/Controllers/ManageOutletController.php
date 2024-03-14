@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\BillingHelper;
 use App\Models\Billing;
 use App\Models\Message;
 use App\Models\Outlet;
@@ -164,6 +165,9 @@ class ManageOutletController extends Controller
             })
             ->editColumn('end_date', function ($data) {
                 return date('d-m-Y', strtotime($data->end_date));
+            })
+            ->editColumn('days_to_expired', function ($data) {
+                return BillingHelper::getEndDate($data->id, $data);
             })
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y H:i:s', strtotime($data->created_at));
