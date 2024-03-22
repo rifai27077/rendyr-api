@@ -635,23 +635,23 @@ class ReportVarianceController extends Controller
             }
 
             $data = Order::selectRaw('
-                orders.transaction_date     as created_at,
-                orders.order_type_name      as order_type_name,
-                orders.user_name                                as user_name,
-                order_details.product_name  as product_name,
-                product_categories.name     as product_category_name,
-                order_details.product_variance_id   as variance,
+                orders.created_at                           as created_at,
+                orders.order_type_name                      as order_type_name,
+                orders.user_name                            as user_name,
+                order_details.product_name                  as product_name,
+                product_categories.name                     as product_category_name,
+                order_details.product_variance_id           as variance,
                 order_details.promo_amount*quantity         as promo_amount,
-                order_details.amount        as unit_price,
-                order_details.coupon_amount        as coupon_amount,
-                order_details.is_quote           as is_quote,
-                order_details.tax_amount           as tax_amount,
-                order_details.membership_discount_amount           as membership_discount_amount,
-                order_details.total_amount as total,
-                order_details.final_amount_after_quote as final_amount_after_quote,
-                order_details.quantity as quantity')
+                order_details.amount                        as unit_price,
+                order_details.coupon_amount                 as coupon_amount,
+                order_details.is_quote                      as is_quote,
+                order_details.tax_amount                    as tax_amount,
+                order_details.membership_discount_amount    as membership_discount_amount,
+                order_details.total_amount                  as total,
+                order_details.final_amount_after_quote      as final_amount_after_quote,
+                order_details.quantity                      as quantity')
                 ->where('orders.outlet_id', $req->id)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])
                 ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
