@@ -2748,7 +2748,7 @@ class ReportController extends Controller
                 ->join('payments', 'payments.order_id', '=', 'orders.id')
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('orders.id', $req->id)->get();
 
             return DataTables::of($data)
@@ -2832,7 +2832,7 @@ class ReportController extends Controller
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('orders.order_type_id', $req->id)
                 ->get();
 
@@ -2919,7 +2919,7 @@ class ReportController extends Controller
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('product_categories.id', $req->id)
                 ->get();
 
@@ -3002,7 +3002,7 @@ class ReportController extends Controller
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.created_at', [$dateStart, $dateEnd])
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('payments.payment_method_id', $req->id)
                 ->get();
 
