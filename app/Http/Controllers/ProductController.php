@@ -292,7 +292,8 @@ class ProductController extends Controller
                 'qty' => "$value->quantity Pcs",
             ]);
         }
-        $productMaterial = $data->productXProductMaterials->first()->productMaterial;
+        $productXProductMaterial = $data->productXProductMaterials->first();
+        $productMaterial = $productXProductMaterial ? $productXProductMaterial->productMaterial : null;
         $data->selected_product_id = $selectedProductId;
         $data->selected_bundle = $selectedBundle;
         $data->expired_date = $productMaterial->expired_date ?? null;
