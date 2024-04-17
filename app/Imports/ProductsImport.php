@@ -130,7 +130,7 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
         return [
             'nama' => 'required',
             'harga_jual' => 'required',
-            'barcode' => ['nullable', new ProductCode($this->outletId)],
+            'barcode' => ['nullable', new ProductCode($this->outletId), 'distinct:strict'],
             'kategori' => 'required',
             'satuan' => 'required'
         ];

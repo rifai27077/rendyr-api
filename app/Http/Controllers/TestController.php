@@ -3,13 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\AlatWaHelper;
-use Illuminate\Http\Request;
 
 class TestController extends Controller
 {
-    public function index(Request $req)
+    public function index()
     {
-        return response()->json(['message' => 'hello world']);
+        return response()->json('Test');
     }
 
     public function testSendWaAfterRegister($outlet_id)
