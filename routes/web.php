@@ -11,13 +11,17 @@
 |
 */
 
+$router->get('/', function () {
+    return 'Kasair API';
+});
+
 $api = app('Dingo\Api\Routing\Router');
 
 $api->version('v1', function ($api) {
 
     $api->group(['namespace' => 'App\Http\Controllers'], function () use ($api) {
 
-        $api->group(['middleware' => ['cors', 'logger']], function () use ($api) {
+        $api->group(['middleware' => ['cors']], function () use ($api) {
 
             // authcontroller
             $api->post('/auth/register', 'AuthController@register');

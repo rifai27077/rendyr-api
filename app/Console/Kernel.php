@@ -24,10 +24,6 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // seed OutletMenuAccess
-        // $schedule->call(function () {
-        //     Artisan::call('db:seed', ['--class' => OutletMenuAccessSeeder::class]);
-        // })->between('11:00', '13:00');
+        $schedule->command('passport:purge --expired')->cron('* * * * *');
     }
-
 }

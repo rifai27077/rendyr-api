@@ -18,6 +18,7 @@ class ProductHelper
     {
         $data = OrderDetail::with('product')
             ->where('outlet_id', $outlet_id)
+            ->whereDate('created_at', date('Y-m-d'))
             ->selectRaw('SUM(quantity) as quantity, product_id')
             ->groupBy('product_id')
             ->orderBy('quantity', 'DESC')
