@@ -27,7 +27,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Intervention\Image\ImageManagerStatic as Image;
-use PhpParser\Node\Stmt\Const_;
 
 class ProductController extends Controller
 {
