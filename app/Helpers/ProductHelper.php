@@ -2,8 +2,13 @@
 
 namespace App\Helpers;
 
+use App\Imports\ProductsImportValidator;
 use App\Models\OrderDetail;
 use App\Models\Product;
+use App\Rules\ProductCode;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\HeadingRowImport;
 
 class ProductHelper
 {
@@ -13,6 +18,7 @@ class ProductHelper
     {
         $data = OrderDetail::with('product')
             ->where('outlet_id', $outlet_id)
+            ->whereDate('created_at', date('Y-m-d'))
             ->selectRaw('SUM(quantity) as quantity, product_id')
             ->groupBy('product_id')
             ->orderBy('quantity', 'DESC')
@@ -173,6 +179,59 @@ class ProductHelper
         // } else {
         //     return collect($item);
         // }
+    }
+
+    // validate excel file
+    public static function validateExcel(Request $req)
+    {
+        $errors = [];
+        $rows = [];
+        $file = $req->file('file');
+        $headingRow = (new HeadingRowImport)->toArray($file)[0][0];
+        if (
+            !in_array("nama", $headingRow)
+            && !in_array("harga_jual", $headingRow)
+            && !in_array("kategori", $headingRow)
+            && !in_array("satuan", $headingRow)
+        )
+            $errors = ['heading' => 'Heading table tidak terdeteksi dibaris pertama, harap periksa kembali file excel anda'];
+        else {
+            $messages = [];
+            $rows = (new ProductsImportValidator)->toArray($file)[0];
+            $rows = array_map(function ($row) {
+                return array_map(function ($value) {
+                    return strtolower(trim($value));
+                }, $row);
+            }, $rows);
+            foreach ($rows as $key => $val) {
+                $position = $key + 2;
+                $messages["$key.nama.required"] = "Kolom nama tidak ditemukan di baris $position";
+                $messages["$key.harga_jual.required"] = "Kolom harga jual tidak ditemukan di baris $position";
+                $messages["$key.kategori.required"] = "Kolom kategori tidak ditemukan di baris $position";
+                $messages["$key.satuan.required"] = "Kolom satuan tidak ditemukan di baris $position";
+                if (array_key_exists('barcode', $val))
+                    $messages["$key.barcode.distinct"] = "Kolom barcode '" . $val['barcode'] . "' sudah dipakai, harap periksa kembali baris $position";
+            }
+            $validator = Validator::make($rows, [
+                '*.nama' => 'required',
+                '*.harga_jual' => 'required',
+                '*.barcode' => ['nullable', 'distinct:strict', new ProductCode($req->outlet_id)],
+                '*.kategori' => 'required',
+                '*.satuan' => 'required'
+            ], $messages);
+            if ($validator->fails()) {
+                $errors = $validator->errors()->toArray();
+                $errors = array_map(function ($key, $value) {
+                    $newKey = preg_replace('/^\d+\./', '', $key);
+                    return [$newKey => $value];
+                }, array_keys($errors), $errors);
+                $errors = array_merge(...$errors);
+            }
+        }
+        return [
+            'rows' => $rows,
+            'errors' => $errors
+        ];
     }
 
     // make folder temp is not available at server

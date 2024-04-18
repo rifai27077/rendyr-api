@@ -88,4 +88,8 @@ class Constant
 
     // pickup order default image
     public static $PICKUP_DEFAULT_FILEPATH = "kasair/image/pickup-list/default-image.svg";
+
+    // default uom
+    public static $UOM_ID = 4;
+    public static $UOM_NAME = "Pcs";
 }

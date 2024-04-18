@@ -11,6 +11,10 @@
 |
 */
 
+$router->get('/', function () {
+    return 'Kasair API';
+});
+
 $api = app('Dingo\Api\Routing\Router');
 
 $api->version('v1', function ($api) {
@@ -654,7 +658,7 @@ $api->version('v1', function ($api) {
             $api->get('/products/get-datatable-by-product-material/{productMaterialId}', 'ProductController@getDataTableByProductMaterialId');
             $api->post('/product', 'ProductController@store');
             $api->post('/product/copy', 'ProductController@copy');
-            $api->post('/product/import', 'ProductController@import');
+            $api->post('/product/import', 'ProductController@newImport');
             $api->put('/product/activate-recipe', 'ProductController@activateRecipe');
             $api->put('/product/non-activate-recipe/{id}', 'ProductController@nonActivateRecipe');
             $api->put('/product/{id}', 'ProductController@update');
@@ -1353,7 +1357,7 @@ $api->version('v1', function ($api) {
 
         // API test route
         $api->get('/', 'Controller@welcome');
-        $api->get('/test', 'TestController@index');
+        $api->post('/test', 'TestController@index');
         $api->get('/try', 'trysort@index');
 
         // get server time

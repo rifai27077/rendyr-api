@@ -8,6 +8,7 @@ use App\Models\Absence;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\ImageManagerStatic as Image;
@@ -129,7 +130,7 @@ class AbsenceController extends Controller
         $filePath = $this->defaultFilePath;
         // insert presence data
         if (!$todayPresence) {
-            $imageName = "absence-" . time() . "-" . $user->name . "-presence" . "." . $image->getClientOriginalExtension();
+            $imageName = time() . Str::slug($user->name) . '-presence.' . $image->getClientOriginalExtension();
             $filePath = AbsenceHelper::uploadImage($imageName, $compressedImg);
             $absence = new Absence;
             $absence->outlet_id = $req->outlet_id;
@@ -144,7 +145,7 @@ class AbsenceController extends Controller
                 return response()->json([
                     'message' => 'Kehadiran anda sudah lengkap untuk hari ini'
                 ], 202);
-            $imageName = "absence-" . time() . "-" . $user->name . "-leave" . "." . $image->getClientOriginalExtension();
+                $imageName = time() . Str::slug($user->name) . '-leave.' . $image->getClientOriginalExtension();            
             $filePath = AbsenceHelper::uploadImage($imageName, $compressedImg);
             $todayPresence->return_time = date('H:i:s');
             $todayPresence->return_image = $filePath;
