@@ -82,7 +82,7 @@ class MenuHelper
         return $data;
     }
 
-    public function menuEagerLoad($query, $access, $roleId, $sentMenuIds = null, $returnValue = false)
+    public static function menuEagerLoad($query, $access, $roleId, $sentMenuIds = null, $returnValue = false)
     {
         $menuIds = [];
         if ($sentMenuIds) {
