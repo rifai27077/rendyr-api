@@ -24,6 +24,6 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $schedule->command('passport:purge --expired')->cron('* * * * *');
+        $schedule->command('passport:purge')->cron('* * * * *');
     }
 }
