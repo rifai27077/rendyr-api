@@ -1301,7 +1301,7 @@ class ReportController extends Controller
 
                 // get supplier data
                 $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
-                $po = Po::where('product_material_id', $xMaterial->id)->get();
+                $po = Po::where('product_material_id', $xMaterial->product_material_id)->get();
 
 
                 $arrSupplier = [];
