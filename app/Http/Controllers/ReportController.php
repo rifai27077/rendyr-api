@@ -1349,8 +1349,7 @@ class ReportController extends Controller
                     return $unit_price;
                 })
                 ->addColumn('sales_price', function ($data) {
-
-                    $sales_price =   number_format($data->sales_price);
+                    $sales_price = number_format($data->amount);
                     return $sales_price;
                 })
                 ->addColumn('quantity', function ($data) {
@@ -1380,7 +1379,7 @@ class ReportController extends Controller
                     // dd($data->is_quote);
                     if ($data->is_quote == 1) {
                         return "Transaksi Diquote";
-                    }else{
+                    } else {
                         return "-";
                     }
                 })
