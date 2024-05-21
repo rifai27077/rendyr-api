@@ -118,7 +118,7 @@ class ProductsImport implements ToModel, WithValidation, WithHeadingRow, SkipsEm
                 $productXProductMaterial->product_id = $product->id;
                 $productXProductMaterial->product_material_id = $material->id;
                 $productXProductMaterial->quantity = 1;
-                $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
+                $productXProductMaterial->total_unit_price = $inventory->unit_price * $productXProductMaterial->quantity;
                 $productXProductMaterial->save();
             }
             return $product;

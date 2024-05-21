@@ -1366,7 +1366,7 @@ class PoController extends Controller
             // update total_unit_price
             $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id)->first();
             if ($ProductXProductMaterial) {
-                $ProductXProductMaterial->total_unit_price = ($ProductXProductMaterial->quantity * $po->unit_price);
+                $ProductXProductMaterial->total_unit_price = $po->unit_price * $ProductXProductMaterial->quantity;
                 $ProductXProductMaterial->save();
             }
             // response
@@ -1403,7 +1403,7 @@ class PoController extends Controller
                 // update total_unit_price
                 $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id)->first();
                 if ($ProductXProductMaterial) {
-                    $ProductXProductMaterial->total_unit_price = ($ProductXProductMaterial->quantity * $po->unit_price);
+                    $ProductXProductMaterial->total_unit_price = $po->unit_price * $ProductXProductMaterial->quantity;
                     $ProductXProductMaterial->save();
                 }
             }
