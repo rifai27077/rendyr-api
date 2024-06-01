@@ -700,6 +700,12 @@ class ProductController extends Controller
             return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
                 $newProducts = [];
                 foreach ($rows as $row) {
+                    $isMaintainStock = 0;
+                    if(array_key_exists('aktifkan_atur_stok', $row)){
+                        if($row['aktifkan_atur_stok'] == "ya"){
+                            $isMaintainStock = 1;
+                        }
+                    }
                     $sanitizedPrice = preg_replace('/[^0-9]/', '', $row['harga_jual']);
                     if ($sanitizedPrice == '') $sanitizedPrice = 0;
                     $productCategory = $findCategories->first(function ($item) use ($row) {
@@ -725,7 +731,7 @@ class ProductController extends Controller
                         'is_sales' => 1,
                         'is_bundle' => 0,
                         'is_retail' => 1,
-                        'maintain_stock' => 0,
+                        'maintain_stock' => $isMaintainStock,
                         'description' => 'ditambahkan melalui import file',
                         'created_at' => Carbon::now(),
                         'updated_at' => Carbon::now()
