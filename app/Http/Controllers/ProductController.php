@@ -809,7 +809,9 @@ class ProductController extends Controller
                 ProductXProductMaterial::insert($newProductXProductMaterial);
                 if (array_key_exists('aktifkan_atur_stok', $row)) {
                     if ($row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row)) {
-                        $newPo = [];
+                        if($row['quantity'] != '' || $row['quantity'] != null){
+
+                            $newPo = [];
                         foreach ($rows as $index => $row) {
                             array_push($newPo, [
                                 'outlet_id' => $req->outlet_id,
@@ -868,9 +870,8 @@ class ProductController extends Controller
                                 WHERE product_material_id = ?
                             ", [$unitPrice, $productMaterialId]);
                         }
-                    } else {
+                        }
                     }
-                } else {
                 }
 
                 return response()->json([]);
