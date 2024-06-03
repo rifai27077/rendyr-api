@@ -737,7 +737,7 @@ class ProductController extends Controller
                         'is_retail' => 1,
                         'maintain_stock' => $isMaintainStock,
                         'description' => 'ditambahkan melalui import file',
-                        'brand_name' => array_key_exists('brand_name', $row) ? $row['brand_name'] : '',
+                        'brand_name' => array_key_exists('merk', $row) ? $row['merk'] : '',
                         'created_at' => Carbon::now(),
                         'updated_at' => Carbon::now()
                     ]);
