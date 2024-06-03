@@ -673,7 +673,7 @@ class ProductController extends Controller
                 // insert categories
                 $newCategories = [];
                 if (count($findCategories) > 0) {
-                    $categories->diff($findCategories->pluck('name'))->map(function ($item) use ($req) {
+                    $categories->diff($findCategories->pluck('name'))->map(function ($item) use (&$newCategories, $req) {
                         array_push($newCategories, [
                             'name' => $item,
                             'outlet_id' => $req->outlet_id,
@@ -705,15 +705,12 @@ class ProductController extends Controller
                 $newProducts = [];
                 foreach ($rows as $row) {
                     $isMaintainStock = 0;
-                    if (array_key_exists('aktifkan_atur_stok', $row)) {
-                        if ($row['aktifkan_atur_stok'] == "ya") {
-                            $isMaintainStock = 1;
-                        }
-                    }
+                    if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya")
+                        $isMaintainStock = 1;
                     $sanitizedPrice = preg_replace('/[^0-9]/', '', $row['harga_jual']);
                     if ($sanitizedPrice == '') $sanitizedPrice = 0;
                     $productCategory = $findCategories->first(function ($item) use ($row) {
-                        return $item['name'] == $row['kategori'];
+                        return strtolower(trim($item['name'])) == strtolower(trim($row['kategori']));
                     });
                     $newProductCategory = $productCategoryIds->first(function ($item) use ($row) {
                         return $item['name'] == $row['kategori'];
