@@ -16,11 +16,13 @@ use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\ProductMaterial;
 use App\Models\Inventory;
+use App\Models\Po;
 use App\Models\ProductCategory;
 use App\Models\ProductSimple;
 use App\Models\ProductXBundle;
 use App\Models\ProductXProductMaterial;
 use App\Models\ProductXProductVariance;
+use App\Models\StockJournal;
 use App\Models\Uom;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
@@ -423,6 +425,7 @@ class ProductController extends Controller
             $product->uom_name = $req->uom_name;
             $product->product_category_id = $req->product_category_id;
             $product->code = $req->has('code') ? $req->code : '';
+            $product->brand_name = $req->has('brand_name') ? $req->brand_name : '';
             $product->name = $req->name;
             $product->image = $filePath;
             $product->is_sales = 1;
@@ -636,47 +639,47 @@ class ProductController extends Controller
         if ($file) {
             $result = ProductHelper::validateExcel($req);
             if (!empty($result['errors']))
-                return response()->json($result['errors'], 422);
+            return response()->json($result['errors'], 422);
             $rows = $result['rows'];
             // find similar categories
             $categories = collect($rows)->groupBy('kategori')->keys();
             $findCategories = ProductCategory::select('id', 'name')
-                ->where('outlet_id', $req->outlet_id)
-                ->where(function ($query) use ($categories) {
-                    foreach ($categories as $index => $category) {
-                        if ($index == 0) $query->whereRaw("LOWER(TRIM(name)) = ?", [$category]);
-                        else $query->orWhereRaw("LOWER(TRIM(name)) = ?", [$category]);
+            ->where('outlet_id', $req->outlet_id)
+            ->where(function ($query) use ($categories) {
+                foreach ($categories as $index => $category) {
+                    if ($index == 0) $query->whereRaw("LOWER(TRIM(name)) = ?", [$category]);
+                    else $query->orWhereRaw("LOWER(TRIM(name)) = ?", [$category]);
                     }
                 })
                 ->orderBy('name')
                 ->get();
-            // find similar uoms
-            $uoms = collect($rows)->groupBy('satuan')->keys();
-            $findUoms = Uom::select('id', 'name', 'description')
+                // find similar uoms
+                $uoms = collect($rows)->groupBy('satuan')->keys();
+                $findUoms = Uom::select('id', 'name', 'description')
                 ->where(function ($query) use ($uoms) {
                     foreach ($uoms as $index => $uom) {
                         if ($index == 0)
-                            $query->whereRaw("LOWER(TRIM(name)) = ?", [$uom])
-                                ->orWhereRaw("LOWER(TRIM(description)) = ?", [$uom]);
+                        $query->whereRaw("LOWER(TRIM(name)) = ?", [$uom])
+                        ->orWhereRaw("LOWER(TRIM(description)) = ?", [$uom]);
                         else
-                            $query->orWhereRaw("LOWER(TRIM(name)) = ?", [$uom])
-                                ->orWhereRaw("LOWER(TRIM(description)) = ?", [$uom]);
+                        $query->orWhereRaw("LOWER(TRIM(name)) = ?", [$uom])
+                        ->orWhereRaw("LOWER(TRIM(description)) = ?", [$uom]);
                     }
                 })
                 ->orderBy('name')
                 ->get();
-            $productCategoryIds = DB::transaction(function () use ($findCategories, $categories, $req) {
-                // insert categories
-                $newCategories = [];
-                if (count($findCategories) > 0) {
-                    $categories->diff($findCategories->pluck('name'))->map(function ($item) use ($req) {
-                        array_push($newCategories, [
-                            'name' => $item,
-                            'outlet_id' => $req->outlet_id,
-                            'description' => 'ditambahkan melalui import file',
-                            'created_at' => Carbon::now(),
-                            'updated_at' => Carbon::now()
-                        ]);
+                $productCategoryIds = DB::transaction(function () use ($findCategories, $categories, $req) {
+                    // insert categories
+                    $newCategories = [];
+                    if (count($findCategories) > 0) {
+                        $categories->diff($findCategories->pluck('name'))->map(function ($item) use ($req) {
+                            array_push($newCategories, [
+                                'name' => $item,
+                                'outlet_id' => $req->outlet_id,
+                                'description' => 'ditambahkan melalui import file',
+                                'created_at' => Carbon::now(),
+                                'updated_at' => Carbon::now()
+                            ]);
                     });
                 } else {
                     foreach ($categories as $category) {
@@ -701,8 +704,8 @@ class ProductController extends Controller
                 $newProducts = [];
                 foreach ($rows as $row) {
                     $isMaintainStock = 0;
-                    if(array_key_exists('aktifkan_atur_stok', $row)){
-                        if($row['aktifkan_atur_stok'] == "ya"){
+                    if (array_key_exists('aktifkan_atur_stok', $row)) {
+                        if ($row['aktifkan_atur_stok'] == "ya") {
                             $isMaintainStock = 1;
                         }
                     }
@@ -733,6 +736,7 @@ class ProductController extends Controller
                         'is_retail' => 1,
                         'maintain_stock' => $isMaintainStock,
                         'description' => 'ditambahkan melalui import file',
+                        'brand_name' => array_key_exists('brand_name', $row) ? $row['brand_name'] : '',
                         'created_at' => Carbon::now(),
                         'updated_at' => Carbon::now()
                     ]);
@@ -805,6 +809,86 @@ class ProductController extends Controller
                     ]);
                 }
                 ProductXProductMaterial::insert($newProductXProductMaterial);
+                if (array_key_exists('aktifkan_atur_stok', $row)) {
+                    if ($row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row)) {
+                        $newPo = [];
+                        foreach ($rows as $index => $row) {
+                            array_push($newPo, [
+                                'outlet_id' => $req->outlet_id,
+                                'product_material_id' => $productMaterialIds[$index]['id'],
+                                'payment_method_id' => 0,
+                                'supplier_id' => null,
+                                'is_consignment' => 0,
+                                'po_number' => '',
+                                'po_date' => Carbon::now()->format('Y-m-d'),
+                                'quantity' => $row['quantity'],
+                                'total_amount' => 0,
+                                'unit_price' => 0,
+                                'description' => '',
+                                'created_at' => Carbon::now(),
+                                'updated_at' => Carbon::now()
+                            ]);
+                        }
+
+                        Po::insert($newPo);
+                        $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')->where('outlet_id', $req->outlet_id)
+                            ->orderBy('id', 'desc')
+                            ->limit(count($rows))
+                            ->lockForUpdate()
+                            ->get()
+                            ->sortBy('id');
+
+                        $newStockJournal = [];
+                        foreach ($rows as $index => $row) {
+                            array_push($newStockJournal, [
+                                'outlet_id' => $req->outlet_id,
+                                'product_material_id' => $poIds[$index]['product_material_id'],
+                                'source_ref' => 0,
+                                'reference_id' => $poIds[$index]['id'],
+                                'quantity' => $poIds[$index]['quantity'],
+                                'unit_price' => $poIds[$index]['unit_price'],
+                                'description' => 'Pembelian',
+                                'in_out' => 0,
+                                'created_at' => Carbon::now(),
+                                'updated_at' => Carbon::now()
+                            ]);
+                        }
+                        // Insert Stock Journal
+                        $newStockJournal = StockJournal::insert($newStockJournal);
+
+                        // update unit price
+                        // foreach ($rows as $index => $row) {
+                        //     $productMaterialId = $poIds[$index]['product_material_id'];
+                        //     $unitPrice = $poIds[$index]['unit_price'];
+
+                        //     // Update inventory
+                        //     DB::statement("UPDATE inventories SET unit_price = ? WHERE product_material_id = ?", [$unitPrice, $productMaterialId]);
+
+                        //     // Update product_x_product_material
+                        //     DB::statement("
+                        //         UPDATE product_x_product_materials
+                        //         SET total_unit_price = quantity * ?
+                        //         WHERE product_material_id = ?
+                        //     ", [$unitPrice, $productMaterialId]);
+                        // }
+
+                        foreach ($rows as $index => $row) {
+                            $productMaterialId = $poIds[$index]['product_material_id'];
+                            $unitPrice = $poIds[$index]['unit_price'];
+
+                            // Update inventory
+                            DB::statement("UPDATE inventories SET unit_price = ? WHERE product_material_id = ?", [$unitPrice, $productMaterialId]);
+
+                            // Update product_x_product_material
+                            DB::statement("
+                                UPDATE product_x_product_material
+                                SET total_unit_price = quantity * ?
+                                WHERE product_material_id = ?
+                            ", [$unitPrice, $productMaterialId]);
+                        }
+                    } else { }
+                } else { }
+
                 return response()->json([]);
             });
         }
@@ -877,6 +961,7 @@ class ProductController extends Controller
             $product->is_service = $req->has('type') ? $req->type : 0;
             $product->product_category_id = $req->product_category_id;
             $product->code = $req->has('code') ? $req->code : '';
+            $product->brand_name = $req->has('brand_name') ? $req->brand_name : '';
             $product->name = $req->name;
             $product->is_bundle = $req->has('is_bundle') ? $req->is_bundle : $product->is_bundle;
             $product->allow_quote_price = $req->has('allow_quote_price') ? $req->allow_quote_price : $product->allow_quote_price;

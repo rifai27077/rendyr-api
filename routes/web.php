@@ -658,7 +658,7 @@ $api->version('v1', function ($api) {
             $api->get('/products/get-datatable-by-product-material/{productMaterialId}', 'ProductController@getDataTableByProductMaterialId');
             $api->post('/product', 'ProductController@store');
             $api->post('/product/copy', 'ProductController@copy');
-            $api->post('/product/import', 'ProductController@newImport');
+            // $api->post('/product/import', 'ProductController@newImport');
             $api->put('/product/activate-recipe', 'ProductController@activateRecipe');
             $api->put('/product/non-activate-recipe/{id}', 'ProductController@nonActivateRecipe');
             $api->put('/product/{id}', 'ProductController@update');
@@ -1371,7 +1371,9 @@ $api->version('v1', function ($api) {
         $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
         $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
         $api->get('/test/send-wa-after-invoice-paid/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterInvoicePaid');
-
+        
+        $api->get('/test/upsert', 'TestController@testUpsert');
+        $api->post('/product/import', 'ProductController@newImport');
         // get base64 encoded kasair logo
         $api->get('/base64-kasair-logo', function () {
             return response()->json([
