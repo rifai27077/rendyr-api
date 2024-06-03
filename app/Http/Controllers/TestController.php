@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\AlatWaHelper;
-use App\Models\ProductMaterial;
-use App\Models\ProductXProductMaterial;
 
 class TestController extends Controller
 {
@@ -29,23 +27,5 @@ class TestController extends Controller
     {
         $sendwa = AlatWaHelper::sendWaAfterInvoicePaid($outlet_id, $subscription_package_id, $billing_id);
         return $sendwa;
-    }
-
-    public function testUpsert()
-    {
-        $productMaterialIds = ProductMaterial::select('id', 'name')
-            ->where('outlet_id', 511)
-            ->orderBy('id', 'desc')
-            ->limit(5)
-            ->lockForUpdate()
-            ->get()
-            ->sortBy('id');
-
-        $productMaterialIdsArr =  $productMaterialIds->pluck('id');
-        $ProductXProductMaterialExist = ProductXProductMaterial::select('total_unit_price', 'quantity')->whereIn('product_material_id', $productMaterialIdsArr)->get();
-        // $newUpdateProductXProductMaterialExist = [];
-        // foreach()
-
-        return $productMaterialIdsArr;
     }
 }
