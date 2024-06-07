@@ -705,8 +705,15 @@ class ProductController extends Controller
                 $newProducts = [];
                 foreach ($rows as $row) {
                     $isMaintainStock = 0;
+                    $allowQuotePrice = 0;
+                    $allowQuoteQuantity = 0;
                     if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya")
                         $isMaintainStock = 1;
+                    if (array_key_exists('izinkan_edit_harga_saat_transaksi_kasir', $row) && $row['izinkan_edit_harga_saat_transaksi_kasir'] == "ya")
+                        $allowQuotePrice = 1;
+                    if (array_key_exists('izinkan_pembelian_dengan_kuantitas_pecahan', $row) && $row['izinkan_pembelian_dengan_kuantitas_pecahan'] == "ya")
+                        $allowQuoteQuantity = 1;
+
                     $sanitizedPrice = preg_replace('/[^0-9]/', '', $row['harga_jual']);
                     if ($sanitizedPrice == '') $sanitizedPrice = 0;
                     $productCategory = $findCategories->first(function ($item) use ($row) {
@@ -733,6 +740,8 @@ class ProductController extends Controller
                         'is_bundle' => 0,
                         'is_retail' => 1,
                         'maintain_stock' => $isMaintainStock,
+                        'allow_quote_price' => $allowQuotePrice,
+                        'allow_quote_quantity' => $allowQuoteQuantity,
                         'description' => 'ditambahkan melalui import file',
                         'brand_name' => array_key_exists('merk', $row) ? $row['merk'] : '',
                         'created_at' => Carbon::now(),

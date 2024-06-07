@@ -186,7 +186,7 @@ class ResetController extends Controller
                 CommissionXOnlineReseller::where('outlet_id', $outlet_id)->delete();
                 Supplier::where('outlet_id', $outlet_id)->delete();
                 Vehicle::where('outlet_id', $outlet_id)->delete();
-                
+
                 // set reset id
                 Customer::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
                 CustomerType::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
@@ -229,6 +229,29 @@ class ResetController extends Controller
             Invoice::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
         });
         // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mereset Data!'
+        ]);
+    }
+
+    public function resetOnlyProduct(Request $req, $outlet_id)
+    {
+        DB::transaction(function () use ($req, $outlet_id) {
+            Product::where('outlet_id', $outlet_id)->delete();
+            // ProductCategory::where('outlet_id', $outlet_id)->delete();
+            // ProductVariance::where('outlet_id', $outlet_id)->delete();
+            ProductXProductVariance::where('outlet_id', $outlet_id)->delete();
+            ProductMaterial::where('outlet_id', $outlet_id)->delete();
+            Inventory::where('outlet_id', $outlet_id)->delete();
+            ProductXProductMaterial::where('outlet_id', $outlet_id)->delete();
+            ProductXBundle::where('outlet_id', $outlet_id)->delete();
+            Commission::where('outlet_id', $outlet_id)->delete();
+            CommissionXProduct::where('outlet_id', $outlet_id)->delete();
+            CommissionXEmployee::where('outlet_id', $outlet_id)->delete();
+            CommissionXOnlineReseller::where('outlet_id', $outlet_id)->delete();
+        });
+
         return response()->json([
             'title' => 'success',
             'message' => 'Berhasil Mereset Data!'
@@ -292,7 +315,7 @@ class ResetController extends Controller
                     $inventory->deleted_at = null;
                     $inventory->save();
                 }
-            }            
+            }
             // update reset status
             $reset->status_id = 1;
             $reset->save();

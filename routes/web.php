@@ -341,6 +341,7 @@ $api->version('v1', function ($api) {
             $api->get('/reset', 'ResetController@index');
             $api->post('/reset/{outlet_id}', 'ResetController@reset');
             $api->post('/rollback/{outlet_id}/{reset_id}', 'ResetController@rollback');
+            $api->post('/reset/product/{outlet_id}', 'ResetController@resetOnlyProduct');
 
             /**
              * Manage Company Referal History Route
