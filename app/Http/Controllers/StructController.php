@@ -104,7 +104,7 @@ class StructController extends Controller
 
     public function prepareStruct(Request $req)
     {
-        $outlet = Outlet::select('struct_id', 'struct_image')->find($req->has('outlet_id') ? $req->outlet_id : 0);
+        $outlet = Outlet::select('struct_id', 'struct_image', 'qr_code_url')->find($req->has('outlet_id') ? $req->outlet_id : 0);
         if (!$outlet)
             return response()->make('', 204);
         $struct = Struct::find($outlet->struct_id);
