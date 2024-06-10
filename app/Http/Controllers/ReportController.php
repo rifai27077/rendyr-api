@@ -1281,7 +1281,7 @@ class ReportController extends Controller
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
-            $data = OrderDetail::selectRaw('*, product_x_product_material.total_unit_price / product_x_product_material.quantity as unit_price')
+            $data = OrderDetail::selectRaw('*, order_details.unit_amount as unit_price')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 // ->Join('product_materials', 'product_materials.id', '=', 'product_x_product_material.product_material_id')
                 ->Join('orders', 'orders.id', '=', 'order_details.order_id')
