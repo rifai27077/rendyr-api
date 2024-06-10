@@ -244,6 +244,7 @@ class Product extends Model
             'products.code',
             'products.image',
             'products.name',
+            'products.brand_name',
             'products.uom_id',
             'products.uom_name',
             'products.maintain_stock',
