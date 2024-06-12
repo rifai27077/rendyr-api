@@ -1109,32 +1109,13 @@ class ProductController extends Controller
                         return $item['name'] == $row['kategori'];
                     });
                     $uom = $findUoms->first(function ($item) use ($row) {
-                        return ($item['name'] == $row['satuan'] || $item['description'] == $row['satuan']);
+                        return (strtolower($item['name']) == strtolower($row['satuan']) || strtolower($item['description']) == strtolower($row['satuan']));
                     });
-                    // array_push($newProducts, [
-                    //     'name' => $row['nama'],
-                    //     'outlet_id' => $req->outlet_id,
-                    //     'product_category_id' => $productCategory->id ?? $newProductCategory->id,
-                    //     'sales_price' => $sanitizedPrice,
-                    //     'image' => $this->defaultFilePath,
-                    //     'code' => array_key_exists('barcode', $row) ? $row['barcode'] : '',
-                    //     'is_service' => 0,
-                    //     'uom_id' => $uom->id ?? Constant::$UOM_ID,
-                    //     'uom_name' => $uom->name ?? Constant::$UOM_NAME,
-                    //     'selling_type_id' => 1,
-                    //     'is_sales' => 1,
-                    //     'is_bundle' => 0,
-                    //     'is_retail' => 1,
-                    //     'maintain_stock' => $isMaintainStock,
-                    //     'allow_quote_price' => $allowQuotePrice,
-                    //     'allow_quote_quantity' => $allowQuoteQuantity,
-                    //     'description' => 'ditambahkan melalui import file',
-                    //     'brand_name' => array_key_exists('merk', $row) ? $row['merk'] : '',
-                    //     'created_at' => Carbon::now(),
-                    //     'updated_at' => Carbon::now()
-                    // ]);
 
-                    Product::where('id', $row['id'])->update(
+                    Product::where([
+                        'id' => $row['id'],
+                        'outlet_id' => $req->outlet_id
+                    ])->update(
                         [
                             'name' => $row['nama'],
                             'outlet_id' => $req->outlet_id,

@@ -1362,6 +1362,7 @@ $api->version('v1', function ($api) {
         // API test route
         $api->get('/', 'Controller@welcome');
         $api->post('/test', 'TestController@index');
+        // $api->post('/test/creat-pin-outlet', 'TestController@createPinOutlet');
         $api->get('/try', 'trysort@index');
 
         // get server time
