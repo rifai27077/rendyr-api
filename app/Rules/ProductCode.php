@@ -38,6 +38,7 @@ class ProductCode implements Rule
         ];
         if ($this->id != 0)
             array_push($whereArr, ['id', '!=', $this->id]);
+
         $find = ProductSimple::select('id', 'name')
             ->where($whereArr)
             ->first();

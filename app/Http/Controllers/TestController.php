@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\AlatWaHelper;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 
 class TestController extends Controller
 {
@@ -27,5 +29,11 @@ class TestController extends Controller
     {
         $sendwa = AlatWaHelper::sendWaAfterInvoicePaid($outlet_id, $subscription_package_id, $billing_id);
         return $sendwa;
+    }
+
+    public static function createPinOutlet(Request $req)
+    {
+        $pinOutlet = Crypt::encrypt($req->new_password);
+        return response()->json($pinOutlet);
     }
 }

@@ -234,6 +234,75 @@ class ProductHelper
         ];
     }
 
+    // validate excel update file
+    public static function validateUpdateExcel(Request $req)
+    {
+        $errors = [];
+        $rows = [];
+        $file = $req->file('file');
+        $headingRow = (new HeadingRowImport)->toArray($file)[0][0];
+        if (
+            !in_array("nama", $headingRow)
+            && !in_array("harga_jual", $headingRow)
+            && !in_array("kategori", $headingRow)
+            && !in_array("satuan", $headingRow)
+            && !in_array("id", $headingRow)
+        )
+            $errors = ['heading' => 'Heading table tidak terdeteksi dibaris pertama, harap periksa kembali file excel anda'];
+        else {
+            $messages = [];
+            $rows = (new ProductsImportValidator)->toArray($file)[0];
+            $rows = array_map(function ($row) {
+                return array_map(function ($value) {
+                    return strtolower(trim($value));
+                }, $row);
+            }, $rows);
+            foreach ($rows as $key => $val) {
+                $position = $key + 1;
+                $messages["$key.id.required"] = "Kolom id tidak ditemukan di baris $position";
+                $messages["$key.nama.required"] = "Kolom nama tidak ditemukan di baris $position";
+                $messages["$key.harga_jual.required"] = "Kolom harga jual tidak ditemukan di baris $position";
+                $messages["$key.kategori.required"] = "Kolom kategori tidak ditemukan di baris $position";
+                $messages["$key.satuan.required"] = "Kolom satuan tidak ditemukan di baris $position";
+                if (array_key_exists('barcode', $val))
+                    $messages["$key.barcode.distinct"] = "Kolom barcode '" . $val['barcode'] . "' sudah dipakai, harap periksa kembali baris $position";
+            }
+            // dd($rows);
+            $validator = Validator::make($rows, [
+                '*.nama' => 'required',
+                '*.harga_jual' => 'required',
+                '*.barcode' => ['nullable', 'distinct:strict', function($attribute, $value, $fail) use ($rows, $req) {
+                    // Mendapatkan indeks dari atribut yang sedang divalidasi
+                    preg_match('/\d+/', $attribute, $matches);
+                    $index = $matches[0];
+            
+                    // Validasi barcode menggunakan aturan kustom ProductCode
+                    $id = $rows[$index]['id'] ?? null;
+                    $rule = new ProductCode($req->outlet_id, $id);
+            
+                    if (!$rule->passes($attribute, $value)) {
+                        $fail($rule->message());
+                    }
+                }],
+                '*.kategori' => 'required',
+                '*.satuan' => 'required'
+            ], $messages);
+            if ($validator->fails()) {
+                // dd($validator);
+                $errors = $validator->errors()->toArray();
+                $errors = array_map(function ($key, $value) {
+                    $newKey = preg_replace('/^\d+\./', '', $key);
+                    return [$newKey => $value];
+                }, array_keys($errors), $errors);
+                $errors = array_merge(...$errors);
+            }
+        }
+        return [
+            'rows' => $rows,
+            'errors' => $errors
+        ];
+    }
+
     // make folder temp is not available at server
     public static function makeDir($path)
     {
