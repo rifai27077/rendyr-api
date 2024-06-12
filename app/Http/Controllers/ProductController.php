@@ -371,6 +371,104 @@ class ProductController extends Controller
         return response()->json($data);
     }
 
+    public function getAllForUpdateAll(Request $req)
+    {
+        $data = new Product;
+        $data = $data = $data->selectImportant()->with(
+            'productCategory:id,name'
+        )
+            ->select(
+                'id',
+                'name',
+                'sales_price',
+                'uom_name',
+                'product_category_id',
+                'code',
+                'brand_name',
+                'maintain_stock',
+                'allow_quote_price',
+                'allow_quote_quantity',
+            )->get();
+        if (!$data)
+            return response()->make('', 204);
+
+        // $data = $data->makeHidden([
+        //     'stock',
+        //     'manage_stock',
+        //     'is_expired',
+        //     'expired_date',
+        //     'is_promo_expired',
+        //     'has_commission',
+        //     'product_category',
+        //     'product_category_id'
+        // ]);
+        $data = $data->map(function ($item) {
+            return [
+                'id' => $item->id,
+                'name' => $item->name,
+                'sales_price' => intval($item->sales_price),
+                'uom_name' => $item->uom_name,
+                'code' => $item->code,
+                'brand_name' => $item->brand_name,
+                'maintain_stock' => $item->maintain_stock == 0 ? "tidak" : "ya",
+                'allow_quote_price' => $item->allow_quote_price == 0 ? "tidak" : "ya",
+                'allow_quote_quantity' => $item->allow_quote_quantity == 0 ? "tidak" : "ya",
+                'product_category_name' => $item->productCategory ? $item->productCategory->name : null,
+            ];
+        });
+        // response
+        return response()->json($data);
+    }
+
+    public function getByIds(Request $req, $ids)
+    {
+        $data = new Product;
+        $data = $data = $data->selectImportant()->with(
+            'productCategory:id,name'
+        )
+            ->select(
+                'id',
+                'name',
+                'sales_price',
+                'uom_name',
+                'product_category_id',
+                'code',
+                'brand_name',
+                'maintain_stock',
+                'allow_quote_price',
+                'allow_quote_quantity',
+            )->whereIn('id', explode(",", $ids))->get();
+        if (!$data)
+            return response()->make('', 204);
+
+        // $data = $data->makeHidden([
+        //     'stock',
+        //     'manage_stock',
+        //     'is_expired',
+        //     'expired_date',
+        //     'is_promo_expired',
+        //     'has_commission',
+        //     'product_category',
+        //     'product_category_id'
+        // ]);
+        $data = $data->map(function ($item) {
+            return [
+                'id' => $item->id,
+                'name' => $item->name,
+                'sales_price' => intval($item->sales_price),
+                'uom_name' => $item->uom_name,
+                'code' => $item->code,
+                'brand_name' => $item->brand_name,
+                'maintain_stock' => $item->maintain_stock == 0 ? "tidak" : "ya",
+                'allow_quote_price' => $item->allow_quote_price == 0 ? "tidak" : "ya",
+                'allow_quote_quantity' => $item->allow_quote_quantity == 0 ? "tidak" : "ya",
+                'product_category_name' => $item->productCategory ? $item->productCategory->name : null,
+            ];
+        });
+        // response
+        return response()->json($data);
+    }
+
     public function getByBarcode(Request $req, $barcode)
     {
         $data = new Product;
@@ -634,6 +732,11 @@ class ProductController extends Controller
         ]);
     }
 
+    public function checkImportProduct(ImportProductRequest $req)
+    {
+        $file = $req->file('file');
+    }
+
     public function newImport(ImportProductRequest $req)
     {
         $file = $req->file('file');
@@ -818,67 +921,67 @@ class ProductController extends Controller
                 ProductXProductMaterial::insert($newProductXProductMaterial);
                 if (array_key_exists('aktifkan_atur_stok', $row)) {
                     if ($row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row)) {
-                        if($row['quantity'] != '' || $row['quantity'] != null){
+                        if ($row['quantity'] != '' || $row['quantity'] != null) {
 
                             $newPo = [];
-                        foreach ($rows as $index => $row) {
-                            array_push($newPo, [
-                                'outlet_id' => $req->outlet_id,
-                                'product_material_id' => $productMaterialIds[$index]['id'],
-                                'payment_method_id' => 0,
-                                'supplier_id' => null,
-                                'is_consignment' => 0,
-                                'po_number' => '',
-                                'po_date' => Carbon::now()->format('Y-m-d'),
-                                'quantity' => $row['quantity'],
-                                'total_amount' => 0,
-                                'unit_price' => 0,
-                                'description' => '',
-                                'created_at' => Carbon::now(),
-                                'updated_at' => Carbon::now()
-                            ]);
-                        }
+                            foreach ($rows as $index => $row) {
+                                array_push($newPo, [
+                                    'outlet_id' => $req->outlet_id,
+                                    'product_material_id' => $productMaterialIds[$index]['id'],
+                                    'payment_method_id' => 0,
+                                    'supplier_id' => null,
+                                    'is_consignment' => 0,
+                                    'po_number' => '',
+                                    'po_date' => Carbon::now()->format('Y-m-d'),
+                                    'quantity' => $row['quantity'],
+                                    'total_amount' => 0,
+                                    'unit_price' => 0,
+                                    'description' => '',
+                                    'created_at' => Carbon::now(),
+                                    'updated_at' => Carbon::now()
+                                ]);
+                            }
 
-                        Po::insert($newPo);
-                        $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')->where('outlet_id', $req->outlet_id)
-                            ->orderBy('id', 'desc')
-                            ->limit(count($rows))
-                            ->lockForUpdate()
-                            ->get()
-                            ->sortBy('id');
+                            Po::insert($newPo);
+                            $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')->where('outlet_id', $req->outlet_id)
+                                ->orderBy('id', 'desc')
+                                ->limit(count($rows))
+                                ->lockForUpdate()
+                                ->get()
+                                ->sortBy('id');
 
-                        $newStockJournal = [];
-                        foreach ($rows as $index => $row) {
-                            array_push($newStockJournal, [
-                                'outlet_id' => $req->outlet_id,
-                                'product_material_id' => $poIds[$index]['product_material_id'],
-                                'source_ref' => 0,
-                                'reference_id' => $poIds[$index]['id'],
-                                'quantity' => $poIds[$index]['quantity'],
-                                'unit_price' => $poIds[$index]['unit_price'],
-                                'description' => 'Pembelian',
-                                'in_out' => 0,
-                                'created_at' => Carbon::now(),
-                                'updated_at' => Carbon::now()
-                            ]);
-                        }
-                        // Insert Stock Journal
-                        $newStockJournal = StockJournal::insert($newStockJournal);
+                            $newStockJournal = [];
+                            foreach ($rows as $index => $row) {
+                                array_push($newStockJournal, [
+                                    'outlet_id' => $req->outlet_id,
+                                    'product_material_id' => $poIds[$index]['product_material_id'],
+                                    'source_ref' => 0,
+                                    'reference_id' => $poIds[$index]['id'],
+                                    'quantity' => $poIds[$index]['quantity'],
+                                    'unit_price' => $poIds[$index]['unit_price'],
+                                    'description' => 'Pembelian',
+                                    'in_out' => 0,
+                                    'created_at' => Carbon::now(),
+                                    'updated_at' => Carbon::now()
+                                ]);
+                            }
+                            // Insert Stock Journal
+                            $newStockJournal = StockJournal::insert($newStockJournal);
 
-                        foreach ($rows as $index => $row) {
-                            $productMaterialId = $poIds[$index]['product_material_id'];
-                            $unitPrice = $poIds[$index]['unit_price'];
+                            foreach ($rows as $index => $row) {
+                                $productMaterialId = $poIds[$index]['product_material_id'];
+                                $unitPrice = $poIds[$index]['unit_price'];
 
-                            // Update inventory
-                            DB::statement("UPDATE inventories SET unit_price = ? WHERE product_material_id = ?", [$unitPrice, $productMaterialId]);
+                                // Update inventory
+                                DB::statement("UPDATE inventories SET unit_price = ? WHERE product_material_id = ?", [$unitPrice, $productMaterialId]);
 
-                            // Update product_x_product_material
-                            DB::statement("
+                                // Update product_x_product_material
+                                DB::statement("
                                 UPDATE product_x_product_material
                                 SET total_unit_price = quantity * ?
                                 WHERE product_material_id = ?
                             ", [$unitPrice, $productMaterialId]);
-                        }
+                            }
                         }
                     }
                 }
@@ -915,6 +1018,151 @@ class ProductController extends Controller
                 ]);
             }
         });
+    }
+
+    public function importUpdate(ImportProductRequest $req)
+    {
+        $file = $req->file('file');
+        if ($file) {
+            $result = ProductHelper::validateUpdateExcel($req);
+            if (!empty($result['errors']))
+                return response()->json($result['errors'], 422);
+            $rows = $result['rows'];
+            // find similar categories
+            $categories = collect($rows)->groupBy('kategori')->keys();
+            $findCategories = ProductCategory::select('id', 'name')
+                ->where('outlet_id', $req->outlet_id)
+                ->where(function ($query) use ($categories) {
+                    foreach ($categories as $index => $category) {
+                        if ($index == 0) $query->whereRaw("LOWER(TRIM(name)) = ?", [$category]);
+                        else $query->orWhereRaw("LOWER(TRIM(name)) = ?", [$category]);
+                    }
+                })
+                ->orderBy('name')
+                ->get();
+            // find similar uoms
+            $uoms = collect($rows)->groupBy('satuan')->keys();
+            $findUoms = Uom::select('id', 'name', 'description')
+                ->where(function ($query) use ($uoms) {
+                    foreach ($uoms as $index => $uom) {
+                        if ($index == 0)
+                            $query->whereRaw("LOWER(TRIM(name)) = ?", [$uom])
+                                ->orWhereRaw("LOWER(TRIM(description)) = ?", [$uom]);
+                        else
+                            $query->orWhereRaw("LOWER(TRIM(name)) = ?", [$uom])
+                                ->orWhereRaw("LOWER(TRIM(description)) = ?", [$uom]);
+                    }
+                })
+                ->orderBy('name')
+                ->get();
+            $productCategoryIds = DB::transaction(function () use ($findCategories, $categories, $req) {
+                // insert categories
+                $newCategories = [];
+                if (count($findCategories) > 0) {
+                    $categories->diff($findCategories->pluck('name'))->map(function ($item) use (&$newCategories, $req) {
+                        array_push($newCategories, [
+                            'name' => $item,
+                            'outlet_id' => $req->outlet_id,
+                            'description' => 'ditambahkan melalui import file',
+                            'created_at' => Carbon::now(),
+                            'updated_at' => Carbon::now()
+                        ]);
+                    });
+                } else {
+                    foreach ($categories as $category) {
+                        array_push($newCategories, [
+                            'name' => $category,
+                            'outlet_id' => $req->outlet_id,
+                            'description' => 'ditambahkan melalui import file',
+                            'created_at' => Carbon::now(),
+                            'updated_at' => Carbon::now()
+                        ]);
+                    }
+                }
+                ProductCategory::insert($newCategories);
+                return ProductCategory::select('id', 'name')
+                    ->where('outlet_id', $req->outlet_id)
+                    ->orderBy('id', 'desc')
+                    ->limit(count($categories))
+                    ->get()
+                    ->sortBy('id');
+            });
+            return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
+                $newProducts = [];
+                foreach ($rows as $row) {
+                    $isMaintainStock = 0;
+                    $allowQuotePrice = 0;
+                    $allowQuoteQuantity = 0;
+                    if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya")
+                        $isMaintainStock = 1;
+                    if (array_key_exists('izinkan_edit_harga_saat_transaksi_kasir', $row) && $row['izinkan_edit_harga_saat_transaksi_kasir'] == "ya")
+                        $allowQuotePrice = 1;
+                    if (array_key_exists('izinkan_pembelian_dengan_kuantitas_pecahan', $row) && $row['izinkan_pembelian_dengan_kuantitas_pecahan'] == "ya")
+                        $allowQuoteQuantity = 1;
+
+                    $sanitizedPrice = preg_replace('/[^0-9]/', '', $row['harga_jual']);
+                    if ($sanitizedPrice == '') $sanitizedPrice = 0;
+                    $productCategory = $findCategories->first(function ($item) use ($row) {
+                        return strtolower(trim($item['name'])) == strtolower(trim($row['kategori']));
+                    });
+                    $newProductCategory = $productCategoryIds->first(function ($item) use ($row) {
+                        return $item['name'] == $row['kategori'];
+                    });
+                    $uom = $findUoms->first(function ($item) use ($row) {
+                        return ($item['name'] == $row['satuan'] || $item['description'] == $row['satuan']);
+                    });
+                    // array_push($newProducts, [
+                    //     'name' => $row['nama'],
+                    //     'outlet_id' => $req->outlet_id,
+                    //     'product_category_id' => $productCategory->id ?? $newProductCategory->id,
+                    //     'sales_price' => $sanitizedPrice,
+                    //     'image' => $this->defaultFilePath,
+                    //     'code' => array_key_exists('barcode', $row) ? $row['barcode'] : '',
+                    //     'is_service' => 0,
+                    //     'uom_id' => $uom->id ?? Constant::$UOM_ID,
+                    //     'uom_name' => $uom->name ?? Constant::$UOM_NAME,
+                    //     'selling_type_id' => 1,
+                    //     'is_sales' => 1,
+                    //     'is_bundle' => 0,
+                    //     'is_retail' => 1,
+                    //     'maintain_stock' => $isMaintainStock,
+                    //     'allow_quote_price' => $allowQuotePrice,
+                    //     'allow_quote_quantity' => $allowQuoteQuantity,
+                    //     'description' => 'ditambahkan melalui import file',
+                    //     'brand_name' => array_key_exists('merk', $row) ? $row['merk'] : '',
+                    //     'created_at' => Carbon::now(),
+                    //     'updated_at' => Carbon::now()
+                    // ]);
+
+                    Product::where('id', $row['id'])->update(
+                        [
+                            'name' => $row['nama'],
+                            'outlet_id' => $req->outlet_id,
+                            'product_category_id' => $productCategory->id ?? $newProductCategory->id,
+                            'sales_price' => $sanitizedPrice,
+                            'image' => $this->defaultFilePath,
+                            'code' => array_key_exists('barcode', $row) ? $row['barcode'] : '',
+                            'is_service' => 0,
+                            'uom_id' => $uom->id ?? Constant::$UOM_ID,
+                            'uom_name' => $uom->name ?? Constant::$UOM_NAME,
+                            'selling_type_id' => 1,
+                            'is_sales' => 1,
+                            'is_bundle' => 0,
+                            'is_retail' => 1,
+                            'maintain_stock' => $isMaintainStock,
+                            'allow_quote_price' => $allowQuotePrice,
+                            'allow_quote_quantity' => $allowQuoteQuantity,
+                            'description' => 'ditambahkan melalui import file',
+                            'brand_name' => array_key_exists('merk', $row) ? $row['merk'] : '',
+                            // 'created_at' => Carbon::now(),
+                            // 'updated_at' => Carbon::now()
+                        ]
+                    );
+                }
+
+                return response()->json([]);
+            });
+        }
     }
 
     public function update(ProductRequest $req, $id)

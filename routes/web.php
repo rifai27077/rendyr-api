@@ -650,8 +650,10 @@ $api->version('v1', function ($api) {
             // productcontroller
             $api->get('/products', 'ProductController@index');
             $api->get('/products/get-all', 'ProductController@getAll');
+            $api->get('/products/get-all/for-update-all', 'ProductController@getAllForUpdateAll');
             $api->get('/products/export', 'ProductController@export');
             $api->get('/products/fetch', 'ProductController@fetch');
+            $api->get('/products/get-by-ids/{ids}', 'ProductController@getByIds');
             $api->get('/products/fetch-name', 'ProductController@fetchName');
             $api->post('/products/fetch-master', 'ProductController@fetchMaster');
             $api->post('/products/fetch-non-bundle', 'ProductController@fetchNonBundle');
@@ -660,6 +662,7 @@ $api->version('v1', function ($api) {
             $api->post('/product', 'ProductController@store');
             $api->post('/product/copy', 'ProductController@copy');
             $api->post('/product/import', 'ProductController@newImport');
+            $api->post('/product/import/update', 'ProductController@importUpdate');
             $api->put('/product/activate-recipe', 'ProductController@activateRecipe');
             $api->put('/product/non-activate-recipe/{id}', 'ProductController@nonActivateRecipe');
             $api->put('/product/{id}', 'ProductController@update');
