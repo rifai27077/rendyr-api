@@ -268,7 +268,7 @@ class SellingReportHelper
             return null;
         $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
         // order details
-        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, order_details.*')
+        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, SUM(final_amount_after_quote) final_total, order_details.*')
             ->where('outlet_id', $outletId)
             ->whereHas('order', function (Builder $query) use ($data) {
                 $query->where([
