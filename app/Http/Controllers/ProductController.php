@@ -1460,6 +1460,7 @@ class ProductController extends Controller
             ['is_sales', 1]
         ])
             ->join('order_details', 'order_details.product_id', '=', 'products.id')
+            ->where('order_details.deleted_at', null)            
             ->selectRaw('SUM(final_amount) as final_amount, SUM(quantity) as quantity,products.name')
             ->groupBy('products.id')
             ->orderBy('quantity', 'DESC')
