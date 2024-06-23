@@ -597,10 +597,12 @@ class ProductController extends Controller
 
     public function copy(ProductRequest $req)
     {
-        $product = DB::transaction(function () use ($req) {
+       
+        return DB::transaction(function () use ($req) {
             $productSample = Product::find($req->sample_product_id);
             if (!$productSample)
                 return response()->make('', 204);
+
             $product = new Product();
             $filePath = $productSample->image;
             if ($req->hasFile('product_image')) {
@@ -656,7 +658,7 @@ class ProductController extends Controller
                 // Insert ProductMaterial
                 $material = new ProductMaterial();
                 $material->outlet_id = $req->outlet_id;
-                $material->uom_id = 4;
+                $material->uom_id = $product->uom_id;
                 $material->is_bundle = $product->is_bundle;
                 $material->is_retail = $product->is_retail;
                 $material->name = $req->name;
@@ -666,7 +668,7 @@ class ProductController extends Controller
                 // Insert Inventory
                 $inventory = new Inventory();
                 $inventory->outlet_id = $req->outlet_id;
-                $inventory->uom_id = 4;
+                $inventory->uom_id = $product->uom_id;
                 $inventory->product_material_id = $material->id;
                 $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price != "" ? $req->unit_price : $product->sales_price);
                 $inventory->save();
@@ -678,21 +680,6 @@ class ProductController extends Controller
                 $productXProductMaterial->quantity = 1;
                 $productXProductMaterial->total_unit_price = ($inventory->unit_price * $productXProductMaterial->quantity);
                 $productXProductMaterial->save();
-            } else if ($product->is_retail == 0) {
-                // Copy Product X Product Material
-                $productXProductMaterialSample = ProductXProductMaterial::where('product_id', $req->sample_product_id)->get();
-                if ($productXProductMaterialSample) {
-                    $productXProductMaterialSample->transform(function ($item) use ($product) {
-                        unset($item['id']);
-                        unset($item['deleted_at']);
-                        unset($item['created_at']);
-                        unset($item['updated_at']);
-                        $item['product_id'] = $product->id;
-                        return $item;
-                    });
-                    $productXProductMaterialSample = $productXProductMaterialSample->toArray();
-                    ProductXProductMaterial::insert($productXProductMaterialSample);
-                }
             }
             if ($product->is_bundle == 1) {
                 // Insert ProductXBundle
@@ -708,28 +695,13 @@ class ProductController extends Controller
                 }
             }
 
-            // Copy Product Variance
-            $productXProductVarianceSample = ProductXProductVariance::where('product_id', $req->sample_product_id)->get();
-            if ($productXProductVarianceSample) {
-                $productXProductVarianceSample->transform(function ($item) use ($product) {
-                    unset($item['id']);
-                    unset($item['deleted_at']);
-                    unset($item['created_at']);
-                    unset($item['updated_at']);
-                    $item['product_id'] = $product->id;
-                    return $item;
-                });
-                $productXProductVarianceSample = $productXProductVarianceSample->toArray();
-                ProductXProductVariance::insert($productXProductVarianceSample);
-            }
-            return $product;
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Menduplikat Produk!',
+                'id' => $product->id
+            ]);
         });
-        // response
-        return response()->json([
-            'title' => 'success',
-            'message' => 'Berhasil Mengcopy Produk!',
-            'id' => $product->id
-        ]);
     }
 
     public function checkImportProduct(ImportProductRequest $req)
