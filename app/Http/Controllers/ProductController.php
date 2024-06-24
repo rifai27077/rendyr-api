@@ -933,6 +933,7 @@ class ProductController extends Controller
                                     'unit_price' => $poIds[$index]['unit_price'],
                                     'description' => 'Pembelian',
                                     'in_out' => 0,
+                                    'transaction_date' =>Carbon::now(),
                                     'created_at' => Carbon::now(),
                                     'updated_at' => Carbon::now()
                                 ]);
