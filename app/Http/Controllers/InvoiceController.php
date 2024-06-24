@@ -147,7 +147,7 @@ class InvoiceController extends Controller
                 ];
                 if ($value->product->maintain_stock == 1) {
                     CashierHelper::countStock($item);
-                    StockJournalHelper::storeFromOrderDetail($value);
+                    StockJournalHelper::storeFromOrderDetail($value, $invoice->invoice_date);
                 }
             }
             // response

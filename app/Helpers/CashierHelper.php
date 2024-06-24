@@ -511,7 +511,7 @@ class CashierHelper
                 if ($purpose == 'checkout') {
                     if ($countStock) {
                         CashierHelper::countStock($item);
-                        StockJournalHelper::storeFromOrderDetail($orderDetail);
+                        StockJournalHelper::storeFromOrderDetail($orderDetail, $order->transaction_date);
                     }
                 }
             }
