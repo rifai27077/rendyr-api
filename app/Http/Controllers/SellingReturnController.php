@@ -182,6 +182,7 @@ class SellingReturnController extends Controller
                         "reference_id" => $value->id,
                         "quantity" => $val->qty_exchange,
                         "sale_price" => $product->sales_price,
+                        "transaction_date" => Carbon::now()
                     ];
                     // insert data into inventory
                     $inventory = Inventory::find($value->product_material_id);
@@ -223,6 +224,7 @@ class SellingReturnController extends Controller
                             "product_material_id" => $value->product_material_id,
                             "reference_id" => $value->id,
                             "quantity" => $data->quantity,
+                            "transaction_date" => Carbon::now(),
                             "sale_price" => $product->sales_price,
                         ];
                         // insert data into inventory
@@ -292,6 +294,7 @@ class SellingReturnController extends Controller
                         "reference_id" => $value->id,
                         "quantity" => $qty,
                         "sale_price" => $product->sales_price,
+                        "transaction_date" => Carbon::now()
                     ];
                     // insert data into inventory
                     $inventory = Inventory::find($value->product_material_id);
@@ -336,6 +339,7 @@ class SellingReturnController extends Controller
                             "product_material_id" => $value->product_material_id,
                             "reference_id" => $value->id,
                             "quantity" => $data->quantity,
+                            "transaction_date" => Carbon::now(),
                             "sale_price" => $product->sales_price,
                         ];
                         // insert data into inventory
@@ -395,6 +399,7 @@ class SellingReturnController extends Controller
                             "product_material_id" => $value->product_material_id,
                             "reference_id" => $value->id,
                             "quantity" => $data->quantity,
+                            "transaction_date" => Carbon::now(),
                             "sale_price" => $product->sales_price,
                         ];
                         // insert data into inventory

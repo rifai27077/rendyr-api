@@ -33,8 +33,15 @@ class Product extends Model
         'is_expired',
         'expired_date',
         'is_promo_expired',
-        'has_commission'
+        'has_commission',
+        'product_category_name'
     ];
+
+
+    public function getProductCategoryNameAttribute()
+    {
+        return $this->productCategory ? $this->productCategory->name : null;
+    }
 
     public function getStockAttribute()
     {

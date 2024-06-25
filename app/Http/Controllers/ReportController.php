@@ -1980,7 +1980,7 @@ class ReportController extends Controller
                     return $dataAmount;
                 })
                 ->addColumn('total_amount_before', function ($data) {
-                    $dataAmount =  number_format($data->total_amount);
+                    $dataAmount =  number_format($data->default_amount);
                     return $dataAmount;
                 })
                 ->addColumn('notes', function ($data) {

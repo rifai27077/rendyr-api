@@ -268,7 +268,7 @@ class SellingReportHelper
             return null;
         $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
         // order details
-        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, order_details.*')
+        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, SUM(final_amount_after_quote) final_total, order_details.*')
             ->where('outlet_id', $outletId)
             ->whereHas('order', function (Builder $query) use ($data) {
                 $query->where([
@@ -333,7 +333,7 @@ class SellingReportHelper
         }
         $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
         // order details
-        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, order_details.*')->where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
+        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, SUM(final_amount_after_quote) final_total, order_details.*')->where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
             $query->where([
                 ['workstate_id', 2],
                 ["transaction_date", ">=", $data->time_open],
@@ -400,7 +400,7 @@ class SellingReportHelper
         }
         $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
         // order details
-        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, order_details.*')->where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
+        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, SUM(final_amount_after_quote) final_total, order_details.*')->where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
             $query->where([
                 ['workstate_id', 2],
                 ["transaction_date", ">=", $data->time_open],
@@ -460,26 +460,26 @@ class SellingReportHelper
 
     public static function getTodayCashSelling($outletId, $timeOpen)
     {
-        return intval(Order::selectRaw('SUM(final_amount) as final_amount')
+        return intval(Order::selectRaw('SUM(final_amount_after_quote) as final_amount_after_quote')
             ->where([
                 ['outlet_id', $outletId],
                 ['workstate_id', Constant::$ORDER_PAID]
             ])->where("transaction_date", ">=", $timeOpen)
             ->whereHas('payment', function (Builder $query) {
                 $query->where('payment_method_id', Constant::$PAYMENT_CASH);
-            })->first()->final_amount ?? 0);
+            })->first()->final_amount_after_quote ?? 0);
     }
 
     public static function getTodayNonCashSelling($outletId, $timeOpen)
     {
-        return intval(Order::selectRaw('SUM(final_amount) as final_amount')
+        return intval(Order::selectRaw('SUM(final_amount_after_quote) as final_amount_after_quote')
             ->where([
                 ['outlet_id', $outletId],
                 ['workstate_id', Constant::$ORDER_PAID]
             ])->where("transaction_date", ">=", $timeOpen)
             ->whereHas('payment', function (Builder $query) {
                 $query->where('payment_method_id', '!=', Constant::$PAYMENT_CASH);
-            })->first()->final_amount ?? 0);
+            })->first()->final_amount_after_quote ?? 0);
     }
 
     public static function getTodayPaidTransactionCount($outletId, $timeOpen)
@@ -520,7 +520,7 @@ class SellingReportHelper
             ->where([
                 ['outlet_id', $outletId],
                 ['is_void', 1],
-            ])->sum('final_amount');
+            ])->sum('final_amount_after_quote');
     }
 
     public static function getTodayVoidCount($outletId, $timeOpen)
