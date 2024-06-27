@@ -15,7 +15,6 @@ use App\Models\PaymentMethod;
 use App\Models\Workstate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class InvoiceController extends Controller

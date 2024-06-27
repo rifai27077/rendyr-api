@@ -24,7 +24,7 @@ class CreateSaleOrdersTable extends Migration
             //
             $table->date('so_date');
             $table->string('so_number');
-            $table->integer('quantity');
+            $table->decimal('quantity', 19, 2);
             $table->decimal('unit_price', 19, 2);
             $table->decimal('total_amount', 19, 2);
             $table->text('description')->nullable();
