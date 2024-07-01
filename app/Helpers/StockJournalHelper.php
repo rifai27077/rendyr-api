@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Helpers;
+
+use App\Models\StockJournal;
+use Carbon\Carbon;
+
+class StockJournalHelper
+{
+
+    public static function storeFromPo($po)
+    {
+        $stockJournal = new StockJournal;
+        $stockJournal->outlet_id = $po->outlet_id;
+        $stockJournal->product_material_id = $po->product_material_id;
+        $stockJournal->source_ref = 0;
+        $stockJournal->reference_id = $po->id;
+        $stockJournal->quantity = $po->quantity;
+        $stockJournal->unit_price = $po->unit_price;
+        $stockJournal->description = "Pembelian";
+        $stockJournal->transaction_date = $po->po_date;
+        $stockJournal->in_out = 0;
+        $stockJournal->save();
+    }
+
+    public static function storeFromExchangeReturn($ex)
+    {
+        $stockJournal = new StockJournal;
+        $stockJournal->outlet_id = $ex["outlet_id"];
+        $stockJournal->product_material_id = $ex["product_material_id"];
+        $stockJournal->source_ref = 1;
+        $stockJournal->reference_id = $ex["product_material_id"];
+        $stockJournal->quantity = $ex["quantity"];
+        $stockJournal->unit_price = $ex["sale_price"];
+        $stockJournal->description = "Klaim Retur Penjualan";
+        $stockJournal->transaction_date = $ex["transaction_date"];
+        $stockJournal->in_out = 1;
+        $stockJournal->save();
+    }
+
+    public static function storeFromSo($so)
+    {
+        $stockJournal = new StockJournal;
+        $stockJournal->outlet_id = $so->outlet_id;
+        $stockJournal->product_material_id = $so->product_material_id;
+        $stockJournal->source_ref = 1;
+        $stockJournal->reference_id = $so->id;        
+        $stockJournal->quantity = $so->quantity;
+        $stockJournal->unit_price = $so->unit_price;
+        $stockJournal->description = $so->description;
+        $stockJournal->transaction_date = $so->so_date;
+        $stockJournal->in_out = 1;
+        $stockJournal->save();
+    }
+
+    public static function storeFromStockOpname($so)
+    {
+        $inOut = 1;
+        if ($so->difference_stock > 0) {
+            $inOut = 0;
+        }
+        $stockJournal = new StockJournal;
+        $stockJournal->outlet_id = $so->outlet_id;
+        $stockJournal->product_material_id = $so->product_material_id;
+        $stockJournal->source_ref = 1;
+        $stockJournal->reference_id = $so->id;        
+        $stockJournal->quantity = $so->difference_stock;
+        $stockJournal->unit_price = $so->sale_price;
+        $stockJournal->description = "Stock Opname";
+        $stockJournal->transaction_date = Carbon::now();
+        $stockJournal->in_out = $inOut;
+        $stockJournal->save();
+    }
+
+    public static function storeFromSellingReturn($return)
+    {
+        $stockJournal = new StockJournal;
+        $stockJournal->outlet_id = $return["outlet_id"];
+        $stockJournal->product_material_id = $return["product_material_id"];
+        $stockJournal->source_ref = 1;
+        $stockJournal->reference_id = $return["product_material_id"];
+        $stockJournal->quantity = $return["quantity"];
+        $stockJournal->unit_price = $return["sale_price"];
+        $stockJournal->description = "Retur Penjualan";
+        $stockJournal->transaction_date = Carbon::now();
+        $stockJournal->in_out = 0;
+        $stockJournal->save();
+    }
+
+    public static function storeFromOrderDetail($orderDetail, $transactionDate)
+    {
+        foreach ($orderDetail->product->productXProductMaterials as $productXMaterial) {
+            $stockJournal = new StockJournal;
+            $stockJournal->outlet_id = $orderDetail->outlet_id;
+            $stockJournal->product_material_id = $productXMaterial->product_material_id;
+            $stockJournal->source_ref = 2;
+            $stockJournal->reference_id = $orderDetail->order_id;
+            $stockJournal->order_detail_id = $orderDetail->id;
+            $stockJournal->quantity = $productXMaterial->quantity * $orderDetail->quantity;
+            $stockJournal->unit_price = $productXMaterial->productMaterial->inventory->unit_price;
+            $stockJournal->in_out = 1;
+            $stockJournal->transaction_date = $transactionDate;
+            $stockJournal->save();
+        }
+    }
+}

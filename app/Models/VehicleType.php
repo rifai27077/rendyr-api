@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class VehicleType extends Model
+{
+
+    // Menggunakan Factory
+    use HasFactory;
+
+    // Menggunakan Soft Deletes
+    use SoftDeletes;
+
+    // Definisikan Table
+    protected $table = 'vehicle_types';
+
+    // Mass Assignment 
+    protected $guarded = [];
+
+
+    /**
+     * Eloquent Relation
+     */
+
+
+    // Has
+    public function vehicles()
+    {
+        return $this->hasMany(Vehicle::class);
+    }
+
+}
