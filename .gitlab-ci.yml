@@ -9,7 +9,7 @@ install_dependencies:
   stage: install
   script:
     - echo "Executing composer update ..."
-    - composer install --prefer-dist --no-ansi --no-interaction --no-progress --no-scripts
+    - composer update --prefer-dist --no-ansi --no-interaction --no-progress --no-scripts
     - echo "Executing php artisan migrate ..."
     - php artisan migrate
   artifacts:
