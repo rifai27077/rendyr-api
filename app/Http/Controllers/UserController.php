@@ -336,6 +336,14 @@ class UserController extends Controller
         }
     }
 
+    public function getName($id)
+    {
+        $data = User::select('id', 'name')->find($id);
+        if (!$data)
+            return response()->json(null, 204);
+        return response()->json($data);
+    }
+
     // get
     public function get($id)
     {

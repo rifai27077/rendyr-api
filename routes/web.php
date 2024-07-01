@@ -1103,6 +1103,7 @@ $api->version('v1', function ($api) {
             $api->put('/user/{id}', 'UserController@update');
             $api->delete('/user/{id}', 'UserController@delete');
             $api->get('/users/fetch', 'UserController@fetch');
+            $api->get('/user-data/get-name/{id}', 'UserController@getName');
             $api->get('/user-data/{id}', 'UserController@get');
             $api->get('/user/get-employee-datatable', 'UserController@getEmployeeDataTable');
             $api->get('/user/get-commission-by-product/{productId}', 'UserController@getCommissionByProduct');
