@@ -634,6 +634,7 @@ class ManageOutletController extends Controller
                 $data->subscription_package_price = $package->price;
                 $data->workstate_id = 14;
                 $data->workstate_name = 'Confirmed';
+                $data->paid_at = Carbon::now();
                 $data->save();
 
                 // update outlet expired_date
