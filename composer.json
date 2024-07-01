@@ -56,6 +56,9 @@
         "optimize-autoloader": true,
         "allow-plugins": {
             "php-http/discovery": true
+        },
+        "platform": {
+            "php": "7.4"
         }
     },
     "minimum-stability": "dev",
