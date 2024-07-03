@@ -77,17 +77,27 @@ class InventoryController extends Controller
     // product / product material history datatable
     public function materialHistory(Request $req, $productMaterialId)
     {
-        $data = StockJournal::with(
-            'productMaterial',
-            'productMaterial.uom',
-            'po:id,payment_method_id,description'
-        )->where([
-            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-            ['product_material_id', $productMaterialId]
-        ]);
+        $data = StockJournal::with('productMaterial')
+            ->with('productMaterial.uom')
+            ->with(['saleOrder' => function ($query) use ($req) {
+                $query
+                    ->select('id', 'description')
+                    ->where('outlet_id', $req->outlet_id);
+            }])
+            ->with(['po' => function ($query) use ($req) {
+                $query
+                    ->select('id', 'payment_method_id', 'description')
+                    ->where('outlet_id', $req->outlet_id);
+            }])
+            ->where([
+                ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                ['product_material_id', $productMaterialId],
+                ['source_ref', '<', 2]
+            ]);
         $lastId = StockJournal::select('id')->where([
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-            ['product_material_id', $productMaterialId]
+            ['product_material_id', $productMaterialId],
+            ['source_ref', '<', 2]
         ])->orderBy('created_at', 'DESC')->first();
         // default order
         if (!$req->has('order'))

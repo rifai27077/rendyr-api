@@ -634,9 +634,11 @@ class ReportVarianceController extends Controller
             }
 
             $data = Order::selectRaw('
-                orders.transaction_date                           as created_at,
+                orders.transaction_date                     as created_at,
                 orders.order_type_name                      as order_type_name,
                 orders.user_name                            as user_name,
+                orders.code                                 as transaction_id,
+                orders.customer_name                        as customer_name,
                 order_details.product_name                  as product_name,
                 product_categories.name                     as product_category_name,
                 order_details.product_variance_id           as variance,
@@ -684,6 +686,12 @@ class ReportVarianceController extends Controller
 
                 ->addColumn('order_type', function ($data) {
                     return $data->order_type_name;
+                })
+                ->addColumn('transaction_id', function ($data) {
+                    return $data->transaction_id;
+                })
+                ->addColumn('customer_name', function ($data) {
+                    return $data->customer_name;
                 })
                 ->addColumn('user_name', function ($data) {
                     return $data->user_name;

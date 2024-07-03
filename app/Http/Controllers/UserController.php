@@ -189,7 +189,7 @@ class UserController extends Controller
             if ($req->has('password') && $req->password != "")
                 $user->password = Hash::make($req->password);
             if ($req->has('absence_pin') && $req->absence_pin != "")
-                $user->absence_pin = $req->absene_pin;
+                $user->absence_pin = $req->absence_pin;
             $user->save();
             // update salary
             $employee = Employee::where('user_id', $user->id)->first();
@@ -334,6 +334,14 @@ class UserController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    public function getName($id)
+    {
+        $data = User::select('id', 'name')->find($id);
+        if (!$data)
+            return response()->json(null, 204);
+        return response()->json($data);
     }
 
     // get
