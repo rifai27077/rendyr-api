@@ -597,7 +597,7 @@ class ProductController extends Controller
 
     public function copy(ProductRequest $req)
     {
-       
+
         return DB::transaction(function () use ($req) {
             $productSample = Product::find($req->sample_product_id);
             if (!$productSample)
@@ -894,7 +894,6 @@ class ProductController extends Controller
                 if (array_key_exists('aktifkan_atur_stok', $row)) {
                     if ($row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row)) {
                         if ($row['quantity'] != '' || $row['quantity'] != null) {
-
                             $newPo = [];
                             foreach ($rows as $index => $row) {
                                 array_push($newPo, [
@@ -933,28 +932,29 @@ class ProductController extends Controller
                                     'unit_price' => $poIds[$index]['unit_price'],
                                     'description' => 'Pembelian',
                                     'in_out' => 0,
-                                    'transaction_date' =>Carbon::now(),
+                                    'transaction_date' => Carbon::now(),
                                     'created_at' => Carbon::now(),
                                     'updated_at' => Carbon::now()
                                 ]);
                             }
+
                             // Insert Stock Journal
                             $newStockJournal = StockJournal::insert($newStockJournal);
 
-                            foreach ($rows as $index => $row) {
-                                $productMaterialId = $poIds[$index]['product_material_id'];
-                                $unitPrice = $poIds[$index]['unit_price'];
+                            // foreach ($rows as $index => $row) {
+                            //     $productMaterialId = $poIds[$index]['product_material_id'];
+                            //     $unitPrice = $poIds[$index]['unit_price'];
 
-                                // Update inventory
-                                DB::statement("UPDATE inventories SET unit_price = ? WHERE product_material_id = ?", [$unitPrice, $productMaterialId]);
+                            //     // Update inventory
+                            //     DB::statement("UPDATE inventories SET unit_price = ? WHERE product_material_id = ?", [$unitPrice, $productMaterialId]);
 
-                                // Update product_x_product_material
-                                DB::statement("
-                                UPDATE product_x_product_material
-                                SET total_unit_price = quantity * ?
-                                WHERE product_material_id = ?
-                            ", [$unitPrice, $productMaterialId]);
-                            }
+                            //     // Update product_x_product_material
+                            //     DB::statement("
+                            //         UPDATE product_x_product_material
+                            //         SET total_unit_price = quantity * ?
+                            //         WHERE product_material_id = ?
+                            //     ", [$unitPrice, $productMaterialId]);
+                            // }
                         }
                     }
                 }
@@ -1433,7 +1433,7 @@ class ProductController extends Controller
             ['is_sales', 1]
         ])
             ->join('order_details', 'order_details.product_id', '=', 'products.id')
-            ->where('order_details.deleted_at', null)            
+            ->where('order_details.deleted_at', null)
             ->selectRaw('SUM(final_amount) as final_amount, SUM(quantity) as quantity,products.name')
             ->groupBy('products.id')
             ->orderBy('quantity', 'DESC')
