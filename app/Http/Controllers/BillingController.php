@@ -177,7 +177,7 @@ class BillingController extends Controller
                     } else if ($data->workstate_name == 'Paid') {
                         return 'Lunas';
                     } else if ($data->workstate_name == 'Confirmed') {
-                        return 'Terkonfirmasi Lunas';
+                        return 'Bonus';
                     }
                 })
                 ->editColumn('confirmed_at', function ($data) {

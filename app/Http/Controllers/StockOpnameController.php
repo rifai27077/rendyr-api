@@ -429,10 +429,8 @@ class StockOpnameController extends Controller
 
             $dataProduct = DetailStockOpname::with('product')->where('stock_opname_id', $id)->get();
 
-            foreach ($dataProduct as $val) {
-                // dd($val);
+            foreach ($dataProduct as $val) {                
                 StockJournalHelper::storeFromStockOpname($val);
-
                 if ($val->difference_stock != 0) {
                     $inventory = Inventory::find($val->product_material_id);
                     $inventory->outlet_id = $val->outlet_id;

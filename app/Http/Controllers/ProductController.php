@@ -915,25 +915,24 @@ class ProductController extends Controller
                     ->get()
                     ->sortBy('id');
 
-                $newStockJournal = [];
-                foreach ($newPo as $index3 => $row) {
-                    if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
-                        array_push($newStockJournal, [
-                            'outlet_id' => $req->outlet_id,
-                            'product_material_id' => $poIds[$index3]['product_material_id'],
-                            'source_ref' => 0,
-                            'reference_id' => $poIds[$index3]['id'],
-                            'quantity' => $poIds[$index3]['quantity'],
-                            'unit_price' => $poIds[$index3]['unit_price'],
-                            'description' => 'Pembelian',
-                            'in_out' => 0,
-                            'created_at' => Carbon::now(),
-                            'updated_at' => Carbon::now()
-                        ]);
-                    }
-                }
-                // Insert Stock Journal
-                $newStockJournal = StockJournal::insert($newStockJournal);
+                            $newStockJournal = [];
+                            foreach ($rows as $index => $row) {
+                                array_push($newStockJournal, [
+                                    'outlet_id' => $req->outlet_id,
+                                    'product_material_id' => $poIds[$index]['product_material_id'],
+                                    'source_ref' => 0,
+                                    'reference_id' => $poIds[$index]['id'],
+                                    'quantity' => $poIds[$index]['quantity'],
+                                    'unit_price' => $poIds[$index]['unit_price'],
+                                    'description' => 'Pembelian',
+                                    'in_out' => 0,
+                                    'transaction_date' =>Carbon::now(),
+                                    'created_at' => Carbon::now(),
+                                    'updated_at' => Carbon::now()
+                                ]);
+                            }
+                            // Insert Stock Journal
+                            $newStockJournal = StockJournal::insert($newStockJournal);
 
                 foreach ($newPo as $index4 => $row) {
                     if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
@@ -1427,6 +1426,7 @@ class ProductController extends Controller
             ['is_sales', 1]
         ])
             ->join('order_details', 'order_details.product_id', '=', 'products.id')
+            ->where('order_details.deleted_at', null)            
             ->selectRaw('SUM(final_amount) as final_amount, SUM(quantity) as quantity,products.name')
             ->groupBy('products.id')
             ->orderBy('quantity', 'DESC')

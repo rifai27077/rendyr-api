@@ -3,6 +3,7 @@
 namespace App\Helpers;
 
 use App\Models\StockJournal;
+use Carbon\Carbon;
 
 class StockJournalHelper
 {
@@ -17,6 +18,7 @@ class StockJournalHelper
         $stockJournal->quantity = $po->quantity;
         $stockJournal->unit_price = $po->unit_price;
         $stockJournal->description = "Pembelian";
+        $stockJournal->transaction_date = $po->po_date;
         $stockJournal->in_out = 0;
         $stockJournal->save();
     }
@@ -31,6 +33,7 @@ class StockJournalHelper
         $stockJournal->quantity = $ex["quantity"];
         $stockJournal->unit_price = $ex["sale_price"];
         $stockJournal->description = "Klaim Retur Penjualan";
+        $stockJournal->transaction_date = $ex["transaction_date"];
         $stockJournal->in_out = 1;
         $stockJournal->save();
     }
@@ -45,6 +48,7 @@ class StockJournalHelper
         $stockJournal->quantity = $so->quantity;
         $stockJournal->unit_price = $so->unit_price;
         $stockJournal->description = $so->description;
+        $stockJournal->transaction_date = $so->so_date;
         $stockJournal->in_out = 1;
         $stockJournal->save();
     }
@@ -59,14 +63,15 @@ class StockJournalHelper
         $stockJournal->outlet_id = $so->outlet_id;
         $stockJournal->product_material_id = $so->product_material_id;
         $stockJournal->source_ref = 1;
-        $stockJournal->reference_id = $so->id;
-        // $stockJournal->quantity = intval($so->current_stock) - intval($so->checking_stock);
+        $stockJournal->reference_id = $so->id;        
         $stockJournal->quantity = $so->difference_stock;
         $stockJournal->unit_price = $so->sale_price;
         $stockJournal->description = "Stock Opname";
+        $stockJournal->transaction_date = Carbon::now();
         $stockJournal->in_out = $inOut;
         $stockJournal->save();
     }
+
     public static function storeFromSellingReturn($return)
     {
         $stockJournal = new StockJournal;
@@ -77,11 +82,12 @@ class StockJournalHelper
         $stockJournal->quantity = $return["quantity"];
         $stockJournal->unit_price = $return["sale_price"];
         $stockJournal->description = "Retur Penjualan";
+        $stockJournal->transaction_date = Carbon::now();
         $stockJournal->in_out = 0;
         $stockJournal->save();
     }
 
-    public static function storeFromOrderDetail($orderDetail)
+    public static function storeFromOrderDetail($orderDetail, $transactionDate)
     {
         foreach ($orderDetail->product->productXProductMaterials as $productXMaterial) {
             $stockJournal = new StockJournal;
@@ -93,8 +99,8 @@ class StockJournalHelper
             $stockJournal->quantity = $productXMaterial->quantity * $orderDetail->quantity;
             $stockJournal->unit_price = $productXMaterial->productMaterial->inventory->unit_price;
             $stockJournal->in_out = 1;
+            $stockJournal->transaction_date = $transactionDate;
             $stockJournal->save();
         }
     }
-
 }
