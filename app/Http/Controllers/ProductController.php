@@ -392,16 +392,6 @@ class ProductController extends Controller
         if (!$data)
             return response()->make('', 204);
 
-        // $data = $data->makeHidden([
-        //     'stock',
-        //     'manage_stock',
-        //     'is_expired',
-        //     'expired_date',
-        //     'is_promo_expired',
-        //     'has_commission',
-        //     'product_category',
-        //     'product_category_id'
-        // ]);
         $data = $data->map(function ($item) {
             return [
                 'id' => $item->id,
