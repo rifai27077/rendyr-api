@@ -28,7 +28,7 @@ class StockJournalHelper
         $stockJournal = new StockJournal;
         $stockJournal->outlet_id = $ex["outlet_id"];
         $stockJournal->product_material_id = $ex["product_material_id"];
-        $stockJournal->source_ref = 1;
+        $stockJournal->source_ref = 3;
         $stockJournal->reference_id = $ex["product_material_id"];
         $stockJournal->quantity = $ex["quantity"];
         $stockJournal->unit_price = $ex["sale_price"];
@@ -62,7 +62,7 @@ class StockJournalHelper
         $stockJournal = new StockJournal;
         $stockJournal->outlet_id = $so->outlet_id;
         $stockJournal->product_material_id = $so->product_material_id;
-        $stockJournal->source_ref = 1;
+        $stockJournal->source_ref = 4;
         $stockJournal->reference_id = $so->id;        
         $stockJournal->quantity = $so->difference_stock;
         $stockJournal->unit_price = $so->sale_price;
@@ -77,7 +77,7 @@ class StockJournalHelper
         $stockJournal = new StockJournal;
         $stockJournal->outlet_id = $return["outlet_id"];
         $stockJournal->product_material_id = $return["product_material_id"];
-        $stockJournal->source_ref = 1;
+        $stockJournal->source_ref = 3;
         $stockJournal->reference_id = $return["product_material_id"];
         $stockJournal->quantity = $return["quantity"];
         $stockJournal->unit_price = $return["sale_price"];

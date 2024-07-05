@@ -1102,12 +1102,12 @@ class MenuSeeder extends Seeder
         // tutorial
         DB::table('menus')->insert([
             'name' => 'Tutorial Kasair',
-            'menu_group_id' => Constant::$GROUP_OTHER,
+            'menu_group_id' => Constant::$GROUP_DASHBOARD,
             'menu_type_id' => 2,
             'is_disabled_when_expired' => 0,
-            'navigation_to' => 'https://tinyurl.com/kasairtutorial',
-            'icon_url' => 'fab fa-youtube',
-            'android_icon' => '@drawable/ic_youtube_brands',
+            'navigation_to' => '/user-guide/',
+            'icon_url' => 'fas fa-book-reader',
+            'android_icon' => '@drawable/ic_book_reader',
             'order' => 3
         ]);
 

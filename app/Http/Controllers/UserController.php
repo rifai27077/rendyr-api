@@ -189,7 +189,7 @@ class UserController extends Controller
             if ($req->has('password') && $req->password != "")
                 $user->password = Hash::make($req->password);
             if ($req->has('absence_pin') && $req->absence_pin != "")
-                $user->absence_pin = $req->absene_pin;
+                $user->absence_pin = $req->absence_pin;
             $user->save();
             // update salary
             $employee = Employee::where('user_id', $user->id)->first();
