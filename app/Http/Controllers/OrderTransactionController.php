@@ -48,27 +48,27 @@ class OrderTransactionController extends Controller
             ->addColumn('has_invoice', function ($data) {
                 return $data->invoice;
             })
-            ->orderColumn('transaction_date', function($query, $order) {
+            ->orderColumn('transaction_date', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('transaction_date', $order);
             })
-            ->orderColumn('code', function($query, $order) {
+            ->orderColumn('code', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('code', $order);
             })
-            ->orderColumn('customer_name', function($query, $order) {
+            ->orderColumn('customer_name', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('customer_name', $order);
             })
-            ->orderColumn('final_amount', function($query, $order) {
+            ->orderColumn('final_amount', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('final_amount', $order);
             })
-            ->orderColumn('source_name', function($query, $order) {
+            ->orderColumn('source_name', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('source_input', $order);
             })
-            ->orderColumn('workstate_name', function($query, $order) {
+            ->orderColumn('workstate_name', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('workstate_name', $order);
             })
@@ -85,11 +85,14 @@ class OrderTransactionController extends Controller
     // get
     public function get(Request $req, $id)
     {
-        $data = Order::with('orderDetails')->with('user')
-            ->with('orderDetails.product')
-            ->with('quotation:id,code')
-            ->with('invoices')
-            ->with('customer:id,address')
+        $data = Order::with(
+            'orderDetails',
+            'user',
+            'orderDetails.product',
+            'quotation:id,code',
+            'invoices',
+            'customer:id,address'
+        )
             ->whereNotNull('source_input')
             ->find($id);
         if (!$data)
@@ -315,5 +318,4 @@ class OrderTransactionController extends Controller
             'id' => $id
         ], 200);
     }
-
 }
