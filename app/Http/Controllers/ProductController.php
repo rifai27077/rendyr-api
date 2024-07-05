@@ -388,20 +388,10 @@ class ProductController extends Controller
                 'maintain_stock',
                 'allow_quote_price',
                 'allow_quote_quantity',
-            )->get();
+            )->where('outlet_id', $req->outlet_id)->get();
         if (!$data)
             return response()->make('', 204);
 
-        // $data = $data->makeHidden([
-        //     'stock',
-        //     'manage_stock',
-        //     'is_expired',
-        //     'expired_date',
-        //     'is_promo_expired',
-        //     'has_commission',
-        //     'product_category',
-        //     'product_category_id'
-        // ]);
         $data = $data->map(function ($item) {
             return [
                 'id' => $item->id,
@@ -891,73 +881,72 @@ class ProductController extends Controller
                     ]);
                 }
                 ProductXProductMaterial::insert($newProductXProductMaterial);
-                if (array_key_exists('aktifkan_atur_stok', $row)) {
-                    if ($row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row)) {
-                        if ($row['quantity'] != '' || $row['quantity'] != null) {
-                            $newPo = [];
-                            foreach ($rows as $index => $row) {
-                                array_push($newPo, [
-                                    'outlet_id' => $req->outlet_id,
-                                    'product_material_id' => $productMaterialIds[$index]['id'],
-                                    'payment_method_id' => 0,
-                                    'supplier_id' => null,
-                                    'is_consignment' => 0,
-                                    'po_number' => '',
-                                    'po_date' => Carbon::now()->format('Y-m-d'),
-                                    'quantity' => $row['quantity'],
-                                    'total_amount' => 0,
-                                    'unit_price' => 0,
-                                    'description' => '',
-                                    'created_at' => Carbon::now(),
-                                    'updated_at' => Carbon::now()
-                                ]);
-                            }
 
-                            Po::insert($newPo);
-                            $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')->where('outlet_id', $req->outlet_id)
-                                ->orderBy('id', 'desc')
-                                ->limit(count($rows))
-                                ->lockForUpdate()
-                                ->get()
-                                ->sortBy('id');
-
-                            $newStockJournal = [];
-                            foreach ($rows as $index => $row) {
-                                array_push($newStockJournal, [
-                                    'outlet_id' => $req->outlet_id,
-                                    'product_material_id' => $poIds[$index]['product_material_id'],
-                                    'source_ref' => 0,
-                                    'reference_id' => $poIds[$index]['id'],
-                                    'quantity' => $poIds[$index]['quantity'],
-                                    'unit_price' => $poIds[$index]['unit_price'],
-                                    'description' => 'Pembelian',
-                                    'in_out' => 0,
-                                    'transaction_date' => Carbon::now(),
-                                    'created_at' => Carbon::now(),
-                                    'updated_at' => Carbon::now()
-                                ]);
-                            }
-
-                            // Insert Stock Journal
-                            $newStockJournal = StockJournal::insert($newStockJournal);
-
-                            // foreach ($rows as $index => $row) {
-                            //     $productMaterialId = $poIds[$index]['product_material_id'];
-                            //     $unitPrice = $poIds[$index]['unit_price'];
-
-                            //     // Update inventory
-                            //     DB::statement("UPDATE inventories SET unit_price = ? WHERE product_material_id = ?", [$unitPrice, $productMaterialId]);
-
-                            //     // Update product_x_product_material
-                            //     DB::statement("
-                            //         UPDATE product_x_product_material
-                            //         SET total_unit_price = quantity * ?
-                            //         WHERE product_material_id = ?
-                            //     ", [$unitPrice, $productMaterialId]);
-                            // }
-                        }
+                $newPo = [];
+                foreach ($rows as $index2 => $row) {
+                    if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
+                        array_push($newPo, [
+                            'outlet_id' => $req->outlet_id,
+                            'product_material_id' => $productMaterialIds[$index2]['id'],
+                            'payment_method_id' => 0,
+                            'supplier_id' => null,
+                            'is_consignment' => 0,
+                            'po_number' => '',
+                            'po_date' => Carbon::now()->format('Y-m-d'),
+                            'quantity' => $row['quantity'],
+                            'total_amount' => 0,
+                            'unit_price' => 0,
+                            'description' => '',
+                            'created_at' => Carbon::now(),
+                            'updated_at' => Carbon::now()
+                        ]);
                     }
                 }
+
+                Po::insert($newPo);
+                $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')->where('outlet_id', $req->outlet_id)
+                    ->orderBy('id', 'desc')
+                    ->limit(count($rows))
+                    ->lockForUpdate()
+                    ->get()
+                    ->sortBy('id');
+
+                $newStockJournal = [];
+                foreach ($rows as $index => $row) {
+                    array_push($newStockJournal, [
+                        'outlet_id' => $req->outlet_id,
+                        'product_material_id' => $poIds[$index]['product_material_id'],
+                        'source_ref' => 0,
+                        'reference_id' => $poIds[$index]['id'],
+                        'quantity' => $poIds[$index]['quantity'],
+                        'unit_price' => $poIds[$index]['unit_price'],
+                        'description' => 'Pembelian',
+                        'in_out' => 0,
+                        'transaction_date' => Carbon::now(),
+                        'created_at' => Carbon::now(),
+                        'updated_at' => Carbon::now()
+                    ]);
+                }
+
+                // Insert Stock Journal
+                $newStockJournal = StockJournal::insert($newStockJournal);
+
+                // foreach ($newPo as $index4 => $row) {
+                //     if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
+                //         $productMaterialId = $poIds[$index4]['product_material_id'];
+                //         $unitPrice = $poIds[$index4]['unit_price'];
+
+                //         // Update inventory
+                //         DB::statement("UPDATE inventories SET unit_price = ? WHERE product_material_id = ?", [$unitPrice, $productMaterialId]);
+
+                //         // Update product_x_product_material
+                //         DB::statement("
+                //                 UPDATE product_x_product_material
+                //                 SET total_unit_price = quantity * ?
+                //                 WHERE product_material_id = ?
+                //             ", [$unitPrice, $productMaterialId]);
+                //     }
+                // }
 
                 return response()->json([]);
             });
