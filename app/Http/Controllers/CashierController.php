@@ -283,7 +283,7 @@ class CashierController extends Controller
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
             $order->membership_type_id = $req->has('membership_type_id') ? $req->membership_type_id : null;
-            if ($req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
+            if ($req->has('order_number') &&  $req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
                 $order->number = $req->order_number;
             $order->customer_id = $req->customer_id;
             $order->coupon_id = $coupon->id;
