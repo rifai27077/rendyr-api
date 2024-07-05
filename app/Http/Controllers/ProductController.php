@@ -388,7 +388,7 @@ class ProductController extends Controller
                 'maintain_stock',
                 'allow_quote_price',
                 'allow_quote_quantity',
-            )->get();
+            )->where('outlet_id', $req->outlet_id)->get();
         if (!$data)
             return response()->make('', 204);
 
@@ -897,11 +897,11 @@ class ProductController extends Controller
                 // if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
 
                 $newPo = [];
-                foreach ($rows as $index => $row) {
+                foreach ($rows as $index2 => $row) {
                     if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
                         array_push($newPo, [
                             'outlet_id' => $req->outlet_id,
-                            'product_material_id' => $productMaterialIds[$index]['id'],
+                            'product_material_id' => $productMaterialIds[$index2]['id'],
                             'payment_method_id' => 0,
                             'supplier_id' => null,
                             'is_consignment' => 0,
@@ -926,15 +926,15 @@ class ProductController extends Controller
                     ->sortBy('id');
 
                 $newStockJournal = [];
-                foreach ($rows as $index => $row) {
+                foreach ($newPo as $index3 => $row) {
                     if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
                         array_push($newStockJournal, [
                             'outlet_id' => $req->outlet_id,
-                            'product_material_id' => $poIds[$index]['product_material_id'],
+                            'product_material_id' => $poIds[$index3]['product_material_id'],
                             'source_ref' => 0,
-                            'reference_id' => $poIds[$index]['id'],
-                            'quantity' => $poIds[$index]['quantity'],
-                            'unit_price' => $poIds[$index]['unit_price'],
+                            'reference_id' => $poIds[$index3]['id'],
+                            'quantity' => $poIds[$index3]['quantity'],
+                            'unit_price' => $poIds[$index3]['unit_price'],
                             'description' => 'Pembelian',
                             'in_out' => 0,
                             'created_at' => Carbon::now(),
@@ -945,10 +945,10 @@ class ProductController extends Controller
                 // Insert Stock Journal
                 $newStockJournal = StockJournal::insert($newStockJournal);
 
-                foreach ($rows as $index => $row) {
+                foreach ($newPo as $index4 => $row) {
                     if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
-                        $productMaterialId = $poIds[$index]['product_material_id'];
-                        $unitPrice = $poIds[$index]['unit_price'];
+                        $productMaterialId = $poIds[$index4]['product_material_id'];
+                        $unitPrice = $poIds[$index4]['unit_price'];
 
                         // Update inventory
                         DB::statement("UPDATE inventories SET unit_price = ? WHERE product_material_id = ?", [$unitPrice, $productMaterialId]);
