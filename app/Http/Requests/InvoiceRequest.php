@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\InvoiceNumberUnique;
 use Dingo\Api\Http\FormRequest;
 
 class InvoiceRequest extends FormRequest
@@ -23,12 +24,17 @@ class InvoiceRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
+            'invoice_number' => ['required', new InvoiceNumberUnique($this->outlet_id)],
             'order_id' => 'nullable|exists:orders,id',
             'invoice_date' => 'required|date',
             'due_date' => 'nullable|date|after:invoice_date',
             'total' => 'nullable',
         ];
+        if ($this->route()[2] != null) {
+            $rules['invoice_number'] = 'required|unique:invoices,invoice_number,' . $this->route()[2]['id'] . ',id,deleted_at,NULL';
+        }
+        return $rules;
     }
 
     public function messages()
@@ -50,5 +56,4 @@ class InvoiceRequest extends FormRequest
             'total' => 'Total',
         ];
     }
-
 }

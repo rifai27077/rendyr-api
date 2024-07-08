@@ -35,6 +35,7 @@ class CreateOrdersTable extends Migration
             $table->string('code');
             $table->integer('number')->nullable();
             $table->dateTime('transaction_date');
+            $table->date('due_date')->nullable();
             $table->string('user_name')->nullable();
             $table->integer('is_customer_member')->default(0);
             $table->string('customer_type_name');
