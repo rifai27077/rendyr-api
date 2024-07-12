@@ -104,7 +104,11 @@ class InvoiceController extends Controller
     // get detailed data
     public function getDetailedData(Request $req, $id)
     {
-        $data = Invoice::with('order.orderDetails')->with('order.orderDetails.product')->find($id);
+        $data = Invoice::with(
+            'order.orderDetails',
+            'order.orderDetails.product'
+        )
+            ->find($id);
         if (!$data)
             return response()->make('', 204);
         $data->status = $data->status == Constant::$INVOICE_UNPAID ? 'Belum lunas' : 'Lunas';
@@ -191,7 +195,7 @@ class InvoiceController extends Controller
                 $order->workstate_id = 15;
                 $order->workstate_name = 'Batal';
                 $order->save();
-            }            
+            }
             // restore stock
             $orderDetails = OrderDetail::where('order_id', $invoice->order_id)->get();
             foreach ($orderDetails as $value) {

@@ -263,7 +263,7 @@ class SellingReportHelper
     {
         if (!$data)
             $data = ClosingReport::where('outlet_id', $outletId)
-                ->whereDate('time_open', Carbon::now()->format('Y-m-d'))->orderBy('created_at', 'DESC')->first();
+                ->whereDate('time_open', Carbon::now()->format('Y-m-d'))->orderBy('time_open', 'DESC')->first();
         if (!$data)
             return null;
         $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();

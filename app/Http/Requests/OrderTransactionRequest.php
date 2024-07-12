@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\OrderCodeUnique;
 use Dingo\Api\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,8 +25,9 @@ class OrderTransactionRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'quotation_id' => 'nullable|exists:quotations,id',
+            'sale_order_number' => ['required', new OrderCodeUnique($this->outlet_id)],
             'customer_id' => 'required|exists:customers,id',
             'user_id' => 'required|exists:users,id',
             'address' => 'required',
@@ -34,6 +36,10 @@ class OrderTransactionRequest extends FormRequest
             'shipping_fee' => 'nullable',
             'payment_method_id' => Rule::requiredIf($this->payment_method == 2)
         ];
+        if ($this->route()[2] != null) {
+            $rules['sale_order_number'] = 'required|unique:orders,code,' . $this->route()[2]['id'] . ',id,deleted_at,NULL';
+        }
+        return $rules;
     }
 
     public function messages()
@@ -48,6 +54,7 @@ class OrderTransactionRequest extends FormRequest
     {
         return [
             'payment_method_id' => 'Metode pembayaran',
+            'sale_order_number' => 'Nomor Sales Order',
             'quotation_id' => 'Quotation',
             'customer_id' => 'Pelanggan',
             'items' => 'Item',
@@ -57,5 +64,4 @@ class OrderTransactionRequest extends FormRequest
             'shipping_fee' => 'Ongkos kirim'
         ];
     }
-
 }
