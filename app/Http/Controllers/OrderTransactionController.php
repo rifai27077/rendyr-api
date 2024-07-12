@@ -132,7 +132,7 @@ class OrderTransactionController extends Controller
             $order->customer_type_name = $req->customer_type_name;
             $order->code = $req->sale_order_number;
             $order->transaction_date = $req->transaction_date;
-            // $order->due_date = $req->due_date;
+            $order->due_date = $req->due_date;
             $order->source_input = 1;
             $order->total_amount = $req->total_amount;
             $order->surcharge_name = $req->surcharge_name ?? '';
@@ -236,7 +236,7 @@ class OrderTransactionController extends Controller
             $order->final_amount = $req->final_amount;
             $order->final_amount_after_quote = $req->final_amount;
             $order->transaction_date = $req->transaction_date;
-            // $order->due_date = $req->due_date;
+            $order->due_date = $req->due_date;
             $order->description = $req->has('description') ? $req->description : '';
             if ($req->payment_method == 2) {
                 $order->payment_method_id = $req->payment_method_id;

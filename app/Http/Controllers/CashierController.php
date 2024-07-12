@@ -16,8 +16,6 @@ use App\Models\Membership;
 use App\Models\ReferalCode;
 use Illuminate\Support\Facades\DB;
 
-use function PHPUnit\Framework\isNan;
-
 class CashierController extends Controller
 {
 
@@ -185,9 +183,10 @@ class CashierController extends Controller
             if ($req->has('custom_date') && $req->custom_date != '') {
                 $time = date('H:i:s');
                 $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
-            } else {
+            } else
                 $order->transaction_date = date("Y-m-d H:i:s");
-            }
+            if ($req->has('due_date'))
+                $order->due_date = $req->due_date;
             if ($req->has('is_customer_member'))
                 $order->is_customer_member = $req->is_customer_member;
             $order->customer_type_name = $req->customer_type_name;
@@ -292,9 +291,10 @@ class CashierController extends Controller
             if ($req->has('custom_date') && $req->custom_date != '') {
                 $time = date('H:i:s');
                 $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
-            } else {
+            } else
                 $order->transaction_date = date("Y-m-d H:i:s");
-            }
+            if ($req->has('due_date'))
+                $order->due_date = $req->due_date;
             if ($req->has('is_customer_member'))
                 $order->is_customer_member = $req->is_customer_member;
             $order->customer_type_name = $req->customer_type_name;
@@ -392,6 +392,8 @@ class CashierController extends Controller
             if ($req->has('order_number') &&  $req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
                 $order->number = $req->order_number;
             $order->transaction_date = date("Y-m-d H:i:s");
+            if ($req->has('due_date'))
+                $order->due_date = $req->due_date;
             if ($req->has('is_customer_member'))
                 $order->is_customer_member = $req->is_customer_member;
             $order->customer_type_name = $req->customer_type_name;
@@ -475,6 +477,8 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
             $order->transaction_date = date("Y-m-d H:i:s");
+            if ($req->has('due_date'))
+                $order->due_date = $req->due_date;
             if ($req->has('is_customer_member'))
                 $order->is_customer_member = $req->is_customer_member;
             $order->customer_type_name = $req->customer_type_name;
