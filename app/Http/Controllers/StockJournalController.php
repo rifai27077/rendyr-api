@@ -22,7 +22,7 @@ class StockJournalController extends Controller
             if (!$data)
                 return response()->make('', 204);
             $totalPrice = str_replace(['.', ','], ['', ''], $req->total_price);
-            $data->quantity = $req->quantity;
+            $data->quantity = str_replace(['.', ','], ['', ''], $req->quantity);
             $data->description = $req->description;
             if ($req->source_ref == Constant::$REF_STOCK_IN) {
                 // update stock journal                
