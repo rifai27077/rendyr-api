@@ -20,10 +20,10 @@ class ClosingReportController extends Controller
         return DataTables::eloquent($data)
             ->addIndexColumn()
             ->addColumn('time_open', function ($data) {
-                return Carbon::parse($data->time_open)->format('m-d-Y H:i');
+                return Carbon::parse($data->time_open)->format('d-m-Y H:i');
             })
             ->addColumn('time_close', function ($data) {
-                return Carbon::parse($data->time_close)->format('m-d-Y H:i');
+                return Carbon::parse($data->time_close)->format('d-m-Y H:i');
             })
             ->editColumn('starting_cash', function ($data) {
                 return 'Rp ' . number_format($data->starting_cash);

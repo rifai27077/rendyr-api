@@ -354,7 +354,7 @@ class ReportVarianceController extends Controller
             order_details.tax_amount                             as tax_amount,
             sum(order_details.final_amount)                      as total_amount,
             sum(order_details.final_amount_after_quote)          as total_amount_after_quote,
-            order_details.total_amount                           as total,
+            order_details.amount                                 as total,
             order_details.is_quote                               as is_quote,
             sum(order_details.quantity)                          as quantity')
                 ->where('orders.outlet_id', $req->id)
@@ -494,7 +494,6 @@ class ReportVarianceController extends Controller
                     order_details.tax_amount  as tax_amount,
                     product_categories.name     as product_category_name,
                     order_details.product_variance_id   as variance,
-
                     (order_details.total_amount / order_details.quantity) as amount,
                     order_details.final_amount_after_quote - (order_details.commission_amount*order_details.quantity) as total_amount,
                     order_details.quantity as quantity')
