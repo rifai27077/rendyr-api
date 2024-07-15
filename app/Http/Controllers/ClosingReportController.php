@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClosingReport;
-use App\Models\Outlet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Yajra\DataTables\Facades\DataTables;
