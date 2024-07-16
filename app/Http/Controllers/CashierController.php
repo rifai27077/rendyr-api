@@ -185,7 +185,7 @@ class CashierController extends Controller
                 $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
             } else
                 $order->transaction_date = date("Y-m-d H:i:s");
-            if ($req->has('due_date'))
+            if ($req->has('due_date') && $req->due_date != '')
                 $order->due_date = $req->due_date;
             if ($req->has('is_customer_member'))
                 $order->is_customer_member = $req->is_customer_member;
@@ -293,7 +293,7 @@ class CashierController extends Controller
                 $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
             } else
                 $order->transaction_date = date("Y-m-d H:i:s");
-            if ($req->has('due_date'))
+            if ($req->has('due_date') && $req->due_date != '')
                 $order->due_date = $req->due_date;
             if ($req->has('is_customer_member'))
                 $order->is_customer_member = $req->is_customer_member;
@@ -392,7 +392,7 @@ class CashierController extends Controller
             if ($req->has('order_number') &&  $req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
                 $order->number = $req->order_number;
             $order->transaction_date = date("Y-m-d H:i:s");
-            if ($req->has('due_date'))
+            if ($req->has('due_date') && $req->due_date != '')
                 $order->due_date = $req->due_date;
             if ($req->has('is_customer_member'))
                 $order->is_customer_member = $req->is_customer_member;
@@ -477,7 +477,7 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
             $order->transaction_date = date("Y-m-d H:i:s");
-            if ($req->has('due_date'))
+            if ($req->has('due_date') && $req->due_date != '')
                 $order->due_date = $req->due_date;
             if ($req->has('is_customer_member'))
                 $order->is_customer_member = $req->is_customer_member;
