@@ -694,11 +694,6 @@ class ProductController extends Controller
         });
     }
 
-    public function checkImportProduct(ImportProductRequest $req)
-    {
-        $file = $req->file('file');
-    }
-
     public function newImport(ImportProductRequest $req)
     {
         $file = $req->file('file');
@@ -1049,8 +1044,7 @@ class ProductController extends Controller
                     ->get()
                     ->sortBy('id');
             });
-            return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
-                $newProducts = [];
+            return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {                
                 foreach ($rows as $row) {
                     $isMaintainStock = 0;
                     $allowQuotePrice = 0;
@@ -1073,36 +1067,30 @@ class ProductController extends Controller
                     $uom = $findUoms->first(function ($item) use ($row) {
                         return (strtolower($item['name']) == strtolower($row['satuan']) || strtolower($item['description']) == strtolower($row['satuan']));
                     });
-
                     Product::where([
                         'id' => $row['id'],
                         'outlet_id' => $req->outlet_id
-                    ])->update(
-                        [
-                            'name' => $row['nama'],
-                            'outlet_id' => $req->outlet_id,
-                            'product_category_id' => $productCategory->id ?? $newProductCategory->id,
-                            'sales_price' => $sanitizedPrice,
-                            'image' => $this->defaultFilePath,
-                            'code' => array_key_exists('barcode', $row) ? $row['barcode'] : '',
-                            'is_service' => 0,
-                            'uom_id' => $uom->id ?? Constant::$UOM_ID,
-                            'uom_name' => $uom->name ?? Constant::$UOM_NAME,
-                            'selling_type_id' => 1,
-                            'is_sales' => 1,
-                            'is_bundle' => 0,
-                            'is_retail' => 1,
-                            'maintain_stock' => $isMaintainStock,
-                            'allow_quote_price' => $allowQuotePrice,
-                            'allow_quote_quantity' => $allowQuoteQuantity,
-                            'description' => 'ditambahkan melalui import file',
-                            'brand_name' => array_key_exists('merk', $row) ? $row['merk'] : '',
-                            // 'created_at' => Carbon::now(),
-                            // 'updated_at' => Carbon::now()
-                        ]
-                    );
+                    ])->update([
+                        'name' => $row['nama'],
+                        'outlet_id' => $req->outlet_id,
+                        'product_category_id' => $productCategory->id ?? $newProductCategory->id,
+                        'sales_price' => $sanitizedPrice,
+                        'code' => array_key_exists('barcode', $row) ? $row['barcode'] : '',
+                        'is_service' => 0,
+                        'uom_id' => $uom->id ?? Constant::$UOM_ID,
+                        'uom_name' => $uom->name ?? Constant::$UOM_NAME,
+                        'selling_type_id' => 1,
+                        'is_sales' => 1,
+                        'is_bundle' => 0,
+                        'is_retail' => 1,
+                        'maintain_stock' => $isMaintainStock,
+                        'allow_quote_price' => $allowQuotePrice,
+                        'allow_quote_quantity' => $allowQuoteQuantity,
+                        'description' => 'ditambahkan melalui import file',
+                        'brand_name' => array_key_exists('merk', $row) ? $row['merk'] : '',
+                        'updated_at' => Carbon::now()
+                    ]);
                 }
-
                 return response()->json([]);
             });
         }
