@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\OrderDetailsExport;
 use App\Helpers\CashierHelper;
 use App\Models\Order;
 use App\Models\OrderDetail;
@@ -11,8 +12,10 @@ use App\Models\Workstate;
 use App\Helpers\ProductHelper;
 use App\Http\Requests\OrderTransactionRequest;
 use App\Models\PaymentMethod;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use Yajra\DataTables\Facades\DataTables;
 
 class OrderTransactionController extends Controller
@@ -21,10 +24,18 @@ class OrderTransactionController extends Controller
     // datatable
     public function index(Request $req)
     {
-        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = Order::with('customer')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        // filter source
+        if ($req->has('sourceInput') && $req->sourceInput != '') {
+            if ($req->sourceInput == 1)
+                $data = $data->where('source_input', 1);
+            else
+                $data = $data->whereNull('source_input');
+        }
         // filter date
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+            $data = $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
         return DataTables::eloquent($data
             ->orderBy('workstate_id', 'ASC')
@@ -73,6 +84,12 @@ class OrderTransactionController extends Controller
                 $query->orderBy('workstate_name', $order);
             })
             ->make(true);
+    }
+
+    public function export($startDate, $endDate, Request $req)
+    {
+        $fileName = "kasair-sales-order-" . Carbon::now()->format('d-m-Y') . ".xlsx";
+        return Excel::download(new OrderDetailsExport($startDate, $endDate, $req->outlet_id), $fileName);
     }
 
     // generate number
