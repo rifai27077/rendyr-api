@@ -1,4 +1,11 @@
-image: composer:latest
+image: alpine:latest
+
+before_script:
+  - apk update
+  - apk add --no-cache php php-phar php-openssl php-mbstring php-json php-dom php-tokenizer php-xml php-xmlwriter php-ctype php-fileinfo php-iconv php-session
+  - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+  - php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+  - php -r "unlink('composer-setup.php');"
 
 stages:
   - install
