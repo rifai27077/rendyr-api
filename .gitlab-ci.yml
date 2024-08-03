@@ -5,7 +5,7 @@ stages:
   - deploy
 
 before_script:
-  - sudo apt-get update
+  - apt-get update
 
 install_dependencies:
   stage: install
