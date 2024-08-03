@@ -4,9 +4,6 @@ stages:
   - install
   - deploy
 
-before_script:
-  - apt-get update
-
 install_dependencies:
   stage: install
   script:
