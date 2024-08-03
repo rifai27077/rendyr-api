@@ -23,12 +23,7 @@ install_dependencies:
 deploy_staging:
   stage: deploy
   script:
-    - echo "Deploying to staging ..."
-    - mkdir -p ~/.ssh
-    - echo "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H 103.65.237.218 >> ~/.ssh/known_hosts
-    - rsync -avz --delete --exclude '.git' -e "ssh -i ~/.ssh/id_rsa" . root@103.65.237.218:/www/wwwroot/apiv2-staging.kasair.id
+    - echo "Deploying to staging ..."    
   dependencies:
     - install_dependencies
   only:
@@ -38,10 +33,5 @@ deploy_main:
   stage: deploy
   script:
     - echo "Deploying to production ..."
-    - mkdir -p ~/.ssh
-    - echo "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H 103.65.237.218 >> ~/.ssh/known_hosts
-    - rsync -avz --delete --exclude '.git' -e "ssh -i ~/.ssh/id_rsa" . root@103.65.237.218:/www/wwwroot/apiv2.kasair.id
   only:
     - main
