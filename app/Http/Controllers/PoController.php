@@ -589,7 +589,7 @@ class PoController extends Controller
                 ->addColumn('unit_price', function ($data) {
                     return 'Rp ' . number_format($data->unit_price);
                 })
-                ->editColumn('dates', function ($data) {
+                ->addColumn('dates', function ($data) {
                     return date('d-m-Y', strtotime($data->transaction_date ?? $data->created_at));
                 })
                 ->editColumn('quantity', function ($data) {

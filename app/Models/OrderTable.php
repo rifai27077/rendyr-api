@@ -35,7 +35,7 @@ class OrderTable extends Model
 
     public function table()
     {
-        return $this->belongsTo(Tables::class, 'table_id');
+        return $this->belongsTo(Tables::class, 'table_id')->withTrashed();
     }
 
     // Has

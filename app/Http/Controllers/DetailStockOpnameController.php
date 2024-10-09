@@ -23,7 +23,7 @@ class DetailStockOpnameController extends Controller
             'checking_stock' => 'required|numeric',
             'difference_stock' => 'required|numeric',
             'description' => 'nullable'
-        ],[
+        ], [
             'required' => 'Kolom :attribute tidak boleh kosong',
             'min' => 'Kolom :attribute minimal 3 digit',
             'numeric' => 'Kolom :attribute harus berupa angka',
@@ -47,44 +47,42 @@ class DetailStockOpnameController extends Controller
             $data = DetailStockOpname::with('product');
             return DataTables::of($data->get())
                 ->addIndexColumn()
-                ->addColumn('action', function($data) use($req) {
+                ->addColumn('action', function ($data) use ($req) {
                     $url = 'stock-opname';
                     $outlet_id = $req->outlet_id;
                     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
                 })
-                ->addColumn('product_name', function($data) use($req) {
+                ->addColumn('product_name', function ($data) use ($req) {
                     $name = $data->product->productMaterial->name;
                     return $name;
                 })
-                ->addColumn('uom', function($data) use($req) {
+                ->addColumn('uom', function ($data) use ($req) {
                     return $data->product->uom->name;
                 })
-                ->addColumn('current_stock', function($data) use($req) {
+                ->addColumn('current_stock', function ($data) use ($req) {
                     $current = $data->current_stock;
                     return $current;
                 })
-                ->addColumn('checking_stock', function($data) use($req) {
+                ->addColumn('checking_stock', function ($data) use ($req) {
                     return $data->checking_stock;
                 })
-                ->addColumn('difference_stock', function($data) use($req) {
+                ->addColumn('difference_stock', function ($data) use ($req) {
                     return $data->difference_stock;
                 })
 
                 // ->addColumn('description', function($data) use($req) {
                 //     return $data->description;
                 // })
-                ->editColumn('checking_date', function($data) {
+                ->editColumn('checking_date', function ($data) {
                     return date('d-m-Y', strtotime($data->checking_date));
                 })
 
                 ->rawColumns(['action'])
                 ->make(true);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -99,16 +97,15 @@ class DetailStockOpnameController extends Controller
 
             // Return JSON
             return response()->json($data);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
-    public function getSummary(Request $req,$id){
+    public function getSummary(Request $req, $id)
+    {
 
         $stock = StockOpname::find($id);
 
@@ -122,13 +119,13 @@ class DetailStockOpnameController extends Controller
         $data = $data->get();
 
         $amount = 0;
-        $qtyPlus = 0 ;
-        $qtyMinus = 0 ;
-        for ($i=0; $i < count($data) ; $i++) {
-            if($data[$i]->difference_stock < 0){
-                $amount = $amount + ($data[$i]->sale_price*abs($data[$i]->difference_stock));
+        $qtyPlus = 0;
+        $qtyMinus = 0;
+        for ($i = 0; $i < count($data); $i++) {
+            if ($data[$i]->difference_stock < 0) {
+                $amount = $amount + ($data[$i]->sale_price * abs($data[$i]->difference_stock));
                 $qtyMinus = $qtyMinus + $data[$i]->difference_stock;
-            }else{
+            } else {
                 $qtyPlus = $qtyPlus + $data[$i]->difference_stock;
             }
         }
@@ -180,12 +177,11 @@ class DetailStockOpnameController extends Controller
                 ['outlet_id', $req->outlet_id]
             ])->get();
 
-            for ($a=0; $a < count($data) ; $a++) {
+            for ($a = 0; $a < count($data); $a++) {
                 $data[$a]->product_name = $data[$a]->product->productMaterial->name;
                 $data[$a]->uom_name = $data[$a]->product->uom->name;
                 $data[$a]->display_sale_price = number_format($data[$a]->sale_price);
-                $data[$a]->loss_sale =  number_format($data[$a]->sale_price* $data[$a]->difference_stock);
-
+                $data[$a]->loss_sale =  number_format($data[$a]->sale_price * $data[$a]->difference_stock);
             }
             // dd($data->product->productMaterial->name);
 
@@ -211,13 +207,13 @@ class DetailStockOpnameController extends Controller
                 ['outlet_id', $req->outlet_id]
             ])->get();
 
-            for ($a=0; $a < count($data) ; $a++) {
+            for ($a = 0; $a < count($data); $a++) {
                 $data[$a]->product_name = $data[$a]->product->productMaterial->name;
                 $data[$a]->uom_name = $data[$a]->product->uom->name;
                 $data[$a]->display_sale_price = number_format($data[$a]->sale_price);
-                if($data[$a]->difference_stock < 0){
-                    $data[$a]->loss_sale =  number_format($data[$a]->sale_price* $data[$a]->difference_stock);
-                }else{
+                if ($data[$a]->difference_stock < 0) {
+                    $data[$a]->loss_sale =  number_format($data[$a]->sale_price * $data[$a]->difference_stock);
+                } else {
                     $data[$a]->loss_sale = 0;
                 }
             }
@@ -252,49 +248,52 @@ class DetailStockOpnameController extends Controller
             // dd($req->outlet_id);
 
             return DataTables::of($data->get())
-            ->addIndexColumn()
+                ->addIndexColumn()
 
-            // ->addColumn('action', function($data) use($req) {
-            //     $url = 'stock-opname';
-            //     $outlet_id = $req->outlet_id;
-            //     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
-            // })
-            ->addColumn('product_name', function($data) use($req) {
-                // dd($data->product->productMaterial->name);
-                $name = $data->product->productMaterial->name;
-                return $name;
-            })
-            ->addColumn('uom', function($data) use($req) {
-                return $data->product->uom->name;
-            })
-            ->addColumn('current_stock', function($data) use($req) {
-                $current = $data->current_stock;
-                return $current;
-            })
-            ->addColumn('checking_stock', function($data) use($req) {
-                return $data->checking_stock;
-            })
-            ->addColumn('difference_stock', function($data) use($req) {
-                return $data->difference_stock;
-            })
-            ->addColumn('sale_price', function($data) use($req) {
-                return number_format($data->sale_price);
-            })
-            ->addColumn('loss_sale', function($data) use($req) {
+                // ->addColumn('action', function($data) use($req) {
+                //     $url = 'stock-opname';
+                //     $outlet_id = $req->outlet_id;
+                //     return view('component.action_column', compact('data', 'url', 'outlet_id'))->render();
+                // })
+                ->addColumn('product_name', function ($data) {
+                    $name = "-";
+                    $product = $data->product;
+                    if ($product) {
+                        if ($product->productMaterial)
+                            $name = $product->productMaterial->name ?? "";
+                    }
+                    return $name;
+                })
+                ->addColumn('uom', function ($data) use ($req) {
+                    return $data->product->uom->name;
+                })
+                ->addColumn('current_stock', function ($data) use ($req) {
+                    $current = $data->current_stock;
+                    return $current;
+                })
+                ->addColumn('checking_stock', function ($data) use ($req) {
+                    return $data->checking_stock;
+                })
+                ->addColumn('difference_stock', function ($data) use ($req) {
+                    return $data->difference_stock;
+                })
+                ->addColumn('sale_price', function ($data) use ($req) {
+                    return number_format($data->sale_price);
+                })
+                ->addColumn('loss_sale', function ($data) use ($req) {
 
-                return number_format($data->sale_price* $data->difference_stock);
+                    return number_format($data->sale_price * $data->difference_stock);
+                })
 
-            })
+                // ->addColumn('description', function($data) use($req) {
+                //     return $data->description;
+                // })
+                ->editColumn('checking_date', function ($data) {
+                    return date('d-m-Y', strtotime($data->checking_date));
+                })
 
-            // ->addColumn('description', function($data) use($req) {
-            //     return $data->description;
-            // })
-            ->editColumn('checking_date', function($data) {
-                return date('d-m-Y', strtotime($data->checking_date));
-            })
-
-            ->rawColumns(['action'])
-            ->make(true);
+                ->rawColumns(['action'])
+                ->make(true);
 
             // Return JSON
             // return response()->json($data);
@@ -322,7 +321,7 @@ class DetailStockOpnameController extends Controller
         try {
 
             // Query Insert Data
-            $productMaterial = Inventory::where('id',$req->inventory_id)->with('productMaterial')->first();
+            $productMaterial = Inventory::where('id', $req->inventory_id)->with('productMaterial')->first();
             $productData = new DetailStockOpname;
             $productData->outlet_id = $req->outlet_id;
             $productData->stock_opname_id = $req->stock_opname_id;
@@ -342,12 +341,10 @@ class DetailStockOpnameController extends Controller
                 'id' => $productData->id,
                 'name' => $productData->name
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 
@@ -368,7 +365,7 @@ class DetailStockOpnameController extends Controller
         try {
 
             // Query Update Data
-            $productMaterial = Inventory::where('id',$req->inventory_id)->with('productMaterial')->first();
+            $productMaterial = Inventory::where('id', $req->inventory_id)->with('productMaterial')->first();
 
             $productData = DetailStockOpname::find($id);
             $productData->outlet_id = $productData->outlet_id;
@@ -390,12 +387,10 @@ class DetailStockOpnameController extends Controller
                 'message' => 'Berhasil Mengubah Data!',
                 'id' => $productData->id
             ]);
-
         } catch (\Exception $e) {
 
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
-
         }
     }
 

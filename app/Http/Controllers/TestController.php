@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\AlatWaHelper;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 
@@ -10,7 +11,7 @@ class TestController extends Controller
 {
     public function index()
     {
-        return response()->json('Test');
+        return response()->json('Test');        
     }
 
     public function testSendWaAfterRegister($outlet_id)
@@ -35,5 +36,5 @@ class TestController extends Controller
     {
         $pinOutlet = Crypt::encrypt($req->new_password);
         return response()->json($pinOutlet);
-    }
+    }    
 }

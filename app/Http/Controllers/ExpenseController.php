@@ -40,7 +40,7 @@ class ExpenseController extends Controller
                 return $fund_resource;
             })
             ->editColumn('expense_date', function ($data) {
-                return date('d-m-Y', strtotime($data->created_at));
+                return date('d-m-Y', strtotime($data->expense_date));
             })
             ->editColumn('amount', function ($data) {
                 return 'Rp ' . number_format($data->amount, 0, null, '.');

@@ -898,33 +898,33 @@ class ProductController extends Controller
                     }
                 }
 
-                Po::insert($newPo);
-                $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')->where('outlet_id', $req->outlet_id)
-                    ->orderBy('id', 'desc')
-                    ->limit(count($rows))
-                    ->lockForUpdate()
-                    ->get()
-                    ->sortBy('id');
-
-                $newStockJournal = [];
-                foreach ($rows as $index => $row) {
-                    array_push($newStockJournal, [
-                        'outlet_id' => $req->outlet_id,
-                        'product_material_id' => $poIds[$index]['product_material_id'],
-                        'source_ref' => 0,
-                        'reference_id' => $poIds[$index]['id'],
-                        'quantity' => $poIds[$index]['quantity'],
-                        'unit_price' => $poIds[$index]['unit_price'],
-                        'description' => 'Pembelian',
-                        'in_out' => 0,
-                        'transaction_date' => Carbon::now(),
-                        'created_at' => Carbon::now(),
-                        'updated_at' => Carbon::now()
-                    ]);
+                if (count($newPo) > 0) {
+                    Po::insert($newPo);
+                    $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')->where('outlet_id', $req->outlet_id)
+                        ->orderBy('id', 'desc')
+                        ->limit(count($rows))
+                        ->lockForUpdate()
+                        ->get()
+                        ->sortBy('id');
+                    $newStockJournal = [];
+                    foreach ($rows as $index => $row) {
+                        array_push($newStockJournal, [
+                            'outlet_id' => $req->outlet_id,
+                            'product_material_id' => $poIds[$index]['product_material_id'],
+                            'source_ref' => 0,
+                            'reference_id' => $poIds[$index]['id'],
+                            'quantity' => $poIds[$index]['quantity'],
+                            'unit_price' => $poIds[$index]['unit_price'],
+                            'description' => 'Pembelian',
+                            'in_out' => 0,
+                            'transaction_date' => Carbon::now(),
+                            'created_at' => Carbon::now(),
+                            'updated_at' => Carbon::now()
+                        ]);
+                    }
+                    // Insert Stock Journal
+                    $newStockJournal = StockJournal::insert($newStockJournal);
                 }
-
-                // Insert Stock Journal
-                $newStockJournal = StockJournal::insert($newStockJournal);
 
                 // foreach ($newPo as $index4 => $row) {
                 //     if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
@@ -1044,7 +1044,7 @@ class ProductController extends Controller
                     ->get()
                     ->sortBy('id');
             });
-            return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {                
+            return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
                 foreach ($rows as $row) {
                     $isMaintainStock = 0;
                     $allowQuotePrice = 0;
@@ -1076,13 +1076,10 @@ class ProductController extends Controller
                         'product_category_id' => $productCategory->id ?? $newProductCategory->id,
                         'sales_price' => $sanitizedPrice,
                         'code' => array_key_exists('barcode', $row) ? $row['barcode'] : '',
-                        'is_service' => 0,
                         'uom_id' => $uom->id ?? Constant::$UOM_ID,
                         'uom_name' => $uom->name ?? Constant::$UOM_NAME,
                         'selling_type_id' => 1,
                         'is_sales' => 1,
-                        'is_bundle' => 0,
-                        'is_retail' => 1,
                         'maintain_stock' => $isMaintainStock,
                         'allow_quote_price' => $allowQuotePrice,
                         'allow_quote_quantity' => $allowQuoteQuantity,
@@ -1136,7 +1133,7 @@ class ProductController extends Controller
             $product->code = $req->has('code') ? $req->code : '';
             $product->brand_name = $req->has('brand_name') ? $req->brand_name : '';
             $product->name = $req->name;
-            $product->is_bundle = $req->has('is_bundle') ? $req->is_bundle : $product->is_bundle;
+            // $product->is_bundle = $req->has('is_bundle') ? $req->is_bundle : $product->is_bundle;
             $product->allow_quote_price = $req->has('allow_quote_price') ? $req->allow_quote_price : $product->allow_quote_price;
             $product->allow_quote_quantity = $req->has('allow_quote_quantity') ? $req->allow_quote_quantity : $product->allow_quote_quantity;
             $maintain_stock = $req->has('maintain_stock') ? $req->maintain_stock : 0;
@@ -1175,14 +1172,16 @@ class ProductController extends Controller
             }
             // Update Parent Product Bundle
             if ($product->contentProductBundle) {
-                $parentProduct = Product::find($product->contentProductBundle->parentProduct->id);
-                if ($parentProduct->maintain_stock == 0) {
-                    $parentProduct->maintain_stock = $product->maintain_stock;
+                if ($product->contentProductBundle->parentProduct) {
+                    $parentProduct = Product::find($product->contentProductBundle->parentProduct->id);
+                    if ($parentProduct->maintain_stock == 0) {
+                        $parentProduct->maintain_stock = $product->maintain_stock;
+                    }
+                    $parentProduct->save();
                 }
-                $parentProduct->save();
             }
             // Delete Old ProductXBundle
-            ProductXBundle::where('parent_product_id', $id)->forceDelete();
+            ProductXBundle::where('parent_product_id', $id)->delete();
             if ($product->is_bundle == 1) {
                 // Insert ProductXBundle
                 $bundleData = json_decode($req->bundle_data, true);
@@ -1226,7 +1225,7 @@ class ProductController extends Controller
             }
             // delete bundle relation
             if ($product->is_bundle == 1) {
-                ProductXBundle::where('parent_product_id', $product->id)->forceDelete();
+                ProductXBundle::where('parent_product_id', $product->id)->delete();
             }
             // delete material relation
             if ($productXProductMaterial->count() != 0) {

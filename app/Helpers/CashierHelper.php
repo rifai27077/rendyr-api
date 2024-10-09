@@ -36,25 +36,34 @@ class CashierHelper
     public static function storeOrderTable($data, $orderId, $outletId, $purpose, $selfService = false)
     {
         if (Util::checkJSON($data))
-            $data = json_decode($data, true);
+            $data = json_decode($data, true);        
         if ($data == "null" || empty($data)) {
             if (!$selfService)
                 Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
             return;
         }
-        // delete previous table usage
-        if ($purpose == 'update' || $purpose == 'checkoutSavedOrder') {
+        if ($purpose == 'save' || $purpose == 'checkout') {
+            // store table usage
+            CashierHelper::storeTableUsage($data, $orderId, $purpose);
+        } else {
+            // delete previous table usage
             $orderTable = OrderTable::select('id', 'order_id', 'table_id')->where('order_id', $orderId);
-            $tableIds = $orderTable->get()->pluck('table_id');
+            $tableIds = $orderTable->get()->pluck('table_id');            
             if (count($tableIds) > 0)
                 DB::table('tables')
                     ->whereIn('id', $tableIds)
                     ->update(['is_available' => 1]);
             $orderTable->delete();
+            // store table usage
+            CashierHelper::storeTableUsage($data, $orderId, $purpose);
         }
-        // store table usage
+    }
+
+    private static function storeTableUsage($data, $orderId, $purpose)
+    {
         $data = collect($data);
-        Tables::whereIn('id', $data->pluck('table_id'))->update(['is_available' => 0]);
+        if ($purpose == 'save' || $purpose == 'update')
+            Tables::whereIn('id', $data->pluck('table_id'))->update(['is_available' => 0]);
         $data = $data->transform(function ($item) use ($orderId) {
             $item['order_id'] = $orderId;
             $item['people_number'] = $item['capacity'];

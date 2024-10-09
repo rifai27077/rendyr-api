@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Yajra\DataTables\DataTables;
 use App\Http\Requests\MembershipTypeRequest;
+use Yajra\DataTables\Facades\DataTables;
 use App\Models\Membership;
 use App\Models\MembershipType;
 
@@ -140,6 +140,7 @@ class MembershipTypeController extends Controller
         $item = MembershipType::find($id);
         if (!$item)
             return response()->make('', 204);
+        Membership::where('membership_type_id', $id)->delete();
         $item->delete();
         // response
         return response()->json([
