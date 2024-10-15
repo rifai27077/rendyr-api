@@ -91,8 +91,6 @@ class ReportVarianceController extends Controller
     public function grossSalesCommission(Request $req)
     {
         try {
-            // Query Data
-
             //if 7 day
             if ($req->date_type == "days") {
                 $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
@@ -118,7 +116,6 @@ class ReportVarianceController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             } else if ($req->date_type == "custom") {
-
                 $dateStart = Carbon::parse($req->dateStart)
                     ->startOfDay()
                     ->toDateTimeString();
@@ -129,26 +126,14 @@ class ReportVarianceController extends Controller
             }
 
             $data = Order::selectRaw('
-                      sum(order_details.final_amount_after_quote - (order_details.commission_amount*order_details.quantity)) as total_amount')
+                      sum(order_details.final_amount_after_quote - (order_details.commission_amount * order_details.quantity) - order_details.tax_amount) as total_amount')
                 ->where('order_details.outlet_id', $req->outlet_id)
                 ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->get();
-            // $data = Order::selectRaw('
-            //           sum(order_details.total_amount - (order_details.commission_amount*order_details.quantity)) as total_amount')
-            //     ->where('order_details.outlet_id', $req->outlet_id)
-            //     ->whereBetween('order_details.created_at', [$dateStart, $dateEnd])
-            //     ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-            //     ->where('orders.workstate_id', 2)
-            //     ->get();
             return response()->json($data);
-
-            // Return JSON
-
         } catch (\Exception $e) {
-
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }

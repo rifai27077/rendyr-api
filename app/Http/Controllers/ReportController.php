@@ -162,114 +162,34 @@ class ReportController extends Controller
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-                // $last_capital = 0;
-                // $data = OrderDetail::Join('products', 'products.id', '=', 'order_details.product_id')
-                //     ->Join('orders', 'orders.id', '=', 'order_details.order_id')
-                //     ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-                //     ->where('orders.workstate_id', 2)
-                //     ->where('orders.outlet_id', $req->id)
-                //     ->where('orders.deleted_at', null)
-                //     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                //     ->get();
-
-                // foreach ($data as $key => $val) {
-                //     $last_capital = $last_capital + $val->product->productXProductMaterials->first()->productMaterial->inventory->unit_price ?? 0;
-                // }
-
-                // return response()->json($last_capital);
             }
             // if this month
             else if ($req->date_type == "thisMonth") {
                 $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
-
-                //     $data = DB::select("SELECT
-
-                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-
-
-                //   FROM order_details as o
-                //   LEFT JOIN products as p ON o.product_id = p.id
-                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-                //   ");
-
-                //     return response()->json($data);
             }
             // if last month
             else if ($req->date_type == "lastMonth") {
                 $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-                //     $data = DB::select("SELECT
-
-                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-
-
-                //   FROM order_details as o
-                //   LEFT JOIN products as p ON o.product_id = p.id
-                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-                //   ");
-
-                //     return response()->json($data);
             }
             // if this year
             else if ($req->date_type == "year") {
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-                //     $data = DB::select("SELECT
-
-                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-
-
-                //   FROM order_details as o
-                //   LEFT JOIN products as p ON o.product_id = p.id
-                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-                //   ");
-                //     return response()->json($data);
-
             } else if ($req->date_type == "custom") {
-
                 $dateStart = Carbon::parse($req->dateStart)
                     ->startOfDay()
                     ->toDateTimeString();
-
                 $dateEnd = Carbon::parse($req->dateEnd)
                     ->endOfDay()
                     ->toDateTimeString();
-
-                // $data = DB::select("SELECT
-
-                //     (IFNULL(p.sales_price,0)*SUM(IFNULL(o.quantity,0)))-(IFNULL(po.unit_price,0)*SUM(IFNULL(o.quantity,0))) as laba
-
-
-                //   FROM order_details as o
-                //   LEFT JOIN products as p ON o.product_id = p.id
-                //   LEFT JOIN product_categories as pc on pc.id = p.product_category_id
-                //   LEFT JOIN product_x_product_material as pxm on pxm.product_id = o.product_id
-                //   LEFT JOIN po ON po.product_material_id = pxm.product_material_id
-                //   LEFT JOIN suppliers as s ON s.id = po.supplier_id
-                //   WHERE (o.created_at BETWEEN  '$dateStart' AND '$dateEnd')  AND o.outlet_id = $req->outlet_id AND o.deleted_at = NULL
-                //   ");
-                // return response()->json($data);
             }
-
             $profit = 0;
-
-            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity, SUM(order_details.final_amount_after_quote) as final_after_quote')
+            $order = OrderDetail::selectRaw('
+                SUM(order_details.quantity) as sum_quantity,
+                SUM(order_details.final_amount_after_quote) as final_after_quote                
+            ')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
@@ -279,10 +199,13 @@ class ReportController extends Controller
                 ->orderBy('products.id')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
-
-            $data = OrderDetail::selectRaw('*, product_x_product_material.total_unit_price / product_x_product_material.quantity as unit_price')
+            $data = OrderDetail::selectRaw('
+                *,
+                SUM(order_details.quantity) as sum_quantity,
+                SUM(order_details.final_amount_after_quote) as final_after_quote,
+                (order_details.unit_amount / order_details.quantity) as unit_price
+            ')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
-                // ->Join('product_materials', 'product_materials.id', '=', 'product_x_product_material.product_material_id')
                 ->Join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->Join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
@@ -295,16 +218,11 @@ class ReportController extends Controller
                 ->get();
 
             foreach ($data as $key => $value) {
-
                 $data[$key]->sum_quantity = $order[$key]->sum_quantity;
-                $data[$key]->final_after_quote = $order[$key]->final_after_quote;
-                // dd($data);
-
+                $data[$key]->final_after_quote = $order[$key]->final_after_quote;                
                 // get supplier data
                 $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
                 $po = Po::where('product_material_id', $xMaterial->id)->get();
-
-
                 $arrSupplier = [];
                 foreach ($po as $i => $v) {
                     if ($v->supplier_id != null) {
@@ -312,18 +230,14 @@ class ReportController extends Controller
                         array_push($arrSupplier, $supplier->name);
                     }
                 }
-
                 $supplierName = implode(', ', $arrSupplier);
-
                 $data[$key]->supplier = $supplierName;
             }
 
             foreach ($data as $key => $value) {
-                $unit_price = intVal(round($value->unit_price));
-                // $income = $value->sales_price * $value->sum_quantity;
+                $unit_price = intVal($value->unit_price);
                 $income = $value->final_after_quote;
                 $modal =  $unit_price * $value->sum_quantity;
-
                 $profit += ($income - $modal);
             }
 
@@ -332,9 +246,6 @@ class ReportController extends Controller
             ];
 
             return $laba;
-
-            // Return JSON
-
         } catch (\Exception $e) {
 
             // Return Exception Message
@@ -945,7 +856,6 @@ class ReportController extends Controller
         try {
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
             if ($req->date_type == "custom") {
                 $dateStart = Carbon::parse($req->dateStart)
                     ->startOfDay()
@@ -978,7 +888,7 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
-            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity,SUM(order_details.final_amount_after_quote) as final_after_quote')
+            $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity, SUM(order_details.final_amount_after_quote) as final_after_quote')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
@@ -1005,12 +915,9 @@ class ReportController extends Controller
             foreach ($data as $key => $value) {
                 $data[$key]->sum_quantity = $order[$key]->sum_quantity;
                 $data[$key]->final_after_quote = $order[$key]->final_after_quote;
-
                 // get supplier data
                 $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
                 $po = Po::where('product_material_id', $xMaterial->product_material_id)->get();
-
-
                 $arrSupplier = [];
                 foreach ($po as $i => $v) {
                     if ($v->supplier_id != null) {
@@ -1018,9 +925,7 @@ class ReportController extends Controller
                         array_push($arrSupplier, $supplier->name);
                     }
                 }
-
                 $supplierName = implode(', ', $arrSupplier);
-
                 $data[$key]->supplier = $supplierName;
             }
             return DataTables::of($data)
@@ -1044,24 +949,23 @@ class ReportController extends Controller
                     return $data->sum_quantity;
                 })
                 ->addColumn('capital', function ($data) {
-                    $unit_price = intVal(round($data->unit_price));
+                    $unit_price = intVal($data->unit_price);
                     $modal =   number_format($unit_price * $data->sum_quantity);
                     return $modal;
                 })
                 ->addColumn('income', function ($data) {
                     $income = $data->final_after_quote;
-                    $omset =   number_format($income);
+                    $omset = number_format($income);
                     return $omset;
                 })
                 ->addColumn('profit', function ($data) {
-                    $unit_price = intVal(round($data->unit_price));
-                    $capital = $unit_price * $data->sum_quantity;
+                    $unit_price = intVal($data->unit_price);
                     $income = $data->final_after_quote;
-                    $laba =   number_format($income - $capital);
+                    $modal = $unit_price * $data->sum_quantity;
+                    $laba = number_format($income - $modal);
                     return $laba;
                 })
-                ->addColumn('is_quote', function ($data) {
-                    // dd($data->is_quote);
+                ->addColumn('is_quote', function ($data) {                    
                     if ($data->is_quote == 1) {
                         return "Transaksi Diquote";
                     } else {
