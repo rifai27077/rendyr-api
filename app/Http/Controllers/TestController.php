@@ -13,6 +13,33 @@ class TestController extends Controller
         return response()->json('Test');
     }
 
+    public function testSend()
+    {
+        $message = "lorem ipsum dolor sit amet, constecturer";
+        $header = array(
+            "Content-Type: application/json",
+            "Authorization: " . env("ALATWA_API_KEY")
+        );
+        $data = array(
+            "device" => env("ALATWA_DEVICE"),
+            "type" => "text",
+            "phone" => "6285173180492",
+            "message" => $message
+        );
+        $param_post = json_encode($data, JSON_PRETTY_PRINT);
+        $post = curl_init("https://app.alatwa.com/api/send/message/text");
+        curl_setopt($post, CURLOPT_HTTPHEADER, $header);
+        curl_setopt($post, CURLOPT_POST, 1);
+        curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
+        curl_setopt($post, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($post, CURLOPT_CONNECTTIMEOUT, 0);
+        curl_setopt($post, CURLOPT_TIMEOUT, 5);
+        $response = curl_exec($post);
+        curl_close($post);
+        return $response;
+        // dd($response);
+    }
+
     public function testSendWaAfterRegister($outlet_id)
     {
         $sendwa = AlatWaHelper::sendWaAfterRegister($outlet_id);
