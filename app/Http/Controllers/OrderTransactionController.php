@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\OrderDetailsExport;
 use App\Helpers\CashierHelper;
 use App\Models\Order;
 use App\Models\OrderDetail;
@@ -11,8 +12,10 @@ use App\Models\Workstate;
 use App\Helpers\ProductHelper;
 use App\Http\Requests\OrderTransactionRequest;
 use App\Models\PaymentMethod;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use Yajra\DataTables\Facades\DataTables;
 
 class OrderTransactionController extends Controller
@@ -21,10 +24,18 @@ class OrderTransactionController extends Controller
     // datatable
     public function index(Request $req)
     {
-        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = Order::with('customer')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        // filter source
+        if ($req->has('sourceInput') && $req->sourceInput != '') {
+            if ($req->sourceInput == 1)
+                $data = $data->where('source_input', 1);
+            else
+                $data = $data->whereNull('source_input');
+        }
         // filter date
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-            $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
+            $data = $data->whereBetween('transaction_date', [$req->startDate, $req->endDate]);
         }
         return DataTables::eloquent($data
             ->orderBy('workstate_id', 'ASC')
@@ -48,31 +59,37 @@ class OrderTransactionController extends Controller
             ->addColumn('has_invoice', function ($data) {
                 return $data->invoice;
             })
-            ->orderColumn('transaction_date', function($query, $order) {
+            ->orderColumn('transaction_date', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('transaction_date', $order);
             })
-            ->orderColumn('code', function($query, $order) {
+            ->orderColumn('code', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('code', $order);
             })
-            ->orderColumn('customer_name', function($query, $order) {
+            ->orderColumn('customer_name', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('customer_name', $order);
             })
-            ->orderColumn('final_amount', function($query, $order) {
+            ->orderColumn('final_amount', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('final_amount', $order);
             })
-            ->orderColumn('source_name', function($query, $order) {
+            ->orderColumn('source_name', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('source_input', $order);
             })
-            ->orderColumn('workstate_name', function($query, $order) {
+            ->orderColumn('workstate_name', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('workstate_name', $order);
             })
             ->make(true);
+    }
+
+    public function export($startDate, $endDate, Request $req)
+    {
+        $fileName = "kasair-sales-order-" . Carbon::now()->format('d-m-Y') . ".xlsx";
+        return Excel::download(new OrderDetailsExport($startDate, $endDate, $req->outlet_id), $fileName);
     }
 
     // generate number
@@ -85,11 +102,14 @@ class OrderTransactionController extends Controller
     // get
     public function get(Request $req, $id)
     {
-        $data = Order::with('orderDetails')->with('user')
-            ->with('orderDetails.product')
-            ->with('quotation:id,code')
-            ->with('invoices')
-            ->with('customer:id,address')
+        $data = Order::with(
+            'orderDetails',
+            'user',
+            'orderDetails.product',
+            'quotation:id,code',
+            'invoices',
+            'customer:id,address'
+        )
             ->whereNotNull('source_input')
             ->find($id);
         if (!$data)
@@ -128,7 +148,8 @@ class OrderTransactionController extends Controller
             $order->customer_type_id = $req->customer_type_id;
             $order->customer_type_name = $req->customer_type_name;
             $order->code = $req->sale_order_number;
-            $order->transaction_date = date("Y-m-d H:i:s");
+            $order->transaction_date = $req->transaction_date;
+            $order->due_date = $req->due_date;
             $order->source_input = 1;
             $order->total_amount = $req->total_amount;
             $order->surcharge_name = $req->surcharge_name ?? '';
@@ -231,6 +252,8 @@ class OrderTransactionController extends Controller
             $order->total_discount_amount = $req->total_discount_amount;
             $order->final_amount = $req->final_amount;
             $order->final_amount_after_quote = $req->final_amount;
+            $order->transaction_date = $req->transaction_date;
+            $order->due_date = $req->due_date;
             $order->description = $req->has('description') ? $req->description : '';
             if ($req->payment_method == 2) {
                 $order->payment_method_id = $req->payment_method_id;
@@ -315,5 +338,4 @@ class OrderTransactionController extends Controller
             'id' => $id
         ], 200);
     }
-
 }

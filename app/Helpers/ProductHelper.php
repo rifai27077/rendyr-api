@@ -206,6 +206,7 @@ class ProductHelper
             foreach ($rows as $key => $val) {
                 $position = $key + 2;
                 $messages["$key.nama.required"] = "Kolom nama tidak ditemukan di baris $position";
+                $messages["$key.hpp.required"] = "Kolom hpp tidak ditemukan di baris $position";
                 $messages["$key.harga_jual.required"] = "Kolom harga jual tidak ditemukan di baris $position";
                 $messages["$key.kategori.required"] = "Kolom kategori tidak ditemukan di baris $position";
                 $messages["$key.satuan.required"] = "Kolom satuan tidak ditemukan di baris $position";
@@ -215,6 +216,7 @@ class ProductHelper
             $validator = Validator::make($rows, [
                 '*.nama' => 'required',
                 '*.harga_jual' => 'required',
+                '*.hpp' => 'required',
                 '*.barcode' => ['nullable', 'distinct:strict', new ProductCode($req->outlet_id)],
                 '*.kategori' => 'required',
                 '*.satuan' => 'required'
@@ -271,15 +273,15 @@ class ProductHelper
             $validator = Validator::make($rows, [
                 '*.nama' => 'required',
                 '*.harga_jual' => 'required',
-                '*.barcode' => ['nullable', 'distinct:strict', function($attribute, $value, $fail) use ($rows, $req) {
+                '*.barcode' => ['nullable', 'distinct:strict', function ($attribute, $value, $fail) use ($rows, $req) {
                     // Mendapatkan indeks dari atribut yang sedang divalidasi
                     preg_match('/\d+/', $attribute, $matches);
                     $index = $matches[0];
-            
+
                     // Validasi barcode menggunakan aturan kustom ProductCode
                     $id = $rows[$index]['id'] ?? null;
                     $rule = new ProductCode($req->outlet_id, $id);
-            
+
                     if (!$rule->passes($attribute, $value)) {
                         $fail($rule->message());
                     }

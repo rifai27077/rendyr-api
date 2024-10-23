@@ -178,15 +178,17 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
             $order->code = CashierHelper::generateCode($req);
-            if ($req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
+            if ($req->has('order_number') && $req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
                 $order->number = $req->order_number;
             if ($req->has('custom_date') && $req->custom_date != '') {
                 $time = date('H:i:s');
                 $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
-            } else {
+            } else
                 $order->transaction_date = date("Y-m-d H:i:s");
-            }
-            $order->is_customer_member = $req->is_customer_member;
+            if ($req->has('due_date') && $req->due_date != '')
+                $order->due_date = $req->due_date;
+            if ($req->has('is_customer_member'))
+                $order->is_customer_member = $req->is_customer_member;
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->user_name = $req->user_name;
@@ -280,7 +282,7 @@ class CashierController extends Controller
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
             $order->membership_type_id = $req->has('membership_type_id') ? $req->membership_type_id : null;
-            if ($req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
+            if ($req->has('order_number') &&  $req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
                 $order->number = $req->order_number;
             $order->customer_id = $req->customer_id;
             $order->coupon_id = $coupon->id;
@@ -289,10 +291,12 @@ class CashierController extends Controller
             if ($req->has('custom_date') && $req->custom_date != '') {
                 $time = date('H:i:s');
                 $order->transaction_date = date("Y-m-d H:i:s", strtotime($req->custom_date . " " . $time));
-            } else {
+            } else
                 $order->transaction_date = date("Y-m-d H:i:s");
-            }
-            $order->is_customer_member = $req->is_customer_member;
+            if ($req->has('due_date') && $req->due_date != '')
+                $order->due_date = $req->due_date;
+            if ($req->has('is_customer_member'))
+                $order->is_customer_member = $req->is_customer_member;
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->coupon_name = $req->coupon_name;
@@ -335,7 +339,7 @@ class CashierController extends Controller
                 CashierHelper::storeOrderTable($req->order_table, $order->id, $order->outlet_id, 'checkoutSavedOrder');
             } else if ($req->order_type_id == '3') {
                 // store order deliveries                
-                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);                
+                CashierHelper::storeOrderDelivery($req, $req->order_delivery, $order->id);
             } else if ($req->order_type_id == '5') {
                 // store order services
                 CashierHelper::storeOrderService($req, $req->order_service, $order->id);
@@ -385,10 +389,13 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
             $order->code = CashierHelper::generateCode($req);
-            if ($req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
+            if ($req->has('order_number') &&  $req->order_number != null && $req->order_number != 'null' && $req->order_number != '')
                 $order->number = $req->order_number;
             $order->transaction_date = date("Y-m-d H:i:s");
-            $order->is_customer_member = $req->is_customer_member;
+            if ($req->has('due_date') && $req->due_date != '')
+                $order->due_date = $req->due_date;
+            if ($req->has('is_customer_member'))
+                $order->is_customer_member = $req->is_customer_member;
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->user_name = $req->user_name;
@@ -462,7 +469,7 @@ class CashierController extends Controller
             $order->outlet_id = $req->outlet_id;
             $order->customer_type_id = $req->has('customer_type_id') ? $req->customer_type_id : null;
             $order->membership_type_id = $req->has('membership_type_id') ? $req->membership_type_id : null;
-            if ($req->order_number != '')
+            if ($req->has('order_number') && $req->order_number != '')
                 $order->number = $req->order_number;
             $order->customer_id = $req->customer_id;
             $order->user_id = $req->user_id;
@@ -470,7 +477,10 @@ class CashierController extends Controller
             $order->workstate_id = $workstate->id;
             $order->order_type_id = $req->order_type_id;
             $order->transaction_date = date("Y-m-d H:i:s");
-            $order->is_customer_member = $req->is_customer_member;
+            if ($req->has('due_date') && $req->due_date != '')
+                $order->due_date = $req->due_date;
+            if ($req->has('is_customer_member'))
+                $order->is_customer_member = $req->is_customer_member;
             $order->customer_type_name = $req->customer_type_name;
             $order->customer_name = $req->customer_name;
             $order->user_name = $req->user_name;

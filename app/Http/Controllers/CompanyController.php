@@ -81,6 +81,8 @@ class CompanyController extends Controller
             $subscriptionStatus = BillingHelper::outletStatus($item->id);
             $dayDiff = $subscriptionStatus['day_diff'];
             $item['day_diff'] = $dayDiff;
+            $item['tax'] = $item['enable_tax'];
+            $item['back_office_tax'] = $item['back_office_enable_tax'];
             $item['active_period'] = $dayDiff;
             $item['subscribe_message'] = $subscriptionStatus['message'];
             $item['subscribe_status'] = $subscriptionStatus['status'];

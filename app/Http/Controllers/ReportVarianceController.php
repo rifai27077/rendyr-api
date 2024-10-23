@@ -354,7 +354,7 @@ class ReportVarianceController extends Controller
             order_details.tax_amount                             as tax_amount,
             sum(order_details.final_amount)                      as total_amount,
             sum(order_details.final_amount_after_quote)          as total_amount_after_quote,
-            order_details.total_amount                           as total,
+            order_details.amount                                 as total,
             order_details.is_quote                               as is_quote,
             sum(order_details.quantity)                          as quantity')
                 ->where('orders.outlet_id', $req->id)
@@ -494,7 +494,6 @@ class ReportVarianceController extends Controller
                     order_details.tax_amount  as tax_amount,
                     product_categories.name     as product_category_name,
                     order_details.product_variance_id   as variance,
-
                     (order_details.total_amount / order_details.quantity) as amount,
                     order_details.final_amount_after_quote - (order_details.commission_amount*order_details.quantity) as total_amount,
                     order_details.quantity as quantity')
@@ -633,28 +632,35 @@ class ReportVarianceController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
 
-            $data = Order::selectRaw('
-                orders.transaction_date                           as created_at,
-                orders.order_type_name                      as order_type_name,
-                orders.user_name                            as user_name,
-                order_details.product_name                  as product_name,
-                product_categories.name                     as product_category_name,
-                order_details.product_variance_id           as variance,
-                order_details.promo_amount*quantity         as promo_amount,
-                order_details.amount                        as unit_price,
-                order_details.coupon_amount                 as coupon_amount,
-                order_details.is_quote                      as is_quote,
-                order_details.tax_amount                    as tax_amount,
-                order_details.membership_discount_amount    as membership_discount_amount,
-                order_details.total_amount                  as total,
-                order_details.final_amount_after_quote      as final_amount_after_quote,
-                order_details.quantity                      as quantity')
+            $data = Order::selectRaw(
+                '
+                    orders.transaction_date                       as created_at,
+                    orders.order_type_name                        as order_type_name,
+                    orders.user_name                              as user_name,
+                    orders.code                                   as transaction_id,
+                    orders.customer_name                          as customer_name,
+                    order_details.product_name                    as product_name,
+                    product_categories.name                       as product_category_name,
+                    order_details.product_variance_id             as variance,
+                    order_details.promo_amount * quantity         as promo_amount,
+                    order_details.amount                          as unit_price,
+                    order_details.coupon_amount                   as coupon_amount,
+                    order_details.is_quote                        as is_quote,
+                    order_details.tax_amount                      as tax_amount,
+                    order_details.membership_discount_amount      as membership_discount_amount,
+                    order_details.total_amount                    as total,
+                    order_details.final_amount_after_quote        as final_amount_after_quote,
+                    order_details.quantity                        as quantity,
+                    payments.payment_method_name                  as payment_method
+                '
+            )
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('orders.workstate_id', 2)
                 ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->Join('payments', 'payments.order_id', '=', 'orders.id')
                 ->get();
 
             for ($a = 0; $a < count($data); $a++) {
@@ -681,15 +687,19 @@ class ReportVarianceController extends Controller
                         return $data->product_name;
                     }
                 })
-
                 ->addColumn('order_type', function ($data) {
                     return $data->order_type_name;
+                })
+                ->addColumn('transaction_id', function ($data) {
+                    return $data->transaction_id;
+                })
+                ->addColumn('customer_name', function ($data) {
+                    return $data->customer_name;
                 })
                 ->addColumn('user_name', function ($data) {
                     return $data->user_name;
                 })
                 ->addColumn('quantity', function ($data) {
-
                     $strt = explode('.', $data->quantity);
                     if ($strt[1] == "00") {
                         return $strt[0];
@@ -718,28 +728,22 @@ class ReportVarianceController extends Controller
                     return $amount;
                 })
                 ->addColumn('total_amount', function ($data) {
-
-                    // $dataAmount =  number_format($data->total_amount);
                     $dataAmount =  number_format($data->final_amount_after_quote);
                     return $dataAmount;
                 })
                 ->addColumn('is_quote', function ($data) {
-
-                    if ($data->is_quote) {
+                    if ($data->is_quote)
                         return "Transaksi DiQuote";
-                    } else {
+                    else
                         return "-";
-                    }
                 })
-                //
                 ->make(true);
         } catch (\Exception $e) {
-
             return response()->json($e->getMessage(), 500);
         }
     }
-    // ====================== Selling COGS  ===================
 
+    // ====================== Selling COGS  ===================
     public function sellingCogs(Request $req)
     {
         try {

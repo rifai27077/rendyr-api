@@ -7,6 +7,7 @@ use App\Http\Requests\StockJournalRequest;
 use App\Models\Inventory;
 use App\Models\Po;
 use App\Models\ProductXProductMaterial;
+use App\Models\SaleOrder;
 use App\Models\StockJournal;
 use Illuminate\Support\Facades\DB;
 
@@ -17,16 +18,15 @@ class StockJournalController extends Controller
     public function update(StockJournalRequest $req, $id)
     {
         return DB::transaction(function () use ($req, $id) {
-            // update stock journal
             $data = StockJournal::find($id);
             if (!$data)
                 return response()->make('', 204);
             $totalPrice = str_replace(['.', ','], ['', ''], $req->total_price);
-            $data->quantity = $req->quantity;
-            $data->unit_price = $totalPrice / $req->quantity;
+            $data->quantity = str_replace(['.', ','], ['', ''], $req->quantity);
             $data->description = $req->description;
-            $data->save();
             if ($req->source_ref == Constant::$REF_STOCK_IN) {
+                // update stock journal                
+                $data->unit_price = $totalPrice / $req->quantity;
                 $po = Po::find($data->reference_id);
                 if ($po) {
                     // update po
@@ -51,6 +51,13 @@ class StockJournalController extends Controller
                     }
                 }
             } else if ($req->source_ref == Constant::$REF_STOCK_OUT) {
+                $saleOrder = SaleOrder::find($data->reference_id);
+                if ($saleOrder) {
+                    // update sale order
+                    $saleOrder->quantity = $data->quantity;
+                    $saleOrder->description = $data->description;
+                    $saleOrder->save();
+                }
                 // update inventory
                 $inventory = Inventory::where('product_material_id', $data->product_material_id)->first();
                 if ($inventory) {
@@ -58,6 +65,7 @@ class StockJournalController extends Controller
                     $inventory->save();
                 }
             }
+            $data->save();
             // response
             return response()->json([
                 'title' => 'success',
@@ -65,5 +73,4 @@ class StockJournalController extends Controller
             ]);
         });
     }
-
 }

@@ -1,0 +1,43 @@
+image: alpine:latest
+
+before_script:
+  - apk update
+  - apk add --no-cache php php-phar php-openssl php-mbstring php-json php-dom php-tokenizer php-xml php-xmlwriter php-ctype php-fileinfo php-iconv php-session
+  - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+  - php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+  - php -r "unlink('composer-setup.php');"
+
+stages:
+  - install
+  - deploy
+
+install_dependencies:
+  stage: install
+  script:
+    - echo "Executing composer update ..."
+    - composer update --prefer-dist --no-ansi --no-interaction --no-progress --no-scripts --ignore-platform-reqs
+    - echo "Executing php artisan migrate ..."
+    - php artisan migrate
+  artifacts:
+    paths:
+      - vendor/
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - vendor/
+
+deploy_staging:
+  stage: deploy
+  script:
+    - echo "Deploying to staging ..."    
+  dependencies:
+    - install_dependencies
+  only:
+    - staging
+
+deploy_main:
+  stage: deploy
+  script:
+    - echo "Deploying to production ..."
+  only:
+    - main

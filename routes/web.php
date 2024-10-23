@@ -541,6 +541,7 @@ $api->version('v1', function ($api) {
 
             // ordertransactioncontroller
             $api->get('/order-transactions', 'OrderTransactionController@index');
+            $api->get('/order-transactions/export/{startDate}/{endDate}', 'OrderTransactionController@export');
             $api->get('/order-transaction/generate-number', 'OrderTransactionController@generateNumber');
             $api->get('/order-transaction/{id}', 'OrderTransactionController@get');
             $api->post('/order-transaction', 'OrderTransactionController@store');
