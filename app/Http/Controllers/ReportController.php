@@ -219,7 +219,7 @@ class ReportController extends Controller
 
             foreach ($data as $key => $value) {
                 $data[$key]->sum_quantity = $order[$key]->sum_quantity;
-                $data[$key]->final_after_quote = $order[$key]->final_after_quote;                
+                $data[$key]->final_after_quote = $order[$key]->final_after_quote;
                 // get supplier data
                 $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
                 $po = Po::where('product_material_id', $xMaterial->id)->get();
@@ -965,7 +965,7 @@ class ReportController extends Controller
                     $laba = number_format($income - $modal);
                     return $laba;
                 })
-                ->addColumn('is_quote', function ($data) {                    
+                ->addColumn('is_quote', function ($data) {
                     if ($data->is_quote == 1) {
                         return "Transaksi Diquote";
                     } else {
@@ -1454,7 +1454,7 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
 
-            // BACKUP            
+            // BACKUP
             // $data = Order::selectRaw(
             //     '
             //         orders.id                       as nameDetail,
@@ -1499,6 +1499,7 @@ class ReportController extends Controller
                     sum(order_details.tax_amount)       as tax_amount,
                     sum(order_details.quantity)         as quantity,
                     payment_methods.name                as payment_method,
+                    payments.card_type                  as card_type,
                     orders.total_amount                 as default_amount,
                     orders.final_amount                 as total_amount,
                     orders.final_amount_after_quote     as total_amount_after_quote
