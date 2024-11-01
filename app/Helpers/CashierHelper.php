@@ -36,7 +36,7 @@ class CashierHelper
     public static function storeOrderTable($data, $orderId, $outletId, $purpose, $selfService = false)
     {
         if (Util::checkJSON($data))
-            $data = json_decode($data, true);        
+            $data = json_decode($data, true);
         if ($data == "null" || empty($data)) {
             if (!$selfService)
                 Order::findOrFail($orderId)->update(['order_type_name' => 'Transaksi Ditempat']);
@@ -48,7 +48,7 @@ class CashierHelper
         } else {
             // delete previous table usage
             $orderTable = OrderTable::select('id', 'order_id', 'table_id')->where('order_id', $orderId);
-            $tableIds = $orderTable->get()->pluck('table_id');            
+            $tableIds = $orderTable->get()->pluck('table_id');
             if (count($tableIds) > 0)
                 DB::table('tables')
                     ->whereIn('id', $tableIds)
@@ -556,7 +556,12 @@ class CashierHelper
         } else if ($req->payment_method_id == Constant::$PAYMENT_EDC) {
             $methodId = Constant::$PAYMENT_EDC;
             $payment->bank_id = $req->bank_id;
-            $payment->card_type = $req->card_type;
+            $cardType = null;
+            if ($req->card_type == 1)
+                $cardType = 'Kartu kredit';
+            if ($req->card_type == 2)
+                $cardType = 'Kartu debit';
+            $payment->card_type = $cardType;
             $payment->card_number = $req->card_number;
             $payment->struct_edc = $req->struct_edc;
             $payment->payment_amount = $nonCashPaymentAmount;
