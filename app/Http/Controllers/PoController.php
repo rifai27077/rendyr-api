@@ -601,7 +601,7 @@ class PoController extends Controller
                 ->editColumn('description', function ($data) {
                     return $data->description ?? '';
                 })
-                ->editColumn('total_amount', function ($data) {
+                ->addColumn('total_amount', function ($data) {
                     $total_amount = $data->unit_price * $data->quantity;
                     return 'Rp ' . number_format($total_amount);
                 })                
