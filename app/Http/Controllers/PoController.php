@@ -39,7 +39,7 @@ class PoController extends Controller
                 $data = $data->where('stock_journals.in_out', 0);
             else if ($req->status == 3)
                 $data = $data->where('stock_journals.in_out', 1);
-        }        
+        }
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
             $data = $data->whereDate('stock_journals.created_at', '>=', $req->startDate)->whereDate('stock_journals.created_at', '<=', $req->endDate);
         } else {
@@ -78,7 +78,7 @@ class PoController extends Controller
                 else return "In";
             })
             ->make(true);
-    }    
+    }
 
     // Sum Recipe
     public function getSumRecipe(Request $req)
@@ -579,7 +579,7 @@ class PoController extends Controller
                 $data->whereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d'));
             }
             return DataTables::eloquent($data->orderBy('id', 'DESC'))
-                ->addIndexColumn()                
+                ->addIndexColumn()
                 ->addColumn('type', function ($data) {
                     return $data->productMaterial->productXProductMaterial->product->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
                 })
@@ -604,13 +604,19 @@ class PoController extends Controller
                 ->addColumn('total_amount', function ($data) {
                     $total_amount = $data->unit_price * $data->quantity;
                     return 'Rp ' . number_format($total_amount);
-                })                
+                })
                 ->addColumn('types', function ($data) {
                     if ($data->in_out == 1) {
                         return "Out";
                     } else {
                         return "In";
                     }
+                })
+                ->filter(function ($query) use ($req) {
+                    if ($req->has('search') && $req->search != '')
+                        $query->whereHas('productMaterial', function (Builder $innerQuery) use ($req) {
+                            $innerQuery->where('name', 'like', "%$req->search%");
+                        });
                 })
                 ->make(true);
         } catch (\Exception $e) {
