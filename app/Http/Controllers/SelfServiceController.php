@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CashierHelper;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductCategory;
@@ -148,17 +149,27 @@ class SelfServiceController extends Controller
     public function makeOrder(Request $req)
     {
         return DB::transaction(function () use ($req) {
+            $customer = Customer::where([
+                ['outlet_id', $req->outlet_id],
+                ['phone', $req->customer_phone],
+            ])->first();
+            if (!$customer) {
+                $customer = new Customer;
+                $customer->outlet_id = $req->outlet_id;
+                $customer->name = $req->customer_name;
+                $customer->phone = $req->customer_phone;
+                $customer->save();
+            }
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
-            $order->customer_type_id = 2;
-            $order->customer_id = 1;
+            $order->customer_id = $customer != null ? $customer->id : 1;
             $order->coupon_id = 1;
             $order->workstate_id = 1;
             $order->order_type_id = 1;
             $order->code = CashierHelper::generateCode($req);
             $order->transaction_date = date("Y-m-d H:i:s");
-            $order->customer_type_name = 'Non Pelanggan';
-            $order->customer_name = $req->customer_name;
+            $order->customer_type_name = '';
+            $order->customer_name = $customer != null ? $customer->name : $req->customer_name;
             $order->coupon_name = 'Tanpa Kupon';
             $order->total_amount = str_replace(['.', ','], ['', ''], $req->total);
             $order->total_promo_amount = str_replace(['.', ','], ['', ''], $req->total_promo);
