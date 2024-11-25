@@ -56,6 +56,26 @@ class ProductMaterialController extends Controller
             ->make(true);
     }
 
+    public function getRecipeCapital($outletId)
+    {
+        $data = Inventory::selectRaw('ROUND(SUM(unit_price * quantity), 2) AS total_value')
+            ->where('outlet_id', $outletId)
+            ->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 0);
+            })->first();
+        return response()->json($data);
+    }
+
+    public function getMaterialCapital($outletId)
+    {
+        $data = Inventory::selectRaw('ROUND(SUM(unit_price * quantity), 2) AS total_value')
+            ->where('outlet_id', $outletId)
+            ->whereHas('productMaterial', function (Builder $query) {
+                $query->where('is_retail', 1);
+            })->first();
+        return response()->json($data);
+    }
+
     // material datatable
     public function getMaterialDataTable(Request $req)
     {
@@ -316,9 +336,9 @@ class ProductMaterialController extends Controller
     public function getCode(Request $req)
     {
         $data = Product::select('id', 'outlet_id', 'code')->where([
-                ['code', $req->has('code') ? $req->code : ''],
-                ['outlet_id', $req->has('destination_outlet') ? $req->destination_outlet : 0]
-            ])->first();
+            ['code', $req->has('code') ? $req->code : ''],
+            ['outlet_id', $req->has('destination_outlet') ? $req->destination_outlet : 0]
+        ])->first();
         if (!$data)
             return response()->make('', 204);
         // response

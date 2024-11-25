@@ -710,7 +710,9 @@ $api->version('v1', function ($api) {
 
             // productmaterialcontroller
             $api->get('/product-materials/get-product-recipe', 'ProductMaterialController@getRecipeDataTable');
+            $api->get('/product-materials/get-material-capital/{outletId}', 'ProductMaterialController@getMaterialCapital');
             $api->get('/product-materials/get-product-material', 'ProductMaterialController@getMaterialDataTable');
+            $api->get('/product-materials/get-recipe-capital/{outletId}', 'ProductMaterialController@getRecipeCapital');
             $api->get('/product-materials/get-datatable-unused-by-product/{productId}', 'ProductMaterialController@getDataTableUnusedByProductId');
             $api->get('/product-materials/get-datatable-by-product/{productId}', 'ProductMaterialController@getDataTableByProductId');
             $api->get('/product-materials/get-code', 'ProductMaterialController@getCode');
