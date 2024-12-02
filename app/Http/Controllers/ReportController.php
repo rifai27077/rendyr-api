@@ -185,7 +185,7 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
             }
-            $profit = 0;            
+            $profit = 0;
             $data = OrderDetail::selectRaw('
                 *,
                 SUM(order_details.quantity) as sum_quantity,
@@ -203,36 +203,14 @@ class ReportController extends Controller
                 ->orderBy('products.id')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
-
-            foreach ($data as $key => $value) {                
-                // get supplier data
-                $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
-                $po = Po::where('product_material_id', $xMaterial->id)->get();
-                $arrSupplier = [];
-                foreach ($po as $i => $v) {
-                    if ($v->supplier_id != null) {
-                        $supplier = Supplier::find($v->supplier_id);
-                        array_push($arrSupplier, $supplier->name);
-                    }
-                }
-                $supplierName = implode(', ', $arrSupplier);
-                $data[$key]->supplier = $supplierName;
+            foreach ($data as $value) {
+                $profit += $value->final_after_quote - (intVal($value->unit_price) * $value->sum_quantity);
             }
-
-            foreach ($data as $key => $value) {
-                $unit_price = intVal($value->unit_price);
-                $income = $value->final_after_quote;
-                $modal =  $unit_price * $value->sum_quantity;
-                $profit += ($income - $modal);
-            }
-
             $laba = [
                 "laba" => $profit
             ];
-
             return $laba;
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
