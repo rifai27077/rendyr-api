@@ -191,12 +191,12 @@ class ReportController extends Controller
                 SUM(order_details.quantity) as sum_quantity,
                 SUM(order_details.final_amount_after_quote) as final_after_quote,
                 (order_details.unit_amount / order_details.quantity) as unit_price
-            ')                
-                ->join('orders', 'orders.id', '=', 'order_details.order_id')                                
+            ')
+                ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('orders.deleted_at', null)
-                ->groupBy('order_details.product_id')                
+                ->groupBy('order_details.product_id')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
             foreach ($data as $value) {
@@ -850,7 +850,7 @@ class ReportController extends Controller
                 *,
                 (order_details.unit_amount / order_details.quantity) as unit_price,
                 SUM(order_details.quantity) as sum_quantity, SUM(order_details.final_amount_after_quote) as final_after_quote
-            ')                
+            ')
                 ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
@@ -863,16 +863,19 @@ class ReportController extends Controller
             foreach ($data as $key => $value) {
                 // get supplier data
                 $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
-                $po = Po::where('product_material_id', $xMaterial->product_material_id)->get();
-                $arrSupplier = [];
-                foreach ($po as $i => $v) {
-                    if ($v->supplier_id != null) {
-                        $supplier = Supplier::find($v->supplier_id);
-                        array_push($arrSupplier, $supplier->name);
+                if ($xMaterial) {
+                    $po = Po::where('product_material_id', $xMaterial->product_material_id)->get();
+                    $arrSupplier = [];
+                    foreach ($po as $i => $v) {
+                        if ($v->supplier_id != null) {
+                            $supplier = Supplier::find($v->supplier_id);
+                            array_push($arrSupplier, $supplier->name);
+                        }
                     }
+                    $supplierName = implode(', ', $arrSupplier);
+                    $data[$key]->supplier = $supplierName;
                 }
-                $supplierName = implode(', ', $arrSupplier);
-                $data[$key]->supplier = $supplierName;
+                $data[$key]->supplier = "";
             }
             return DataTables::of($data)
                 ->addIndexColumn()
