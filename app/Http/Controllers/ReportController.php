@@ -185,54 +185,25 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
             }
-            $profit = 0;            
-            $data = OrderDetail::selectRaw('
-                *,
-                SUM(order_details.quantity) as sum_quantity,
-                SUM(order_details.final_amount_after_quote) as final_after_quote,
-                (order_details.unit_amount / order_details.quantity) as unit_price
+            $data = OrderDetail::selectRaw('                
+                (SUM(order_details.final_amount_after_quote) - ((order_details.unit_amount / order_details.quantity) * SUM(order_details.quantity))) as profit
             ')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('orders', 'orders.id', '=', 'order_details.order_id')
-                ->Join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->join('products', 'products.id', '=', 'order_details.product_id')
+                ->join('orders', 'orders.id', '=', 'order_details.order_id')
+                ->join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
+                ->join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('orders.deleted_at', null)
                 ->groupBy('order_details.product_id')
                 ->orderBy('products.id')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->get();
-
-            foreach ($data as $key => $value) {                
-                // get supplier data
-                $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
-                $po = Po::where('product_material_id', $xMaterial->id)->get();
-                $arrSupplier = [];
-                foreach ($po as $i => $v) {
-                    if ($v->supplier_id != null) {
-                        $supplier = Supplier::find($v->supplier_id);
-                        array_push($arrSupplier, $supplier->name);
-                    }
-                }
-                $supplierName = implode(', ', $arrSupplier);
-                $data[$key]->supplier = $supplierName;
-            }
-
-            foreach ($data as $key => $value) {
-                $unit_price = intVal($value->unit_price);
-                $income = $value->final_after_quote;
-                $modal =  $unit_price * $value->sum_quantity;
-                $profit += ($income - $modal);
-            }
-
+                ->first();
             $laba = [
-                "laba" => $profit
+                "laba" => $data->profit
             ];
-
             return $laba;
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }

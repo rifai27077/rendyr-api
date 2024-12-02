@@ -125,11 +125,14 @@ class ReportVarianceController extends Controller
                     ->toDateTimeString();
             }
 
+            // sum(order_details.final_amount_after_quote - (order_details.commission_amount * order_details.quantity) - order_details.tax_amount) as total_amount
             $data = Order::selectRaw('
-                      sum(order_details.final_amount_after_quote - (order_details.commission_amount * order_details.quantity) - order_details.tax_amount) as total_amount')
+                sum(order_details.final_amount_after_quote) as total_amount
+            ')
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
                 ->where('order_details.outlet_id', $req->outlet_id)
+                ->where('orders.deleted_at', null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
             return response()->json($data);
