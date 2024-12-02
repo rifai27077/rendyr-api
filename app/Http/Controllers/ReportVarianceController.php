@@ -131,7 +131,7 @@ class ReportVarianceController extends Controller
                 ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
-                ->where('orders.deleted_at', null)                
+                ->where('orders.deleted_at', null)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
             return response()->json($data);

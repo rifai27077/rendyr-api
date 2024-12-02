@@ -191,16 +191,12 @@ class ReportController extends Controller
                 SUM(order_details.quantity) as sum_quantity,
                 SUM(order_details.final_amount_after_quote) as final_after_quote,
                 (order_details.unit_amount / order_details.quantity) as unit_price
-            ')
-                ->join('products', 'products.id', '=', 'order_details.product_id')
-                ->join('orders', 'orders.id', '=', 'order_details.order_id')
-                ->join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
-                ->join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+            ')                
+                ->join('orders', 'orders.id', '=', 'order_details.order_id')                                
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('orders.deleted_at', null)
-                ->groupBy('order_details.product_id')
-                ->orderBy('products.id')
+                ->groupBy('order_details.product_id')                
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
             foreach ($data as $value) {
@@ -211,7 +207,6 @@ class ReportController extends Controller
             ];
             return $laba;
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
@@ -851,31 +846,17 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
-            // $order = OrderDetail::selectRaw('SUM(order_details.quantity) as sum_quantity, SUM(order_details.final_amount_after_quote) as final_after_quote')
-            //     ->Join('products', 'products.id', '=', 'order_details.product_id')
-            //     ->Join('orders', 'orders.id', '=', 'order_details.order_id')
-            //     ->where('orders.workstate_id', 2)
-            //     ->where('orders.outlet_id', $req->id)
-            //     ->where('orders.deleted_at', null)
-            //     ->groupBy('order_details.product_id')
-            //     ->orderBy('products.id')
-            //     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-            //     ->get();
-
             $data = OrderDetail::selectRaw('
                 *,
                 (order_details.unit_amount / order_details.quantity) as unit_price,
                 SUM(order_details.quantity) as sum_quantity, SUM(order_details.final_amount_after_quote) as final_after_quote
-            ')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('orders', 'orders.id', '=', 'order_details.order_id')
-                ->Join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+            ')                
+                ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->where('orders.deleted_at', null)
                 ->groupBy('order_details.product_id')
-                ->orderBy('products.id')
+                ->orderBy('order_details.product_name')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
@@ -915,7 +896,7 @@ class ReportController extends Controller
                 })
                 ->addColumn('capital', function ($data) {
                     $unit_price = intVal($data->unit_price);
-                    $modal =   number_format($unit_price * $data->sum_quantity);
+                    $modal = number_format($unit_price * $data->sum_quantity);
                     return $modal;
                 })
                 ->addColumn('income', function ($data) {
@@ -2211,7 +2192,6 @@ class ReportController extends Controller
     public function getAggregateValue(Request $req)
     {
         try {
-
             // Get Top And Bottom Product From Helper
             $aggregate = SellingReportHelper::getMaxOrMinProduct(
                 $req->date_type,
@@ -2219,11 +2199,9 @@ class ReportController extends Controller
                 $req->dateEnd,
                 $req->outlet_id
             );
-
             // Return Response JSON
             return response()->json($aggregate);
         } catch (\Exception $e) {
-
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
