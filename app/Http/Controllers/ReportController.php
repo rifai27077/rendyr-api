@@ -185,20 +185,7 @@ class ReportController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
             }
-            $profit = 0;
-            $order = OrderDetail::selectRaw('
-                SUM(order_details.quantity) as sum_quantity,
-                SUM(order_details.final_amount_after_quote) as final_after_quote                
-            ')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('orders', 'orders.id', '=', 'order_details.order_id')
-                ->where('orders.workstate_id', 2)
-                ->where('orders.outlet_id', $req->outlet_id)
-                ->where('orders.deleted_at', null)
-                ->groupBy('order_details.product_id')
-                ->orderBy('products.id')
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->get();
+            $profit = 0;            
             $data = OrderDetail::selectRaw('
                 *,
                 SUM(order_details.quantity) as sum_quantity,
@@ -217,9 +204,7 @@ class ReportController extends Controller
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
-            foreach ($data as $key => $value) {
-                $data[$key]->sum_quantity = $order[$key]->sum_quantity;
-                $data[$key]->final_after_quote = $order[$key]->final_after_quote;
+            foreach ($data as $key => $value) {                
                 // get supplier data
                 $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
                 $po = Po::where('product_material_id', $xMaterial->id)->get();
