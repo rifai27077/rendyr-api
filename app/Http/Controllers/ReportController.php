@@ -192,10 +192,10 @@ class ReportController extends Controller
                 SUM(order_details.final_amount_after_quote) as final_after_quote,
                 (order_details.unit_amount / order_details.quantity) as unit_price
             ')
-                ->Join('products', 'products.id', '=', 'order_details.product_id')
-                ->Join('orders', 'orders.id', '=', 'order_details.order_id')
-                ->Join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
-                ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
+                ->join('products', 'products.id', '=', 'order_details.product_id')
+                ->join('orders', 'orders.id', '=', 'order_details.order_id')
+                ->join('product_x_product_material', 'product_x_product_material.product_id', '=', 'products.id')
+                ->join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('orders.deleted_at', null)
@@ -207,7 +207,7 @@ class ReportController extends Controller
                 $profit += $value->final_after_quote - (intVal($value->unit_price) * $value->sum_quantity);
             }
             $laba = [
-                "laba" => $profit
+                "laba" => $data->profit
             ];
             return $laba;
         } catch (\Exception $e) {
