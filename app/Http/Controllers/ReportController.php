@@ -207,7 +207,7 @@ class ReportController extends Controller
                 $profit += $value->final_after_quote - (intVal($value->unit_price) * $value->sum_quantity);
             }
             $laba = [
-                "laba" => $data->profit
+                "laba" => $profit
             ];
             return $laba;
         } catch (\Exception $e) {
