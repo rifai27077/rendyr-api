@@ -1362,6 +1362,8 @@ $api->version('v1', function ($api) {
         $api->get('/billing/xendit/{xendit_id}', 'BillingController@getDataBilling');
         // get data billing on our server
         $api->get('/billing/xendit/by-id/{id}', 'BillingController@getDataBillingById');
+        // create invoice on special event
+        $api->get('/billing/special-event', 'BillingController@createInvoiceOnSpecialEvent');
 
         // API test route
         $api->get('/', 'Controller@welcome');

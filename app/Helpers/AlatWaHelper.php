@@ -140,6 +140,48 @@ class AlatWaHelper
         curl_close($post);
         return $response;
     }
+    
+    // Ucapan Terima Kasih - Pendaftar Baru Pada Special Event (invoice)
+    public static function sendWaAfterRegisterOnSpecialEvent($outlet_id, $subscription_package_id, $billing_id)
+    {
+        $outlet = Outlet::select('id', 'company_id', 'phone')->find($outlet_id);
+        $primaryOutlet = Outlet::select('id', 'name')
+            ->where('company_id', $outlet->company_id)
+            ->first();
+        $owner = User::where([
+            ['is_owner', 1],
+            ['outlet_id', $primaryOutlet->id]
+        ])->first();
+        $subscriptionPackage = SubscriptionPackage::find($subscription_package_id);
+        $billing = Billing::find($billing_id);
+        $subscriptionPackageName = $subscriptionPackage->name ?? '';
+        $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
+        $ownerEmail = $owner->email ?? '';
+        $noInvoice = $billing->invoice_id ? str_replace(env('XENDIT_INV'), "", $billing->invoice_id) : '';
+        $message = "Halo..Kakak👋 *$ownerEmail*\n\nTerimakasih telah memilih untuk menggunakan aplikasi KASAIR POS dan selamat kakak berhasil mendapatkan paket berlangganan GRATIS selama 1 bulan. Nomor Invoice kamu adalah *$noInvoice*\n\nPaket Langganan: *$subscriptionPackageName*\n\n dan juga selamat sekarang kakak bisa menikmati fitur-fitur Kasair POS untuk mendukung operasional bisnis toko/outlet kakak 😊 \n\nSalam Sukses & Sehat Selalu Kakak !\n\nAkses www.kasair.id atau download aplikasi di https://play.google.com/store/apps/details?id=id.kasair.app\n\n_*#UrusBisnisBisaSantai*_";
+        $header = array(
+            "Content-Type: application/json",
+            "Authorization: " . env("ALATWA_API_KEY")
+        );
+        $data = array(
+            "device" => env("ALATWA_DEVICE"),
+            "type" => "text",
+            "phone" => $ownerPhone,
+            "message" => $message
+        );
+        $param_post = json_encode($data, JSON_PRETTY_PRINT);
+        $post = curl_init("https://app.alatwa.com/api/send/message/text");
+        curl_setopt($post, CURLOPT_HTTPHEADER, $header);
+        curl_setopt($post, CURLOPT_POST, 1);
+        curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
+        curl_setopt($post, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($post, CURLOPT_CONNECTTIMEOUT, 0);
+        curl_setopt($post, CURLOPT_TIMEOUT, 5);
+        $response = curl_exec($post);
+        curl_close($post);
+        return $response;
+    }
+    
 
     // Ucapan Terima Kasih Sudah Melakukan Pembayaran
     public static function sendWaAfterInvoicePaid($outlet_id, $subscription_package_id, $billing_id)
