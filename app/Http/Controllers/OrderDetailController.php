@@ -103,9 +103,10 @@ class OrderDetailController extends Controller
         })->where([
             ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['orders.workstate_id', Constant::$ORDER_PAID]
-        ])->whereBetween('order_details.created_at', [Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+        ])->whereBetween('orders.transaction_date', [Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->select(
-                DB::raw('MONTH(order_details.created_at) as month'),
+                DB::raw('MONTH(orders.transaction_date) as month'),
+                DB::raw('YEAR(orders.transaction_date) as date'),
                 'order_details.final_amount_after_quote as final_amount',
                 'order_details.quantity',
                 'order_details.product_id',
@@ -122,10 +123,10 @@ class OrderDetailController extends Controller
         })->where([
             ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['orders.workstate_id', Constant::$ORDER_PAID]
-        ])->whereBetween('order_details.created_at', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+        ])->whereBetween('orders.transaction_date', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->select(
-                DB::raw('DATE(order_details.created_at) as day'),
-                DB::raw('MONTH(order_details.created_at) as month'),
+                DB::raw('DATE(orders.transaction_date) as day'),
+                DB::raw('MONTH(orders.transaction_date) as month'),
                 'order_details.final_amount_after_quote as final_amount',
                 'order_details.quantity',
                 'order_details.product_id',
@@ -140,12 +141,12 @@ class OrderDetailController extends Controller
         $data = Order::selectRaw('
         product_categories.id as product_category_id,
         product_categories.name as product_category_name,
-        DATE(order_details.created_at) as day,
+        DATE(orders.transaction_date) as day,
         order_details.final_amount_after_quote as final_amount')
             ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
             ->Join('products', 'products.id', '=', 'order_details.product_id')
             ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
-            ->whereBetween('order_details.created_at', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+            ->whereBetween('orders.transaction_date', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->where('orders.workstate_id', 2)
             ->where('orders.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
             ->where('order_details.deleted_at', null)
@@ -160,9 +161,10 @@ class OrderDetailController extends Controller
         $data = Order::selectRaw('
         product_categories.id as product_category_id,
         product_categories.name as product_category_name,
-        MONTH(order_details.created_at) as month,
+        MONTH(orders.transaction_date) as month,
+        YEAR(orders.transaction_date) as date,
         order_details.final_amount_after_quote  as final_amount')
-            ->whereBetween('order_details.created_at', [Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+            ->whereBetween('orders.transaction_date', [Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
             ->Join('products', 'products.id', '=', 'order_details.product_id')
             ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
@@ -179,26 +181,46 @@ class OrderDetailController extends Controller
     {
         $orderDetail = OrderDetail::join('orders', function ($join) {
             $join->on('orders.id', '=', 'order_details.order_id');
-        })->whereBetween('order_details.created_at', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+        })->whereBetween('orders.transaction_date', [Carbon::now()->subDays(30)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->where([
                 ['order_details.product_id', $productId],
                 ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
                 ['orders.workstate_id', Constant::$ORDER_PAID]
             ])
-            ->selectRaw('SUM(order_details.final_amount_after_quote) as final_amount, date_format(order_details.created_at, "%d-%m-%Y") as transaction_date')
+            ->selectRaw('SUM(order_details.final_amount_after_quote) as final_amount, date_format(orders.transaction_date, "%d-%m-%Y") as transaction_date')
             ->groupBy('transaction_date')->get();
+
+
         $periodes = CarbonPeriod::create(Carbon::now()->subDays(29)->format('Y-m-d'), Carbon::now()->addDay()->format('Y-m-d'));
         $periodes = $periodes->toArray();
         for ($a = 0; $a < count($periodes); $a++) {
             $periodes[$a] = $periodes[$a]->format('d-m-Y');
         }
+
+        $result = [];
+        foreach ($orderDetail as $item) {
+            $date = $item["transaction_date"];
+            $amount = (float) $item["final_amount"];
+            if (!isset($result[$date])) {
+                $result[$date] = 0;
+            }
+            $result[$date] += $amount;
+        }
+
+        // Mengubah hasil ke format yang diinginkan
+        foreach ($result as $date => $amount) {
+            $result[$date] = number_format($amount, 2, '.', '');
+        }
+
+
         // response
         $data = [
             'value' => [],
-            'data' => $orderDetail->pluck(
-                'final_amount',
-                'transaction_date'
-            ),
+            // 'data' => $orderDetail->pluck(
+            //     'final_amount',
+            //     'transaction_date'
+            // ),
+            'data' => $result,
             'categories' => $periodes,
             'periodes' => $periodes
         ];
@@ -209,8 +231,14 @@ class OrderDetailController extends Controller
     {
         $periodes = CarbonPeriod::create(Carbon::now()->subDays(365)->format('Y-m-d'), '1 month', Carbon::now()->format('Y-m-d'));
         $periodes = $periodes->toArray();
+
+        $start_date = Carbon::now()->subDays(365)->startOfMonth();
+        $end_date = Carbon::now()->startOfMonth();
+        $periodes = CarbonPeriod::create($start_date, '1 month', $end_date)->toArray();
+
         // $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
         $monthNumber = [];
+        $filteredPeriodes = [];
         for ($a = 0; $a < count($periodes); $a++) {
             array_push($monthNumber, $periodes[$a]->format('Y-m'));
             if ($periodes[$a]->format('F') == "January") {
@@ -235,23 +263,43 @@ class OrderDetailController extends Controller
                 $periodes[$a] =  $periodes[$a]->format('F Y');
             }
         }
+
         $orderDetail = OrderDetail::join('orders', function ($join) {
             $join->on('orders.id', '=', 'order_details.order_id');
-        })->whereBetween('order_details.created_at', [Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+        })->whereBetween('orders.transaction_date', [Carbon::now()->subMonth(12)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
             ->where([
                 ['order_details.product_id', $productId],
                 ['order_details.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
                 ['orders.workstate_id', Constant::$ORDER_PAID]
             ])
-            ->selectRaw('SUM(order_details.final_amount_after_quote) as final_amount, date_format(order_details.created_at, "%Y-%m") as transaction_date')
+            ->selectRaw('SUM(order_details.final_amount_after_quote) as final_amount, date_format(orders.transaction_date, "%Y-%m") as transaction_date')
             ->groupBy('transaction_date')->get();
+
+
+        // dd($orderDetail);
+
+        $result = [];
+        // Proses data dan jumlahkan berdasarkan transaction_date
+        foreach ($orderDetail as $item) {
+            $transactionDate = $item['transaction_date'];
+            $finalAmount = (float) $item['final_amount'];
+
+            // Jika sudah ada key untuk transaction_date, jumlahkan, jika belum, set nilai awal
+            if (isset($result[$transactionDate])) {
+                $result[$transactionDate] += $finalAmount;
+            } else {
+                $result[$transactionDate] = $finalAmount;
+            }
+        }
+
         // response
         $data = [
             'value' => [],
-            'data' => $orderDetail->pluck(
-                'final_amount',
-                'transaction_date'
-            ),
+            // 'data' => $orderDetail->pluck(
+            //     'final_amount',
+            //     'transaction_date'
+            // ),
+            'data' => $result,
             'categories' => $periodes,
             'month_number' => $monthNumber
         ];

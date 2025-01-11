@@ -247,7 +247,7 @@ class BillingController extends Controller
             return DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('company_name', function ($data) {
-                    return $data->company->name;
+                    return $data->company->name ?? '';
                 })
                 // ->addColumn('outlet_name', function ($data) {
                 //     return $data->outlet->name;
