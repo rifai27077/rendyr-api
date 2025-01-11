@@ -286,7 +286,7 @@ class BillingController extends Controller
                     $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
                     $owner = User::where([
                         ['is_owner', 1],
-                        ['outlet_id', $firstOutlet->id]
+                        ['outlet_id', $firstOutlet->id ?? '']
                     ])->first();
                     if ($owner) {
                         return $owner->email ?? '';
@@ -298,10 +298,10 @@ class BillingController extends Controller
                     $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
                     $owner = User::where([
                         ['is_owner', 1],
-                        ['outlet_id', $firstOutlet->id]
+                        ['outlet_id', $firstOutlet->id ?? '']
                     ])->first();
                     if ($owner) {
-                        return $owner->phone == '' ? $firstOutlet->phone : $owner->phone;
+                        return $owner->phone == '' ? $firstOutlet->phone ?? '' : $owner->phone;
                     } else {
                         return '-';
                     }
