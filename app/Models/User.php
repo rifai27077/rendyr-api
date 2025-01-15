@@ -89,7 +89,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 
     public function commissionXEmployees()
     {
-        return $this->hasMany(CommissionXEmployee::class, 'employee_id');
+        return $this->hasMany(CommissionXEmployee::class, 'employee_id', 'id');
     }
 
     public function commissionXProduct()

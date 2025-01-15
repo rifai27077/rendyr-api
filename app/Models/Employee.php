@@ -26,22 +26,13 @@ class Employee extends Model
      * Eloquent Relation
      */
 
-
-    // Belongs
-    // public function stockOpname()
-    // {
-    //     return $this->hasMany(StockOpname::class);
-    // }
-
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // // has
-    // public function orders()
-    // {
-    //     return $this->hasMany(Order::class);
-    // }
-
+    public function commissionXEmployees()
+    {
+        return $this->hasMany(CommissionXEmployee::class);
+    }
 }
