@@ -43,7 +43,7 @@ class AlatWaHelper
         ])->first();
         $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
         $ownerEmail = $owner->email ?? '';
-        $message = "Halo..Kakak👋, terimakasih dan selamat telah mendaftar aplikasi kasir online Kasair POS *_#UrusBisnisBisaSantai_*\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\n\nHanya *Hanya Rp45.000/bulan! (Khusus untuk pembelian paket langganan 6 bulan)* \n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id, bisa bayar pakai qris, gopay, ovo, shopeepay, link aja, dana, bca, mandiri, bri, bni dan alfamart.\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\n\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️  https://bit.ly/m/aplikasikasirmurah";
+        $message = "Halo..Kakak👋, terimakasih dan selamat telah mendaftar aplikasi kasir online Kasair POS *_#UrusBisnisBisaSantai_*\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\n\*Hanya Rp45.000/bulan! (Khusus untuk pembelian paket langganan 6 bulan)* \n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id, bisa bayar pakai QRIS, GoPay, OVO, ShopeePay, LinkAja, DANA, BCA, Mandiri, BRI, BNI, dan Alfamart.\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\n\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️  https://bit.ly/m/aplikasikasirmurah";
         $header = array(
             "Content-Type: application/json",
             "Authorization: " . env("ALATWA_API_KEY")
@@ -74,7 +74,7 @@ class AlatWaHelper
     {
         $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
         $ownerEmail = $owner->email ?? '';
-        $message = "Halo..Kakak👋, terimakasih dan selamat telah mendaftar aplikasi kasir online Kasair POS *_#UrusBisnisBisaSantai_*\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\n\nHanya *Hanya Rp45.000/bulan! (Khusus untuk pembelian paket langganan 6 bulan)*\n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id, bisa bayar pakai qris, gopay, ovo, shopeepay, link aja, dana, bca, mandiri, bri, bni dan alfamart.\n\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️  https://bit.ly/m/aplikasikasirmurah";
+        $message = "Halo..Kakak👋, terimakasih dan selamat telah mendaftar aplikasi kasir online Kasair POS *_#UrusBisnisBisaSantai_*\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\n\*Hanya Rp45.000/bulan! (Khusus untuk pembelian paket langganan 6 bulan)*\n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id, bisa bayar pakai QRIS, GoPay, OVO, ShopeePay, LinkAja, DANA, BCA, Mandiri, BRI, BNI, dan Alfamart.\n\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️  https://bit.ly/m/aplikasikasirmurah";
         $header = array(
             "Content-Type: application/json",
             "Authorization: " . env("ALATWA_API_KEY")
@@ -117,7 +117,7 @@ class AlatWaHelper
         $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
         $ownerEmail = $owner->email ?? '';
         $paymentMethod = $billing->payment_method ?? '';
-        $message = "Halo..Kakak👋 , Selangkah lagi kakak bisa menikmati fitur-fitur Kasair POS untuk mendukung operasional bisnis toko/outlet kakak.\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\nPaket Langganan: *$subscriptionPackageName, Rp.$subscriptionPackagePrice*\nMetode bayar: *$paymentMethod*\n\nHanya *Hanya Rp45.000/bulan! (Khusus untuk pembelian paket langganan 6 bulan)*\n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id , bisa bayar pakai qris, gopay, ovo shopee pay, link aja, dana, bca, mandiri, bri, bni dan alfamart.\n\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\n\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️ https://bit.ly/m/aplikasikasirmurah\n_*#UrusBisnisBisaSantai*_";
+        $message = "Halo..Kakak👋 , Selangkah lagi kakak bisa menikmati fitur-fitur Kasair POS untuk mendukung operasional bisnis toko/outlet kakak.\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\nPaket Langganan: *$subscriptionPackageName, Rp.$subscriptionPackagePrice*\nMetode bayar: *$paymentMethod*\n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id , bisa bayar pakai QRIS, GoPay, OVO, ShopeePay, LinkAja, DANA, BCA, Mandiri, BRI, BNI, dan Alfamart.\n\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\n\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️ https://bit.ly/m/aplikasikasirmurah\n_*#UrusBisnisBisaSantai*_";
         $header = array(
             "Content-Type: application/json",
             "Authorization: " . env("ALATWA_API_KEY")
