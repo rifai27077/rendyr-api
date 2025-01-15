@@ -92,18 +92,18 @@ class MarketingFeeHistoryController extends Controller
         $marketinFeeHistoriesStartDate = MarketingFeeHistory::where([
             ['marketing_partner_id', $marketing_partner_id],
             ['outlet_id', $outletId]
-        ])->first();
+        ])->orderBy('date', 'ASC')->first();
         $marketinFeeHistoriesEndDate = MarketingFeeHistory::where([
             ['marketing_partner_id', $marketing_partner_id],
             ['outlet_id', $outletId]
-        ])->latest('created_at')->first();
-        $dateStart = Carbon::now()->startOfDay()->format('Y-m-d');
+        ])->orderBy('date', 'DESC')->first();
+        $dateStart = Carbon::now()->startOfWeek()->startOfDay()->format('Y-m-d');
         $dateEnd = Carbon::now()->format('Y-m-d');
         if ($marketinFeeHistoriesStartDate) {
-            $dateStart = Carbon::parse($marketinFeeHistoriesStartDate->created_at)->format('Y-m-d');
+            $dateStart = Carbon::parse($marketinFeeHistoriesStartDate->date)->format('Y-m-d');
         }
         if ($marketinFeeHistoriesEndDate) {
-            $dateEnd = Carbon::parse($marketinFeeHistoriesEndDate->created_at)->format('Y-m-d');
+            $dateEnd = Carbon::parse($marketinFeeHistoriesEndDate->date)->format('Y-m-d');
         }
         $categories = CarbonPeriod::create($dateStart, $dateEnd);
         $categories = $categories->toArray();
@@ -115,7 +115,7 @@ class MarketingFeeHistoryController extends Controller
             ['marketing_partner_id', $marketing_partner_id],
             ['outlet_id', $outletId]
         ]);
-        $marketinFeeHistories = $marketinFeeHistories->selectRaw('count(*) as total, marketing_partner_id, date_format(created_at, "%Y-%m-%d") as transaction_date')
+        $marketinFeeHistories = $marketinFeeHistories->selectRaw('count(*) as total, marketing_partner_id, date_format(date, "%Y-%m-%d") as transaction_date')
             ->groupBy('transaction_date')->get();
         // response
         $data = ['value' => [], 'data' => $marketinFeeHistories->pluck('total', 'transaction_date'), 'categories' => $categories, 'periodes' => $periodes];
