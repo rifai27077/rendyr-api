@@ -128,7 +128,7 @@ class BillingHelper
     {
         if ($bill->referal_owner_company_id) {
             $latestTotalFee = 0;
-            $latestData = CompanyReferal::where('company_id', $bill->company_id)->orderBy('id', 'DESC')->first();
+            $latestData = CompanyReferal::where('company_id', $bill->referal_owner_company_id)->orderBy('id', 'DESC')->first();
             if ($latestData)
                 $latestTotalFee = $latestData->total_fee;
             $data = new CompanyReferal();
