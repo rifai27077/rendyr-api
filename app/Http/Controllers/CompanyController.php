@@ -14,6 +14,7 @@ use App\Mail\SuccessActivationEmail;
 use App\Models\Company;
 use App\Models\CompanyReferal;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -102,7 +103,11 @@ class CompanyController extends Controller
     public function getReferalCode($id)
     {
         $referalCode = Company::find($id, ['owner_referal_code']);
-        $latestTotalFee = CompanyReferal::select('total_fee')->where('company_id', $id)->orderBy('created_at', 'DESC')->first()->total_fee ?? 0;
+        $latestTotalFee = CompanyReferal::select('total_fee')
+            ->where('company_id', $id)
+            ->orderBy('created_at', 'DESC')
+            ->first()
+            ->total_fee ?? 0;
         return response()->json([
             'referal_code' => $referalCode['owner_referal_code'],
             'total_fee' => $latestTotalFee
@@ -157,11 +162,18 @@ class CompanyController extends Controller
             ->editColumn('used_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->used_date));
             })
+            ->editColumn('claimed_at', function ($data) {
+                return Carbon::parse($data->claimed_at)->format('d-m-Y H:i');
+            })
             ->addColumn('outlet_name', function ($data) {
-                return $data->outletMember->name ?? '';
+                if ($data->is_out == 0)
+                    return "Outlet : " . $data->outletMember->name ?? '';
+                else
+                    return "Klaim Fee";
             })
             ->editColumn('fee', function ($data) {
-                return number_format($data->fee, 0, '.', '.');
+                $fee = number_format($data->fee, 0, '.', '.');
+                return $data->is_out == 0 ? "+ " . $fee : "- " . $fee;
             })
             ->editColumn('total_fee', function ($data) {
                 return number_format($data->total_fee, 0, '.', '.');
