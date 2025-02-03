@@ -189,7 +189,7 @@ class ReportController extends Controller
             $data = OrderDetail::selectRaw('
                 *,
                 SUM(order_details.quantity) as sum_quantity,
-                SUM(order_details.final_amount_after_quote) as final_after_quote,
+                SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote,
                 (order_details.unit_amount / order_details.quantity) as unit_price
             ')
                 ->join('orders', 'orders.id', '=', 'order_details.order_id')
@@ -197,6 +197,7 @@ class ReportController extends Controller
                 ->where('orders.outlet_id', $req->outlet_id)
                 ->where('orders.deleted_at', null)
                 ->groupBy('order_details.product_id')
+                ->groupBy('order_details.unit_amount')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
             foreach ($data as $value) {
@@ -849,13 +850,15 @@ class ReportController extends Controller
             $data = OrderDetail::selectRaw('
                 *,
                 (order_details.unit_amount / order_details.quantity) as unit_price,
-                SUM(order_details.quantity) as sum_quantity, SUM(order_details.final_amount_after_quote) as final_after_quote
+                SUM(order_details.quantity) as sum_quantity,
+                SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote
             ')
                 ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->where('orders.deleted_at', null)
                 ->groupBy('order_details.product_id')
+                ->groupBy('order_details.unit_amount')
                 ->orderBy('order_details.product_name')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
@@ -921,7 +924,9 @@ class ReportController extends Controller
                         return "-";
                     }
                 })
-
+                ->editColumn('created_at', function ($data) {
+                    return Carbon::parse($data->created_at)->format('d-m-Y');
+                })
                 ->make(true);
         } catch (\Exception $e) {
 

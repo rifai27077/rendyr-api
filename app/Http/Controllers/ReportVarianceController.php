@@ -124,10 +124,7 @@ class ReportVarianceController extends Controller
                     ->endOfDay()
                     ->toDateTimeString();
             }
-            // sum(order_details.final_amount_after_quote - (order_details.commission_amount * order_details.quantity) - order_details.tax_amount) as total_amount
-            $data = OrderDetail::selectRaw('
-                sum(order_details.final_amount_after_quote) as total_amount
-            ')
+            $data = OrderDetail::selectRaw('sum(order_details.final_amount_after_quote - order_details.tax_amount) as total_amount')
                 ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->outlet_id)
