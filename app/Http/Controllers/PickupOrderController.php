@@ -70,22 +70,22 @@ class PickupOrderController extends Controller
         if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
             if ($timeFilter == Constant::$ORDER_TODAY) {
-                $data->whereDate('pickup_date', date('Y-m-d'));
+                $data->whereDate('created_at', date('Y-m-d'));
             } else if ($timeFilter == Constant::$ORDER_YESTERDAY) {
-                $data->whereDate('pickup_date', date('Y-m-d', strtotime('-1 days')));
+                $data->whereDate('created_at', date('Y-m-d', strtotime('-1 days')));
             } else if ($timeFilter == Constant::$ORDER_THIS_WEEK) {
-                $data->whereDate('pickup_date', '>=', date('Y-m-d', strtotime('-7 days')))
-                    ->whereDate('pickup_date', '<=', date('Y-m-d'));
+                $data->whereDate('created_at', '>=', date('Y-m-d', strtotime('-7 days')))
+                    ->whereDate('created_at', '<=', date('Y-m-d'));
             } else if ($timeFilter == Constant::$ORDER_THIS_MONTH) {
-                $data->whereDate('pickup_date', '>=', Carbon::now()->firstOfMonth()->format('Y-m-d'))
-                    ->whereDate('pickup_date', '<=', date('Y-m-d'));
+                $data->whereDate('created_at', '>=', Carbon::now()->firstOfMonth()->format('Y-m-d'))
+                    ->whereDate('created_at', '<=', date('Y-m-d'));
             }
         }
         // filter custom date
         if ($req->has('startDate') && $req->startDate != '')
-            $data->whereDate('pickup_date', '>=', $req->startDate);
+            $data->whereDate('created_at', '>=', $req->startDate);
         if ($req->has('endDate') && $req->endDate != '')
-            $data->whereDate('pickup_date', '<=', $req->endDate);
+            $data->whereDate('created_at', '<=', $req->endDate);
         // customer id
         if ($req->has('customer_id') && $req->customer_id != '')
             $data = $data->where('customer_id', $req->customer_id);
