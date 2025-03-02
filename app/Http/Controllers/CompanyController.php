@@ -358,7 +358,7 @@ class CompanyController extends Controller
             $compressedImg->stream('jpg', 50);
             try {
                 // upload image s3
-                $filePath = StorageHelper::store("/images/outlet/", $imageName, $compressedImg, true);
+                $filePath = StorageHelper::store("/images/outlet/", $imageName, $image, true);
             } catch (\Exception $e) {
                 return response()->json([
                     'title' => 'warning',
