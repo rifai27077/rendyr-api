@@ -246,6 +246,7 @@ class CompanyController extends Controller
                 $image = $req->file('image');
                 $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $compressedImg = Image::make($image->getRealPath());
+                $compressedImg = $compressedImg->orientate();
                 $compressedImg->encode('jpg', 30);
                 try {
                     // upload image s3
@@ -345,6 +346,7 @@ class CompanyController extends Controller
             $image = $req->file('image');
             $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
             $compressedImg = Image::make($image->getRealPath());
+            $compressedImg = $compressedImg->orientate();
             $compressedImg->encode('jpg', 30);
             try {
                 // upload image s3
