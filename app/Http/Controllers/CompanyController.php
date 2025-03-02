@@ -355,7 +355,7 @@ class CompanyController extends Controller
                 $constraint->upsize();
                 $constraint->aspectRatio();
             });
-            $compressedImg->encode('jpg', 50);
+            // $compressedImg->encode('jpg', 50);
             try {
                 // upload image s3
                 $filePath = StorageHelper::store("/images/outlet/", $imageName, $compressedImg, true);
