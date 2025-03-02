@@ -491,10 +491,12 @@ class ProductController extends Controller
                 $image = $req->file('product_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $compressedImg = Image::make($image->getRealPath());
-                $compressedImg->resize(null, 211, function ($constraint) {
-                    $constraint->aspectRatio();
+                $compressedImg->orientate();
+                $compressedImg->resize(800, 600, function ($constraint) {
                     $constraint->upsize();
-                })->encode('jpg', 50);
+                    $constraint->aspectRatio();
+                });
+                $compressedImg->stream('jpg', 50);
                 try {
                     // upload image s3
                     $filePath = StorageHelper::store("/images/product/", $imageName, $compressedImg, true);
@@ -1109,10 +1111,12 @@ class ProductController extends Controller
                 $image = $req->file('product_image');
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $compressedImg = Image::make($image->getRealPath());
-                $compressedImg->resize(null, 211, function ($constraint) {
-                    $constraint->aspectRatio();
+                $compressedImg->orientate();
+                $compressedImg->resize(800, 600, function ($constraint) {
                     $constraint->upsize();
-                })->encode('jpg', 50);
+                    $constraint->aspectRatio();
+                });
+                $compressedImg->stream('jpg', 50);
                 try {
                     // upload image s3
                     $filePath = StorageHelper::store("/images/product/", $imageName, $compressedImg, true);

@@ -247,7 +247,7 @@ class CompanyController extends Controller
                 $imageName = time() . "-" . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $compressedImg = Image::make($image->getRealPath());
                 $compressedImg->orientate();
-                $compressedImg->resize(1024, null, function ($constraint) {
+                $compressedImg->resize(800, 600, function ($constraint) {
                     $constraint->upsize();
                     $constraint->aspectRatio();
                 });
