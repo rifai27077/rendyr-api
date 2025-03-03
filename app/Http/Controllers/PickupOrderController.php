@@ -93,7 +93,7 @@ class PickupOrderController extends Controller
         if ($req->has('user_id') && $req->user_id != '')
             $data = $data->where('user_id', $req->user_id);
         // item type id
-        if ($req->has('item_type_id') && $req->item_type_id != '')
+        if ($req->has('item_type_id') && $req->item_type_id != '' && $req->item_type_id != 0)
             $data = $data->where('item_type_id', $req->item_type_id);
         // workstate id
         if ($req->has('workstate_id') && $req->workstate_id != '' && $req->workstate_id != 0)
