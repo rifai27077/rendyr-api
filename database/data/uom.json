@@ -326,13 +326,5 @@
         "deleted_at": null,
         "created_at": "2024-11-27T06:12:36.000Z",
         "updated_at": "2024-11-27T06:12:36.000Z"
-    },
-    {
-        "id": 78,
-        "name": "Meter Persegi",
-        "description": "Meter Persegi",
-        "deleted_at": null,
-        "created_at": "2024-11-27T06:12:36.000Z",
-        "updated_at": "2024-11-27T06:12:36.000Z"
     }
 ]

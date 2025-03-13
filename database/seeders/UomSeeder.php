@@ -22,6 +22,7 @@ class UomSeeder extends Seeder
         foreach ($data as $obj) {
             $timestamp = Carbon::now();
             Uom::create(array(
+                'id' => $obj->id,
                 'name' => $obj->name,
                 'description' => $obj->description,
                 'created_at' => $timestamp,

@@ -92,4 +92,8 @@ class Constant
     // default uom
     public static $UOM_ID = 4;
     public static $UOM_NAME = "Pcs";
+
+    // uom square meter
+    public static $UOM_SQUARE_METER_ID = 28;
+    public static $UOM_SQUARE_METER_NAME = "Mtr2";
 }

@@ -599,6 +599,7 @@ class OrderController extends Controller
                     $promoExpired = false;
                 }
             } else $promoExpired = false;
+            $item['uom_id'] = $item['product']['uom_id'];
             $item['is_promo_expired'] = $promoExpired;
             $item['is_expired'] = $isExpired;
             $item['manage_stock'] = $manageStock;
@@ -625,7 +626,8 @@ class OrderController extends Controller
             } else {
                 $item['employees'] = json_decode($item->employees_id);
             }
-            return collect($item)->forget('product')
+            return collect($item)
+                ->forget('product')
                 ->forget('promo');
         });
         // response
