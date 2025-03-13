@@ -492,10 +492,6 @@ class ProductController extends Controller
                 $imageName = time() . Str::slug($req->name) . '.' . $image->getClientOriginalExtension();
                 $compressedImg = Image::make($image->getRealPath());
                 $compressedImg->orientate();
-                $compressedImg->resize(800, 600, function ($constraint) {
-                    $constraint->upsize();
-                    $constraint->aspectRatio();
-                });
                 $compressedImg->stream('jpg', 50);
                 try {
                     // upload image s3

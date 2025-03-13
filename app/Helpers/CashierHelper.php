@@ -264,10 +264,8 @@ class CashierHelper
             $image = $req->file('pickup_image');
             $imageName = time() . Str::slug("penjemputan-" . $data['pickup_date']) . '.' . $image->getClientOriginalExtension();
             $compressedImg = Image::make($image->getRealPath());
-            $compressedImg->resize(null, 211, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->encode('jpg', 50);
+            $compressedImg->orientate();
+            $compressedImg->stream('jpg', 50);
             try {
                 // upload image s3
                 $filePath = StorageHelper::store("/images/pickup-list/", $imageName, $compressedImg, true);

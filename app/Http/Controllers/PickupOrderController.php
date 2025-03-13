@@ -11,6 +11,7 @@ use App\Models\PickupOrder;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
@@ -65,7 +66,8 @@ class PickupOrderController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        $data = PickupOrder::with('workstate:id,name', 'order', 'itemType:id,name')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = PickupOrder::with('workstate:id,name', 'order', 'itemType:id,name')
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter time
         if ($req->has('time_filter_id') && $req->time_filter_id != Constant::$ORDER_CUSTOM_CALENDAR && (!$req->has('startDate') || !$req->has('endDate'))) {
             $timeFilter = $req->time_filter_id;
