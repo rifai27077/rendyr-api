@@ -37,7 +37,7 @@ class OrderController extends Controller
             ->whereNull('source_input')
             ->with(
                 'payment:order_id,user_id,user_name,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id',
-                'outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled',
+                'outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled,struct_text',
                 'customer:id,name,email,address,phone',
                 'customer.membership:customer_id,id',
                 'membershipType:id,amount,max_amount,is_percent,name',
@@ -599,6 +599,7 @@ class OrderController extends Controller
                     $promoExpired = false;
                 }
             } else $promoExpired = false;
+            $item['uom_id'] = $item['product']['uom_id'];
             $item['is_promo_expired'] = $promoExpired;
             $item['is_expired'] = $isExpired;
             $item['manage_stock'] = $manageStock;
@@ -625,7 +626,8 @@ class OrderController extends Controller
             } else {
                 $item['employees'] = json_decode($item->employees_id);
             }
-            return collect($item)->forget('product')
+            return collect($item)
+                ->forget('product')
                 ->forget('promo');
         });
         // response

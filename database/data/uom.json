@@ -1,0 +1,330 @@
+[
+    {
+        "id": 1,
+        "name": "kg",
+        "description": "kilogram",
+        "deleted_at": null,
+        "created_at": "2021-01-17T16:08:41.000Z",
+        "updated_at": "2021-01-17T16:08:41.000Z"
+    },
+    {
+        "id": 2,
+        "name": "ltr",
+        "description": "liter",
+        "deleted_at": null,
+        "created_at": "2021-01-17T16:08:41.000Z",
+        "updated_at": "2021-01-17T16:08:41.000Z"
+    },
+    {
+        "id": 3,
+        "name": "gln",
+        "description": "galon",
+        "deleted_at": null,
+        "created_at": "2021-01-17T16:08:41.000Z",
+        "updated_at": "2021-01-17T16:08:41.000Z"
+    },
+    {
+        "id": 4,
+        "name": "pcs",
+        "description": "pcs",
+        "deleted_at": null,
+        "created_at": "2021-01-17T16:08:42.000Z",
+        "updated_at": "2021-01-17T16:08:42.000Z"
+    },
+    {
+        "id": 5,
+        "name": "lsn",
+        "description": "lusin",
+        "deleted_at": null,
+        "created_at": "2021-01-17T16:08:42.000Z",
+        "updated_at": "2021-01-17T16:08:42.000Z"
+    },
+    {
+        "id": 6,
+        "name": "hr",
+        "description": "hari",
+        "deleted_at": null,
+        "created_at": "2021-01-17T16:08:42.000Z",
+        "updated_at": "2021-01-17T16:08:42.000Z"
+    },
+    {
+        "id": 7,
+        "name": "gr",
+        "description": "gram",
+        "deleted_at": null,
+        "created_at": "2021-01-20T13:38:30.000Z",
+        "updated_at": "2021-01-20T13:38:30.000Z"
+    },
+    {
+        "id": 8,
+        "name": "ml",
+        "description": "mili liter",
+        "deleted_at": null,
+        "created_at": "2021-01-21T16:40:38.000Z",
+        "updated_at": "2021-01-21T16:40:38.000Z"
+    },
+    {
+        "id": 9,
+        "name": "pck",
+        "description": "pack",
+        "deleted_at": null,
+        "created_at": "2021-10-13T15:12:39.000Z",
+        "updated_at": "2021-10-13T15:12:45.000Z"
+    },
+    {
+        "id": 10,
+        "name": "btl",
+        "description": "botol",
+        "deleted_at": null,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 13,
+        "name": "Kotak",
+        "description": "Kotak",
+        "deleted_at": null,
+        "created_at": "2022-04-18T23:06:19.000Z",
+        "updated_at": "2022-04-18T23:06:19.000Z"
+    },
+    {
+        "id": 16,
+        "name": "Porsi",
+        "description": "Porsi",
+        "deleted_at": null,
+        "created_at": "2022-04-18T23:06:19.000Z",
+        "updated_at": "2022-04-18T23:06:19.000Z"
+    },
+    {
+        "id": 19,
+        "name": "Inchi",
+        "description": "Inchi",
+        "deleted_at": null,
+        "created_at": "2022-06-15T21:32:44.000Z",
+        "updated_at": "2022-06-15T21:33:09.000Z"
+    },
+    {
+        "id": 22,
+        "name": "Lot",
+        "description": "Lot",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:33:51.000Z",
+        "updated_at": "2022-06-16T16:33:51.000Z"
+    },
+    {
+        "id": 25,
+        "name": "Mtr",
+        "description": "Meter",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:34:39.000Z",
+        "updated_at": "2022-06-16T16:34:39.000Z"
+    },
+    {
+        "id": 28,
+        "name": "Mtr2",
+        "description": "Meter Persegi",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:35:10.000Z",
+        "updated_at": "2022-06-16T16:35:10.000Z"
+    },
+    {
+        "id": 31,
+        "name": "Lisensi",
+        "description": "Pembelian Software",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:35:33.000Z",
+        "updated_at": "2022-06-16T16:35:33.000Z"
+    },
+    {
+        "id": 34,
+        "name": "Hri",
+        "description": "Hari",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:36:21.000Z",
+        "updated_at": "2022-06-16T16:36:21.000Z"
+    },
+    {
+        "id": 37,
+        "name": "Bln",
+        "description": "Bulan",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:36:37.000Z",
+        "updated_at": "2022-06-16T16:36:37.000Z"
+    },
+    {
+        "id": 40,
+        "name": "Thn",
+        "description": "Tahun",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:37:48.000Z",
+        "updated_at": "2022-06-16T16:37:48.000Z"
+    },
+    {
+        "id": 43,
+        "name": "Rim",
+        "description": "Rim",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:38:02.000Z",
+        "updated_at": "2022-06-16T16:38:02.000Z"
+    },
+    {
+        "id": 46,
+        "name": "Roll",
+        "description": "Roll",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:38:34.000Z",
+        "updated_at": "2022-06-16T16:38:34.000Z"
+    },
+    {
+        "id": 49,
+        "name": "Org",
+        "description": "Orang",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:38:52.000Z",
+        "updated_at": "2022-06-16T16:38:52.000Z"
+    },
+    {
+        "id": 52,
+        "name": "Unit",
+        "description": "Unit",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:39:10.000Z",
+        "updated_at": "2022-06-16T16:39:10.000Z"
+    },
+    {
+        "id": 55,
+        "name": "Sheet",
+        "description": "Sheet",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:39:30.000Z",
+        "updated_at": "2022-06-16T16:39:30.000Z"
+    },
+    {
+        "id": 58,
+        "name": "Panjang",
+        "description": "Panjang",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:40:18.000Z",
+        "updated_at": "2022-06-16T16:40:48.000Z"
+    },
+    {
+        "id": 61,
+        "name": "Lebar",
+        "description": "Lebar",
+        "deleted_at": null,
+        "created_at": "2022-06-16T16:41:03.000Z",
+        "updated_at": "2022-06-16T16:41:03.000Z"
+    },
+    {
+        "id": 64,
+        "name": "cm.",
+        "description": "centi meter",
+        "deleted_at": null,
+        "created_at": "2022-06-17T16:15:11.000Z",
+        "updated_at": "2022-06-17T16:15:11.000Z"
+    },
+    {
+        "id": 65,
+        "name": "Pasang",
+        "description": "",
+        "deleted_at": null,
+        "created_at": "2024-06-02T07:47:40.000Z",
+        "updated_at": "2024-06-02T07:47:40.000Z"
+    },
+    {
+        "id": 66,
+        "name": "Dus",
+        "description": "Kardus",
+        "deleted_at": null,
+        "created_at": "2024-06-27T03:53:22.000Z",
+        "updated_at": "2024-06-27T03:53:41.000Z"
+    },
+    {
+        "id": 67,
+        "name": "Ekor",
+        "description": "",
+        "deleted_at": null,
+        "created_at": "2024-06-27T03:54:07.000Z",
+        "updated_at": "2024-06-27T03:54:37.000Z"
+    },
+    {
+        "id": 68,
+        "name": "Karung",
+        "description": "",
+        "deleted_at": null,
+        "created_at": "2024-06-27T03:54:26.000Z",
+        "updated_at": "2024-06-27T03:54:26.000Z"
+    },
+    {
+        "id": 69,
+        "name": "krat",
+        "description": "",
+        "deleted_at": null,
+        "created_at": "2024-07-01T07:00:31.000Z",
+        "updated_at": "2024-07-01T07:00:31.000Z"
+    },
+    {
+        "id": 70,
+        "name": "karton",
+        "description": "",
+        "deleted_at": null,
+        "created_at": "2024-07-01T07:00:42.000Z",
+        "updated_at": "2024-07-01T07:00:42.000Z"
+    },
+    {
+        "id": 71,
+        "name": "Blister",
+        "description": "Blister",
+        "deleted_at": null,
+        "created_at": "2024-07-03T05:09:16.000Z",
+        "updated_at": "2024-07-03T05:09:16.000Z"
+    },
+    {
+        "id": 72,
+        "name": "Tube",
+        "description": "Tube",
+        "deleted_at": null,
+        "created_at": "2024-07-03T05:09:35.000Z",
+        "updated_at": "2024-07-03T05:09:35.000Z"
+    },
+    {
+        "id": 73,
+        "name": "Strip",
+        "description": "Strip",
+        "deleted_at": null,
+        "created_at": "2024-07-03T05:10:14.000Z",
+        "updated_at": "2024-07-03T05:10:14.000Z"
+    },
+    {
+        "id": 74,
+        "name": "Bal",
+        "description": "Bal",
+        "deleted_at": null,
+        "created_at": "2024-07-03T05:10:22.000Z",
+        "updated_at": "2024-07-03T05:10:22.000Z"
+    },
+    {
+        "id": 75,
+        "name": "ikat",
+        "description": "",
+        "deleted_at": null,
+        "created_at": "2024-07-04T10:12:23.000Z",
+        "updated_at": "2024-07-04T10:12:23.000Z"
+    },
+    {
+        "id": 76,
+        "name": "Ons",
+        "description": "Ons",
+        "deleted_at": null,
+        "created_at": "2024-11-26T05:32:31.000Z",
+        "updated_at": "2024-11-26T05:32:31.000Z"
+    },
+    {
+        "id": 77,
+        "name": "Pounds",
+        "description": "Pounds",
+        "deleted_at": null,
+        "created_at": "2024-11-27T06:12:36.000Z",
+        "updated_at": "2024-11-27T06:12:36.000Z"
+    }
+]

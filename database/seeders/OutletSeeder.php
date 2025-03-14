@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Helpers\EmailActivationHelper;
 use App\Models\Outlet;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class OutletSeeder extends Seeder
@@ -36,6 +37,7 @@ class OutletSeeder extends Seeder
         $data->address = 'Pasar Lama, Tangerang';
         $data->description = 'Outlet Ahong Cabang Pasar Lama, Tangerang';
         $data->marque = $data->name;
+        $data->end_date = Carbon::now()->addYear();
         $data->website_image = EmailActivationHelper::setWebsiteImages();
         $data->feature_setting = EmailActivationHelper::setfeatureSettings();
         $data->save();

@@ -51,6 +51,7 @@ class CreateOutletsTable extends Migration
             $table->string('longitude')->default('');
             $table->string('latitude')->default('');
             $table->string('struct_image')->default('kasair/image/struct-logo/logo-placeholder.png');
+            $table->string('struct_text')->nullable();
             $table->string('image')->default('kasair/image/outlet/dummy-img.png');
             $table->string('splash_screen')->default('');
             $table->integer('is_open')->default(0);
