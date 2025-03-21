@@ -347,12 +347,13 @@ class ProductController extends Controller
                 'sales_price' => $contentBundle->sales_price,
                 'qty' => "$value->quantity Pcs",
             ]);
-        }
+        }        
+        $unitPrice = $data->productXProductMaterials->sum('total_unit_price');
         $productMaterial = $data->productMaterial;
         $data->selected_product_id = $selectedProductId;
         $data->selected_bundle = $selectedBundle;
         $data->expired_date = $productMaterial->expired_date ?? null;
-        $data->unit_price = $productMaterial->inventory->unit_price ?? 0;
+        $data->unit_price = $unitPrice;
         $data->product_category_name = $data->productCategory->name ?? '';
         $data->is_category_deleted = $data->productCategory->trashed();
         $data->promo_name = $data->promo->name ?? '';
