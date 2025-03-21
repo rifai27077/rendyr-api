@@ -153,13 +153,13 @@ class SelfServiceController extends Controller
                 ['outlet_id', $req->outlet_id],
                 ['phone', $req->customer_phone],
             ])->first();
-            if (!$customer) {
-                $customer = new Customer;
-                $customer->outlet_id = $req->outlet_id;
-                $customer->name = $req->customer_name;
-                $customer->phone = $req->customer_phone;
-                $customer->save();
-            }
+            // if (!$customer) {
+            //     $customer = new Customer;
+            //     $customer->outlet_id = $req->outlet_id;
+            //     $customer->name = $req->customer_name;
+            //     $customer->phone = $req->customer_phone;
+            //     $customer->save();
+            // }
             $order = new Order;
             $order->outlet_id = $req->outlet_id;
             $order->customer_id = $customer != null ? $customer->id : 1;
