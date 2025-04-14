@@ -3,11 +3,7 @@
 namespace App\Helpers;
 
 use App\Models\Expense;
-use App\Models\Payroll;
-use App\Models\CashFlow;
 use App\Models\Po;
-use App\Models\ProductMaterial;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -68,13 +64,10 @@ class ExpenseReportHelper
 
     public static function getMaxOrMinCategory($dateType, $dateStart, $dateEnd, $outlet_id)
     {
-        $arr = [];
         $response = [];
 
         // Sum Expense
         $expense = new Expense;
-        // Sum Purchase Order
-        $purchase = new Po;
         // Sum Payroll
 
         if ($dateType == 'days') { // Sum last 7 days
@@ -101,17 +94,18 @@ class ExpenseReportHelper
                 ->toDateTimeString();
         }
 
-        $expenseMax = $expense->selectRaw('id, max(amount) as amount')->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id)->has('expenseCategory')
+        $expenseMax = $expense
+            ->selectRaw('id, max(amount) as amount')
+            ->whereBetween('expense_date', [$dateStart, $dateEnd])
+            ->where('outlet_id', $outlet_id)
+            // ->has('expenseCategory')
             ->get();
-        $expenseMin = $expense->selectRaw('id, min(amount) as amount')->whereBetween('created_at', [$dateStart, $dateEnd])->where('outlet_id', $outlet_id)->has('expenseCategory')
+        $expenseMin = $expense
+            ->selectRaw('id, min(amount) as amount')
+            ->whereBetween('expense_date', [$dateStart, $dateEnd])
+            ->where('outlet_id', $outlet_id)
+            // ->has('expenseCategory')
             ->get();
-
-        // $purchaseMax = $purchase->join('product_materials', 'product_materials.id', '=', 'po.product_material_id')->selectRaw('po.id,po.product_material_id as material, max(total_amount) as amount,total_amount as total_amount')->whereBetween('po.created_at', [$dateStart, $dateEnd])->where('po.outlet_id', $outlet_id)->whereHas('productMaterial', function (Builder $q) {
-        //     $q->where('deleted_at', null);
-        // })->get();
-        // $purchaseMin = $purchase->join('product_materials', 'product_materials.id', '=', 'po.product_material_id')->selectRaw('po.id,po.product_material_id as material, min(total_amount) as amount,total_amount as total_amount')->whereBetween('po.created_at', [$dateStart, $dateEnd])->where('po.outlet_id', $outlet_id)->whereHas('productMaterial', function (Builder $q) {
-        //     $q->where('deleted_at', null);
-        // })->get();
 
         $minName = "-";
         $minAmount = 0;

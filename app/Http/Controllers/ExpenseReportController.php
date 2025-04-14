@@ -217,50 +217,10 @@ class ExpenseReportController extends Controller
                 ->toDateTimeString();
         }
 
-        // $general = CashFlow::selectRaw('cash_flows.name as name,cash_flows.amount as total, expense_categories.name as category, cash_flows.description as deskripsi')->join('expense_categories', 'expense_categories.id', '=', 'cash_flows.expense_category_id')
-        //     ->where([
-        //         ['cash_flows.outlet_id', $req->id],
-        //         ['cash_flows.is_debit', 0]
-        //     ])->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd]);
-
-        // $material = Po::selectRaw('expense_categories.name as name,po.total_amount as total, expense_categories.name as category, product_materials.name as deskripsi ')
-        //     ->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')
-        //     ->join('product_materials', 'product_materials.id', '=', 'po.product_material_id')
-        //     ->where('po.outlet_id', $req->id)
-        //     ->whereBetween('po_date', [$dateStart, $dateEnd]);
-
-        // $payroll = Payroll::selectRaw('expense_categories.name as name,payrolls.amount as total,expense_categories.name as category ,users.name as deskripsi')
-        //     ->join('expense_categories', 'expense_categories.id', '=', 'payrolls.expense_category_id')
-        //     ->join('users', 'users.id', '=', 'payrolls.user_id')
-        //     ->where('payrolls.outlet_id', $req->id)
-        //     ->whereBetween('payrolls.created_at', [$dateStart, $dateEnd]);
-
-        // $internet = Expense::selectRaw('expense_categories.name as name,expenses.amount as total, expense_categories.name as category, expenses.description as deksripsi ')
-        //     ->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-        //     ->where('expenses.outlet_id', $req->id)
-        //     ->where('expenses.expense_category_id', 4)
-        //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd]);
-
-        // $stationary = Expense::selectRaw('expense_categories.name as name,expenses.amount as total, expense_categories.name as category, expenses.description as deksripsi')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-        //     ->where('expenses.outlet_id', $req->id)
-        //     ->where('expenses.expense_category_id', 5)
-        //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd]);
-
-        // $operational = Expense::selectRaw('expense_categories.name as name,expenses.amount as total, expense_categories.name as category, expenses.description as deksripsi')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-        //     ->where('expenses.outlet_id', $req->id)
-        //     ->where('expenses.expense_category_id', 6)
-        //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd]);
-
-        $electronic = Expense::selectRaw('expenses.explanation as name, expenses.amount as total, expense_categories.name as category, expenses.description as deskripsi')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
+        $electronic = Expense::selectRaw('expenses.explanation as name, expenses.amount as total, expense_categories.name as category, expenses.description as deskripsi')
+            ->leftJoin('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
             ->where('expenses.outlet_id', $req->id)
-            // ->groupBy('expenses.expense_category_id')
             ->whereBetween('expenses.expense_date', [$dateStart, $dateEnd])
-            // ->union($general)
-            // ->union($material)
-            // ->union($payroll)
-            // ->union($internet)
-            // ->union($stationary)
-            // ->union($operational)
             ->get();
 
         $amount = 0;
