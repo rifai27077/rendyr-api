@@ -4,6 +4,10 @@ namespace App\Helpers;
 
 class Constant
 {
+    // SPECIAL CONDITION OUTLETS
+    public static $OUTLET_CEMPAKA99FOOD = 1575;
+    public static $OWNER_CEMPAKA99FOOD = 2235;
+
     // order time filter
     public static $ORDER_TODAY = 1;
     public static $ORDER_YESTERDAY = 2;

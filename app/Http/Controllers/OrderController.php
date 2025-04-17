@@ -26,14 +26,21 @@ use Yajra\DataTables\Facades\DataTables;
 use App\Models\OrderReservation;
 use App\Models\Outlet;
 use App\Models\Struct;
+use Illuminate\Support\Facades\Auth;
 
 class OrderController extends Controller
 {
 
     // Website Use Return DataTables JSON
+    // special condition for OUTLET ID 1575
     public function getSavedOrder(Request $req)
     {
-        $data = Order::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)
+        $user = Auth::user();
+        $outletId = $req->has('outlet_id') ? $req->outlet_id : 0;
+        $whereArr = [['outlet_id', $outletId]];
+        if ($outletId == Constant::$OUTLET_CEMPAKA99FOOD && $user->is_owner == 0)
+            array_push($whereArr, ['user_id', '!=', Constant::$OWNER_CEMPAKA99FOOD]);
+        $data = Order::where($whereArr)
             ->whereNull('source_input')
             ->with(
                 'payment:order_id,user_id,user_name,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id',
