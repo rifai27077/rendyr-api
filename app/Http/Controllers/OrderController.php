@@ -33,12 +33,13 @@ class OrderController extends Controller
 
     // Website Use Return DataTables JSON
     // special condition for OUTLET ID 1575
+    // FOR STAFF, HIDE ALL TRANSACTION MADE BY OWNER
     public function getSavedOrder(Request $req)
     {
         $user = Auth::user();
         $outletId = $req->has('outlet_id') ? $req->outlet_id : 0;
         $whereArr = [['outlet_id', $outletId]];
-        if ($outletId == Constant::$OUTLET_CEMPAKA99FOOD && $user->is_owner == 0)
+        if ($outletId == Constant::$OUTLET_CEMPAKA99FOOD && $user->id != Constant::$OWNER_CEMPAKA99FOOD)
             array_push($whereArr, ['user_id', '!=', Constant::$OWNER_CEMPAKA99FOOD]);
         $data = Order::where($whereArr)
             ->whereNull('source_input')
