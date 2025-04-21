@@ -40,6 +40,9 @@ class AuthHelper
             'pendingBilling'
         )
             ->find($user->outlet_id);
+        $outlet->store_type = urlencode($outlet->store_type);
+        $outlet->address = urlencode($outlet->address);
+        $outlet->description = urlencode($outlet->description);
         // set fcm token
         if ($req->has('fcm_token') && $req->fcm_token != "" && $req->fcm_token != $user->fcm_token)
             AuthHelper::setFcmToken($req->fcm_token ?? "", $user);
@@ -112,8 +115,8 @@ class AuthHelper
             'active_period' => $activePeriod,
             'feature_setting' => $outlet->feature_setting,
             'feature_preset' => $outlet->feature_preset ?? 1,
-            'outlet' => json_decode(json_encode($outlet)),
-            'mode' => json_decode(json_encode($outlet->mode)),
+            'outlet' => $outlet,
+            'mode' => $outlet->mode,
             'modes' => $modes,
             'order_types' => $orderTypes,
             'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
