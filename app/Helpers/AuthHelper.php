@@ -40,9 +40,6 @@ class AuthHelper
             'pendingBilling'
         )
             ->find($user->outlet_id);
-        $outlet->store_type = urlencode($outlet->store_type);
-        $outlet->address = urlencode($outlet->address);
-        $outlet->description = urlencode($outlet->description);
         // set fcm token
         if ($req->has('fcm_token') && $req->fcm_token != "" && $req->fcm_token != $user->fcm_token)
             AuthHelper::setFcmToken($req->fcm_token ?? "", $user);
@@ -124,7 +121,7 @@ class AuthHelper
             'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
             'status' => $subscriptionStatus['status'],
             'subscribe_message' => $subscriptionStatus['message'],
-            'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',
+            'package_name' => isset($subscriptionStatus['package']) ? urlencode($subscriptionStatus['package']['name']) : '',
         ]);
     }
 
@@ -257,7 +254,7 @@ class AuthHelper
                 'feature_setting' => $outlet->feature_setting,
                 'feature_preset' => $outlet->feature_preset ?? 1,
                 'outlet' => $outlet,
-                'mode' => json_decode(json_encode($outlet->mode)),
+                'mode' => $outlet->mode,
                 'modes' => $modes,
                 'order_types' => $orderTypes,
                 'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
@@ -265,7 +262,7 @@ class AuthHelper
                 'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
                 'status' => $subscriptionStatus['status'],
                 'subscribe_message' => $subscriptionStatus['message'],
-                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',
+                'package_name' => isset($subscriptionStatus['package']) ? urlencode($subscriptionStatus['package']['name']) : '',
             ]);
         });
     }
