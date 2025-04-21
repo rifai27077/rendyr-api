@@ -41,6 +41,7 @@ class AuthHelper
         )
             ->find($user->outlet_id);
         $outlet->address = json_encode($outlet->address);
+        $outlet->description = json_encode($outlet->description);
         // set fcm token
         if ($req->has('fcm_token') && $req->fcm_token != "" && $req->fcm_token != $user->fcm_token)
             AuthHelper::setFcmToken($req->fcm_token ?? "", $user);
