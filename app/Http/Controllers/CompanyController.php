@@ -364,7 +364,8 @@ class CompanyController extends Controller
         $outlet->address = $req->address;
         $outlet->province_id = $req->province_id;
         $outlet->city_id = $req->city_id;
-        $outlet->phone = $req->phone;
+        $outlet->phone = $req->phone;      
+        $outlet->store_type = $req->store_type;  
         $outlet->description = $req->has('description') ? $req->description : '';
         $outlet->save();
         // response
