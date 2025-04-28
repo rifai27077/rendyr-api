@@ -98,14 +98,19 @@ class XenditController extends Controller
     }
 
     // create invoice on xendit
-    public function createInvoiceOnSpecialEvent(Request $req)
-    {
+    // create invoice on xendit
+public function createInvoiceOnSpecialEvent(Request $req)
+{
+    try {
+        $response = DB::transaction(function () use ($req) {
+            // get subscription package
+            $package = SubscriptionPackage::find($req->package_id);
 
-        try {
-            DB::transaction(function () use ($req) {
-                // get subscription package
-                $package = SubscriptionPackage::find($req->package_id);
+            $billHistory = Billing::where('outlet_id', $req->outlet_id)
+                ->where('subscription_package_id', $req->package_id)
+                ->first();
 
+            if ($billHistory == null) {
                 // create billing
                 $data = new Billing;
                 $data->company_id = $req->company_id;
@@ -113,7 +118,7 @@ class XenditController extends Controller
                 $data->subscription_package_id = $package->id;
                 $data->workstate_id = 14;
                 $data->xendit_invoice_id = 14;
-                $data->invoice_id = env('XENDIT_INV') . strtotime($data->created_at);
+                $data->invoice_id = env('XENDIT_INV') . Carbon::now()->timestamp;
 
                 $data->outlet_name = $req->outlet_name;
                 $data->subscription_package_name = $package->name;
@@ -149,21 +154,37 @@ class XenditController extends Controller
                     'is_suspended' => 0
                 ]);
 
-
                 // send wa
                 AlatWaHelper::sendWaAfterRegisterOnSpecialEvent($data->outlet_id, $package->id, $data->id);
-                // Return JSON
-                return response()->json([
-                    'xendit_id' => $data->xendit_invoice_id,
-                    'id' => $data->id
-                ]);
-            });
-        } catch (\Exception $e) {
 
-            // Return Exception Message
-            return response()->json($e->getMessage(), 500);
-        }
+                // Return JSON response for success
+                return [
+                    'success' => true,
+                    'response' => response()->json([
+                        'message' => 'Subscription activated successfully',
+                        'xendit_id' => $data->xendit_invoice_id,
+                        'id' => $data->id
+                    ])
+                ];
+            } else {
+                // Return JSON response for duplicate
+                return [
+                    'success' => false,
+                    'response' => response()->json([
+                        'error' => "Something went wrong",
+                        'message' => "You already redeem this package"
+                    ], 403)
+                ];
+            }
+        });
+
+        return $response['response']; // Return the appropriate response
+    } catch (\Exception $e) {
+        // Return Exception Message
+        return response()->json($e->getMessage(), 500);
     }
+}
+
 
     // update invoice on xendit
     public function updateInvoice(Request $req, $billingId)
@@ -513,7 +534,7 @@ class XenditController extends Controller
                             'workstate_name' => 'Paid'
                         ]);
 
-                        // send wa payment confirmation success                        
+                        // send wa payment confirmation success
                         AlatWaHelper::sendWaAfterInvoicePaid($bill->outlet_id, $bill->subscription_package_id, $bill->id);
 
                         return response()->json("success", 200); // success
