@@ -25,7 +25,7 @@ class SellingReportHelper
         })->get();
     }
 
-    public static function getMaxOrMinProduct($dateType, $dateStart, $dateEnd, $outlet_id)
+    public static function getMaxOrMinProduct($dateType, $dateStart, $dateEnd, $outlet_id, $user_id)
     {
         $top = new OrderDetail;
         $bottom = new OrderDetail;
@@ -61,8 +61,10 @@ class SellingReportHelper
                 ->endOfDay()
                 ->toDateTimeString();
         }
-        $order = $order->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd) {
-            $query->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+        $order = $order->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd, $user_id) {
+            $query = $query->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+            if ($user_id)
+                $query = $query->where('user_id', $user_id);
         })->where([
             ['outlet_id', $outlet_id],
             ['is_void', 0]
@@ -75,8 +77,13 @@ class SellingReportHelper
         })->selectRaw('SUM(quantity) as quantity, product_name, SUM(final_amount_after_quote - tax_amount) as final_amount, product_id')
             ->groupBy('product_id')
             ->orderByRaw('SUM(quantity) DESC')
-            ->where('deleted_at', null)
-            ->limit(1)
+            ->where('deleted_at', null);
+        if ($user_id)
+            $top = $top->whereHas('order', function (Builder $query) use ($user_id) {
+                if ($user_id)
+                    $query = $query->where('user_id', $user_id);
+            });
+        $top = $top->limit(1)
             ->first();
         if ($top !== null) {
             $topCountAmount = $top['final_amount'];
@@ -86,8 +93,11 @@ class SellingReportHelper
         $bottomCountQty = 0;
         $bottom = $bottom
             ->where('outlet_id', $outlet_id)
-            ->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd) {
-                $query->where('workstate_id', 2)->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+            ->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd, $user_id) {
+                $query->where('workstate_id', 2)
+                    ->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+                if ($user_id)
+                    $query = $query->where('user_id', $user_id);
             })->selectRaw('SUM(quantity) as quantity, product_name, SUM(final_amount_after_quote - tax_amount) as final_amount, product_id')
             ->groupBy('product_id')
             ->orderByRaw('SUM(quantity) ASC')
@@ -100,8 +110,10 @@ class SellingReportHelper
         }
         // sum coupon_amount, promo, and membership_discount
         $orderDetail = $orderDetail->where('outlet_id', $outlet_id)
-            ->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd) {
+            ->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd, $user_id) {
                 $query->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+                if ($user_id)
+                    $query = $query->where('user_id', $user_id);
             })
             ->first();
         $result = [

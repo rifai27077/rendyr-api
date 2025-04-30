@@ -1113,6 +1113,7 @@ $api->version('v1', function ($api) {
             $api->get('/user/fetch-commission-by-product/{productId}', 'UserController@fetchCommissionByProduct');
             $api->get('/user/fetch-by-commission-product/{productId}', 'UserController@fetchByCommissionProduct');
             $api->get('/user/fetch-employee', 'UserController@fetchEmployee');
+            $api->get('/user/get-cashier', 'UserController@getCashierDataTable');
             $api->get('/user/get-delivery-agent', 'UserController@getDeliveryAgentDataTable');
             $api->get('/user/fetch-delivery-agent', 'UserController@fetchDeliveryAgent');
             $api->get('/user/get-user-to-paid', 'UserController@getUserToPaid');
