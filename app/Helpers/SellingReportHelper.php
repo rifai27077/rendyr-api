@@ -25,7 +25,7 @@ class SellingReportHelper
         })->get();
     }
 
-    public static function getMaxOrMinProduct($dateType, $dateStart, $dateEnd, $outlet_id, $user_id)
+    public static function getMaxOrMinProduct($dateType, $dateStart, $dateEnd, $outlet_id, $user_id = null)
     {
         $top = new OrderDetail;
         $bottom = new OrderDetail;

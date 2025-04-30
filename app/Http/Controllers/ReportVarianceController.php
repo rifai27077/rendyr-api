@@ -2930,7 +2930,8 @@ class ReportVarianceController extends Controller
                 $req->date_type,
                 $req->dateStart,
                 $req->dateEnd,
-                $req->outlet_id
+                $req->outlet_id,
+                $req->filled('user_id') ? $req->user_id : null
             );
 
             // Return Response JSON

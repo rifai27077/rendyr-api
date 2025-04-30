@@ -2204,7 +2204,7 @@ class ReportController extends Controller
                 $req->dateStart,
                 $req->dateEnd,
                 $req->outlet_id,
-                $req->user_id ?? null
+                $req->filled('user_id') ? $req->user_id : null
             );
             // Return Response JSON
             return response()->json($aggregate);
