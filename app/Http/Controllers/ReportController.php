@@ -1359,19 +1359,15 @@ class ReportController extends Controller
     public function sellingOrder(Request $req)
     {
         try {
-
             // Query Data
             // Where Day Custom
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
 
             if ($req->date_type == "custom") {
-
-
                 $dateStart = Carbon::parse($req->dateStart)
                     ->startOfDay()
                     ->toDateTimeString();
-
                 $dateEnd = Carbon::parse($req->dateEnd)
                     ->endOfDay()
                     ->toDateTimeString();
@@ -1435,8 +1431,6 @@ class ReportController extends Controller
             //     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
             //     ->groupBy('orders.id')
             //     ->orderBy('orders.id', 'ASC')
-
-
             $data = Order::selectRaw(
                 '
                     orders.id                           as nameDetail,
@@ -1445,7 +1439,7 @@ class ReportController extends Controller
                     orders.id                           as order_id,
                     orders.code                         as code,
                     orders.is_quote                     as is_quote,
-                    orders.customer_name                as name,
+                    orders.customer_name                as name,                    
                     orders.user_name                    as user_name,
                     orders.coupon_amount                as coupon_amount,
                     orders.total_promo_amount           as promo_amount,
@@ -1466,8 +1460,12 @@ class ReportController extends Controller
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->where('order_details.deleted_at', null)
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-                ->groupBy('orders.id')
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd]);
+
+            if ($req->filled('user_id'))
+                $data = $data->where('orders.user_id', $req->user_id);
+
+            $data = $data->groupBy('orders.id')
                 ->orderBy('orders.id', 'ASC')
                 ->get();
 
@@ -2205,7 +2203,8 @@ class ReportController extends Controller
                 $req->date_type,
                 $req->dateStart,
                 $req->dateEnd,
-                $req->outlet_id
+                $req->outlet_id,
+                $req->user_id ?? null
             );
             // Return Response JSON
             return response()->json($aggregate);

@@ -75,12 +75,12 @@ class ReportVarianceController extends Controller
                 ->where('order_details.outlet_id', $req->outlet_id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-                ->where('orders.workstate_id', 2)
-                ->get();
-            return response()->json($data);
+                ->where('orders.workstate_id', 2);
 
-            // Return JSON
+            if ($req->filled('user_id'))
+                $data = $data->where('orders.user_id', $req->user_id);
 
+            return response()->json($data->get());
         } catch (\Exception $e) {
 
             // Return Exception Message

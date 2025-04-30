@@ -24,10 +24,27 @@ class UserController extends Controller
 
     private $filePath = "kasair/image/profile/default-profile.svg";
 
+    // get cashier
+    public function getCashierDataTable(Request $req)
+    {
+        $data = User::with('userXRole.role')->where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+            ['is_owner', 0]
+        ])->whereHas('userXRole', function (Builder $query) {
+            $query->where('role_id', Constant::$ROLE_CASHIER);
+        });
+        return DataTables::eloquent($data->orderBy('created_at', 'DESC'))
+            ->addIndexColumn()
+            ->addColumn('user_role_name', function ($data) {
+                return $data->userXRole->role->name ?? '';
+            })
+            ->make(true);
+    }
+
     // get delivery agent datatable
     public function getDeliveryAgentDataTable(Request $req)
     {
-        $data = User::where([
+        $data = User::with('userXRole.role')->where([
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['is_owner', 0]
         ])->whereHas('userXRole', function (Builder $query) {
@@ -65,12 +82,16 @@ class UserController extends Controller
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['is_owner', 0]
         ]);
-        $excepts = [$req->user_id, 2];
+        $excepts = [2];
+        if ($req->has('user_id'))
+            $excepts = array_push($excepts, $req->user_id);
         if ($req->has('excepts') && $req->excepts != '')
             $excepts = array_merge($req->excepts, $excepts);
         $data = $data->whereNotIn('id', $excepts);
+        if ($req->has('role_id'))
+            $data = $data->whereHas('userXRole', [$req->startDate, $req->endDate]);
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
-            $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+            $data = $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
         if ($req->has('products') && $req->products != '') {
             $data = $data->whereDoesntHave('commissionXProduct', function (Builder $query) use ($req) {
                 $query->whereIn('product_id', $req->products);
