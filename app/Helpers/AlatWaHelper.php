@@ -115,7 +115,13 @@ class AlatWaHelper
         $billing = Billing::find($billing_id);
         $subscriptionPackageName = $subscriptionPackage->name ?? '';
         $subscriptionPackagePrice = $subscriptionPackage->price_before ? number_format(intval($subscriptionPackage->price_before), 0, ",", ".") : '';
-        $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
+        // $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
+        $ownerPhone = (!empty($owner) && !empty($owner->phone))
+            ? $owner->phone
+            : (!empty($outlet) && !empty($outlet->phone)
+                ? $outlet->phone
+                : '');
+        Log::debug("ownerPhone : $ownerPhone");
         Log::debug("OUTLET_ID : $outlet->id");
         Log::debug("PRIMARY_OUTLET_ID : $primaryOutlet->id");
         $ownerEmail = $owner->email ?? '';
