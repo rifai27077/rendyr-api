@@ -51,7 +51,7 @@ class AlatWaHelper
         $data = array(
             "device" => env("ALATWA_DEVICE"),
             "type" => "text",
-            "phone" => $outlet->phone,
+            "phone" => $ownerPhone,
             "message" => $message
         );
         $param_post = json_encode($data, JSON_PRETTY_PRINT);
