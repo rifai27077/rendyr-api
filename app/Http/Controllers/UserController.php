@@ -82,14 +82,10 @@ class UserController extends Controller
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
             ['is_owner', 0]
         ]);
-        $excepts = [2];
-        if ($req->has('user_id'))
-            $excepts = array_push($excepts, $req->user_id);
+        $excepts = [$req->user_id, 2];
         if ($req->has('excepts') && $req->excepts != '')
             $excepts = array_merge($req->excepts, $excepts);
         $data = $data->whereNotIn('id', $excepts);
-        if ($req->has('role_id'))
-            $data = $data->whereHas('userXRole', [$req->startDate, $req->endDate]);
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
             $data = $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
         if ($req->has('products') && $req->products != '') {
