@@ -6,7 +6,6 @@ use App\Models\Billing;
 use App\Models\Outlet;
 use App\Models\SubscriptionPackage;
 use App\Models\User;
-use Illuminate\Support\Facades\Log;
 
 class AlatWaHelper
 {
@@ -116,8 +115,6 @@ class AlatWaHelper
         $subscriptionPackageName = $subscriptionPackage->name ?? '';
         $subscriptionPackagePrice = $subscriptionPackage->price_before ? number_format(intval($subscriptionPackage->price_before), 0, ",", ".") : '';
         $ownerPhone = $owner->phone != "" ? $owner->phone : $outlet->phone;
-        Log::debug("OUTLET_ID : $outlet->id");
-        Log::debug("PRIMARY_OUTLET_ID : $primaryOutlet->id");
         $ownerEmail = $owner->email ?? '';
         $paymentMethod = $billing->payment_method ?? '';
         $message = "Halo..Kakak👋 , Selangkah lagi kakak bisa menikmati fitur-fitur Kasair POS untuk mendukung operasional bisnis toko/outlet kakak.\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\nPaket Langganan: *$subscriptionPackageName, Rp.$subscriptionPackagePrice*\nMetode bayar: *$paymentMethod*\n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id , bisa bayar pakai QRIS, GoPay, OVO, ShopeePay, LinkAja, DANA, BCA, Mandiri, BRI, BNI, dan Alfamart.\n\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\n\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️ https://bit.ly/m/aplikasikasirmurah\n_*#UrusBisnisBisaSantai*_";
