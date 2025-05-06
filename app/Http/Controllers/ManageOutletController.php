@@ -35,9 +35,13 @@ class ManageOutletController extends Controller
                 $query->where('name', 'like', "%$req->outlet_name%");
             });
         if ($req->has('keyword') && $req->keyword != '')
-            $data = $data->where('name', 'like', "%$req->keyword%")->orWhereHas('company', function (Builder $query) use ($req) {
-                $query->where('name', 'like', "%$req->keyword%");
-            });
+            $data = $data->where('name', 'like', "%$req->keyword%")
+                ->orWhereHas('company', function (Builder $query) use ($req) {
+                    $query->where('name', 'like', "%$req->keyword%");
+                })
+                ->orWhereHas('owner', function (Builder $query) use ($req) {
+                    $query->where('email', 'like', "%$req->keyword%");
+                });
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
             $data = $data->whereBetween(
                 'created_at',
