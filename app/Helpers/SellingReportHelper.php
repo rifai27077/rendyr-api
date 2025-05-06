@@ -25,7 +25,7 @@ class SellingReportHelper
         })->get();
     }
 
-    public static function getMaxOrMinProduct($dateType, $dateStart, $dateEnd, $outlet_id)
+    public static function getMaxOrMinProduct($dateType, $dateStart, $dateEnd, $outlet_id, $user_id = null)
     {
         $top = new OrderDetail;
         $bottom = new OrderDetail;
@@ -35,7 +35,6 @@ class SellingReportHelper
             SUM(membership_discount_amount) as membership
         ');
         $order = new Payment;
-
         if ($dateType == 'days') { // Sum last 7 days
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
@@ -43,23 +42,18 @@ class SellingReportHelper
             $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
         } else if ($dateType == 'yesterday') { // Sum this Day
-
             $dateStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
         } else if ($dateType == 'thisMonth') { // Sum this month
-
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
         } else if ($dateType == 'lastMonth') { // Sum last month
-
             $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
         } else if ($dateType == 'year') { // Sum this year
-
             $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
         } else if ($dateType == 'custom') { // Sum custom date
-
             $dateStart = Carbon::parse($dateStart)
                 ->startOfDay()
                 ->toDateTimeString();
@@ -67,60 +61,66 @@ class SellingReportHelper
                 ->endOfDay()
                 ->toDateTimeString();
         }
-
-        $order = $order->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd) {
-            $query->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+        $order = $order->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd, $user_id) {
+            $query = $query->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+            if ($user_id)
+                $query = $query->where('user_id', $user_id);
         })->where([
             ['outlet_id', $outlet_id],
             ['is_void', 0]
         ]);
-
         $topCountAmount = 0;
         $topCountQty = 0;
         $top = $top->where('outlet_id', $outlet_id)->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd) {
             $query->where('workstate_id', 2)
                 ->whereBetween('transaction_date', [$dateStart, $dateEnd]);
-        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount_after_quote) as final_amount ,product_id')
+        })->selectRaw('SUM(quantity) as quantity, product_name, SUM(final_amount_after_quote - tax_amount) as final_amount, product_id')
             ->groupBy('product_id')
             ->orderByRaw('SUM(quantity) DESC')
-            ->where('deleted_at', null)
-            ->limit(1)
+            ->where('deleted_at', null);
+        if ($user_id)
+            $top = $top->whereHas('order', function (Builder $query) use ($user_id) {
+                if ($user_id)
+                    $query = $query->where('user_id', $user_id);
+            });
+        $top = $top->limit(1)
             ->first();
-
         if ($top !== null) {
             $topCountAmount = $top['final_amount'];
             $topCountQty = $top['quantity'];
         }
-
         $bottomCountAmount = 0;
         $bottomCountQty = 0;
-        $bottom = $bottom->where('outlet_id', $outlet_id)->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd) {
-            $query->where('workstate_id', 2)
-                ->whereBetween('transaction_date', [$dateStart, $dateEnd]);
-        })->selectRaw('SUM(quantity) as quantity ,product_name ,SUM(final_amount_after_quote) as final_amount,product_id')
+        $bottom = $bottom
+            ->where('outlet_id', $outlet_id)
+            ->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd, $user_id) {
+                $query->where('workstate_id', 2)
+                    ->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+                if ($user_id)
+                    $query = $query->where('user_id', $user_id);
+            })->selectRaw('SUM(quantity) as quantity, product_name, SUM(final_amount_after_quote - tax_amount) as final_amount, product_id')
             ->groupBy('product_id')
             ->orderByRaw('SUM(quantity) ASC')
             ->where('deleted_at', null)
             ->limit(1)
             ->first();
-
         if ($bottom !== null) {
             $bottomCountAmount = $bottom['final_amount'];
             $bottomCountQty = $bottom['quantity'];
         }
-
         // sum coupon_amount, promo, and membership_discount
         $orderDetail = $orderDetail->where('outlet_id', $outlet_id)
-            ->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd) {
+            ->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd, $user_id) {
                 $query->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+                if ($user_id)
+                    $query = $query->where('user_id', $user_id);
             })
             ->first();
-
         $result = [
-            'topOrder' => intval($order->max('final_amount_after_quote')),
+            'topOrder' => intval($order->max('total_amount')),
             'topCount' => $topCountQty,
             'topCountAmount' => $topCountAmount,
-            'bottomOrder' => intval($order->min('final_amount_after_quote')),
+            'bottomOrder' => intval($order->min('total_amount')),
             'bottomCount' => $bottomCountQty,
             'bottomCountAmount' => $bottomCountAmount,
             'top' => $top,

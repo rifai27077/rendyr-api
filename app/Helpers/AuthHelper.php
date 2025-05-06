@@ -94,9 +94,9 @@ class AuthHelper
             'user_role_id' => $user->userXRole->role_id,
             'user_role_name' => $user->userXRole->role->name,
             'outlet_id' => $user->outlet_id,
-            'outlet_name' => $outlet->name,
+            'outlet_name' => rawurlencode($outlet->name),
             'outlet_phone' => $outlet->phone,
-            'outlet_address' => $outlet->address,
+            'outlet_address' => rawurlencode($outlet->address),
             'outlet_qr_code_url' => $outlet->qr_code_url,
             'struct_id' => $outlet->struct_id,
             'struct_image' => $outlet->struct_image,
@@ -113,7 +113,7 @@ class AuthHelper
             'feature_setting' => $outlet->feature_setting,
             'feature_preset' => $outlet->feature_preset ?? 1,
             'outlet' => $outlet,
-            'mode' => json_decode(json_encode($outlet->mode)),
+            'mode' => $outlet->mode,
             'modes' => $modes,
             'order_types' => $orderTypes,
             'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
@@ -121,7 +121,7 @@ class AuthHelper
             'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
             'status' => $subscriptionStatus['status'],
             'subscribe_message' => $subscriptionStatus['message'],
-            'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',
+            'package_name' => isset($subscriptionStatus['package']) ? rawurlencode($subscriptionStatus['package']['name']) : '',
         ]);
     }
 
@@ -235,9 +235,9 @@ class AuthHelper
                 'user_role_id' => $user->userXRole->role_id,
                 'user_role_name' => $user->userXRole->role->name,
                 'outlet_id' => $user->outlet_id,
-                'outlet_name' => $outlet->name,
+                'outlet_name' => rawurlencode($outlet->name),
                 'outlet_phone' => $outlet->phone,
-                'outlet_address' => $outlet->address,
+                'outlet_address' => rawurlencode($outlet->address),
                 'outlet_qr_code_url' => $outlet->qr_code_url,
                 'struct_id' => $outlet->struct_id,
                 'struct_image' => $outlet->struct_image,
@@ -254,7 +254,7 @@ class AuthHelper
                 'feature_setting' => $outlet->feature_setting,
                 'feature_preset' => $outlet->feature_preset ?? 1,
                 'outlet' => $outlet,
-                'mode' => json_decode(json_encode($outlet->mode)),
+                'mode' => $outlet->mode,
                 'modes' => $modes,
                 'order_types' => $orderTypes,
                 'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
@@ -262,7 +262,7 @@ class AuthHelper
                 'accessable_menu_dir' => json_encode($accessableMenuDir ? $accessableMenuDir : []),
                 'status' => $subscriptionStatus['status'],
                 'subscribe_message' => $subscriptionStatus['message'],
-                'package_name' => isset($subscriptionStatus['package']) ? $subscriptionStatus['package']['name'] : '',
+                'package_name' => isset($subscriptionStatus['package']) ? rawurlencode($subscriptionStatus['package']['name']) : '',
             ]);
         });
     }

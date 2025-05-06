@@ -57,7 +57,14 @@ class EmployeeCommissionController extends Controller
             ['outlet_id', $req->outlet_id],
             ['is_owner', '!=', 1],
             ['id', '!=', 2]
-        ])->orderBy('created_at', 'DESC')->get();
+        ])->with('employeeCommission');
+        if ($req->filled('employee_status_id')) {
+            if ($req->employee_status_id == 1)
+                $data = $data->has('commissionXEmployees');
+            else
+                $data = $data->doesntHave('commissionXEmployees');
+        }
+        $data = $data->orderBy('created_at', 'DESC')->get();
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('fee_amount', function ($data) {

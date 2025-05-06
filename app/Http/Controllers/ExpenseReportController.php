@@ -167,7 +167,7 @@ class ExpenseReportController extends Controller
             expense_categories.name as category,
             COALESCE(payment_methods.name, "Cash") AS payment_method_name
         ')
-            ->join(
+            ->leftJoin(
                 'expense_categories',
                 'expense_categories.id',
                 '=',
@@ -217,50 +217,10 @@ class ExpenseReportController extends Controller
                 ->toDateTimeString();
         }
 
-        // $general = CashFlow::selectRaw('cash_flows.name as name,cash_flows.amount as total, expense_categories.name as category, cash_flows.description as deskripsi')->join('expense_categories', 'expense_categories.id', '=', 'cash_flows.expense_category_id')
-        //     ->where([
-        //         ['cash_flows.outlet_id', $req->id],
-        //         ['cash_flows.is_debit', 0]
-        //     ])->whereBetween('cash_flows.created_at', [$dateStart, $dateEnd]);
-
-        // $material = Po::selectRaw('expense_categories.name as name,po.total_amount as total, expense_categories.name as category, product_materials.name as deskripsi ')
-        //     ->join('expense_categories', 'expense_categories.id', '=', 'po.expense_category_id')
-        //     ->join('product_materials', 'product_materials.id', '=', 'po.product_material_id')
-        //     ->where('po.outlet_id', $req->id)
-        //     ->whereBetween('po_date', [$dateStart, $dateEnd]);
-
-        // $payroll = Payroll::selectRaw('expense_categories.name as name,payrolls.amount as total,expense_categories.name as category ,users.name as deskripsi')
-        //     ->join('expense_categories', 'expense_categories.id', '=', 'payrolls.expense_category_id')
-        //     ->join('users', 'users.id', '=', 'payrolls.user_id')
-        //     ->where('payrolls.outlet_id', $req->id)
-        //     ->whereBetween('payrolls.created_at', [$dateStart, $dateEnd]);
-
-        // $internet = Expense::selectRaw('expense_categories.name as name,expenses.amount as total, expense_categories.name as category, expenses.description as deksripsi ')
-        //     ->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-        //     ->where('expenses.outlet_id', $req->id)
-        //     ->where('expenses.expense_category_id', 4)
-        //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd]);
-
-        // $stationary = Expense::selectRaw('expense_categories.name as name,expenses.amount as total, expense_categories.name as category, expenses.description as deksripsi')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-        //     ->where('expenses.outlet_id', $req->id)
-        //     ->where('expenses.expense_category_id', 5)
-        //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd]);
-
-        // $operational = Expense::selectRaw('expense_categories.name as name,expenses.amount as total, expense_categories.name as category, expenses.description as deksripsi')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
-        //     ->where('expenses.outlet_id', $req->id)
-        //     ->where('expenses.expense_category_id', 6)
-        //     ->whereBetween('expenses.created_at', [$dateStart, $dateEnd]);
-
-        $electronic = Expense::selectRaw('expenses.explanation as name, expenses.amount as total, expense_categories.name as category, expenses.description as deskripsi')->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
+        $electronic = Expense::selectRaw('expenses.explanation as name, expenses.amount as total, expense_categories.name as category, expenses.description as deskripsi')
+            ->leftJoin('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
             ->where('expenses.outlet_id', $req->id)
-            // ->groupBy('expenses.expense_category_id')
             ->whereBetween('expenses.expense_date', [$dateStart, $dateEnd])
-            // ->union($general)
-            // ->union($material)
-            // ->union($payroll)
-            // ->union($internet)
-            // ->union($stationary)
-            // ->union($operational)
             ->get();
 
         $amount = 0;
@@ -478,32 +438,13 @@ class ExpenseReportController extends Controller
     public function expenseIndex(Request $req)
     {
         try {
-            // function general Expense
-
-
-            // Query Data
-            // Where Day Custom
-
             $id = $req->id;
-            $type = $req->date_type;
             $nameCategory = $req->category;
             $nameCategory = str_replace("%20", " ", $nameCategory);
-
-
-
-            // if($category != "semua"){
-            //     $getCategory = ExpenseCategory::find($category);
-            //     $nameCategory = $getCategory->name;
-            // }else{
-            //     $nameCategory = "semua";
-            // }
-
             if ($req->date_type == "custom") {
-
                 $dateStart = Carbon::parse($req->dateStart)
                     ->startOfDay()
                     ->toDateTimeString();
-
                 $dateEnd = Carbon::parse($req->dateEnd)
                     ->endOfDay()
                     ->toDateTimeString();
@@ -536,72 +477,6 @@ class ExpenseReportController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
-
-            // if ($nameCategory == "Umum") {
-            //     return DataTables::of($this->expenseGeneral($id, $dateStart, $dateEnd, $type))
-            //         ->addIndexColumn()
-            //         ->editColumn('created_at', function ($data) {
-            //             return date('d-m-Y', strtotime($data->created_at));
-            //         })
-            //         ->addColumn('description', function ($data) {
-            //             return $data->description;
-            //         })
-            //         ->addColumn('category', function ($data) {
-            //             return $data->expenseCategory->name;
-            //         })
-            //         ->addColumn('total_amount', function ($data) {
-            //             $dataAmount =  number_format($data->amount);
-            //             return $dataAmount;
-            //         })
-
-            //         ->make(true);
-            // } else if ($nameCategory == "Stok Material") {
-
-            //     return DataTables::of($this->productMaterialExpense($id, $dateStart, $dateEnd, $type))
-            //         ->addIndexColumn()
-            //         ->editColumn('po_date', function ($data) {
-            //             return date('d-m-Y', strtotime($data->po_date));
-            //         })
-            //         ->addColumn('product_material', function ($data) {
-            //             return $data->productMaterial->name;
-            //         })
-            //         ->addColumn('category', function ($data) {
-            //             return $data->expenseCategory->name;
-            //         })
-            //         ->addColumn('total_amount', function ($data) {
-            //             $dataAmount =  number_format($data->total_amount);
-            //             return $dataAmount;
-            //         })
-
-            //         ->make(true);
-            // } 
-            // else if ($nameCategory == "Penggajian") {
-
-            //     return DataTables::of($this->payrollExpense($id, $dateStart, $dateEnd, $type))
-            //         ->addIndexColumn()
-            //         ->editColumn('payroll_date', function ($data) {
-            //             return date('d-m-Y', strtotime($data->payroll_date));
-            //         })
-            //         ->addColumn('user', function ($data) {
-            //             return $data->user->name;
-            //         })
-            //         ->addColumn('description', function ($data) {
-            //             return $data->description;
-            //         })
-            //         ->addColumn('period', function ($data) {
-            //             return $data->period;
-            //         })
-            //         ->addColumn('category', function ($data) {
-            //             return $data->expenseCategory->name;
-            //         })
-            //         ->addColumn('total_amount', function ($data) {
-            //             $dataAmount =  number_format($data->amount);
-            //             return $dataAmount;
-            //         })
-
-            //         ->make(true);
-            // } 
-            // else 
             if ($nameCategory == "semua") {
                 return DataTables::of($this->showAll($id, $dateStart, $dateEnd))
                     ->addIndexColumn()

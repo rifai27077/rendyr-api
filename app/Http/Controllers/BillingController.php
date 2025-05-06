@@ -247,7 +247,7 @@ class BillingController extends Controller
             return DataTables::eloquent($data)
                 ->addIndexColumn()
                 ->addColumn('company_name', function ($data) {
-                    return $data->company->name;
+                    return $data->company->name ?? '';
                 })
                 // ->addColumn('outlet_name', function ($data) {
                 //     return $data->outlet->name;
@@ -286,7 +286,7 @@ class BillingController extends Controller
                     $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
                     $owner = User::where([
                         ['is_owner', 1],
-                        ['outlet_id', $firstOutlet->id]
+                        ['outlet_id', $firstOutlet->id ?? '']
                     ])->first();
                     if ($owner) {
                         return $owner->email ?? '';
@@ -298,10 +298,10 @@ class BillingController extends Controller
                     $firstOutlet = Outlet::where('company_id', $data->company_id)->orderBy('id', 'ASC')->first();
                     $owner = User::where([
                         ['is_owner', 1],
-                        ['outlet_id', $firstOutlet->id]
+                        ['outlet_id', $firstOutlet->id ?? '']
                     ])->first();
                     if ($owner) {
-                        return $owner->phone == '' ? $firstOutlet->phone : $owner->phone;
+                        return $owner->phone == '' ? $firstOutlet->phone ?? '' : $owner->phone;
                     } else {
                         return '-';
                     }
@@ -377,7 +377,7 @@ class BillingController extends Controller
             $ownerEmail = $owner->email ?? '';
             $paymentMethod = $billing->payment_method ?? '';
 
-            $message = "Halo..Kakak👋 , Selangkah lagi kakak bisa menikmati fitur-fitur Kasair POS untuk mendukung operasional bisnis toko/outlet kakak.\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\nPaket Langganan: *$subscriptionPackageName, Rp.$subscriptionPackagePrice*\nMetode bayar: *$paymentMethod*\n\n_*#PalingMurahUntukNusantara*_\nHanya *Rp.20 ribu/bulan* atau *Rp.500/hari*\n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id , bisa bayar pakai qris, gopay, ovo shopee pay, link aja, dana, bca, mandiri, bri, bni dan alfamart.\n\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\nAtau gabung aja di webinar GRATIS Kasair POS setiap 🗓️ *Kamis*, 🕒 *15.00 - 16.30*  Via 🎦 *ZOOM*.\n\nLink ZOOM webinar:\nhttps://bit.ly/zoom_kasairpos\n\nBebas tanya-tanya seputar Kasair POS dan bisa request fitur jg lho.\n\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️ https://bit.ly/m/aplikasikasirmurah\n_*#UrusBisnisBisaSantai*_";
+            $message = "Halo..Kakak👋 , Selangkah lagi kakak bisa menikmati fitur-fitur Kasair POS untuk mendukung operasional bisnis toko/outlet kakak.\n\nBerikut data yang terdaftar:\nEmail: *$ownerEmail*\nNo. HP: *$ownerPhone*\nPaket Langganan: *$subscriptionPackageName, Rp.$subscriptionPackagePrice*\nMetode bayar: *$paymentMethod*\n\n_*#PalingMurahUntukNusantara*_\n\nSilahkan lanjutkan ke pembayaran https://app.kasair.id , bisa bayar pakai QRIS, GoPay, OVO, ShopeePay, LinkAja, DANA, BCA, Mandiri, BRI, BNI, dan Alfamart.\n\nIngin tanya-tanya dulu tentang fitur Kasair POS? bisa langsung reply ke nomor whatsapp ini\nSalam Sukses & Sehat Selalu Kakak !\n\nwww.kasair.id\nlink bio ➡️ https://bit.ly/m/aplikasikasirmurah\n_*#UrusBisnisBisaSantai*_";
 
 
             $header = array(

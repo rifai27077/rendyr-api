@@ -62,7 +62,7 @@ class ProductSimple extends Model
 
     public function productXProductMaterials()
     {
-        return $this->hasMany(ProductXProductMaterial::class);
+        return $this->hasMany(ProductXProductMaterial::class, 'product_id');
     }
 
     public function productMaterial()

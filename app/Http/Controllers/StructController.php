@@ -23,14 +23,18 @@ class StructController extends Controller
     public function getStruct(Request $req)
     {
         try {
-            return Struct::all()->transform(function (Struct $item) use ($req) {
-                $outlet = Outlet::whereId($req->outlet_id)->first();
+            $outlet = Outlet::whereId($req->outlet_id)->first();
+            $structs = Struct::all()->transform(function (Struct $item) use ($outlet) {                
                 $item['used_struct'] = $outlet->struct_id ?? 0;
                 $item['logo'] = $outlet->struct_image ?? 'logo-placeholder.png';
                 $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('Make me a QrCode!'));
                 $item['custom_qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate($outlet->qr_code_url ?? env('APP_FRONTEND_URL')));
                 return $item;
             });
+            return response()->json([
+                'structs' => $structs,
+                'struct_text' => $outlet->struct_text
+            ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
         }
@@ -42,7 +46,6 @@ class StructController extends Controller
             $data = Outlet::whereId($req->outlet_id)->first();
             $data->struct_id = $req->struct_id;
             $data->save();
-
             // Return Success Message
             return response()->json([
                 'title' => 'success',
@@ -58,7 +61,8 @@ class StructController extends Controller
     public function setLogo(Request $req, $outlet_id)
     {
         $validator = Validator::make($req->all(), [
-            'struct_image' => 'required|file|mimes:png,jpg,jpeg,svg|max:512'
+            'struct_image' => 'nullable|file|mimes:png,jpg,jpeg,svg|max:512',
+            'struct_text' => 'nullable'
         ]);
 
         if ($validator->fails()) {
@@ -91,6 +95,7 @@ class StructController extends Controller
                 $outlet->struct_image = $filePath;
                 $result = true;
             }
+            $outlet->struct_text = $req->filled('struct_text') ? $req->struct_text : null;
             $outlet->save();
             return response()->json([
                 'title' => $result ? 'success' : 'error',
@@ -104,7 +109,7 @@ class StructController extends Controller
 
     public function prepareStruct(Request $req)
     {
-        $outlet = Outlet::select('struct_id', 'struct_image', 'qr_code_url')->find($req->has('outlet_id') ? $req->outlet_id : 0);
+        $outlet = Outlet::select('struct_id', 'struct_text', 'struct_image', 'qr_code_url')->find($req->has('outlet_id') ? $req->outlet_id : 0);
         if (!$outlet)
             return response()->make('', 204);
         $struct = Struct::find($outlet->struct_id);
@@ -116,6 +121,7 @@ class StructController extends Controller
         $struct->custom_qr_code = base64_encode($qrCode->generate($outlet->qr_code_url ?? env('APP_FRONTEND_URL')));
         $struct->custom_mobile_qr_code = ($outlet->qr_code_url || $outlet->qr_code_url != '') ? $outlet->qr_code_url : env('APP_FRONTEND_URL');
         $struct->image = $outlet->struct_image;
+        $struct->struct_text = $outlet->struct_text;
         // response
         return response()->json($struct);
     }

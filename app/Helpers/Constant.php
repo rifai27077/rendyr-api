@@ -4,6 +4,10 @@ namespace App\Helpers;
 
 class Constant
 {
+    // SPECIAL CONDITION OUTLETS
+    public static $OUTLET_CEMPAKA99FOOD = 1575;
+    public static $OWNER_CEMPAKA99FOOD = 2235;
+
     // order time filter
     public static $ORDER_TODAY = 1;
     public static $ORDER_YESTERDAY = 2;
@@ -92,4 +96,8 @@ class Constant
     // default uom
     public static $UOM_ID = 4;
     public static $UOM_NAME = "Pcs";
+
+    // uom square meter
+    public static $UOM_SQUARE_METER_ID = 28;
+    public static $UOM_SQUARE_METER_NAME = "Mtr2";
 }

@@ -290,7 +290,7 @@ class ProductMaterialController extends Controller
             });
         return DataTables::eloquent($data)
             ->addIndexColumn()
-            ->editColumn('unit_price', function ($data) {
+            ->addColumn('unit_price', function ($data) {
                 return 'Rp ' . number_format($data->inventory->unit_price, 0, '.', '.');
             })
             ->addColumn('available_stock', function ($data) {

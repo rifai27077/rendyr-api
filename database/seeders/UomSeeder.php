@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Uom;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\File;
 
 class UomSeeder extends Seeder
 {
@@ -14,50 +16,18 @@ class UomSeeder extends Seeder
      */
     public function run()
     {
-
-        // Truncate Table
         Uom::truncate();
-
-        // Seed Table
-        $db = new Uom;
-        $db->name = 'Kilogram';
-        $db->description = 'Kilogram';
-        $db->save();
-
-        $db = new Uom;
-        $db->name = 'Liter';
-        $db->description = 'Liter';
-        $db->save();
-
-        $db = new Uom;
-        $db->name = 'Galon';
-        $db->description = 'Galon';
-        $db->save();
-
-        $db = new Uom;
-        $db->name = 'Pcs';
-        $db->description = 'Pcs';
-        $db->save();
-
-        $db = new Uom;
-        $db->name = 'Lusin';
-        $db->description = 'Lusin';
-        $db->save();
-
-        $db = new Uom;
-        $db->name = 'Hari';
-        $db->description = 'Hari';
-        $db->save();
-
-        $db = new Uom;
-        $db->name = 'Kotak';
-        $db->description = 'Kotak';
-        $db->save();
-
-        $db = new Uom;
-        $db->name = 'Porsi';
-        $db->description = 'Porsi';
-        $db->save();
-
+        $json = File::get('database/data/uom.json');
+        $data = json_decode($json);
+        foreach ($data as $obj) {
+            $timestamp = Carbon::now();
+            Uom::create(array(
+                'id' => $obj->id,
+                'name' => $obj->name,
+                'description' => $obj->description,
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp
+            ));
+        }
     }
 }

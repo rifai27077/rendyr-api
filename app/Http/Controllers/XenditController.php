@@ -13,6 +13,7 @@ use App\Models\XenditText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Illuminate\Support\Facades\DB;
 
 class XenditController extends Controller
 {
@@ -95,6 +96,94 @@ class XenditController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
+    // create invoice on xendit
+    public function createInvoiceOnSpecialEvent(Request $req)
+    {
+        try {
+            $response = DB::transaction(function () use ($req) {
+                // get subscription package
+                $package = SubscriptionPackage::find($req->package_id);
+
+                $billHistory = Billing::where('outlet_id', $req->outlet_id)
+                    ->where('subscription_package_id', $req->package_id)
+                    ->first();
+
+                if ($billHistory == null) {
+                    // create billing
+                    $data = new Billing;
+                    $data->company_id = $req->company_id;
+                    $data->outlet_id = $req->outlet_id;
+                    $data->subscription_package_id = $package->id;
+                    $data->workstate_id = 14;
+                    $data->xendit_invoice_id = 14;
+                    $data->invoice_id = env('XENDIT_INV') . Carbon::now()->timestamp;
+
+                    $data->outlet_name = $req->outlet_name;
+                    $data->subscription_package_name = $package->name;
+                    $data->subscription_package_duration = $package->days;
+                    $data->payment_method = "GRATIS";
+                    $data->payment_bank = 0;
+                    $data->subscription_package_price = 0;
+                    $data->tax_amount = 0;
+                    $data->workstate_name = 'Paid';
+                    $data->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
+                    $data->save();
+
+                    // update duration
+                    $outlet = Outlet::where('id', $data->outlet_id)->first();
+                    $endDate = "";
+                    if ($outlet->end_date <= Carbon::now()->format('Y-m-d')) {
+                        $endDate = Carbon::now()->addDays($package->days)->format('Y-m-d');
+                    } else {
+                        $now = Carbon::now();
+                        $dateDiff = Carbon::parse($outlet->end_date)->diffInDays($now);
+                        $endDate = Carbon::now()->addDays($package->days + $dateDiff + 1)->format('Y-m-d');
+                    }
+
+                    // Set Outlet End Date
+                    $newActivePeriod = $outlet->active_period;
+                    if ($newActivePeriod < 0) {
+                        $newActivePeriod = 0;
+                    }
+
+                    $outlet->update([
+                        'end_date' => $endDate,
+                        'active_period' => $newActivePeriod + $package->days,
+                        'is_suspended' => 0
+                    ]);
+
+                    // send wa
+                    AlatWaHelper::sendWaAfterRegisterOnSpecialEvent($data->outlet_id, $package->id, $data->id);
+
+                    // Return JSON response for success
+                    return [
+                        'success' => true,
+                        'response' => response()->json([
+                            'message' => 'Subscription activated successfully',
+                            'xendit_id' => $data->xendit_invoice_id,
+                            'id' => $data->id
+                        ])
+                    ];
+                } else {
+                    // Return JSON response for duplicate
+                    return [
+                        'success' => false,
+                        'response' => response()->json([
+                            'error' => "Something went wrong",
+                            'message' => "You already redeem this package"
+                        ], 403)
+                    ];
+                }
+            });
+
+            return $response['response']; // Return the appropriate response
+        } catch (\Exception $e) {
+            // Return Exception Message
+            return response()->json($e->getMessage(), 500);
+        }
+    }
+
 
     // update invoice on xendit
     public function updateInvoice(Request $req, $billingId)
@@ -444,7 +533,7 @@ class XenditController extends Controller
                             'workstate_name' => 'Paid'
                         ]);
 
-                        // send wa payment confirmation success                        
+                        // send wa payment confirmation success
                         AlatWaHelper::sendWaAfterInvoicePaid($bill->outlet_id, $bill->subscription_package_id, $bill->id);
 
                         return response()->json("success", 200); // success

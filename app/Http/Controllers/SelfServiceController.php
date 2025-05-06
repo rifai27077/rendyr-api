@@ -151,6 +151,7 @@ class SelfServiceController extends Controller
         return DB::transaction(function () use ($req) {
             $customer = Customer::where([
                 ['outlet_id', $req->outlet_id],
+                ['name', $req->customer_name],
                 ['phone', $req->customer_phone],
             ])->first();
             if (!$customer) {

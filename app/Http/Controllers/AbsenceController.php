@@ -123,10 +123,11 @@ class AbsenceController extends Controller
         // image attribute    
         $image = $req->file('image');
         $compressedImg = Image::make($image->getRealPath());
-        $compressedImg->resize(null, 211, function ($constraint) {
+        $compressedImg->orientate();
+        $compressedImg->resize(800, 600, function ($constraint) {
             $constraint->aspectRatio();
             $constraint->upsize();
-        })->encode('jpg', 50);
+        })->encode('jpg', 80);
         $filePath = $this->defaultFilePath;
         // insert presence data
         if (!$todayPresence) {

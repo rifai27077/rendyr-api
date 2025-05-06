@@ -15,13 +15,10 @@ class CreateCompanyReferalHistoriesTable extends Migration
     {
         Schema::create('company_referal_histories', function (Blueprint $table) {
             $table->id();
-
-            // foreign
             $table->integer('company_id');
-            $table->integer('outlet_member_id');
-
-            //
+            $table->integer('outlet_member_id')->nullable();
             $table->dateTime('used_date');
+            $table->dateTime('claimed_at')->nullable();
             $table->decimal('fee', 19, 2);
             $table->decimal('total_fee', 19, 2);
             $table->integer('is_out')->default(0);
