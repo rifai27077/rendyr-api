@@ -1,47 +1,26 @@
 stages:
-  - install
   - deploy
-
-before_script:
-  - sudo apt-get update
-
-install_dependencies:
-  stage: install
-  script:
-    - echo "Executing composer update ..."
-    - composer update --prefer-dist --no-ansi --no-interaction --no-progress --no-scripts --ignore-platform-reqs
-    - echo "Executing php artisan migrate ..."
-    - php artisan migrate
-  artifacts:
-    paths:
-      - vendor/
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - vendor/
 
 deploy_staging:
   stage: deploy
   script:
-    - echo "Deploying to staging ..."
+    - echo "Deploying to development server ..."
     - mkdir -p ~/.ssh
-    - echo "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - echo "$SSH_KEY_DEV" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H 103.65.237.218 >> ~/.ssh/known_hosts
-    - rsync -avz --delete --exclude '.git' -e "ssh -i ~/.ssh/id_rsa" . root@103.65.237.218:/www/wwwroot/apiv2-staging.kasair.id
-  dependencies:
-    - install_dependencies
+    - ssh-keyscan -H $DEV_SERVER >> ~/.ssh/known_hosts
+    - ssh -i ~/.ssh/id_rsa root@$DEV_SERVER "bash -l -c 'cd $API_DEVELOPMENT_DIR && git pull'"
   only:
-    - staging
+    - master
 
 deploy_main:
   stage: deploy
   script:
-    - echo "Deploying to production ..."
+    - echo "Deploying to production server ..."
     - mkdir -p ~/.ssh
-    - echo "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - echo "$SSH_KEY_SVR2" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H 103.65.237.218 >> ~/.ssh/known_hosts
-    - rsync -avz --delete --exclude '.git' -e "ssh -i ~/.ssh/id_rsa" . root@103.65.237.218:/www/wwwroot/apiv2.kasair.id
+    - ssh-keyscan -H $SVR2_SERVER >> ~/.ssh/known_hosts
+    - ssh -i ~/.ssh/id_rsa root@$SVR2_SERVER "bash -l -c 'cd $API_PRODUCTION_DIR && git pull'"
   only:
     - main
