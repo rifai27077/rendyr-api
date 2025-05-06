@@ -24,7 +24,7 @@ class CreateStockJournalsTable extends Migration
             $table->integer('order_detail_id')->nullable();
 
             //
-            $table->decimal('quantity', 19, 2);
+            $table->decimal('quantity', 19, 3);
             $table->decimal('unit_price', 19, 2);
             $table->integer('in_out');
             $table->text('description')->nullable();

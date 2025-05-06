@@ -22,7 +22,7 @@ class CreateProductXProductMaterialTable extends Migration
             $table->integer('product_material_id');
 
             //
-            $table->decimal('quantity', 19, 2);
+            $table->decimal('quantity', 19, 3);
             $table->decimal('total_unit_price', 19, 2);
             $table->integer('reset_id')->default(0);
             $table->softDeletes();
