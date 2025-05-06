@@ -35,7 +35,7 @@ class ManageOutletController extends Controller
                 ->orWhereHas('company', function (Builder $query) use ($req) {
                     $query->where('name', 'like', "%$req->outlet_name%");
                 })->orWhereHas('owner', function (Builder $query) use ($req) {
-                    $query->where('email', 'like', "%$req->keyword%");
+                    $query->where('email', 'like', "%$req->outlet_name%");
                 });
         if ($req->has('keyword') && $req->keyword != '')
             $data = $data->where('name', 'like', "%$req->keyword%")
