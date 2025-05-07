@@ -524,6 +524,7 @@ $api->version('v1', function ($api) {
             // get order detail by it self id
             $api->get('/order/order-detail/by-id/{id}', 'OrderController@getOrderDetailById');
             $api->get('/order/get-detailed/{id}', 'OrderController@getDetailedData');
+            $api->get('/order/sum-amount-by-customer-id/{customerId}', 'OrderController@sumAmountByCustomerId');
 
             // orderdetailcontroller
             $api->get('order-details/get-datatable-by-product/{productId}', 'OrderDetailController@getDataTableByProductId');
