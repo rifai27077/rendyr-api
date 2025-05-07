@@ -1465,6 +1465,9 @@ class ReportController extends Controller
             if ($req->filled('user_id'))
                 $data = $data->where('orders.user_id', $req->user_id);
 
+            if ($req->filled('customer_id'))
+                $data = $data->where('orders.customer_id', $req->customer_id);
+
             $data = $data->groupBy('orders.id')
                 ->orderBy('orders.id', 'ASC')
                 ->get();
@@ -2204,7 +2207,8 @@ class ReportController extends Controller
                 $req->dateStart,
                 $req->dateEnd,
                 $req->outlet_id,
-                $req->filled('user_id') ? $req->user_id : null
+                $req->filled('user_id') ? $req->user_id : null,
+                $req->filled('customer_id') ? $req->customer_id : null
             );
             // Return Response JSON
             return response()->json($aggregate);
