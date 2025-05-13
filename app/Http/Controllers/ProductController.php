@@ -347,7 +347,7 @@ class ProductController extends Controller
                 'sales_price' => $contentBundle->sales_price,
                 'qty' => "$value->quantity Pcs",
             ]);
-        }        
+        }
         $unitPrice = $data->productXProductMaterials->sum('total_unit_price');
         $productMaterial = $data->productMaterial;
         $data->selected_product_id = $selectedProductId;
@@ -1228,6 +1228,10 @@ class ProductController extends Controller
             if ($product->is_bundle == 1) {
                 ProductXBundle::where('parent_product_id', $product->id)->delete();
             }
+            // delete variant relation
+            $productXVariant = ProductXProductVariance::where('product_id', $id);
+            if ($productXVariant->count() != 0)
+                $productXVariant->delete();
             // delete material relation
             if ($productXProductMaterial->count() != 0) {
                 $productXProductMaterial->forceDelete();
