@@ -15,7 +15,8 @@ class CreateClientStatsTable extends Migration
     {
         Schema::create('client_stats', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('active');
+            $table->bigInteger('fresh_customer');
+            $table->bigInteger('customer');
             $table->bigInteger('trial');
             $table->bigInteger('expired');
             $table->date('date');
