@@ -8,8 +8,12 @@ deploy_development:
     - mkdir -p ~/.ssh
     - echo "$SSH_KEY_DEV" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H $DEV_SERVER >> ~/.ssh/known_hosts
-    - ssh -i ~/.ssh/id_rsa root@$DEV_SERVER "bash -l -c 'cd $API_DEVELOPMENT_DIR && git pull'"
+    - ssh-keyscan -H $DEV_SERVER >> ~/.ssh/known_hosts    
+    - ssh -i ~/.ssh/id_rsa root@$DEV_SERVER "
+      cd $API_DEVELOPMENT_DIR &&
+      /usr/bin/git fetch --depth=1 origin master &&
+      /usr/bin/git reset --hard origin/master
+      "
   only:
     - master
 
@@ -18,9 +22,13 @@ deploy_production:
   script:
     - echo "Deploying to production server ..."
     - mkdir -p ~/.ssh
-    - echo "$SSH_KEY_SVR2" | tr -d '\r' > ~/.ssh/id_rsa
+    - echo "$SSH_KEY_DWBIZ1" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H $SVR2_SERVER >> ~/.ssh/known_hosts
-    - ssh -i ~/.ssh/id_rsa root@$SVR2_SERVER "bash -l -c 'cd $API_PRODUCTION_DIR && git pull'"
+    - ssh-keyscan -H $DWBIZ1_SERVER >> ~/.ssh/known_hosts    
+    - ssh -i ~/.ssh/id_rsa root@$DWBIZ1_SERVER "
+      cd $API_PRODUCTION_DIR &&
+      /usr/bin/git fetch --depth=1 origin main &&
+      /usr/bin/git reset --hard origin/main
+      "
   only:
     - main
