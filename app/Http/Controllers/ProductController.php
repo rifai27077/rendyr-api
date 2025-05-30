@@ -214,7 +214,7 @@ class ProductController extends Controller
                     ->orWhere('products.code', 'like', "%$req->search%");
             });
         }
-        $data = $data->orderBy('products.created_at', 'ASC');
+        $data = $data->orderBy('products.created_at', 'DESC');
         // get count
         $count = $data->count();
         // join & other sub queries
