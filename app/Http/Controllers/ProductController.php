@@ -115,10 +115,11 @@ class ProductController extends Controller
                 return $data->contentProductBundle == null ? 0 : 1;
             });
         // add product variant count column
-        if ($req->has('with_variant_count') && $req->with_variant_count == 1)
+        if ($req->has('with_variant_count') && $req->with_variant_count == 1) {
             $dataTable->addColumn('variant_count', function (Product $data) {
                 return $data->variantCount();
             });
+        }
         return $dataTable->make(true);
     }
 

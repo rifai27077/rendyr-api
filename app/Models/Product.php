@@ -56,50 +56,58 @@ class Product extends Model
     public function getExpiredDateAttribute()
     {
         $expiredDate = null;
+
         if ($this->is_bundle == 0) {
-            foreach ($this->productXProductMaterials as $productXProductMaterial) {
-                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
+            foreach ($this->productXProductMaterials ?? [] as $productXProductMaterial) {
+                $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
+                if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
                     $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
                 }
             }
         } else if ($this->is_bundle == 1) {
-            foreach ($this->parentProductBundle as $value) {
-                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
-                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                    if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
+            foreach ($this->parentProductBundle ?? [] as $value) {
+                foreach ($value->contentProduct->productXProductMaterials ?? [] as $productXProductMaterial) {
+                    $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
+                    if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
                         $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
                     }
                 }
             }
         }
-        if ($expiredDate)
+
+        if ($expiredDate) {
             return round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+        }
+
         return 0;
     }
+
 
     public function getIsExpiredAttribute()
     {
         $isExpired = false;
+
         if ($this->is_bundle == 0) {
-            foreach ($this->productXProductMaterials as $productXProductMaterial) {
-                $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
+            foreach ($this->productXProductMaterials ?? [] as $productXProductMaterial) {
+                $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
+                if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
                     $isExpired = true;
                 }
             }
         } else if ($this->is_bundle == 1) {
-            foreach ($this->parentProductBundle as $value) {
-                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
-                    $currentExpiredDate = $productXProductMaterial->productMaterial->expired_date;
-                    if ($currentExpiredDate != null && $currentExpiredDate != "0000-00-00") {
+            foreach ($this->parentProductBundle ?? [] as $value) {
+                foreach ($value->contentProduct->productXProductMaterials ?? [] as $productXProductMaterial) {
+                    $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
+                    if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
                         $isExpired = true;
                     }
                 }
             }
         }
+
         return $isExpired;
     }
+
 
     public function getIsPromoExpiredAttribute()
     {

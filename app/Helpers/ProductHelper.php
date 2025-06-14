@@ -45,44 +45,52 @@ class ProductHelper
     {
         if (!$data && !$productId)
             return 0;
+
         if (!$data)
             $data = Product::find($productId);
-        if (!$data)
+
+        // FIX penting: Kalau setelah find tetap null → return 0
+        if (!$data) {
             return 0;
+        }
+
         $arr = [];
+
         if ($data->is_bundle == 0) {
-            foreach ($data->productXProductMaterials as $productXProductMaterial) {
+            foreach ($data->productXProductMaterials ?? [] as $productXProductMaterial) {
+                $invQuantity = optional(optional($productXProductMaterial->productMaterial)->inventory)->quantity ?? 0;
+                
                 if ($data->is_retail == 1) {
-                    $invQuantity = $productXProductMaterial->productMaterial->inventory->quantity;
                     if (fmod($invQuantity, 1) == 0.00) {
                         array_push($arr, intval($invQuantity));
                     } else {
-                        array_push($arr, number_format($productXProductMaterial->productMaterial->inventory->quantity, 2));
+                        array_push($arr, number_format($invQuantity, 2));
                     }
                 } else {
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+                    $stock = floor($invQuantity / ($productXProductMaterial->quantity ?: 1));
                     array_push($arr, $stock);
                 }
             }
-        } else if ($data->is_bundle == 1) {
-            foreach ($data->parentProductBundle as $value) {
-                foreach ($value->contentProduct->productXProductMaterials as $productXProductMaterial) {
-                    $stock = floor($productXProductMaterial->productMaterial->inventory->quantity / $productXProductMaterial->quantity);
+        } elseif ($data->is_bundle == 1) {
+            foreach ($data->parentProductBundle ?? [] as $value) {
+                foreach ($value->contentProduct->productXProductMaterials ?? [] as $productXProductMaterial) {
+                    $invQuantity = optional(optional($productXProductMaterial->productMaterial)->inventory)->quantity ?? 0;
+                    $stock = floor($invQuantity / ($productXProductMaterial->quantity ?: 1));
                     if ($productXProductMaterial->product->maintain_stock == 1) {
-                        array_push($arr, floor($stock / $value->quantity));
+                        array_push($arr, floor($stock / ($value->quantity ?: 1)));
                     }
                 }
             }
         }
+        
         if ($data->maintain_stock == 1) {
-            if (count($arr) > 0) {
-                return min($arr);
-            }
-            return 0;
-        } else {
-            return 0;
+            return count($arr) > 0 ? min($arr) : 0;
         }
+        
+        return 0;
     }
+
+
 
     // get expired
     public static function getExpired(Product $data)
