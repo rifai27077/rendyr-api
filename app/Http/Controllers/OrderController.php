@@ -99,6 +99,17 @@ class OrderController extends Controller
             ->make(true);
     }
 
+    public function sumAmountByCustomerId($customerId)
+    {
+        $outletId = Auth::user()->outlet_id;
+        $amount = Order::where([
+            ['outlet_id', $outletId],
+            ['customer_id', $customerId],
+            ['workstate_id', Constant::$ORDER_PAID]
+        ])->sum('final_amount_after_quote');
+        return response()->json(['amount' => $amount]);
+    }
+
     // get by id
     public function getById(Request $req, $id)
     {

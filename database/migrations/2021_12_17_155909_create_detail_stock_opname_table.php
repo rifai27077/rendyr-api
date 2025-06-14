@@ -20,8 +20,8 @@ class CreateDetailStockOpnameTable extends Migration
             $table->integer('product_material_id');
             $table->date('checking_date')->nullable();
             $table->integer('current_stock');
-            $table->integer('checking_stock');
-            $table->integer('difference_stock');
+            $table->integer('checking_stock')->nullable();
+            $table->integer('difference_stock')->nullable();
             $table->decimal('sale_price', 19, 2);
             $table->text('description')->nullable();
             $table->softDeletes();

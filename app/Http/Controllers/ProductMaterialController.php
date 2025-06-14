@@ -19,7 +19,10 @@ class ProductMaterialController extends Controller
     public function getRecipeDataTable(Request $req)
     {
         $data = ProductMaterial::has('inventory')
-            ->with('inventory:product_material_id,unit_price,quantity')
+            ->with(
+                'inventory:product_material_id,unit_price,quantity',
+                'uom:id,name',
+            )
             ->select('product_materials.*')
             ->where([
                 ['product_materials.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],

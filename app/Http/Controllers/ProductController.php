@@ -215,7 +215,7 @@ class ProductController extends Controller
                     ->orWhere('products.code', 'like', "%$req->search%");
             });
         }
-        $data = $data->orderBy('products.created_at', 'ASC');
+        $data = $data->orderBy('products.created_at', 'DESC');
         // get count
         $count = $data->count();
         // join & other sub queries
@@ -263,7 +263,8 @@ class ProductController extends Controller
             if (count($categoryIds) > 0)
                 $data = $data->whereIn('products.product_category_id', $categoryIds);
         }
-        $data = $data->orderBy('products.rate', 'DESC')->orderBy('products.created_at', 'DESC');
+        $data = $data->orderBy('products.created_at', 'DESC')
+            ->orderBy('products.rate', 'DESC');
         $count = $data->count();
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
@@ -348,7 +349,7 @@ class ProductController extends Controller
                 'sales_price' => $contentBundle->sales_price,
                 'qty' => "$value->quantity Pcs",
             ]);
-        }        
+        }
         $unitPrice = $data->productXProductMaterials->sum('total_unit_price');
         $productMaterial = $data->productMaterial;
         $data->selected_product_id = $selectedProductId;
@@ -1229,6 +1230,10 @@ class ProductController extends Controller
             if ($product->is_bundle == 1) {
                 ProductXBundle::where('parent_product_id', $product->id)->delete();
             }
+            // delete variant relation
+            $productXVariant = ProductXProductVariance::where('product_id', $id);
+            if ($productXVariant->count() != 0)
+                $productXVariant->delete();
             // delete material relation
             if ($productXProductMaterial->count() != 0) {
                 $productXProductMaterial->forceDelete();

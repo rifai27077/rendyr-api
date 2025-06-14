@@ -524,6 +524,7 @@ $api->version('v1', function ($api) {
             // get order detail by it self id
             $api->get('/order/order-detail/by-id/{id}', 'OrderController@getOrderDetailById');
             $api->get('/order/get-detailed/{id}', 'OrderController@getDetailedData');
+            $api->get('/order/sum-amount-by-customer-id/{customerId}', 'OrderController@sumAmountByCustomerId');
 
             // orderdetailcontroller
             $api->get('order-details/get-datatable-by-product/{productId}', 'OrderDetailController@getDataTableByProductId');
@@ -1380,6 +1381,7 @@ $api->version('v1', function ($api) {
         });
 
         // test send wa
+        $api->get('/test/send-wa', 'TestController@testSend');
         $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
         $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
         $api->get('/test/send-wa-after-invoice-paid/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterInvoicePaid');

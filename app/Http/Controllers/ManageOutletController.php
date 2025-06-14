@@ -31,13 +31,20 @@ class ManageOutletController extends Controller
         if ($req->has('outlet_id') && $req->outlet_id != '')
             $data = $data->whereId($req->outlet_id);
         if ($req->has('outlet_name') && $req->outlet_name != '')
-            $data = $data->where('name', 'like', "%$req->outlet_name%")->orWhereHas('company', function (Builder $query) use ($req) {
-                $query->where('name', 'like', "%$req->outlet_name%");
-            });
+            $data = $data->where('name', 'like', "%$req->outlet_name%")
+                ->orWhereHas('company', function (Builder $query) use ($req) {
+                    $query->where('name', 'like', "%$req->outlet_name%");
+                })->orWhereHas('owner', function (Builder $query) use ($req) {
+                    $query->where('email', 'like', "%$req->outlet_name%");
+                });
         if ($req->has('keyword') && $req->keyword != '')
-            $data = $data->where('name', 'like', "%$req->keyword%")->orWhereHas('company', function (Builder $query) use ($req) {
-                $query->where('name', 'like', "%$req->keyword%");
-            });
+            $data = $data->where('name', 'like', "%$req->keyword%")
+                ->orWhereHas('company', function (Builder $query) use ($req) {
+                    $query->where('name', 'like', "%$req->keyword%");
+                })
+                ->orWhereHas('owner', function (Builder $query) use ($req) {
+                    $query->where('email', 'like', "%$req->keyword%");
+                });
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
             $data = $data->whereBetween(
                 'created_at',

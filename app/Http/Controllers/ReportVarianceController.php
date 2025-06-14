@@ -27,12 +27,12 @@ class ReportVarianceController extends Controller
             $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->endOfDay();
 
-            //if 7 day
+            // if 7 day
             if ($req->date_type == "days") {
-                $dateStart = Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
-                $dateEnd = Carbon::now()->endOfDay();
+                $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
             }
-            // if this month
+            // if this day
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
                 $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
@@ -79,6 +79,9 @@ class ReportVarianceController extends Controller
 
             if ($req->filled('user_id'))
                 $data = $data->where('orders.user_id', $req->user_id);
+            
+            if ($req->filled('customer_id'))
+                $data = $data->where('orders.customer_id', $req->customer_id);
 
             return response()->json($data->get());
         } catch (\Exception $e) {
