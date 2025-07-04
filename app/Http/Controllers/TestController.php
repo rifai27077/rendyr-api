@@ -6,6 +6,7 @@ use App\Helpers\AlatWaHelper;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Hash;
 
 class TestController extends Controller
 {
@@ -61,7 +62,11 @@ class TestController extends Controller
 
     public static function createPinOutlet(Request $req)
     {
-        $pinOutlet = Crypt::encrypt($req->new_password);
-        return response()->json($pinOutlet);
+        return Crypt::encrypt($req->new_password);
+    }
+
+    public static function generatePassword(Request $req)
+    {
+        return Hash::make($req->password);
     }    
 }
