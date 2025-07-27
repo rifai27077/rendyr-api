@@ -341,24 +341,23 @@ class SellingReportHelper
         }
         $paymentMethod = PaymentMethod::where('id', '!=', Constant::$PAYMENT_TRANSFER)->whereIn('is_e_wallet', [1, 2, 3])->get();
         // order details
-        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, SUM(final_amount_after_quote) final_total, order_details.*')->where('outlet_id', $outletId)->whereHas('order', function (Builder $query) use ($data) {
-            $query->where([
-                ['workstate_id', 2],
-                ["transaction_date", ">=", $data->time_open],
-                ["transaction_date", "<=", $data->time_close]
-            ]);
-        })->groupBy('product_id')->get();
+        $orderDetails = OrderDetail::selectRaw('SUM(quantity) as total_quantity, SUM(final_amount_after_quote) final_total, order_details.*')
+            ->where('outlet_id', $outletId)
+            ->whereHas('order', function (Builder $query) use ($data) {
+                $query->where([
+                    ['workstate_id', 2],
+                    ["transaction_date", ">=", $data->time_open],
+                    ["transaction_date", "<=", $data->time_close]
+                ]);
+            })->groupBy('product_id')->get();
         $arr = [];
-        // total amount
-        // $arr['total_amount'] = intval(Order::selectRaw('SUM(final_amount) as final_amount')
-        //     ->where("transaction_date", ">=", $data->time_open)->first()->final_amount ?? 0);
-        // total non cash detail
         array_push($arr, [
             'label' => 'EDC',
             'amount' => intval(Order::selectRaw('SUM(final_amount) as final_amount')
                 ->where([
                     ['outlet_id', $outletId],
-                    ["transaction_date", ">=", $data->time_open]
+                    ["transaction_date", ">=", $data->time_open],
+                    ["transaction_date", "<=", $data->time_close]
                 ])
                 ->whereHas('payment', function (Builder $query) {
                     $query->where('payment_method_id', Constant::$PAYMENT_EDC);
@@ -371,7 +370,8 @@ class SellingReportHelper
             'amount' => intval(Order::selectRaw('SUM(final_amount) as final_amount')
                 ->where([
                     ['outlet_id', $outletId],
-                    ["transaction_date", ">=", $data->time_open]
+                    ["transaction_date", ">=", $data->time_open],
+                    ["transaction_date", "<=", $data->time_close]
                 ])
                 ->whereHas('payment.paymentMethod', function (Builder $query) {
                     $query->where('outlet_id', '!=', 0);
@@ -384,7 +384,8 @@ class SellingReportHelper
                 'amount' => intval(Order::selectRaw('SUM(final_amount) as final_amount')
                     ->where([
                         ['outlet_id', $outletId],
-                        ["transaction_date", ">=", $data->time_open]
+                        ["transaction_date", ">=", $data->time_open],
+                        ["transaction_date", "<=", $data->time_close]
                     ])
                     ->whereHas('payment', function (Builder $query) use ($value) {
                         $query->where('payment_method_id', $value->id);
@@ -425,7 +426,8 @@ class SellingReportHelper
             'amount' => intval(Order::selectRaw('SUM(final_amount) as final_amount')
                 ->where([
                     ['outlet_id', $outletId],
-                    ["transaction_date", ">=", $data->time_open]
+                    ["transaction_date", ">=", $data->time_open],
+                    ["transaction_date", "<=", Carbon::now()->format('Y-m-d H:i:s')]
                 ])
                 ->whereHas('payment', function (Builder $query) {
                     $query->where('payment_method_id', Constant::$PAYMENT_EDC);
@@ -438,7 +440,8 @@ class SellingReportHelper
             'amount' => intval(Order::selectRaw('SUM(final_amount) as final_amount')
                 ->where([
                     ['outlet_id', $outletId],
-                    ["transaction_date", ">=", $data->time_open]
+                    ["transaction_date", ">=", $data->time_open],
+                    ["transaction_date", "<=", Carbon::now()->format('Y-m-d H:i:s')]
                 ])
                 ->whereHas('payment.paymentMethod', function (Builder $query) {
                     $query->where('outlet_id', '!=', 0);
@@ -451,7 +454,8 @@ class SellingReportHelper
                 'amount' => intval(Order::selectRaw('SUM(final_amount) as final_amount')
                     ->where([
                         ['outlet_id', $outletId],
-                        ["transaction_date", ">=", $data->time_open]
+                        ["transaction_date", ">=", $data->time_open],
+                        ["transaction_date", "<=", Carbon::now()->format('Y-m-d H:i:s')]
                     ])
                     ->whereHas('payment', function (Builder $query) use ($value) {
                         $query->where('payment_method_id', $value->id);
