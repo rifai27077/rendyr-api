@@ -31,6 +31,9 @@ class CreatePoTable extends Migration
             $table->decimal('unit_price', 19, 2);
             $table->decimal('total_amount', 19, 2);
             $table->text('description')->nullable();
+            $table->decimal('amount', 19, 2);
+            $table->integer('is_percent');
+
             // reset
             $table->integer('reset_id')->default(0);
             $table->softDeletes();

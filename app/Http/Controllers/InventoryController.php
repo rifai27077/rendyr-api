@@ -86,7 +86,7 @@ class InventoryController extends Controller
             }])
             ->with(['po' => function ($query) use ($req) {
                 $query
-                    ->select('id', 'payment_method_id', 'description')
+                    ->select('id', 'payment_method_id', 'description', 'unit_price', 'total_amount', 'amount', 'is_percent')
                     ->where('outlet_id', $req->outlet_id);
             }])
             ->where([

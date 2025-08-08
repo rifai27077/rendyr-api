@@ -22,11 +22,15 @@ class StockJournalController extends Controller
             if (!$data)
                 return response()->make('', 204);
             $totalPrice = str_replace(['.', ','], ['', ''], $req->total_price);
-            $data->quantity = str_replace(['.', ','], ['', ''], $req->quantity);
+            $data->quantity = $req->quantity;
+            \Log::info('quantity: ' . $data->quantity);
+            \Log::info('totalPrice: ' . $totalPrice);
             $data->description = $req->description;
             if ($req->source_ref == Constant::$REF_STOCK_IN) {
                 // update stock journal                
-                $data->unit_price = $totalPrice / $req->quantity;
+                // $data->unit_price = $totalPrice / $req->quantity;
+                $data->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+                \Log::info('unit_price: ' . $data->unit_price);
                 $po = Po::find($data->reference_id);
                 if ($po) {
                     // update po
@@ -35,6 +39,19 @@ class StockJournalController extends Controller
                     $po->total_amount = $totalPrice;
                     $po->payment_method_id = $req->payment_method_id;
                     $po->description = $data->description;
+
+                    $amountRaw = isset($req->amount) ? $req->amount : 0;
+                    $isPercent = isset($req->is_percent) ? $req->is_percent : 0;
+
+                    if ($isPercent == 1) {
+                        $couponAmount = $amountRaw / 100;
+                    } else {
+                        $couponAmount = str_replace(['.', ','], ['', ''], $amountRaw);
+                    }
+
+                    $po->is_percent = $isPercent;
+                    $po->amount = $couponAmount;
+
                     $po->save();
                     // update inventory
                     $inventory = Inventory::where('product_material_id', $po->product_material_id)->first();

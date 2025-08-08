@@ -598,6 +598,18 @@ class PoController extends Controller
                 ->editColumn('po_number', function ($data) {
                     return $data->po->po_number ?? '';
                 })
+                ->editColumn('po_total_amount', function ($data) {
+                    return $data->po->total_amount ?? '';
+                })
+                ->editColumn('po_unit_price', function ($data) {
+                    return $data->po->unit_price ?? '';
+                })
+                ->editColumn('po_is_percent', function ($data) {
+                    return $data->po->is_percent ?? '';
+                })
+                ->editColumn('po_amount', function ($data) {
+                    return $data->po->amount ?? '';
+                })
                 ->editColumn('description', function ($data) {
                     return $data->description ?? '';
                 })
@@ -1176,8 +1188,22 @@ class PoController extends Controller
             $po->po_date = $req->po_date;
             $po->quantity = $req->quantity;
             $po->total_amount = str_replace(['.', ','], ['', ''], $req->total_price);
-            $po->unit_price = ($po->total_amount / $po->quantity);
+            // $po->unit_price = ($po->total_amount / $po->quantity);
+            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $po->description = $req->has('description') ? $req->description : "";
+
+            $amountRaw = isset($req->amount) ? $req->amount : 0;
+            $isPercent = isset($req->is_percent) ? $req->is_percent : 0;
+
+            if ($isPercent == 1) {
+                $couponAmount = $amountRaw / 100;
+            } else {
+                $couponAmount = str_replace(['.', ','], ['', ''], $amountRaw);
+            }
+
+            $po->is_percent = $isPercent;
+            $po->amount = $couponAmount;
+
             $po->save();
             // store stock journal
             StockJournalHelper::storeFromPo($po);
@@ -1213,8 +1239,23 @@ class PoController extends Controller
                 $po->po_date = $req->po_date;
                 $po->quantity = $item->quantity;
                 $po->total_amount = str_replace(['.', ','], ['', ''], $item->total_price);
-                $po->unit_price = ($po->total_amount / $po->quantity);
+                // $po->unit_price = ($po->total_amount / $po->quantity);
+                $po->unit_price = str_replace(['.', ','], ['', ''], $item->unit_price);
                 $po->description = $req->has('description') ? $req->description : "";
+
+                $amountRaw = isset($item->amount) ? $item->amount : 0;
+                $isPercent = isset($item->is_percent) ? $item->is_percent : 0;
+
+                if ($isPercent == 1) {
+                    $couponAmount = $amountRaw / 100;
+                } else {
+                    $couponAmount = str_replace(['.', ','], ['', ''], $amountRaw);
+                }
+
+                $po->is_percent = $isPercent;
+                $po->amount = $couponAmount;
+
+
                 $po->save();
                 // store stock journal
                 StockJournalHelper::storeFromPo($po);
