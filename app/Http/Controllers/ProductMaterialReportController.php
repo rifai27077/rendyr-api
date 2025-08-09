@@ -20,34 +20,29 @@ use Yajra\DataTables\DataTables;
 
 class ProductMaterialReportController extends Controller
 {
-    
-    public function index(Request $req){
-      
 
-        if($req->date_type == "days"){
-            $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+    public function index(Request $req)
+    {
+
+
+        if ($req->date_type == "days") {
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
-            
-        }else if($req->date_type == "thisDay"){
-            $dateStart =Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == "thisDay") {
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-        }else if($req->date_type == "thisMonth"){
-            $dateStart =Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == "thisMonth") {
+            $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
-            
-        }else if($req->date_type == "lastMonth"){
-            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == "lastMonth") {
+            $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-        }else if($req->date_type == "year"){
-            $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == "year") {
+            $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-        }else if($req->date_type == "custom"){
+        } else if ($req->date_type == "custom") {
             $dateStart =  $req->dateStart;
             $dateEnd = $req->dateEnd;
-               
         }
 
         // $data = Inventory::selectRaw('product_materials.id, product_materials.name ,inventories.unit_price, inventories.quantity, inventories.updated_at')
@@ -58,64 +53,58 @@ class ProductMaterialReportController extends Controller
         $data = Po::where('outlet_id', $req->id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
             $query->where('is_retail', 0);
         });
-        
-        
-            $data->whereBetween('po_date', [$dateStart,$dateEnd]);
 
-            // dd($data);
-         
-            return DataTables::of($data->get())
-                     ->addIndexColumn()
-                     ->editColumn('date', function($data) {
-                         return date('d-m-Y', strtotime($data->po_date));
-                     })
-                     ->addColumn('id', function($data) {
-                         return $data->id;
-                     })
-                     ->addColumn('name', function($data) {
-                        return $data->productMaterial->name ?? '';
-                     })
-                     ->addColumn('quantity', function($data) {
-                         return intval($data->quantity);
-                     })
-                     ->addColumn('unit_price', function($data) {
-                         return 'Rp ' . number_format(intval($data->unit_price));
-                     })
-                     ->addColumn('total_amount', function($data) {
-                         $amount = intval($data->quantity)*intval($data->unit_price);
-                         return 'Rp ' . number_format($amount);
-                     })
-                     ->make(true);
-        
+
+        $data->whereBetween('po_date', [$dateStart, $dateEnd]);
+
+        // dd($data);
+
+        return DataTables::of($data->get())
+            ->addIndexColumn()
+            ->editColumn('date', function ($data) {
+                return date('d-m-Y', strtotime($data->po_date));
+            })
+            ->addColumn('id', function ($data) {
+                return $data->id;
+            })
+            ->addColumn('name', function ($data) {
+                return $data->productMaterial->name ?? '';
+            })
+            ->addColumn('quantity', function ($data) {
+                return intval($data->quantity);
+            })
+            ->addColumn('unit_price', function ($data) {
+                return 'Rp ' . number_format(intval($data->unit_price));
+            })
+            ->addColumn('total_amount', function ($data) {
+                $amount = intval($data->quantity) * intval($data->unit_price);
+                return 'Rp ' . number_format($amount);
+            })
+            ->make(true);
     }
 
-    public function product(Request $req){
-      
+    public function product(Request $req)
+    {
 
-        if($req->date_type == "days"){
-            $dateStart =Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
+
+        if ($req->date_type == "days") {
+            $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
-            
-        }else if($req->date_type == "thisDay"){
-            $dateStart =Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == "thisDay") {
+            $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
-
-        }else if($req->date_type == "thisMonth"){
-            $dateStart =Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == "thisMonth") {
+            $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->format('Y-m-d H:i:s');
-            
-        }else if($req->date_type == "lastMonth"){
-            $dateStart =Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == "lastMonth") {
+            $dateStart = Carbon::now()->subMonth(1)->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->subMonth(1)->endOfMonth()->format('Y-m-d H:i:s');
-
-        }else if($req->date_type == "year"){
-            $dateStart =Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
+        } else if ($req->date_type == "year") {
+            $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
             $dateEnd =  Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
-
-        }else if($req->date_type == "custom"){
+        } else if ($req->date_type == "custom") {
             $dateStart =  $req->dateStart;
             $dateEnd = $req->dateEnd;
-               
         }
 
         // $data = Inventory::selectRaw('product_materials.id, product_materials.name ,inventories.unit_price, inventories.quantity, inventories.updated_at')
@@ -126,33 +115,38 @@ class ProductMaterialReportController extends Controller
         $data = Po::where('outlet_id', $req->id)->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
             $query->where('is_retail', 1);
         });
-        $data->whereBetween('po_date', [$dateStart,$dateEnd]);
+        $data->whereBetween('po_date', [$dateStart, $dateEnd]);
 
         // dd($data);
-        
-        return DataTables::of($data->get())
-         ->addIndexColumn()
-         ->editColumn('date', function($data) {
-             return date('d-m-Y', strtotime($data->po_date));
-         })
-         ->addColumn('id', function($data) {
-             return $data->id;
-         })
-         ->addColumn('name', function($data) {
-             return $data->productMaterial->name ?? '';
-         })
-         ->addColumn('quantity', function($data) {
-             return intval($data->quantity);
-         })
-         ->addColumn('unit_price', function($data) {
-             return 'Rp ' . number_format(intval($data->unit_price));
-         })
-         ->addColumn('total_amount', function($data) {
-            $amount = intval($data->quantity)*intval($data->unit_price);
-            return 'Rp ' . number_format($amount);
-        })
-         ->make(true);
-        
-    }
 
+        return DataTables::of($data->get())
+            ->addIndexColumn()
+            ->editColumn('date', function ($data) {
+                return date('d-m-Y', strtotime($data->po_date));
+            })
+            ->addColumn('id', function ($data) {
+                return $data->id;
+            })
+            ->addColumn('name', function ($data) {
+                return $data->productMaterial->name ?? '';
+            })
+            ->addColumn('quantity', function ($data) {
+                return intval($data->quantity);
+            })
+            ->addColumn('unit_price', function ($data) {
+                return 'Rp ' . number_format(intval($data->unit_price));
+            })
+            ->addColumn('is_percent', function ($data) {
+                return $data->is_percent;
+            })
+            ->addColumn('amount', function ($data) {
+                return $data->amount;
+            })
+            ->addColumn('total_amount', function ($data) {
+                // $amount = intval($data->quantity) * intval($data->unit_price);
+                // return 'Rp ' . number_format($amount);
+                return 'Rp ' . number_format($data->total_amount);
+            })
+            ->make(true);
+    }
 }
