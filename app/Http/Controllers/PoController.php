@@ -41,14 +41,14 @@ class PoController extends Controller
                 $data = $data->where('stock_journals.in_out', 1);
         }
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-            $data = $data->whereDate('stock_journals.created_at', '>=', $req->startDate)->whereDate('stock_journals.created_at', '<=', $req->endDate);
+            $data = $data->whereDate('stock_journals.transaction_date', '>=', $req->startDate)->whereDate('stock_journals.transaction_date', '<=', $req->endDate);
         } else {
-            $data = $data->WhereDate('stock_journals.created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-            $data = $data->WhereDate('stock_journals.created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+            $data = $data->WhereDate('stock_journals.transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+            $data = $data->WhereDate('stock_journals.transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
         }
         // default order
         if (!$req->has('order'))
-            $data = $data->orderBy('stock_journals.created_at', 'DESC');
+            $data = $data->orderBy('stock_journals.transaction_date', 'DESC');
         return DataTables::eloquent($data)
             ->addIndexColumn()
             ->addColumn('type', function ($data) {
@@ -65,6 +65,21 @@ class PoController extends Controller
                     return $data->orderDetail->product_name;
                 }
                 return "";
+            })
+            ->editColumn('po_number', function ($data) {
+                return $data->po->po_number ?? '';
+            })
+            ->editColumn('po_total_amount', function ($data) {
+                return $data->po->total_amount ?? '';
+            })
+            ->editColumn('po_unit_price', function ($data) {
+                return $data->po->unit_price ?? '';
+            })
+            ->editColumn('po_is_percent', function ($data) {
+                return $data->po->is_percent ?? '';
+            })
+            ->editColumn('po_amount', function ($data) {
+                return $data->po->amount ?? '';
             })
             ->addColumn('date', function ($data) {
                 return date('d-m-Y', strtotime($data->transaction_date ?? $data->created_at));
@@ -93,11 +108,11 @@ class PoController extends Controller
             }
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $in = $in->WhereDate('created_at', '>=', $req->startDate);
-                $in = $in->WhereDate('created_at', '<=', $req->endDate);
+                $in = $in->WhereDate('transaction_date', '>=', $req->startDate);
+                $in = $in->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $in = $in->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $in = $in->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -110,7 +125,12 @@ class PoController extends Controller
 
             $in = $in->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('SUM(unit_price*quantity) as total_amount_in,SUM(quantity) as quantity_in, product_material_id')->where('in_out', 0)->get();
+            })
+                ->where('in_out', 0)
+                ->join('po', 'stock_journals.reference_id', '=', 'po.id')
+                ->selectRaw('SUM(po.total_amount) as total_amount_in, SUM(stock_journals.quantity) as quantity_in, stock_journals.product_material_id')
+                ->get();
+
 
             $out = (object) [
                 [
@@ -127,11 +147,11 @@ class PoController extends Controller
             $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $maxIn = $maxIn->WhereDate('created_at', '>=', $req->startDate);
-                $maxIn = $maxIn->WhereDate('created_at', '<=', $req->endDate);
+                $maxIn = $maxIn->WhereDate('transaction_date', '>=', $req->startDate);
+                $maxIn = $maxIn->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $maxIn = $maxIn->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $maxIn = $maxIn->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -162,11 +182,11 @@ class PoController extends Controller
             $minIn = StockJournal::where('outlet_id', $req->outlet_id);
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $minIn = $minIn->WhereDate('created_at', '>=', $req->startDate);
-                $minIn = $minIn->WhereDate('created_at', '<=', $req->endDate);
+                $minIn = $minIn->WhereDate('transaction_date', '>=', $req->startDate);
+                $minIn = $minIn->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $minIn = $minIn->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $minIn = $minIn->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $minIn = $minIn->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $minIn = $minIn->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -202,11 +222,11 @@ class PoController extends Controller
             }
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $out = $out->WhereDate('created_at', '>=', $req->startDate);
-                $out = $out->WhereDate('created_at', '<=', $req->endDate);
+                $out = $out->WhereDate('transaction_date', '>=', $req->startDate);
+                $out = $out->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $out = $out->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $out = $out->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             if ($req->has('product') && $req->product != '') {
@@ -235,12 +255,12 @@ class PoController extends Controller
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
 
-                $maxOut = $maxOut->WhereDate('created_at', '>=', $req->startDate);
-                $maxOut = $maxOut->WhereDate('created_at', '<=', $req->endDate);
+                $maxOut = $maxOut->WhereDate('transaction_date', '>=', $req->startDate);
+                $maxOut = $maxOut->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
 
-                $maxOut = $maxOut->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $maxOut = $maxOut->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -276,11 +296,11 @@ class PoController extends Controller
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
 
-                $minOut = $minOut->WhereDate('created_at', '>=', $req->startDate);
-                $minOut = $minOut->WhereDate('created_at', '<=', $req->endDate);
+                $minOut = $minOut->WhereDate('transaction_date', '>=', $req->startDate);
+                $minOut = $minOut->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $minOut = $minOut->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $minOut = $minOut->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $minOut = $minOut->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $minOut = $minOut->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -310,9 +330,9 @@ class PoController extends Controller
 
             // in out
 
-            $in = StockJournal::where('outlet_id', $req->outlet_id);
+            $in = StockJournal::where('stock_journals.outlet_id', $req->outlet_id);
 
-            $out = StockJournal::where('outlet_id', $req->outlet_id);
+            $out = StockJournal::where('stock_journals.outlet_id', $req->outlet_id);
 
             if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
@@ -322,15 +342,15 @@ class PoController extends Controller
             }
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $in = $in->WhereDate('created_at', '>=', $req->startDate);
-                $in = $in->WhereDate('created_at', '<=', $req->endDate);
-                $out = $out->WhereDate('created_at', '>=', $req->startDate);
-                $out = $out->WhereDate('created_at', '<=', $req->endDate);
+                $in = $in->WhereDate('transaction_date', '>=', $req->startDate);
+                $in = $in->WhereDate('transaction_date', '<=', $req->endDate);
+                $out = $out->WhereDate('transaction_date', '>=', $req->startDate);
+                $out = $out->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $in = $in->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $in = $in->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
-                $out = $out->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $out = $out->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -341,9 +361,22 @@ class PoController extends Controller
                 $out->whereIn('product_material_id', $product);
             }
 
+            // $in = $in->whereHas('productMaterial', function (Builder $query) {
+            //     $query->where('is_retail', 0);
+            // })->selectRaw('SUM(unit_price*quantity) as total_amount_in,SUM(quantity) as quantity_in, product_material_id')->where('in_out', 0)->get();
+
             $in = $in->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('SUM(unit_price*quantity) as total_amount_in,SUM(quantity) as quantity_in, product_material_id')->where('in_out', 0)->get();
+            })
+                ->where('in_out', 0)
+                ->join('po', 'stock_journals.reference_id', '=', 'po.id')
+                ->selectRaw('
+        SUM(po.total_amount) as total_amount_in,
+        SUM(stock_journals.quantity) as quantity_in,
+        stock_journals.product_material_id
+    ')
+                ->get();
+
 
             $out = $out->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
@@ -352,20 +385,20 @@ class PoController extends Controller
 
 
             // max in out
-            $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
+            $maxIn = StockJournal::where('stock_journals.outlet_id', $req->outlet_id);
 
-            $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
+            $maxOut = StockJournal::where('stock_journals.outlet_id', $req->outlet_id);
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $maxIn = $maxIn->WhereDate('created_at', '>=', $req->startDate);
-                $maxIn = $maxIn->WhereDate('created_at', '<=', $req->endDate);
-                $maxOut = $maxOut->WhereDate('created_at', '>=', $req->startDate);
-                $maxOut = $maxOut->WhereDate('created_at', '<=', $req->endDate);
+                $maxIn = $maxIn->WhereDate('transaction_date', '>=', $req->startDate);
+                $maxIn = $maxIn->WhereDate('transaction_date', '<=', $req->endDate);
+                $maxOut = $maxOut->WhereDate('transaction_date', '>=', $req->startDate);
+                $maxOut = $maxOut->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $maxIn = $maxIn->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $maxIn = $maxIn->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
-                $maxOut = $maxOut->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $maxOut = $maxOut->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -400,21 +433,21 @@ class PoController extends Controller
 
             // min in out
 
-            $minIn = StockJournal::where('outlet_id', $req->outlet_id);
+            $minIn = StockJournal::where('stock_journals.outlet_id', $req->outlet_id);
 
-            $minOut = StockJournal::where('outlet_id', $req->outlet_id);
+            $minOut = StockJournal::where('stock_journals.outlet_id', $req->outlet_id);
 
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $minIn = $minIn->WhereDate('created_at', '>=', $req->startDate);
-                $minIn = $minIn->WhereDate('created_at', '<=', $req->endDate);
-                $minOut = $minOut->WhereDate('created_at', '>=', $req->startDate);
-                $minOut = $minOut->WhereDate('created_at', '<=', $req->endDate);
+                $minIn = $minIn->WhereDate('transaction_date', '>=', $req->startDate);
+                $minIn = $minIn->WhereDate('transaction_date', '<=', $req->endDate);
+                $minOut = $minOut->WhereDate('transaction_date', '>=', $req->startDate);
+                $minOut = $minOut->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $minIn = $minIn->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $minIn = $minIn->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
-                $minOut = $minOut->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $minOut = $minOut->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $minIn = $minIn->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $minIn = $minIn->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $minOut = $minOut->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $minOut = $minOut->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -572,11 +605,11 @@ class PoController extends Controller
                 $data;
             }
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $data->whereDate('created_at', '>=', $req->startDate);
-                $data->whereDate('created_at', '<=', $req->endDate);
+                $data->whereDate('transaction_date', '>=', $req->startDate);
+                $data->whereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $data->whereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d'));
-                $data->whereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d'));
+                $data->whereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d'));
+                $data->whereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d'));
             }
             return DataTables::eloquent($data->orderBy('id', 'DESC'))
                 ->addIndexColumn()
@@ -652,11 +685,11 @@ class PoController extends Controller
             }
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $in = $in->WhereDate('created_at', '>=', $req->startDate);
-                $in = $in->WhereDate('created_at', '<=', $req->endDate);
+                $in = $in->WhereDate('transaction_date', '>=', $req->startDate);
+                $in = $in->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $in = $in->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $in = $in->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -686,11 +719,11 @@ class PoController extends Controller
             $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $maxIn = $maxIn->WhereDate('created_at', '>=', $req->startDate);
-                $maxIn = $maxIn->WhereDate('created_at', '<=', $req->endDate);
+                $maxIn = $maxIn->WhereDate('transaction_date', '>=', $req->startDate);
+                $maxIn = $maxIn->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $maxIn = $maxIn->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $maxIn = $maxIn->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -721,11 +754,11 @@ class PoController extends Controller
             $minIn = StockJournal::where('outlet_id', $req->outlet_id);
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $minIn = $minIn->WhereDate('created_at', '>=', $req->startDate);
-                $minIn = $minIn->WhereDate('created_at', '<=', $req->endDate);
+                $minIn = $minIn->WhereDate('transaction_date', '>=', $req->startDate);
+                $minIn = $minIn->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $minIn = $minIn->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $minIn = $minIn->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $minIn = $minIn->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $minIn = $minIn->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -761,11 +794,11 @@ class PoController extends Controller
             }
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $out = $out->WhereDate('created_at', '>=', $req->startDate);
-                $out = $out->WhereDate('created_at', '<=', $req->endDate);
+                $out = $out->WhereDate('transaction_date', '>=', $req->startDate);
+                $out = $out->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $out = $out->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $out = $out->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             if ($req->has('product') && $req->product != '') {
@@ -794,12 +827,12 @@ class PoController extends Controller
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
 
-                $maxOut = $maxOut->WhereDate('created_at', '>=', $req->startDate);
-                $maxOut = $maxOut->WhereDate('created_at', '<=', $req->endDate);
+                $maxOut = $maxOut->WhereDate('transaction_date', '>=', $req->startDate);
+                $maxOut = $maxOut->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
 
-                $maxOut = $maxOut->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $maxOut = $maxOut->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -835,11 +868,11 @@ class PoController extends Controller
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
 
-                $minOut = $minOut->WhereDate('created_at', '>=', $req->startDate);
-                $minOut = $minOut->WhereDate('created_at', '<=', $req->endDate);
+                $minOut = $minOut->WhereDate('transaction_date', '>=', $req->startDate);
+                $minOut = $minOut->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $minOut = $minOut->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $minOut = $minOut->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $minOut = $minOut->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $minOut = $minOut->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -881,15 +914,15 @@ class PoController extends Controller
             }
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $in = $in->WhereDate('created_at', '>=', $req->startDate);
-                $in = $in->WhereDate('created_at', '<=', $req->endDate);
-                $out = $out->WhereDate('created_at', '>=', $req->startDate);
-                $out = $out->WhereDate('created_at', '<=', $req->endDate);
+                $in = $in->WhereDate('transaction_date', '>=', $req->startDate);
+                $in = $in->WhereDate('transaction_date', '<=', $req->endDate);
+                $out = $out->WhereDate('transaction_date', '>=', $req->startDate);
+                $out = $out->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $in = $in->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $in = $in->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
-                $out = $out->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $out = $out->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $in = $in->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $out = $out->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -916,15 +949,15 @@ class PoController extends Controller
             $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $maxIn = $maxIn->WhereDate('created_at', '>=', $req->startDate);
-                $maxIn = $maxIn->WhereDate('created_at', '<=', $req->endDate);
-                $maxOut = $maxOut->WhereDate('created_at', '>=', $req->startDate);
-                $maxOut = $maxOut->WhereDate('created_at', '<=', $req->endDate);
+                $maxIn = $maxIn->WhereDate('transaction_date', '>=', $req->startDate);
+                $maxIn = $maxIn->WhereDate('transaction_date', '<=', $req->endDate);
+                $maxOut = $maxOut->WhereDate('transaction_date', '>=', $req->startDate);
+                $maxOut = $maxOut->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $maxIn = $maxIn->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $maxIn = $maxIn->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
-                $maxOut = $maxOut->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $maxOut = $maxOut->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxIn = $maxIn->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $maxOut = $maxOut->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -965,15 +998,15 @@ class PoController extends Controller
 
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
-                $minIn = $minIn->WhereDate('created_at', '>=', $req->startDate);
-                $minIn = $minIn->WhereDate('created_at', '<=', $req->endDate);
-                $minOut = $minOut->WhereDate('created_at', '>=', $req->startDate);
-                $minOut = $minOut->WhereDate('created_at', '<=', $req->endDate);
+                $minIn = $minIn->WhereDate('transaction_date', '>=', $req->startDate);
+                $minIn = $minIn->WhereDate('transaction_date', '<=', $req->endDate);
+                $minOut = $minOut->WhereDate('transaction_date', '>=', $req->startDate);
+                $minOut = $minOut->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
-                $minIn = $minIn->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $minIn = $minIn->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
-                $minOut = $minOut->WhereDate('created_at', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
-                $minOut = $minOut->WhereDate('created_at', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $minIn = $minIn->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $minIn = $minIn->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $minOut = $minOut->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $minOut = $minOut->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -1192,8 +1225,8 @@ class PoController extends Controller
             $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $po->description = $req->has('description') ? $req->description : "";
 
-            $amountRaw = isset($req->amount) ? $req->amount : 0;
-            $isPercent = isset($req->is_percent) ? $req->is_percent : 0;
+            $amountRaw = $req->has('amount') ? $req->amount : 0;
+            $isPercent = $req->has('is_percent') ? $req->is_percent : 0;
 
             if ($isPercent == 1) {
                 $couponAmount = $amountRaw / 100;
@@ -1205,6 +1238,7 @@ class PoController extends Controller
             $po->amount = $couponAmount;
 
             $po->save();
+            \Log::info('po', ['data' => $po]);
             // store stock journal
             StockJournalHelper::storeFromPo($po);
             // update unit price

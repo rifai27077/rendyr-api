@@ -76,9 +76,16 @@ class ProductMaterialReportController extends Controller
             ->addColumn('unit_price', function ($data) {
                 return 'Rp ' . number_format(intval($data->unit_price));
             })
+            ->addColumn('is_percent', function ($data) {
+                return $data->is_percent;
+            })
+            ->addColumn('amount', function ($data) {
+                return $data->amount;
+            })
             ->addColumn('total_amount', function ($data) {
-                $amount = intval($data->quantity) * intval($data->unit_price);
-                return 'Rp ' . number_format($amount);
+                // $amount = intval($data->quantity) * intval($data->unit_price);
+                // return 'Rp ' . number_format($amount);
+                return 'Rp ' . number_format($data->total_amount);
             })
             ->make(true);
     }
