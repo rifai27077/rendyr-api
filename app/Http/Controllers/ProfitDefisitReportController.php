@@ -12,7 +12,9 @@ use App\Models\Payroll;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ReturnStock;
+use App\Models\SaleOrder;
 use App\Models\SellingReturn;
+use App\Models\StockJournal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -69,7 +71,7 @@ class ProfitDefisitReportController extends Controller
         // employee commission
         $employeeCom = EmployeeCommission::selectRaw('SUM(fee_amount) as komisiPegawai')->where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->first();
         // online commission
-        $onlineCom = OrderDetail::where([['outlet_id', $req->id],['is_employee_commission', 1]])->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(commission_amount) as komisiOnline')->first();
+        $onlineCom = OrderDetail::where([['outlet_id', $req->id], ['is_employee_commission', 1]])->whereBetween('created_at', [$dateStart, $dateEnd])->selectRaw('SUM(commission_amount) as komisiOnline')->first();
 
         // retur
         $return = SellingReturn::selectRaw('SUM(return_amount) as retur')->where('outlet_id', $req->id)->whereBetween('created_at', [$dateStart, $dateEnd])->first();
@@ -82,7 +84,8 @@ class ProfitDefisitReportController extends Controller
             $q->where('workstate_id', 2);
         })->first();
         $po = Po::where('outlet_id', $req->id)->whereBetween('po_date', [$dateStart, $dateEnd])->selectRaw('SUM(total_amount) as pembelianStok')->first();
-
+        $so_without_customer = SaleOrder::where('outlet_id', $req->id)->whereBetween('so_date', [$dateStart, $dateEnd])->where('customer_id', null)->selectRaw('SUM(total_amount) as pengeluaranStokNonPelanggan')->first();
+        $so_with_customer = SaleOrder::where('outlet_id', $req->id)->whereBetween('so_date', [$dateStart, $dateEnd])->where('customer_id', '!=', null)->selectRaw('SUM(total_amount) as pengeluaranStokDenganPelanggan')->first();
         // modal produk retail
         $mProduct = OrderDetail::where('order_details.outlet_id', $req->id)
             ->whereBetween('created_at', [$dateStart, $dateEnd])
@@ -124,6 +127,7 @@ class ProfitDefisitReportController extends Controller
             $q->where('workstate_id', 2);
         })->selectRaw('SUM(tax_amount) as tax')->first();
 
+
         $data = [
             [
                 "BebanLainnya" => $cashFlow['BebanLainnya'],
@@ -150,8 +154,9 @@ class ProfitDefisitReportController extends Controller
                 "return_stock" => $return['retur'] ?? 0,
                 "pajak" => $tax['tax'],
                 "pembelianStok" => $po['pembelianStok'],
+                "pengeluaranStokNonPelanggan" => $so_without_customer['pengeluaranStokNonPelanggan'],
+                "pengeluaranStokDenganPelanggan" => $so_with_customer['pengeluaranStokDenganPelanggan'],
                 "periode" => "Tanggal " . Carbon::parse($dateStart)->format('d-m-Y') . " s/d " . Carbon::parse($dateEnd)->format('d-m-Y')
-
             ]
         ];
 
