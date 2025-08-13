@@ -23,14 +23,11 @@ class StockJournalController extends Controller
                 return response()->make('', 204);
             $totalPrice = str_replace(['.', ','], ['', ''], $req->total_price);
             $data->quantity = $req->quantity;
-            \Log::info('quantity: ' . $data->quantity);
-            \Log::info('totalPrice: ' . $totalPrice);
             $data->description = $req->description;
             if ($req->source_ref == Constant::$REF_STOCK_IN) {
                 // update stock journal                
                 // $data->unit_price = $totalPrice / $req->quantity;
                 $data->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-                \Log::info('unit_price: ' . $data->unit_price);
                 $po = Po::find($data->reference_id);
                 if ($po) {
                     // update po
