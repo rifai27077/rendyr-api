@@ -104,7 +104,8 @@ class StructController extends Controller
             return response()->json([
                 'title' => $result ? 'success' : 'error',
                 'message' => $result ? 'Perubahan Diterapkan' : 'Gagal Menerapkan Perubahan',
-                'struct_image' => $filePath
+                'struct_image' => $filePath,
+                'struct_text' => $outlet->struct_text
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
