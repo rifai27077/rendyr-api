@@ -182,10 +182,19 @@ class SaleOrderController extends Controller
             }
             // Query Insert Data
             $inventory = Inventory::where('product_material_id', $req->product_material_id)->first();
+            $customer_id = null;
+            if ($req->has('customer_id')) {
+                $customer_id = $req->customer_id;
+            }
+            
+            if($customer_id){
+                
+            }
+
             // dd($inventory);
             $so = new SaleOrder;
             $so->outlet_id = $req->outlet_id;
-            $so->customer_id = $req->has('customer_id') ? $req->customer_id : null;
+            $so->customer_id = $customer_id;
             $so->product_material_id = $req->product_material_id;
             $so->so_date = $req->so_date;
             $so->so_number = $req->so_number;
