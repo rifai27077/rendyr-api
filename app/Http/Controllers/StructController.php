@@ -72,6 +72,7 @@ class StructController extends Controller
         try {
             $outlet = Outlet::find($outlet_id);
             $result = false;
+            $filePath = $outlet->struct_image;
             if ($req->hasFile('struct_image')) {
                 // delete old image
                 if ($outlet->struct_image != 'kasair/image/struct-logo/logo-placeholder.png') {
