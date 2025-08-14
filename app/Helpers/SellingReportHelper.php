@@ -403,7 +403,7 @@ class SellingReportHelper
     public static function getClosingDataPreview($outletId)
     {
 
-        $data = ClosingReport::orderBy('id', 'DESC')->first();
+        $data = ClosingReport::where('outlet_id', $outletId)->orderBy('id', 'DESC')->first();
         if (!$data) {
             return null;
         }
