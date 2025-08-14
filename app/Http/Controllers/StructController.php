@@ -24,7 +24,7 @@ class StructController extends Controller
     {
         try {
             $outlet = Outlet::whereId($req->outlet_id)->first();
-            $structs = Struct::all()->transform(function (Struct $item) use ($outlet) {                
+            $structs = Struct::all()->transform(function (Struct $item) use ($outlet) {
                 $item['used_struct'] = $outlet->struct_id ?? 0;
                 $item['logo'] = $outlet->struct_image ?? 'logo-placeholder.png';
                 $item['qr_code'] = base64_encode(QrCode::format('png')->size(60)->generate('Make me a QrCode!'));
@@ -72,6 +72,7 @@ class StructController extends Controller
         try {
             $outlet = Outlet::find($outlet_id);
             $result = false;
+            $filePath = $outlet->struct_image;
             if ($req->hasFile('struct_image')) {
                 // delete old image
                 if ($outlet->struct_image != 'kasair/image/struct-logo/logo-placeholder.png') {
@@ -95,12 +96,16 @@ class StructController extends Controller
                 $outlet->struct_image = $filePath;
                 $result = true;
             }
-            $outlet->struct_text = $req->filled('struct_text') ? $req->struct_text : null;
-            $outlet->save();
+            if ($req->filled('struct_text')) {
+                $outlet->struct_text = $req->struct_text;
+                $outlet->save();
+                $result = true;
+            }
             return response()->json([
                 'title' => $result ? 'success' : 'error',
-                'message' => $result ? 'Logo Berhasil Diterapkan' : 'Gagal Menerapkan Logo',
-                'struct_image' => $filePath
+                'message' => $result ? 'Perubahan Diterapkan' : 'Gagal Menerapkan Perubahan',
+                'struct_image' => $filePath,
+                'struct_text' => $outlet->struct_text
             ]);
         } catch (\Exception $e) {
             return response()->json($e->getMessage(), 500);
