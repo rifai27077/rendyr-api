@@ -241,6 +241,7 @@ class AuthHelper
                 'outlet_qr_code_url' => $outlet->qr_code_url,
                 'struct_id' => $outlet->struct_id,
                 'struct_image' => $outlet->struct_image,
+                'struct_text' => $outlet->struct_text,
                 'tax' => $outlet->enable_tax,
                 'tax_amount' => $outlet->tax_amount,
                 'back_office_tax' => $outlet->back_office_enable_tax,
