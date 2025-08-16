@@ -138,30 +138,31 @@ class ResetController extends Controller
             OrderDelivery::where('outlet_id', $outlet_id)->delete();
             OrderReservation::where('outlet_id', $outlet_id)->delete();
             Payment::where('outlet_id', $outlet_id)->delete();
-            StockJournal::where('outlet_id', $outlet_id)->delete();
-            Po::where('outlet_id', $outlet_id)->delete();
             Quotation::where('outlet_id', $outlet_id)->delete();
             QuotationDetail::where('outlet_id', $outlet_id)->delete();
-            SaleOrder::where('outlet_id', $outlet_id)->delete();
             DeliveryOrder::where('outlet_id', $outlet_id)->delete();
             Invoice::where('outlet_id', $outlet_id)->delete();
             Tables::where('outlet_id', $outlet_id)->update(['is_available' => 1]);
+
+            // StockJournal::where('outlet_id', $outlet_id)->delete();
+            // Po::where('outlet_id', $outlet_id)->delete();
+            // SaleOrder::where('outlet_id', $outlet_id)->delete();
 
             // save reset
             $reset->end_reset_date = Carbon::now()->format('Y-m-d H:i:s');
             $reset->save();
 
             // bulk insert to inventory_x_reset
-            $inventory = Inventory::select('id', 'quantity', 'created_at', 'updated_at')->where('outlet_id', $outlet_id);
-            $inventoryResult = $inventory->get()->transform(function ($item) use ($reset) {
-                $item->inventory_id = $item->id;
-                $item->reset_id = $reset->id;
-                return collect($item)->forget('id');
-            })->toArray();
-            InventoryXReset::insert($inventoryResult);
+            // $inventory = Inventory::select('id', 'quantity', 'created_at', 'updated_at')->where('outlet_id', $outlet_id);
+            // $inventoryResult = $inventory->get()->transform(function ($item) use ($reset) {
+            //     $item->inventory_id = $item->id;
+            //     $item->reset_id = $reset->id;
+            //     return collect($item)->forget('id');
+            // })->toArray();
+            // InventoryXReset::insert($inventoryResult);
 
-            // update inventory quantity to 0
-            $inventory->update(['quantity' => 0]);
+            // // update inventory quantity to 0
+            // $inventory->update(['quantity' => 0]);
 
             // soft delete master data
             if ($req->has('reset_master') && $req->reset_master == "true") {
@@ -220,13 +221,13 @@ class ResetController extends Controller
             OrderDelivery::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
             OrderReservation::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
             Payment::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            StockJournal::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            Po::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
             Quotation::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
             QuotationDetail::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            SaleOrder::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
             DeliveryOrder::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
             Invoice::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            // StockJournal::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            // Po::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            // SaleOrder::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
         });
         // response
         return response()->json([
