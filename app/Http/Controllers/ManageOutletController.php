@@ -541,7 +541,7 @@ class ManageOutletController extends Controller
                     ->map->format('Y-m-d')
                     ->toArray();
 
-                $query->selectRaw('b.outlet_id, outlet_name, DATE(created_at) as register_date')
+                $query->selectRaw('b.outlet_id, b.outlet_name, DATE(created_at) as register_date')
                     ->whereBetween('created_at', [$start, $end]);
             } elseif ($req->timeseries == 'double_lastmonth') {
                 $start = Carbon::now()->subDays(29)->startOfDay();
@@ -551,7 +551,7 @@ class ManageOutletController extends Controller
                     ->map->format('Y-m-d')
                     ->toArray();
 
-                $query->selectRaw('b.outlet_id, outlet_name, DATE(created_at) as register_date')
+                $query->selectRaw('b.outlet_id, b.outlet_name, DATE(created_at) as register_date')
                     ->whereBetween('created_at', [$start, $end]);
             } elseif ($req->timeseries == 'double_lastyear') {
                 $start = $now->copy()->subMonths(11)->startOfMonth();
@@ -581,7 +581,7 @@ class ManageOutletController extends Controller
                     return ($monthMap[$monthName] ?? $monthName) . " " . $date->format('Y');
                 })->toArray();
 
-                $query->selectRaw('b.outlet_id, outlet_name, DATE_FORMAT(created_at, "%Y-%m") as register_date, MONTH(created_at) as month_number')
+                $query->selectRaw('b.outlet_id, b.outlet_name, DATE_FORMAT(created_at, "%Y-%m") as register_date, MONTH(created_at) as month_number')
                     ->whereBetween('created_at', [$start, $end]);
             }  
 
