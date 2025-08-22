@@ -530,30 +530,50 @@ class ManageOutletController extends Controller
             $categories = [];
             $monthNumber = [];
 
-            $query = Billing::query();
+            $query = Billing::query()->from('billings as b'); // pakai alias b langsung
 
-            // Tentukan periode berdasarkan request
             if ($req->timeseries == 'double_lastweek') {
-                $start = Carbon::now()->subDays(6)->startOfDay();
-                $end   = Carbon::now()->endOfDay();
+                // 7 hari terakhir
+                $start = $now->copy()->subDays(6)->startOfDay();
+                $end   = $now->copy()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
                     ->map->format('Y-m-d')
                     ->toArray();
 
-                $query->selectRaw('b.outlet_id, b.outlet_name, DATE(b.created_at) as register_date')
-                    ->whereBetween('b.created_at', [$start, $end]);
+                $query->whereBetween('b.created_at', [$start, $end]);
+
+                $query->selectRaw('b.outlet_id, b.outlet_name, DATE(b.created_at) as register_date');
+
+                $data = $query
+                    ->where('b.workstate_id', 14)
+                    ->groupBy('b.outlet_id', DB::raw('DATE(b.created_at)'), 'b.outlet_name')
+                    ->havingRaw('COUNT(b.id) = 1')
+                    ->selectRaw('COUNT(b.id) as total_outlet')
+                    ->orderBy(DB::raw('DATE(b.created_at)'))
+                    ->get();
             } elseif ($req->timeseries == 'double_lastmonth') {
-                $start = Carbon::now()->subDays(29)->startOfDay();
-                $end   = Carbon::now()->endOfDay();
+                // 30 hari terakhir
+                $start = $now->copy()->subDays(29)->startOfDay();
+                $end   = $now->copy()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
                     ->map->format('Y-m-d')
                     ->toArray();
 
-                $query->selectRaw('b.outlet_id, b.outlet_name, DATE(b.created_at) as register_date')
-                    ->whereBetween('b.created_at', [$start, $end]);
+                $query->whereBetween('b.created_at', [$start, $end]);
+
+                $query->selectRaw('b.outlet_id, b.outlet_name, DATE(b.created_at) as register_date');
+
+                $data = $query
+                    ->where('b.workstate_id', 14)
+                    ->groupBy('b.outlet_id', DB::raw('DATE(b.created_at)'), 'b.outlet_name')
+                    ->havingRaw('COUNT(b.id) = 1')
+                    ->selectRaw('COUNT(b.id) as total_outlet')
+                    ->orderBy(DB::raw('DATE(b.created_at)'))
+                    ->get();
             } elseif ($req->timeseries == 'double_lastyear') {
+                // 12 bulan terakhir
                 $start = $now->copy()->subMonths(11)->startOfMonth();
                 $end = $now->copy()->endOfMonth();
 
@@ -574,26 +594,24 @@ class ManageOutletController extends Controller
                     "December" => "Desember"
                 ];
 
-                $monthNumber = [];
                 $categories = $categories->map(function ($date) use ($monthMap, &$monthNumber) {
                     $monthNumber[] = $date->format('m');
                     $monthName = $date->format('F');
                     return ($monthMap[$monthName] ?? $monthName) . " " . $date->format('Y');
                 })->toArray();
 
-                $query->selectRaw('b.outlet_id, b.outlet_name, DATE_FORMAT(b.created_at, "%Y-%m") as register_date, MONTH(b.created_at) as month_number')
-                    ->whereBetween('b.created_at', [$start, $end]);
-            }
-            // Gabungkan dengan billing, langsung hitung total billing per outlet
-            $data = $query
-                ->from('billings as b')
-                ->where('b.workstate_id', 14)
-                ->groupBy('b.outlet_id', 'register_date', 'b.outlet_name')
-                ->havingRaw('COUNT(b.id) = 1')
-                ->selectRaw('b.outlet_id, b.outlet_name, register_date, COUNT(b.id) as total_outlet')
-                ->orderBy('register_date')
-                ->get();
+                $query->whereBetween('b.created_at', [$start, $end]);
 
+                $query->selectRaw('b.outlet_id, b.outlet_name, DATE_FORMAT(b.created_at, "%Y-%m") as register_date, MONTH(b.created_at) as month_number');
+
+                $data = $query
+                    ->where('b.workstate_id', 14)
+                    ->groupBy('b.outlet_id', DB::raw('DATE_FORMAT(b.created_at, "%Y-%m")'), 'b.outlet_name')
+                    ->havingRaw('COUNT(b.id) = 1')
+                    ->selectRaw('COUNT(b.id) as total_outlet')
+                    ->orderBy(DB::raw('DATE_FORMAT(b.created_at, "%Y-%m")'))
+                    ->get();
+            }
 
             return [
                 'data' => $data,
@@ -604,6 +622,7 @@ class ManageOutletController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 
 
     // create invoice on xendit
