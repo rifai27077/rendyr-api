@@ -530,32 +530,30 @@ class ManageOutletController extends Controller
             $categories = [];
             $monthNumber = [];
 
-            $query = Billing::query();
+            $query = Billing::query()->from('billings'); // base table
 
             // Tentukan periode berdasarkan request
             if ($req->timeseries == 'double_lastweek') {
-                $start = Carbon::now()->subDays(6)->startOfDay();
-                $end   = Carbon::now()->endOfDay();
+                $start = $now->copy()->subDays(6)->startOfDay();
+                $end   = $now->copy()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
                     ->map->format('Y-m-d')
                     ->toArray();
 
-                $query->selectRaw('outlet_id, outlet_name, DATE(created_at) as register_date')
-                    ->whereBetween('created_at', [$start, $end]);
+                $query->whereBetween('billings.created_at', [$start, $end]);
             } elseif ($req->timeseries == 'double_lastmonth') {
-                $start = Carbon::now()->subDays(29)->startOfDay();
-                $end   = Carbon::now()->endOfDay();
+                $start = $now->copy()->subDays(29)->startOfDay();
+                $end   = $now->copy()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
                     ->map->format('Y-m-d')
                     ->toArray();
 
-                $query->selectRaw('outlet_id, outlet_name, DATE(created_at) as register_date')
-                    ->whereBetween('created_at', [$start, $end]);
+                $query->whereBetween('billings.created_at', [$start, $end]);
             } elseif ($req->timeseries == 'double_lastyear') {
                 $start = $now->copy()->subMonths(11)->startOfMonth();
-                $end = $now->copy()->endOfMonth();
+                $end   = $now->copy()->endOfMonth();
 
                 $categories = collect(CarbonPeriod::create($start, '1 month', $end));
 
@@ -581,21 +579,18 @@ class ManageOutletController extends Controller
                     return ($monthMap[$monthName] ?? $monthName) . " " . $date->format('Y');
                 })->toArray();
 
-                $query->selectRaw('outlet_id, outlet_name, DATE_FORMAT(created_at, "%Y-%m") as register_date, MONTH(created_at) as month_number')
-                    ->whereBetween('created_at', [$start, $end]);
+                $query->whereBetween('billings.created_at', [$start, $end]);
             }
 
-            // Gabungkan dengan billing, langsung hitung total billing per outlet
+            // Sekarang select & join hanya sekali
             $data = $query
-                ->from('billings') // pastikan base table
                 ->join('billings as b', 'b.outlet_id', '=', 'billings.outlet_id')
                 ->where('b.workstate_id', 14)
                 ->groupBy('billings.outlet_id', 'register_date', 'billings.outlet_name')
                 ->havingRaw('COUNT(b.id) = 1')
-                ->selectRaw('billings.outlet_id, billings.outlet_name, register_date, COUNT(b.id) as total_outlet')
+                ->selectRaw('billings.outlet_id, billings.outlet_name, DATE(billings.created_at) as register_date, COUNT(b.id) as total_outlet')
                 ->orderBy('register_date')
                 ->get();
-
 
             return [
                 'data' => $data,
@@ -606,6 +601,7 @@ class ManageOutletController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 
 
     // create invoice on xendit
