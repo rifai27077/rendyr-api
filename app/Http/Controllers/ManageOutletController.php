@@ -530,6 +530,7 @@ class ManageOutletController extends Controller
             $categories = [];
             $monthNumber = [];
 
+            // Base query: cari tanggal pertama kali outlet bikin billing
             $query = Billing::query()
                 ->selectRaw('outlet_id, outlet_name, MIN(DATE(created_at)) as register_date')
                 ->groupBy('outlet_id', 'outlet_name');
@@ -571,11 +572,19 @@ class ManageOutletController extends Controller
                     ->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             }
 
-            // filter outlet yang memang sudah punya billing sukses (workstate_id = 14)
+            // Ambil data dulu
             $data = $query->get();
 
+            // Filter lagi: hanya yg punya tepat 1 billing di tanggal register_date
+            $finalData = $data->filter(function ($item) {
+                $billingCount = Billing::where('outlet_id', $item->outlet_id)
+                    ->whereDate('created_at', $item->register_date)
+                    ->count();
+                return $billingCount === 1;
+            })->values();
+
             return [
-                'data' => $data,
+                'data' => $finalData,
                 'categories' => $categories,
                 'month_number' => $monthNumber
             ];
@@ -583,6 +592,7 @@ class ManageOutletController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 
 
 
