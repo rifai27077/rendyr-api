@@ -532,7 +532,7 @@ class ManageOutletController extends Controller
 
             // Base query: cari tanggal pertama kali outlet bikin billings
             $query = Billing::query()
-                ->selectRaw('outlet_id, outlet_name, MIN(DATE(created_at)) as register_date')
+                ->selectRaw('outlet_id, outlet_name, MIN(DATE(created_at)) as first_date')
                 ->groupBy('outlet_id', 'outlet_name');
 
             if ($req->timeseries == 'double_lastweek') {
@@ -545,7 +545,8 @@ class ManageOutletController extends Controller
                     })
                     ->toArray();
 
-                $query->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
+                $query->selectRaw('DATE(MIN(created_at)) as register_date, DATE_FORMAT(MIN(created_at), "%m") as month_number')
+                    ->havingRaw('first_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             } elseif ($req->timeseries == 'double_lastmonth') {
                 $start = $now->copy()->subDays(29)->startOfDay();
                 $end   = $now->copy()->endOfDay();
@@ -556,7 +557,8 @@ class ManageOutletController extends Controller
                     })
                     ->toArray();
 
-                $query->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
+                $query->selectRaw('DATE(MIN(created_at)) as register_date, DATE_FORMAT(MIN(created_at), "%m") as month_number')
+                    ->havingRaw('first_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             } elseif ($req->timeseries == 'double_lastyear') {
                 $start = $now->copy()->subMonths(11)->startOfMonth();
                 $end   = $now->copy()->endOfMonth();
@@ -568,10 +570,8 @@ class ManageOutletController extends Controller
                     })
                     ->toArray();
 
-                $query = Billing::query()
-                    ->selectRaw('outlet_id, outlet_name, DATE_FORMAT(MIN(created_at), "%Y-%m") as register_date, DATE_FORMAT(MIN(created_at), "%m") as month_number')
-                    ->groupBy('outlet_id', 'outlet_name')
-                    ->havingRaw('register_date BETWEEN ? AND ?', [$start->format('Y-m'), $end->format('Y-m')])
+                $query->selectRaw('DATE_FORMAT(MIN(created_at), "%Y-%m") as register_date, DATE_FORMAT(MIN(created_at), "%m") as month_number')
+                    ->havingRaw('first_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()])
                     ->orderBy('register_date');
             }
 
@@ -581,7 +581,7 @@ class ManageOutletController extends Controller
             // Filter lagi: hanya yg punya tepat 1 billing di tanggal register_date
             $finalData = $data->filter(function ($item) {
                 $billingCount = Billing::where('outlet_id', $item->outlet_id)
-                    ->whereDate('created_at', $item->register_date)
+                    ->whereDate('created_at', $item->first_date) // selalu pakai first_date
                     ->count();
                 return $billingCount === 1;
             })->values();
