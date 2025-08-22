@@ -568,7 +568,9 @@ class ManageOutletController extends Controller
                     })
                     ->toArray();
 
-                $query->selectRaw(', DATE_FORMAT(MIN(created_at), "%Y-%m") as month_number')
+                $query = Billing::query()
+                    ->selectRaw('outlet_id, outlet_name, MIN(DATE(created_at)) as register_date, DATE_FORMAT(MIN(created_at), "%Y-%m") as month_number')
+                    ->groupBy('outlet_id', 'outlet_name')
                     ->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             }
 
