@@ -530,7 +530,7 @@ class ManageOutletController extends Controller
             $categories = [];
             $monthNumber = [];
 
-            // Base query: cari tanggal pertama kali outlet bikin billing
+            // Base query: cari tanggal pertama kali outlet bikin billings
             $query = Billing::query()
                 ->selectRaw('outlet_id, outlet_name, MIN(DATE(created_at)) as register_date')
                 ->groupBy('outlet_id', 'outlet_name');
@@ -554,7 +554,7 @@ class ManageOutletController extends Controller
                     ->map(function ($d) {
                         return $d->format('Y-m-d');
                     })
-                    ->toArray();
+                    ->toArray();  
 
                 $query->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             } elseif ($req->timeseries == 'double_lastyear') {
