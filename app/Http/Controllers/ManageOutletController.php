@@ -530,91 +530,49 @@ class ManageOutletController extends Controller
             $categories = [];
             $monthNumber = [];
 
-            // Pakai alias b + filter soft delete sesuai alias
             $query = Billing::query()
-                ->from('billings as b')
-                ->whereNull('b.deleted_at');
+                ->selectRaw('outlet_id, outlet_name, MIN(DATE(created_at)) as register_date')
+                ->groupBy('outlet_id', 'outlet_name');
 
             if ($req->timeseries == 'double_lastweek') {
-                // 7 hari terakhir
                 $start = $now->copy()->subDays(6)->startOfDay();
                 $end   = $now->copy()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
-                    ->map->format('Y-m-d')
+                    ->map(function ($d) {
+                        return $d->format('Y-m-d');
+                    })
                     ->toArray();
 
-                $query->whereBetween('b.created_at', [$start, $end]);
-
-                $query->selectRaw('b.outlet_id, b.outlet_name, DATE(b.created_at) as register_date');
-
-                $data = $query
-                    ->where('b.workstate_id', 14)
-                    ->groupBy('b.outlet_id', DB::raw('DATE(b.created_at)'), 'b.outlet_name')
-                    ->havingRaw('COUNT(b.id) = 1')
-                    ->selectRaw('COUNT(b.id) as total_outlet')
-                    ->orderBy(DB::raw('DATE(b.created_at)'))
-                    ->get();
+                $query->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             } elseif ($req->timeseries == 'double_lastmonth') {
-                // 30 hari terakhir
                 $start = $now->copy()->subDays(29)->startOfDay();
                 $end   = $now->copy()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
-                    ->map->format('Y-m-d')
+                    ->map(function ($d) {
+                        return $d->format('Y-m-d');
+                    })
                     ->toArray();
 
-                $query->whereBetween('b.created_at', [$start, $end]);
-
-                $query->selectRaw('b.outlet_id, b.outlet_name, DATE(b.created_at) as register_date');
-
-                $data = $query
-                    ->where('b.workstate_id', 14)
-                    ->groupBy('b.outlet_id', DB::raw('DATE(b.created_at)'), 'b.outlet_name')
-                    ->havingRaw('COUNT(b.id) = 1')
-                    ->selectRaw('COUNT(b.id) as total_outlet')
-                    ->orderBy(DB::raw('DATE(b.created_at)'))
-                    ->get();
+                $query->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             } elseif ($req->timeseries == 'double_lastyear') {
-                // 12 bulan terakhir
                 $start = $now->copy()->subMonths(11)->startOfMonth();
                 $end   = $now->copy()->endOfMonth();
 
-                $categories = collect(CarbonPeriod::create($start, '1 month', $end));
+                $categories = collect(CarbonPeriod::create($start, '1 month', $end))
+                    ->map(function ($d) use (&$monthNumber) {
+                        $monthNumber[] = $d->format('m');
+                        return $d->locale('id')->translatedFormat('F Y');
+                    })
+                    ->toArray();
 
-                $monthMap = [
-                    "January" => "Januari",
-                    "February" => "Februari",
-                    "March" => "Maret",
-                    "April" => "April",
-                    "May" => "Mei",
-                    "June" => "Juni",
-                    "July" => "Juli",
-                    "August" => "Agustus",
-                    "September" => "September",
-                    "October" => "Oktober",
-                    "November" => "November",
-                    "December" => "Desember"
-                ];
-
-                $categories = $categories->map(function ($date) use ($monthMap, &$monthNumber) {
-                    $monthNumber[] = $date->format('m');
-                    $monthName = $date->format('F');
-                    return ($monthMap[$monthName] ?? $monthName) . " " . $date->format('Y');
-                })->toArray();
-
-                $query->whereBetween('b.created_at', [$start, $end]);
-
-                $query->selectRaw('b.outlet_id, b.outlet_name, DATE_FORMAT(b.created_at, "%Y-%m") as register_date, MONTH(b.created_at) as month_number');
-
-                $data = $query
-                    ->where('b.workstate_id', 14)
-                    ->groupBy('b.outlet_id', DB::raw('DATE_FORMAT(b.created_at, "%Y-%m")'), 'b.outlet_name')
-                    ->havingRaw('COUNT(b.id) = 1')
-                    ->selectRaw('COUNT(b.id) as total_outlet')
-                    ->orderBy(DB::raw('DATE_FORMAT(b.created_at, "%Y-%m")'))
-                    ->get();
+                $query->selectRaw(', DATE_FORMAT(MIN(created_at), "%Y-%m") as month_number')
+                    ->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             }
+
+            // filter outlet yang memang sudah punya billing sukses (workstate_id = 14)
+            $data = $query->get();
 
             return [
                 'data' => $data,
