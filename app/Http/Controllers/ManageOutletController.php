@@ -530,7 +530,10 @@ class ManageOutletController extends Controller
             $categories = [];
             $monthNumber = [];
 
-            $query = Billing::query()->from('billings as b'); // pakai alias b langsung
+            // Pakai alias b + filter soft delete sesuai alias
+            $query = Billing::query()
+                ->from('billings as b')
+                ->whereNull('b.deleted_at');
 
             if ($req->timeseries == 'double_lastweek') {
                 // 7 hari terakhir
@@ -575,7 +578,7 @@ class ManageOutletController extends Controller
             } elseif ($req->timeseries == 'double_lastyear') {
                 // 12 bulan terakhir
                 $start = $now->copy()->subMonths(11)->startOfMonth();
-                $end = $now->copy()->endOfMonth();
+                $end   = $now->copy()->endOfMonth();
 
                 $categories = collect(CarbonPeriod::create($start, '1 month', $end));
 
@@ -622,6 +625,7 @@ class ManageOutletController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+
 
 
 
