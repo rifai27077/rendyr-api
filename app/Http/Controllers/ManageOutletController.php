@@ -586,12 +586,11 @@ class ManageOutletController extends Controller
             }
             // Gabungkan dengan billing, langsung hitung total billing per outlet
             $data = $query
-                ->from('billings') // base table
-                ->join('billings as b', 'b.outlet_id', '=', 'billings.outlet_id')
+                ->from('billings as b')
                 ->where('b.workstate_id', 14)
-                ->groupBy('billings.outlet_id', 'register_date', 'billings.outlet_name')
+                ->groupBy('b.outlet_id', 'register_date', 'b.outlet_name')
                 ->havingRaw('COUNT(b.id) = 1')
-                ->selectRaw('billings.outlet_id, billings.outlet_name, register_date, COUNT(b.id) as total_outlet')
+                ->selectRaw('b.outlet_id, b.outlet_name, register_date, COUNT(b.id) as total_outlet')
                 ->orderBy('register_date')
                 ->get();
 
