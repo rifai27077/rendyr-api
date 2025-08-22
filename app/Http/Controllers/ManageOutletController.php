@@ -554,7 +554,7 @@ class ManageOutletController extends Controller
                     ->map(function ($d) {
                         return $d->format('Y-m-d');
                     })
-                    ->toArray();  
+                    ->toArray();
 
                 $query->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             } elseif ($req->timeseries == 'double_lastyear') {
@@ -569,9 +569,10 @@ class ManageOutletController extends Controller
                     ->toArray();
 
                 $query = Billing::query()
-                    ->selectRaw('outlet_id, outlet_name, MIN(DATE(created_at)) as register_date, DATE_FORMAT(MIN(created_at), "%Y-%m") as month_number')
+                    ->selectRaw('outlet_id, outlet_name, DATE_FORMAT(MIN(created_at), "%Y-%m") as register_date, DATE_FORMAT(MIN(created_at), "%m") as month_number')
                     ->groupBy('outlet_id', 'outlet_name')
-                    ->havingRaw('register_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
+                    ->havingRaw('register_date BETWEEN ? AND ?', [$start->format('Y-m'), $end->format('Y-m')])
+                    ->orderBy('register_date');
             }
 
             // Ambil data dulu
