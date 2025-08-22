@@ -534,8 +534,8 @@ class ManageOutletController extends Controller
 
             // Tentukan periode berdasarkan request
             if ($req->timeseries == 'double_lastweek') {
-                $start = $now->copy()->subDays(6)->startOfDay();
-                $end = $now->copy()->endOfDay();
+                $start = Carbon::now()->subDays(6)->startOfDay();
+                $end   = Carbon::now()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
                     ->map->format('Y-m-d')
@@ -544,8 +544,8 @@ class ManageOutletController extends Controller
                 $query->selectRaw('outlet_id, outlet_name, DATE(created_at) as register_date')
                     ->whereBetween('created_at', [$start, $end]);
             } elseif ($req->timeseries == 'double_lastmonth') {
-                $start = $now->copy()->subDays(29)->startOfDay();
-                $end = $now->copy()->endOfDay();
+                $start = Carbon::now()->subDays(29)->startOfDay();
+                $end   = Carbon::now()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
                     ->map->format('Y-m-d')
