@@ -526,103 +526,87 @@ class ManageOutletController extends Controller
     public function chartSubscriber(Request $req)
     {
         try {
-            // Query Data
-            $data = new Billing();
-            $billing = new Billing();
-
             $now = Carbon::now();
-            $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-            $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+            $categories = [];
+            $monthNumber = [];
 
+            $query = Billing::query();
+
+            // Tentukan periode berdasarkan request
             if ($req->timeseries == 'double_lastweek') {
-                $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
-                $categories = $categories->toArray();
+                $start = $now->copy()->subDays(6)->startOfDay();
+                $end = $now->copy()->endOfDay();
 
-                for ($a = 0; $a < count($categories); $a++) {
-                    $categories[$a] = $categories[$a]->format('Y-m-d');
-                }
+                $categories = collect(CarbonPeriod::create($start, $end))
+                    ->map->format('Y-m-d')
+                    ->toArray();
 
-                $data = $data->where('created_at', '>', $now->subDays(6));
-                // $billing = $billing->where('created_at', '>', $now->subDays(6));
-                // $data = $data->hasNot('billings');
-                $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
-                    ->groupBy('outlet_id')->orderBy('register_date');
-            } else if ($req->timeseries == 'double_lastmonth') {
-                $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
-                $categories = $categories->toArray();
+                $query->selectRaw('outlet_id, outlet_name, DATE(created_at) as register_date')
+                    ->whereBetween('created_at', [$start, $end]);
+            } elseif ($req->timeseries == 'double_lastmonth') {
+                $start = $now->copy()->subDays(29)->startOfDay();
+                $end = $now->copy()->endOfDay();
 
-                for ($a = 0; $a < count($categories); $a++) {
-                    $categories[$a] = $categories[$a]->format('Y-m-d');
-                }
-                $data = $data->where('created_at', '>', $now->subDays(29));
-                // $billing = $billing->where('created_at', '>', $now->subDays(29));
+                $categories = collect(CarbonPeriod::create($start, $end))
+                    ->map->format('Y-m-d')
+                    ->toArray();
 
-                $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
-                    ->groupBy('outlet_id')->orderBy('register_date');
-            } else if ($req->timeseries == 'double_lastyear') {
-                $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
-                $endMonth = Carbon::now()->format('Y-m-d');
+                $query->selectRaw('outlet_id, outlet_name, DATE(created_at) as register_date')
+                    ->whereBetween('created_at', [$start, $end]);
+            } elseif ($req->timeseries == 'double_lastyear') {
+                $start = $now->copy()->subMonths(11)->startOfMonth();
+                $end = $now->copy()->endOfMonth();
 
+                $categories = collect(CarbonPeriod::create($start, '1 month', $end));
 
-                $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
-                $categories = $categories->toArray();
-                $categories = $categories;
+                $monthMap = [
+                    "January" => "Januari",
+                    "February" => "Februari",
+                    "March" => "Maret",
+                    "April" => "April",
+                    "May" => "Mei",
+                    "June" => "Juni",
+                    "July" => "Juli",
+                    "August" => "Agustus",
+                    "September" => "September",
+                    "October" => "Oktober",
+                    "November" => "November",
+                    "December" => "Desember"
+                ];
 
                 $monthNumber = [];
-                for ($a = 0; $a < count($categories); $a++) {
-                    array_push($monthNumber, $categories[$a]->format('m'));
+                $categories = $categories->map(function ($date) use ($monthMap, &$monthNumber) {
+                    $monthNumber[] = $date->format('m');
+                    $monthName = $date->format('F');
+                    return ($monthMap[$monthName] ?? $monthName) . " " . $date->format('Y');
+                })->toArray();
 
-                    if ($categories[$a]->format('F') == "January") {
-                        $categories[$a] =  "Januari " . $categories[$a]->format('Y');
-                    } else if ($categories[$a]->format('F') == "February") {
-                        $categories[$a] =  "Februari " . $categories[$a]->format('Y');
-                    } else if ($categories[$a]->format('F') == "March") {
-                        $categories[$a] =  "Maret " . $categories[$a]->format('Y');
-                    } else if ($categories[$a]->format('F') == "May") {
-                        $categories[$a] =  "Mei " . $categories[$a]->format('Y');
-                    } else if ($categories[$a]->format('F') == "June") {
-                        $categories[$a] =  "Juni " . $categories[$a]->format('Y');
-                    } else if ($categories[$a]->format('F') == "July") {
-                        $categories[$a] =  "Juli " . $categories[$a]->format('Y');
-                    } else if ($categories[$a]->format('F') == "August") {
-                        $categories[$a] =  "Agustus " . $categories[$a]->format('Y');
-                    } else if ($categories[$a]->format('F') == "October") {
-                        $categories[$a] =  "Oktober " . $categories[$a]->format('Y');
-                    } else if ($categories[$a]->format('F') == "December") {
-                        $categories[$a] =  "Desember " . $categories[$a]->format('Y');
-                    } else {
-                        $categories[$a] =  $categories[$a]->format('F Y');
-                    }
-                }
-
-                $data = $data->where('created_at', '>', $now->subDays(364));
-                // $billing = $billing->where('created_at', '>', $now->subDays(364));
-
-                $data = $data->selectRaw('outlet_id, outlet_name, (DATE_FORMAT(created_at, "%Y-%m")) as register_date, (DATE_FORMAT(created_at, "%m")) as month_number')
-                    ->groupBy('outlet_id')->orderBy('register_date');
-            }
-            $billing = $billing->whereIn('outlet_id', $data->pluck('outlet_id'))->where('workstate_id', 14)->get();
-            $data = $data->get()->toArray();
-            $newData = [];
-            for ($a = 0; $a < count($data); $a++) {
-
-                $totalBillingAtThatTime = $billing->where('outlet_id', $data[$a]['outlet_id'])->count();
-
-                if ($totalBillingAtThatTime == 1) {
-                    $data[$a]['is_subscribe'] = 1;
-                    $data[$a]['is_subscribe_name'] = "Total outlet: ";
-                    $data[$a]['total_outlet'] = 1;
-
-                    array_push($newData, $data[$a]);
-                }
+                $query->selectRaw('outlet_id, outlet_name, DATE_FORMAT(created_at, "%Y-%m") as register_date, MONTH(created_at) as month_number')
+                    ->whereBetween('created_at', [$start, $end]);
             }
 
-            return $data = ['data' => $newData, 'categories' => $categories, 'month_number' => $monthNumber];
+            // Gabungkan dengan billing, langsung hitung total billing per outlet
+            $data = $query
+                ->from('billings') // pastikan base table
+                ->join('billings as b', 'b.outlet_id', '=', 'billings.outlet_id')
+                ->where('b.workstate_id', 14)
+                ->groupBy('billings.outlet_id', 'register_date', 'billings.outlet_name')
+                ->havingRaw('COUNT(b.id) = 1')
+                ->selectRaw('billings.outlet_id, billings.outlet_name, register_date, COUNT(b.id) as total_outlet')
+                ->orderBy('register_date')
+                ->get();
+
+
+            return [
+                'data' => $data,
+                'categories' => $categories,
+                'month_number' => $monthNumber
+            ];
         } catch (\Exception $e) {
-            // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
     }
+
 
     // create invoice on xendit
     public function giveBonusPackage(Request $req)
