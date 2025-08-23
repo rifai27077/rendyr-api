@@ -881,6 +881,8 @@ class ProductController extends Controller
                 $newPo = [];
                 foreach ($rows as $index2 => $row) {
                     if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
+                        $sanitizedHpp = array_key_exists('hpp', $row) ? preg_replace('/[^0-9]/', '', $row['hpp']) : '';
+                        if ($sanitizedHpp == '') $sanitizedHpp = 0;
                         array_push($newPo, [
                             'outlet_id' => $req->outlet_id,
                             'product_material_id' => $productMaterialIds[$index2]['id'],
@@ -890,8 +892,8 @@ class ProductController extends Controller
                             'po_number' => '',
                             'po_date' => Carbon::now()->format('Y-m-d'),
                             'quantity' => $row['quantity'],
-                            'total_amount' => 0,
-                            'unit_price' => 0,
+                            'total_amount' => $row['quantity'] * $sanitizedHpp,
+                            'unit_price' => $sanitizedHpp,
                             'description' => '',
                             'created_at' => Carbon::now(),
                             'updated_at' => Carbon::now()
