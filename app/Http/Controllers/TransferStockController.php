@@ -30,7 +30,7 @@ class TransferStockController extends Controller
             $stockJournal->unit_price = $inventory->unit_price ?? 0;
             $stockJournal->description = "Stock Out Transfer";
             $stockJournal->in_out = 1;
-            $stockJournal->transaction_date - Carbon::now();
+            $stockJournal->transaction_date = Carbon::now()->format('Y-m-d');
             $stockJournal->save();
             if ($stockJournal->in_out == 1) {
                 $inventory->quantity -= $stockJournal->quantity;
@@ -61,7 +61,7 @@ class TransferStockController extends Controller
             $destinationStockJournal->unit_price = $destinationInventory->unit_price ?? 0;
             $destinationStockJournal->description = "Stock In Transfer";
             $destinationStockJournal->in_out = 0;
-            $stockJournal->transaction_date - Carbon::now();
+            $stockJournal->transaction_date = Carbon::now()->format('Y-m-d');
             $destinationStockJournal->save();
             if ($destinationStockJournal->in_out == 1) {
                 $destinationInventory->quantity -= $destinationStockJournal->quantity;
