@@ -532,7 +532,7 @@ class ManageOutletController extends Controller
 
             // Base query: cari tanggal pertama kali outlet bikin billings
             $query = Billing::query()
-                ->selectRaw('outlet_id, outlet_name, MIN(DATE(created_at)) as first_date')
+                ->selectRaw('outlet_id, outlet_name, MIN(DATE(created_at)) as first_date, workstate_id')
                 ->groupBy('outlet_id', 'outlet_name');
 
             if ($req->timeseries == 'double_lastweek') {
@@ -582,6 +582,7 @@ class ManageOutletController extends Controller
             $finalData = $data->filter(function ($item) {
                 $billingCount = Billing::where('outlet_id', $item->outlet_id)
                     ->whereDate('created_at', $item->first_date) // selalu pakai first_date
+                    ->where('workstate_id', 14) // hanya workstate_id = 14
                     ->count();
                 return $billingCount === 1;
             })->values();
