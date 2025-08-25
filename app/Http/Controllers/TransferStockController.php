@@ -61,7 +61,7 @@ class TransferStockController extends Controller
             $destinationStockJournal->unit_price = $destinationInventory->unit_price ?? 0;
             $destinationStockJournal->description = "Stock In Transfer";
             $destinationStockJournal->in_out = 0;
-            $stockJournal->transaction_date = Carbon::now()->format('Y-m-d');
+            $destinationStockJournal->transaction_date = Carbon::now()->format('Y-m-d');
             $destinationStockJournal->save();
             if ($destinationStockJournal->in_out == 1) {
                 $destinationInventory->quantity -= $destinationStockJournal->quantity;
