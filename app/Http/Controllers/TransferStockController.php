@@ -58,7 +58,7 @@ class TransferStockController extends Controller
             $destinationStockJournal->source_ref = 4;
             $destinationStockJournal->reference_id = $req->outlet_id;
             $destinationStockJournal->quantity = $req->quantity;
-            $destinationStockJournal->unit_price = $destinationInventory->unit_price ?? 0;
+            $destinationStockJournal->unit_price = $inventory->unit_price ?? 0;
             $destinationStockJournal->description = "Stock In Transfer";
             $destinationStockJournal->in_out = 0;
             $destinationStockJournal->transaction_date = Carbon::now()->format('Y-m-d');
@@ -67,7 +67,9 @@ class TransferStockController extends Controller
                 $destinationInventory->quantity -= $destinationStockJournal->quantity;
             } else {
                 $destinationInventory->quantity += $destinationStockJournal->quantity;
+                $destinationInventory->unit_price = $inventory->unit_price;
             }
+
             // update destination stock
             $destinationInventory->save();
             // response
@@ -78,5 +80,4 @@ class TransferStockController extends Controller
             ]);
         });
     }
-
 }
