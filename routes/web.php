@@ -11,8 +11,14 @@
 |
 */
 
+use Illuminate\Routing\Route;
+
 $router->get('/', function () {
     return 'Kasair API';
+});
+
+Route::get('/captcha', function () {
+    return view('captcha.captcha');
 });
 
 $api = app('Dingo\Api\Routing\Router');
