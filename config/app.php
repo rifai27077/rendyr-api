@@ -124,4 +124,9 @@ return [
     'log' => env('APP_LOG', 'single'),
 
     'log_level' => env('APP_LOG_LEVEL', 'debug'),
+
+    'recaptcha' => [
+        'site'   => env('RECAPTCHA_SITE'),
+        'secret' => env('RECAPTCHA_SECRET'),
+    ],
 ];

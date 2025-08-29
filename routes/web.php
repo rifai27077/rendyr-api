@@ -15,6 +15,10 @@ $router->get('/', function () {
     return 'Kasair API';
 });
 
+Route::get('/captcha/register', function () {
+    return view('captcha.register');
+});
+
 $api = app('Dingo\Api\Routing\Router');
 
 $api->version('v1', function ($api) {
