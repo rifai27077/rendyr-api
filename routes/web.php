@@ -11,12 +11,14 @@
 |
 */
 
+use Symfony\Component\Routing\Route;
+
 $router->get('/', function () {
     return 'Kasair API';
 });
 
-Route::get('/captcha/register', function () {
-    return view('captcha.register');
+Route::get('/captcha', function () {
+    return view('captcha.captcha');
 });
 
 $api = app('Dingo\Api\Routing\Router');
