@@ -27,7 +27,8 @@ class NewRegisterRequest extends FormRequest
             'name' => 'required',
             'phone' => 'required|numeric|min:10',
             'email' => ['required', 'email:rfc'],
-            'password' => 'required|min:4|confirmed'
+            'password' => 'required|min:4|confirmed',
+            'captcha' => 'required',
         ];
     }
 

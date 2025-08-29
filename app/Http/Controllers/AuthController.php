@@ -10,6 +10,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\SignInRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class AuthController extends Controller
 {
@@ -37,6 +38,27 @@ class AuthController extends Controller
                 'title' => "user-already-exist",
                 'message' => "Email ini sudah terdaftar, apakah anda ingin login menggunakan akun ini?"
             ]);
+
+        $captchaToken = $req->input('captcha');
+
+        $google = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+            'secret'   => config('app.recaptcha.secret'), // simpan di .env
+            'response' => $captchaToken,
+            'remoteip' => $req->ip(),
+        ])->json();
+
+        \Log::info('RECAPTCHA: ', ['response' => $google, 'request_ip' => $req->ip(), 'captcha_secret' => config('app.recaptcha.secret'), 'captcha_token' => $captchaToken]);
+
+        $ok = ($google['success'] ?? false) === true;
+        $score = (float) ($google['score'] ?? 0);
+        $action = $google['action'] ?? '';
+
+        if (!$ok || $action !== 'register' || $score < 0.5) {
+            return response()->json([
+                'message' => 'Kami mendeteksi aktivitas mencurigakan, silakan coba lagi.',
+            ], 422);
+        }
+
         return AuthHelper::newRegister($req, $user);
     }
 
