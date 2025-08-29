@@ -596,7 +596,7 @@ class CashierHelper
             ['outlet_id', $order->outlet_id]
         ])->first();
         $marketingCashback = $referalCode->marketing_cashback_type == 1 ? ($order->final_amount * $referalCode->marketing_cashback / 100) : $referalCode->marketing_cashback;
-        $saldoBefore = MarketingFeeHistory::where('outlet_id', $order->outlet_id)->orderBy('id', 'DESC')->first()->saldo ?? 0;
+        $saldoBefore = MarketingFeeHistory::where('outlet_id', $order->outlet_id)->where('marketing_partner_id', $referalCode->marketing_partner_id)->orderBy('id', 'DESC')->first()->saldo ?? 0;
         $feeHistory = new MarketingFeeHistory();
         $feeHistory->outlet_id = $order->outlet_id;
         $feeHistory->marketing_partner_id = $referalCode->marketing_partner_id ?? 0;
