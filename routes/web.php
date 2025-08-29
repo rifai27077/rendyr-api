@@ -11,7 +11,7 @@
 |
 */
 
-use Symfony\Component\Routing\Route;
+use Illuminate\Support\Facades\Route;
 
 $router->get('/', function () {
     return 'Kasair API';
