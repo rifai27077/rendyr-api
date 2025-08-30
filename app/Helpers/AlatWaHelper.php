@@ -6,6 +6,7 @@ use App\Models\Billing;
 use App\Models\Outlet;
 use App\Models\SubscriptionPackage;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 
 class AlatWaHelper
 {
@@ -32,28 +33,31 @@ class AlatWaHelper
         curl_close($post);
     }
 
-    // public function sendMessage($phone, $message)
-    // {
-    //     $header = array(
-    //         "Content-Type: application/json",
-    //         "Authorization: " . env("ALATWA_API_KEY")
-    //     );
-    //     $data = array(
-    //         "device" => env("ALATWA_DEVICE"),
-    //         "type" => "text",
-    //         "phone" => $phone,
-    //         "message" => $message
-    //     );
-    //     $param_post = json_encode($data, JSON_PRETTY_PRINT);
-    //     $post = curl_init("https://app.alatwa.com/api/send/message/text");
-    //     curl_setopt($post, CURLOPT_HTTPHEADER, $header);
-    //     curl_setopt($post, CURLOPT_POST, 1);
-    //     curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
-    //     curl_setopt($post, CURLOPT_RETURNTRANSFER, true);
-    //     curl_setopt($post, CURLOPT_CONNECTTIMEOUT, 0);
-    //     curl_setopt($post, CURLOPT_TIMEOUT, 5);
-    //     curl_close($post);
-    // }
+    public static function sendMessage($phone, $message)
+    {
+        $header = array(
+            "Content-Type: application/json",
+            "Authorization: " . env("ALATWA_API_KEY")
+        );
+        $data = array(
+            "device" => env("ALATWA_DEVICE"),
+            "type" => "text",
+            "phone" => $phone,
+            "message" => $message
+        );
+
+        // Log::info("message", ['data' => $data]);
+        $param_post = json_encode($data, JSON_PRETTY_PRINT);
+        $post = curl_init("https://app.alatwa.com/api/send/message/text");
+        curl_setopt($post, CURLOPT_HTTPHEADER, $header);
+        curl_setopt($post, CURLOPT_POST, 1);
+        curl_setopt($post, CURLOPT_POSTFIELDS, $param_post);
+        curl_setopt($post, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($post, CURLOPT_CONNECTTIMEOUT, 0);
+        curl_setopt($post, CURLOPT_TIMEOUT, 5);
+        $response = curl_exec($post);
+        curl_close($post);
+    }
 
     // Ucapan Terima Kasih - Pendaftar Baru (tanpa invoice)
     public static function sendWaAfterRegister($outlet_id)
