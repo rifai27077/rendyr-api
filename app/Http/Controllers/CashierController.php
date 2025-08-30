@@ -218,7 +218,10 @@ class CashierController extends Controller
             $order->save();
             // store referal code
             if ($req->has('referal_code') && $req->has('referal_code_discount')) {
-                if ($req->referal_code != '' && $req->referal_code_discount != 0) {
+                // if ($req->referal_code != '' && $req->referal_code_discount != 0) {
+                //     CashierHelper::storeReferalCodeHistory($order, $req);
+                // }
+                if ($req->referal_code != '') {
                     CashierHelper::storeReferalCodeHistory($order, $req);
                 }
             }
