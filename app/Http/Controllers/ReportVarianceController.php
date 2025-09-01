@@ -79,8 +79,8 @@ class ReportVarianceController extends Controller
 
             $data = Order::selectRaw('outlet_id, SUM(final_amount_after_quote) as total_amount')
                 ->where('outlet_id', $req->outlet_id)
-                ->where('transaction_date', '>=' , $dateStart)
-                ->where('transaction_date', '<=' , $dateEnd)
+                ->where('transaction_date', '>=', $dateStart)
+                ->where('transaction_date', '<=', $dateEnd)
                 ->where('workstate_id', 2)
                 ->groupBy('outlet_id');
 
@@ -335,6 +335,7 @@ class ReportVarianceController extends Controller
             }
 
             $data = Order::selectRaw('
+            order_details.id                                     as order_detail_id,
             orders.transaction_date                              as created_at,
             orders.user_name                                     as user_name,
             orders.order_type_name                               as order_type_name,
@@ -373,6 +374,9 @@ class ReportVarianceController extends Controller
                 ->addIndexColumn()
                 ->editColumn('created_at', function ($data) {
                     return date('d-m-Y', strtotime($data->created_at));
+                })
+                ->addColumn('order_detail_id', function ($data) {
+                    return $data->order_detail_id;
                 })
                 ->addColumn('product_name', function ($data) {
                     $dataName = explode("#", $data->product_names);
