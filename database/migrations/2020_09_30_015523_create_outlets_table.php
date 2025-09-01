@@ -68,6 +68,7 @@ class CreateOutletsTable extends Migration
             $table->integer('mode_id')->default(1);
             $table->string('interaction_status')->default('[]');
             $table->integer('is_sent_wa_after_register')->default(0);
+            $table->string('register_source')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

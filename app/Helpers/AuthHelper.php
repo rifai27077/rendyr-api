@@ -168,6 +168,7 @@ class AuthHelper
             $outlet->feature_setting = EmailActivationHelper::setfeatureSettings();
             $outlet->feature_preset = 1;
             $outlet->active_period = -1;
+            $outlet->register_source = $req->has('register_source') ? $req->register_source : null;
             $outlet->save();
             // create outlet menu access
             EmailActivationHelper::setOutletMenuAccess($outlet);
