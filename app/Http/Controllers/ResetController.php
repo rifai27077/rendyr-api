@@ -162,7 +162,7 @@ class ResetController extends Controller
             InventoryXReset::insert($inventoryResult);
 
             // // update inventory quantity to 0
-            // $inventory->update(['quantity' => 0]);
+            $inventory->update(['quantity' => 0]);
 
             // soft delete master data
             if ($req->has('reset_master') && $req->reset_master == "true") {
