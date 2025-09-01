@@ -31,6 +31,7 @@ class AuthController extends Controller
 
     public function newRegister(NewRegisterRequest $req)
     {
+        \Log::info('Access Mobile: ', ['request' => $req->all()]);
         $user = User::where('email', $req->email)->first();
         if ($user)
             return response()->json([
