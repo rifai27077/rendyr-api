@@ -124,13 +124,13 @@ class SellingReportHelper
                     $query = $query->where('customer_id', $customer_id);
             })
             ->first();
-        $order = Order::selectRaw('SUM(coupon_amount) as coupon')->where('outlet_id', $outlet_id)
+        $orderCoupon = Order::selectRaw('SUM(coupon_amount) as coupon')->where('outlet_id', $outlet_id)
             ->whereBetween('transaction_date', [$dateStart, $dateEnd]);
         if ($user_id)
-            $order = $order->where('user_id', $user_id);
+            $orderCoupon = $orderCoupon->where('user_id', $user_id);
         if ($customer_id)
-            $order = $order->where('customer_id', $customer_id);
-        $order = $order->first();
+            $orderCoupon = $orderCoupon->where('customer_id', $customer_id);
+        $orderCoupon = $orderCoupon->first();
 
         $result = [
             'topOrder' => intval($order->max('total_amount')),
@@ -143,7 +143,7 @@ class SellingReportHelper
             'bottom' => $bottom,
             'membership' => $orderDetail->membership ?? 0,
             'promo' => $orderDetail->promo ?? 0,
-            'coupon' => round($order->coupon)
+            'coupon' => round($orderCoupon->coupon)
         ];
         return $result;
     }

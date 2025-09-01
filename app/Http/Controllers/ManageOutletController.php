@@ -597,10 +597,6 @@ class ManageOutletController extends Controller
         }
     }
 
-
-
-
-
     // create invoice on xendit
     public function giveBonusPackage(Request $req)
     {

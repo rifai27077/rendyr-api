@@ -18,13 +18,13 @@ class SendWaNotificationCommand extends Command
         $today = Carbon::today();
 
         // Ambil outlet yang end_date 10 hari lagi, 3 hari lagi, atau lewat 10 hari
-        // $outlets = Outlet::whereIn('end_date', [
-        //     $today->copy()->addDays(10)->toDateString(),
-        //     $today->copy()->addDays(3)->toDateString(),
-        //     $today->copy()->subDays(10)->toDateString(),
-        // ])
-        //     ->get();
-        $outlets = Outlet::where('id', '>', 1)->get();
+        $outlets = Outlet::whereIn('end_date', [
+            $today->copy()->addDays(10)->toDateString(),
+            $today->copy()->addDays(3)->toDateString(),
+            $today->copy()->subDays(3)->toDateString(),
+        ])
+            ->get();
+        // $outlets = Outlet::where('id', '>', 1)->get();
 
         $index = 0;
         foreach ($outlets as $outlet) {
@@ -34,7 +34,7 @@ class SendWaNotificationCommand extends Command
             }
 
             $message = "Halo Kak! 😊\n\n" .
-                "Masa langganan Aplikasi Kasair outlet {$outlet->name} akan berakhir dalam {$hariTersisa} hari. " .
+                "Masa langganan Aplikasi Kasair outlet *{$outlet->name}* akan berakhir dalam *{$hariTersisa} hari*. " .
                 "Untuk tetap terus menikmati fitur-fitur eksklusif kami, silakan lakukan perpanjangan sebelum masa berlaku habis.\n\n" .
                 "Salam Sehat & Sukses Selalu Untuk Bisnis Kakak 🙏✨\n\n" .
                 "Terima kasih banyak!";

@@ -32,6 +32,7 @@ $api->version('v1', function ($api) {
             // authcontroller
             $api->post('/auth/register', 'AuthController@register');
             $api->post('/auth/new-register', 'AuthController@newRegister');
+            $api->post('/auth/register-captcha', 'AuthController@registerCaptcha');
             $api->post('/auth/sign-in', 'AuthController@signIn');
             $api->post('/logout/{user_id}', 'AuthController@signOut');
 
