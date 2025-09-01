@@ -336,6 +336,7 @@ class ReportVarianceController extends Controller
 
             $data = Order::selectRaw('
             order_details.id                                     as order_detail_id,
+            order_details.product_id                             as product_id,
             orders.transaction_date                              as created_at,
             orders.user_name                                     as user_name,
             orders.order_type_name                               as order_type_name,
@@ -377,6 +378,9 @@ class ReportVarianceController extends Controller
                 })
                 ->addColumn('order_detail_id', function ($data) {
                     return $data->order_detail_id;
+                })
+                ->addColumn('product_id', function ($data) {
+                    return $data->product_id;
                 })
                 ->addColumn('product_name', function ($data) {
                     $dataName = explode("#", $data->product_names);
