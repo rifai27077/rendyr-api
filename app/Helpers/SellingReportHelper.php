@@ -124,9 +124,7 @@ class SellingReportHelper
                     $query = $query->where('customer_id', $customer_id);
             })
             ->first();
-        $order = Order::selectRaw('
-            SUM(coupon_amount) as coupon,
-        ')->where('outlet_id', $outlet_id)
+        $order = Order::selectRaw('SUM(coupon_amount) as coupon')->where('outlet_id', $outlet_id)
             ->whereBetween('transaction_date', [$dateStart, $dateEnd]);
         if ($user_id)
             $order = $order->where('user_id', $user_id);
