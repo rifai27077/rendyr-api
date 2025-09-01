@@ -126,8 +126,6 @@ class SellingReportHelper
             ->first();
         $order = Order::selectRaw('
             SUM(coupon_amount) as coupon,
-            SUM(promo_amount * quantity) as promo,
-            SUM(membership_discount_amount) as membership
         ')->where('outlet_id', $outlet_id)
             ->whereBetween('transaction_date', [$dateStart, $dateEnd]);
         if ($user_id)
