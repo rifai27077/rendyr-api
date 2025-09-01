@@ -134,6 +134,7 @@ class SellingReportHelper
             $order = $order->where('user_id', $user_id);
         if ($customer_id)
             $order = $order->where('customer_id', $customer_id);
+        $order = $order->first();
 
         $result = [
             'topOrder' => intval($order->max('total_amount')),
