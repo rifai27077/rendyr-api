@@ -21,9 +21,7 @@ class SendWaNotificationCommand extends Command
         $outlets = Outlet::whereIn('end_date', [
             $today->copy()->addDays(10)->toDateString(),
             $today->copy()->addDays(3)->toDateString(),
-            $today->copy()->subDays(3)->toDateString(),
-        ])
-            ->get();
+        ])->get();
         // $outlets = Outlet::where('id', '>', 1)->get();
 
         $index = 0;
