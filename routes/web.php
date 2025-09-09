@@ -1218,6 +1218,7 @@ $api->version('v1', function ($api) {
 
             // stockjournalcontroller
             $api->put('stock-journal/{id}', 'StockJournalController@update');
+            $api->put('stock-journal/{id}/price', 'StockJournalController@updatePrice');
 
             /**
              * Stock Opname Route
