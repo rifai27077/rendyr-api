@@ -69,6 +69,8 @@ class CreateOutletsTable extends Migration
             $table->string('interaction_status')->default('[]');
             $table->integer('is_sent_wa_after_register')->default(0);
             $table->string('register_source')->nullable();
+            $table->string('product_order_by')->nullable();
+            $table->string('product_sort_by')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

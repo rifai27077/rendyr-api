@@ -735,4 +735,26 @@ class OutletController extends Controller
             'message' => 'Berhasil Menyimpan Printer Ruang 2!',
         ]);
     }
+
+    public function setProductCashierProductOrder(Request $req, $id)
+    {
+        $validator = Validator::make($req->all(), [
+            'product_order_by' => 'required',
+            'product_sort_by' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+        $outlet->product_order_by = $req->product_order_by;
+        $outlet->product_sort_by = $req->product_sort_by;
+        $outlet->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Menyimpan Pengaturan Urutan Produk di Kasir!',
+        ]);
+    }
 }

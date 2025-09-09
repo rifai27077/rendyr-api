@@ -592,6 +592,7 @@ $api->version('v1', function ($api) {
             $api->put('/outlet/set-cashier-printer/{id}', 'OutletController@setCashierPrinter');
             $api->put('/outlet/set-first-printer/{id}', 'OutletController@setFirstPrinter');
             $api->put('/outlet/set-second-printer/{id}', 'OutletController@setSecondPrinter');
+            $api->put('/outlet/set-cashier-product-order/{id}', 'OutletController@setProductCashierProductOrder');
             $api->get('/outlet/get-printer-preference/{id}', 'OutletController@getPrinterPreference');
             $api->delete('/outlet/{id}', 'OutletController@delete');
             $api->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
