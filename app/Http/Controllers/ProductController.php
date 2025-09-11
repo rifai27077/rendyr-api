@@ -218,6 +218,8 @@ class ProductController extends Controller
         // $data = $data->orderBy('products.created_at', 'DESC');
         if ($req->filled('sort_by') && $req->filled('order_by') && $req->sort_by != 'created_at') {
             $data = $data->orderBy($req->sort_by, $req->order_by);
+        } else if ($req->filled('sort_by') && $req->filled('order_by') && $req->sort_by == 'created_at') {
+            $data = $data->orderBy('products.created_at', $req->order_by);
         } else {
             $data = $data->orderBy('products.created_at', 'DESC');
         }
