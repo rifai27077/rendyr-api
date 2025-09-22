@@ -70,6 +70,17 @@ class OrderController extends Controller
             $data = $data->where('order_type_id', $req->order_type_id);
         $data = $data->orderBy('workstate_id', 'ASC')->orderBy('created_at', 'DESC');
         return DataTables::eloquent($data)
+            ->filter(function ($query) use ($req) {
+                if ($search = $req->input('search.value')) {
+                    // Filter tetap dibungkus orWhere supaya tidak bentrok dengan filter lain
+                    $query->where(function ($q) use ($search) {
+                        $q->where('customer_name', 'like', "%{$search}%")
+                            ->orWhereHas('orderDetails', function ($q2) use ($search) {
+                                $q2->where('product_name', 'like', "%{$search}%");
+                            });
+                    });
+                }
+            })
             ->addIndexColumn()
             ->editColumn('final_amount', function ($data) {
                 return 'Rp ' .  number_format($data->final_amount, 0, null, '.');
