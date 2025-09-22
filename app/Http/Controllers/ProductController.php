@@ -1363,6 +1363,7 @@ class ProductController extends Controller
             ->select('products.*')
             ->where([
                 ['products.is_retail', 1],
+                ['products.maintain_stock', 1],
                 ['products.is_bundle', 0],
                 ['products.allow_quote_quantity', 0],
                 ['products.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]

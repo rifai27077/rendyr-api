@@ -44,7 +44,7 @@ class OrderController extends Controller
         $data = Order::where($whereArr)
             ->whereNull('source_input')
             ->with(
-                'payment:order_id,user_id,user_name,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id',
+                'payment:order_id,user_id,user_name,payment_code,change_amount,payment_amount,payment_method_name,created_at,e_wallet_id,bank_id,payment_method_id,is_void',
                 'outlet:id,address,first_printer_name,second_printer_name,first_printer_is_disabled,second_printer_is_disabled,struct_text',
                 'customer:id,name,email,address,phone',
                 'customer.membership:customer_id,id',
