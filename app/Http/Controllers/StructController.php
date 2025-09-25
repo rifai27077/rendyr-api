@@ -96,11 +96,11 @@ class StructController extends Controller
                 $outlet->struct_image = $filePath;
                 $result = true;
             }
-            if ($req->filled('struct_text')) {
-                $outlet->struct_text = $req->struct_text;
+            // if ($req->filled('struct_text')) {
+                $outlet->struct_text = $req->has('struct_text') ? $req->struct_text : $outlet->struct_text;
                 $outlet->save();
                 $result = true;
-            }
+            // }
             return response()->json([
                 'title' => $result ? 'success' : 'error',
                 'message' => $result ? 'Perubahan Diterapkan' : 'Gagal Menerapkan Perubahan',
