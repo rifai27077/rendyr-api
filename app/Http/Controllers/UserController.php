@@ -117,7 +117,7 @@ class UserController extends Controller
         $data = User::where([
             ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
         ]);
-        $excepts = [];
+        $excepts = [2, 3];
         
         if ($req->has('excepts') && $req->excepts != '')
             $excepts = array_merge($req->excepts, $excepts);
