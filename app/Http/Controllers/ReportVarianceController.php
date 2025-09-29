@@ -334,7 +334,12 @@ class ReportVarianceController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
 
-            $data = Order::selectRaw('
+            $data = Order::query();
+            if ($req->has('user_id') && $req->user_id != '') {
+                $data = $data->where('orders.user_id', $req->user_id);
+            }
+
+            $data = $data->selectRaw('
             order_details.id                                     as order_detail_id,
             order_details.product_id                             as product_id,
             orders.transaction_date                              as created_at,
@@ -389,9 +394,9 @@ class ReportVarianceController extends Controller
                 ->addColumn('product_category_name', function ($data) {
                     return $data->product_category_name;
                 })
-                // ->addColumn('user_name', function ($data) {
-                //     return $data->user_name;
-                // })
+                ->addColumn('user_name', function ($data) {
+                    return $data->user_name;
+                })
                 ->addColumn('amount', function ($data) {
                     $amount = number_format($data->amount);
                     return $amount;
@@ -634,7 +639,11 @@ class ReportVarianceController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
 
-            $data = Order::selectRaw(
+            $data = Order::query();
+            if ($req->has('user_id') && $req->user_id != '') {
+                $data = $data->where('orders.user_id', $req->user_id);
+            }
+            $data = $data->selectRaw(
                 '
                     orders.transaction_date                       as created_at,
                     orders.order_type_name                        as order_type_name,
@@ -2296,7 +2305,13 @@ class ReportVarianceController extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
         }
 
-        $data = Order::selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount_after_quote) as total,order_details.product_variance_id')
+        $data = Order::query();
+
+        if ($req->has('user_id') && $req->user_id != '') {
+            $data = $data->where('orders.user_id', $req->user_id);
+        }
+
+        $data = $data->selectRaw('concat(order_details.product_name,"#",order_details.product_variance_id) as product_names,SUM(order_details.final_amount_after_quote) as total,order_details.product_variance_id')
             ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
             ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])->where('orders.outlet_id', $req->id)
             ->where('orders.workstate_id', 2)

@@ -112,6 +112,42 @@ class UserController extends Controller
             ->make(true);
     }
 
+    public function allRole(Request $req)
+    {
+        $data = User::where([
+            ['outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+        ]);
+        $excepts = [];
+        
+        if ($req->has('excepts') && $req->excepts != '')
+            $excepts = array_merge($req->excepts, $excepts);
+        $data = $data->whereNotIn('id', $excepts);
+        if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
+            $data = $data->whereBetween('created_at', [$req->startDate, $req->endDate]);
+        if ($req->has('products') && $req->products != '') {
+            $data = $data->whereDoesntHave('commissionXProduct', function (Builder $query) use ($req) {
+                $query->whereIn('product_id', $req->products);
+                if ($req->has('commission_id') && $req->commission_id != '')
+                    $query = $query->where('commission_x_product.commission_id', '!=', $req->commission_id);
+            });
+        }
+        if ($req->has('commission_id') && $req->commission_id != '' && !$req->has('purpose'))
+            $data = $data->whereDoesntHave('commissionXEmployees', function (Builder $query) use ($req) {
+                $query->where('commission_id', '!=', $req->commission_id);
+            });
+        // return datatable
+        $data = $data->orderBy('created_at', 'DESC')->get();
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('user_role_name', function ($data) {
+                return $data->userXRole->role->name ?? '';
+            })
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
+            })
+            ->make(true);
+    }
+
     // create
     public function store(UserRequest $req)
     {

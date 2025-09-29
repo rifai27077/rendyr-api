@@ -1109,6 +1109,7 @@ $api->version('v1', function ($api) {
             // usercontroller - TODO
             $api->get('/users/valid-datatable', 'UserController@datatable');
             $api->get('/users', 'UserController@index');
+            $api->get('/users/all-role', 'UserController@allRole');
             $api->get('/users/get-for-payroll-datatable', 'UserController@getForPayrollDatatable');
             $api->post('/user', 'UserController@store');
             $api->put('/user/set-fcm-token/{id}', 'UserController@setFcmToken');

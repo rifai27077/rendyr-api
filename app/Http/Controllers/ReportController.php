@@ -1597,7 +1597,13 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
 
-            $data = Order::selectRaw('
+            $data = Order::query();
+
+            if ($req->has('user_id') && $req->user_id != '') {
+                $data = $data->where('orders.user_id', $req->user_id);
+            }
+
+            $data = $data->selectRaw('
                     product_categories.name                                 as nameDetail,
                     product_categories.id                                   as order_id,
                     sum(order_details.quantity)                             as quantity,
@@ -1691,7 +1697,13 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
 
-            $data = Order::selectRaw('
+            $data = Order::query();
+
+            if ($req->has('user_id') && $req->user_id != '') {
+                $data = $data->where('orders.user_id', $req->user_id);
+            }
+
+            $data = $data->selectRaw('
                     orders.order_type_name              as nameDetail,
                     orders.order_type_id                as order_id,
                     orders.order_type_name              as order_type_name,
@@ -1782,7 +1794,13 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
 
-            $data = Order::selectRaw('
+            $data = Order::query();
+
+            if ($req->has('user_id') && $req->user_id != '') {
+                $data = $data->where('orders.user_id', $req->user_id);
+            }
+
+            $data = $data->selectRaw('
             payment_methods.name                as nameDetail,
             payment_methods.id                  as order_id,
             sum(order_details.quantity)         as quantity,
@@ -1954,7 +1972,13 @@ class ReportController extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
         }
 
-        $data = Order::selectRaw('
+        $data = Order::query();
+
+        if ($req->has('user_id') && $req->user_id != '') {
+            $data = $data->where('orders.user_id', $req->user_id);
+        }
+
+        $data = $data->selectRaw('
         orders.order_type_name            as order_type_name,
         sum(order_details.final_amount_after_quote)   as total_amount')
             ->Join('order_details', 'order_details.order_id', '=', 'orders.id')
@@ -2009,7 +2033,13 @@ class ReportController extends Controller
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
         }
 
-        $data = Order::selectRaw('
+        $data = Order::query();
+
+        if ($req->has('user_id') && $req->user_id != '') {
+            $data = $data->where('orders.user_id', $req->user_id);
+        }
+
+        $data = $data->selectRaw('
             product_categories.name     as product_category_name,
             sum(order_details.final_amount_after_quote) as total_amount')
 
@@ -2176,7 +2206,14 @@ class ReportController extends Controller
             $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
         }
-        $data = Order::selectRaw('
+
+        $data = Order::query();
+
+        if ($req->has('user_id') && $req->user_id != '') {
+            $data = $data->where('orders.user_id', $req->user_id);
+        }
+
+        $data = $data->selectRaw('
         payment_methods.name              as payment_method,
         sum(order_details.final_amount_after_quote)   as total_amount')
 
