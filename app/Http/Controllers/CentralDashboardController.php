@@ -104,6 +104,7 @@ class CentralDashboardController extends Controller
 
             $data = OrderDetail::selectRaw('products.name as name, sum(order_details.final_amount_after_quote) as amount')
                 ->join('products', 'order_details.product_id', '=', 'products.id')
+                ->join('orders', 'order_details.order_id', '=', 'orders.id')
                 ->where('order_details.outlet_id', $req->id)
                 ->whereNull('products.deleted_at')
                 ->whereBetween('order_details.created_at', [
@@ -135,6 +136,7 @@ class CentralDashboardController extends Controller
             $data = OrderDetail::selectRaw('product_categories.name as name , sum(order_details.final_amount_after_quote) as amount')
                 ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
                 ->leftJoin('product_categories', 'products.product_category_id', '=', 'product_categories.id')
+                ->join('orders', 'order_details.order_id', '=', 'orders.id')
                 ->where('order_details.outlet_id', $req->id)
                 ->whereNull('products.deleted_at')
                 ->whereBetween('order_details.created_at', [Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
