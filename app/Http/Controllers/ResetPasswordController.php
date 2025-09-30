@@ -42,7 +42,7 @@ class ResetPasswordController extends Controller
             Mail::to($req->email)->send(new ResetPasswordEmail([
                 'name' => $user->name,
                 'code' => $activation->code,
-                'url' => $req->url,
+                'url' => config('app.front_end_url') . '/reset-password?verification_code=' . $activation->code,
                 'kasair_logo' => env('KASAIR_LOGO')
             ]));
         } catch (\Exception $e) {

@@ -127,6 +127,8 @@ return [
 
     'service_fee' => env('SERVICE_FEE', '5000'),
 
+    'front_end_url' => env('APP_FRONTEND_URL', 'https://app.kasair.id'),
+
     'recaptcha' => [
         'site' => env('RECAPTCHA_SITE_KEY'),
         'secret' => env('RECAPTCHA_SECRET'),
