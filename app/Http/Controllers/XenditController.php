@@ -53,11 +53,11 @@ class XenditController extends Controller
             $data->payment_bank = $req->payment_bank;
             if ($package->feature == null && $package->feature == "") {
                 // $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
-                $data->subscription_package_price = $package->price_before + $req->ppn - $xenditReferalDiscount;
+                $data->subscription_package_price = $package->price_before + config('app.service_fee') - $xenditReferalDiscount;
             } else {
-                $data->subscription_package_price = $package->price + $req->ppn - $xenditReferalDiscount;
+                $data->subscription_package_price = $package->price + config('app.service_fee') - $xenditReferalDiscount;
             }
-            $data->tax_amount = $req->ppn;
+            $data->tax_amount = config('app.service_fee');
             $data->workstate_name = 'Unpaid';
             $data->end_date = Carbon::now()->addDay(1)->format('Y-m-d H:i:s');
             $data->save();
@@ -67,7 +67,7 @@ class XenditController extends Controller
                 $amountXendit = $data->subscription_package_price;
             } else {
                 $amountXendit = $data->subscription_package_price;
-                // $amountXendit = $package->price_before + $req->ppn - $xenditReferalDiscount;
+                // $amountXendit = $package->price_before + config('app.service_fee') - $xenditReferalDiscount;
             }
             // Query Data
             Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
@@ -220,11 +220,11 @@ class XenditController extends Controller
             $data->payment_bank = $req->payment_bank;
             if ($package->feature == null && $package->feature == "") {
                 // $data->subscription_package_price = ($package->price * $package->days) + $req->ppn - $xenditReferalDiscount;
-                $data->subscription_package_price = $package->price_before + $req->ppn - $xenditReferalDiscount;
+                $data->subscription_package_price = $package->price_before + config('app.service_fee') - $xenditReferalDiscount;
             } else {
-                $data->subscription_package_price = $package->price + $req->ppn - $xenditReferalDiscount;
+                $data->subscription_package_price = $package->price + config('app.service_fee') - $xenditReferalDiscount;
             }
-            $data->tax_amount = $req->ppn;
+            $data->tax_amount = config('app.service_fee');
             $data->workstate_name = 'Unpaid';
             $data->save();
             // define xendit amount
@@ -233,7 +233,7 @@ class XenditController extends Controller
                 $amountXendit = $data->subscription_package_price;
             } else {
                 $amountXendit = $data->subscription_package_price;
-                // $amountXendit = $package->price_before + $req->ppn - $xenditReferalDiscount;
+                // $amountXendit = $package->price_before + config('app.service_fee') - $xenditReferalDiscount;
             }
             // Query Data
             Xendit::setApiKey('xnd_production_TLdY5nxAanMFR3WQ3AK36O876w5glkdOfOmeHMFGp57EA0rY2Km43GFljnUY');
