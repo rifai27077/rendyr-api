@@ -135,6 +135,7 @@ class CentralDashboardController extends Controller
                 ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
                 ->leftJoin('product_categories', 'products.product_category_id', '=', 'product_categories.id')
                 ->where('order_details.outlet_id', $req->id)
+                ->whereNull('products.deleted_at')
                 ->whereBetween('order_details.created_at', [Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->groupBy('products.product_category_id')
                 ->limit(5)
