@@ -15,8 +15,8 @@ class CentralDashboardController extends Controller
     public function getOutlets(Request $req)
     {
         try {
-            $data = Outlet::where('company_id',$req->company_id)->get();
-            
+            $data = Outlet::where('company_id', $req->company_id)->get();
+
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
@@ -27,8 +27,8 @@ class CentralDashboardController extends Controller
     public function getOutletFirst(Request $req)
     {
         try {
-            $data = Outlet::where('company_id',$req->company_id)->first();
-            
+            $data = Outlet::where('company_id', $req->company_id)->first();
+
             return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
@@ -93,14 +93,31 @@ class CentralDashboardController extends Controller
 
         try {
 
-            $data = OrderDetail::selectRaw('products.name as name, sum(order_details.final_amount_after_quote) as amount')
-                ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
+            // $data = OrderDetail::selectRaw('products.name as name, sum(order_details.final_amount_after_quote) as amount')
+            //     ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
+            //     ->where('order_details.outlet_id', $req->id)
+            //     ->whereBetween('order_details.created_at', [Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+            //     ->groupBy('products.id')
+            //     ->limit(5)
+            //     ->orderBy('amount', 'DESC')
+            //     ->get();
+
+            $data = OrderDetail::with(['product' => function ($q) {
+                $q->whereNull('deleted_at');
+            }])
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.created_at', [Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->whereBetween('order_details.created_at', [
+                    Carbon::now()->subDays(28)->startOfDay(),
+                    Carbon::now()->endOfDay()
+                ])
+                ->whereHas('product') // pastikan hanya yang ada produknya
+                ->selectRaw('products.name as name, sum(order_details.final_amount_after_quote) as amount')
+                ->join('products', 'order_details.product_id', '=', 'products.id')
                 ->groupBy('products.id')
                 ->limit(5)
                 ->orderBy('amount', 'DESC')
                 ->get();
+
 
             return response()->json($data);
         } catch (\Exception $e) {
@@ -120,7 +137,7 @@ class CentralDashboardController extends Controller
                 ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
                 ->leftJoin('product_categories', 'products.product_category_id', '=', 'product_categories.id')
                 ->where('order_details.outlet_id', $req->id)
-                ->whereBetween('order_details.created_at',[Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->whereBetween('order_details.created_at', [Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->groupBy('products.product_category_id')
                 ->limit(5)
                 ->orderBy('amount', 'DESC')
@@ -138,20 +155,20 @@ class CentralDashboardController extends Controller
     public function avgSelling(Request $req)
     {
         try {
-            
+
             $last = Carbon::now()->startOfMonth()->startOfDay();
             $now = Carbon::tomorrow()->endOfDay();
-      
-              $date = $last->diffInDays($now);
-              $data = Order::selectRaw(' SUM(order_details.final_amount_after_quote) as average')
-                  ->join('order_details', 'order_details.order_id', '=', 'orders.id')
-                  ->where('orders.workstate_id', 2)
-                  ->where('orders.outlet_id', $req->outlet_id)
-                  ->whereBetween('transaction_date', [Carbon::now()->startOfMonth()->startOfDay()->format('Y-m-d H:i:s'),Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
-                  ->get('average');
-                  $data['0']['average'] =round($data['0']['average']/$date);
 
-                  return response()->json($data);
+            $date = $last->diffInDays($now);
+            $data = Order::selectRaw(' SUM(order_details.final_amount_after_quote) as average')
+                ->join('order_details', 'order_details.order_id', '=', 'orders.id')
+                ->where('orders.workstate_id', 2)
+                ->where('orders.outlet_id', $req->outlet_id)
+                ->whereBetween('transaction_date', [Carbon::now()->startOfMonth()->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
+                ->get('average');
+            $data['0']['average'] = round($data['0']['average'] / $date);
+
+            return response()->json($data);
         } catch (\Exception $e) {
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
@@ -162,7 +179,7 @@ class CentralDashboardController extends Controller
     // selling per hour
     public function sellingPerHour(Request $req)
     {
-    
+
         // name = jam
         // amount = penjualan_perjam
 
@@ -170,13 +187,13 @@ class CentralDashboardController extends Controller
         $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
         $data = Order::selectRaw('concat(hour(transaction_date),":00") as name, sum(final_amount_after_quote) as amount')
-        ->where([['outlet_id',$req->id],['workstate_id',2]])
-        ->whereBetween('transaction_date', [$startDate ,$endDate])
-        ->groupBy('name')
-        ->orderBy('name')
-        ->get();
-       
-      return response()->json($data);
+            ->where([['outlet_id', $req->id], ['workstate_id', 2]])
+            ->whereBetween('transaction_date', [$startDate, $endDate])
+            ->groupBy('name')
+            ->orderBy('name')
+            ->get();
+
+        return response()->json($data);
     }
 
     // order per hour
@@ -189,50 +206,50 @@ class CentralDashboardController extends Controller
         $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
         $data = Order::selectRaw('concat(hour(transaction_date),":00") as name, count(id) as amount')
-        ->where([['outlet_id',$req->id],['workstate_id',2]])
-        ->whereBetween('transaction_date', [$startDate ,$endDate])
-        ->groupBy('name')
-        ->orderBy('name')
-        ->get();
+            ->where([['outlet_id', $req->id], ['workstate_id', 2]])
+            ->whereBetween('transaction_date', [$startDate, $endDate])
+            ->groupBy('name')
+            ->orderBy('name')
+            ->get();
 
-      return response()->json($data);
+        return response()->json($data);
     }
 
     // selling per day
     public function sellingPerDay(Request $req)
     {
-       
+
         $startDate = Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s');
         $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
         $data = Order::selectRaw('dayname(transaction_date) as name, sum(final_amount_after_quote) as amount')
-        ->where([['outlet_id',$req->id],['workstate_id',2]])
-        ->whereBetween('transaction_date', [$startDate ,$endDate])
-        ->groupBy('name')
-        ->orderBy('name')
-        ->get();
+            ->where([['outlet_id', $req->id], ['workstate_id', 2]])
+            ->whereBetween('transaction_date', [$startDate, $endDate])
+            ->groupBy('name')
+            ->orderBy('name')
+            ->get();
 
-      return response()->json($data);
+        return response()->json($data);
     }
 
-     // selling per day
-     public function sellingWeek(Request $req)
-     {
-         // name = tanggal
-         // amount = penjualan_perhari
- 
-         $startDate = Carbon::now()->subDays(6)->startOfDay()->format('Y-m-d H:i:s');
-         $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
- 
-         $data = Order::selectRaw('date(transaction_date) as name, sum(final_amount_after_quote) as amount')
-         ->where([['outlet_id',$req->id],['workstate_id',2]])
-         ->whereBetween('transaction_date', [$startDate ,$endDate])
-         ->groupBy('name')
-         ->orderBy('name')
-         ->get();
- 
-       return response()->json($data);
-     }
+    // selling per day
+    public function sellingWeek(Request $req)
+    {
+        // name = tanggal
+        // amount = penjualan_perhari
+
+        $startDate = Carbon::now()->subDays(6)->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+
+        $data = Order::selectRaw('date(transaction_date) as name, sum(final_amount_after_quote) as amount')
+            ->where([['outlet_id', $req->id], ['workstate_id', 2]])
+            ->whereBetween('transaction_date', [$startDate, $endDate])
+            ->groupBy('name')
+            ->orderBy('name')
+            ->get();
+
+        return response()->json($data);
+    }
 
     // order per day
     public function orderPerDay(Request $req)
@@ -244,13 +261,13 @@ class CentralDashboardController extends Controller
         $endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
 
         $data = Order::selectRaw('dayname(transaction_date) as name, count(id) as amount')
-        ->where([['outlet_id',$req->id],['workstate_id',2]])
-        ->whereBetween('transaction_date', [$startDate ,$endDate])
-        ->groupBy('name')
-        ->orderBy('name')
-        ->get();
+            ->where([['outlet_id', $req->id], ['workstate_id', 2]])
+            ->whereBetween('transaction_date', [$startDate, $endDate])
+            ->groupBy('name')
+            ->orderBy('name')
+            ->get();
 
 
-      return response()->json($data);
+        return response()->json($data);
     }
 }
