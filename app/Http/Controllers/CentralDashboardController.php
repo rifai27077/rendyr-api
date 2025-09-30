@@ -102,21 +102,19 @@ class CentralDashboardController extends Controller
             //     ->orderBy('amount', 'DESC')
             //     ->get();
 
-            $data = OrderDetail::with(['product' => function ($q) {
-                $q->whereNull('deleted_at');
-            }])
+            $data = OrderDetail::selectRaw('products.name as name, sum(order_details.final_amount_after_quote) as amount')
+                ->join('products', 'order_details.product_id', '=', 'products.id')
                 ->where('order_details.outlet_id', $req->id)
+                ->whereNull('products.deleted_at')
                 ->whereBetween('order_details.created_at', [
                     Carbon::now()->subDays(28)->startOfDay(),
                     Carbon::now()->endOfDay()
                 ])
-                ->whereHas('productSoftDelete')
-                ->selectRaw('products.name as name, sum(order_details.final_amount_after_quote) as amount')
-                ->join('products', 'order_details.product_id', '=', 'products.id')
-                ->groupBy('products.id')
+                ->groupBy('products.id', 'products.name')
                 ->limit(5)
                 ->orderBy('amount', 'DESC')
                 ->get();
+
 
 
             return response()->json($data);
