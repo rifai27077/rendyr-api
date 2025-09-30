@@ -112,6 +112,7 @@ class CentralDashboardController extends Controller
                 ])
                 ->groupBy('products.id', 'products.name')
                 ->limit(5)
+                ->where('orders.workstate_id', 2)
                 ->orderBy('amount', 'DESC')
                 ->get();
 
@@ -139,6 +140,7 @@ class CentralDashboardController extends Controller
                 ->whereBetween('order_details.created_at', [Carbon::now()->subDays(28)->startOfDay()->format('Y-m-d H:i:s'), Carbon::now()->endOfDay()->format('Y-m-d H:i:s')])
                 ->groupBy('products.product_category_id')
                 ->limit(5)
+                ->where('orders.workstate_id', 2)
                 ->orderBy('amount', 'DESC')
                 ->get();
 
