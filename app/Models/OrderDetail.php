@@ -48,7 +48,7 @@ class OrderDetail extends Model
 
     public function productSoftDelete()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class, 'product_id');
     }
 
     public function productStatus()
