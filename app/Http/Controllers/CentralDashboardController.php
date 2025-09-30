@@ -110,7 +110,7 @@ class CentralDashboardController extends Controller
                     Carbon::now()->subDays(28)->startOfDay(),
                     Carbon::now()->endOfDay()
                 ])
-                ->whereHas('product') // pastikan hanya yang ada produknya
+                ->whereHas('productSoftDelete')
                 ->selectRaw('products.name as name, sum(order_details.final_amount_after_quote) as amount')
                 ->join('products', 'order_details.product_id', '=', 'products.id')
                 ->groupBy('products.id')
