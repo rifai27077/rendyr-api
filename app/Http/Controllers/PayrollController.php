@@ -55,6 +55,9 @@ class PayrollController extends Controller
             ->addColumn('user_name', function ($data) {
                 return $data->user->name ?? '';
             })
+            ->addColumn('payroll_date_real', function ($data) {
+                return $data->payroll_date ?? '';
+            })
             ->editColumn('payroll_date', function ($data) {
                 return date('d-m-Y', strtotime($data->payroll_date));
             })
