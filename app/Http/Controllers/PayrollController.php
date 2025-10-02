@@ -56,10 +56,10 @@ class PayrollController extends Controller
                 return $data->user->name ?? '';
             })
             ->editColumn('payroll_date', function ($data) {
-                return date('d-m-Y', strtotime($data->created_at));
+                return date('d-m-Y', strtotime($data->payroll_date));
             })
             ->editColumn('period', function ($data) {
-                return date('F', strtotime($data->created_at));
+                return date('F', strtotime($data->payroll_date));
             })
             ->editColumn('amount', function ($data) {
                 return 'Rp ' . number_format($data->amount, 0, null, '.');
