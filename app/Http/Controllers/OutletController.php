@@ -390,12 +390,12 @@ class OutletController extends Controller
                 })->orderBy('created_at', 'ASC')->limit(1)->first();
                 try {
                     // send mail to owner
-                    Mail::to($owner->email)->send(new DailyReportEmail([
-                        'outlet_name' => $outlet->name,
-                        'orders' => $order,
-                        'summary' => $order->sum('final_amount'),
-                        'kasair_logo' => env('KASAIR_LOGO')
-                    ]));
+                    // Mail::to($owner->email)->send(new DailyReportEmail([
+                    //     'outlet_name' => $outlet->name,
+                    //     'orders' => $order,
+                    //     'summary' => $order->sum('final_amount'),
+                    //     'kasair_logo' => env('KASAIR_LOGO')
+                    // ]));
                 } catch (\Exception $e) {
                     // TODO cronjob email
                 }
