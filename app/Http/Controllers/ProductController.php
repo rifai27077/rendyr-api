@@ -1056,47 +1056,76 @@ class ProductController extends Controller
             });
             return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
                 foreach ($rows as $row) {
-                    $isMaintainStock = 0;
-                    $allowQuotePrice = 0;
-                    $allowQuoteQuantity = 0;
-                    if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya")
-                        $isMaintainStock = 1;
-                    if (array_key_exists('izinkan_edit_harga_saat_transaksi_kasir', $row) && $row['izinkan_edit_harga_saat_transaksi_kasir'] == "ya")
-                        $allowQuotePrice = 1;
-                    if (array_key_exists('izinkan_pembelian_dengan_kuantitas_pecahan', $row) && $row['izinkan_pembelian_dengan_kuantitas_pecahan'] == "ya")
-                        $allowQuoteQuantity = 1;
+                    $isMaintainStock   = (isset($row['aktifkan_atur_stok']) && strtolower($row['aktifkan_atur_stok']) === "ya") ? 1 : 0;
+                    $allowQuotePrice   = (isset($row['izinkan_edit_harga_saat_transaksi_kasir']) && strtolower($row['izinkan_edit_harga_saat_transaksi_kasir']) === "ya") ? 1 : 0;
+                    $allowQuoteQuantity = (isset($row['izinkan_pembelian_dengan_kuantitas_pecahan']) && strtolower($row['izinkan_pembelian_dengan_kuantitas_pecahan']) === "ya") ? 1 : 0;
 
-                    $sanitizedPrice = preg_replace('/[^0-9]/', '', $row['harga_jual']);
-                    if ($sanitizedPrice == '') $sanitizedPrice = 0;
+                    $sanitizedPrice = preg_replace('/[^0-9]/', '', $row['harga_jual'] ?? '');
+                    $sanitizedPrice = $sanitizedPrice !== '' ? $sanitizedPrice : 0;
+
                     $productCategory = $findCategories->first(function ($item) use ($row) {
-                        return strtolower(trim($item['name'])) == strtolower(trim($row['kategori']));
+                        return strtolower(trim($item['name'])) == strtolower(trim($row['kategori'] ?? ''));
                     });
                     $newProductCategory = $productCategoryIds->first(function ($item) use ($row) {
-                        return $item['name'] == $row['kategori'];
+                        return $item['name'] == ($row['kategori'] ?? '');
                     });
+
                     $uom = $findUoms->first(function ($item) use ($row) {
-                        return (strtolower($item['name']) == strtolower($row['satuan']) || strtolower($item['description']) == strtolower($row['satuan']));
+                        $satuan = strtolower($row['satuan'] ?? '');
+                        return (strtolower($item['name']) == $satuan || strtolower($item['description']) == $satuan);
                     });
-                    Product::where([
-                        'id' => $row['id'],
-                        'outlet_id' => $req->outlet_id
-                    ])->update([
-                        'name' => $row['nama'],
-                        'outlet_id' => $req->outlet_id,
-                        'product_category_id' => $productCategory->id ?? $newProductCategory->id,
-                        'sales_price' => $sanitizedPrice,
-                        'code' => array_key_exists('barcode', $row) ? $row['barcode'] : '',
-                        'uom_id' => $uom->id ?? Constant::$UOM_ID,
-                        'uom_name' => $uom->name ?? Constant::$UOM_NAME,
-                        'selling_type_id' => 1,
-                        'is_sales' => 1,
-                        'maintain_stock' => $isMaintainStock,
-                        'allow_quote_price' => $allowQuotePrice,
-                        'allow_quote_quantity' => $allowQuoteQuantity,
-                        'description' => 'ditambahkan melalui import file',
-                        'brand_name' => array_key_exists('merk', $row) ? $row['merk'] : '',
-                        'updated_at' => Carbon::now()
-                    ]);
+
+                    // Ambil product
+                    $product = Product::where('id', $row['id'] ?? null)
+                        ->where('outlet_id', $req->outlet_id)
+                        ->first();
+
+                    if ($product) {
+                        $product->update([
+                            'name'                => $row['nama'] ?? '',
+                            'outlet_id'           => $req->outlet_id,
+                            'product_category_id' => $productCategory->id ?? $newProductCategory->id ?? null,
+                            'sales_price'         => $sanitizedPrice,
+                            'code'                => $row['barcode'] ?? '',
+                            'uom_id'              => $uom->id ?? Constant::$UOM_ID,
+                            'uom_name'            => $uom->name ?? Constant::$UOM_NAME,
+                            'selling_type_id'     => 1,
+                            'is_sales'            => 1,
+                            'maintain_stock'      => $isMaintainStock,
+                            'allow_quote_price'   => $allowQuotePrice,
+                            'allow_quote_quantity' => $allowQuoteQuantity,
+                            'description'         => 'ditambahkan melalui import file',
+                            'brand_name'          => $row['merk'] ?? '',
+                            'updated_at'          => Carbon::now(),
+                        ]);
+
+                        // Hanya lanjut kalau product retail
+                        if ($product->is_retail == 1) {
+                            $unitPrice = preg_replace('/[^0-9]/', '', $req->hpp ?? $sanitizedPrice);
+
+                            $productXProductMaterial = ProductXProductMaterial::where('product_id', $product->id)->first();
+                            if ($productXProductMaterial) {
+                                $productXProductMaterial->total_unit_price = $unitPrice;
+                                $productXProductMaterial->save();
+
+                                $material = ProductMaterial::find($productXProductMaterial->product_material_id);
+                                if ($material) {
+                                    $material->is_bundle    = $product->is_bundle;
+                                    $material->is_retail    = $product->is_retail;
+                                    $material->name         = $req->name ?? $material->name;
+                                    $material->description  = $req->description ?? $material->description;
+                                    $material->expired_date = ($req->has('expired_date') && $req->expired_date != "") ? $req->expired_date : null;
+                                    $material->save();
+
+                                    $inventory = Inventory::where('product_material_id', $material->id)->first();
+                                    if ($inventory) {
+                                        $inventory->unit_price = $unitPrice;
+                                        $inventory->save();
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 return response()->json([]);
             });
