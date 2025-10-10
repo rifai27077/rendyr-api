@@ -32,7 +32,7 @@ class OutletPin implements Rule
     {
 
         $outletPin = Outlet::whereId($this->outletId)->first()->outlet_pin;
-        dd(Crypt::decrypt($outletPin));
+        // dd(Crypt::decrypt($outletPin));
         if (Crypt::decrypt($outletPin) == $value) {
             return true;
         } else {
