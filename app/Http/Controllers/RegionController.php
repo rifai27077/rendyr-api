@@ -17,18 +17,18 @@ class RegionController extends Controller
             $data = $data->where('parent_id', $req->province_id);
         return response()->json($data->get());
 
-        $paginator = "https://wilayah.id/api/regencies/" . $req->province_id . ".json";
-        $paginator = json_decode(file_get_contents($paginator));
-        $items = $paginator->data;
+        // $paginator = "https://wilayah.id/api/regencies/" . $req->province_id . ".json";
+        // $paginator = json_decode(file_get_contents($paginator));
+        // $items = $paginator->data;
 
-        $data =  array_map(function ($item) {
-            return [
-                'id' => $item->code,
-                'name' => $item->name,
-                'code' => $item->code,
-                'code_id' => $item->code,
-            ];
-        }, $items);
+        // $data =  array_map(function ($item) {
+        //     return [
+        //         'id' => $item->code,
+        //         'name' => $item->name,
+        //         'code' => $item->code,
+        //         'code_id' => $item->code,
+        //     ];
+        // }, $items);
 
         // return response()->json($data);
     }
