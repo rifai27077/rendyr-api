@@ -258,6 +258,7 @@ class OutletController extends Controller
             $outlet->second_printer_type = $req->second_printer_type;
             $outlet->second_printer_address = $req->second_printer_address;
         }
+        $outlet->auto_print_is_disabled = $req->has('auto_print_is_disabled') ? $req->auto_print_is_disabled : 1;
         $outlet->save();
         // response
         return response()->json([

@@ -118,6 +118,7 @@ class AuthHelper
             'product_order_by_name' => $outlet->product_order_by == "name" ? "Nama" : ($outlet->product_order_by == "created_at" ? "Terbaru" : "Harga"),
             'product_sort_by' => $outlet->product_sort_by,
             'product_sort_by_name' => $outlet->product_sort_by == "asc" ? "A - Z" : "Z - A",
+            'auto_print_is_disabled' => $outlet->auto_print_is_disabled,
             'modes' => $modes,
             'order_types' => $orderTypes,
             'navbar_menu' => json_encode($navbarMenu ? $navbarMenu : []),
