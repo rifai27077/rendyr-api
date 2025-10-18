@@ -205,7 +205,8 @@ class OutletController extends Controller
             'second_printer_type',
             'second_printer_address',
             'second_printer_width',
-            'second_printer_is_disabled'
+            'second_printer_is_disabled',
+            'auto_print_is_disabled'
         )->find($id);
         if (!$data)
             return response()->make('', 204);
