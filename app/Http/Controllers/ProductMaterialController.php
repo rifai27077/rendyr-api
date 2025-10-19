@@ -6,6 +6,7 @@ use App\Http\Requests\ProductMaterialRequest;
 use App\Models\Inventory;
 use App\Models\Product;
 use App\Models\ProductMaterial;
+use App\Models\ProductMaterialUnit;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\ProductXProductMaterial;
@@ -184,6 +185,26 @@ class ProductMaterialController extends Controller
             $inventory->product_material_id = $material->id;
             $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $inventory->save();
+
+
+            // insert multiple uom
+            // if ($req->has('product_material_units')) {
+            //     $product_material_units = json_decode($req->product_material_units);
+            //     $data_product_material_units = [];
+            //     foreach ($product_material_units as $key => $value) {
+            //         $data_product_material_units[] = [
+            //             'outlet_id' => $req->outlet_id,
+            //             'product_material_id' => $material->id,
+            //             'uom_id' => $value->uom_id,
+            //             'is_smaller' => $value->is_smaller,
+            //             'conversion_value' => $value->conversion_value,
+            //             'unit_price' => $value->unit_price,
+            //             'converted_stock' => $value->converted_stock,
+            //         ];
+            //     }
+            //     ProductMaterialUnit::insert($data_product_material_units);
+            // }
+
             return $material;
         });
         // response
@@ -217,6 +238,26 @@ class ProductMaterialController extends Controller
             $inventory->uom_id = $req->uom_id;
             $inventory->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
             $inventory->save();
+
+            // update multiple uom
+            // if ($req->has('product_material_units')) {
+            //     $product_material_units = json_decode($req->product_material_units);
+            //     $data_product_material_units = [];
+            //     foreach ($product_material_units as $key => $value) {
+            //         $data_product_material_units[] = [
+            //             'outlet_id' => $req->outlet_id,
+            //             'product_material_id' => $material->id,
+            //             'uom_id' => $value->uom_id,
+            //             'is_smaller' => $value->is_smaller,
+            //             'conversion_value' => $value->conversion_value,
+            //             'unit_price' => $value->unit_price,
+            //             'converted_stock' => $value->converted_stock,
+            //         ];
+            //     }
+            //     ProductMaterialUnit::where('product_material_id', $material->id)->delete();
+            //     ProductMaterialUnit::insert($data_product_material_units);
+            // }
+
             return $material;
         });
         // response
