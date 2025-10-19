@@ -54,7 +54,10 @@ class CentralDashboardController extends Controller
             WHERE 
                 A.workstate_id = 2
                 AND A.outlet_id = $req->outlet_id
-                AND transaction_date BETWEEN '$nowStart' AND '$nowEnd') AS 'penjualan_hari_ini',
+                AND transaction_date BETWEEN '$nowStart' AND '$nowEnd'
+                AND A.deleted_at IS NULL
+                AND B.deleted_at IS NULL
+                ) AS 'penjualan_hari_ini',
             (SELECT 
                     SUM(B.final_amount_after_quote)
             FROM `orders` A
@@ -62,21 +65,28 @@ class CentralDashboardController extends Controller
             WHERE 
                 A.workstate_id = 2
                 AND A.outlet_id = $req->outlet_id
-                AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd') AS 'penjualan_kemarin',
+                AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd'
+                AND A.deleted_at IS NULL
+                AND B.deleted_at IS NULL
+                ) AS 'penjualan_kemarin',
             (SELECT 
                 COUNT(A.id)
             FROM `orders` A
             WHERE 
                 A.workstate_id = 2
                 AND A.outlet_id = $req->outlet_id
-                AND transaction_date BETWEEN '$nowStart' AND '$nowEnd') AS 'transaksi_hari_ini',
+                AND transaction_date BETWEEN '$nowStart' AND '$nowEnd'
+                AND A.deleted_at IS NULL
+                ) AS 'transaksi_hari_ini',
             (SELECT 
                 COUNT(A.id)
             FROM `orders` A
             WHERE 
                 A.workstate_id = 2
                 AND A.outlet_id = $req->outlet_id
-                AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd') AS 'transaksi_kemarin'
+                AND transaction_date BETWEEN '$yesterdayStart' AND '$yesterdayEnd'
+                AND A.deleted_at IS NULL
+                ) AS 'transaksi_kemarin'
             ");
 
             return response()->json($data);
