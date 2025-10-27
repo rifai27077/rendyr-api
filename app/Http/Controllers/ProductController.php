@@ -1106,7 +1106,7 @@ class ProductController extends Controller
                         // Hanya lanjut kalau product retail
                         if ($product['is_retail'] == 1) {
                             \Log::info("after masuk kurung", ['product' => $product]);
-                            $unitPrice = preg_replace('/[^0-9]/', '', $req['hpp'] ?? $sanitizedPrice);
+                            $unitPrice = preg_replace('/[^0-9]/', '', $row['hpp'] ?? $sanitizedPrice);
                             \Log::info("after req hpp", ['product' => $product]);
                             
                             $productXProductMaterial = ProductXProductMaterial::where('product_id', $product['id'])->first();
