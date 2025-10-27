@@ -1101,6 +1101,7 @@ class ProductController extends Controller
                         ]);
 
                         \Log::info("product update", ['product' => $product]);
+                        \Log::info("product update retail", ['product' => $product->is_retail]);
                         
                         // Hanya lanjut kalau product retail
                         if ($product->is_retail == 1) {
