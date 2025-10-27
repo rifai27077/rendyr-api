@@ -33,6 +33,11 @@ class Uom extends Model
 		return $this->hasMany(ProductMaterial::class);
 	}
 
+	public function productMaterialUnit()
+	{
+		return $this->hasMany(ProductMaterialUnit::class);
+	}
+
 	public function inventories()
 	{
 		return $this->hasMany(Inventory::class);

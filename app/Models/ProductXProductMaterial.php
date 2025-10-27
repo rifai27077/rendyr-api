@@ -36,9 +36,13 @@ class ProductXProductMaterial extends Model
         return $this->belongsTo(ProductMaterial::class);
     }
 
+    public function productMaterialUnit()
+    {
+        return $this->belongsTo(ProductMaterialUnit::class);
+    }
+
     public function inventory()
     {
         return $this->hasOneThrough(Inventory::class, ProductMaterial::class, 'id', 'product_material_id', 'product_material_id', 'id');
     }
-
 }

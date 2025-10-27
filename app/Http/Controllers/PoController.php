@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\StockJournalHelper;
+use App\Helpers\UomConversionHelper;
 use App\Helpers\Util;
 use App\Http\Requests\PoMultipleRequest;
 use App\Http\Requests\PoRequest;
 use App\Models\Inventory;
 use App\Models\Po;
+use App\Models\ProductMaterialUnit;
 use App\Models\ProductXProductMaterial;
 use App\Models\StockJournal;
 use Illuminate\Database\Eloquent\Builder;
@@ -1212,6 +1214,29 @@ class PoController extends Controller
     public function store(PoRequest $req)
     {
         return DB::transaction(function () use ($req) {
+
+            $quantityInBase = $req->quantity; // default as base quantity
+            $unitPriceInBase = str_replace(['.', ','], ['', ''], $req->unit_price);
+
+            // Jika pembelian menggunakan satuan konversi
+            if ($req->has('product_material_unit_id') && $req->filled('product_material_unit_id')) {
+                $productMaterialUnit = ProductMaterialUnit::find($req->product_material_unit_id);
+
+                if ($productMaterialUnit) {
+                    // Jika satuan konversi lebih kecil dari satuan dasar
+                    if ($productMaterialUnit->is_smaller == 1) {
+                        // contoh: 1 pack = 1000 gr, beli 5 gr → 5 / 1000 = 0.005 pack
+                        $quantityInBase = $req->quantity / $productMaterialUnit->conversion_value;
+                        $unitPriceInBase = $unitPriceInBase * $productMaterialUnit->conversion_value;
+                    } else {
+                        // contoh: 1 karton = 12 pack, beli 2 karton → 2 * 12 = 24 pack
+                        $quantityInBase = $req->quantity * $productMaterialUnit->conversion_value;
+                        $unitPriceInBase = $unitPriceInBase / $productMaterialUnit->conversion_value;
+                    }
+                }
+            }
+
+            $totalAmountInBase = $quantityInBase * $unitPriceInBase;
             // store po
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
@@ -1221,10 +1246,13 @@ class PoController extends Controller
             $po->is_consignment = $req->has('is_consignment') ? $req->is_consignment : 0;
             $po->po_number = $req->has('po_number') ? $req->po_number : '';
             $po->po_date = $req->po_date;
-            $po->quantity = $req->quantity;
-            $po->total_amount = str_replace(['.', ','], ['', ''], $req->total_price);
+            // $po->quantity = $req->quantity;
+            $po->quantity = $quantityInBase;
+            // $po->total_amount = str_replace(['.', ','], ['', ''], $req->total_price);
+            $po->total_amount = $totalAmountInBase;
             // $po->unit_price = ($po->total_amount / $po->quantity);
-            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+            // $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+            $po->unit_price = $unitPriceInBase;
             $po->description = $req->has('description') ? $req->description : "";
 
             $amountRaw = $req->has('amount') ? $req->amount : 0;
@@ -1240,7 +1268,6 @@ class PoController extends Controller
             $po->amount = $couponAmount;
 
             $po->save();
-            \Log::info('po', ['data' => $po]);
             // store stock journal
             StockJournalHelper::storeFromPo($po);
             // update unit price
@@ -1251,6 +1278,9 @@ class PoController extends Controller
                 $ProductXProductMaterial->total_unit_price = $po->unit_price * $ProductXProductMaterial->quantity;
                 $ProductXProductMaterial->save();
             }
+
+            UomConversionHelper::updateConvertedStock($po->product_material_id);
+
             // response
             return response()->json([
                 'title' => 'success',

@@ -739,6 +739,14 @@ $api->version('v1', function ($api) {
             $api->put('/product-x-product-material/change-usage-quantity/{productMaterialId}/{productId}', 'ProductXProductMaterialController@changeUsageQuantity');
             $api->delete('/product-x-product-material/{productMaterialId}/{productId}', 'ProductXProductMaterialController@delete');
 
+            // product-material unit
+            $api->get('/product-material-units', 'ProductMaterialUnitController@getMaterialUnitDataTable');
+            $api->get('/product-material-unit/fetch', 'ProductMaterialUnitController@fetch');
+            $api->get('/product-material-unit/{id}', 'ProductMaterialUnitController@get');
+            $api->post('/product-material-unit', 'ProductMaterialUnitController@store');
+            $api->put('/product-material-unit/{id}', 'ProductMaterialUnitController@update');
+            $api->delete('/product-material-unit/{id}', 'ProductMaterialUnitController@delete');
+
             // transferstockcontroller
             $api->post('/transfer-stock', 'TransferStockController@store');
 
