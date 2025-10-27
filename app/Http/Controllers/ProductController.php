@@ -1054,6 +1054,7 @@ class ProductController extends Controller
                     ->get()
                     ->sortBy('id');
             });
+            \Log::info("productCategoryIds", ['productCategoryIds' => $productCategoryIds]);
             return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
                 foreach ($rows as $row) {
                     $isMaintainStock   = (isset($row['aktifkan_atur_stok']) && strtolower($row['aktifkan_atur_stok']) === "ya") ? 1 : 0;
@@ -1099,15 +1100,18 @@ class ProductController extends Controller
                             'updated_at'          => Carbon::now(),
                         ]);
 
+                        \Log::info("product update", ['product' => $product]);
+                        
                         // Hanya lanjut kalau product retail
                         if ($product->is_retail == 1) {
                             $unitPrice = preg_replace('/[^0-9]/', '', $req->hpp ?? $sanitizedPrice);
-
+                            \Log::info("after req hpp", ['product' => $product]);
+                            
                             $productXProductMaterial = ProductXProductMaterial::where('product_id', $product->id)->first();
                             if ($productXProductMaterial) {
                                 $productXProductMaterial->total_unit_price = $unitPrice;
                                 $productXProductMaterial->save();
-
+                                
                                 $material = ProductMaterial::find($productXProductMaterial->product_material_id);
                                 if ($material) {
                                     $material->is_bundle    = $product->is_bundle;
@@ -1116,6 +1120,7 @@ class ProductController extends Controller
                                     $material->description  = $req->description ?? $material->description;
                                     $material->expired_date = ($req->has('expired_date') && $req->expired_date != "") ? $req->expired_date : null;
                                     $material->save();
+                                    \Log::info("after material", ['product' => $product]);
 
                                     $inventory = Inventory::where('product_material_id', $material->id)->first();
                                     if ($inventory) {
