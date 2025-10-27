@@ -1102,28 +1102,28 @@ class ProductController extends Controller
 
                         \Log::info("product update", ['product' => $product]);
                         \Log::info("product update retail", ['product' => $product['is_retail']]);
-                        
+
                         // Hanya lanjut kalau product retail
                         if ($product['is_retail'] == 1) {
                             \Log::info("after masuk kurung", ['product' => $product]);
                             $unitPrice = preg_replace('/[^0-9]/', '', $row['hpp'] ?? $sanitizedPrice);
                             \Log::info("after req hpp", ['product' => $product]);
-                            
+
                             $productXProductMaterial = ProductXProductMaterial::where('product_id', $product['id'])->first();
                             \Log::info("after get productXProductMaterial", ['productXProductMaterial' => $productXProductMaterial]);
                             if ($productXProductMaterial) {
                                 $productXProductMaterial->total_unit_price = $unitPrice;
                                 $productXProductMaterial->save();
-                                
+
                                 $material = ProductMaterial::find($productXProductMaterial->product_material_id);
                                 \Log::info("after get material", ['material' => $material]);
                                 if ($material) {
                                     $material->is_bundle    = $product['is_bundle'];
                                     $material->is_retail    = $product['is_retail'];
                                     \Log::info("before req name", ['material' => $material]);
-                                    $material->name         = $req->name ?? $material->name;
-                                    $material->description  = $req->description ?? $material->description;
-                                    $material->expired_date = ($req->has('expired_date') && $req->expired_date != "") ? $req->expired_date : null;
+                                    $material->name         = $row['nama'] ?? $material->name;
+                                    // $material->description  = $row['deskripsi'] ?? $material->description;
+                                    // $material->expired_date = ($req->has('expired_date') && $req->expired_date != "") ? $req->expired_date : null;
                                     $material->save();
                                     \Log::info("after material", ['product' => $product]);
 
