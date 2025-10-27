@@ -1116,6 +1116,7 @@ class ProductController extends Controller
                                 if ($material) {
                                     $material->is_bundle    = $product->is_bundle;
                                     $material->is_retail    = $product->is_retail;
+                                    \Log::info("before req name", ['material' => $material]);
                                     $material->name         = $req->name ?? $material->name;
                                     $material->description  = $req->description ?? $material->description;
                                     $material->expired_date = ($req->has('expired_date') && $req->expired_date != "") ? $req->expired_date : null;
