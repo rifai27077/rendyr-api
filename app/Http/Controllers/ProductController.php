@@ -1108,11 +1108,13 @@ class ProductController extends Controller
                             \Log::info("after req hpp", ['product' => $product]);
                             
                             $productXProductMaterial = ProductXProductMaterial::where('product_id', $product->id)->first();
+                            \Log::info("after get productXProductMaterial", ['productXProductMaterial' => $productXProductMaterial]);
                             if ($productXProductMaterial) {
                                 $productXProductMaterial->total_unit_price = $unitPrice;
                                 $productXProductMaterial->save();
                                 
                                 $material = ProductMaterial::find($productXProductMaterial->product_material_id);
+                                \Log::info("after get material", ['material' => $material]);
                                 if ($material) {
                                     $material->is_bundle    = $product->is_bundle;
                                     $material->is_retail    = $product->is_retail;
