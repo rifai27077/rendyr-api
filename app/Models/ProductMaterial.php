@@ -77,6 +77,14 @@ class ProductMaterial extends Model
         ]);
     }
 
+    public function productRecipeWithStockThroughProductXProductMaterialManageStock()
+    {
+        return $this->hasOneThrough(Product::class, ProductXProductMaterial::class, 'product_material_id', 'id', 'id', 'product_id')->where([
+            ['maintain_stock', 1],
+            ['is_retail', 0]
+        ]);
+    }
+
     public function saleOrders()
     {
         return $this->hasMany(SaleOrder::class);

@@ -18,7 +18,6 @@ class UomConversionHelper
         // Ambil stok dasar dari inventory
         $inventory = Inventory::where('product_material_id', $productMaterialId)->first();
 
-        \Log::info("Updating converted stock for product_material_id: $productMaterialId", ['inventory' => $inventory]);
         if (!$inventory) {
             return;
         }
@@ -27,10 +26,8 @@ class UomConversionHelper
 
         // Ambil semua unit konversi dari bahan ini
         $units = ProductMaterialUnit::where('product_material_id', $productMaterialId)->get();
-        \Log::info("get units", ['units' => $units]);
         
         foreach ($units as $unit) {
-            \Log::info("Update unit", ['unit' => $unit]);
             $converted = 0;
 
             if ($unit->conversion_value > 0) {
@@ -43,7 +40,6 @@ class UomConversionHelper
                 }
             }
 
-             \Log::info("Update converted_stock", ['converted_stock' => $converted]);
             // Update field converted_stock di tabel product_material_units
             $unit->converted_stock = $converted;
             $unit->save();

@@ -43,52 +43,45 @@ class ProductHelper
     // count product stock
     public static function getStock(Product $data = null, $productId = null)
     {
-        if (!$data && !$productId)
-            return 0;
+        if (!$data && !$productId) return 0;
+        if (!$data) $data = Product::with([
+            'productXProductMaterials.productMaterial.inventory',
+            'productXProductMaterials.productMaterialUnit'
+        ])->find($productId);
 
-        if (!$data)
-            $data = Product::find($productId);
+        if (!$data) return 0;
+        if ($data->maintain_stock != 1) return 0;
 
-        // FIX penting: Kalau setelah find tetap null → return 0
-        if (!$data) {
-            return 0;
-        }
+        $availableStocks = [];
 
-        $arr = [];
+        foreach ($data->productXProductMaterials ?? [] as $pxpm) {
+            $requiredQty = $pxpm->quantity ?: 0;
+            if ($requiredQty <= 0) continue;
 
-        if ($data->is_bundle == 0) {
-            foreach ($data->productXProductMaterials ?? [] as $productXProductMaterial) {
-                $invQuantity = optional(optional($productXProductMaterial->productMaterial)->inventory)->quantity ?? 0;
-                
-                if ($data->is_retail == 1) {
-                    if (fmod($invQuantity, 1) == 0.00) {
-                        array_push($arr, intval($invQuantity));
-                    } else {
-                        array_push($arr, number_format($invQuantity, 2));
-                    }
-                } else {
-                    $stock = floor($invQuantity / ($productXProductMaterial->quantity ?: 1));
-                    array_push($arr, $stock);
+            // Ambil stok berdasarkan satuan resep
+            $availableQty = 0;
+
+            if ($pxpm->product_material_unit_id) {
+                // Kalau pakai satuan konversi → ambil stok dari converted_stock
+                $pmu = \App\Models\ProductMaterialUnit::select('converted_stock')->find($pxpm->product_material_unit_id);
+                if ($pmu) {
+                    $availableQty = $pmu->converted_stock;
                 }
+            } else {
+                // Kalau pakai satuan dasar → ambil stok dari inventory
+                $availableQty = optional($pxpm->productMaterial->inventory)->quantity ?? 0;
             }
-        } elseif ($data->is_bundle == 1) {
-            foreach ($data->parentProductBundle ?? [] as $value) {
-                foreach ($value->contentProduct->productXProductMaterials ?? [] as $productXProductMaterial) {
-                    $invQuantity = optional(optional($productXProductMaterial->productMaterial)->inventory)->quantity ?? 0;
-                    $stock = floor($invQuantity / ($productXProductMaterial->quantity ?: 1));
-                    if ($productXProductMaterial->product->maintain_stock == 1) {
-                        array_push($arr, floor($stock / ($value->quantity ?: 1)));
-                    }
-                }
-            }
+
+            // Hindari pembagian nol
+            if ($availableQty <= 0 || $requiredQty <= 0) continue;
+
+            $canProduce = floor($availableQty / $requiredQty);
+            $availableStocks[] = $canProduce;
         }
-        
-        if ($data->maintain_stock == 1) {
-            return count($arr) > 0 ? min($arr) : 0;
-        }
-        
-        return 0;
+
+        return count($availableStocks) > 0 ? min($availableStocks) : 0;
     }
+
 
 
 

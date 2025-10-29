@@ -675,6 +675,7 @@ $api->version('v1', function ($api) {
             $api->post('/product/import/update', 'ProductController@importUpdate');
             $api->put('/product/activate-recipe', 'ProductController@activateRecipe');
             $api->put('/product/non-activate-recipe/{id}', 'ProductController@nonActivateRecipe');
+            $api->put('/product/set-automatic-stock', 'ProductController@setAutomaticStock');
             $api->put('/product/{id}', 'ProductController@update');
             $api->delete('/product/{id}', 'ProductController@delete');
             $api->get('/products/get-best-sell', 'ProductController@bestSell');
@@ -784,6 +785,7 @@ $api->version('v1', function ($api) {
             $api->get('/po/get-by-po-number/{poNumber}', 'PoController@getByPoNumber');
             $api->get('/po/get-po-detail/{referenceId}', 'PoController@getByReferenceId');
             $api->post('/po', 'PoController@store');
+            $api->post('/po-make-stock', 'PoController@makeStock');
             $api->post('/po-multiple', 'PoController@storeMultiple');
             $api->delete('/po/{id}', 'PoController@delete');
 

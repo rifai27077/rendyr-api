@@ -36,6 +36,7 @@ class CreateProductsTable extends Migration
             $table->integer('allow_quote_quantity')->default(0);
             $table->integer('is_service')->default(0);
             $table->integer('is_retail')->default(0);
+            $table->integer('is_automatic_stock')->default(1);
             $table->integer('rate')->default(0);
             $table->decimal('sales_price', 19, 2);
             $table->integer('room_type')->default(1);

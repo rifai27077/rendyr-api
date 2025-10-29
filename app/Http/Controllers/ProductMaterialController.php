@@ -95,6 +95,35 @@ class ProductMaterialController extends Controller
                 ['product_materials.is_bundle', 0],
                 ['product_materials.is_retail', 1]
             ]);
+
+        if ($req->has('resource') && $req->resource != 'buy-multiple-stock') {
+            $data = $data->orWhere(function (Builder $query) {
+                $query->where('product_materials.is_retail', 1)->where('product_materials.is_automatic_stock', 0);
+            });
+        }
+        // $data = ProductMaterial::has('inventory')
+        //     ->has('productThroughProductXProductMaterialManageStock')
+        //     ->with([
+        //         'inventory:product_material_id,unit_price,quantity',
+        //         'uom:id,name',
+        //     ])
+        //     ->select('product_materials.*')
+        //     ->where(function (Builder $query) use ($req) {
+        //         $outletId = $req->has('outlet_id') ? $req->outlet_id : 0;
+
+        //         $query->where([
+        //             ['product_materials.outlet_id', $outletId],
+        //             ['product_materials.is_bundle', 0],
+        //             ['product_materials.is_retail', 1],
+        //         ])
+        //             ->orWhereHas('productRecipeWithStockThroughProductXProductMaterialManageStock', function (Builder $sub) use ($outletId) {
+        //                 $sub->where([
+        //                     ['products.outlet_id', $outletId],
+        //                     ['products.is_retail', 0],
+        //                     ['products.is_automatic_stock', 1],
+        //                 ]);
+        //             });
+        //     });
         // filter date
         if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '')
             $data = $data->whereDate('product_materials.created_at', '>=', $req->startDate)
@@ -102,6 +131,7 @@ class ProductMaterialController extends Controller
         // excepts
         if ($req->has('excepts') && $req->excepts != '')
             $data = $data->whereNotIn('product_materials.id', $req->excepts);
+
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('product_materials.created_at', 'DESC');
@@ -114,10 +144,10 @@ class ProductMaterialController extends Controller
                 return $data->purchaseOrder->first()->po_number ?? '';
             })
             ->addColumn('code', function ($data) {
-                return $data->productXProductMaterial->product->code ? $data->productXProductMaterial->product->code : null;
+                return optional(optional($data->productXProductMaterial)->product)->code;
             })
             ->addColumn('product_id', function ($data) {
-                return $data->productXProductMaterial->product->code ? $data->productXProductMaterial->product->id : null;
+                return optional(optional($data->productXProductMaterial)->product)->id;
             })
             ->editColumn('expired_date', function ($data) {
                 if ($data->expired_date) {

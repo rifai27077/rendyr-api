@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\UomConversionHelper;
 use App\Http\Requests\ProductMaterialUnitRequest;
 use App\Models\ProductMaterialUnit;
 use App\Models\ProductXProductMaterial;
@@ -158,6 +159,8 @@ class ProductMaterialUnitController extends Controller
             $material->converted_stock = $req->converted_stock;
             $material->save();
 
+            UomConversionHelper::updateConvertedStock($req->product_material_id);
+
             return $material;
         });
         // response
@@ -183,6 +186,8 @@ class ProductMaterialUnitController extends Controller
             $material->unit_price = $req->unit_price;
             $material->converted_stock = $req->converted_stock;
             $material->save();
+
+            UomConversionHelper::updateConvertedStock($req->product_material_id);
 
             return $material;
         });
