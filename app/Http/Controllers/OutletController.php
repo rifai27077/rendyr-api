@@ -404,7 +404,7 @@ class OutletController extends Controller
                         \Log::info('Email berhasil dikirim ' . $owner->email);
                     }
                 } catch (\Exception $e) {
-                    \Log::error('Gagal mengirim email. Error: ' . $e->getMessage());
+                    \Log::error('Gagal mengirim email. ke ' .  $owner->email . ' Error: ' . $e->getMessage());
                 }
 
                 $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
