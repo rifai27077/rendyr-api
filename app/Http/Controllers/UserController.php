@@ -63,7 +63,7 @@ class UserController extends Controller
     {
         $data = User::with('role:role_id,name')
             ->select('users.*')
-            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+            ->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->where('id', '!=', 2);
         // filter role_id
         if ($req->has('role_id') && $req->role_id != '')
             $data = $data->whereHas('userXRole', function (Builder $query) use ($req) {

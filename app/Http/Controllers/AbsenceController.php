@@ -92,7 +92,7 @@ class AbsenceController extends Controller
     // get today summary data
     public function getTodaySummary(Request $req, $userId)
     {
-        $todayPresence = Absence::whereDate('created_at', date('Y-m-d'))->where('user_id', $userId)->first();
+        $todayPresence = Absence::whereDate('created_at', Carbon::today())->where('user_id', $userId)->first();
         if (!$todayPresence)
             return response()->make('', 204);
         $createdAt = date('Y-m-d', strtotime($todayPresence->created_at));
