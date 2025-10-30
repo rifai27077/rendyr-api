@@ -399,7 +399,7 @@ class OutletController extends Controller
                     ]));
 
                     if (count(Mail::failures()) > 0) {
-                        \Log::error('Email gagal dikirim ke: ', Mail::failures());
+                        \Log::error('Email gagal dikirim ke: ' . $owner->email, Mail::failures());
                     } else {
                         \Log::info('Email berhasil dikirim ' . $owner->email);
                     }
