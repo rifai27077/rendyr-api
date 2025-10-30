@@ -25,6 +25,14 @@ class SellingReportHelper
         })->get();
     }
 
+    public static function getSellingByClosingReport($outlet_id, $start_date, $end_date)
+    {
+        // TODO harus dicek lagi nominal nya
+        return OrderDetail::where('outlet_id', $outlet_id)->has('product')->whereHas('order', function (Builder $query) use ($start_date, $end_date) {
+            $query->where('workstate_id', 2)->where('transaction_date', '>=', $start_date)->where('transaction_date', '<=', $end_date);
+        })->get();
+    }
+
     public static function getMaxOrMinProduct($dateType, $dateStart, $dateEnd, $outlet_id, $user_id = null, $customer_id = null)
     {
         $top = new OrderDetail;
