@@ -391,16 +391,22 @@ class OutletController extends Controller
                     $query->where('role_id', Constant::$ROLE_OWNER);
                 })->orderBy('created_at', 'ASC')->limit(1)->first();
                 try {
-                    // send mail to owner
                     Mail::to($owner->email)->send(new DailyReportEmail([
                         'outlet_name' => $outlet->name,
                         'orders' => $order,
                         'summary' => $order->sum('final_amount'),
                         'kasair_logo' => env('KASAIR_LOGO')
                     ]));
+
+                    if (count(Mail::failures()) > 0) {
+                        \Log::error('Email gagal dikirim ke: ', Mail::failures());
+                    } else {
+                        \Log::info('Email berhasil dikirim ' . $owner->email);
+                    }
                 } catch (\Exception $e) {
-                    // TODO cronjob email
+                    \Log::error('Gagal mengirim email. Error: ' . $e->getMessage());
                 }
+
                 $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
             } else {
                 $message = 'Outlet Berhasil Di Tutup';
