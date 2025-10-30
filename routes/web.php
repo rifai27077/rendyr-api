@@ -596,6 +596,7 @@ $api->version('v1', function ($api) {
             $api->get('/outlet/get-printer-preference/{id}', 'OutletController@getPrinterPreference');
             $api->delete('/outlet/{id}', 'OutletController@delete');
             $api->post('/outlet/change-status/{id}', 'OutletController@changeStatus');
+            $api->post('/outlet/resend-closing-report/{id}', 'OutletController@resendClosingReport');
             $api->get('/outlet/get-closing/{outletId}/{closingId}', 'OutletController@getClosing');
             $api->get('/outlet/get-closing-detail/{outletId}/{closingId}', 'OutletController@getClosingDetail');
             $api->get('/outlet/get-closing-preview/{outletId}', 'OutletController@getClosingPreview');

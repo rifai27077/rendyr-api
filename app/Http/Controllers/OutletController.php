@@ -24,7 +24,9 @@ use App\Http\Requests\SetOutletLocationRequest;
 use App\Http\Requests\SetOutletQrCodeRequest;
 use App\Http\Requests\SetOutletTaxAndDiscountRequest;
 use App\Http\Requests\SetOutletWebsiteMarqueRequest;
+use App\Mail\ResendClosingReportEmail;
 use App\Models\CashFlow;
+use App\Models\ClosingReport;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
@@ -205,7 +207,8 @@ class OutletController extends Controller
             'second_printer_type',
             'second_printer_address',
             'second_printer_width',
-            'second_printer_is_disabled'
+            'second_printer_is_disabled',
+            'auto_print_is_disabled'
         )->find($id);
         if (!$data)
             return response()->make('', 204);
@@ -258,6 +261,7 @@ class OutletController extends Controller
             $outlet->second_printer_type = $req->second_printer_type;
             $outlet->second_printer_address = $req->second_printer_address;
         }
+        $outlet->auto_print_is_disabled = $req->has('auto_print_is_disabled') ? $req->auto_print_is_disabled : 1;
         $outlet->save();
         // response
         return response()->json([
@@ -389,16 +393,22 @@ class OutletController extends Controller
                     $query->where('role_id', Constant::$ROLE_OWNER);
                 })->orderBy('created_at', 'ASC')->limit(1)->first();
                 try {
-                    // send mail to owner
                     Mail::to($owner->email)->send(new DailyReportEmail([
                         'outlet_name' => $outlet->name,
                         'orders' => $order,
                         'summary' => $order->sum('final_amount'),
                         'kasair_logo' => env('KASAIR_LOGO')
                     ]));
+
+                    if (count(Mail::failures()) > 0) {
+                        \Log::error('Email gagal dikirim ke: ' . $owner->email, Mail::failures());
+                    } else {
+                        \Log::info('Email berhasil dikirim ' . $owner->email);
+                    }
                 } catch (\Exception $e) {
-                    // TODO cronjob email
+                    \Log::error('Gagal mengirim email. ke ' .  $owner->email . ' Error: ' . $e->getMessage());
                 }
+
                 $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
             } else {
                 $message = 'Outlet Berhasil Di Tutup';
@@ -410,6 +420,56 @@ class OutletController extends Controller
             'message' => $message,
             'report_data' => $reportData,
             'is_open' => $outlet->is_open
+        ]);
+    }
+
+    public function resendClosingReport(Request $req, $id)
+    {
+        $outlet = Outlet::find($id);
+        if (!$outlet)
+            return response()->make('', 204);
+
+        $reportData = [];
+        $savedReport = ClosingReport::where('outlet_id', $outlet->id)->where('id', $req->closing_report_id)->first();
+        if ($req->has('print_report') && $req->print_report == 1) {
+            $reportData = SellingReportHelper::getClosingReport($id, $savedReport);
+        }
+        if ($req->has('send_report') && $req->send_report == 1) {
+            $order = SellingReportHelper::getSellingByClosingReport($outlet->id, $savedReport->time_open, $savedReport->time_close);
+            // get owner email
+            $firstOutlet = $outlet->company->firstOutlet();
+            $owner = User::where([
+                ['outlet_id', $firstOutlet->id],
+            ])->whereHas('userXRole', function (Builder $query) {
+                $query->where('role_id', Constant::$ROLE_OWNER);
+            })->orderBy('created_at', 'ASC')->limit(1)->first();
+            try {
+                Mail::to($owner->email)->send(new ResendClosingReportEmail([
+                    'outlet_name' => $outlet->name,
+                    'orders' => $order,
+                    'summary' => $order->sum('final_amount'),
+                    'kasair_logo' => env('KASAIR_LOGO'),
+                    'time_open' => date('Y-m-d H:i:s', strtotime($savedReport->time_open)),
+                    'time_close' => date('Y-m-d H:i:s', strtotime($savedReport->time_close))
+                ]));
+
+                if (count(Mail::failures()) > 0) {
+                    \Log::error('Email gagal dikirim ke: ' . $owner->email, Mail::failures());
+                } else {
+                    \Log::info('Email berhasil dikirim ' . $owner->email);
+                }
+            } catch (\Exception $e) {
+                \Log::error('Gagal mengirim email. ke ' .  $owner->email . ' Error: ' . $e->getMessage());
+            }
+
+            $message = 'Laporan Tutup Toko Sudah dikirim ke Email Anda';
+        }
+
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => $message,
+            'report_data' => $reportData
         ]);
     }
 

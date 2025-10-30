@@ -1056,6 +1056,7 @@ class ProductController extends Controller
                     ->get()
                     ->sortBy('id');
             });
+            \Log::info("productCategoryIds", ['productCategoryIds' => $productCategoryIds]);
             return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
                 foreach ($rows as $row) {
                     $isMaintainStock   = (isset($row['aktifkan_atur_stok']) && strtolower($row['aktifkan_atur_stok']) === "ya") ? 1 : 0;
@@ -1101,23 +1102,32 @@ class ProductController extends Controller
                             'updated_at'          => Carbon::now(),
                         ]);
 
-                        // Hanya lanjut kalau product retail
-                        if ($product->is_retail == 1) {
-                            $unitPrice = preg_replace('/[^0-9]/', '', $req->hpp ?? $sanitizedPrice);
+                        \Log::info("product update", ['product' => $product]);
+                        \Log::info("product update retail", ['product' => $product['is_retail']]);
 
-                            $productXProductMaterial = ProductXProductMaterial::where('product_id', $product->id)->first();
+                        // Hanya lanjut kalau product retail
+                        if ($product['is_retail'] == 1) {
+                            \Log::info("after masuk kurung", ['product' => $product]);
+                            $unitPrice = preg_replace('/[^0-9]/', '', $row['hpp'] ?? $sanitizedPrice);
+                            \Log::info("after req hpp", ['product' => $product]);
+
+                            $productXProductMaterial = ProductXProductMaterial::where('product_id', $product['id'])->first();
+                            \Log::info("after get productXProductMaterial", ['productXProductMaterial' => $productXProductMaterial]);
                             if ($productXProductMaterial) {
                                 $productXProductMaterial->total_unit_price = $unitPrice;
                                 $productXProductMaterial->save();
 
                                 $material = ProductMaterial::find($productXProductMaterial->product_material_id);
+                                \Log::info("after get material", ['material' => $material]);
                                 if ($material) {
-                                    $material->is_bundle    = $product->is_bundle;
-                                    $material->is_retail    = $product->is_retail;
-                                    $material->name         = $req->name ?? $material->name;
-                                    $material->description  = $req->description ?? $material->description;
-                                    $material->expired_date = ($req->has('expired_date') && $req->expired_date != "") ? $req->expired_date : null;
+                                    $material->is_bundle    = $product['is_bundle'];
+                                    $material->is_retail    = $product['is_retail'];
+                                    \Log::info("before req name", ['material' => $material]);
+                                    $material->name         = $row['nama'] ?? $material->name;
+                                    // $material->description  = $row['deskripsi'] ?? $material->description;
+                                    // $material->expired_date = ($req->has('expired_date') && $req->expired_date != "") ? $req->expired_date : null;
                                     $material->save();
+                                    \Log::info("after material", ['product' => $product]);
 
                                     $inventory = Inventory::where('product_material_id', $material->id)->first();
                                     if ($inventory) {
