@@ -1489,6 +1489,7 @@ class ProductController extends Controller
             if (!$product)
                 return response()->make('', 204);
             $product->is_retail = 1;
+            $product->is_automatic_stock = 0;
             $product->save();
             ProductXProductMaterial::where('product_id', $id)->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 1);

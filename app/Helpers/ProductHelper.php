@@ -5,6 +5,9 @@ namespace App\Helpers;
 use App\Imports\ProductsImportValidator;
 use App\Models\OrderDetail;
 use App\Models\Product;
+use App\Models\ProductMaterialUnit;
+use App\Models\ProductStockMovement;
+use App\Models\ProductXProductMaterial;
 use App\Rules\ProductCode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -44,41 +47,83 @@ class ProductHelper
     public static function getStock(Product $data = null, $productId = null)
     {
         if (!$data && !$productId) return 0;
-        if (!$data) $data = Product::with([
-            'productXProductMaterials.productMaterial.inventory',
-            'productXProductMaterials.productMaterialUnit'
-        ])->find($productId);
+
+        // Ambil data produk beserta relasi
+        if (!$data) {
+            $data = Product::with([
+                'productXProductMaterials' => function ($q) {
+                    $q->withTrashed()
+                        ->with(['productMaterial.inventory', 'productMaterialUnit'])
+                        ->orderBy('id', 'asc');
+                }
+            ])->find($productId);
+        }
 
         if (!$data) return 0;
+
+        // Kalau produk tidak maintain stock
         if ($data->maintain_stock != 1) return 0;
 
+        // 1️⃣ Produk retail → ambil stok bahan tunggal
+        if ($data->is_retail == 1) {
+            $pxpm = $data->productXProductMaterials->first();
+            if (!$pxpm) return 0;
+            return optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+        }
+
+        // 2️⃣ Produk resep manual → stok bahan utama
+        if ($data->is_retail == 0 && $data->is_automatic_stock == 0) {
+            $pxpm = $data->mainProductMaterial;
+            return optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+        }
+
+        // 3️⃣ Produk resep otomatis → hitung berdasarkan bahan baku
         $availableStocks = [];
 
         foreach ($data->productXProductMaterials ?? [] as $pxpm) {
             $requiredQty = $pxpm->quantity ?: 0;
             if ($requiredQty <= 0) continue;
 
-            // Ambil stok berdasarkan satuan resep
-            $availableQty = 0;
+            $productMaterial = $pxpm->productMaterial;
+            if (!$productMaterial) continue;
 
+            // Ambil stok bahan baku (converted_stock kalau ada)
+            $availableQty = 0;
             if ($pxpm->product_material_unit_id) {
-                // Kalau pakai satuan konversi → ambil stok dari converted_stock
-                $pmu = \App\Models\ProductMaterialUnit::select('converted_stock')->find($pxpm->product_material_unit_id);
+                $pmu = $pxpm->product_material_unit;
                 if ($pmu) {
-                    $availableQty = $pmu->converted_stock;
+                    $availableQty = $pmu->converted_stock > 0
+                        ? $pmu->converted_stock
+                        : ($pmu->is_smaller == 1
+                            ? (optional($productMaterial->inventory)->quantity ?? 0) * $pmu->conversion_value
+                            : (optional($productMaterial->inventory)->quantity ?? 0) / $pmu->conversion_value);
                 }
             } else {
-                // Kalau pakai satuan dasar → ambil stok dari inventory
-                $availableQty = optional($pxpm->productMaterial->inventory)->quantity ?? 0;
+                $availableQty = optional($productMaterial->inventory)->quantity ?? 0;
             }
 
-            // Hindari pembagian nol
-            if ($availableQty <= 0 || $requiredQty <= 0) continue;
+            if ($availableQty <= 0) continue;
 
-            $canProduce = floor($availableQty / $requiredQty);
+            // Hitung bahan yang sudah dialokasikan ke produk otomatis lain
+            $allocatedQty = ProductStockMovement::where('product_id', $productMaterial->id)
+                ->where('type', 'consume_material')
+                ->whereHas('product', function ($q) use ($data) {
+                    $q->where('is_automatic_stock', 1)
+                        ->where('id', '!=', $data->id);
+                })
+                ->sum('quantity');
+
+            // Stok efektif bahan baku
+            $effectiveQty = max($availableQty - $allocatedQty, 0);
+
+            if ($effectiveQty <= 0) continue;
+
+            // Hitung jumlah produk yang bisa dibuat dari bahan ini
+            $canProduce = floor($effectiveQty / $requiredQty);
             $availableStocks[] = $canProduce;
         }
 
+        // Ambil bahan yang paling membatasi produksi
         return count($availableStocks) > 0 ? min($availableStocks) : 0;
     }
 

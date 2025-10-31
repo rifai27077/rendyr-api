@@ -3,7 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\StockJournalHelper;
+use App\Helpers\UomConversionHelper;
 use App\Models\Inventory;
+use App\Models\Product;
+use App\Models\ProductMaterialUnit;
+use App\Models\ProductStockMovement;
+use App\Models\ProductXProductMaterial;
 use App\Models\SaleOrder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -186,10 +191,6 @@ class SaleOrderController extends Controller
             if ($req->has('customer_id')) {
                 $customer_id = $req->customer_id;
             }
-            
-            if($customer_id){
-                
-            }
 
             // dd($inventory);
             $so = new SaleOrder;
@@ -197,7 +198,7 @@ class SaleOrderController extends Controller
             $so->customer_id = $customer_id;
             $so->product_material_id = $req->product_material_id;
             $so->so_date = $req->so_date;
-            $so->so_number = $req->so_number;
+            $so->so_number = $req->has('so_number') ? $req->so_number : '';
             $so->quantity = $req->quantity;
             $so->unit_price = $inventory->unit_price ?? 0;
             $so->total_amount = ($so->unit_price * $req->quantity);
@@ -214,6 +215,136 @@ class SaleOrderController extends Controller
             // Return Exception Message
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    // makeStockOut
+    public function makeStockOut(Request $req)
+    {
+        // Validasi data
+        $validator = $this->validation($req);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        return DB::transaction(function () use ($req) {
+            try {
+                $product_x_product_material = ProductXProductMaterial::where('outlet_id', $req->outlet_id)->where('product_material_id', $req->product_material_id)->orderBy('id', 'ASC')->withTrashed()->first();
+                if (!$product_x_product_material) {
+                    return response()->json([
+                        'title' => 'error',
+                        'message' => 'Bahan baku tidak ditemukan'
+                    ]);
+                }
+
+                // Ambil produk
+                $product = Product::with([
+                    'productXProductMaterials.productMaterial.inventory',
+                    'productXProductMaterials.productMaterialUnit'
+                ])->find($product_x_product_material->product_id);
+
+                if (!$product) {
+                    return response()->json([
+                        'title' => 'error',
+                        'message' => 'Produk tidak ditemukan'
+                    ], 404);
+                }
+
+                // Ambil stok produk jadi dari inventory
+                $productInventory = Inventory::where('product_material_id', $req->product_material_id)->first();
+                $availableStock = $productInventory ? $productInventory->quantity : 0;
+
+                if ($availableStock < $req->quantity) {
+                    return response()->json([
+                        'title' => 'error',
+                        'message' => 'Stok produk tidak cukup.'
+                    ], 400);
+                }
+
+                // Buat sale order
+                $so = new SaleOrder;
+                $so->outlet_id = $req->outlet_id;
+                $so->customer_id = $req->has('customer_id') ? $req->customer_id : null;
+                $so->product_material_id = $product->id;
+                $so->so_date = $req->so_date;
+                $so->so_number = $req->has('so_number') ? $req->so_number : '';
+                $so->quantity = $req->quantity;
+                $so->unit_price = $productInventory->unit_price ?? 0;
+                $so->total_amount = $so->unit_price * $req->quantity;
+                $so->description = $req->has('description') ? $req->description : '';
+                $so->save();
+
+                // Kurangi stok produk jadi
+                $productInventory->quantity -= $req->quantity;
+                $productInventory->save();
+
+                ProductStockMovement::create([
+                    'outlet_id' => $req->outlet_id,
+                    'product_id' => $product->id,
+                    'quantity' => -$req->quantity,
+                    'type' => 'sale',
+                    'reference_id' => $so->id,
+                    'reference_table' => 'sale_orders',
+                    'description' => $req->description ?? 'Produk keluar',
+                ]);
+
+
+                // Kurangi stok bahan baku jika ada
+                foreach ($product->productXProductMaterials as $pxpm) {
+                    $requiredQty = $pxpm->quantity * $req->quantity; // dalam satuan resep
+                    $pmu = $pxpm->productMaterialUnit;
+
+                    if ($pmu) {
+                        if ($pmu->is_smaller) {
+                            // unit resep lebih kecil dari inventory → bagi conversion_value
+                            $requiredQtyInInventoryUnit = $requiredQty / $pmu->conversion_value;
+                        } else {
+                            // unit resep lebih besar dari inventory → kalikan conversion_value
+                            $requiredQtyInInventoryUnit = $requiredQty * $pmu->conversion_value;
+                        }
+                    } else {
+                        // pakai satuan dasar inventory
+                        $requiredQtyInInventoryUnit = $requiredQty;
+                    }
+
+                    $materialInventory = $pxpm->productMaterial->inventory;
+                    if (!$materialInventory) throw new \Exception("Inventory bahan baku {$pxpm->productMaterial->name} tidak ditemukan.");
+
+                    if ($materialInventory->quantity < $requiredQtyInInventoryUnit) {
+                        throw new \Exception("Stok bahan baku {$pxpm->productMaterial->name} tidak cukup.");
+                    }
+
+                    $materialInventory->quantity -= $requiredQtyInInventoryUnit;
+                    $materialInventory->save();
+
+                    ProductStockMovement::create([
+                        'outlet_id' => $req->outlet_id,
+                        'product_id' => $pxpm->product_material_id,
+                        'quantity' => -$requiredQtyInInventoryUnit,
+                        'type' => 'consume_material',
+                        'reference_id' => $so->id,
+                        'reference_table' => 'sale_orders',
+                        'description' => "Konsumsi bahan baku untuk produk keluar: {$product->name}",
+                    ]);
+
+                    // Update converted stock bahan baku ini
+                    UomConversionHelper::updateConvertedStock($pxpm->product_material_id);
+                }
+
+                // Simpan journal
+                StockJournalHelper::storeFromSo($so);
+
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Berhasil mengeluarkan stok produk!',
+                    'id' => $so->id
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'title' => 'error',
+                    'message' => $e->getMessage()
+                ], 500);
+            }
+        });
     }
 
     // Update
@@ -283,5 +414,4 @@ class SaleOrderController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
 }

@@ -786,7 +786,7 @@ $api->version('v1', function ($api) {
             $api->get('/po/get-by-po-number/{poNumber}', 'PoController@getByPoNumber');
             $api->get('/po/get-po-detail/{referenceId}', 'PoController@getByReferenceId');
             $api->post('/po', 'PoController@store');
-            $api->post('/po-make-stock', 'PoController@makeStock');
+            $api->post('/po-recipe', 'PoController@makeStock');
             $api->post('/po-multiple', 'PoController@storeMultiple');
             $api->delete('/po/{id}', 'PoController@delete');
 
@@ -986,6 +986,7 @@ $api->version('v1', function ($api) {
             $api->get('/sum-sale-orders/get-material-datatable', 'SaleOrderController@getSumMaterial');
             $api->get('/sale-order/{id}', 'SaleOrderController@get');
             $api->post('/sale-order', 'SaleOrderController@store');
+            $api->post('/sale-order-recipe', 'SaleOrderController@makeStockOut');
             $api->put('/sale-order/{id}', 'SaleOrderController@update');
             $api->delete('/sale-order/{id}', 'SaleOrderController@delete');
 

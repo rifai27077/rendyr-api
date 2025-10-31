@@ -1455,24 +1455,46 @@ class PoController extends Controller
 
             // === Kurangi stok bahan baku ===
             foreach ($product->productXProductMaterials as $pxpm) {
-                $requiredQty = $pxpm->quantity * $req->quantity; // total bahan yg dibutuhkan
-                $inventory = $pxpm->productMaterial->inventory;
+                $requiredQty = $pxpm->quantity * $req->quantity; // total bahan yg dibutuhkan (dalam satuan resep)
+                $pmu = $pxpm->productMaterialUnit; // relasi ke product_material_units
 
+                // Default: tanpa konversi
+                $requiredQtyInInventoryUnit = $requiredQty;
+
+                if ($pmu) {
+                    if ($pmu->is_smaller) {
+                        // satuan resep lebih kecil dari inventory → bagi conversion_value
+                        $requiredQtyInInventoryUnit = $requiredQty / $pmu->conversion_value;
+                    } else {
+                        // satuan resep lebih besar dari inventory → kalikan conversion_value
+                        $requiredQtyInInventoryUnit = $requiredQty * $pmu->conversion_value;
+                    }
+                }
+
+                $inventory = $pxpm->productMaterial->inventory;
                 if ($inventory) {
-                    $inventory->quantity = max($inventory->quantity - $requiredQty, 0);
+                    if ($inventory->quantity < $requiredQtyInInventoryUnit) {
+                        return response()->json([
+                            'title' => 'error',
+                            'message' => "Stok bahan baku {$pxpm->productMaterial->name} tidak mencukupi."
+                        ], 400);
+                    }
+
+                    $inventory->quantity -= $requiredQtyInInventoryUnit;
                     $inventory->save();
                 }
 
-                // Catat movement bahan baku keluar
                 ProductStockMovement::create([
                     'outlet_id' => $req->outlet_id,
                     'product_id' => $pxpm->product_material_id,
-                    'quantity' => -$requiredQty,
+                    'quantity' => -$requiredQtyInInventoryUnit,
                     'type' => 'consume_material',
                     'reference_id' => $po->id,
                     'reference_table' => 'po',
                     'description' => 'Konsumsi bahan baku untuk produksi produk ' . $product->name,
                 ]);
+
+                UomConversionHelper::updateConvertedStock($pxpm->product_material_id);
             }
 
             // === Tambahkan stok produk jadi ===
@@ -1489,7 +1511,7 @@ class PoController extends Controller
             // store stock journal
             StockJournalHelper::storeFromPo($po);
             // update unit price
-            Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
+            // Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
             // update total_unit_price
             $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id)->first();
             if ($ProductXProductMaterial) {

@@ -59,6 +59,19 @@ class ProductMaterial extends Model
         return $this->hasOne(ProductXProductMaterial::class);
     }
 
+    public function manualInventory()
+    {
+        return $this->hasOneThrough(
+            Inventory::class,
+            ProductXProductMaterial::class,
+            'product_id',           // Foreign key on product_x_product_material
+            'product_material_id',  // Foreign key on inventories
+            'id',                   // Local key on products
+            'product_material_id'   // Local key on product_x_product_material
+        );
+    }
+
+
     public function productThroughProductXProductMaterial()
     {
         return $this->hasOneThrough(Product::class, ProductXProductMaterial::class, 'product_material_id', 'id', 'id', 'product_id');
