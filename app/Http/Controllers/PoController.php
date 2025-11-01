@@ -627,7 +627,7 @@ class PoController extends Controller
                     return $data->productMaterial->name ?? '';
                 })
                 ->addColumn('unit_price', function ($data) {
-                    return 'Rp ' . number_format($data->unit_price);
+                    return 'Rp ' . number_format($data->unit_price, 2, ',', '.');
                 })
                 ->addColumn('dates', function ($data) {
                     return date('d-m-Y', strtotime($data->transaction_date ?? $data->created_at));
@@ -655,7 +655,7 @@ class PoController extends Controller
                 })
                 ->addColumn('total_amount', function ($data) {
                     $total_amount = $data->unit_price * $data->quantity;
-                    return 'Rp ' . number_format($total_amount);
+                    return 'Rp ' . number_format($total_amount, 2, ',', '.');
                 })
                 ->addColumn('types', function ($data) {
                     if ($data->in_out == 1) {

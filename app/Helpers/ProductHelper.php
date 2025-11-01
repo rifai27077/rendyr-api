@@ -68,13 +68,16 @@ class ProductHelper
         if ($data->is_retail == 1) {
             $pxpm = $data->productXProductMaterials->first();
             if (!$pxpm) return 0;
-            return optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+
+            $qty = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+            return self::formatQty($qty);
         }
 
         // 2️⃣ Produk resep manual → stok bahan utama
         if ($data->is_retail == 0 && $data->is_automatic_stock == 0) {
             $pxpm = $data->mainProductMaterial;
-            return optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+            $qty = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+            return self::formatQty($qty);
         }
 
         // 3️⃣ Produk resep otomatis → hitung berdasarkan bahan baku
@@ -123,9 +126,29 @@ class ProductHelper
             $availableStocks[] = $canProduce;
         }
 
-        // Ambil bahan yang paling membatasi produksi
-        return count($availableStocks) > 0 ? min($availableStocks) : 0;
+        $finalQty = count($availableStocks) > 0 ? min($availableStocks) : 0;
+        return self::formatQty($finalQty);
     }
+
+    /**
+     * Format angka agar tampil rapi, contoh:
+     * 69.000000 → "69"
+     * 69.500000 → "69,5"
+     */
+    protected static function formatQty($value)
+    {
+        if ($value === null) return 0;
+        $num = floatval($value);
+
+        // Kalau bulat, tampilkan tanpa desimal
+        if (fmod($num, 1) == 0.0) {
+            return number_format($num, 0, ',', '.');
+        }
+
+        // Kalau ada desimal, tampilkan 1 angka di belakang koma
+        return number_format($num, 1, ',', '.');
+    }
+
 
 
 
