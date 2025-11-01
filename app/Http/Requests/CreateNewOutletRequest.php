@@ -25,7 +25,7 @@ class CreateNewOutletRequest extends FormRequest
     {
         $rules = [
             'company_id' => 'required|numeric|exists:App\Models\Company,id',
-            'name' => 'required|min:3|regex:/^[a-zA-Z0-9\s.,-]+$/',
+            'name' => 'required|min:3|regex:/^[^<>]+$/',
             'store_type' => 'required',
             'phone' => 'required|numeric',
             'city_id' => 'required|exists:App\Models\Region,id',
