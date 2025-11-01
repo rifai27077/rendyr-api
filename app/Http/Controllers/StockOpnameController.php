@@ -50,6 +50,8 @@ class StockOpnameController extends Controller
                     $data->where('status', 1);
                 }
             }
+
+            $data = $data->orderBy('id', 'DESC');
             return DataTables::of($data->get())
                 ->addIndexColumn()
                 ->addColumn('employee_name', function ($data) use ($req) {
