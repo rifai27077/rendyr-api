@@ -62,6 +62,31 @@ class PoController extends Controller
             ->addColumn('unit_price', function ($data) {
                 return 'Rp ' . number_format($data->unit_price);
             })
+            ->addColumn('quantity_with_uom', function ($data) {
+                $uomName = $data->productMaterial->uom->name ?? 'Pcs'; // default
+
+                // cek orderDetail & product
+                if (isset($data->orderDetail) && isset($data->orderDetail->product)) {
+                    $product = $data->orderDetail->product;
+
+                    // ambil ProductXProductMaterial yang sesuai dengan product_material_id stok journal
+                    $pxpm = $product->productXProductMaterials
+                        ->where('product_material_id', $data->product_material_id)
+                        ->first();
+
+
+                    if ($pxpm) {
+                        // ambil productMaterialUnit yang terkait
+                        $pmUnit = $pxpm->productMaterialUnit()->first();
+
+                        if ($pmUnit && isset($pmUnit->uom)) {
+                            $uomName = $pmUnit->uom->name;
+                        }
+                    }
+                }
+
+                return Util::cleanDecimal($data->quantity) . ' ' . $uomName;
+            })
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
             })
@@ -597,9 +622,17 @@ class PoController extends Controller
                     'productMaterial.productXProductMaterial',
                     'productMaterial.productXProductMaterial.product'
                 )
-                ->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                    $query->where('is_retail', 1);
+                ->where(function ($q) {
+                    $q->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                        $query->where('is_retail', 1);
+                    })
+                        ->orWhereHas('productMaterial', function (Builder $query) {
+                            $query->where('is_automatic_stock', 0);
+                        });
                 });
+            // ->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            //     $query->where('is_retail', 1);
+            // });
             if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $data->whereIn('product_material_id', $product);
@@ -621,7 +654,9 @@ class PoController extends Controller
             return DataTables::eloquent($data->orderBy('id', 'DESC'))
                 ->addIndexColumn()
                 ->addColumn('type', function ($data) {
-                    return $data->productMaterial->productXProductMaterial->product->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
+                    return optional(optional(optional($data->productMaterial)->productXProductMaterial)->product)->is_retail == 0
+                        ? 'Bahan Baku'
+                        : 'Material Produk';
                 })
                 ->addColumn('material_name', function ($data) {
                     return $data->productMaterial->name ?? '';
