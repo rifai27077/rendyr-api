@@ -3,11 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\StockJournalHelper;
+use App\Helpers\UomConversionHelper;
 use App\Helpers\Util;
+use App\Http\Requests\PoMakeStockRequest;
 use App\Http\Requests\PoMultipleRequest;
 use App\Http\Requests\PoRequest;
 use App\Models\Inventory;
 use App\Models\Po;
+use App\Models\Product;
+use App\Models\ProductMaterialUnit;
+use App\Models\ProductStockMovement;
 use App\Models\ProductXProductMaterial;
 use App\Models\StockJournal;
 use Illuminate\Database\Eloquent\Builder;
@@ -56,6 +61,31 @@ class PoController extends Controller
             })
             ->addColumn('unit_price', function ($data) {
                 return 'Rp ' . number_format($data->unit_price);
+            })
+            ->addColumn('quantity_with_uom', function ($data) {
+                $uomName = $data->productMaterial->uom->name ?? 'Pcs'; // default
+
+                // cek orderDetail & product
+                if (isset($data->orderDetail) && isset($data->orderDetail->product)) {
+                    $product = $data->orderDetail->product;
+
+                    // ambil ProductXProductMaterial yang sesuai dengan product_material_id stok journal
+                    $pxpm = $product->productXProductMaterials
+                        ->where('product_material_id', $data->product_material_id)
+                        ->first();
+
+
+                    if ($pxpm) {
+                        // ambil productMaterialUnit yang terkait
+                        $pmUnit = $pxpm->productMaterialUnit()->first();
+
+                        if ($pmUnit && isset($pmUnit->uom)) {
+                            $uomName = $pmUnit->uom->name;
+                        }
+                    }
+                }
+
+                return Util::cleanDecimal($data->quantity) . ' ' . $uomName;
             })
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -592,9 +622,17 @@ class PoController extends Controller
                     'productMaterial.productXProductMaterial',
                     'productMaterial.productXProductMaterial.product'
                 )
-                ->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
-                    $query->where('is_retail', 1);
+                ->where(function ($q) {
+                    $q->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                        $query->where('is_retail', 1);
+                    })
+                        ->orWhereHas('productMaterial', function (Builder $query) {
+                            $query->where('is_automatic_stock', 0);
+                        });
                 });
+            // ->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+            //     $query->where('is_retail', 1);
+            // });
             if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $data->whereIn('product_material_id', $product);
@@ -616,13 +654,15 @@ class PoController extends Controller
             return DataTables::eloquent($data->orderBy('id', 'DESC'))
                 ->addIndexColumn()
                 ->addColumn('type', function ($data) {
-                    return $data->productMaterial->productXProductMaterial->product->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
+                    return optional(optional(optional($data->productMaterial)->productXProductMaterial)->product)->is_retail == 0
+                        ? 'Bahan Baku'
+                        : 'Material Produk';
                 })
                 ->addColumn('material_name', function ($data) {
                     return $data->productMaterial->name ?? '';
                 })
                 ->addColumn('unit_price', function ($data) {
-                    return 'Rp ' . number_format($data->unit_price);
+                    return 'Rp ' . number_format($data->unit_price, 2, ',', '.');
                 })
                 ->addColumn('dates', function ($data) {
                     return date('d-m-Y', strtotime($data->transaction_date ?? $data->created_at));
@@ -650,7 +690,7 @@ class PoController extends Controller
                 })
                 ->addColumn('total_amount', function ($data) {
                     $total_amount = $data->unit_price * $data->quantity;
-                    return 'Rp ' . number_format($total_amount);
+                    return 'Rp ' . number_format($total_amount, 2, ',', '.');
                 })
                 ->addColumn('types', function ($data) {
                     if ($data->in_out == 1) {
@@ -1212,6 +1252,29 @@ class PoController extends Controller
     public function store(PoRequest $req)
     {
         return DB::transaction(function () use ($req) {
+
+            $quantityInBase = $req->quantity; // default as base quantity
+            $unitPriceInBase = str_replace(['.', ','], ['', ''], $req->unit_price);
+
+            // Jika pembelian menggunakan satuan konversi
+            if ($req->has('product_material_unit_id') && $req->filled('product_material_unit_id')) {
+                $productMaterialUnit = ProductMaterialUnit::find($req->product_material_unit_id);
+
+                if ($productMaterialUnit) {
+                    // Jika satuan konversi lebih kecil dari satuan dasar
+                    if ($productMaterialUnit->is_smaller == 1) {
+                        // contoh: 1 pack = 1000 gr, beli 5 gr → 5 / 1000 = 0.005 pack
+                        $quantityInBase = $req->quantity / $productMaterialUnit->conversion_value;
+                        $unitPriceInBase = $unitPriceInBase * $productMaterialUnit->conversion_value;
+                    } else {
+                        // contoh: 1 karton = 12 pack, beli 2 karton → 2 * 12 = 24 pack
+                        $quantityInBase = $req->quantity * $productMaterialUnit->conversion_value;
+                        $unitPriceInBase = $unitPriceInBase / $productMaterialUnit->conversion_value;
+                    }
+                }
+            }
+
+            $totalAmountInBase = $quantityInBase * $unitPriceInBase;
             // store po
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
@@ -1221,10 +1284,13 @@ class PoController extends Controller
             $po->is_consignment = $req->has('is_consignment') ? $req->is_consignment : 0;
             $po->po_number = $req->has('po_number') ? $req->po_number : '';
             $po->po_date = $req->po_date;
-            $po->quantity = $req->quantity;
-            $po->total_amount = str_replace(['.', ','], ['', ''], $req->total_price);
+            // $po->quantity = $req->quantity;
+            $po->quantity = $quantityInBase;
+            // $po->total_amount = str_replace(['.', ','], ['', ''], $req->total_price);
+            $po->total_amount = $totalAmountInBase;
             // $po->unit_price = ($po->total_amount / $po->quantity);
-            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+            // $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+            $po->unit_price = $unitPriceInBase;
             $po->description = $req->has('description') ? $req->description : "";
 
             $amountRaw = $req->has('amount') ? $req->amount : 0;
@@ -1240,7 +1306,6 @@ class PoController extends Controller
             $po->amount = $couponAmount;
 
             $po->save();
-            \Log::info('po', ['data' => $po]);
             // store stock journal
             StockJournalHelper::storeFromPo($po);
             // update unit price
@@ -1251,6 +1316,9 @@ class PoController extends Controller
                 $ProductXProductMaterial->total_unit_price = $po->unit_price * $ProductXProductMaterial->quantity;
                 $ProductXProductMaterial->save();
             }
+
+            UomConversionHelper::updateConvertedStock($po->product_material_id);
+
             // response
             return response()->json([
                 'title' => 'success',
@@ -1308,6 +1376,190 @@ class PoController extends Controller
             return response()->json([
                 'title' => 'success',
                 'message' => 'Berhasil Menambah Data!',
+            ]);
+        });
+    }
+
+    public static function countAvailableStock(Product $data = null, $productId = null)
+    {
+        if (!$data && !$productId) return 0;
+
+        if (!$data) {
+            $data = Product::with([
+                'productXProductMaterials.productMaterial.inventory',
+                'productXProductMaterials.productMaterialUnit',
+            ])->find($productId);
+        }
+
+        if (!$data) return 0;
+        if ($data->maintain_stock != 1) return 0;
+
+        $availableStocks = [];
+
+        foreach ($data->productXProductMaterials ?? [] as $pxpm) {
+            $requiredQty = $pxpm->quantity ?: 0;
+            if ($requiredQty <= 0) continue;
+
+            // Ambil stok bahan baku dari inventory (satuan dasar)
+            $inventoryQty = optional($pxpm->productMaterial->inventory)->quantity ?? 0;
+            if ($inventoryQty <= 0) continue;
+
+            // Ambil konversi satuan jika pakai unit lain
+            $conversionValue = 1;
+            if ($pxpm->product_material_unit_id) {
+                $pmu = ProductMaterialUnit::select('conversion_value', 'is_smaller')->find($pxpm->product_material_unit_id);
+                if ($pmu) {
+                    $conversionValue = $pmu->is_smaller ? $pmu->conversion_value : (1 / $pmu->conversion_value);
+                }
+            }
+
+
+            // Konversi stok bahan baku ke satuan resep
+            $availableQty = $inventoryQty * $conversionValue;
+
+            // Hitung bahan yang sudah dialokasikan ke produk lain (produk yang stoknya sudah dibuat)
+            $allocatedQty = DB::table('product_x_product_material as pxpm2')
+                ->join('product_stock_movements as psm', 'psm.product_id', '=', 'pxpm2.product_id')
+                ->where('pxpm2.product_material_id', $pxpm->product_material_id)
+                ->whereNull('pxpm2.deleted_at')
+                ->where('psm.type', 'make_stock')
+                ->where('pxpm2.product_id', '!=', $data->id)
+                ->selectRaw('SUM(pxpm2.quantity * psm.quantity) as total_allocated')
+                ->value('total_allocated') ?? 0;
+
+            $effectiveQty = max($availableQty - $allocatedQty, 0);
+
+            if ($effectiveQty <= 0) continue;
+
+            // Berapa banyak produk jadi bisa dibuat dari stok bahan baku yang tersisa
+            $canProduce = floor($effectiveQty / $requiredQty);
+            $availableStocks[] = $canProduce;
+        }
+
+        return count($availableStocks) > 0 ? min($availableStocks) : 0;
+    }
+
+    // make stock
+    public function makeStock(PoMakeStockRequest $req)
+    {
+        return DB::transaction(function () use ($req) {
+            // $product_x_product_material = ProductXProductMaterial::where('product_material_id', $req->product_material_id)->first();
+            $product_x_product_material = ProductXProductMaterial::where('outlet_id', $req->outlet_id)->where('product_material_id', $req->product_material_id)->orderBy('id', 'ASC')->withTrashed()->first();
+            if (!$product_x_product_material) {
+                return response()->json([
+                    'title' => 'error',
+                    'message' => 'Bahan baku tidak ditemukan'
+                ]);
+            }
+
+            $product = Product::with([
+                'productXProductMaterials.productMaterial.inventory',
+                'productXProductMaterials.productMaterialUnit'
+            ])->find($product_x_product_material->product_id);
+
+            if (!$product) {
+                return response()->json([
+                    'title' => 'error',
+                    'message' => 'Produk tidak ditemukan'
+                ], 404);
+            }
+
+            // Cek apakah bahan cukup untuk diproduksi
+            $availableStock = $this->countAvailableStock($product);
+            if ($availableStock < $req->quantity) {
+                return response()->json([
+                    'title' => 'error',
+                    'message' => 'Stok bahan baku tidak mencukupi untuk produksi.'
+                ], 400);
+            }
+
+            // === Simpan ke tabel PO (optional, sesuai implementasimu) ===
+            $po = new Po;
+            $po->outlet_id = $req->outlet_id;
+            $po->product_material_id = $req->product_material_id;
+            $po->payment_method_id = $req->payment_method_id;
+            $po->supplier_id = $req->has('supplier_id') ? $req->supplier_id : null;
+            $po->is_consignment = $req->has('is_consignment') ? $req->is_consignment : 0;
+            $po->po_number = $req->has('po_number') ? $req->po_number : '';
+            $po->po_date = $req->po_date;
+            $po->quantity = $req->quantity;
+            $po->total_amount = str_replace(['.', ','], ['', ''], $req->total_price);
+            $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
+            $po->description = $req->description ?? '';
+            $po->save();
+
+            // === Kurangi stok bahan baku ===
+            foreach ($product->productXProductMaterials as $pxpm) {
+                $requiredQty = $pxpm->quantity * $req->quantity; // total bahan yg dibutuhkan (dalam satuan resep)
+                $pmu = $pxpm->productMaterialUnit; // relasi ke product_material_units
+
+                // Default: tanpa konversi
+                $requiredQtyInInventoryUnit = $requiredQty;
+
+                if ($pmu) {
+                    if ($pmu->is_smaller) {
+                        // satuan resep lebih kecil dari inventory → bagi conversion_value
+                        $requiredQtyInInventoryUnit = $requiredQty / $pmu->conversion_value;
+                    } else {
+                        // satuan resep lebih besar dari inventory → kalikan conversion_value
+                        $requiredQtyInInventoryUnit = $requiredQty * $pmu->conversion_value;
+                    }
+                }
+
+                $inventory = $pxpm->productMaterial->inventory;
+                if ($inventory) {
+                    if ($inventory->quantity < $requiredQtyInInventoryUnit) {
+                        return response()->json([
+                            'title' => 'error',
+                            'message' => "Stok bahan baku {$pxpm->productMaterial->name} tidak mencukupi."
+                        ], 400);
+                    }
+
+                    $inventory->quantity -= $requiredQtyInInventoryUnit;
+                    $inventory->save();
+                }
+
+                ProductStockMovement::create([
+                    'outlet_id' => $req->outlet_id,
+                    'product_id' => $pxpm->product_material_id,
+                    'quantity' => -$requiredQtyInInventoryUnit,
+                    'type' => 'consume_material',
+                    'reference_id' => $po->id,
+                    'reference_table' => 'po',
+                    'description' => 'Konsumsi bahan baku untuk produksi produk ' . $product->name,
+                ]);
+
+                UomConversionHelper::updateConvertedStock($pxpm->product_material_id);
+            }
+
+            // === Tambahkan stok produk jadi ===
+            ProductStockMovement::create([
+                'outlet_id' => $req->outlet_id,
+                'product_id' => $product->id,
+                'quantity' => $req->quantity,
+                'type' => 'make_stock',
+                'reference_id' => $po->id,
+                'reference_table' => 'po',
+                'description' => 'Produksi stok produk jadi dari PO #' . $po->po_number,
+            ]);
+
+            // store stock journal
+            StockJournalHelper::storeFromPo($po);
+            // update unit price
+            // Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
+            // update total_unit_price
+            $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id)->first();
+            if ($ProductXProductMaterial) {
+                $ProductXProductMaterial->total_unit_price = $po->unit_price * $ProductXProductMaterial->quantity;
+                $ProductXProductMaterial->save();
+            }
+
+            UomConversionHelper::updateConvertedStock($po->product_material_id);
+
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil memproduksi stok produk!',
+                'id' => $po->id
             ]);
         });
     }

@@ -150,6 +150,7 @@ class ProductSimple extends Model
             'products.sales_price',
             'products.room_type',
             'products.description',
+            'products.is_automatic_stock'
         );
     }
 }

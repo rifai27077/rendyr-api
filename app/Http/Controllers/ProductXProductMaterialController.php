@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProductXProductMaterialRequest;
 use App\Models\Inventory;
+use App\Models\ProductMaterialUnit;
 use App\Models\ProductXProductMaterial;
 use Illuminate\Http\Request;
 
@@ -34,6 +35,15 @@ class ProductXProductMaterialController extends Controller
         $data->quantity = $req->quantity;
         $data->total_unit_price = ($inventory->unit_price * $req->quantity);
         $data->product_material_id = $req->product_material_id;
+
+        if ($req->filled('product_material_unit_id')) {
+            $data->product_material_unit_id = $req->product_material_unit_id;
+            $product_material_unit = ProductMaterialUnit::find($req->product_material_unit_id);
+            if (!$product_material_unit)
+                return response()->make('', 204);
+            $data->total_unit_price = ($product_material_unit->unit_price * $req->quantity);
+        }
+
         $data->save();
         // response
         return response()->json([
@@ -53,6 +63,15 @@ class ProductXProductMaterialController extends Controller
             return response()->make('', 204);
         $data->quantity = $req->quantity;
         $data->total_unit_price = ($req->quantity * $data->productMaterial->inventory->unit_price);
+
+        if ($req->has('product_material_unit_id')) {
+            $data->product_material_unit_id = $req->product_material_unit_id;
+            $product_material_unit = ProductMaterialUnit::find($req->product_material_unit_id);
+            if (!$product_material_unit)
+                return response()->make('', 204);
+            $data->total_unit_price = ($product_material_unit->unit_price * $req->quantity);
+        }
+
         $data->save();
         // response
         return response()->json([
@@ -77,5 +96,4 @@ class ProductXProductMaterialController extends Controller
             'message' => 'Berhasil Menghapus Data!'
         ]);
     }
-
 }

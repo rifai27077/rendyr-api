@@ -167,10 +167,20 @@ class Product extends Model
         return $this->hasOne(Inventory::class);
     }
 
+    public function mainProductMaterial()
+    {
+        return $this->hasOne(ProductXProductMaterial::class, 'product_id')
+            ->withTrashed()
+            ->orderBy('id', 'asc')
+            ->with(['productMaterial.inventory']);
+    }
+
+
     public function productXProductMaterials()
     {
         return $this->hasMany(ProductXProductMaterial::class);
     }
+
 
     public function productMaterial()
     {
@@ -271,6 +281,7 @@ class Product extends Model
             'products.sales_price',
             'products.room_type',
             'products.description',
+            'products.is_automatic_stock'
         );
     }
 }

@@ -35,6 +35,15 @@ class UomController extends Controller
             $data = $data->whereHas('outletXUom', function (Builder $query) use ($req) {
                 $query->where('outlet_id', $req->outlet_id);
             });
+
+        if ($req->has('exclude_product_material_id') && $req->exclude_product_material_id != '')
+            $data = $data->whereDoesntHave('productMaterialUnit', function (Builder $query) use ($req) {
+                $query->where('product_material_id', $req->exclude_product_material_id);
+            });
+
+        if ($req->has('except_id') && $req->except_id != '')
+            $data = $data->where('id', '!=', $req->except_id);
+
         return DataTables::of($data->get())
             ->addIndexColumn()
             ->editColumn('created_at', function ($data) {

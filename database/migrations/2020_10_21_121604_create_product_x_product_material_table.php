@@ -24,6 +24,7 @@ class CreateProductXProductMaterialTable extends Migration
             //
             $table->decimal('quantity', 19, 3);
             $table->decimal('total_unit_price', 19, 2);
+            $table->integer('product_material_unit_id')->nullable();
             $table->integer('reset_id')->default(0);
             $table->softDeletes();
             $table->timestamps();

@@ -676,6 +676,7 @@ $api->version('v1', function ($api) {
             $api->post('/product/import/update', 'ProductController@importUpdate');
             $api->put('/product/activate-recipe', 'ProductController@activateRecipe');
             $api->put('/product/non-activate-recipe/{id}', 'ProductController@nonActivateRecipe');
+            $api->put('/product/set-automatic-stock', 'ProductController@setAutomaticStock');
             $api->put('/product/{id}', 'ProductController@update');
             $api->delete('/product/{id}', 'ProductController@delete');
             $api->get('/products/get-best-sell', 'ProductController@bestSell');
@@ -740,6 +741,14 @@ $api->version('v1', function ($api) {
             $api->put('/product-x-product-material/change-usage-quantity/{productMaterialId}/{productId}', 'ProductXProductMaterialController@changeUsageQuantity');
             $api->delete('/product-x-product-material/{productMaterialId}/{productId}', 'ProductXProductMaterialController@delete');
 
+            // product-material unit
+            $api->get('/product-material-units', 'ProductMaterialUnitController@getMaterialUnitDataTable');
+            $api->get('/product-material-unit/fetch', 'ProductMaterialUnitController@fetch');
+            $api->get('/product-material-unit/{id}', 'ProductMaterialUnitController@get');
+            $api->post('/product-material-unit', 'ProductMaterialUnitController@store');
+            $api->put('/product-material-unit/{id}', 'ProductMaterialUnitController@update');
+            $api->delete('/product-material-unit/{id}', 'ProductMaterialUnitController@delete');
+
             // transferstockcontroller
             $api->post('/transfer-stock', 'TransferStockController@store');
 
@@ -777,6 +786,7 @@ $api->version('v1', function ($api) {
             $api->get('/po/get-by-po-number/{poNumber}', 'PoController@getByPoNumber');
             $api->get('/po/get-po-detail/{referenceId}', 'PoController@getByReferenceId');
             $api->post('/po', 'PoController@store');
+            $api->post('/po-recipe', 'PoController@makeStock');
             $api->post('/po-multiple', 'PoController@storeMultiple');
             $api->delete('/po/{id}', 'PoController@delete');
 
@@ -976,6 +986,7 @@ $api->version('v1', function ($api) {
             $api->get('/sum-sale-orders/get-material-datatable', 'SaleOrderController@getSumMaterial');
             $api->get('/sale-order/{id}', 'SaleOrderController@get');
             $api->post('/sale-order', 'SaleOrderController@store');
+            $api->post('/sale-order-recipe', 'SaleOrderController@makeStockOut');
             $api->put('/sale-order/{id}', 'SaleOrderController@update');
             $api->delete('/sale-order/{id}', 'SaleOrderController@delete');
 

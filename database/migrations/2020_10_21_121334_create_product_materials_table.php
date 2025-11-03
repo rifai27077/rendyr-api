@@ -24,6 +24,7 @@ class CreateProductMaterialsTable extends Migration
             $table->string('name');
             $table->integer('is_bundle');
             $table->integer('is_retail');
+            $table->integer('is_automatic_stock')->default(0);
             $table->integer('min_stock')->default(1);
             $table->date('expired_date')->nullable();
             $table->string('description')->default("");

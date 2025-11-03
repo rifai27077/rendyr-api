@@ -5,6 +5,9 @@ namespace App\Helpers;
 use App\Imports\ProductsImportValidator;
 use App\Models\OrderDetail;
 use App\Models\Product;
+use App\Models\ProductMaterialUnit;
+use App\Models\ProductStockMovement;
+use App\Models\ProductXProductMaterial;
 use App\Rules\ProductCode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -43,52 +46,110 @@ class ProductHelper
     // count product stock
     public static function getStock(Product $data = null, $productId = null)
     {
-        if (!$data && !$productId)
-            return 0;
+        if (!$data && !$productId) return 0;
 
-        if (!$data)
-            $data = Product::find($productId);
-
-        // FIX penting: Kalau setelah find tetap null → return 0
+        // Ambil data produk beserta relasi
         if (!$data) {
-            return 0;
+            $data = Product::with([
+                'productXProductMaterials' => function ($q) {
+                    $q->withTrashed()
+                        ->with(['productMaterial.inventory', 'productMaterialUnit'])
+                        ->orderBy('id', 'asc');
+                }
+            ])->find($productId);
         }
 
-        $arr = [];
+        if (!$data) return 0;
 
-        if ($data->is_bundle == 0) {
-            foreach ($data->productXProductMaterials ?? [] as $productXProductMaterial) {
-                $invQuantity = optional(optional($productXProductMaterial->productMaterial)->inventory)->quantity ?? 0;
-                
-                if ($data->is_retail == 1) {
-                    if (fmod($invQuantity, 1) == 0.00) {
-                        array_push($arr, intval($invQuantity));
-                    } else {
-                        array_push($arr, number_format($invQuantity, 2));
-                    }
-                } else {
-                    $stock = floor($invQuantity / ($productXProductMaterial->quantity ?: 1));
-                    array_push($arr, $stock);
-                }
-            }
-        } elseif ($data->is_bundle == 1) {
-            foreach ($data->parentProductBundle ?? [] as $value) {
-                foreach ($value->contentProduct->productXProductMaterials ?? [] as $productXProductMaterial) {
-                    $invQuantity = optional(optional($productXProductMaterial->productMaterial)->inventory)->quantity ?? 0;
-                    $stock = floor($invQuantity / ($productXProductMaterial->quantity ?: 1));
-                    if ($productXProductMaterial->product->maintain_stock == 1) {
-                        array_push($arr, floor($stock / ($value->quantity ?: 1)));
-                    }
-                }
-            }
+        // Kalau produk tidak maintain stock
+        if ($data->maintain_stock != 1) return 0;
+
+        // 1️⃣ Produk retail → ambil stok bahan tunggal
+        if ($data->is_retail == 1) {
+            $pxpm = $data->productXProductMaterials->first();
+            if (!$pxpm) return 0;
+
+            $qty = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+            return self::formatQty($qty);
         }
-        
-        if ($data->maintain_stock == 1) {
-            return count($arr) > 0 ? min($arr) : 0;
+
+        // 2️⃣ Produk resep manual → stok bahan utama
+        if ($data->is_retail == 0 && $data->is_automatic_stock == 0) {
+            $pxpm = $data->mainProductMaterial;
+            $qty = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+            return self::formatQty($qty);
         }
-        
-        return 0;
+
+        // 3️⃣ Produk resep otomatis → hitung berdasarkan bahan baku
+        $availableStocks = [];
+
+        foreach ($data->productXProductMaterials ?? [] as $pxpm) {
+            $requiredQty = $pxpm->quantity ?: 0;
+            if ($requiredQty <= 0) continue;
+
+            $productMaterial = $pxpm->productMaterial;
+            if (!$productMaterial) continue;
+
+            // Ambil stok bahan baku (converted_stock kalau ada)
+            $availableQty = 0;
+            if ($pxpm->product_material_unit_id) {
+                $pmu = $pxpm->product_material_unit;
+                if ($pmu) {
+                    $availableQty = $pmu->converted_stock > 0
+                        ? $pmu->converted_stock
+                        : ($pmu->is_smaller == 1
+                            ? (optional($productMaterial->inventory)->quantity ?? 0) * $pmu->conversion_value
+                            : (optional($productMaterial->inventory)->quantity ?? 0) / $pmu->conversion_value);
+                }
+            } else {
+                $availableQty = optional($productMaterial->inventory)->quantity ?? 0;
+            }
+
+            if ($availableQty <= 0) continue;
+
+            // Hitung bahan yang sudah dialokasikan ke produk otomatis lain
+            $allocatedQty = ProductStockMovement::where('product_id', $productMaterial->id)
+                ->where('type', 'consume_material')
+                ->whereHas('product', function ($q) use ($data) {
+                    $q->where('is_automatic_stock', 1)
+                        ->where('id', '!=', $data->id);
+                })
+                ->sum('quantity');
+
+            // Stok efektif bahan baku
+            $effectiveQty = max($availableQty - $allocatedQty, 0);
+
+            if ($effectiveQty <= 0) continue;
+
+            // Hitung jumlah produk yang bisa dibuat dari bahan ini
+            $canProduce = floor($effectiveQty / $requiredQty);
+            $availableStocks[] = $canProduce;
+        }
+
+        $finalQty = count($availableStocks) > 0 ? min($availableStocks) : 0;
+        return self::formatQty($finalQty);
     }
+
+    /**
+     * Format angka agar tampil rapi, contoh:
+     * 69.000000 → "69"
+     * 69.500000 → "69,5"
+     */
+    protected static function formatQty($value)
+    {
+        if ($value === null) return 0;
+        $num = floatval($value);
+
+        // Kalau bulat, tampilkan tanpa desimal
+        if (fmod($num, 1) == 0.0) {
+            return number_format($num, 0, ',', '.');
+        }
+
+        // Kalau ada desimal, tampilkan 1 angka di belakang koma
+        return number_format($num, 1, ',', '.');
+    }
+
+
 
 
 

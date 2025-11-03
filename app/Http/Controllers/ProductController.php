@@ -229,11 +229,13 @@ class ProductController extends Controller
         $data = $data
             ->join('product_categories', 'products.product_category_id', '=', 'product_categories.id')
             ->join('product_x_product_material', 'products.id', '=', 'product_x_product_material.product_id')
-            ->with(
+            ->with([
                 'promo:id,name,is_percent,amount,end_date',
                 'productXProductVariances:id,product_id,product_variance_id,additional_price',
-                'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price',
-            )
+                'productXProductMaterials:id,product_id,product_material_id,quantity,total_unit_price,product_material_unit_id',
+                'productXProductMaterials.productMaterial.inventory:id,product_material_id,quantity',
+                'productXProductMaterials.productMaterialUnit:id,converted_stock'
+            ])
             ->whereNull('product_x_product_material.deleted_at')
             ->whereNull('product_categories.deleted_at');
         // group by
@@ -1412,6 +1414,21 @@ class ProductController extends Controller
             ->editColumn('sales_price', function ($data) {
                 return 'Rp ' . number_format($data->sales_price);
             })
+            ->filterColumn('stock', function ($query, $keyword) {
+                // Kosong -> biar tidak ikut di WHERE SQL
+            })
+            ->filterColumn('manage_stock', function ($query, $keyword) { })
+            ->filterColumn('is_expired', function ($query, $keyword) {
+                //
+            })
+            ->filterColumn('expired_date', function ($query, $keyword) {
+                //
+            })
+            ->filterColumn('is_promo_expired', function ($query, $keyword) { })
+            ->filterColumn('has_commission', function ($query, $keyword) {
+                //
+            })
+            ->filterColumn('product_category_name', function ($query, $keyword) { })
             ->make(true);
     }
 
@@ -1435,6 +1452,36 @@ class ProductController extends Controller
         });
     }
 
+    public function setAutomaticStock(Request $req)
+    {
+        return DB::transaction(function () use ($req) {
+            $product = Product::find($req->product_id);
+            if ($product) {
+                $product->is_automatic_stock = $req->is_automatic_stock;
+                $product->save();
+            }
+
+            $product_x_product_material = ProductXProductMaterial::where('outlet_id', $product->outlet_id)->where('product_id', $product->id)->orderBy('id', 'ASC')->withTrashed()->first();
+
+            if (!$product_x_product_material)
+                return response()->json([
+                    'title' => 'error',
+                    'message' => 'Data tidak ditemukan'
+                ]);
+
+            $produt_material = ProductMaterial::where('id', $product_x_product_material->product_material_id)->first();
+            if ($produt_material) {
+                $produt_material->is_automatic_stock = $req->is_automatic_stock;
+                $produt_material->save();
+            }
+            // response
+            return response()->json([
+                'title' => 'success',
+                'message' => 'Berhasil Mengubah Status Stok!'
+            ]);
+        });
+    }
+
     public function nonActivateRecipe(Request $req, $id)
     {
         return DB::transaction(function ($item) use ($req, $id) {
@@ -1442,6 +1489,7 @@ class ProductController extends Controller
             if (!$product)
                 return response()->make('', 204);
             $product->is_retail = 1;
+            $product->is_automatic_stock = 0;
             $product->save();
             ProductXProductMaterial::where('product_id', $id)->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 1);

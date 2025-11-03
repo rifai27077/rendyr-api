@@ -44,7 +44,7 @@ class StockJournalHelper
         $stockJournal->outlet_id = $so->outlet_id;
         $stockJournal->product_material_id = $so->product_material_id;
         $stockJournal->source_ref = 1;
-        $stockJournal->reference_id = $so->id;        
+        $stockJournal->reference_id = $so->id;
         $stockJournal->quantity = $so->quantity;
         $stockJournal->unit_price = $so->unit_price;
         $stockJournal->description = $so->description;
@@ -63,7 +63,7 @@ class StockJournalHelper
         $stockJournal->outlet_id = $so->outlet_id;
         $stockJournal->product_material_id = $so->product_material_id;
         $stockJournal->source_ref = 4;
-        $stockJournal->reference_id = $so->id;        
+        $stockJournal->reference_id = $so->id;
         $stockJournal->quantity = $so->difference_stock;
         $stockJournal->unit_price = $so->sale_price;
         $stockJournal->description = "Stock Opname";
@@ -87,20 +87,75 @@ class StockJournalHelper
         $stockJournal->save();
     }
 
+    // public static function storeFromOrderDetail($orderDetail, $transactionDate)
+    // {
+    //     foreach ($orderDetail->product->productXProductMaterials as $productXMaterial) {
+    //         $stockJournal = new StockJournal;
+    //         $stockJournal->outlet_id = $orderDetail->outlet_id;
+    //         $stockJournal->product_material_id = $productXMaterial->product_material_id;
+    //         $stockJournal->source_ref = 2;
+    //         $stockJournal->reference_id = $orderDetail->order_id;
+    //         $stockJournal->order_detail_id = $orderDetail->id;
+    //         $stockJournal->quantity = $productXMaterial->quantity * $orderDetail->quantity;
+    //         $stockJournal->unit_price = $productXMaterial->productMaterial->inventory->unit_price;
+    //         $stockJournal->in_out = 1;
+    //         $stockJournal->transaction_date = $transactionDate;
+    //         $stockJournal->save();
+    //     }
+    // }
+
     public static function storeFromOrderDetail($orderDetail, $transactionDate)
     {
-        foreach ($orderDetail->product->productXProductMaterials as $productXMaterial) {
-            $stockJournal = new StockJournal;
-            $stockJournal->outlet_id = $orderDetail->outlet_id;
-            $stockJournal->product_material_id = $productXMaterial->product_material_id;
-            $stockJournal->source_ref = 2;
-            $stockJournal->reference_id = $orderDetail->order_id;
-            $stockJournal->order_detail_id = $orderDetail->id;
-            $stockJournal->quantity = $productXMaterial->quantity * $orderDetail->quantity;
-            $stockJournal->unit_price = $productXMaterial->productMaterial->inventory->unit_price;
-            $stockJournal->in_out = 1;
-            $stockJournal->transaction_date = $transactionDate;
-            $stockJournal->save();
+        $product = $orderDetail->product;
+
+        // Pastikan produk ada
+        if (!$product) return;
+
+        // 🔹 CASE 1: Produk resep otomatis → pakai productXProductMaterials
+        if ($product->is_retail == 0 && $product->is_automatic_stock == 1) {
+            foreach ($product->productXProductMaterials as $productXMaterial) {
+                $material = $productXMaterial->productMaterial;
+                if (!$material || !$material->inventory) continue;
+
+                $stockJournal = new StockJournal;
+                $stockJournal->outlet_id = $orderDetail->outlet_id;
+                $stockJournal->product_material_id = $productXMaterial->product_material_id;
+                $stockJournal->source_ref = 2;
+                $stockJournal->reference_id = $orderDetail->order_id;
+                $stockJournal->order_detail_id = $orderDetail->id;
+                $stockJournal->quantity = $productXMaterial->quantity * $orderDetail->quantity;
+                $stockJournal->unit_price = $material->inventory->unit_price;
+                $stockJournal->in_out = 1; // 1 = keluar
+                $stockJournal->transaction_date = $transactionDate;
+                $stockJournal->save();
+            }
+        }
+
+        // 🔹 CASE 2: Produk resep manual → pakai mainProductMaterial
+        elseif ($product->is_retail == 0 && $product->is_automatic_stock == 0) {
+            $mainMaterial = $product->mainProductMaterial;
+            if ($mainMaterial && $mainMaterial->productMaterial && $mainMaterial->productMaterial->inventory) {
+                $material = $mainMaterial->productMaterial;
+
+                $stockJournal = new StockJournal;
+                $stockJournal->outlet_id = $orderDetail->outlet_id;
+                $stockJournal->product_material_id = $mainMaterial->product_material_id;
+                $stockJournal->source_ref = 2;
+                $stockJournal->reference_id = $orderDetail->order_id;
+                $stockJournal->order_detail_id = $orderDetail->id;
+                $stockJournal->quantity = $mainMaterial->quantity * $orderDetail->quantity;
+                $stockJournal->unit_price = $material->inventory->unit_price;
+                $stockJournal->in_out = 1; // keluar
+                $stockJournal->transaction_date = $transactionDate;
+                $stockJournal->save();
+            }
+        }
+
+        // 🔹 CASE 3: Produk retail → tidak perlu stok jurnal bahan baku
+        else {
+            // Jika kamu mau catat stok produk retail keluar, bisa ditambahkan di sini.
+            // Contoh:
+            // if ($product->maintain_stock == 1 && $product->inventory) { ... }
         }
     }
 }
