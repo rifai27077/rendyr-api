@@ -359,6 +359,7 @@ class CashierController extends Controller
             OrderDetail::where('order_id', $req->order_id)->forceDelete();
             // store order details            
             CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id, '', $coupon);
+
             $order->payment;
             $order->orderDetails;
             $order->customer_phone = $order->customer->phone ?? '-';

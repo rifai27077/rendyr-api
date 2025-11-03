@@ -108,6 +108,8 @@ class StockJournalHelper
     {
         $product = $orderDetail->product;
 
+
+
         // Pastikan produk ada
         if (!$product) return;
 
@@ -130,7 +132,7 @@ class StockJournalHelper
                 $stockJournal->save();
             }
         }
-
+        
         // 🔹 CASE 2: Produk resep manual → pakai mainProductMaterial
         elseif ($product->is_retail == 0 && $product->is_automatic_stock == 0) {
             $mainMaterial = $product->mainProductMaterial;
@@ -157,5 +159,6 @@ class StockJournalHelper
             // Contoh:
             // if ($product->maintain_stock == 1 && $product->inventory) { ... }
         }
+
     }
 }

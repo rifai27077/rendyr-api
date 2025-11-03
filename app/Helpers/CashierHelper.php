@@ -25,6 +25,7 @@ use App\Models\PickupOrder;
 use App\Models\Po;
 use App\Models\Product;
 use App\Models\ProductMaterialUnit;
+use App\Models\ProductStockMovement;
 use App\Models\ReferalCode;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -368,109 +369,129 @@ class CashierHelper
 
     // Mengurangi Stock di Inventori
     public static function countStock($item)
-    {
-        if ($item['is_bundle'] == 0) {
-            $product = Product::with([
-                'productXProductMaterials' => function ($q) {
-                    $q->withTrashed()->with(['productMaterial.inventory', 'productMaterialUnit']);
-                },
-                'mainProductMaterial' // bahan utama untuk resep manual
-            ])->find($item['product_id']);
+{
+    if ($item['is_bundle'] == 0) {
+        $product = Product::with([
+            'productXProductMaterials' => function ($q) {
+                $q->withTrashed()
+                  ->with(['productMaterial.inventory', 'productMaterialUnit'])
+                  ->orderBy('id', 'asc');
+            },
+            'mainProductMaterial'
+        ])->find($item['product_id']);
 
-            if (!$product) return;
+        if (!$product) return;
 
-            // Tentukan datas sesuai tipe produk
-            if ($product->is_retail == 1 || $product->is_automatic_stock == 1) {
-                // Produk retail atau resep otomatis → ambil semua bahan
-                $datas = $product->productXProductMaterials;
+        // Tentukan bahan yang akan dikurangi
+        if ($product->is_retail == 1 || $product->is_automatic_stock == 1) {
+            $datas = $product->productXProductMaterials;
+        } else {
+            $datas = collect([$product->mainProductMaterial])->filter();
+        }
+
+        $productMaterialIds = [];
+
+        foreach ($datas as $data) {
+            $requiredQty = ($data->quantity ?: 0) * $item['quantity'];
+            $productMaterial = $data->productMaterial;
+            if (!$productMaterial) continue;
+
+            $inventoryQty = optional($productMaterial->inventory)->quantity ?? 0;
+
+            // Ambil unit konversi
+            $pmu = $data->productMaterialUnit;
+
+            if ($pmu) {
+                // Konversi stok ke satuan resep (efektif)
+                $effectiveInventory = ($pmu->is_smaller == 1)
+                    ? $inventoryQty * $pmu->conversion_value
+                    : ($pmu->conversion_value != 0 ? $inventoryQty / $pmu->conversion_value : 0);
+
+                // Hitung stok yang sudah dialokasikan (produk manual)
+                $allocatedManual = ProductStockMovement::where('product_id', $productMaterial->id)
+                    ->where('type', 'consume_material')
+                    ->whereHas('product', fn($q) => $q->where('is_automatic_stock', 0))
+                    ->sum('quantity');
+
+                // Hitung stok yang sudah dialokasikan (produk otomatis lain)
+                $allocatedAuto = ProductStockMovement::where('product_id', $productMaterial->id)
+                    ->where('type', 'consume_material')
+                    ->whereHas('product', fn($q) => $q->where('is_automatic_stock', 1)->where('id', '!=', $product->id))
+                    ->sum('quantity');
+
+                $totalAllocated = $allocatedManual + $allocatedAuto;
+
+                $effectiveQty = max($effectiveInventory - $totalAllocated, 0);
+
+                // Hitung berapa stok dasar yang perlu dikurangi
+                $requiredBaseQty = ($pmu->is_smaller == 1)
+                    ? $requiredQty / $pmu->conversion_value
+                    : $requiredQty * $pmu->conversion_value;
+
+                $newStock = max($inventoryQty - $requiredBaseQty, 0);
+
+                if ($product->maintain_stock == 1) {
+                    $productMaterial->inventory()->update(['quantity' => $newStock]);
+                }
+
+                // Update converted stock
+                $convertedQty = ($pmu->is_smaller == 1)
+                    ? $newStock * $pmu->conversion_value
+                    : ($pmu->conversion_value != 0 ? $newStock / $pmu->conversion_value : 0);
+                $pmu->update(['converted_stock' => $convertedQty]);
+
             } else {
-                // Produk resep manual → ambil bahan utama saja
-                $datas = collect([$product->mainProductMaterial])->filter();
+                // Tanpa unit konversi
+                $newStock = max($inventoryQty - $requiredQty, 0);
+                if ($product->maintain_stock == 1) {
+                    $productMaterial->inventory()->update(['quantity' => $newStock]);
+                }
             }
 
-            $productMaterialId = [];
-            foreach ($datas as $data) {
-                $requiredQty = $data->quantity * $item['quantity'];
+            $productMaterialIds[] = $productMaterial->id;
+        }
 
+        // Update semua converted_stock
+        foreach (array_unique($productMaterialIds) as $pmid) {
+            UomConversionHelper::updateConvertedStock($pmid);
+        }
+
+    } elseif ($item['is_bundle'] == 1) {
+        $product = Product::find($item['product_id']);
+        foreach ($product->parentProductBundle as $bundle) {
+            foreach ($bundle->contentProduct->productXProductMaterials ?? [] as $data) {
                 $inventoryQty = optional($data->productMaterial->inventory)->quantity ?? 0;
+                $pmu = $data->productMaterialUnit;
 
-                if ($data->product_material_unit_id) {
-                    $pmu = $data->productMaterialUnit;
-                    if ($pmu) {
-                        // Konversi ke satuan dasar inventory
-                        $requiredBaseQty = $pmu->is_smaller
-                            ? $requiredQty / $pmu->conversion_value
-                            : $requiredQty * $pmu->conversion_value;
+                $requiredQty = ($data->quantity * $bundle->quantity) * $item['quantity'];
 
-                        $newStock = $inventoryQty - $requiredBaseQty;
+                if ($pmu) {
+                    $requiredBaseQty = ($pmu->is_smaller == 1)
+                        ? $requiredQty / $pmu->conversion_value
+                        : $requiredQty * $pmu->conversion_value;
 
-                        if ($data->product->maintain_stock == 1) {
-                            $data->productMaterial->inventory()->update(['quantity' => $newStock]);
-                        }
+                    $newStock = max($inventoryQty - $requiredBaseQty, 0);
 
-                        // Update converted_stock
-                        $convertedQty = $pmu->is_smaller
-                            ? $newStock * $pmu->conversion_value
-                            : ($pmu->conversion_value != 0 ? $newStock / $pmu->conversion_value : 0);
-                        $pmu->update(['converted_stock' => $convertedQty]);
+                    if ($data->product->maintain_stock == 1) {
+                        $data->productMaterial->inventory()->update(['quantity' => $newStock]);
                     }
+
+                    $convertedQty = ($pmu->is_smaller == 1)
+                        ? $newStock * $pmu->conversion_value
+                        : ($pmu->conversion_value != 0 ? $newStock / $pmu->conversion_value : 0);
+
+                    $pmu->update(['converted_stock' => $convertedQty]);
                 } else {
-                    // Tanpa unit konversi
-                    $newStock = $inventoryQty - $requiredQty;
+                    $newStock = max($inventoryQty - $requiredQty, 0);
                     if ($data->product->maintain_stock == 1) {
                         $data->productMaterial->inventory()->update(['quantity' => $newStock]);
                     }
                 }
-
-                $productMaterialId[] = $data->product_material_id;
             }
-
-            // Update converted_stock secara umum
-            foreach (array_unique($productMaterialId) as $pmid) {
-                UomConversionHelper::updateConvertedStock($pmid);
-            }
-        } else if ($item['is_bundle'] == 1) {
-            $product = Product::find($item['product_id']);
-            foreach ($product->parentProductBundle as $value) {
-                $datas = ProductXProductMaterial::where('product_id', $value->content_product_id)->get();
-                foreach ($datas as $data) {
-                    $availableStock = $data->productMaterial->inventory->quantity;
-                    // Jika pakai satuan dasar
-                    if ($data->product_material_unit_id == null) {
-                        $availableStock = $availableStock - (($data->quantity * $value->quantity) * $item['quantity']);
-                        if ($data->product->maintain_stock == 1) {
-                            Inventory::where('product_material_id', $data->product_material_id)->update(['quantity' => $availableStock]);
-                        }
-                    } else {
-                        $productMaterialUnit = ProductMaterialUnit::find($data->product_material_unit_id);
-                        if ($productMaterialUnit) {
-                            if ($productMaterialUnit->is_smaller) {
-                                $requiredBaseQty = (($data->quantity * $value->quantity) * $item['quantity']) / $productMaterialUnit->conversion_value;
-                            } else {
-                                $requiredBaseQty = (($data->quantity * $value->quantity) * $item['quantity']) * $productMaterialUnit->conversion_value;
-                            }
-                            $newStock = $availableStock - $requiredBaseQty;
-
-                            if ($data->product->maintain_stock == 1) {
-                                Inventory::where('product_material_id', $data->product_material_id)
-                                    ->update(['quantity' => $newStock]);
-                            }
-
-                            $convertedQty = $productMaterialUnit->is_smaller
-                                ? $newStock * $productMaterialUnit->conversion_value
-                                : ($productMaterialUnit->conversion_value != 0 ? $newStock / $productMaterialUnit->conversion_value : 0);
-                            $productMaterialUnit->update(['converted_stock' => $convertedQty]);
-                        }
-                    }
-                    $productMaterialId[] = $data->product_material_id;
-                }
-            }
-        }
-
-        foreach (array_unique($productMaterialId) as $pmid) {
-            UomConversionHelper::updateConvertedStock($pmid);
         }
     }
+}
+
 
     // Void Order Stok Re-count
     public static function restoreStock($orderDetail)
@@ -497,6 +518,7 @@ class CashierHelper
             $request = json_decode($request, true);
         $countStock = null;
         $sumQuantity = 1;
+
         foreach ($request as $item) {
             if ($item['quantity'] != 0) {
                 $orderDetail = new OrderDetail;
@@ -598,11 +620,14 @@ class CashierHelper
                 if ($purpose == 'checkout') {
                     if ($countStock) {
                         CashierHelper::countStock($item);
+
                         StockJournalHelper::storeFromOrderDetail($orderDetail, $order->transaction_date);
                     }
                 }
             }
         }
+
+        \Log::info('error dimana');
         // point reward for membership
         if ($pointReward && $customerId != 1) {
             $membership = Membership::where('customer_id', $customerId)->first();

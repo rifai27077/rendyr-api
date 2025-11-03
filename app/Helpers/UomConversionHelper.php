@@ -22,6 +22,7 @@ class UomConversionHelper
             return;
         }
 
+
         $baseStock = $inventory->quantity ?? 0;
 
         // Ambil semua unit konversi dari bahan ini
@@ -44,5 +45,7 @@ class UomConversionHelper
             $unit->converted_stock = $converted;
             $unit->save();
         }
+
+
     }
 }
