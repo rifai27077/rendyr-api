@@ -42,4 +42,9 @@ class ProductMaterialUnit extends Model
         return $this->belongsTo(Uom::class);
     }
 
+    public function productXProductMaterials()
+    {
+        return $this->hasMany(ProductXProductMaterial::class);
+    }
+
 }
