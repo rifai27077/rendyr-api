@@ -222,7 +222,8 @@ class ProductHelper
         }
 
         // Kalau ada desimal, tampilkan 1 angka di belakang koma
-        return number_format($num, 1, ',', '.');
+        // return number_format($num, 1, ',', '.');
+        return $num;
     }
 
 
