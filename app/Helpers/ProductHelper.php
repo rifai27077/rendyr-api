@@ -70,13 +70,17 @@ class ProductHelper
             // 1️⃣ Produk retail → ambil stok bahan tunggal
             if ($data->is_retail == 1) {
                 $pxpm = $data->productXProductMaterials->first();
-                return self::formatQty(optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0);
+                // return optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+                $qty = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+                return is_numeric($qty) ? (float) $qty : 0;
             }
 
             // 2️⃣ Produk resep manual → ambil stok bahan utama
             if ($data->is_retail == 0 && $data->is_automatic_stock == 0) {
                 $pxpm = $data->mainProductMaterial;
-                return self::formatQty(optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0);
+                // return optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+                $qty = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+                return is_numeric($qty) ? (float) $qty : 0;
             }
 
             // 3️⃣ Produk resep otomatis → hitung dari semua bahan
