@@ -97,8 +97,8 @@ class ProductMaterialController extends Controller
             ]);
 
         if ($req->has('resource') && $req->resource != 'buy-multiple-stock') {
-            $data = $data->orWhere(function (Builder $query) {
-                $query->where('product_materials.is_retail', 1)->where('product_materials.is_automatic_stock', 0);
+            $data = $data->orWhere(function (Builder $query) use ($req) {
+                $query->where('product_materials.is_retail', 1)->where('product_materials.is_automatic_stock', 0)->where('outlet_id', $req->outlet_id);
             });
         }
         // $data = ProductMaterial::has('inventory')
