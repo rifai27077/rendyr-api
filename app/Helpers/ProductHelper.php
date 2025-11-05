@@ -159,7 +159,6 @@ class ProductHelper
         return 0;
     }
 
-
     // public static function getStock(Product $data = null, $productId = null)
     // {
     //     if (!$data && !$productId)

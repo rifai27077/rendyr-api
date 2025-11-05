@@ -83,24 +83,52 @@ class ProductMaterialController extends Controller
     // material datatable
     public function getMaterialDataTable(Request $req)
     {
-        $data = ProductMaterial::has('inventory')
-            ->has('productThroughProductXProductMaterialManageStock')
+        // $data = ProductMaterial::has('inventory')
+        //     ->has('productThroughProductXProductMaterialManageStock')
+        //     ->with(
+        //         'inventory:product_material_id,unit_price,quantity',
+        //         'uom:id,name',
+        //     )
+        //     ->select('product_materials.*')
+        //     ->where([
+        //         ['product_materials.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+        //         ['product_materials.is_bundle', 0],
+        //         ['product_materials.is_retail', 1]
+        //     ]);
+
+        // if ($req->has('resource') && $req->resource == 'index-product-stock') {
+
+        //     $data = $data->orWhere(function (Builder $query) use ($req) {
+        //         $query->where('product_materials.is_retail', 1)->where('product_materials.is_automatic_stock', 0)->where('outlet_id', $req->outlet_id);
+        //     });
+        // }
+
+        $data = ProductMaterial::where(function ($q) use ($req) {
+            $q->whereHas('inventory')
+                ->whereHas('productThroughProductXProductMaterialManageStock')
+                ->where([
+                    ['product_materials.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                    ['product_materials.is_bundle', 0],
+                    ['product_materials.is_retail', 1],
+                ]);
+
+            // jika request resource = index-product-stock, tampilkan juga yang tidak punya relasi
+            if ($req->has('resource') && $req->resource == 'index-product-stock') {
+                $q->orWhere(function ($sub) use ($req) {
+                    $sub->whereDoesntHave('productThroughProductXProductMaterialManageStock')
+                        ->where('product_materials.is_retail', 1)
+                        ->where('product_materials.is_automatic_stock', 0)
+                        ->where('outlet_id', $req->outlet_id);
+                });
+            }
+        })
             ->with(
                 'inventory:product_material_id,unit_price,quantity',
-                'uom:id,name',
+                'uom:id,name'
             )
-            ->select('product_materials.*')
-            ->where([
-                ['product_materials.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-                ['product_materials.is_bundle', 0],
-                ['product_materials.is_retail', 1]
-            ]);
+            ->select('product_materials.*');
 
-        if ($req->has('resource') && $req->resource != 'buy-multiple-stock') {
-            $data = $data->orWhere(function (Builder $query) use ($req) {
-                $query->where('product_materials.is_retail', 1)->where('product_materials.is_automatic_stock', 0)->where('outlet_id', $req->outlet_id);
-            });
-        }
+
         // $data = ProductMaterial::has('inventory')
         //     ->has('productThroughProductXProductMaterialManageStock')
         //     ->with([
