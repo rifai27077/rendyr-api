@@ -15,7 +15,7 @@ class ProductMaterialUnitController extends Controller
     // material unit datatable
     public function getMaterialUnitDataTable(Request $req)
     {
-        $data = ProductMaterialUnit::query()->with('uom:id,name');
+        $data = ProductMaterialUnit::query()->with('uom:id,name', 'productMaterial:id,name,uom_id', 'productMaterial.inventory');
 
         if ($req->has('product_material_id') && $req->product_material_id != '')
             $data = $data->where('product_material_id', $req->product_material_id);
@@ -27,6 +27,9 @@ class ProductMaterialUnitController extends Controller
             ->addIndexColumn()
             ->addColumn('uom_name', function ($data) {
                 return $data->uom ? $data->uom->name : '';
+            })
+            ->addColumn('product_material_uom', function ($data) {
+                return $data->productMaterial->uom ?? null;
             })
 
             // Format conversion_value → hapus nol berlebih, tapi tetap ada desimal kalau perlu
@@ -135,7 +138,7 @@ class ProductMaterialUnitController extends Controller
 
     public function fetch(Request $req)
     {
-        $data = ProductMaterialUnit::with(['uom:id,name', 'productMaterial.inventory'])->where('outlet_id', $req->outlet_id);
+        $data = ProductMaterialUnit::with(['uom:id,name', 'productMaterial.inventory', 'productMaterial.uom'])->where('outlet_id', $req->outlet_id);
 
         if ($req->has('product_material_id') && $req->product_material_id != '')
             $data = $data->where('product_material_id', $req->product_material_id);

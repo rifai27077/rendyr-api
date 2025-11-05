@@ -420,6 +420,9 @@ class ProductMaterialController extends Controller
             ->addColumn('quantity', function ($data) {
                 return $data->inventory->quantity ?? 0;
             })
+            ->addColumn('uom_name', function ($data) {
+                return $data->uom->name ?? '';
+            })
             ->make(true);
     }
 
