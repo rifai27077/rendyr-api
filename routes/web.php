@@ -647,6 +647,7 @@ $api->version('v1', function ($api) {
             $api->get('/payrolls/fetch', 'PayrollController@fetch');
             $api->get('/payroll/{id}', 'PayrollController@get');
             $api->post('/payroll', 'PayrollController@store');
+            $api->put('/payroll/{id}', 'PayrollController@update');
 
             // productcategorycontroller
             $api->get('/product-categories', 'ProductCategoryController@index');

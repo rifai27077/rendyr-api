@@ -20,7 +20,7 @@ class PayrollController extends Controller
         $data = Payroll::with('user:id,name')->where('payrolls.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter search
         if ($req->has('search') && $req->search != '') {
-            $data = $data->whereHas('user', function(Builder $query) use ($req) {
+            $data = $data->whereHas('user', function (Builder $query) use ($req) {
                 $query->where('name', 'LIKE', "%$req->search%");
             });
         }
@@ -67,7 +67,7 @@ class PayrollController extends Controller
             ->editColumn('amount', function ($data) {
                 return 'Rp ' . number_format($data->amount, 0, null, '.');
             })
-            ->orderColumn('user_name', function($query, $order) {
+            ->orderColumn('user_name', function ($query, $order) {
                 $query->getQuery()->orders = [];
                 $query->orderBy('user.name', $order);
             })
@@ -95,12 +95,13 @@ class PayrollController extends Controller
     public function store(PayrollRequest $req)
     {
         return DB::transaction(function () use ($req) {
-            foreach ($req->users as $userId) {
-                $salaryAmount = Employee::select('salary')->where('user_id', $userId)->first()->salary ?? 0;
+            foreach ($req->employees as $employee) {
+                \Log::info($employee);
+                $salaryAmount = Employee::select('salary')->where('user_id', $employee['id'])->first()->salary ?? 0;
                 $payroll = new Payroll;
                 $payroll->outlet_id = $req->outlet_id;
-                $payroll->user_id = $userId;
-                $payroll->amount = $salaryAmount;
+                $payroll->user_id = $employee['id'];
+                $payroll->amount = isset($employee['salary']) ? str_replace(['.', ','], ['', ''], $employee['salary']) : $salaryAmount;
                 $payroll->payroll_date = $req->payroll_date;
                 $payroll->period = $payroll->payroll_date;
                 $payroll->description = $req->has('description') ? $req->description : '';
@@ -115,4 +116,24 @@ class PayrollController extends Controller
         });
     }
 
+    public function update($id, Request $req)
+    {
+        $payroll = Payroll::where('id', $id)->where('outlet_id', $req->outlet_id)->first();
+        if (!$payroll)
+            return response()->make('', 204);
+
+        $payroll->outlet_id = $req->outlet_id;
+        $payroll->user_id = $req->user_id;
+        $payroll->amount = $req->has('amount') ? str_replace(['.', ','], ['', ''], $req->amount) : 0;
+        $payroll->payroll_date = $req->payroll_date;
+        $payroll->period = $payroll->payroll_date;
+        $payroll->description = $req->has('description') ? $req->description : '';
+        $payroll->save();
+        // response
+        return response()->json([
+            'title' => 'success',
+            'message' => 'Berhasil Mengubah Data!',
+            'id' => $payroll->id
+        ]);
+    }
 }
