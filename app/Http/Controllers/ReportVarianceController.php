@@ -32,6 +32,11 @@ class ReportVarianceController extends Controller
                 $dateStart = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
             }
+            // if yesterday
+            else if ($req->date_type == "yesterday") {
+                $dateStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
+                $dateEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
+            }
             // if this day
             else if ($req->date_type == "thisDay") {
                 $dateStart = Carbon::now()->startOfDay()->format('Y-m-d H:i:s');
