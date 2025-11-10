@@ -1505,27 +1505,27 @@ class ReportController extends Controller
                     }
                 })
                 ->addColumn('promo_amount', function ($data) {
-                    $dataAmount =  number_format($data->promo_amount);
+                    $dataAmount =  number_format($data->promo_amount, 2, ",", ".");
                     return $dataAmount;
                 })
                 ->addColumn('coupon_amount', function ($data) {
-                    $dataAmount =  number_format($data->coupon_amount);
+                    $dataAmount =  number_format($data->coupon_amount, 2, ",", ".");
                     return $dataAmount;
                 })
                 ->addColumn('membership_discount_amount', function ($data) {
-                    $dataAmount =  number_format($data->membership_discount_amount);
+                    $dataAmount =  number_format($data->membership_discount_amount, 2, ",", ".");
                     return $dataAmount;
                 })
                 ->addColumn('tax_amount', function ($data) {
-                    $dataAmount =  number_format($data->tax_amount);
+                    $dataAmount =  number_format($data->tax_amount, 2, ",", ".");
                     return $dataAmount;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount =  number_format($data->total_amount_after_quote);
+                    $dataAmount =  number_format($data->total_amount_after_quote, 2, ",", ".");
                     return $dataAmount;
                 })
                 ->addColumn('total_amount_before', function ($data) {
-                    $dataAmount =  number_format($data->default_amount);
+                    $dataAmount =  number_format($data->default_amount, 2, ",", ".");
                     return $dataAmount;
                 })
                 ->addColumn('notes', function ($data) {

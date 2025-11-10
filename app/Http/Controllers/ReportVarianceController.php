@@ -662,7 +662,8 @@ class ReportVarianceController extends Controller
                     order_details.total_amount                    as total,
                     order_details.final_amount_after_quote        as final_amount_after_quote,
                     order_details.quantity                        as quantity,
-                    payments.payment_method_name                  as payment_method
+                    payments.payment_method_name                  as payment_method,
+                    order_details.id                             as order_detail_id
                 '
             )
                 ->where('orders.outlet_id', $req->id)
@@ -719,19 +720,19 @@ class ReportVarianceController extends Controller
                     }
                 })
                 ->addColumn('unit_price', function ($data) {
-                    $amount =  number_format($data->unit_price);
+                    $amount =  number_format($data->unit_price, 2, ',', '.');
                     return $amount;
                 })
                 ->addColumn('promo_amount', function ($data) {
-                    $amount =  number_format($data->promo_amount);
+                    $amount =  number_format($data->promo_amount, 2, ',', '.');
                     return $amount;
                 })
                 ->addColumn('coupon_amount', function ($data) {
-                    $amount =  number_format($data->coupon_amount);
+                    $amount =  number_format($data->coupon_amount, 2, ',', '.');
                     return $amount;
                 })
                 ->addColumn('membership_discount_amount', function ($data) {
-                    $amount =  number_format($data->membership_discount_amount);
+                    $amount =  number_format($data->membership_discount_amount, 2, ',', '.');
                     return $amount;
                 })
                 ->addColumn('tax_amount', function ($data) {
@@ -739,7 +740,7 @@ class ReportVarianceController extends Controller
                     return $amount;
                 })
                 ->addColumn('total_amount', function ($data) {
-                    $dataAmount =  number_format($data->final_amount_after_quote);
+                    $dataAmount =  number_format($data->final_amount_after_quote, 2, ',', '.');
                     return $dataAmount;
                 })
                 ->addColumn('is_quote', function ($data) {
