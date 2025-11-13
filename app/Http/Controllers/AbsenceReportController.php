@@ -85,10 +85,15 @@ class AbsenceReportController extends Controller
             $dateEnd = $req->dateEnd;
         }
 
-        $data = Absence::selectRaw('absences.come_time, absences.return_time, absences.come_image, absences.return_image,absences.created_at')
-            ->where('absences.user_id', $req->id)
-            ->whereBetween('absences.created_at', [$dateStart, $dateEnd])
-            ->get();
+        $data = Absence::selectRaw('absences.come_time, absences.return_time, absences.come_image, absences.return_image,absences.created_at, absences.user_id')
+            ->whereBetween('absences.created_at', [$dateStart, $dateEnd]);
+
+        if ($req->has('id') && $req->id != '') {
+            $data = $data->where('absences.user_id', $req->id);
+        }
+
+        $data = $data->get();
+
 
         return DataTables::of($data)
             ->addIndexColumn()
@@ -100,6 +105,9 @@ class AbsenceReportController extends Controller
             })
             ->addColumn('return_time', function ($data) {
                 return $data->return_time;
+            })
+            ->addColumn('user_name', function ($data) {
+                return $data->user->name ?? "";
             })
             ->make(true);
     }
@@ -142,5 +150,4 @@ class AbsenceReportController extends Controller
         array_push($data, $absence, $user);
         return response()->json($data);
     }
-
 }
