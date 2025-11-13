@@ -96,7 +96,6 @@ class AbsenceReportController extends Controller
 
         $data = $data->get();
 
-
         return DataTables::of($data)
             ->addIndexColumn()
             ->editColumn('created_at', function ($data) {

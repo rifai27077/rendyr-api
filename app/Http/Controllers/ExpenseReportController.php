@@ -67,7 +67,7 @@ class ExpenseReportController extends Controller
                 ['expenses.expense_category_id', $expenseCategoryId],
                 ['expenses.outlet_id', $id]
             ])
-            ->whereBetween('expenses.created_at', [$dateStart, $dateEnd])
+            ->whereBetween('expenses.expense_date', [$dateStart, $dateEnd])
             ->get();
         return $data;
     }
@@ -165,6 +165,7 @@ class ExpenseReportController extends Controller
             expenses.amount as total,
             expenses.description as deskripsi,
             expense_categories.name as category,
+            expenses.expense_date as expense_date,
             COALESCE(payment_methods.name, "Cash") AS payment_method_name
         ')
             ->leftJoin(
@@ -480,6 +481,10 @@ class ExpenseReportController extends Controller
             if ($nameCategory == "semua") {
                 return DataTables::of($this->showAll($id, $dateStart, $dateEnd))
                     ->addIndexColumn()
+                    ->addColumn('expense_date', function ($data) {
+                        return date('d-m-Y', strtotime($data->expense_date));
+                        // return $data;
+                    })
                     ->addColumn('name', function ($data) {
                         return $data->name;
                     })
@@ -499,6 +504,10 @@ class ExpenseReportController extends Controller
                 $category = $getCategory->id;
                 return DataTables::of($this->otherExpense($id, $dateStart, $dateEnd, $category))
                     ->addIndexColumn()
+                    ->addColumn('expense_date', function ($data) {
+                        return date('d-m-Y', strtotime($data->expense_date));
+                        // return $data;
+                    })
                     ->editColumn('created_at', function ($data) {
                         return date('d-m-Y', strtotime($data->created_at));
                     })
