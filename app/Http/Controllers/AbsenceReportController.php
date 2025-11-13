@@ -92,6 +92,8 @@ class AbsenceReportController extends Controller
             $data = $data->where('absences.user_id', $req->id);
         }
 
+        $data = $data->where('absences.outlet_id', $req->outlet_id);
+
         $data = $data->get();
 
 
