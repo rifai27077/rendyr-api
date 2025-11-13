@@ -265,7 +265,7 @@ class DetailStockOpnameController extends Controller
                     return $name;
                 })
                 ->addColumn('uom', function ($data) use ($req) {
-                    return $data->product->uom->name;
+                    return $data->product->uom->name ?? "";
                 })
                 ->addColumn('current_stock', function ($data) use ($req) {
                     $current = $data->current_stock;
