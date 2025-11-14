@@ -105,7 +105,7 @@ class PoController extends Controller
                     }
                 }
 
-                return Util::cleanDecimal($data->quantity) . ' ' . $uomName;
+                return $data->quantity . ' ' . $uomName;
             })
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
