@@ -60,7 +60,7 @@ class PoController extends Controller
                 return $data->productMaterial->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
             })
             ->addColumn('unit_price', function ($data) {
-                return 'Rp ' . number_format($data->unit_price);
+                return 'Rp ' . number_format($data->unit_price, 0, ",", '.');
             })
             ->addColumn('quantity_with_uom', function ($data) {
                 $uomName = $data->productMaterial->uom->name ?? 'Pcs'; // default
@@ -116,6 +116,25 @@ class PoController extends Controller
             })
             ->editColumn('total_amount', function ($data) {
                 $total_amount = $data->unit_price * $data->quantity;
+
+                if (isset($data->orderDetail) && isset($data->orderDetail->product)) {
+                    $product = $data->orderDetail->product;
+
+                    // ambil ProductXProductMaterial yang sesuai dengan product_material_id stok journal
+                    $pxpm = $product->productXProductMaterials
+                        ->where('product_material_id', $data->product_material_id)
+                        ->first();
+
+                    if ($pxpm) {
+                        // ambil productMaterialUnit yang terkait
+                        $pmUnit = $pxpm->productMaterialUnit()->first();
+
+                        if ($pmUnit && isset($pmUnit->unit_price)) {
+                           $total_amount = $pmUnit->unit_price * $data->quantity;
+                        }
+                    }
+                }
+
                 return 'Rp ' . number_format($total_amount, 0, ',', '.');
             })
             ->addColumn('types', function ($data) {
