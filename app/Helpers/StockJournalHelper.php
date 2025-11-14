@@ -13,6 +13,7 @@ class StockJournalHelper
         $stockJournal = new StockJournal;
         $stockJournal->outlet_id = $po->outlet_id;
         $stockJournal->product_material_id = $po->product_material_id;
+        $stockJournal->product_material_unit_id = $po->product_material_unit_id ?? null;
         $stockJournal->source_ref = 0;
         $stockJournal->reference_id = $po->id;
         $stockJournal->quantity = $po->quantity;
@@ -132,7 +133,7 @@ class StockJournalHelper
                 $stockJournal->save();
             }
         }
-        
+
         // 🔹 CASE 2: Produk resep manual → pakai mainProductMaterial
         elseif ($product->is_retail == 0 && $product->is_automatic_stock == 0) {
             $mainMaterial = $product->mainProductMaterial;
@@ -159,6 +160,5 @@ class StockJournalHelper
             // Contoh:
             // if ($product->maintain_stock == 1 && $product->inventory) { ... }
         }
-
     }
 }

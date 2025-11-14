@@ -19,6 +19,7 @@ class CreateStockJournalsTable extends Migration
             // Foreign
             $table->integer('outlet_id');
             $table->integer('product_material_id');
+            $table->integer('product_material_unit_id')->nullable();
             $table->integer('source_ref');
             $table->integer('reference_id');
             $table->integer('order_detail_id')->nullable();
@@ -31,7 +32,7 @@ class CreateStockJournalsTable extends Migration
             $table->date('transaction_date');
             // reset
             $table->integer('reset_id')->default(0);
-            
+
             $table->softDeletes();
             $table->timestamps();
         });

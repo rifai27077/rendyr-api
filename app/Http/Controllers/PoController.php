@@ -1318,6 +1318,7 @@ class PoController extends Controller
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
             $po->product_material_id = $req->product_material_id;
+            $po->product_material_unit_id = $req->has('product_material_unit_id') ? $req->product_material_unit_id : null;
             $po->payment_method_id = $req->payment_method_id;
             $po->supplier_id = $req->has('supplier_id') ? $req->supplier_id : null;
             $po->is_consignment = $req->has('is_consignment') ? $req->is_consignment : 0;
