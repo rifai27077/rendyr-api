@@ -134,7 +134,7 @@ class PoController extends Controller
 
             if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
-                $in = $in->whereIn('product_material_id', $product);
+                $in = $in->whereIn('stock_journals.product_material_id', $product);
             }
 
 
@@ -151,7 +151,7 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $in->whereIn('product_material_id', $product);
+                $in->whereIn('stock_journals.product_material_id', $product);
             }
 
 
