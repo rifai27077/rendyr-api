@@ -116,7 +116,7 @@ class PoController extends Controller
             })
             ->editColumn('total_amount', function ($data) {
                 $total_amount = $data->unit_price * $data->quantity;
-                return 'Rp ' . number_format($total_amount);
+                return 'Rp ' . number_format($total_amount, 0, ',', '.');
             })
             ->addColumn('types', function ($data) {
                 if ($data->in_out == 1) return "Out";
