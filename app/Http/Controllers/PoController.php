@@ -105,7 +105,7 @@ class PoController extends Controller
                     }
                 }
 
-                return $data->quantity . ' ' . $uomName;
+                return number_format($data->quantity, 0, ",", '.') . ' ' . $uomName;
             })
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
