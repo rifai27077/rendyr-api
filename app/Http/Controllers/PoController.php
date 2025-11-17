@@ -60,6 +60,7 @@ class PoController extends Controller
                 return $data->productMaterial->is_retail == 0 ? 'Bahan Baku' : 'Material Produk';
             })
             ->addColumn('unit_price', function ($data) {
+                // return 'Rp ' . number_format($data->unit_price);
                 $unit_price = $data->unit_price;
 
                 if (isset($data->orderDetail) && isset($data->orderDetail->product)) {
@@ -105,7 +106,7 @@ class PoController extends Controller
                     }
                 }
 
-                return number_format($data->quantity, 2, ",", '.') . ' ' . $uomName;
+                return Util::cleanDecimal($data->quantity) . ' ' . $uomName;
             })
             ->editColumn('created_at', function ($data) {
                 return date('d-m-Y', strtotime($data->created_at));
@@ -136,26 +137,7 @@ class PoController extends Controller
             })
             ->editColumn('total_amount', function ($data) {
                 $total_amount = $data->unit_price * $data->quantity;
-
-                if (isset($data->orderDetail) && isset($data->orderDetail->product)) {
-                    $product = $data->orderDetail->product;
-
-                    // ambil ProductXProductMaterial yang sesuai dengan product_material_id stok journal
-                    $pxpm = $product->productXProductMaterials
-                        ->where('product_material_id', $data->product_material_id)
-                        ->first();
-
-                    if ($pxpm) {
-                        // ambil productMaterialUnit yang terkait
-                        $pmUnit = $pxpm->productMaterialUnit()->first();
-
-                        if ($pmUnit && isset($pmUnit->unit_price)) {
-                            $total_amount = $pmUnit->unit_price * $data->quantity;
-                        }
-                    }
-                }
-
-                return 'Rp ' . number_format($total_amount, 0, ',', '.');
+                return 'Rp ' . number_format($total_amount);
             })
             ->addColumn('types', function ($data) {
                 if ($data->in_out == 1) return "Out";
@@ -173,7 +155,7 @@ class PoController extends Controller
 
             if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
-                $in = $in->whereIn('stock_journals.product_material_id', $product);
+                $in = $in->whereIn('product_material_id', $product);
             }
 
 
@@ -190,7 +172,7 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $in->whereIn('stock_journals.product_material_id', $product);
+                $in->whereIn('product_material_id', $product);
             }
 
 
@@ -229,12 +211,12 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $maxIn->whereIn('stock_journals.product_material_id', $product);
+                $maxIn->whereIn('product_material_id', $product);
             }
 
             $maxIn = $maxIn->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('MAX(quantity) as max_quantity_in, stock_journals.product_material_id')->where('in_out', 0)->first();
+            })->selectRaw('MAX(quantity) as max_quantity_in, product_material_id')->where('in_out', 0)->first();
 
             if ($maxIn['product_material_id'] != null) {
                 $maxIn['product_material_id'] = $maxIn->productMaterial->name;
@@ -264,12 +246,12 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $minIn->whereIn('stock_journals.product_material_id', $product);
+                $minIn->whereIn('product_material_id', $product);
             }
 
             $minIn = $minIn->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('MIN(quantity) as min_quantity_in, stock_journals.product_material_id')->where('in_out', 0)->first();
+            })->selectRaw('MIN(quantity) as min_quantity_in, product_material_id')->where('in_out', 0)->first();
 
 
             if ($minIn['product_material_id'] != null) {
@@ -288,7 +270,7 @@ class PoController extends Controller
 
             if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
-                $out = $out->whereIn('stock_journals.product_material_id', $product);
+                $out = $out->whereIn('product_material_id', $product);
                 // dd($product);
             }
 
@@ -303,7 +285,7 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $out->whereIn('stock_journals.product_material_id', $product);
+                $out->whereIn('product_material_id', $product);
             }
 
             $out = $out->whereHas('productMaterial', function (Builder $query) {
@@ -338,13 +320,13 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $maxOut->whereIn('stock_journals.product_material_id', $product);
+                $maxOut->whereIn('product_material_id', $product);
             }
 
 
             $maxOut = $maxOut->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('MAX(quantity) as max_quantity_out, stock_journals.product_material_id')->where('in_out', 1)->first();
+            })->selectRaw('MAX(quantity) as max_quantity_out, product_material_id')->where('in_out', 1)->first();
 
 
 
@@ -378,13 +360,13 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $minOut->whereIn('stock_journals.product_material_id', $product);
+                $minOut->whereIn('product_material_id', $product);
             }
 
 
             $minOut = $minOut->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('MIN(quantity) as min_quantity_out, stock_journals.product_material_id')->where('in_out', 1)->first();
+            })->selectRaw('MIN(quantity) as min_quantity_out, product_material_id')->where('in_out', 1)->first();
 
 
             if ($minOut['product_material_id'] != null) {
@@ -407,8 +389,8 @@ class PoController extends Controller
 
             if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
-                $in = $in->whereIn('stock_journals.product_material_id', $product);
-                $out = $out->whereIn('stock_journals.product_material_id', $product);
+                $in = $in->whereIn('product_material_id', $product);
+                $out = $out->whereIn('product_material_id', $product);
                 // dd($product);
             }
 
@@ -428,8 +410,8 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $in->whereIn('stock_journals.product_material_id', $product);
-                $out->whereIn('stock_journals.product_material_id', $product);
+                $in->whereIn('product_material_id', $product);
+                $out->whereIn('product_material_id', $product);
             }
 
             // $in = $in->whereHas('productMaterial', function (Builder $query) {
@@ -451,7 +433,7 @@ class PoController extends Controller
 
             $out = $out->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('SUM(unit_price*quantity) as total_amount_out,SUM(quantity) as quantity_out, stock_journals.product_material_id')->where('in_out', 1)->get();
+            })->selectRaw('SUM(unit_price*quantity) as total_amount_out,SUM(quantity) as quantity_out, product_material_id')->where('in_out', 1)->get();
 
 
 
@@ -476,18 +458,18 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $maxIn->whereIn('stock_journals.product_material_id', $product);
-                $maxOut->whereIn('stock_journals.product_material_id', $product);
+                $maxIn->whereIn('product_material_id', $product);
+                $maxOut->whereIn('product_material_id', $product);
             }
 
 
             $maxIn = $maxIn->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('MAX(quantity) as max_quantity_in, stock_journals.product_material_id')->where('in_out', 0)->first();
+            })->selectRaw('MAX(quantity) as max_quantity_in, product_material_id')->where('in_out', 0)->first();
 
             $maxOut = $maxOut->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('MAX(quantity) as max_quantity_out, stock_journals.product_material_id')->where('in_out', 1)->first();
+            })->selectRaw('MAX(quantity) as max_quantity_out, product_material_id')->where('in_out', 1)->first();
 
             // dd($maxIn['product_material_id']);
             if ($maxIn['product_material_id'] != null) {
@@ -525,17 +507,17 @@ class PoController extends Controller
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
-                $minIn->whereIn('stock_journals.product_material_id', $product);
-                $minOut->whereIn('stock_journals.product_material_id', $product);
+                $minIn->whereIn('product_material_id', $product);
+                $minOut->whereIn('product_material_id', $product);
             }
 
             $minIn = $minIn->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('MIN(quantity) as min_quantity_in, stock_journals.product_material_id')->where('in_out', 0)->first();
+            })->selectRaw('MIN(quantity) as min_quantity_in, product_material_id')->where('in_out', 0)->first();
 
             $minOut = $minOut->whereHas('productMaterial', function (Builder $query) {
                 $query->where('is_retail', 0);
-            })->selectRaw('MIN(quantity) as min_quantity_out, stock_journals.product_material_id')->where('in_out', 1)->first();
+            })->selectRaw('MIN(quantity) as min_quantity_out, product_material_id')->where('in_out', 1)->first();
 
             if ($minIn['product_material_id'] != null) {
                 $minIn['product_material_id'] = $maxIn->productMaterial->name;
@@ -1318,7 +1300,6 @@ class PoController extends Controller
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
             $po->product_material_id = $req->product_material_id;
-            $po->product_material_unit_id = $req->has('product_material_unit_id') ? $req->product_material_unit_id : null;
             $po->payment_method_id = $req->payment_method_id;
             $po->supplier_id = $req->has('supplier_id') ? $req->supplier_id : null;
             $po->is_consignment = $req->has('is_consignment') ? $req->is_consignment : 0;

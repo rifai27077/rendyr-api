@@ -34,7 +34,7 @@ class ProductMaterialUnitController extends Controller
 
             // Format conversion_value → hapus nol berlebih, tapi tetap ada desimal kalau perlu
             ->editColumn('conversion_value', function ($row) {
-                return rtrim(rtrim(number_format($row->conversion_value, 6, ',', '.'), '0'), ',');
+                return rtrim(rtrim(number_format($row->conversion_value, 6, '.', '.'), '0'), ',');
             })
 
             // Format quantity (misal sisa stok)
@@ -60,7 +60,7 @@ class ProductMaterialUnitController extends Controller
                 if (fmod($convertedQty, 1) == 0.00) {
                     $formatted = intval($convertedQty);
                 } else {
-                    $formatted = number_format($convertedQty, 3, ',', '.');
+                    $formatted = number_format($convertedQty, 3, '.', '.');
                 }
 
                 return $formatted;
@@ -69,7 +69,7 @@ class ProductMaterialUnitController extends Controller
 
             // Format harga jadi Rupiah tapi tetap presisi
             ->editColumn('unit_price', function ($row) {
-                return 'Rp ' . rtrim(rtrim(number_format($row->unit_price, 2, ',', '.'), '0'), ',');
+                return 'Rp ' . rtrim(rtrim(number_format($row->unit_price, 2, '.', '.'), '0'), ',');
             })
 
             // Tambahkan label lebih kecil / lebih besar biar jelas
