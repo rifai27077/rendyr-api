@@ -121,10 +121,12 @@ class ProductMaterialUnitController extends Controller
             'is_smaller_label' => $data->is_smaller ? 'Lebih Kecil' : 'Lebih Besar',
 
             'unit_price' => $data->unit_price,
-            'unit_price_label' => rtrim(rtrim(number_format($data->unit_price, 2, '.', '.'), '0'), ','),
+            'unit_price_label' => $data->unit_price,
+            // 'unit_price_label' => rtrim(rtrim(number_format($data->unit_price, 2, '.', '.'), '0'), ','),
 
             'conversion_value' => $data->conversion_value,
-            'conversion_value_label' => rtrim(rtrim(number_format($data->conversion_value, 6, '.', '.'), '0'), ','),
+            'conversion_value_label' => $data->conversion_value,
+            // 'conversion_value_label' => rtrim(rtrim(number_format($data->conversion_value, 6, '.', '.'), '0'), ','),
 
             'base_stock' => $baseQuantity,
             'base_stock_label' => $baseStockLabel,
