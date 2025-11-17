@@ -34,7 +34,8 @@ class ProductMaterialUnitController extends Controller
 
             // Format conversion_value → hapus nol berlebih, tapi tetap ada desimal kalau perlu
             ->editColumn('conversion_value', function ($row) {
-                return rtrim(rtrim(number_format($row->conversion_value, 6, '.', '.'), '0'), ',');
+                // return rtrim(rtrim(number_format($row->conversion_value, 6, '.', '.'), '0'), ',');
+                return $row->conversion_value;
             })
 
             // Format quantity (misal sisa stok)
