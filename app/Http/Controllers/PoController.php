@@ -1464,37 +1464,111 @@ class PoController extends Controller
     public function makeStock(PoMakeStockRequest $req)
     {
         return DB::transaction(function () use ($req) {
-            // $product_x_product_material = ProductXProductMaterial::where('product_material_id', $req->product_material_id)->first();
-            $product_x_product_material = ProductXProductMaterial::where('outlet_id', $req->outlet_id)->where('product_material_id', $req->product_material_id)->orderBy('id', 'ASC')->withTrashed()->first();
+            $product_x_product_material = ProductXProductMaterial::where('outlet_id', $req->outlet_id)
+                ->where('product_material_id', $req->product_material_id)
+                ->orderBy('id', 'ASC')
+                ->withTrashed()
+                ->first();
+
             if (!$product_x_product_material) {
-                return response()->json([
-                    'title' => 'error',
-                    'message' => 'Bahan baku tidak ditemukan'
-                ]);
+                return response()->json(['title' => 'error', 'message' => 'Bahan baku tidak ditemukan']);
             }
 
+            // 1. Update Eager Loading
+            // Kita perlu: 
+            // - Inventory & Uom Inventory (untuk fallback)
+            // - ProductMaterialUnit & Uom-nya (untuk target satuan resep)
             $product = Product::with([
-                'productXProductMaterials.productMaterial.inventory',
-                'productXProductMaterials.productMaterialUnit'
+                'productXProductMaterials.productMaterial.inventory.uom',
+                'productXProductMaterials.productMaterialUnit.uom' // <--- Tambahkan ini untuk ambil nama satuan resep
             ])->find($product_x_product_material->product_id);
 
             if (!$product) {
-                return response()->json([
-                    'title' => 'error',
-                    'message' => 'Produk tidak ditemukan'
-                ], 404);
+                return response()->json(['title' => 'error', 'message' => 'Produk tidak ditemukan'], 404);
             }
 
-            // Cek apakah bahan cukup untuk diproduksi
-            $availableStock = $this->countAvailableStock($product);
-            if ($availableStock < $req->quantity) {
+            // =================================================================
+            // TAHAP 1: VALIDASI STOK (Display dalam Satuan Resep)
+            // =================================================================
+            $insufficientStocks = [];
+
+            foreach ($product->productXProductMaterials as $pxpm) {
+                // 1. Tentukan Jumlah & Satuan Target (Sesuai Resep)
+                $requiredQtyRecipeUnit = $pxpm->quantity * $req->quantity; // Ini murni qty resep
+                $pmu = $pxpm->productMaterialUnit; // Unit konversi (jika ada)
+
+                // Default: Satuan Resep sama dengan Satuan Inventory
+                $targetUnitName = $pxpm->productMaterial->inventory->uom->name ?? 'Unit';
+
+                // Jika ada Product Material Unit (artinya resep pakai satuan beda), ambil namanya
+                if ($pmu && $pmu->uom) {
+                    $targetUnitName = $pmu->uom->name;
+                }
+
+                // 2. Hitung kebutuhan dalam satuan Inventory (Untuk Pengecekan Logika)
+                $requiredQtyInInventoryUnit = $requiredQtyRecipeUnit;
+
+                if ($pmu) {
+                    if ($pmu->is_smaller) {
+                        // Resep lebih kecil (misal: Gram), Inventory (Kg) -> Dibagi
+                        $requiredQtyInInventoryUnit = $requiredQtyRecipeUnit / $pmu->conversion_value;
+                    } else {
+                        // Resep lebih besar (misal: Box), Inventory (Pcs) -> Dikalikan
+                        $requiredQtyInInventoryUnit = $requiredQtyRecipeUnit * $pmu->conversion_value;
+                    }
+                }
+
+                // 3. Ambil Stok Inventory Saat Ini (Satuan Inventory)
+                $inventory = $pxpm->productMaterial->inventory;
+                $currentStockInInventoryUnit = $inventory ? $inventory->quantity : 0;
+
+                // 4. Cek Apakah Kurang? (Bandingkan Apple-to-Apple dalam satuan Inventory)
+                // Gunakan round untuk menghindari masalah presisi floating point
+                if (round($currentStockInInventoryUnit, 6) < round($requiredQtyInInventoryUnit, 6)) {
+
+                    // 5. Konversi Stok Inventory -> Satuan Resep (Untuk Display ke User)
+                    $currentStockInRecipeUnit = $currentStockInInventoryUnit;
+
+                    if ($pmu) {
+                        if ($pmu->is_smaller) {
+                            // Kebalikan logika di atas:
+                            // Jika tadi dibagi, sekarang dikali agar jadi satuan kecil
+                            // Contoh: Punya 0.5 Kg. Resep butuh Gram. 0.5 * 1000 = 500 Gram.
+                            $currentStockInRecipeUnit = $currentStockInInventoryUnit * $pmu->conversion_value;
+                        } else {
+                            // Kebalikan logika di atas:
+                            // Jika tadi dikali, sekarang dibagi.
+                            // Contoh: Punya 5 Pcs. Resep butuh Box (isi 10). 5 / 10 = 0.5 Box.
+                            $currentStockInRecipeUnit = $currentStockInInventoryUnit / $pmu->conversion_value;
+                        }
+                    }
+
+                    $insufficientStocks[] = [
+                        'material_name'  => $pxpm->productMaterial->name,
+                        'unit'           => $targetUnitName, // <--- Nama satuan sesuai resep
+                        'current_stock'  => (float) $currentStockInRecipeUnit, // Stok gudang yg sudah dikonversi ke satuan resep
+                        'required_stock' => (float) $requiredQtyRecipeUnit,    // Kebutuhan murni resep
+                        'shortage'       => (float) ($requiredQtyRecipeUnit - $currentStockInRecipeUnit)
+                    ];
+                }
+            }
+
+            if (count($insufficientStocks) > 0) {
                 return response()->json([
                     'title' => 'error',
-                    'message' => 'Stok bahan baku tidak mencukupi untuk produksi.'
+                    'message' => 'Stok beberapa bahan baku tidak mencukupi.',
+                    'data' => $insufficientStocks
                 ], 400);
             }
 
-            // === Simpan ke tabel PO (optional, sesuai implementasimu) ===
+            // =================================================================
+            // TAHAP 2: EKSEKUSI (Jika Aman)
+            // =================================================================
+            // ... (Kode penyimpanan PO dan pemotongan stok inventory TETAP SAMA seperti sebelumnya) ...
+            // Pastikan logika pemotongan stok inventory menggunakan $requiredQtyInInventoryUnit 
+            // yang dihitung ulang agar konsisten.
+
+            // Simpan PO
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
             $po->product_material_id = $req->product_material_id;
@@ -1509,33 +1583,23 @@ class PoController extends Controller
             $po->description = $req->description ?? '';
             $po->save();
 
-            // === Kurangi stok bahan baku ===
+            // Potong Stok
             foreach ($product->productXProductMaterials as $pxpm) {
-                $requiredQty = $pxpm->quantity * $req->quantity; // total bahan yg dibutuhkan (dalam satuan resep)
-                $pmu = $pxpm->productMaterialUnit; // relasi ke product_material_units
-
-                // Default: tanpa konversi
+                // Hitung ulang kebutuhan inventory (logic sama persis dgn validasi)
+                $requiredQty = $pxpm->quantity * $req->quantity;
+                $pmu = $pxpm->productMaterialUnit;
                 $requiredQtyInInventoryUnit = $requiredQty;
 
                 if ($pmu) {
                     if ($pmu->is_smaller) {
-                        // satuan resep lebih kecil dari inventory → bagi conversion_value
                         $requiredQtyInInventoryUnit = $requiredQty / $pmu->conversion_value;
                     } else {
-                        // satuan resep lebih besar dari inventory → kalikan conversion_value
                         $requiredQtyInInventoryUnit = $requiredQty * $pmu->conversion_value;
                     }
                 }
 
                 $inventory = $pxpm->productMaterial->inventory;
                 if ($inventory) {
-                    if ($inventory->quantity < $requiredQtyInInventoryUnit) {
-                        return response()->json([
-                            'title' => 'error',
-                            'message' => "Stok bahan baku {$pxpm->productMaterial->name} tidak mencukupi."
-                        ], 400);
-                    }
-
                     $inventory->quantity -= $requiredQtyInInventoryUnit;
                     $inventory->save();
                 }
@@ -1553,7 +1617,8 @@ class PoController extends Controller
                 UomConversionHelper::updateConvertedStock($pxpm->product_material_id);
             }
 
-            // === Tambahkan stok produk jadi ===
+            // ... (Sisa kode penyimpanan product movement produk jadi & journal tetap sama) ...
+
             ProductStockMovement::create([
                 'outlet_id' => $req->outlet_id,
                 'product_id' => $product->id,
@@ -1564,11 +1629,8 @@ class PoController extends Controller
                 'description' => 'Produksi stok produk jadi dari PO #' . $po->po_number,
             ]);
 
-            // store stock journal
             StockJournalHelper::storeFromPo($po);
-            // update unit price
-            // Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
-            // update total_unit_price
+
             $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id)->first();
             if ($ProductXProductMaterial) {
                 $ProductXProductMaterial->total_unit_price = $po->unit_price * $ProductXProductMaterial->quantity;

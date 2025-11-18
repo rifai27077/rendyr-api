@@ -454,9 +454,11 @@ class ProductMaterialController extends Controller
             })
             ->addColumn('remaining_stock', function ($data) {
                 if ($data->product_material_unit_id == null) {
-                    return  number_format($data->productMaterial->inventory->quantity ?? 0, 0, ',', '.');
+                    // return  number_format($data->productMaterial->inventory->quantity ?? 0, null, ',', '.');
+                    return $data->productMaterial->inventory->quantity ?? 0;
                 } else {
-                    return number_format($data->productMaterialUnit->converted_stock ?? 0, 0, ',', '.');
+                    // return number_format($data->productMaterialUnit->converted_stock ?? 0, null, ',', '.');
+                    return $data->productMaterialUnit->converted_stock ?? 0;
                 }
             })
             ->addColumn('uom_id', function ($data) {

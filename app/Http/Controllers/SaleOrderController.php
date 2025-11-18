@@ -264,7 +264,7 @@ class SaleOrderController extends Controller
                 $so = new SaleOrder;
                 $so->outlet_id = $req->outlet_id;
                 $so->customer_id = $req->has('customer_id') ? $req->customer_id : null;
-                $so->product_material_id = $product->id;
+                $so->product_material_id = $req->product_material_id;
                 $so->so_date = $req->so_date;
                 $so->so_number = $req->has('so_number') ? $req->so_number : '';
                 $so->quantity = $req->quantity;
