@@ -811,6 +811,8 @@ $api->version('v1', function ($api) {
             $api->get('/gross/commission', 'ReportVarianceController@grossSalesCommission');
             // Summary route profit
             $api->get('/profit', 'ReportController@profitSales');
+            // Stock Loss
+            // $api->get('/stock-loss', 'ReportController@stockLoss');
 
             // Selling Report
             // get all selling data

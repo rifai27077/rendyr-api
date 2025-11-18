@@ -114,7 +114,27 @@ class StockJournalHelper
         // Pastikan produk ada
         if (!$product) return;
 
-        // 🔹 CASE 1: Produk resep otomatis → pakai productXProductMaterials
+
+        \Log::info('product', ['data' => $product]);
+
+        //  Case 1
+        if ($product->is_retail == 1 && $product->is_automatic_stock == 1) {
+            foreach ($orderDetail->product->productXProductMaterials as $productXMaterial) {
+                $stockJournal = new StockJournal;
+                $stockJournal->outlet_id = $orderDetail->outlet_id;
+                $stockJournal->product_material_id = $productXMaterial->product_material_id;
+                $stockJournal->source_ref = 2;
+                $stockJournal->reference_id = $orderDetail->order_id;
+                $stockJournal->order_detail_id = $orderDetail->id;
+                $stockJournal->quantity = $productXMaterial->quantity * $orderDetail->quantity;
+                $stockJournal->unit_price = $productXMaterial->productMaterial->inventory->unit_price;
+                $stockJournal->in_out = 1;
+                $stockJournal->transaction_date = $transactionDate;
+                $stockJournal->save();
+            }
+        }
+
+        // 🔹 CASE 2: Produk resep otomatis → pakai productXProductMaterials
         if ($product->is_retail == 0 && $product->is_automatic_stock == 1) {
             foreach ($product->productXProductMaterials as $productXMaterial) {
                 $material = $productXMaterial->productMaterial;
@@ -134,7 +154,7 @@ class StockJournalHelper
             }
         }
 
-        // 🔹 CASE 2: Produk resep manual → pakai mainProductMaterial
+        // 🔹 CASE 3: Produk resep manual → pakai mainProductMaterial
         elseif ($product->is_retail == 0 && $product->is_automatic_stock == 0) {
             $mainMaterial = $product->mainProductMaterial;
             if ($mainMaterial && $mainMaterial->productMaterial && $mainMaterial->productMaterial->inventory) {
