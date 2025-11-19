@@ -379,6 +379,30 @@ class ProductMaterialController extends Controller
         return response()->json($data);
     }
 
+    function fetchProduct(Request $req)
+    {
+        $data = ProductMaterial::where(function ($q) use ($req) {
+            $q->whereHas('inventory')
+                ->whereHas('productThroughProductXProductMaterialManageStock')
+                ->where([
+                    ['product_materials.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                    ['product_materials.is_bundle', 0],
+                    ['product_materials.is_retail', 1],
+                ]);
+
+
+            $q->orWhere(function ($sub) use ($req) {
+                $sub->whereDoesntHave('productThroughProductXProductMaterialManageStock')
+                    ->where('product_materials.is_retail', 1)
+                    ->where('product_materials.is_automatic_stock', 0)
+                    ->where('outlet_id', $req->outlet_id);
+            });
+        })
+            ->select('product_materials.id', 'product_materials.name')->get();
+
+        return response()->json($data);
+    }
+
     // fetch
     public function fetch(Request $req)
     {

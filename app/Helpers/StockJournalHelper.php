@@ -114,9 +114,6 @@ class StockJournalHelper
         // Pastikan produk ada
         if (!$product) return;
 
-
-        \Log::info('product', ['data' => $product]);
-
         //  Case 1
         if ($product->is_retail == 1 && $product->is_automatic_stock == 1) {
             foreach ($orderDetail->product->productXProductMaterials as $productXMaterial) {

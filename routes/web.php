@@ -730,6 +730,7 @@ $api->version('v1', function ($api) {
             $api->get('/product-materials/get-code', 'ProductMaterialController@getCode');
             $api->get('/product-materials/fetch', 'ProductMaterialController@fetch');
             $api->get('/product-materials/fetch-name', 'ProductMaterialController@fetchName');
+            $api->get('/product-materials/fetch-product', 'ProductMaterialController@fetchProduct');
             $api->get('/product-material/get-primary-attr/{id}', 'ProductMaterialController@getPrimaryAttr');
             $api->get('/product-material/{id}', 'ProductMaterialController@get');
             $api->post('/product-material', 'ProductMaterialController@store');

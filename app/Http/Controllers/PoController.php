@@ -707,6 +707,33 @@ class PoController extends Controller
                 ->editColumn('po_total_amount', function ($data) {
                     return $data->po->total_amount ?? '';
                 })
+                ->addColumn('source_ref_name', function ($data) {
+                    // Default
+                    $name = "Stock In";
+
+                    // Pastikan saleOrder aman
+                    $saleOrder = $data->saleOrder ?? null;
+                    $customerId = $saleOrder->customer_id ?? null;
+
+                    if ($data->source_ref == 1) {
+                        if ($customerId === null) {
+                            $name = "Stock Waste";
+                        } else {
+                            $name = "Stock Out Non Cashier";
+                        }
+                    } elseif ($data->source_ref == 2) {
+                        $name = "Kasir";
+                    }
+
+                    return $name;
+                })
+
+                ->editColumn('reference_id', function ($data) {
+                    return $data->reference_id ?? '';
+                })
+                ->editColumn('order_detail_id', function ($data) {
+                    return $data->order_detail_id ?? '';
+                })
                 ->editColumn('po_unit_price', function ($data) {
                     return $data->po->unit_price ?? '';
                 })
@@ -787,7 +814,14 @@ class PoController extends Controller
                     "quantity_out" => "0",
                     "product_material_id" => ""
                 ]
+            ];
 
+            $discarded = (object) [
+                [
+                    "total_stock_discarded" => "0",
+                    "quantity_discarded" => "0",
+                    "product_material_id" => ""
+                ]
             ];
 
 
@@ -873,25 +907,34 @@ class PoController extends Controller
         } else if ($req->status == 3) {
 
             $out = StockJournal::where('outlet_id', $req->outlet_id);
+            $discarded = StockJournal::where('outlet_id', $req->outlet_id)->whereHas('saleOrder', function (Builder $query) {
+                $query->where('customer_id', null);
+            });
 
             if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $out = $out->whereIn('product_material_id', $product);
+                $discarded = $discarded->whereIn('product_material_id', $product);
                 // dd($product);
             }
 
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $out = $out->WhereDate('transaction_date', '>=', $req->startDate);
                 $out = $out->WhereDate('transaction_date', '<=', $req->endDate);
+                $discarded = $discarded->WhereDate('transaction_date', '>=', $req->startDate);
+                $discarded = $discarded->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
                 $out = $out->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
                 $out = $out->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $discarded = $discarded->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $discarded = $discarded->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             if ($req->has('product') && $req->product != '') {
                 // dd($req->product);
                 $product = json_decode($req->product);
                 $out->whereIn('product_material_id', $product);
+                $discarded->whereIn('product_material_id', $product);
             }
 
             $out = $out->where(function ($q) {
@@ -902,6 +945,15 @@ class PoController extends Controller
                         $query->where('is_automatic_stock', 0);
                     });
             })->selectRaw('SUM(unit_price*quantity) as total_amount_out,SUM(quantity) as quantity_out, product_material_id')->where('in_out', 1)->get();
+
+            $discarded = $discarded->where(function ($q) {
+                $q->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })
+                    ->orWhereHas('productMaterial', function (Builder $query) {
+                        $query->where('is_automatic_stock', 0);
+                    });
+            })->selectRaw('SUM(unit_price*quantity) as total_stock_discarded,SUM(quantity) as quantity_discarded, product_material_id')->where('in_out', 1)->get();
 
             $in = (object) [
                 [
@@ -1008,10 +1060,15 @@ class PoController extends Controller
 
             $out = StockJournal::where('outlet_id', $req->outlet_id);
 
+            $discarded = StockJournal::where('outlet_id', $req->outlet_id)->whereHas('saleOrder', function (Builder $query) {
+                $query->where('customer_id', null);
+            });
+
             if ($req->has('product') && $req->product != '') {
                 $product = json_decode($req->product);
                 $in = $in->whereIn('product_material_id', $product);
                 $out = $out->whereIn('product_material_id', $product);
+                $discarded = $discarded->whereIn('product_material_id', $product);
                 // dd($product);
             }
 
@@ -1020,11 +1077,15 @@ class PoController extends Controller
                 $in = $in->WhereDate('transaction_date', '<=', $req->endDate);
                 $out = $out->WhereDate('transaction_date', '>=', $req->startDate);
                 $out = $out->WhereDate('transaction_date', '<=', $req->endDate);
+                $discarded = $discarded->WhereDate('transaction_date', '>=', $req->startDate);
+                $discarded = $discarded->WhereDate('transaction_date', '<=', $req->endDate);
             } else {
                 $in = $in->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
                 $in = $in->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
                 $out = $out->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
                 $out = $out->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+                $discarded = $discarded->WhereDate('transaction_date', '>=', Carbon::now()->startOfDay()->format('Y-m-d H:i:s'));
+                $discarded = $discarded->WhereDate('transaction_date', '<=', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
             }
 
             // check by product
@@ -1033,6 +1094,7 @@ class PoController extends Controller
                 $product = json_decode($req->product);
                 $in->whereIn('product_material_id', $product);
                 $out->whereIn('product_material_id', $product);
+                $discarded->whereIn('product_material_id', $product);
             }
 
             $in = $in->where(function ($q) {
@@ -1053,7 +1115,14 @@ class PoController extends Controller
                     });
             })->selectRaw('SUM(unit_price*quantity) as total_amount_out,SUM(quantity) as quantity_out, product_material_id')->where('in_out', 1)->get();
 
-
+            $discarded = $discarded->where(function ($q) {
+                $q->whereHas('productMaterial.productThroughProductXProductMaterial', function (Builder $query) {
+                    $query->where('is_retail', 1);
+                })
+                    ->orWhereHas('productMaterial', function (Builder $query) {
+                        $query->where('is_automatic_stock', 0);
+                    });
+            })->selectRaw('SUM(unit_price*quantity) as total_stock_discarded,SUM(quantity) as quantity_discarded, product_material_id')->where('in_out', 1)->get();
 
             // max in out
             $maxIn = StockJournal::where('outlet_id', $req->outlet_id);
@@ -1255,8 +1324,24 @@ class PoController extends Controller
         //     $minOut['product_material_id'] = "";
         // }
 
+        // $discarded = (object) [
+        //     [
+        //         "total_stock_discarded" => "0",
+        //         "quantity_discarded" => "0",
+        //         "product_material_id" => ""
+        //     ]
+        // ];
+
+        if ($discarded[0]['total_stock_discarded'] == null) {
+            $discarded[0]['total_stock_discarded'] = "0";
+        }
+
+        if ($discarded[0]['quantity_discarded'] == null) {
+            $discarded[0]['quantity_discarded'] = "0";
+        }
+
         $data = [];
-        array_push($data, $in, $out, $maxIn, $minIn, $maxOut, $minOut);
+        array_push($data, $in, $out, $maxIn, $minIn, $maxOut, $minOut, $discarded);
 
         return response()->json($data);
     }
