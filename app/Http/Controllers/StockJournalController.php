@@ -31,6 +31,7 @@ class StockJournalController extends Controller
                 $data->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
                 $po = Po::find($data->reference_id);
                 if ($po) {
+                    $oldPoQuantity = $po->quantity;
                     // update po
                     $po->quantity = $data->quantity;
                     $po->unit_price = $data->unit_price;
@@ -54,8 +55,10 @@ class StockJournalController extends Controller
                     // update inventory
                     $inventory = Inventory::where('product_material_id', $po->product_material_id)->first();
                     if ($inventory) {
+                        $oldInventoryQuantity = $inventory->quantity - $oldPoQuantity;
+
                         $inventory->unit_price = $po->unit_price;
-                        $inventory->quantity = $inventory->quantity - $inventory->quantity + $po->quantity;
+                        $inventory->quantity = $oldInventoryQuantity + $data->quantity;
                         $inventory->save();
                     }
                     // update total_unit_price

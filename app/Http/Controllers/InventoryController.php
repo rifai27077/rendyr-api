@@ -109,11 +109,11 @@ class InventoryController extends Controller
             })
             ->editColumn('quantity', function ($data) {
                 // TODO: fix error if data deleted
-                if (fmod($data->quantity, 2) != 0.00) return number_format($data->quantity, 2, ",", ".") . ' ' . $data->productMaterial->uom->name;
+                if (fmod($data->quantity, 2) != 0.00) return number_format($data->quantity, 2, ".", ".") . ' ' . $data->productMaterial->uom->name;
                 else return intval($data->quantity) . ' ' . $data->productMaterial->uom->name;
             })
             ->addColumn('quantity_only', function ($data) {
-                if (fmod($data->quantity, 2) != 0.00) return number_format($data->quantity, 2, ",", ".");
+                if (fmod($data->quantity, 2) != 0.00) return number_format($data->quantity, 2, ".", ".");
                 else return intval($data->quantity);
             })
             ->addColumn('last_id', function ($data) use ($lastId) {
