@@ -1056,7 +1056,7 @@ class ProductController extends Controller
                     ->get()
                     ->sortBy('id');
             });
-            \Log::info("productCategoryIds", ['productCategoryIds' => $productCategoryIds]);
+            
             return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
                 foreach ($rows as $row) {
                     $isMaintainStock   = (isset($row['aktifkan_atur_stok']) && strtolower($row['aktifkan_atur_stok']) === "ya") ? 1 : 0;

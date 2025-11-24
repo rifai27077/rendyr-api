@@ -25,7 +25,7 @@ class ImportProductRequest extends FormRequest
     {
         return [
             'outlet_id' => 'required|exists:App\Models\Outlet,id',
-            'file' => 'required|mimes:xlsx,txt,csv|max:5120'
+            'file' => 'required|mimes:xlsx,txt,csv,xls|max:5120'
         ];
     }
 
