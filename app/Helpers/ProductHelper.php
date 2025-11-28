@@ -71,7 +71,8 @@ class ProductHelper
             if ($data->is_retail == 1) {
                 $pxpm = $data->productXProductMaterials->first();
                 // return optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
-                $qty = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+                $qty = optional(optional(optional($pxpm)->productMaterial)->inventory)->quantity ?? 0;
+
                 return is_numeric($qty) ? (float) $qty : 0;
             }
 
@@ -79,7 +80,8 @@ class ProductHelper
             if ($data->is_retail == 0 && $data->is_automatic_stock == 0) {
                 $pxpm = $data->mainProductMaterial;
                 // return optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
-                $qty = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+                $qty = optional(optional(optional($pxpm)->productMaterial)->inventory)->quantity ?? 0;
+
                 return is_numeric($qty) ? (float) $qty : 0;
             }
 
@@ -91,7 +93,8 @@ class ProductHelper
                     $requiredQty = $pxpm->quantity ?: 0;
                     if ($requiredQty <= 0) continue;
 
-                    $productMaterial = $pxpm->productMaterial;
+                    // $productMaterial = $pxpm->productMaterial;
+                    $productMaterial = optional($pxpm)->productMaterial;
                     if (!$productMaterial) continue;
 
                     // Ambil unit konversi
@@ -143,7 +146,9 @@ class ProductHelper
             $arr = [];
             foreach ($data->parentProductBundle ?? [] as $value) {
                 foreach ($value->contentProduct->productXProductMaterials ?? [] as $pxpm) {
-                    $invQuantity = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+                    // $invQuantity = optional(optional($pxpm->productMaterial)->inventory)->quantity ?? 0;
+                    $invQuantity = optional(optional(optional($pxpm)->productMaterial)->inventory)->quantity ?? 0;
+
                     $stock = floor($invQuantity / ($pxpm->quantity ?: 1));
                     if ($pxpm->product->maintain_stock == 1) {
                         $arr[] = floor($stock / ($value->quantity ?: 1));
