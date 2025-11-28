@@ -90,22 +90,22 @@ class Product extends Model
         $isExpired = false;
 
         if ($this->is_bundle == 0) {
-            foreach ($this->productXProductMaterials ?? [] as $productXProductMaterial) {
-                // $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
-                // $currentExpiredDate = optional(optional($productXProductMaterial)->productMaterial)->expired_date;
-                // if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
-                //     $isExpired = true;
-                // }
-            }
+            // foreach ($this->productXProductMaterials ?? [] as $productXProductMaterial) {
+            //     // $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
+            //     // $currentExpiredDate = optional(optional($productXProductMaterial)->productMaterial)->expired_date;
+            //     // if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
+            //     //     $isExpired = true;
+            //     // }
+            // }
         } else if ($this->is_bundle == 1) {
             foreach ($this->parentProductBundle ?? [] as $value) {
-                foreach ($value->contentProduct->productXProductMaterials ?? [] as $productXProductMaterial) {
-                    // $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
-                    // $currentExpiredDate = optional(optional($productXProductMaterial)->productMaterial)->expired_date;
-                    // if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
-                    //     $isExpired = true;
-                    // }
-                }
+                // foreach ($value->contentProduct->productXProductMaterials ?? [] as $productXProductMaterial) {
+                //     // $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
+                //     // $currentExpiredDate = optional(optional($productXProductMaterial)->productMaterial)->expired_date;
+                //     // if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
+                //     //     $isExpired = true;
+                //     // }
+                // }
             }
         }
 
