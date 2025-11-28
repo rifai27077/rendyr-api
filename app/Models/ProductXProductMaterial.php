@@ -28,17 +28,23 @@ class ProductXProductMaterial extends Model
 
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class, 'product_id');
     }
+
+    // public function productMaterial()
+    // {
+    //     return $this->belongsTo(ProductMaterial::class);
+    // }
 
     public function productMaterial()
     {
-        return $this->belongsTo(ProductMaterial::class);
+        return $this->belongsTo(ProductMaterial::class, 'product_material_id')->withTrashed();
     }
+
 
     public function productMaterialUnit()
     {
-        return $this->belongsTo(ProductMaterialUnit::class);
+        return $this->belongsTo(ProductMaterialUnit::class, 'product_material_unit_id');
     }
 
     public function inventory()
