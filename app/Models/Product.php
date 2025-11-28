@@ -175,8 +175,8 @@ class Product extends Model
     {
         return $this->hasOne(ProductXProductMaterial::class, 'product_id')
             ->withTrashed()
-            ->orderBy('id', 'asc')
-            ->with(['productMaterial.inventory']);
+            ->orderBy('id', 'asc');
+            // ->with(['productMaterial.inventory']);
     }
 
 
