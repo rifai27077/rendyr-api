@@ -60,19 +60,19 @@ class Product extends Model
         if ($this->is_bundle == 0) {
             foreach ($this->productXProductMaterials ?? [] as $productXProductMaterial) {
                 // $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
-                $currentExpiredDate = optional(optional($productXProductMaterial)->productMaterial)->expired_date;
-                if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
-                    $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
-                }
+                // $currentExpiredDate = optional(optional($productXProductMaterial)->productMaterial)->expired_date;
+                // if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
+                //     $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                // }
             }
         } else if ($this->is_bundle == 1) {
             foreach ($this->parentProductBundle ?? [] as $value) {
                 foreach ($value->contentProduct->productXProductMaterials ?? [] as $productXProductMaterial) {
                     // $currentExpiredDate = optional($productXProductMaterial->productMaterial)->expired_date;
-                    $currentExpiredDate = optional(optional($productXProductMaterial)->productMaterial)->expired_date;
-                    if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
-                        $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
-                    }
+                    // $currentExpiredDate = optional(optional($productXProductMaterial)->productMaterial)->expired_date;
+                    // if ($currentExpiredDate && $currentExpiredDate != "0000-00-00") {
+                    //     $expiredDate = date('d-m-Y', strtotime($currentExpiredDate));
+                    // }
                 }
             }
         }
