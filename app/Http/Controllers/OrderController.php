@@ -50,7 +50,7 @@ class OrderController extends Controller
                 'customer.membership:customer_id,id',
                 'membershipType:id,amount,max_amount,is_percent,name',
                 'orderDetails:order_id,product_id,product_name,quantity',
-                'orderDetails.product',
+                // 'orderDetails.product',
                 'orderTables.table:id,name',
                 'orderDelivery',
                 'orderPickup',
