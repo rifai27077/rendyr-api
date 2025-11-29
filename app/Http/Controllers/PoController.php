@@ -122,7 +122,7 @@ class PoController extends Controller
             })
             ->editColumn('po_total_amount', function ($data) {
                 $po_total_amount = $data->po->total_amount ?? 0;
-                if($data->in_out == 0){
+                if ($data->in_out == 0) {
                     $po_amount = $data->po->amount ?? 0;
                     $po_total_amount = $po_total_amount - $po_amount;
                 }
@@ -1433,80 +1433,105 @@ class PoController extends Controller
     {
         return DB::transaction(function () use ($req) {
 
-            $quantityInBase = $req->quantity; // default as base quantity
+            // --- STEP 1: Normalisasi harga ---
             $unitPriceInBase = str_replace(['.', ','], ['', ''], $req->unit_price);
+            $quantityInBase = $req->quantity;
 
-            // Jika pembelian menggunakan satuan konversi
+            // --- STEP 2: Hitung konversi satuan jika ada ---
             if ($req->has('product_material_unit_id') && $req->filled('product_material_unit_id')) {
+
                 $productMaterialUnit = ProductMaterialUnit::find($req->product_material_unit_id);
 
                 if ($productMaterialUnit) {
-                    // Jika satuan konversi lebih kecil dari satuan dasar
+
                     if ($productMaterialUnit->is_smaller == 1) {
-                        // contoh: 1 pack = 1000 gr, beli 5 gr → 5 / 1000 = 0.005 pack
+                        // 1 pack = 1000 gr → beli 5 gr → base = 5/1000 = 0.005 pack
                         $quantityInBase = $req->quantity / $productMaterialUnit->conversion_value;
                         $unitPriceInBase = $unitPriceInBase * $productMaterialUnit->conversion_value;
                     } else {
-                        // contoh: 1 karton = 12 pack, beli 2 karton → 2 * 12 = 24 pack
+                        // 1 carton = 12 pack → beli 2 carton → base = 2 * 12 = 24 pack
                         $quantityInBase = $req->quantity * $productMaterialUnit->conversion_value;
                         $unitPriceInBase = $unitPriceInBase / $productMaterialUnit->conversion_value;
                     }
                 }
             }
 
+            // --- STEP 3: Hitung total sebelum diskon ---
             $totalAmountInBase = $quantityInBase * $unitPriceInBase;
-            // store po
+
+            // --- STEP 4: Perhitungan Diskon ---
+            $amountRaw = $req->amount ?? 0;
+            $isPercent = $req->is_percent ?? 0;
+
+            // convert formatted number
+            $amountClean = str_replace(['.', ','], ['', ''], $amountRaw);
+
+            if ($isPercent == 1) {
+                // 10% → 0.10
+                $discountValue = $totalAmountInBase * ($amountClean / 100);
+            } else {
+                // Diskon langsung (Rp)
+                $discountValue = $amountClean;
+            }
+
+            // Jangan biarkan total jadi minus
+            $totalAmountAfterDiscount = max($totalAmountInBase - $discountValue, 0);
+
+            // --- STEP 5: Hitung unit price setelah diskon ---
+            $unitPriceAfterDiscount = $quantityInBase > 0
+                ? $totalAmountAfterDiscount / $quantityInBase
+                : 0;
+
+            // --- STEP 6: Simpan data PO ---
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
             $po->product_material_id = $req->product_material_id;
             $po->payment_method_id = $req->payment_method_id;
-            $po->supplier_id = $req->has('supplier_id') ? $req->supplier_id : null;
-            $po->is_consignment = $req->has('is_consignment') ? $req->is_consignment : 0;
-            $po->po_number = $req->has('po_number') ? $req->po_number : '';
+            $po->supplier_id = $req->supplier_id ?? null;
+            $po->is_consignment = $req->is_consignment ?? 0;
+            $po->po_number = $req->po_number ?? '';
             $po->po_date = $req->po_date;
-            // $po->quantity = $req->quantity;
+
             $po->quantity = $quantityInBase;
-            // $po->total_amount = str_replace(['.', ','], ['', ''], $req->total_price);
-            $po->total_amount = $totalAmountInBase;
-            // $po->unit_price = ($po->total_amount / $po->quantity);
-            // $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-            $po->unit_price = $unitPriceInBase;
-            $po->description = $req->has('description') ? $req->description : "";
 
-            $amountRaw = $req->has('amount') ? $req->amount : 0;
-            $isPercent = $req->has('is_percent') ? $req->is_percent : 0;
+            // SETELAH DISKON
+            $po->total_amount = $totalAmountAfterDiscount;
+            $po->unit_price = $unitPriceAfterDiscount;
 
-            if ($isPercent == 1) {
-                $couponAmount = $amountRaw / 100;
-            } else {
-                $couponAmount = str_replace(['.', ','], ['', ''], $amountRaw);
-            }
+            $po->description = $req->description ?? "";
 
             $po->is_percent = $isPercent;
-            $po->amount = $couponAmount;
+            $po->amount = $amountClean; // raw discount value (Rp or %)
 
             $po->save();
-            // store stock journal
+
+            // --- STEP 7: Stock Journal ---
             StockJournalHelper::storeFromPo($po);
-            // update unit price
-            Inventory::where('product_material_id', $po->product_material_id)->update(['unit_price' => $po->unit_price]);
-            // update total_unit_price
+
+            // --- STEP 8: Update Inventory Harga Terbaru ---
+            Inventory::where('product_material_id', $po->product_material_id)
+                ->update(['unit_price' => $po->unit_price]);
+
+            // --- STEP 9: Update Harga Total di product x material ---
             $ProductXProductMaterial = ProductXProductMaterial::where('product_material_id', $po->product_material_id)->first();
             if ($ProductXProductMaterial) {
-                $ProductXProductMaterial->total_unit_price = $po->unit_price * $ProductXProductMaterial->quantity;
+                $ProductXProductMaterial->total_unit_price =
+                    $po->unit_price * $ProductXProductMaterial->quantity;
                 $ProductXProductMaterial->save();
             }
 
+            // --- STEP 10: Update stok konversi ---
             UomConversionHelper::updateConvertedStock($po->product_material_id);
 
-            // response
+            // --- RESPONSE ---
             return response()->json([
-                'title' => 'success',
+                'title'   => 'success',
                 'message' => 'Berhasil Menambah Data!',
-                'id' => $po->id
+                'id'      => $po->id
             ]);
         });
     }
+
 
     // store multiple data
     public function storeMultiple(PoMultipleRequest $req)
