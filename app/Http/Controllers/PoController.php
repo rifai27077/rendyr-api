@@ -122,7 +122,7 @@ class PoController extends Controller
             })
             ->editColumn('po_total_amount', function ($data) {
                 $po_total_amount = $data->po->total_amount ?? 0;
-                if($data->in_out == 0){
+                if ($data->in_out == 0) {
                     $po_amount = $data->po->amount ?? 0;
                     $po_total_amount = $po_total_amount - $po_amount;
                 }
@@ -1455,6 +1455,7 @@ class PoController extends Controller
             }
 
             $totalAmountInBase = $quantityInBase * $unitPriceInBase;
+
             // store po
             $po = new Po;
             $po->outlet_id = $req->outlet_id;
@@ -1469,8 +1470,8 @@ class PoController extends Controller
             // $po->total_amount = str_replace(['.', ','], ['', ''], $req->total_price);
             // $po->unit_price = ($po->total_amount / $po->quantity);
             // $po->unit_price = str_replace(['.', ','], ['', ''], $req->unit_price);
-            $po->total_amount = $totalAmountInBase;
-            $po->unit_price = $unitPriceInBase;
+            // $po->total_amount = $totalAmountInBase;
+            // $po->unit_price = $unitPriceInBase;
             $po->description = $req->has('description') ? $req->description : "";
 
             $amountRaw = $req->has('amount') ? $req->amount : 0;
@@ -1482,6 +1483,34 @@ class PoController extends Controller
                 $couponAmount = str_replace(['.', ','], ['', ''], $amountRaw);
             }
 
+            // Hitung diskon
+            $amountRaw = $req->has('amount') ? $req->amount : 0;
+            $isPercent = $req->has('is_percent') ? $req->is_percent : 0;
+
+            // Convert formatted number
+            $amountRawClean = str_replace(['.', ','], ['', ''], $amountRaw);
+
+            // Hitung nilai diskon
+            if ($isPercent == 1) {
+                // contoh: 10% berarti 0.10
+                $discountValue = $totalAmountInBase * ($amountRawClean / 100);
+            } else {
+                $discountValue = $amountRawClean;
+            }
+
+            // Total setelah diskon
+            $totalAmountInBaseAfterDiscount = $totalAmountInBase - $discountValue;
+            if ($totalAmountInBaseAfterDiscount < 0) {
+                $totalAmountInBaseAfterDiscount = 0; // safety
+            }
+
+            // Hitung unit price setelah diskon
+            $unitPriceInBaseAfterDiscount = $quantityInBase > 0
+                ? $totalAmountInBaseAfterDiscount / $quantityInBase
+                : 0;
+
+            $po->total_amount = $totalAmountInBaseAfterDiscount;
+            $po->unit_price = $unitPriceInBaseAfterDiscount;
             $po->is_percent = $isPercent;
             $po->amount = $couponAmount;
 
