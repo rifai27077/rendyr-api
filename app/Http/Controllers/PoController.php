@@ -711,7 +711,13 @@ class PoController extends Controller
                     return $data->po->po_number ?? '';
                 })
                 ->editColumn('po_total_amount', function ($data) {
-                    return $data->po->total_amount ?? '';
+                    // return $data->po->total_amount ?? '';
+                    $po_total_amount = $data->unit_price * $data->quantity;
+                    if ($data->in_out == 0) {
+                        $po_amount = $data->po->amount ?? 0;
+                        $po_total_amount = $po_total_amount - $po_amount;
+                    }
+                    return $po_total_amount;
                 })
                 ->addColumn('source_ref_name', function ($data) {
                     // Default
