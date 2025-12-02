@@ -1517,7 +1517,7 @@ class PoController extends Controller
                 : 0;
 
             $po->total_amount = $totalAmountInBaseAfterDiscount;
-            $po->unit_price = $unitPriceInBaseAfterDiscount;
+            $po->unit_price = $unitPriceInBase;
             $po->is_percent = $isPercent;
             $po->amount = $couponAmount;
 
