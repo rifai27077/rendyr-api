@@ -357,10 +357,10 @@ class ReportVarianceController extends Controller
             order_details.coupon_amount                          as coupon_amount,
             order_details.product_variance_id                    as variance,
             product_categories.name                              as product_category_name,
-            order_details.tax_amount                             as tax_amount,
+            sum(order_details.tax_amount)                        as tax_amount,
             sum(order_details.final_amount)                      as total_amount,
             sum(order_details.final_amount_after_quote)          as total_amount_after_quote,
-            order_details.amount                                 as total,
+            sum(order_details.amount)                            as total,
             order_details.is_quote                               as is_quote,
             sum(order_details.quantity)                          as quantity')
                 ->where('orders.outlet_id', $req->id)
