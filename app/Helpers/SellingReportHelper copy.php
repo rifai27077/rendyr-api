@@ -130,6 +130,8 @@ class SellingReportHelper
             'bottomCountAmount' => $bottom['final_amount'],
             'top' => $top,
             'bottom' => $bottom,
+            'countOrder' => $order->count(),
+            'totalItem' => $order->sum('quantity'),
         ];
         return $result;
     }

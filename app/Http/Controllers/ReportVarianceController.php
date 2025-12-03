@@ -360,7 +360,7 @@ class ReportVarianceController extends Controller
             sum(order_details.tax_amount)                        as tax_amount,
             sum(order_details.final_amount)                      as total_amount,
             sum(order_details.final_amount_after_quote)          as total_amount_after_quote,
-            sum(order_details.amount)                            as total,
+            sum(order_details.total_amount)                      as total,
             order_details.is_quote                               as is_quote,
             sum(order_details.quantity)                          as quantity')
                 ->where('orders.outlet_id', $req->id)

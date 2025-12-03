@@ -40,7 +40,8 @@ class SellingReportHelper
         $orderDetail = OrderDetail::selectRaw('
             SUM(coupon_amount) as coupon,
             SUM(promo_amount * quantity) as promo,
-            SUM(membership_discount_amount) as membership
+            SUM(membership_discount_amount) as membership,
+            SUM(quantity) as total_item
         ');
         $order = new Payment;
         if ($dateType == 'days') { // Sum last 7 days
@@ -151,7 +152,10 @@ class SellingReportHelper
             'bottom' => $bottom,
             'membership' => $orderDetail->membership ?? 0,
             'promo' => $orderDetail->promo ?? 0,
-            'coupon' => round($orderCoupon->coupon)
+            'coupon' => round($orderCoupon->coupon),
+            'count_order' => $order->count(),
+            'total_item' => '',
+            'total_nominal' => $order->sum('final_amount_after_quote'),
         ];
         return $result;
     }
