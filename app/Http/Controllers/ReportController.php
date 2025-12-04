@@ -863,6 +863,8 @@ class ReportController extends Controller
                 order_details.final_amount,
                 order_details.final_amount_after_quote,
                 order_details.discount_amount,
+                order_details.created_at,
+                order_details.deleted_at,
                 (order_details.unit_amount / order_details.quantity) as unit_price,
                 SUM(order_details.quantity) as sum_quantity,
                 SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote
