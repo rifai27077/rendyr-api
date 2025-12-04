@@ -845,21 +845,39 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
-            $data = OrderDetail::selectRaw('
-                *,
-                (order_details.unit_amount / order_details.quantity) as unit_price,
-                SUM(order_details.quantity) as sum_quantity,
-                SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote
-            ')
+            // $data = OrderDetail::selectRaw('
+            //     *,
+            //     (order_details.unit_amount / order_details.quantity) as unit_price,
+            //     SUM(order_details.quantity) as sum_quantity,
+            //     SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote
+            // ')
+            //     ->join('orders', 'orders.id', '=', 'order_details.order_id')
+            //     ->where('orders.workstate_id', 2)
+            //     ->where('orders.outlet_id', $req->id)
+            //     ->where('orders.deleted_at', null)
+            //     ->groupBy('order_details.product_id')
+            //     ->groupBy('order_details.unit_amount')
+            //     ->orderBy('order_details.product_name')
+            //     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+            //     ->get();
+
+            $data = OrderDetail::select(
+                'order_details.product_id',
+                'order_details.product_name',
+                'order_details.unit_amount',
+                DB::raw('(order_details.unit_amount / order_details.quantity) as unit_price'),
+                DB::raw('SUM(order_details.quantity) as sum_quantity'),
+                DB::raw('SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote')
+            )
                 ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
-                ->where('orders.deleted_at', null)
-                ->groupBy('order_details.product_id')
-                ->groupBy('order_details.unit_amount')
-                ->orderBy('order_details.product_name')
+                ->whereNull('orders.deleted_at')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->groupBy('order_details.product_id', 'order_details.product_name', 'order_details.unit_amount')
+                ->orderBy('order_details.product_name')
                 ->get();
+
 
             \Log::info('COGS', ['date_start' => $dateStart, 'date_end' => $dateEnd, 'date_type' => $req->date_type, 'data' => $data]);
 
