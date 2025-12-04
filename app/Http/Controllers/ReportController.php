@@ -846,7 +846,23 @@ class ReportController extends Controller
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
             $data = OrderDetail::selectRaw('
-                *,
+                order_details.product_id,
+                order_details.product_name,
+                order_details.quantity,
+                order_details.unit_amount,
+                order_details.default_amount,
+                order_details.amount,
+                order_details.product_variance_amount,
+                order_details.promo_amount,
+                order_details.promo_percentage_amount,
+                order_details.total_amount,
+                order_details.tax_amount,
+                order_details.coupon_amount,
+                order_details.referal_discount_amount,
+                order_details.membership_discount_amount,
+                order_details.final_amount,
+                order_details.final_amount_after_quote,
+                order_details.discount_amount,
                 (order_details.unit_amount / order_details.quantity) as unit_price,
                 SUM(order_details.quantity) as sum_quantity,
                 SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote
@@ -856,7 +872,7 @@ class ReportController extends Controller
                 ->where('orders.outlet_id', $req->id)
                 ->where('orders.deleted_at', null)
                 ->groupBy('order_details.product_id')
-                // ->groupBy('order_details.unit_amount')
+                ->groupBy('order_details.unit_amount')
                 ->orderBy('order_details.product_name')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
