@@ -817,12 +817,10 @@ class ReportController extends Controller
             $dateEnd = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
             if ($req->date_type == "custom") {
                 $dateStart = Carbon::parse($req->dateStart)
-                    ->startOfDay()
-                    ->toDateTimeString();
+                    ->startOfDay()->format('Y-m-d H:i:s');
 
                 $dateEnd = Carbon::parse($req->dateEnd)
-                    ->endOfDay()
-                    ->toDateTimeString();
+                    ->endOfDay()->format('Y-m-d H:i:s');
             }
             // Where this days
             else if ($req->date_type == "thisDay") {
