@@ -855,18 +855,17 @@ class ReportController extends Controller
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
                 ->where('orders.deleted_at', null)
-                // ->groupBy('order_details.product_id')
+                ->groupBy('order_details.product_id')
                 // ->groupBy('order_details.unit_amount')
-                // ->orderBy('order_details.product_name')
-                ->groupBy('order_details.product_id', 'order_details.product_name')
+                ->orderBy('order_details.product_name')
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
 
-            foreach ($data as $key => $value) {
-                // get supplier data
-                $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
-                if ($xMaterial) {
+                foreach ($data as $key => $value) {
+                    // get supplier data
+                    $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
+                    if ($xMaterial) {
                     $po = Po::where('product_material_id', $xMaterial->product_material_id)->get();
                     $arrSupplier = [];
                     foreach ($po as $i => $v) {
