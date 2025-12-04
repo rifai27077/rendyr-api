@@ -53,6 +53,9 @@ class SellingReportHelper
         } else if ($dateType == 'yesterday') { // Sum this Day
             $dateStart = Carbon::now()->subDay()->startOfDay()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->subDay()->endOfDay()->format('Y-m-d H:i:s');
+        } else if ($dateType == 'thisWeek') { // Sum this Day
+            $dateStart = Carbon::now()->startOfWeek()->format('Y-m-d H:i:s');
+            $dateEnd = Carbon::now()->endOfWeek()->format('Y-m-d H:i:s');
         } else if ($dateType == 'thisMonth') { // Sum this month
             $dateStart = Carbon::now()->firstOfMonth()->format('Y-m-d H:i:s');
             $dateEnd = Carbon::now()->format('Y-m-d H:i:s');
@@ -153,9 +156,9 @@ class SellingReportHelper
             'membership' => $orderDetail->membership ?? 0,
             'promo' => $orderDetail->promo ?? 0,
             'coupon' => round($orderCoupon->coupon),
-            'count_order' => $order->count(),
-            'total_item' => '',
-            'total_nominal' => $order->sum('final_amount_after_quote'),
+            'totalOrder' => $order->count(),
+            'totalItemSold' => $orderDetail->total_item ?? 0,
+            'totalNominal' => intval($order->sum('final_amount_after_quote')),
         ];
         return $result;
     }

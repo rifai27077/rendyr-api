@@ -692,7 +692,8 @@ class ReportVarianceController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('created_at', function ($data) {
-                    return date('d-m-Y H:i ', strtotime($data->created_at));
+                    // return date('d-m-Y H:i ', strtotime($data->created_at));
+                    return date('d-m-Y H:i ', strtotime($data->transaction_date));
                 })
                 ->addColumn('product_category_name', function ($data) {
                     return $data->product_category_name;

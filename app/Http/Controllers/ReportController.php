@@ -863,6 +863,8 @@ class ReportController extends Controller
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
+            \Log::info('COGS', ['date_start' => $dateStart, 'date_end' => $dateEnd, 'date_type' => $req->date_type, 'data' => $data]);
+
             foreach ($data as $key => $value) {
                 // get supplier data
                 $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
