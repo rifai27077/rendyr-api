@@ -845,78 +845,41 @@ class ReportController extends Controller
                 $dateStart = Carbon::now()->firstOfYear()->format('Y-m-d H:i:s');
                 $dateEnd = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             }
-            // $data = OrderDetail::selectRaw('
-            //     *,
-            //     (order_details.unit_amount / order_details.quantity) as unit_price,
-            //     SUM(order_details.quantity) as sum_quantity,
-            //     SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote
-            // ')
-            //     ->join('orders', 'orders.id', '=', 'order_details.order_id')
-            //     ->where('orders.workstate_id', 2)
-            //     ->where('orders.outlet_id', $req->id)
-            //     ->where('orders.deleted_at', null)
-            //     ->groupBy('order_details.product_id')
-            //     ->groupBy('order_details.unit_amount')
-            //     ->orderBy('order_details.product_name')
-            //     ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
-            //     ->get();
-
-
-            //     foreach ($data as $key => $value) {
-            //         // get supplier data
-            //         $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
-            //         if ($xMaterial) {
-            //         $po = Po::where('product_material_id', $xMaterial->product_material_id)->get();
-            //         $arrSupplier = [];
-            //         foreach ($po as $i => $v) {
-            //             if ($v->supplier_id != null) {
-            //                 $supplier = Supplier::find($v->supplier_id);
-            //                 array_push($arrSupplier, $supplier->name);
-            //             }
-            //         }
-            //         $supplierName = implode(', ', $arrSupplier);
-            //         $data[$key]->supplier = $supplierName;
-            //     }
-            //     $data[$key]->supplier = "";
-            // }
-
             $data = OrderDetail::selectRaw('
-                order_details.product_id,
-                order_details.product_name,
-                order_details.unit_amount,
-                SUM(order_details.quantity) as sum_quantity,
-                SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote,
+                *,
                 (order_details.unit_amount / order_details.quantity) as unit_price,
-                MIN(order_details.created_at) as first_transaction,
-                MAX(order_details.created_at) as last_transaction
+                SUM(order_details.quantity) as sum_quantity,
+                SUM(order_details.final_amount_after_quote - order_details.tax_amount) as final_after_quote
             ')
                 ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->where('orders.workstate_id', 2)
                 ->where('orders.outlet_id', $req->id)
-                ->whereNull('orders.deleted_at')
-                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
+                ->where('orders.deleted_at', null)
                 ->groupBy('order_details.product_id')
                 ->groupBy('order_details.unit_amount')
                 ->orderBy('order_details.product_name')
+                ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->get();
 
-            // Ambil data supplier
-            foreach ($data as $key => $value) {
-                $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
-                if ($xMaterial) {
+
+                foreach ($data as $key => $value) {
+                    // get supplier data
+                    $xMaterial = ProductXProductMaterial::where('product_id', $value->product_id)->first();
+                    if ($xMaterial) {
                     $po = Po::where('product_material_id', $xMaterial->product_material_id)->get();
                     $arrSupplier = [];
-                    foreach ($po as $v) {
+                    foreach ($po as $i => $v) {
                         if ($v->supplier_id != null) {
                             $supplier = Supplier::find($v->supplier_id);
                             array_push($arrSupplier, $supplier->name);
                         }
                     }
-                    $data[$key]->supplier = implode(', ', $arrSupplier);
-                } else {
-                    $data[$key]->supplier = "";
+                    $supplierName = implode(', ', $arrSupplier);
+                    $data[$key]->supplier = $supplierName;
                 }
+                $data[$key]->supplier = "";
             }
+
 
             \Log::info('COGS', ['date_start' => $dateStart, 'date_end' => $dateEnd, 'date_type' => $req->date_type, 'data' => $data]);
             return DataTables::of($data)
