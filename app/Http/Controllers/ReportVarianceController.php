@@ -692,8 +692,22 @@ class ReportVarianceController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('created_at', function ($data) {
-                    // return date('d-m-Y H:i ', strtotime($data->created_at));
-                    return date('d-m-Y H:i ', strtotime($data->transaction_date));
+
+                    // Default gunakan created_at
+                    $date = $data->created_at ?? null;
+
+                    // Jika relasi order ada dan transaction_date tidak null
+                    if (!empty($data->order) && !empty($data->order->transaction_date)) {
+                        $date = $data->order->transaction_date;
+                    }
+
+                    // Jika tetap null, return '-'
+                    if (!$date) {
+                        return '-';
+                    }
+
+                    // Format menggunakan Carbon
+                    return \Carbon\Carbon::parse($date)->format('d-m-Y H:i');
                 })
                 ->addColumn('product_category_name', function ($data) {
                     return $data->product_category_name;
