@@ -94,6 +94,8 @@ class AbsenceReportController extends Controller
 
         $data = $data->where('absences.outlet_id', $req->outlet_id);
 
+        $data = $data->orderBy('absences.created_at', 'desc');
+
         $data = $data->get();
 
         return DataTables::of($data)

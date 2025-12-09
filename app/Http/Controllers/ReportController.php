@@ -1379,6 +1379,8 @@ class ReportController extends Controller
 
     public function sellingOrder(Request $req)
     {
+        // dd($req->all());
+        \Log::info('report selling order', ['req' => $req->all()]);
         try {
             // Query Data
             // Where Day Custom
