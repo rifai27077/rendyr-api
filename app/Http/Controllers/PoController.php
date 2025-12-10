@@ -976,8 +976,6 @@ class PoController extends Controller
 
             ];
 
-
-
             // maxOut
             $maxOut = StockJournal::where('outlet_id', $req->outlet_id);
 
@@ -1344,13 +1342,13 @@ class PoController extends Controller
         //     ]
         // ];
 
-        if ($discarded[0]['total_stock_discarded'] == null) {
-            $discarded[0]['total_stock_discarded'] = "0";
-        }
+        // if ($discarded[0]['total_stock_discarded'] == null) {
+        //     $discarded[0]['total_stock_discarded'] = "0";
+        // }
 
-        if ($discarded[0]['quantity_discarded'] == null) {
-            $discarded[0]['quantity_discarded'] = "0";
-        }
+        // if ($discarded[0]['quantity_discarded'] == null) {
+        //     $discarded[0]['quantity_discarded'] = "0";
+        // }
 
         $data = [];
         array_push($data, $in, $out, $maxIn, $minIn, $maxOut, $minOut, $discarded);

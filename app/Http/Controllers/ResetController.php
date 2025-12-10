@@ -213,21 +213,21 @@ class ResetController extends Controller
             }
 
             // set reset id
-            Order::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            OrderDetail::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            PickupOrder::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            OrderService::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            Order::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            OrderDetail::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            PickupOrder::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            OrderService::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
             OrderTable::whereIn('order_id', $orderId)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            OrderDelivery::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            OrderReservation::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            Payment::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            Quotation::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            QuotationDetail::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            DeliveryOrder::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            Invoice::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            StockJournal::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            Po::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
-            SaleOrder::where('outlet_id', $outlet_id)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            OrderDelivery::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            OrderReservation::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            Payment::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            Quotation::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            QuotationDetail::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            DeliveryOrder::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            Invoice::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            StockJournal::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            Po::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
+            SaleOrder::where('outlet_id', $outlet_id)->where('reset_id', 0)->onlyTrashed()->update(['reset_id' => $reset->id]);
         });
         // response
         return response()->json([
