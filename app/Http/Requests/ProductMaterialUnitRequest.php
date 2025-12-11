@@ -29,7 +29,7 @@ class ProductMaterialUnitRequest extends FormRequest
             'product_material_id' => 'required|numeric|exists:App\Models\ProductMaterial,id',
             'is_smaller' => 'required|numeric|in:0,1',
             'conversion_value' => 'required|numeric|min:0.000001',
-            'unit_price' => 'required|numeric|min:0.01',
+            'unit_price' => 'required|numeric',
         ];
     }
 
