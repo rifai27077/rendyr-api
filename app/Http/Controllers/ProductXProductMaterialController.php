@@ -64,7 +64,7 @@ class ProductXProductMaterialController extends Controller
         $data->quantity = $req->quantity;
         $data->total_unit_price = ($req->quantity * $data->productMaterial->inventory->unit_price);
 
-        if ($req->has('product_material_unit_id')) {
+        if ($req->has('product_material_unit_id') && $req->product_material_unit_id != '') {
             $data->product_material_unit_id = $req->product_material_unit_id;
             $product_material_unit = ProductMaterialUnit::find($req->product_material_unit_id);
             if (!$product_material_unit)
