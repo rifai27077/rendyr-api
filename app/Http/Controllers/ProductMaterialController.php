@@ -23,6 +23,8 @@ class ProductMaterialController extends Controller
             ->with(
                 'inventory:product_material_id,unit_price,quantity',
                 'uom:id,name',
+                'productMaterialUnits:id,product_material_id,uom_id,converted_stock',
+                'productMaterialUnits.uom:id,name'
             )
             ->select('product_materials.*')
             ->where([
@@ -56,6 +58,9 @@ class ProductMaterialController extends Controller
                 } else {
                     return false;
                 }
+            })
+            ->addColumn('product_material_unit', function ($data) {
+                return $data->productMaterialUnits;
             })
             ->make(true);
     }

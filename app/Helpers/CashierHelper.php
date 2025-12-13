@@ -423,7 +423,7 @@ class CashierHelper
 
                 $effectiveQty = max($effectiveInventory - $totalAllocated, 0);
 
-                // Hitung berapa stok dasar yang perlu dikurangi
+                
                 $requiredBaseQty = ($pmu->is_smaller == 1)
                     ? $requiredQty / $pmu->conversion_value
                     : $requiredQty * $pmu->conversion_value;
