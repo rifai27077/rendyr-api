@@ -9,3 +9,10 @@ composer.phar
 /storage/oauth-public.key
 public/image/profile
 /vscode
+.user.ini
+.well-known/
+404.html
+502.html
+index.html
+git.tar.gz
+  
