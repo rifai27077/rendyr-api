@@ -27,6 +27,7 @@ class ExpenseController extends Controller
             $data = $data->where('expenses.expense_date', '>=', $startDate)
                 ->where('expenses.expense_date', '<=', $endDate);
         }
+        //
         // default order
         if (!$req->has('order'))
             $data = $data->orderBy('expenses.id', 'DESC');
