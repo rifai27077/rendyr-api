@@ -24,11 +24,11 @@ deploy_production:
   script:
     - echo "Deploying to production server ..."
     - mkdir -p ~/.ssh
-    - echo "$SSH_KEY_VULTR" | tr -d '\r' > ~/.ssh/id_ed25519_global
-    - chmod 600 ~/.ssh/id_ed25519_global
+    - echo "$SSH_KEY_VULTR" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H $VULTR_SERVER >> ~/.ssh/known_hosts
     - |
-      ssh -i ~/.ssh/id_ed25519_global root@$VULTR_SERVER << EOF
+      ssh -i ~/.ssh/id_rsa root@$VULTR_SERVER << EOF
         set -e
         cd $API_PRODUCTION_DIR 
         /usr/bin/git fetch --depth=1 origin main 
