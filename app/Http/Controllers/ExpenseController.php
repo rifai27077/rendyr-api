@@ -20,12 +20,8 @@ class ExpenseController extends Controller
         $data = Expense::with('expenseCategory:id,name')
             ->select('expenses.*')
             ->where('expenses.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
-        // filter date
         if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
-            
             $startDate = $req->startDate . ' 00:00:00';
-
-        
             $endDate = $req->endDate . ' 23:59:59';
 
             $data = $data->where('expenses.expense_date', '>=', $startDate)
