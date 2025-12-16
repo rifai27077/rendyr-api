@@ -22,10 +22,10 @@ class ExpenseController extends Controller
             ->where('expenses.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter date
         if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
-            // 1. Tambahkan waktu 00:00:00 ke startDate untuk memastikan filter dimulai dari awal hari.
+            
             $startDate = $req->startDate . ' 00:00:00';
 
-            // 2. Tambahkan waktu 23:59:59 ke endDate untuk memastikan filter mencakup hingga detik terakhir hari itu.
+        
             $endDate = $req->endDate . ' 23:59:59';
 
             $data = $data->where('expenses.expense_date', '>=', $startDate)
