@@ -40,11 +40,16 @@ class AuthHelper
             'pendingBilling'
         )
             ->find($user->outlet_id);
+
+        \Log::info("get outlet");
         // set fcm token
         if ($req->has('fcm_token') && $req->fcm_token != "" && $req->fcm_token != $user->fcm_token)
             AuthHelper::setFcmToken($req->fcm_token ?? "", $user);
+
+        \Log::info("get auth helper");
         // get subscribe status
         $subscriptionStatus = BillingHelper::outletStatus($user->outlet_id, $outlet);
+        \Log::info("get billing helper");
         $dayDiff = $subscriptionStatus['day_diff'];
         // check is account active
         if ($user->is_active == 0)
@@ -60,22 +65,31 @@ class AuthHelper
             ], 422);
         if ($dayDiff < 0) $expired = true;
         $activePeriod = -1;
+        \Log::info("before create token");
         // generate token
         $token = $user->createToken('KasairToken')->accessToken;
         if ($firstTime == Constant::$AUTH_LOGIN) {
+            \Log::info("before product rate");
             // update product rate
-            ProductHelper::rated($user->outlet_id);
+            // ProductHelper::rated($user->outlet_id);
+            \Log::info("after product rate");
             // decrease voucher usage
             UsageHelper::decreaseSubscribeVoucher($user);
             if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR)
                 $activePeriod = BillingHelper::getEndDate($outlet->id, $outlet);
+
+            \Log::info("after billing helper");
         }
+        \Log::info("after create token");
         $modes = Mode::select('id', 'name', 'image')->get();
+        \Log::info("after mode");
         $orderTypes = OrderType::select('id', 'name', 'order', 'icon');
         if ($outlet->mode_id > 2)
             $orderTypes = $orderTypes->whereHas('modeXOrderTypes', function (Builder $query) use ($outlet) {
                 $query->where('mode_id', $outlet->mode_id);
             });
+
+        \Log::info("after order type");
         $orderTypes = $orderTypes->get();
         $accessableMenuDir = MenuHelper::getAccessableMenuDir($user->userXRole->role_id, $user->outlet_id);
         $sidebarMenu = MenuHelper::getSidebar($user->userXRole->role_id, $user->outlet_id, null, $outlet->mode_id);

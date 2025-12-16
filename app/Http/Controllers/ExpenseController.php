@@ -22,12 +22,18 @@ class ExpenseController extends Controller
             ->where('expenses.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // filter date
         if ($req->has('endDate') && $req->has('startDate') && $req->endDate != '' && $req->startDate != '') {
-            $data = $data->whereDate('expenses.expense_date', '>=', $req->startDate)
-                ->whereDate('expenses.expense_date', '<=', $req->endDate);
+            // 1. Tambahkan waktu 00:00:00 ke startDate untuk memastikan filter dimulai dari awal hari.
+            $startDate = $req->startDate . ' 00:00:00';
+
+            // 2. Tambahkan waktu 23:59:59 ke endDate untuk memastikan filter mencakup hingga detik terakhir hari itu.
+            $endDate = $req->endDate . ' 23:59:59';
+
+            $data = $data->where('expenses.expense_date', '>=', $startDate)
+                ->where('expenses.expense_date', '<=', $endDate);
         }
         // default order
         if (!$req->has('order'))
-            $data = $data->orderBy('expenses.created_at', 'DESC');
+            $data = $data->orderBy('expenses.id', 'DESC');
         return DataTables::eloquent($data)
             ->addIndexColumn()
             ->addColumn('fund_resource_display', function ($data) {
@@ -41,6 +47,9 @@ class ExpenseController extends Controller
             })
             ->editColumn('expense_date', function ($data) {
                 return date('d-m-Y', strtotime($data->expense_date));
+            })
+            ->editColumn('created_at', function ($data) {
+                return date('d-m-Y', strtotime($data->created_at));
             })
             ->editColumn('amount', function ($data) {
                 return 'Rp ' . number_format($data->amount, 0, null, '.');
