@@ -489,7 +489,6 @@ class XenditController extends Controller
     // confirm payment from xendit PLAN A (USED)
     public function paymentConfirm(Request $req)
     {
-        \Log::info('Xendit Payment Confirm: ', ['data'=>$req->all(), 'headers'=> $req->header('KSR-TOKEN')]);
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
             try {
 

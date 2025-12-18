@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendFcmNotificationJob;
 use App\Models\Announcement;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
+use Kreait\Firebase\Messaging\CloudMessage;
+use Kreait\Firebase\Messaging\Notification;
+use Kreait\Laravel\Firebase\Facades\Firebase;
+
 
 class AnnouncementController extends Controller
 {
@@ -218,63 +223,93 @@ class AnnouncementController extends Controller
         }
     }
 
+    // public function sendNotification(Request $request, $id)
+    // {
+    //     $announcement = Announcement::find($id);
+    //     if (!$announcement) {
+    //         return response()->json(['message' => 'Announcement not found'], 404);
+    //     }
+
+    //     // 1. Ambil Token FCM dari Database
+    //     $query = User::whereNotNull('fcm_token')->where('fcm_token', '!=', '');
+
+    //     if ($announcement->all_outlets != 1) {
+    //         $outletIds = json_decode($announcement->outlets);
+    //         $query->whereIn('outlet_id', $outletIds);
+    //     }
+
+    //     $firebaseTokens = $query->pluck('fcm_token')->toArray();
+
+    //     if (empty($firebaseTokens)) {
+    //         return response()->json(['message' => 'Tidak ada token ditemukan'], 404);
+    //     }
+
+    //     // 2. Persiapkan Pesan
+    //     $messaging = app('firebase.messaging');
+    //     $notification = Notification::create($announcement->title, $announcement->description);
+
+    //     $message = CloudMessage::new()
+    //         ->withNotification($notification)
+    //         ->withData(['announcement_id' => (string) $id]); // Data tambahan jika perlu
+
+    //     // 3. Kirim secara Individual (Karena endpoint Batch/Multicast lama sudah mati)
+    //     try {
+    //         $successCount = 0;
+    //         $failCount = 0;
+
+    //         foreach ($firebaseTokens as $token) {
+    //             try {
+    //                 // Buat pesan spesifik untuk tiap token
+    //                 $singleMessage = CloudMessage::new()
+    //                     ->withTarget('token', $token)
+    //                     ->withNotification($notification)
+    //                     ->withData(['announcement_id' => (string) $id]);
+
+    //                 $messaging->send($singleMessage);
+    //                 $successCount++;
+    //             } catch (\Exception $e) {
+    //                 $failCount++;
+    //                 \Log::warning("FCM Token Error: " . $e->getMessage());
+    //             }
+    //         }
+
+
+    //         // 4. Update Status Announcement
+    //         $announcement->update([
+    //             'status' => 2,
+    //             'send_time' => Carbon::now()
+    //         ]);
+
+    //         return response()->json([
+    //             'title' => 'success',
+    //             'message' => "Berhasil Mengirim! ($successCount perangkat terjangkau)",
+    //             'id' => $announcement->id
+    //         ]);
+    //     } catch (\Exception $e) {
+    //         \Log::error("FCM General Error: " . $e->getMessage());
+    //         return response()->json(['message' => 'Gagal total mengirim notifikasi'], 500);
+    //     }
+    // }
+
     public function sendNotification(Request $request, $id)
     {
-        $announcement = Announcement::whereId($id)->first();
-        if (!$announcement)
-            return null;
-
-        $firebaseToken = [];
-        if ($announcement->all_outlets == 1) {
-            $firebaseToken = User::where('fcm_token', "!=", "''")->pluck('fcm_token');
-            // dd($firebaseToken);
-        } else {
-            $firebaseToken = User::whereIn('outlet_id', json_decode($announcement->outlets))->where('fcm_token', "!=", "''")->pluck('fcm_token');
-            // dd($firebaseToken);
+        $announcement = Announcement::find($id);
+        if (!$announcement) {
+            return response()->json(['message' => 'Announcement not found'], 404);
         }
 
-        // dd($announcement);
-        // dd($firebaseToken);
-        // $fcmToken = User::where('')
-        // $exampleToken = ['fDj-XZmFRpw_hSNBW32Nf4:APA91bEp_cUN7zqF_o3KcwUWaoI6fPzBK0NC4aK9f9T4DyJ0s4AylGZOgGQlnZs7ZrM4s0jchkFrzrZTPInHP0x4mwrKzSH501SKAHCfTWBe9H1Lh5SSap9c53t5XZOfe9JLwxItMLdQ', 'dwXCMZiRccnYK75-CGHo4c:APA91bER-2BoTOoU7PXkgclYyXa_okSVOW5p_E8efLelqNEaAJw5UhTiJeJ04pPv9KRgxtYGftB78UrGdvTk93xdwpy4-koqBh98iN_0snRAOS-2cySyoU613V3NFyC68e5SGYL6p0RJ'];
-        // array_push($exampleToken);
-        $SERVER_API_KEY = env('FIREBASE_SERVER_API_KEY');
+        // Cek apakah ada user sebelum menjalankan job
+        $userExists = User::whereNotNull('fcm_token')->where('fcm_token', '!=', '')->exists();
+        if (!$userExists) {
+            return response()->json(['message' => 'Tidak ada token ditemukan'], 404);
+        }
 
-        $data = [
-            "registration_ids" => $firebaseToken,
-            "notification" => [
-                "title" => $announcement->title,
-                "body" => $announcement->description,
-                // "isScheduled" => true,
-                // "scheduledTime" => "2022-08-08 15:55:00"
-            ]
-        ];
-        $dataString = json_encode($data);
+        // Picu Job (Masuk ke antrian)
+        dispatch(new SendFcmNotificationJob($id));
 
-        $headers = [
-            'Authorization: key=' . $SERVER_API_KEY,
-            'Content-Type: application/json',
-        ];
-
-        $ch = curl_init();
-
-        curl_setopt($ch, CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send');
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $dataString);
-
-        $response = curl_exec($ch);
-
-        $announcement->status = 2;
-        $announcement->send_time = Carbon::now()->format("Y-m-d H:i:s");
-        $announcement->save();
-
-        // Return Success Message
         return response()->json([
             'title' => 'success',
-            'message' => 'Berhasil Mengirim!',
+            'message' => 'Proses pengiriman dimulai di latar belakang. Silakan cek berkala.',
             'id' => $announcement->id
         ]);
     }

@@ -1438,7 +1438,7 @@ class PoController extends Controller
     {
         return DB::transaction(function () use ($req) {
 
-            $quantityInBase = $req->quantity; // default as base quantity
+            $quantityInBase = $req->quantity;
             $unitPriceInBase = str_replace(['.', ','], ['', ''], $req->unit_price);
 
             // Jika pembelian menggunakan satuan konversi

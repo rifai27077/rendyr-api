@@ -46,7 +46,6 @@ class AlatWaHelper
             "message" => $message
         );
 
-        // Log::info("message", ['data' => $data]);
         $param_post = json_encode($data, JSON_PRETTY_PRINT);
         $post = curl_init("https://app.alatwa.com/api/send/message/text");
         curl_setopt($post, CURLOPT_HTTPHEADER, $header);

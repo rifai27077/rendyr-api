@@ -96,7 +96,6 @@ class PayrollController extends Controller
     {
         return DB::transaction(function () use ($req) {
             foreach ($req->employees as $employee) {
-                \Log::info($employee);
                 $salaryAmount = Employee::select('salary')->where('user_id', $employee['id'])->first()->salary ?? 0;
                 $payroll = new Payroll;
                 $payroll->outlet_id = $req->outlet_id;

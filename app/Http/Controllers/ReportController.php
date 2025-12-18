@@ -900,7 +900,6 @@ class ReportController extends Controller
             }
 
 
-            \Log::info('COGS', ['date_start' => $dateStart, 'date_end' => $dateEnd, 'date_type' => $req->date_type, 'data' => $data]);
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('supplier', function ($data) {
@@ -1380,7 +1379,6 @@ class ReportController extends Controller
     public function sellingOrder(Request $req)
     {
         // dd($req->all());
-        \Log::info('report selling order', ['req' => $req->all()]);
         try {
             // Query Data
             // Where Day Custom

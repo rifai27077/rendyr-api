@@ -192,19 +192,60 @@ class SaleOrderController extends Controller
                 $customer_id = $req->customer_id;
             }
 
-            // dd($inventory);
+            $quantityInBase = $req->quantity;
+            $unitPriceInBase = str_replace(['.', ','], ['', ''], $inventory->unit_price ?? 0);
+
+            // Jika pembelian menggunakan satuan konversi
+            if ($req->has('product_material_unit_id') && $req->filled('product_material_unit_id')) {
+                $productMaterialUnit = ProductMaterialUnit::find($req->product_material_unit_id);
+
+                if ($productMaterialUnit) {
+                    // Jika satuan konversi lebih kecil dari satuan dasar
+                    if ($productMaterialUnit->is_smaller == 1) {
+                        // contoh: 1 pack = 1000 gr, beli 5 gr → 5 / 1000 = 0.005 pack
+                        $quantityInBase = $req->quantity / $productMaterialUnit->conversion_value;
+                        $unitPriceInBase = $unitPriceInBase * $productMaterialUnit->conversion_value;
+                    } else {
+                        // contoh: 1 karton = 12 pack, beli 2 karton → 2 * 12 = 24 pack
+                        $quantityInBase = $req->quantity * $productMaterialUnit->conversion_value;
+                        $unitPriceInBase = $unitPriceInBase / $productMaterialUnit->conversion_value;
+                    }
+                }
+            }
+
+            $totalAmountInBase = $quantityInBase * $unitPriceInBase;
+
+
+            if ($quantityInBase > $inventory->quantity) {
+                if ($req->has('product_material_unit_id') && $req->filled('product_material_unit_id')) {
+                    $remaining_stock_txt = $productMaterialUnit->converted_stock  . ' ' . $productMaterialUnit->uom->name ?? '';
+                } else {
+                    $remaining_stock_txt = $quantityInBase . ' ' . $inventory->productMaterial->uom->name ?? '';
+                }
+                return response()->json([
+                    'title' => 'warning',
+                    'message' => 'Stok bahan baku tidak cukup, sisa stok: ' . $remaining_stock_txt
+                ]);
+            }
+
+
+
             $so = new SaleOrder;
             $so->outlet_id = $req->outlet_id;
             $so->customer_id = $customer_id;
             $so->product_material_id = $req->product_material_id;
             $so->so_date = $req->so_date;
             $so->so_number = $req->has('so_number') ? $req->so_number : '';
-            $so->quantity = $req->quantity;
+            $so->quantity = $quantityInBase;
             $so->unit_price = $inventory->unit_price ?? 0;
-            $so->total_amount = ($so->unit_price * $req->quantity);
+            // $so->total_amount = ($so->unit_price * $req->quantity);
+            $so->total_amount = $totalAmountInBase;
             $so->description = $req->has('description') ? $req->description : '';
             $so->save();
             StockJournalHelper::storeFromSo($so);
+
+            UomConversionHelper::updateConvertedStock($req->product_material_id);
+
             // Return Success Message
             return response()->json([
                 'title' => 'success',

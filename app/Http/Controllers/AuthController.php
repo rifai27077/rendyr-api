@@ -31,7 +31,6 @@ class AuthController extends Controller
 
     public function newRegister(NewRegisterRequest $req)
     {
-        \Log::info('Access Mobile: ', ['request' => $req->all()]);
         $user = User::where('email', $req->email)->first();
         if ($user)
             return response()->json([
@@ -59,7 +58,6 @@ class AuthController extends Controller
             'remoteip' => $req->ip(),
         ])->json();
 
-        \Log::info('RECAPTCHA: ', ['response' => $google, 'request_ip' => $req->ip(), 'captcha_secret' => config('app.recaptcha.secret'), 'captcha_token' => $captchaToken]);
 
         $ok = ($google['success'] ?? false) === true;
         $score = (float) ($google['score'] ?? 0);

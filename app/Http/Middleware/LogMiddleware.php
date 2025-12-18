@@ -24,7 +24,6 @@ class LogMiddleware
         $executionTime = round($endTime - $startTime, 3);
         $data['time_taken'] = "{$executionTime} ms";
         $message = str_replace('API-REQUEST/', '_', trim($request->getPathInfo(), '/'));
-        Log::info($message, $data);
         return $response;
     }
 }

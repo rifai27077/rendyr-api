@@ -627,7 +627,6 @@ class CashierHelper
             }
         }
 
-        \Log::info('error dimana');
         // point reward for membership
         if ($pointReward && $customerId != 1) {
             $membership = Membership::where('customer_id', $customerId)->first();

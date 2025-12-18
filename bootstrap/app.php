@@ -67,6 +67,7 @@ $app->configure('auth');
 $app->configure('cors');
 $app->configure('filesystems');
 $app->configure('mail');
+$app->configure('firebase');
 
 /*
 |--------------------------------------------------------------------------
@@ -115,6 +116,7 @@ $app->register(SimpleSoftwareIO\QrCode\QrCodeServiceProvider::class);
 $app->register(Illuminate\Mail\MailServiceProvider::class);
 $app->register(\Intervention\Image\ImageServiceProvider::class);
 $app->register('Yajra\DataTables\DataTablesServiceProvider');
+$app->register(Kreait\Laravel\Firebase\ServiceProvider::class);
 
 Dusterio\LumenPassport\LumenPassport::routes($app->router, ['prefix' => 'oauth']);
 
@@ -126,6 +128,9 @@ $app->alias('mailer', Illuminate\Contracts\Mail\MailQueue::class);
 $app->alias('Image', \Intervention\Image\Facades\Image::class);
 $app->alias('QrCode', SimpleSoftwareIO\QrCode\Facades\QrCode::class);
 class_alias('Yajra\DataTables\DataTables', 'DataTables');
+if (!class_exists('Firebase')) {
+    class_alias(Kreait\Laravel\Firebase\Facades\Firebase::class, 'Firebase');
+}
 $app->make('queue');
 
 /*
