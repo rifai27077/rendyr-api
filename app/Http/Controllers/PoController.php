@@ -1459,7 +1459,10 @@ class PoController extends Controller
                 }
             }
 
-            $totalAmountInBase = $quantityInBase * $unitPriceInBase;
+            // $totalAmountInBase = $quantityInBase * $unitPriceInBase;
+            \Log::info('quantityInBase: ' . $quantityInBase);
+            \Log::info('unitPriceInBase: ' . $unitPriceInBase);
+            $totalAmountInBase = (float) $quantityInBase * (float) $unitPriceInBase;
 
             // store po
             $po = new Po;

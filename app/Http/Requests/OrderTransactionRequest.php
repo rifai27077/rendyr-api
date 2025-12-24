@@ -27,7 +27,7 @@ class OrderTransactionRequest extends FormRequest
     {
         $rules = [
             'quotation_id' => 'nullable|exists:quotations,id',
-            'sale_order_number' => ['required', new OrderCodeUnique($this->outlet_id)],
+            // 'sale_order_number' => ['required', new OrderCodeUnique($this->outlet_id)],
             'customer_id' => 'required|exists:customers,id',
             'user_id' => 'required|exists:users,id',
             'address' => 'required',

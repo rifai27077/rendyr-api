@@ -31,13 +31,11 @@ class OutletPin implements Rule
     public function passes($attribute, $value)
     {
         $outletPin = Outlet::whereId($this->outletId)->first()->outlet_pin;
-        return true;
         if (Crypt::decrypt($outletPin) == $value) {
             return true;
         } else {
             return false;
         }
-
     }
 
     /**

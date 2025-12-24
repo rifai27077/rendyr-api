@@ -220,15 +220,13 @@ class SaleOrderController extends Controller
                 if ($req->has('product_material_unit_id') && $req->filled('product_material_unit_id')) {
                     $remaining_stock_txt = $productMaterialUnit->converted_stock  . ' ' . $productMaterialUnit->uom->name ?? '';
                 } else {
-                    $remaining_stock_txt = $quantityInBase . ' ' . $inventory->productMaterial->uom->name ?? '';
+                    $remaining_stock_txt = $inventory->quantity . ' ' . $inventory->productMaterial->uom->name ?? '';
                 }
                 return response()->json([
                     'title' => 'warning',
                     'message' => 'Stok bahan baku tidak cukup, sisa stok: ' . $remaining_stock_txt
                 ]);
             }
-
-
 
             $so = new SaleOrder;
             $so->outlet_id = $req->outlet_id;

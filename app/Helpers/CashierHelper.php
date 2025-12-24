@@ -369,130 +369,163 @@ class CashierHelper
 
     // Mengurangi Stock di Inventori
     public static function countStock($item)
-{
-    if ($item['is_bundle'] == 0) {
-        $product = Product::with([
-            'productXProductMaterials' => function ($q) {
-                $q->withTrashed()
-                  ->with(['productMaterial.inventory', 'productMaterialUnit'])
-                  ->orderBy('id', 'asc');
-            },
-            'mainProductMaterial'
-        ])->find($item['product_id']);
-
-        if (!$product) return;
-
-        // Tentukan bahan yang akan dikurangi
-        if ($product->is_retail == 1 || $product->is_automatic_stock == 1) {
-            $datas = $product->productXProductMaterials;
-        } else {
-            $datas = collect([$product->mainProductMaterial])->filter();
-        }
-
-        $productMaterialIds = [];
-
-        foreach ($datas as $data) {
-            $requiredQty = ($data->quantity ?: 0) * $item['quantity'];
-            $productMaterial = $data->productMaterial;
-            if (!$productMaterial) continue;
-
-            $inventoryQty = optional($productMaterial->inventory)->quantity ?? 0;
-
-            // Ambil unit konversi
-            $pmu = $data->productMaterialUnit;
-
-            if ($pmu) {
-                // Konversi stok ke satuan resep (efektif)
-                $effectiveInventory = ($pmu->is_smaller == 1)
-                    ? $inventoryQty * $pmu->conversion_value
-                    : ($pmu->conversion_value != 0 ? $inventoryQty / $pmu->conversion_value : 0);
-
-                // Hitung stok yang sudah dialokasikan (produk manual)
-                $allocatedManual = ProductStockMovement::where('product_id', $productMaterial->id)
-                    ->where('type', 'consume_material')
-                    ->whereHas('product', fn($q) => $q->where('is_automatic_stock', 0))
-                    ->sum('quantity');
-
-                // Hitung stok yang sudah dialokasikan (produk otomatis lain)
-                $allocatedAuto = ProductStockMovement::where('product_id', $productMaterial->id)
-                    ->where('type', 'consume_material')
-                    ->whereHas('product', fn($q) => $q->where('is_automatic_stock', 1)->where('id', '!=', $product->id))
-                    ->sum('quantity');
-
-                $totalAllocated = $allocatedManual + $allocatedAuto;
-
-                $effectiveQty = max($effectiveInventory - $totalAllocated, 0);
-
-                
-                $requiredBaseQty = ($pmu->is_smaller == 1)
-                    ? $requiredQty / $pmu->conversion_value
-                    : $requiredQty * $pmu->conversion_value;
-
-                $newStock = max($inventoryQty - $requiredBaseQty, 0);
-
-                if ($product->maintain_stock == 1) {
-                    $productMaterial->inventory()->update(['quantity' => $newStock]);
+    {
+        $outletId = auth()->user()->outlet_id;
+        if ($item['is_bundle'] == 0) {
+            // $product = Product::with([
+            //     'productXProductMaterials' => function ($q) {
+            //         $q->withTrashed()
+            //             ->with(['productMaterial.inventory', 'productMaterialUnit'])
+            //             ->orderBy('id', 'asc');
+            //     },
+            //     'mainProductMaterial'
+            // ])->find($item['product_id']);
+            $product = Product::with([
+                'productXProductMaterials' => function ($q) use ($outletId) {
+                    $q->withTrashed()
+                        ->with([
+                            'productMaterial.inventory' => function ($query) use ($outletId) {
+                                // Sebutkan nama tabelnya secara eksplisit: inventories.outlet_id
+                                $query->where('inventories.outlet_id', $outletId);
+                            },
+                            'productMaterialUnit'
+                        ])
+                        ->orderBy('id', 'asc');
+                },
+                'mainProductMaterial.inventory' => function ($query) use ($outletId) {
+                    // Lakukan hal yang sama di sini
+                    $query->where('inventories.outlet_id', $outletId);
                 }
+            ])->find($item['product_id']);
 
-                // Update converted stock
-                $convertedQty = ($pmu->is_smaller == 1)
-                    ? $newStock * $pmu->conversion_value
-                    : ($pmu->conversion_value != 0 ? $newStock / $pmu->conversion_value : 0);
-                $pmu->update(['converted_stock' => $convertedQty]);
+            if (!$product) return;
 
+            // Tentukan bahan yang akan dikurangi
+            if ($product->is_retail == 1 || $product->is_automatic_stock == 1) {
+                $datas = $product->productXProductMaterials;
             } else {
-                // Tanpa unit konversi
-                $newStock = max($inventoryQty - $requiredQty, 0);
-                if ($product->maintain_stock == 1) {
-                    $productMaterial->inventory()->update(['quantity' => $newStock]);
-                }
+                $datas = collect([$product->mainProductMaterial])->filter();
             }
 
-            $productMaterialIds[] = $productMaterial->id;
-        }
+            $productMaterialIds = [];
 
-        // Update semua converted_stock
-        foreach (array_unique($productMaterialIds) as $pmid) {
-            UomConversionHelper::updateConvertedStock($pmid);
-        }
+            foreach ($datas as $data) {
+                $requiredQty = ($data->quantity ?: 0) * $item['quantity'];
+                $productMaterial = $data->productMaterial;
+                if (!$productMaterial) continue;
 
-    } elseif ($item['is_bundle'] == 1) {
-        $product = Product::find($item['product_id']);
-        foreach ($product->parentProductBundle as $bundle) {
-            foreach ($bundle->contentProduct->productXProductMaterials ?? [] as $data) {
-                $inventoryQty = optional($data->productMaterial->inventory)->quantity ?? 0;
+                $inventoryQty = optional($productMaterial->inventory)->quantity ?? 0;
+
+                // Ambil unit konversi
                 $pmu = $data->productMaterialUnit;
 
-                $requiredQty = ($data->quantity * $bundle->quantity) * $item['quantity'];
-
                 if ($pmu) {
+                    // Konversi stok ke satuan resep (efektif)
+                    $effectiveInventory = ($pmu->is_smaller == 1)
+                        ? $inventoryQty * $pmu->conversion_value
+                        : ($pmu->conversion_value != 0 ? $inventoryQty / $pmu->conversion_value : 0);
+
+                    // // Hitung stok yang sudah dialokasikan (produk manual)
+                    // $allocatedManual = ProductStockMovement::where('product_id', $productMaterial->id)
+                    //     ->where('type', 'consume_material')
+                    //     ->whereHas('product', fn($q) => $q->where('is_automatic_stock', 0))
+                    //     ->sum('quantity');
+
+                    // // Hitung stok yang sudah dialokasikan (produk otomatis lain)
+                    // $allocatedAuto = ProductStockMovement::where('product_id', $productMaterial->id)
+                    //     ->where('type', 'consume_material')
+                    //     ->whereHas('product', fn($q) => $q->where('is_automatic_stock', 1)->where('id', '!=', $product->id))
+                    //     ->sum('quantity');
+
+                    // Hitung stok yang sudah dialokasikan (produk manual)
+                    $allocatedManual = ProductStockMovement::where('product_id', $productMaterial->id)
+                        ->where('outlet_id', $outletId)
+                        ->where('type', 'consume_material')
+                        ->whereHas('product', function ($q) {
+                            $q->where('is_automatic_stock', 0);
+                        })
+                        ->sum('quantity');
+
+                    // Hitung stok yang sudah dialokasikan (produk otomatis lain)
+                    $allocatedAuto = ProductStockMovement::where('product_id', $productMaterial->id)
+                        ->where('outlet_id', $outletId)
+                        ->where('type', 'consume_material')
+                        ->whereHas('product', function ($q) use ($product) {
+                            $q->where('is_automatic_stock', 1)
+                                ->where('id', '!=', $product->id);
+                        })
+                        ->sum('quantity');
+
+                    $totalAllocated = $allocatedManual + $allocatedAuto;
+
+                    $effectiveQty = max($effectiveInventory - $totalAllocated, 0);
+
+
                     $requiredBaseQty = ($pmu->is_smaller == 1)
                         ? $requiredQty / $pmu->conversion_value
                         : $requiredQty * $pmu->conversion_value;
 
                     $newStock = max($inventoryQty - $requiredBaseQty, 0);
 
-                    if ($data->product->maintain_stock == 1) {
-                        $data->productMaterial->inventory()->update(['quantity' => $newStock]);
+                    if ($product->maintain_stock == 1) {
+                        $productMaterial->inventory()->where('outlet_id', $outletId)->update(['quantity' => $newStock]);
                     }
 
+                    // Update converted stock
                     $convertedQty = ($pmu->is_smaller == 1)
                         ? $newStock * $pmu->conversion_value
                         : ($pmu->conversion_value != 0 ? $newStock / $pmu->conversion_value : 0);
-
                     $pmu->update(['converted_stock' => $convertedQty]);
                 } else {
+                    // Tanpa unit konversi
                     $newStock = max($inventoryQty - $requiredQty, 0);
-                    if ($data->product->maintain_stock == 1) {
-                        $data->productMaterial->inventory()->update(['quantity' => $newStock]);
+                    if ($product->maintain_stock == 1) {
+                        $productMaterial->inventory()->where('outlet_id', $outletId)->update(['quantity' => $newStock]);
+                    }
+                }
+
+                $productMaterialIds[] = $productMaterial->id;
+            }
+
+            // Update semua converted_stock
+            foreach (array_unique($productMaterialIds) as $pmid) {
+                UomConversionHelper::updateConvertedStock($pmid);
+            }
+        } elseif ($item['is_bundle'] == 1) {
+            $product = Product::find($item['product_id']);
+            foreach ($product->parentProductBundle as $bundle) {
+                foreach ($bundle->contentProduct->productXProductMaterials ?? [] as $data) {
+                    $inventoryQty = optional($data->productMaterial->inventory)->quantity ?? 0;
+                    $pmu = $data->productMaterialUnit;
+
+                    $requiredQty = ($data->quantity * $bundle->quantity) * $item['quantity'];
+
+                    if ($pmu) {
+                        $requiredBaseQty = ($pmu->is_smaller == 1)
+                            ? $requiredQty / $pmu->conversion_value
+                            : $requiredQty * $pmu->conversion_value;
+
+                        $newStock = max($inventoryQty - $requiredBaseQty, 0);
+
+                        if ($data->product->maintain_stock == 1) {
+                            $data->productMaterial->inventory()->update(['quantity' => $newStock]);
+                        }
+
+                        $convertedQty = ($pmu->is_smaller == 1)
+                            ? $newStock * $pmu->conversion_value
+                            : ($pmu->conversion_value != 0 ? $newStock / $pmu->conversion_value : 0);
+
+                        $pmu->update(['converted_stock' => $convertedQty]);
+                    } else {
+                        $newStock = max($inventoryQty - $requiredQty, 0);
+                        if ($data->product->maintain_stock == 1) {
+                            $data->productMaterial->inventory()->update(['quantity' => $newStock]);
+                        }
                     }
                 }
             }
         }
     }
-}
-
-
     // Void Order Stok Re-count
     public static function restoreStock($orderDetail)
     {

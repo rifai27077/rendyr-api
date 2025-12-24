@@ -1056,7 +1056,7 @@ class ProductController extends Controller
                     ->get()
                     ->sortBy('id');
             });
-            
+
             return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
                 foreach ($rows as $row) {
                     $isMaintainStock   = (isset($row['aktifkan_atur_stok']) && strtolower($row['aktifkan_atur_stok']) === "ya") ? 1 : 0;
@@ -1385,6 +1385,9 @@ class ProductController extends Controller
             })
             ->addColumn('has_recipe', function (Product $data) {
                 return $data->getDefaultMaterialCount() == 0 && $data->productXProductMaterials->count() != 0;
+            })
+            ->filterColumn('stock', function ($query, $keyword) {
+                // Skip searching untuk stock
             })
             ->make(true);
     }

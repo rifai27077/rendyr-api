@@ -33,8 +33,12 @@ class QuantityIsDecimal implements Rule
         if ($quantityMod !== 0.00) {
             $productMaterial = ProductMaterial::find($this->productMaterialId);
             if ($productMaterial) {
-                $isAllowDecimal = $productMaterial->productThroughProductXProductMaterial->allow_quote_quantity;
-                return $isAllowDecimal == 1 ? true : false;
+                if ($productMaterial->is_retail == 0) {
+                    return true;
+                } else {
+                    $isAllowDecimal = $productMaterial->productThroughProductXProductMaterial->allow_quote_quantity;
+                    return $isAllowDecimal == 1 ? true : false;
+                }
             }
         } else {
             return true;
@@ -50,5 +54,4 @@ class QuantityIsDecimal implements Rule
     {
         return 'Produk ini tidak mendukung transaksi dengan kuantitas decimal / koma';
     }
-
 }

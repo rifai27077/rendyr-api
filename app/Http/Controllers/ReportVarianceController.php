@@ -678,6 +678,7 @@ class ReportVarianceController extends Controller
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->Join('payments', 'payments.order_id', '=', 'orders.id')
+                ->orderBy('orders.transaction_date', 'DESC')
                 ->get();
 
             for ($a = 0; $a < count($data); $a++) {
