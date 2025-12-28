@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\Constant;
+use App\Helpers\UomConversionHelper;
 use App\Http\Requests\StockJournalRequest;
 use App\Http\Requests\StockJournalUpdatePriceRequest;
 use App\Models\Inventory;
@@ -23,7 +24,8 @@ class StockJournalController extends Controller
             if (!$data)
                 return response()->make('', 204);
             $totalPrice = str_replace(['.', ','], ['', ''], $req->total_price);
-            $data->quantity = $req->quantity;
+            // $data->quantity = $req->quantity;
+            $data->quantity = str_replace(',', '.', str_replace('.', '', $req->quantity));
             $data->description = $req->description;
             if ($req->source_ref == Constant::$REF_STOCK_IN) {
                 // update stock journal                
@@ -84,6 +86,9 @@ class StockJournalController extends Controller
                 }
             }
             $data->save();
+
+            UomConversionHelper::updateConvertedStock($data->product_material_id);
+
             // response
             return response()->json([
                 'title' => 'success',

@@ -22,7 +22,6 @@ class UomConversionHelper
             return;
         }
 
-
         $baseStock = $inventory->quantity ?? 0;
 
         // Ambil semua unit konversi dari bahan ini
