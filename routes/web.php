@@ -76,7 +76,7 @@ $api->version('v1', function ($api) {
 
             // resetoutletpincontroller
             $api->post('/reset-outlet-pin/verification-code', 'ResetOutletPinController@sendResetOutletPinEmail');
-            $api->post('/reset-outlet-pin', 'ResetOutletPinController@resetOutletPin');
+            // $api->post('/reset-outlet-pin', 'ResetOutletPinController@resetOutletPin');
 
             // bankcontroller
             $api->get('/banks', 'BankController@index');
@@ -1412,6 +1412,8 @@ $api->version('v1', function ($api) {
         $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
         $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
         $api->get('/test/send-wa-after-invoice-paid/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterInvoicePaid');
+
+        $api->post('/reset-outlet-pin', 'ResetOutletPinController@resetOutletPin');
 
         // get base64 encoded kasair logo
         $api->get('/base64-kasair-logo', function () {
