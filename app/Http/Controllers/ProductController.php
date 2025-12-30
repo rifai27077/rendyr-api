@@ -739,6 +739,7 @@ class ProductController extends Controller
                 })
                 ->orderBy('name')
                 ->get();
+            \Log::info("sampai sebelum $ productCategories");
             $productCategoryIds = DB::transaction(function () use ($findCategories, $categories, $req) {
                 // insert categories
                 $newCategories = [];
@@ -771,6 +772,7 @@ class ProductController extends Controller
                     ->get()
                     ->sortBy('id');
             });
+            \Log::info("sampai sebelum return DB transaction");
             return DB::transaction(function () use ($rows, $findCategories, $productCategoryIds, $findUoms, $req) {
                 $newProducts = [];
                 foreach ($rows as $row) {
@@ -795,6 +797,7 @@ class ProductController extends Controller
                     $uom = $findUoms->first(function ($item) use ($row) {
                         return ($item['name'] == $row['satuan'] || $item['description'] == $row['satuan']);
                     });
+                    \Log::info("sampai sebelum return array push newproducts");
                     array_push($newProducts, [
                         'name' => $row['nama'],
                         'outlet_id' => $req->outlet_id,
@@ -818,6 +821,7 @@ class ProductController extends Controller
                         'updated_at' => Carbon::now()
                     ]);
                 }
+                \Log::info("sampai sebelum product simple insert");
                 // insert products
                 ProductSimple::insert($newProducts);
                 $productIds = ProductSimple::select('id', 'name', 'uom_id')
@@ -829,6 +833,7 @@ class ProductController extends Controller
                     ->sortBy('id');
                 $productIds = array_values($productIds->toArray());
                 $newMaterials = [];
+                \Log::info("sampai sebelum foreach materials");
                 foreach ($rows as $index => $row) {
                     array_push($newMaterials, [
                         'outlet_id' => $req->outlet_id,
@@ -842,6 +847,7 @@ class ProductController extends Controller
                         'updated_at' => Carbon::now()
                     ]);
                 }
+                \Log::info("sampai sebelum insert materials");
                 // insert product_materials
                 ProductMaterial::insert($newMaterials);
                 $productMaterialIds = ProductMaterial::select('id', 'name')
@@ -851,8 +857,10 @@ class ProductController extends Controller
                     ->lockForUpdate()
                     ->get()
                     ->sortBy('id');
+                \Log::info("get product materials ids");
                 $productMaterialIds = array_values($productMaterialIds->toArray());
                 $newInventories = [];
+                \Log::info("sampai sebeleum foreach inventories");
                 foreach ($rows as $index => $row) {
                     $sanitizedHpp = array_key_exists('hpp', $row) ? preg_replace('/[^0-9]/', '', $row['hpp']) : '';
                     if ($sanitizedHpp == '') $sanitizedHpp = 0;
@@ -865,6 +873,7 @@ class ProductController extends Controller
                         'updated_at' => Carbon::now()
                     ]);
                 }
+                \Log::info("sampai sebeleum insert inventories");
                 // insert inventories
                 Inventory::insert($newInventories);
                 $inventoryIds = Inventory::select('id', 'unit_price')
@@ -886,7 +895,7 @@ class ProductController extends Controller
                     ]);
                 }
                 ProductXProductMaterial::insert($newProductXProductMaterial);
-
+                \Log::info("sampai new po");
                 $newPo = [];
                 foreach ($rows as $index2 => $row) {
                     if (array_key_exists('aktifkan_atur_stok', $row) && $row['aktifkan_atur_stok'] == "ya" && array_key_exists('quantity', $row) && $row['quantity'] != '') {
@@ -910,23 +919,49 @@ class ProductController extends Controller
                     }
                 }
 
+                \Log::info("sampai sebelum insert po");
                 if (count($newPo) > 0) {
                     Po::insert($newPo);
-                    $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')->where('outlet_id', $req->outlet_id)
+                    // $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')->where('outlet_id', $req->outlet_id)
+                    //     ->orderBy('id', 'desc')
+                    //     ->limit(count($rows))
+                    //     ->lockForUpdate()
+                    //     ->get()
+                    //     ->sortBy('id');
+                    $poIds = Po::select('id', 'product_material_id', 'quantity', 'unit_price')
+                        ->where('outlet_id', $req->outlet_id)
                         ->orderBy('id', 'desc')
                         ->limit(count($rows))
                         ->lockForUpdate()
                         ->get()
-                        ->sortBy('id');
+                        ->sortBy('id')
+                        ->values();
+                    \Log::info("sampai setelah poids", ['poIds' => $poIds]);
                     $newStockJournal = [];
-                    foreach ($rows as $index => $row) {
+                    // foreach ($rows as $index => $row) {
+                    //     \Log::info("sampai sebelum push stock journal", ['index' => $index]);
+                    //     array_push($newStockJournal, [
+                    //         'outlet_id' => $req->outlet_id,
+                    //         'product_material_id' => $poIds[$index]['product_material_id'],
+                    //         'source_ref' => 0,
+                    //         'reference_id' => $poIds[$index]['id'],
+                    //         'quantity' => $poIds[$index]['quantity'],
+                    //         'unit_price' => $poIds[$index]['unit_price'],
+                    //         'description' => 'Pembelian',
+                    //         'in_out' => 0,
+                    //         'transaction_date' => Carbon::now(),
+                    //         'created_at' => Carbon::now(),
+                    //         'updated_at' => Carbon::now()
+                    //     ]);
+                    // }
+                    foreach ($poIds as $po) { // Loop poIds saja yang sudah pasti ada
                         array_push($newStockJournal, [
                             'outlet_id' => $req->outlet_id,
-                            'product_material_id' => $poIds[$index]['product_material_id'],
+                            'product_material_id' => $po->product_material_id,
                             'source_ref' => 0,
-                            'reference_id' => $poIds[$index]['id'],
-                            'quantity' => $poIds[$index]['quantity'],
-                            'unit_price' => $poIds[$index]['unit_price'],
+                            'reference_id' => $po->id,
+                            'quantity' => $po->quantity,
+                            'unit_price' => $po->unit_price,
                             'description' => 'Pembelian',
                             'in_out' => 0,
                             'transaction_date' => Carbon::now(),
@@ -934,6 +969,7 @@ class ProductController extends Controller
                             'updated_at' => Carbon::now()
                         ]);
                     }
+                    \Log::info("sampai sebelum insert stock journal");
                     // Insert Stock Journal
                     $newStockJournal = StockJournal::insert($newStockJournal);
                 }
