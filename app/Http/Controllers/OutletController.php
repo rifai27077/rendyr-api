@@ -383,34 +383,38 @@ class OutletController extends Controller
             if ($req->has('print_report') && $req->print_report == 1) {
                 $reportData = SellingReportHelper::getClosingReport($id, $savedReport);
             }
+            // if ($req->has('send_report') && $req->send_report == 1) {
+            //     $order = SellingReportHelper::getTodaySelling($outlet->id);
+            //     // get owner email
+            //     $firstOutlet = $outlet->company->firstOutlet();
+            //     $owner = User::where([
+            //         ['outlet_id', $firstOutlet->id],
+            //     ])->whereHas('userXRole', function (Builder $query) {
+            //         $query->where('role_id', Constant::$ROLE_OWNER);
+            //     })->orderBy('created_at', 'ASC')->limit(1)->first();
+            //     try {
+            //         Mail::to($owner->email)->send(new DailyReportEmail([
+            //             'outlet_name' => $outlet->name,
+            //             'orders' => $order,
+            //             'summary' => $order->sum('final_amount'),
+            //             'kasair_logo' => env('KASAIR_LOGO')
+            //         ]));
+
+            //         if (count(Mail::failures()) > 0) {
+            //             \Log::error('Email gagal dikirim ke: ' . $owner->email, Mail::failures());
+            //         } else {
+            //         }
+            //     } catch (\Exception $e) {
+            //         \Log::error('Gagal mengirim email. ke ' .  $owner->email . ' Error: ' . $e->getMessage());
+            //     }
+
+            //     $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
+            // } else {
+            //     $message = 'Outlet Berhasil Di Tutup';
+            // }
             if ($req->has('send_report') && $req->send_report == 1) {
-                $order = SellingReportHelper::getTodaySelling($outlet->id);
-                // get owner email
-                $firstOutlet = $outlet->company->firstOutlet();
-                $owner = User::where([
-                    ['outlet_id', $firstOutlet->id],
-                ])->whereHas('userXRole', function (Builder $query) {
-                    $query->where('role_id', Constant::$ROLE_OWNER);
-                })->orderBy('created_at', 'ASC')->limit(1)->first();
-                try {
-                    Mail::to($owner->email)->send(new DailyReportEmail([
-                        'outlet_name' => $outlet->name,
-                        'orders' => $order,
-                        'summary' => $order->sum('final_amount'),
-                        'kasair_logo' => env('KASAIR_LOGO')
-                    ]));
-
-                    if (count(Mail::failures()) > 0) {
-                        \Log::error('Email gagal dikirim ke: ' . $owner->email, Mail::failures());
-                    } else {
-                    }
-                } catch (\Exception $e) {
-                    \Log::error('Gagal mengirim email. ke ' .  $owner->email . ' Error: ' . $e->getMessage());
-                }
-
-                $message = 'Outlet Berhasil Di Tutup, Laporan Penjualan Hari Ini Sudah Dikirim Ke Email Anda';
-            } else {
-                $message = 'Outlet Berhasil Di Tutup';
+                dispatch(new \App\Jobs\SendDailyReportEmailJob($outlet->id));
+                $message = 'Outlet Berhasil Di Tutup, Laporan akan segera dikirim ke email Anda';
             }
         }
         // response
@@ -454,8 +458,7 @@ class OutletController extends Controller
 
                 if (count(Mail::failures()) > 0) {
                     \Log::error('Email gagal dikirim ke: ' . $owner->email, Mail::failures());
-                } else {
-                }
+                } else { }
             } catch (\Exception $e) {
                 \Log::error('Gagal mengirim email. ke ' .  $owner->email . ' Error: ' . $e->getMessage());
             }

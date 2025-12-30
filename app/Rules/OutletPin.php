@@ -36,6 +36,7 @@ class OutletPin implements Rule
         } else {
             return false;
         }
+        // return true;
     }
 
     /**
@@ -45,6 +46,6 @@ class OutletPin implements Rule
      */
     public function message()
     {
-        return 'Password Outlet Tidak Sesuai';
+        return 'Pin Outlet Tidak Sesuai';
     }
 }
