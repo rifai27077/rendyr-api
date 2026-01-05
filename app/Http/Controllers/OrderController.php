@@ -224,6 +224,11 @@ class OrderController extends Controller
         $data = $data->orderBy('workstate_id', 'ASC')
             ->orderBy('created_at', 'DESC')->get();
         $data->transform(function ($item) {
+
+            if ($item->payment) {
+                $item->payment->payment_code = $item->code;
+            }
+
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
             $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
             $item['customer_address'] = $item->customer_id == 1 ? '-' : $item->customer->address ?? '';
