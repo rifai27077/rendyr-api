@@ -91,6 +91,9 @@ class OrderController extends Controller
             ->editColumn('transaction_date', function ($data) {
                 return date('d-m-Y H:i', strtotime($data->transaction_date));
             })
+            ->editColumn('payment.payment_code', function ($data) {
+                return $data->code;
+            })
             ->addColumn('printer', function ($data) {
                 $arr = [];
                 foreach ($data->orderDetails as $value) {
