@@ -252,6 +252,9 @@ class CashierController extends Controller
             $order->payment;
             $order->orderDetails;
             $order->customer_phone = $order->customer->phone ?? '-';
+            if($order->payment){
+                $order->payment->payment_code = $order->code;
+            }
             // response
             return response()->json([
                 'title' => 'success',
