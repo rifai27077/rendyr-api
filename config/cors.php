@@ -36,7 +36,7 @@ return [
         env('CORS'),
         env('CORS_SELF_SERVICE'),
         'https://payment.wellmagic.id',
-        'http://localhost:8001',
+        // 'http://localhost:8001',
     ],
 
     /*
