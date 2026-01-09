@@ -35,6 +35,11 @@ class Company extends Model
         return $this->hasMany(Outlet::class);
     }
 
+    public function billings()
+    {
+        return $this->hasMany(Billing::class);
+    }
+
     public function firstOutlet()
     {
         return $this->hasMany(Outlet::class)->orderBy('created_at', 'ASC')->first();

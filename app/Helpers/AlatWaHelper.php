@@ -33,14 +33,15 @@ class AlatWaHelper
         curl_close($post);
     }
 
-    public static function sendMessage($phone, $message)
+    public static function sendMessage($phone, $message, $device_id = null)
     {
+        $device = $device_id != null ? $device_id : env("ALATWA_DEVICE");
         $header = array(
             "Content-Type: application/json",
             "Authorization: " . env("ALATWA_API_KEY")
         );
         $data = array(
-            "device" => env("ALATWA_DEVICE"),
+            "device" => $device,
             "type" => "text",
             "phone" => $phone,
             "message" => $message

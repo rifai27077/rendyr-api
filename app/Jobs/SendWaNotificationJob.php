@@ -14,14 +14,16 @@ class SendWaNotificationJob implements ShouldQueue
 
     protected $phone;
     protected $message;
+    protected $device_id = null;
 
     /**
      * Create a new job instance.
      */
-    public function __construct($phone, $message)
+    public function __construct($phone, $message, $device_id = null)
     {
         $this->phone   = $phone;
         $this->message = $message;
+        $this->device_id = $device_id;
     }
 
     /**
@@ -29,6 +31,6 @@ class SendWaNotificationJob implements ShouldQueue
      */
     public function handle(): void
     {
-        AlatWaHelper::sendMessage($this->phone, $this->message);
+        AlatWaHelper::sendMessage($this->phone, $this->message, $this->device_id);
     }
 }

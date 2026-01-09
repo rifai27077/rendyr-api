@@ -41,7 +41,7 @@ class SendWaNotificationCommand extends Command
             $rand = rand(2, 4);
             $delaySeconds = ($index * 60 * $rand) + rand(100, 200);
             $delay = Carbon::now()->addSeconds($delaySeconds);
-            dispatch((new SendWaNotificationJob($outlet->phone, $message))->delay($delay));
+            dispatch((new SendWaNotificationJob($outlet->phone, $message))->delay($delay))->onQueue('expired-wa');
 
             $index++;
         }
