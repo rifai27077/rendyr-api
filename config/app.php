@@ -133,4 +133,8 @@ return [
         'site' => env('RECAPTCHA_SITE_KEY'),
         'secret' => env('RECAPTCHA_SECRET'),
     ],
+
+    'alat_wa' => [
+        'device_2' => env('ALATWA_DEVICE_2', '6285173180492'),
+    ]
 ];

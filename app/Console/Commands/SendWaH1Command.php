@@ -18,7 +18,8 @@ class SendWaH1Command extends Command
     {
         $today = Carbon::today();
 
-        $targetDate = $today->copy()->toDateString();
+        // $targetDate = $today->copy()->toDateString();
+        $targetDate = $today->copy()->subDays(1)->toDateString();
 
         $outlets = Outlet::whereHas('billings', function ($q) use ($targetDate) {
             $q->where('workstate_id', 14)
@@ -38,15 +39,14 @@ class SendWaH1Command extends Command
         foreach ($outlets as $outlet) {
 
             $message = "Halo Kak! 👋\n\n" .
-                "Saya Shabina dari Tim Quality Control Kasair POS\n" .
+                "Saya Alia Adisti dari Tim Quality Control Kasair POS\n" .
                 "Saya ditugaskan mendampingi pengguna baru, termasuk Kakak, untuk memastikan Kasair bisa membantu usaha Kakak. Saya juga akan sesekali share tips singkat dan menanyakan pengalaman Kakak menggunakan Kasair.\n\n" .
                 "Boleh ya Kak? Kakak tinggal reply: \"Ya\" atau \"Siap\"";
-
 
             $rand = rand(2, 4);
             $delaySeconds = ($index * 60 * $rand) + rand(100, 200);
             $delay = Carbon::now()->addSeconds($delaySeconds);
-            dispatch((new SendWaNotificationJob($outlet->phone, $message))->delay($delay))->onQueue('qc-wa');
+            dispatch((new SendWaNotificationJob($outlet->phone, $message,config('app.alat_wa.device_2')))->delay($delay))->onQueue('qc-wa');
             // dispatch((new SendWaNotificationJob($outlet->phone, $message)))->onQueue('qc-wa');
 
             $index++;

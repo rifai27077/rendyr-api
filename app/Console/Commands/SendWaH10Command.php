@@ -41,7 +41,7 @@ class SendWaH10Command extends Command
             $rand = rand(2, 4);
             $delaySeconds = ($index * 60 * $rand) + rand(100, 200);
             $delay = Carbon::now()->addSeconds($delaySeconds);
-            dispatch((new SendWaNotificationJob($outlet->phone, $message))->delay($delay))->onQueue('qc-wa');
+            dispatch((new SendWaNotificationJob($outlet->phone, $message,config('app.alat_wa.device_2')))->delay($delay))->onQueue('qc-wa');
 
             $index++;
 
