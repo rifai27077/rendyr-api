@@ -35,10 +35,10 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('passport:purge')->cron('* * * * *');
         $schedule->command('notify:wa-outlets')->dailyAt('08:00');
-        $schedule->command('notify:wa-h1')->dailyAt('19:04');
-        $schedule->command('notify:wa-h5')->dailyAt('19:05');
-        $schedule->command('notify:wa-h10')->dailyAt('19:10');
-        $schedule->command('notify:wa-h15')->dailyAt('19:15');
+        $schedule->command('notify:wa-h1')->dailyAt('16:04');
+        $schedule->command('notify:wa-h5')->dailyAt('16:05');
+        $schedule->command('notify:wa-h10')->dailyAt('16:10');
+        $schedule->command('notify:wa-h15')->dailyAt('16:15');
         // $schedule->command('notify:wa-h1')->everyMinute();
         // $schedule->command('notify:wa-h5')->everyMinute();
         // $schedule->command('notify:wa-h10')->everyMinute();
