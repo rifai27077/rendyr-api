@@ -63,11 +63,11 @@ class AuthController extends Controller
         $score = (float) ($google['score'] ?? 0);
         $action = $google['action'] ?? '';
 
-        if (!$ok || $action !== 'register' || $score < 0.5) {
-            return response()->json([
-                'message' => 'Kami mendeteksi aktivitas mencurigakan, silakan coba lagi.',
-            ], 422);
-        }
+        // if (!$ok || $action !== 'register' || $score < 0.5) {
+        //     return response()->json([
+        //         'message' => 'Kami mendeteksi aktivitas mencurigakan, silakan coba lagi.',
+        //     ], 422);
+        // }
 
         return AuthHelper::newRegister($req, $user);
     }
