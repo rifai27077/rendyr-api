@@ -181,6 +181,7 @@ class SaleOrderController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
+
         try {
             if ($req->has('unit_price') && $req->unit_price == "") {
                 $req->unit_price = 0;
@@ -193,10 +194,12 @@ class SaleOrderController extends Controller
             }
 
             $quantityInBase = $req->quantity;
-            $unitPriceInBase = str_replace(['.', ','], ['', ''], $inventory->unit_price ?? 0);
+            // $unitPriceInBase = str_replace(['.', ','], ['', ''], $inventory->unit_price ?? 0);
+            $unitPriceInBase = $inventory->unit_price ?? 0;
 
             // Jika pembelian menggunakan satuan konversi
             if ($req->has('product_material_unit_id') && $req->filled('product_material_unit_id')) {
+                 dd("gak masuk ke sini");
                 $productMaterialUnit = ProductMaterialUnit::find($req->product_material_unit_id);
 
                 if ($productMaterialUnit) {
@@ -214,6 +217,8 @@ class SaleOrderController extends Controller
             }
 
             $totalAmountInBase = $quantityInBase * $unitPriceInBase;
+
+            // dd($totalAmountInBase, $quantityInBase, $unitPriceInBase, $inventory->unit_price);
 
 
             if ($quantityInBase > $inventory->quantity) {
