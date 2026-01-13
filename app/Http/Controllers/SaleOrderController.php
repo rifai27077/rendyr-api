@@ -199,7 +199,6 @@ class SaleOrderController extends Controller
 
             // Jika pembelian menggunakan satuan konversi
             if ($req->has('product_material_unit_id') && $req->filled('product_material_unit_id')) {
-                 dd("gak masuk ke sini");
                 $productMaterialUnit = ProductMaterialUnit::find($req->product_material_unit_id);
 
                 if ($productMaterialUnit) {
