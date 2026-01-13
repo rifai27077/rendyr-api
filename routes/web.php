@@ -34,7 +34,7 @@ $api->version('v1', function ($api) {
             $api->post('/auth/new-register', 'AuthController@newRegister');
             $api->post('/auth/register-captcha', 'AuthController@registerCaptcha');
             $api->post('/auth/sign-in', 'AuthController@signIn');
-            $api->post('/logout/{user_id}', 'AuthController@signOut');
+            // $api->post('/logout/{user_id}', 'AuthController@signOut')->middleware('auth:api');
 
             // resetpasswordcontroller
             $api->post('/reset-password/send-reset-password-email', 'ResetPasswordController@sendResetPasswordEmail');
@@ -62,6 +62,8 @@ $api->version('v1', function ($api) {
         });
 
         $api->group(['middleware' => ['auth', 'cors']], function () use ($api) {
+
+            $api->post('/logout/{user_id}', 'AuthController@signOut');
 
             // absencecontroller - TODO
             $api->get('/user-absence/{id}', 'AbsenceController@users');

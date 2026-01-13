@@ -81,9 +81,12 @@ class AuthController extends Controller
     // sign out
     public function signOut(Request $req, $user_id)
     {
-        foreach (User::whereId($user_id)->first()->tokens as $user) {
-            $user->delete();
-        }
+        // foreach (User::whereId($user_id)->first()->tokens as $user) {
+        //     $user->delete();
+        // }
+        $token = $req->user()->token();
+        $token->revoke();
+        $token->delete();
         return response()->json(['success']);
     }
 

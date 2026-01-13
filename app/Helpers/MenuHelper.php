@@ -22,9 +22,10 @@ class MenuHelper
         if (!$outletMenuAccess)
             return false;
         $access = json_decode($outletMenuAccess->access);
+        $customOrder = [1, 2, 10, 3, 4, 5, 8, 6, 7, 9, 11, 12, 13, 14, 15];
         $data = MenuGroup::select('id', 'name', 'icon', 'is_showed');
-        if ($modeId && ($modeId != 1 && $modeId != 2)) 
-            $data = $data->whereHas('modeXMenuGroups', function (Builder $query) use($modeId) {
+        if ($modeId && ($modeId != 1 && $modeId != 2))
+            $data = $data->whereHas('modeXMenuGroups', function (Builder $query) use ($modeId) {
                 $query->where('mode_id', $modeId);
             });
         if ($menuGroupId)
@@ -34,7 +35,8 @@ class MenuHelper
             MenuHelper::menuEagerLoad($query, $access, $roleId);
         }])->whereHas('menus', function (Builder $query) use ($roleId, $access) {
             MenuHelper::menuEagerLoad($query, $access, $roleId);
-        });
+        })->orderByRaw("FIELD(id, " . implode(',', $customOrder) . ")");
+        
         if ($menuGroupId) return $data->first();
         return $data->get();
     }
@@ -63,7 +65,7 @@ class MenuHelper
         $data->push([
             'id' => -1,
             'menu_group_id' => 0,
-            'name' => 'Tambah User',            
+            'name' => 'Tambah User',
             'navigation_to' => '/user-management/create.php',
             'icon_url' => 'fas fa-users',
             'android_icon' => '@drawable/ic_users_solid',
@@ -98,5 +100,4 @@ class MenuHelper
         }
         if ($returnValue) return $query;
     }
-
 }
