@@ -581,8 +581,8 @@ class ManageOutletController extends Controller
             // Filter lagi: hanya yg punya tepat 1 billing di tanggal register_date
             $finalData = $data->filter(function ($item) {
                 $billingCount = Billing::where('outlet_id', $item->outlet_id)
-                    ->whereDate('paid_at', $item->first_date) // selalu pakai first_date
-                    ->where('workstate_id', 14) // hanya workstate_id = 14
+                    ->whereDate('paid_at', $item->first_date)
+                    ->where('workstate_name', "Paid")
                     ->count();
                 return $billingCount === 1;
             })->values();
