@@ -36,7 +36,7 @@ class SendWaH10Command extends Command
             $message = "Halo Kak 😊\n\n" .
                 "Dari pengalaman kami mendampingi para pelanggan, biasanya di awal ada 1 hal yang paling atau hal kecil yang perlu segera dibenahi atau disediakan. Kalau Kakak boleh cerita, bagian mana yang menurut Kakak paling butuh diperbaiki atau disediakan?\n" .
                 "Contohnya: transaksi, laporan, pengaturan produk, atau hal lainnya. Jawaban singkat juga tidak apa-apa kok 👍\n" .
-                "Oya, jika ada kendala silahkan silahkan hubungi CS kami di nomor : 081260001247";
+                "Oya, untuk kendala dan panduan silahkan hubungi CS kami di nomor : 081260001247";
 
             $rand = rand(2, 4);
             $delaySeconds = ($index * 60 * $rand) + rand(100, 200);

@@ -35,7 +35,7 @@ class SendWaH15Command extends Command
 
             $message = "Halo Kak 👋\n\n" .
                 "Saya mau pastikan satu hal saja. Apakah saat ini Kasair POS masih dipakai untuk membantu usaha Kakak? Silahkan dibalas, misal dengan jawaban masih aktif, jarang dipakai, sudah tidak dipakai, atau jawaban lainnya. Jawaban Kakak nanti akan kami pakai untuk evaluasi dan peningkatan layanan ke pelanggan. Terima kasih ya 🙏\n" .
-                "Oya, jika ada kendala silahkan silahkan hubungi CS kami di nomor : 081260001247";
+                "Oya, untuk kendala dan panduan silahkan hubungi CS kami di nomor : 081260001247";
 
             $rand = rand(2, 4);
             $delaySeconds = ($index * 60 * $rand) + rand(100, 200);
