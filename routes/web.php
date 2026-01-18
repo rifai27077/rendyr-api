@@ -859,6 +859,8 @@ $api->version('v1', function ($api) {
 
             // get all selling data
             $api->get('/selling-variance', 'ReportVarianceController@sellingIndex');
+            Route::get('/selling-variance-excel', [ReportController::class, 'sellingExport']);
+
 
             // get all selling data for online resealer commision
             $api->get('/selling-variance/online-commision', 'ReportVarianceController@sellingIndexCommission');
@@ -1397,9 +1399,9 @@ $api->version('v1', function ($api) {
 
         // API test route
         $api->get('/', 'Controller@welcome');
-        $api->post('/test', 'TestController@index');
-        $api->post('/test/create-pin-outlet', 'TestController@createPinOutlet');
-        $api->post('/test/generate-password', 'TestController@generatePassword');
+        // $api->post('/test', 'TestController@index');
+        // $api->post('/test/create-pin-outlet', 'TestController@createPinOutlet');
+        // $api->post('/test/generate-password', 'TestController@generatePassword');
         $api->get('/try', 'trysort@index');
 
         // get server time
@@ -1410,10 +1412,10 @@ $api->version('v1', function ($api) {
         });
 
         // test send wa
-        $api->get('/test/send-wa', 'TestController@testSend');
-        $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
-        $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
-        $api->get('/test/send-wa-after-invoice-paid/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterInvoicePaid');
+        // $api->get('/test/send-wa', 'TestController@testSend');
+        // $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
+        // $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
+        // $api->get('/test/send-wa-after-invoice-paid/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterInvoicePaid');
 
         $api->post('/reset-outlet-pin', 'ResetOutletPinController@resetOutletPin');
 
