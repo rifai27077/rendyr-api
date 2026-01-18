@@ -1412,7 +1412,7 @@ $api->version('v1', function ($api) {
         });
 
         // test send wa
-        // $api->get('/test/send-wa', 'TestController@testSend');
+        $api->get('/test/send-wa', 'TestController@testSend');
         // $api->get('/test/send-wa-after-register/{outlet_id}', 'TestController@testSendWaAfterRegister');
         // $api->get('/test/send-wa-after-create-invoice/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterCreateInvoice');
         // $api->get('/test/send-wa-after-invoice-paid/{outlet_id}/{subscription_package_id}/{billing_id}', 'TestController@testSendWaAfterInvoicePaid');
