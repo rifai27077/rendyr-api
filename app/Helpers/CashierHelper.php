@@ -448,6 +448,10 @@ class CashierHelper
                 }
             }
 
+            if($product->outlet_id == 4010){
+                \Log::info("Stock_debug", ['product_material_id' => $productMaterial->id, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
+            }
+
             $productMaterialIds[] = $productMaterial->id;
         }
 
