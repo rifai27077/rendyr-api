@@ -681,6 +681,48 @@ class PoController extends Controller
             } else {
                 $data;
             }
+
+            // $name = "Stock In";
+
+            //         // Pastikan saleOrder aman
+            //         $saleOrder = $data->saleOrder ?? null;
+            //         $customerId = $saleOrder->customer_id ?? null;
+
+            //         if ($data->source_ref == 1) {
+            //             if ($customerId === null) {
+            //                 $name = "Stock Waste";
+            //             } else {
+            //                 $name = "Stock Out Non Cashier";
+            //             }
+            //         } elseif ($data->source_ref == 2) {
+            //             $name = "Kasir";
+            //         } elseif ($data->source_ref == 3) {
+            //             $name = "Klaim Return Barang Senilai";
+            //         }
+
+            if ($req->has('stock_source') && $req->stock_source != '') {
+                if ($req->stock_source == 1) {
+                    // Kasir
+                    $data->where('source_ref', 2);
+                } else if ($req->stock_source == 2) {
+                    // Stock Waste (Stock Out Non Cashier Without Customer)
+                    $data->where('source_ref', 1)->whereHas('saleOrder', function (Builder $query) {
+                        $query->whereNull('customer_id');
+                    });
+                } else if ($req->stock_source == 3) {
+                    // Stock Waste (Stock Out Non Cashier With Customer)
+                    $data->where('source_ref', 1)->whereHas('saleOrder', function (Builder $query) {
+                        $query->whereNotNull('customer_id');
+                    });
+                } else if ($req->stock_source == 4) {
+                    // Klaim Return Barang Senilai In
+                    $data->where('source_ref', 3)->where('in_out', 0);
+                } else if ($req->stock_source == 5) {
+                    // Klaim Return Barang Senilai Out
+                    $data->where('source_ref', 3)->where('in_out', 1);
+                }
+            }
+
             if ($req->has('startDate') && $req->has('endDate') && $req->startDate != '' && $req->endDate != '') {
                 $data->whereDate('transaction_date', '>=', $req->startDate);
                 $data->whereDate('transaction_date', '<=', $req->endDate);
@@ -721,7 +763,7 @@ class PoController extends Controller
                 })
                 ->addColumn('source_ref_name', function ($data) {
                     // Default
-                    $name = "Stock In";
+                    $name = "Pembelian Stok";
 
                     // Pastikan saleOrder aman
                     $saleOrder = $data->saleOrder ?? null;
@@ -729,12 +771,16 @@ class PoController extends Controller
 
                     if ($data->source_ref == 1) {
                         if ($customerId === null) {
-                            $name = "Stock Waste";
+                            $name = "Pengeluaran Stok tanpa Customer (Stock Waste)";
                         } else {
-                            $name = "Stock Out Non Cashier";
+                            $name = "Pengeluaran Stok dengan Customer (Penjualan Non Kasir)";
                         }
                     } elseif ($data->source_ref == 2) {
-                        $name = "Kasir";
+                        $name = "Penjualan Kasir";
+                    } elseif ($data->source_ref == 3 && $data->in_out == 0) {
+                        $name = "Retur Masuk (Pengembalian Barang dari Customer)";
+                    } elseif ($data->source_ref == 3 && $data->in_out == 1) {
+                        $name = "Retur Keluar (Tukar Barang)";
                     }
 
                     return $name;
@@ -771,8 +817,10 @@ class PoController extends Controller
                 })
                 ->filter(function ($query) use ($req) {
                     if ($req->has('search') && $req->search != '')
-                        $query->whereHas('productMaterial', function (Builder $innerQuery) use ($req) {
-                            $innerQuery->where('name', 'like', "%$req->search%");
+                        $query->where(function ($q) use ($req) {
+                            $q->whereHas('productMaterial', function (Builder $innerQuery) use ($req) {
+                                $innerQuery->where('name', 'like', "%$req->search%");
+                            })->orWhere('description', 'like', "%$req->search%");
                         });
                 })
                 ->make(true);
