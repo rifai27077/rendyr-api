@@ -731,7 +731,7 @@ class BillingController extends Controller
             $billing = $billing->where('created_at', '>', $now->subDays(30));
             $billing = $billing->selectRaw('(DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date, workstate_id, outlet_id, subscription_package_price');
         } else if ($req->timeseries == 'double_lastyear') {
-            $startMonth = Carbon::now()->subMonths(12)->format('Y-m-d');
+            $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
             $endMonth = Carbon::now()->format('Y-m-d');
 
             // $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
@@ -769,7 +769,7 @@ class BillingController extends Controller
 
             // $billing = $billing->where('created_at', '>=', Carbon::now()->startOfYear())
             //     ->where('created_at', '<=', Carbon::now()->endOfYear());
-            $billing = $billing->where('created_at', '>', $now->subDays(365));
+            $billing = $billing->where('created_at', '>', $now->subDays(364));
 
             $billing = $billing->selectRaw('(DATE_FORMAT(created_at, "%Y-%m")) as register_date, workstate_id, outlet_id, subscription_package_price, (DATE_FORMAT(created_at, "%m")) as month_number');
         }
