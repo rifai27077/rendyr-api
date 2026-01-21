@@ -613,21 +613,21 @@ class BillingController extends Controller
             $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 
             if ($req->time_series == 'lastweek') {
-                $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(7)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
                 for ($a = 0; $a < count($categories); $a++) {
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
 
-                $outlet = $outlet->where('created_at', '>', $now->subDays(6));
+                $outlet = $outlet->where('created_at', '>', $now->subDays(7));
                 $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
                     ->groupBy('register_date');
             } else if ($req->time_series == 'lastmonth') {
                 // $categories = CarbonPeriod::create(Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d'));
                 // $categories = $categories->toArray();
 
-                $categories = CarbonPeriod::create(Carbon::now()->subDays(29)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(30)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
                 for ($a = 0; $a < count($categories); $a++) {
@@ -636,11 +636,11 @@ class BillingController extends Controller
 
                 // $outlet = $outlet->where('created_at', '>=', Carbon::now()->startOfMonth())
                 //     ->where('created_at', '<=', Carbon::now()->endOfMonth());
-                $outlet = $outlet->where('created_at', '>', $now->subDays(29));
+                $outlet = $outlet->where('created_at', '>', $now->subDays(30));
                 $outlet = $outlet->selectRaw('count(*) as total, (DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date')
                     ->groupBy('register_date');
             } else if ($req->time_series == 'lastyear') {
-                $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
+                $startMonth = Carbon::now()->subMonths(12)->format('Y-m-d');
                 $endMonth = Carbon::now()->format('Y-m-d');
 
                 // $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
@@ -704,17 +704,17 @@ class BillingController extends Controller
 
         $now = Carbon::now();
         $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-        $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+        $categories = CarbonPeriod::create(Carbon::now()->subDays(7)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
 
         if ($req->timeseries == 'double_lastweek') {
-            $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+            $categories = CarbonPeriod::create(Carbon::now()->subDays(7)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
             $categories = $categories->toArray();
 
             for ($a = 0; $a < count($categories); $a++) {
                 $categories[$a] = $categories[$a]->format('Y-m-d');
             }
 
-            $billing = $billing->where('created_at', '>', $now->subDays(6));
+            $billing = $billing->where('created_at', '>', $now->subDays(7));
             // $billing = $billing->get();
             $billing = $billing->selectRaw('(DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date, workstate_id, outlet_id, subscription_package_price');
             // $billing = $billing->groupBy('register_date');
@@ -728,10 +728,10 @@ class BillingController extends Controller
 
             // $billing = $billing->where('created_at', '>=', Carbon::now()->startOfMonth())
             //     ->where('created_at', '<=', Carbon::now()->endOfMonth());
-            $billing = $billing->where('created_at', '>', $now->subDays(29));
+            $billing = $billing->where('created_at', '>', $now->subDays(30));
             $billing = $billing->selectRaw('(DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date, workstate_id, outlet_id, subscription_package_price');
         } else if ($req->timeseries == 'double_lastyear') {
-            $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
+            $startMonth = Carbon::now()->subMonths(12)->format('Y-m-d');
             $endMonth = Carbon::now()->format('Y-m-d');
 
             // $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
@@ -769,7 +769,7 @@ class BillingController extends Controller
 
             // $billing = $billing->where('created_at', '>=', Carbon::now()->startOfYear())
             //     ->where('created_at', '<=', Carbon::now()->endOfYear());
-            $billing = $billing->where('created_at', '>', $now->subDays(364));
+            $billing = $billing->where('created_at', '>', $now->subDays(365));
 
             $billing = $billing->selectRaw('(DATE_FORMAT(created_at, "%Y-%m")) as register_date, workstate_id, outlet_id, subscription_package_price, (DATE_FORMAT(created_at, "%m")) as month_number');
         }

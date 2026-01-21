@@ -297,7 +297,6 @@ class ManageOutletController extends Controller
         }
     }
 
-
     // Remind Outlet
     public function remind(Request $req, $outlet_id)
     {
@@ -429,21 +428,21 @@ class ManageOutletController extends Controller
 
             $now = Carbon::now();
             $monthNumber = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-            $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+            $categories = CarbonPeriod::create(Carbon::now()->subDays(7)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
 
             if ($req->timeseries == 'double_lastweek') {
                 // dd('samapai');
                 // $data = Billing::whereHas('outlet', function(Builder $query) use($now){
                 //     $query->where('id', '!=', 1)->where('created_at', '>', $now->subDays(6));
                 // });
-                $categories = CarbonPeriod::create(Carbon::now()->subDays(6)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
+                $categories = CarbonPeriod::create(Carbon::now()->subDays(7)->format('Y-m-d'), Carbon::now()->format('Y-m-d'));
                 $categories = $categories->toArray();
 
                 for ($a = 0; $a < count($categories); $a++) {
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
 
-                $data = $data->where('created_at', '>', $now->subDays(6));
+                $data = $data->where('created_at', '>', $now->subDays(7));
 
                 $data = $data->selectRaw('(DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date, id');
             } else if ($req->timeseries == 'double_lastmonth') {
@@ -454,10 +453,10 @@ class ManageOutletController extends Controller
                     $categories[$a] = $categories[$a]->format('Y-m-d');
                 }
 
-                $data = $data->where('created_at', '>', $now->subDays(29));
+                $data = $data->where('created_at', '>', $now->subDays(30));
                 $data = $data->selectRaw('(DATE_FORMAT(created_at, "%Y-%m-%d")) as register_date, id');
             } else if ($req->timeseries == 'double_lastyear') {
-                $startMonth = Carbon::now()->subMonths(11)->format('Y-m-d');
+                $startMonth = Carbon::now()->subMonths(12)->format('Y-m-d');
                 $endMonth = Carbon::now()->format('Y-m-d');
 
                 // $categories = CarbonPeriod::create($startMonth, '1 month', $endMonth);
@@ -494,7 +493,7 @@ class ManageOutletController extends Controller
                     }
                 }
 
-                $data = $data->where('created_at', '>', $now->subDays(364));
+                $data = $data->where('created_at', '>', $now->subDays(365));
 
                 $data = $data->selectRaw('(DATE_FORMAT(created_at, "%Y-%m")) as register_date, id, (DATE_FORMAT(created_at, "%m")) as month_number');
             }
@@ -536,7 +535,7 @@ class ManageOutletController extends Controller
                 ->groupBy('outlet_id', 'outlet_name');
 
             if ($req->timeseries == 'double_lastweek') {
-                $start = $now->copy()->subDays(6)->startOfDay();
+                $start = $now->copy()->subDays(7)->startOfDay();
                 $end   = $now->copy()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
@@ -548,7 +547,7 @@ class ManageOutletController extends Controller
                 $query->selectRaw('DATE(MIN(paid_at)) as register_date, DATE_FORMAT(MIN(paid_at), "%m") as month_number')
                     ->havingRaw('first_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             } elseif ($req->timeseries == 'double_lastmonth') {
-                $start = $now->copy()->subDays(29)->startOfDay();
+                $start = $now->copy()->subDays(30)->startOfDay();
                 $end   = $now->copy()->endOfDay();
 
                 $categories = collect(CarbonPeriod::create($start, $end))
@@ -560,7 +559,7 @@ class ManageOutletController extends Controller
                 $query->selectRaw('DATE(MIN(paid_at)) as register_date, DATE_FORMAT(MIN(paid_at), "%m") as month_number')
                     ->havingRaw('first_date BETWEEN ? AND ?', [$start->toDateString(), $end->toDateString()]);
             } elseif ($req->timeseries == 'double_lastyear') {
-                $start = $now->copy()->subMonths(11)->startOfMonth();
+                $start = $now->copy()->subMonths(12)->startOfMonth();
                 $end   = $now->copy()->endOfMonth();
 
                 $categories = collect(CarbonPeriod::create($start, '1 month', $end))
