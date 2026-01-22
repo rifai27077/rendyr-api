@@ -113,9 +113,6 @@ class SendNewSubscriberCommand extends Command
             $message .= "\nTotal Outlet Expired: " . $expiredOutlets->count() . "\n";
         }
 
-
-
-
         AlatWaHelper::sendMessage("081211114701", $message);
         AlatWaHelper::sendMessage("081383322124", $message);
         AlatWaHelper::sendMessage("085173180492", $message);
