@@ -19,8 +19,6 @@ class SendNewSubscriberCommand extends Command
     {
         $today = Carbon::today();
 
-        $targetDate = $today->copy()->subDays(1)->toDateString();
-        $yesterdayTargetDate = $today->copy()->subDays(2)->toDateString();
 
         // Jika 1 Company
         // $outlets = Outlet::whereHas('billings', function ($q) use ($targetDate) {
@@ -30,20 +28,34 @@ class SendNewSubscriberCommand extends Command
         //     $q->withCount('billings')->having('billings_count', '=', 1);
         // })->get();
 
-        $outlets = Outlet::withCount('billings')
-            ->whereHas('billings', function ($q) use ($targetDate) {
-                $q->where('workstate_id', 14)
-                    ->whereDate('paid_at', $targetDate);
-            })
-            ->having('billings_count', 1)
+        $targetDate = $today->copy()->subDays(1)->toDateString();
+
+        $outlets = Outlet::whereHas('billings', function ($q) use ($targetDate) {
+            $q->where('workstate_name', "Paid");
+        })
+            ->whereRaw('
+        (
+            SELECT MIN(DATE(paid_at))
+            FROM billings
+            WHERE billings.outlet_id = outlets.id
+              AND billings.workstate_name = Paid
+        ) = ?
+    ', [$targetDate])
             ->get();
 
-        $yesterdayOutlets = Outlet::withCount('billings')
-            ->whereHas('billings', function ($q) use ($yesterdayTargetDate) {
-                $q->where('workstate_id', 14)
-                    ->whereDate('paid_at', $yesterdayTargetDate);
-            })
-            ->having('billings_count', 1)
+        $yesterdayTargetDate = $today->copy()->subDays(2)->toDateString();
+
+        $yesterdayOutlets = Outlet::whereHas('billings', function ($q) use ($yesterdayTargetDate) {
+            $q->where('workstate_name', "Paid");
+        })
+            ->whereRaw('
+        (
+            SELECT MIN(DATE(paid_at))
+            FROM billings
+            WHERE billings.outlet_id = outlets.id
+              AND billings.workstate_name = Paid
+        ) = ?
+    ', [$yesterdayTargetDate])
             ->get();
 
         $index = 0;
@@ -53,14 +65,13 @@ class SendNewSubscriberCommand extends Command
             $message .= "$outlet->phone | $outlet->name | $city_name\n";
         }
 
-        
         $message .= "\n\nTotal Outlet: " . count($outlets) . "\n";
         $compare = count($outlets) - count($yesterdayOutlets);
 
         $message .= ($compare >= 0 ? "+" : "") . $compare . " outlet dibandingkan dengan hari sebelumnya.";
 
-        AlatWaHelper::sendMessage("081211114701", $message);
-        AlatWaHelper::sendMessage("081383322124", $message);
+        // AlatWaHelper::sendMessage("081211114701", $message);
+        // AlatWaHelper::sendMessage("081383322124", $message);
         AlatWaHelper::sendMessage("085173180492", $message);
 
         \Log::info("Notifikasi Pelanggan baru berhasil dikirim");
