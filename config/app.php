@@ -135,6 +135,7 @@ return [
     ],
 
     'alat_wa' => [
+        'device' => env('ALATWA_DEVICE', '888249968684'),
         'device_2' => env('ALATWA_DEVICE_2', '888249968684'),
     ]
 ];

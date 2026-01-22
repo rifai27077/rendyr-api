@@ -2,6 +2,8 @@
 
 namespace App\Console;
 
+use App\Console\Commands\SendNewSubscriberCommand;
+use App\Console\Commands\SendWaFreeTrialCommand;
 use App\Console\Commands\SendWaH10Command;
 use App\Console\Commands\SendWaH15Command;
 use App\Console\Commands\SendWaH1Command;
@@ -22,7 +24,9 @@ class Kernel extends ConsoleKernel
         SendWaH1Command::class,
         SendWaH5Command::class,
         SendWaH10Command::class,
-        SendWaH15Command::class
+        SendWaH15Command::class,
+        SendNewSubscriberCommand::class,
+        SendWaFreeTrialCommand::class,
     ];
 
     /**
@@ -39,6 +43,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('notify:wa-h5')->dailyAt('15:05');
         $schedule->command('notify:wa-h10')->dailyAt('15:10');
         $schedule->command('notify:wa-h15')->dailyAt('15:15');
+        $schedule->command('notify:new-subscriber')->dailyAt('03:00');
+        $schedule->command('notify:free-trial')->dailyAt('08:00');
+        // $schedule->command('notify:free-trial')->everyMinute();
+        // $schedule->command('notify:new-subscriber')->everyMinute('09:00');
         // $schedule->command('notify:wa-h1')->everyMinute();
         // $schedule->command('notify:wa-h5')->everyMinute();
         // $schedule->command('notify:wa-h10')->everyMinute();
