@@ -30,33 +30,37 @@ class SendNewSubscriberCommand extends Command
 
         $targetDate = $today->copy()->subDays(1)->toDateString();
 
-        $outlets = Outlet::whereHas('billings', function ($q) use ($targetDate) {
-            $q->where('workstate_name', "Paid");
+        $outlets = Outlet::whereHas('billings', function ($q) {
+            $q->where('workstate_name', 'Paid');
         })
             ->whereRaw('
         (
             SELECT MIN(DATE(paid_at))
             FROM billings
             WHERE billings.outlet_id = outlets.id
-              AND billings.workstate_name = Paid
+              AND billings.workstate_name = ?
         ) = ?
-    ', [$targetDate])
+    ', ['Paid', $targetDate])
             ->get();
+
 
         $yesterdayTargetDate = $today->copy()->subDays(2)->toDateString();
 
-        $yesterdayOutlets = Outlet::whereHas('billings', function ($q) use ($yesterdayTargetDate) {
-            $q->where('workstate_name', "Paid");
+        $yesterdayOutlets = $today->copy()->subDays(1)->toDateString();
+
+        $outlets = Outlet::whereHas('billings', function ($q) {
+            $q->where('workstate_name', 'Paid');
         })
             ->whereRaw('
         (
             SELECT MIN(DATE(paid_at))
             FROM billings
             WHERE billings.outlet_id = outlets.id
-              AND billings.workstate_name = Paid
+              AND billings.workstate_name = ?
         ) = ?
-    ', [$yesterdayTargetDate])
+    ', ['Paid', $yesterdayTargetDate])
             ->get();
+
 
         $index = 0;
         $message = "Daftar Outlet yang baru berlangganan pada tanggal " . date('d-m-Y', strtotime($targetDate)) . ":\n\n";
