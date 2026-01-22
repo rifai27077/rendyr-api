@@ -530,9 +530,20 @@ class ManageOutletController extends Controller
             $monthNumber = [];
 
             // Base query: cari tanggal pertama kali outlet bikin billings
+            // $query = Billing::query()
+            //     ->selectRaw('outlet_id, outlet_name, MIN(DATE(paid_at)) as first_date, workstate_id')
+            //     ->groupBy('outlet_id', 'outlet_name');
+
             $query = Billing::query()
-                ->selectRaw('outlet_id, outlet_name, MIN(DATE(paid_at)) as first_date, workstate_id')
-                ->groupBy('outlet_id', 'outlet_name');
+                ->join('outlets', 'outlets.id', '=', 'billings.outlet_id')
+                ->where('billings.workstate_name', 'Paid')
+                ->selectRaw('
+        billings.outlet_id,
+        outlets.name as outlet_name,
+        MIN(DATE(billings.paid_at)) as first_date
+    ')
+                ->groupBy('billings.outlet_id', 'outlets.name');
+
 
             if ($req->timeseries == 'double_lastweek') {
                 $start = $now->copy()->subDays(7)->startOfDay();
