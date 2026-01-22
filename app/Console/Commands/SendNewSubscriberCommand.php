@@ -46,9 +46,8 @@ class SendNewSubscriberCommand extends Command
 
         $yesterdayTargetDate = $today->copy()->subDays(2)->toDateString();
 
-        $yesterdayOutlets = $today->copy()->subDays(1)->toDateString();
 
-        $outlets = Outlet::whereHas('billings', function ($q) {
+        $yesterdayOutlets = Outlet::whereHas('billings', function ($q) {
             $q->where('workstate_name', 'Paid');
         })
             ->whereRaw('
@@ -61,8 +60,6 @@ class SendNewSubscriberCommand extends Command
     ', ['Paid', $yesterdayTargetDate])
             ->get();
 
-
-        $index = 0;
         $message = "Daftar Outlet yang baru berlangganan pada tanggal " . date('d-m-Y', strtotime($targetDate)) . ":\n\n";
         foreach ($outlets as $outlet) {
             $city_name = $outlet->city->name ?? 'Kota belum diisi';
