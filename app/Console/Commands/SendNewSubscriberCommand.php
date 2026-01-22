@@ -87,18 +87,18 @@ class SendNewSubscriberCommand extends Command
         $message .= ($compare >= 0 ? "+" : "") . $compare . " outlet dibandingkan dengan hari sebelumnya.";
 
         // 
-        $message .= "\n\n*Daftar Outlet yang Hanya Mendaftar (Belum Berlangganan) pada Tanggal "
-            . date('d-m-Y', strtotime($targetDate)) . ":*\n\n";
+        // $message .= "\n\n*Daftar Outlet yang Hanya Mendaftar (Belum Berlangganan) pada Tanggal "
+        //     . date('d-m-Y', strtotime($targetDate)) . ":*\n\n";
 
-        if ($outletRegisterOnly->isEmpty()) {
-            $message .= "- Tidak ada outlet baru\n";
-        } else {
-            foreach ($outletRegisterOnly as $outlet) {
-                $city_name = $outlet->city->name ?? 'Kota belum diisi';
-                $message .= "$outlet->phone | $outlet->name | $city_name\n";
-            }
-            $message .= "\nTotal: " . $outletRegisterOnly->count() . "\n";
-        }
+        // if ($outletRegisterOnly->isEmpty()) {
+        //     $message .= "- Tidak ada outlet baru\n";
+        // } else {
+        //     foreach ($outletRegisterOnly as $outlet) {
+        //         $city_name = $outlet->city->name ?? 'Kota belum diisi';
+        //         $message .= "$outlet->phone | $outlet->name | $city_name\n";
+        //     }
+        //     $message .= "\nTotal: " . $outletRegisterOnly->count() . "\n";
+        // }
 
         $message .= "\n\n*Daftar Outlet Expired pada tanggal "
             . date('d-m-Y', strtotime($expiredTargetDate)) . ":*\n\n";
@@ -116,8 +116,8 @@ class SendNewSubscriberCommand extends Command
 
 
 
-        // AlatWaHelper::sendMessage("081211114701", $message);
-        // AlatWaHelper::sendMessage("081383322124", $message);
+        AlatWaHelper::sendMessage("081211114701", $message);
+        AlatWaHelper::sendMessage("081383322124", $message);
         AlatWaHelper::sendMessage("085173180492", $message);
 
         \Log::info("Notifikasi Pelanggan baru berhasil dikirim");
