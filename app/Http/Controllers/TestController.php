@@ -23,7 +23,8 @@ class TestController extends Controller
             "Authorization: " . env("ALATWA_API_KEY")
         );
         $data = array(
-            "device" => env("ALATWA_DEVICE"),
+            // "device" => env("ALATWA_DEVICE"),
+            "device" => env("ALATWA_DEVICE_2"),
             "type" => "text",
             "phone" => "6285173180492",
             "message" => $message
