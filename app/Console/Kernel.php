@@ -44,8 +44,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('notify:wa-h10')->dailyAt('15:10');
         $schedule->command('notify:wa-h15')->dailyAt('15:15');
         $schedule->command('notify:new-subscriber')->dailyAt('03:00');
-        $schedule->command('notify:free-trial')->dailyAt('08:00');
-        // $schedule->command('notify:free-trial')->everyMinute();
+        // $schedule->command('notify:free-trial')->dailyAt('08:00');
+        $schedule->command('notify:free-trial')->everyMinute();
         // $schedule->command('notify:new-subscriber')->everyMinute('09:00');
         // $schedule->command('notify:wa-h1')->everyMinute();
         // $schedule->command('notify:wa-h5')->everyMinute();
