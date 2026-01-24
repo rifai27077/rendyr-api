@@ -22,7 +22,7 @@ class SendWaFreeTrialCommand extends Command
 
         $outlets = Outlet::whereDate('created_at', $targetDate)->where(function ($query) use ($targetDate) {
             $query->whereDoesntHave('billings')->orWhereHas('billings', function ($q) use ($targetDate) {
-                $q->where('workstate_id', '!=', 12);
+                $q->where('workstate_id', '=', 12);
             });
         })->get();
 
