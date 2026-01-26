@@ -256,11 +256,11 @@ class CashierController extends Controller
                 $order->payment->payment_code = $order->code;
             }
             // response
-            return response()->json([
-                'title' => 'success',
-                'message' => 'Transaksi Berhasil',
-                'order' => $order
-            ]);
+            // return response()->json([
+            //     'title' => 'success',
+            //     'message' => 'Transaksi Berhasil',
+            //     'order' => $order
+            // ]);
         });
     }
 
