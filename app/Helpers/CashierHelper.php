@@ -408,10 +408,6 @@ class CashierHelper
                         : ($pmu->conversion_value != 0 ? $inventoryQty / $pmu->conversion_value : 0);
 
                     // Hitung stok yang sudah dialokasikan (produk manual)
-                    // $allocatedManual = ProductStockMovement::where('product_id', $productMaterial->id)
-                    //     ->where('type', 'consume_material')
-                    //     ->whereHas('product', fn($q) => $q->where('is_automatic_stock', 0))
-                    //     ->sum('quantity');
                     $allocatedManual = ProductStockMovement::where('product_id', $productMaterial->id)
                         ->where('type', 'consume_material')
                         ->whereHas('product',   function ($q) {
@@ -420,10 +416,6 @@ class CashierHelper
                         ->sum('quantity');
 
                     // Hitung stok yang sudah dialokasikan (produk otomatis lain)
-                    // $allocatedAuto = ProductStockMovement::where('product_id', $productMaterial->id)
-                    //     ->where('type', 'consume_material')
-                    //     ->whereHas('product', fn($q) => $q->where('is_automatic_stock', 1)->where('id', '!=', $product->id))
-                    //     ->sum('quantity');
                     $allocatedAuto = ProductStockMovement::where('product_id', $productMaterial->id)
                         ->where('type', 'consume_material')
                         ->whereHas('product',   function ($q) use ($product) {
@@ -461,13 +453,13 @@ class CashierHelper
                 }
 
                 if ($product->outlet_id == 4010) {
-                    \Log::info("Stock_debug", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
+                    \Log::info("Stock_debug", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'buy_qty' => $item['quantity'], 'data_quantity' => $data->quantity, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
                 } else if ($productMaterial->id == 250703) {
-                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
+                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'buy_qty' => $item['quantity'], 'data_quantity' => $data->quantity, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
                 } else if ($productMaterial->id == 262629) {
-                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
+                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'buy_qty' => $item['quantity'], 'data_quantity' => $data->quantity, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
                 } else if ($productMaterial->id == 250655) {
-                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
+                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'buy_qty' => $item['quantity'], 'data_quantity' => $data->quantity, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
                 }
 
                 $productMaterialIds[] = $productMaterial->id;
