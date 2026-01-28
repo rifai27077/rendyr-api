@@ -21,6 +21,11 @@ Route::get('/captcha', function () {
     return view('captcha.captcha');
 });
 
+// Route::get('/phpinfo', function () {
+//     phpinfo();
+// });
+
+
 $api = app('Dingo\Api\Routing\Router');
 
 $api->version('v1', function ($api) {

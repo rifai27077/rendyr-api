@@ -15,7 +15,6 @@ class UomConversionHelper
      */
     public static function updateConvertedStock($productMaterialId)
     {
-        // Ambil stok dasar dari inventory
         $inventory = Inventory::where('product_material_id', $productMaterialId)->first();
 
         if (!$inventory) {
@@ -24,7 +23,6 @@ class UomConversionHelper
 
         $baseStock = $inventory->quantity ?? 0;
 
-        // Ambil semua unit konversi dari bahan ini
         $units = ProductMaterialUnit::where('product_material_id', $productMaterialId)->get();
         
         foreach ($units as $unit) {
@@ -32,10 +30,10 @@ class UomConversionHelper
 
             if ($unit->conversion_value > 0) {
                 if ($unit->is_smaller == 1) {
-                    // contoh: 1 pack = 1000 gr → 1 gr = 1 / 1000 pack
+                    // 1 pack = 1000 gr → 1 gr = 1 / 1000 pack
                     $converted = $baseStock * $unit->conversion_value;
                 } else {
-                    // contoh: 1 karton = 12 pack → 1 pack = 1 / 12 karton
+                    // 1 karton = 12 pack → 1 pack = 1 / 12 karton
                     $converted = $baseStock / $unit->conversion_value;
                 }
             }

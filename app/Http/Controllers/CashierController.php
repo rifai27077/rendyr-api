@@ -153,6 +153,34 @@ class CashierController extends Controller
         $validator = $this->validation($req);
         if ($validator->fails())
             return response()->json($validator->errors(), 422);
+
+        $checkoutUuid = $req->has('checkoutUuid') ? $req->checkoutUuid : null;
+    
+        if ($checkoutUuid) {
+            $existingOrder = Order::where('checkout_uuid', $checkoutUuid)
+                ->where('workstate_id', Constant::$ORDER_PAID)
+                ->first();
+
+            if ($existingOrder) {
+                $existingOrder->load([
+                    'orderDetails',
+                    'payment',
+                    'customer'
+                ]);
+
+                $existingOrder->customer_phone = $existingOrder->customer->phone ?? '-';
+                if ($existingOrder->payment) {
+                    $existingOrder->payment->payment_code = $existingOrder->code;
+                }
+
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Transaksi Berhasil',
+                    'order' => $existingOrder
+                ]);
+            }
+        }
+
         return DB::transaction(function () use ($req) {
             $coupon = Coupon::whereId($req->coupon_id)->first();
             if ($req->payment_method_id == Constant::$PAYMENT_OTHER)
@@ -215,6 +243,8 @@ class CashierController extends Controller
             if ($req->order_type_id == '4' && $req->has('ojek_id'))
                 // store ojek
                 $order->ojek_id = $req->ojek_id;
+
+            $order->checkout_uuid = $req->has('checkoutUuid') ? $req->checkoutUuid : null;
             $order->save();
             // store referal code
             if ($req->has('referal_code') && $req->has('referal_code_discount')) {
@@ -252,9 +282,11 @@ class CashierController extends Controller
             $order->payment;
             $order->orderDetails;
             $order->customer_phone = $order->customer->phone ?? '-';
-            if($order->payment){
+            if ($order->payment) {
                 $order->payment->payment_code = $order->code;
             }
+
+            
             // response
             return response()->json([
                 'title' => 'success',
@@ -270,6 +302,33 @@ class CashierController extends Controller
         $validator = $this->validation($req);
         if ($validator->fails())
             return response()->json($validator->errors(), 422);
+
+        $checkoutUuid = $req->has('checkoutUuid') ? $req->checkoutUuid : null;
+        if ($checkoutUuid) {
+            $existingOrder = Order::where('checkout_uuid', $checkoutUuid)
+                ->where('workstate_id', Constant::$ORDER_PAID)
+                ->first();
+
+            if ($existingOrder) {
+                $existingOrder->load([
+                    'orderDetails',
+                    'payment',
+                    'customer'
+                ]);
+
+                $existingOrder->customer_phone = $existingOrder->customer->phone ?? '-';
+                if ($existingOrder->payment) {
+                    $existingOrder->payment->payment_code = $existingOrder->code;
+                }
+
+                return response()->json([
+                    'title' => 'success',
+                    'message' => 'Transaksi Berhasil',
+                    'order' => $existingOrder
+                ]);
+            }
+        }
+
         return DB::transaction(function () use ($req) {
             $coupon = Coupon::whereId($req->coupon_id)->first();
             if ($req->payment_method_id == Constant::$PAYMENT_OTHER)
@@ -326,6 +385,8 @@ class CashierController extends Controller
             if ($req->order_type_id == '4' && $req->has('ojek_id'))
                 // store ojek
                 $order->ojek_id = $req->ojek_id;
+
+            $order->checkout_uuid = $req->has('checkoutUuid') ? $req->checkoutUuid : null;
             $order->save();
             // store referal code
             if ($req->has('referal_code') && $req->has('referal_code_discount')) {
@@ -366,6 +427,8 @@ class CashierController extends Controller
             $order->payment;
             $order->orderDetails;
             $order->customer_phone = $order->customer->phone ?? '-';
+
+
             // response
             return response()->json([
                 'title' => 'success',
