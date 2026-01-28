@@ -30,6 +30,7 @@ class CreateStockJournalsTable extends Migration
             $table->integer('in_out');
             $table->text('description')->nullable();
             $table->date('transaction_date');
+            $table->decimal('current_stock', 19, 3);
             // reset
             $table->integer('reset_id')->default(0);
 

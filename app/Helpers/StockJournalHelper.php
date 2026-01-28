@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use App\Models\Inventory;
 use App\Models\StockJournal;
 use Carbon\Carbon;
 
@@ -85,6 +86,12 @@ class StockJournalHelper
         $stockJournal->description = "Retur Penjualan";
         $stockJournal->transaction_date = Carbon::now();
         $stockJournal->in_out = 0;
+
+        $inventory = Inventory::select('id', 'product_material_id', 'quantity')->where('product_material_id', $stockJournal->product_material_id)
+            ->where('outlet_id', $stockJournal->outlet_id)
+            ->first();
+
+        $stockJournal->current_stock = $inventory->quantity ?? 0;
         $stockJournal->save();
     }
 
@@ -127,6 +134,12 @@ class StockJournalHelper
                 $stockJournal->unit_price = $productXMaterial->productMaterial->inventory->unit_price;
                 $stockJournal->in_out = 1;
                 $stockJournal->transaction_date = $transactionDate;
+
+                $inventory = Inventory::select('id', 'product_material_id', 'quantity')->where('product_material_id', $stockJournal->product_material_id)
+                    ->where('outlet_id', $stockJournal->outlet_id)
+                    ->first();
+
+                $stockJournal->current_stock = $inventory->quantity ?? 0;
                 $stockJournal->save();
             }
         }
@@ -147,6 +160,11 @@ class StockJournalHelper
                 $stockJournal->unit_price = $material->inventory->unit_price;
                 $stockJournal->in_out = 1; // 1 = keluar
                 $stockJournal->transaction_date = $transactionDate;
+                $inventory = Inventory::select('id', 'product_material_id', 'quantity')->where('product_material_id', $stockJournal->product_material_id)
+                    ->where('outlet_id', $stockJournal->outlet_id)
+                    ->first();
+
+                $stockJournal->current_stock = $inventory->quantity ?? 0;
                 $stockJournal->save();
             }
         }
@@ -167,6 +185,11 @@ class StockJournalHelper
                 $stockJournal->unit_price = $material->inventory->unit_price;
                 $stockJournal->in_out = 1; // keluar
                 $stockJournal->transaction_date = $transactionDate;
+                $inventory = Inventory::select('id', 'product_material_id', 'quantity')->where('product_material_id', $stockJournal->product_material_id)
+                    ->where('outlet_id', $stockJournal->outlet_id)
+                    ->first();
+
+                $stockJournal->current_stock = $inventory->quantity ?? 0;
                 $stockJournal->save();
             }
         }
