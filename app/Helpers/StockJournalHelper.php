@@ -22,6 +22,12 @@ class StockJournalHelper
         $stockJournal->description = "Pembelian";
         $stockJournal->transaction_date = $po->po_date;
         $stockJournal->in_out = 0;
+
+        $inventory = Inventory::select('id', 'product_material_id', 'quantity')->where('product_material_id', $stockJournal->product_material_id)
+            ->where('outlet_id', $stockJournal->outlet_id)
+            ->first();
+
+        $stockJournal->current_stock = $inventory->quantity ?? 0;
         $stockJournal->save();
     }
 
@@ -37,6 +43,11 @@ class StockJournalHelper
         $stockJournal->description = "Klaim Retur Penjualan";
         $stockJournal->transaction_date = $ex["transaction_date"];
         $stockJournal->in_out = 1;
+        $inventory = Inventory::select('id', 'product_material_id', 'quantity')->where('product_material_id', $stockJournal->product_material_id)
+            ->where('outlet_id', $stockJournal->outlet_id)
+            ->first();
+
+        $stockJournal->current_stock = $inventory->quantity ?? 0;
         $stockJournal->save();
     }
 
@@ -52,6 +63,11 @@ class StockJournalHelper
         $stockJournal->description = $so->description;
         $stockJournal->transaction_date = $so->so_date;
         $stockJournal->in_out = 1;
+        $inventory = Inventory::select('id', 'product_material_id', 'quantity')->where('product_material_id', $stockJournal->product_material_id)
+            ->where('outlet_id', $stockJournal->outlet_id)
+            ->first();
+
+        $stockJournal->current_stock = $inventory->quantity ?? 0;
         $stockJournal->save();
     }
 
@@ -71,6 +87,12 @@ class StockJournalHelper
         $stockJournal->description = "Stock Opname";
         $stockJournal->transaction_date = Carbon::now();
         $stockJournal->in_out = $inOut;
+
+        $inventory = Inventory::select('id', 'product_material_id', 'quantity')->where('product_material_id', $stockJournal->product_material_id)
+            ->where('outlet_id', $stockJournal->outlet_id)
+            ->first();
+
+        $stockJournal->current_stock = $inventory->quantity ?? 0;
         $stockJournal->save();
     }
 
@@ -144,7 +166,7 @@ class StockJournalHelper
             }
         }
 
-        // 🔹 CASE 2: Produk resep otomatis → pakai productXProductMaterials
+        // CASE 2: Produk resep otomatis → pakai productXProductMaterials
         if ($product->is_retail == 0 && $product->is_automatic_stock == 1) {
             foreach ($product->productXProductMaterials as $productXMaterial) {
                 $material = $productXMaterial->productMaterial;
@@ -169,7 +191,7 @@ class StockJournalHelper
             }
         }
 
-        // 🔹 CASE 3: Produk resep manual → pakai mainProductMaterial
+        // CASE 3: Produk resep manual → pakai mainProductMaterial
         elseif ($product->is_retail == 0 && $product->is_automatic_stock == 0) {
             $mainMaterial = $product->mainProductMaterial;
             if ($mainMaterial && $mainMaterial->productMaterial && $mainMaterial->productMaterial->inventory) {
@@ -194,11 +216,7 @@ class StockJournalHelper
             }
         }
 
-        // 🔹 CASE 3: Produk retail → tidak perlu stok jurnal bahan baku
-        else {
-            // Jika kamu mau catat stok produk retail keluar, bisa ditambahkan di sini.
-            // Contoh:
-            // if ($product->maintain_stock == 1 && $product->inventory) { ... }
-        }
+        // CASE 4: Produk retail → tidak perlu stok jurnal bahan baku
+        else { }
     }
 }
