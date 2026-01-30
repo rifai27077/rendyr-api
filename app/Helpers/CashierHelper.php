@@ -453,13 +453,13 @@ class CashierHelper
                 }
 
                 if ($product->outlet_id == 4010) {
-                    \Log::info("Stock_debug", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'buy_qty' => $item['quantity'], 'data_quantity' => $data->quantity, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
+                    \Log::info("Stock_debug", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
                 } else if ($productMaterial->id == 250703) {
-                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'buy_qty' => $item['quantity'], 'data_quantity' => $data->quantity, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
+                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
                 } else if ($productMaterial->id == 262629) {
-                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'buy_qty' => $item['quantity'], 'data_quantity' => $data->quantity, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
+                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
                 } else if ($productMaterial->id == 250655) {
-                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'buy_qty' => $item['quantity'], 'data_quantity' => $data->quantity, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
+                    \Log::info("Stock_debug_250703", ['outlet_id' => $product->outlet_id, 'product_id' => $product->id, 'product_material_id' => $productMaterial->id, 'required_qty' => $requiredQty, 'inventory_qty' => $inventoryQty, 'new_stock' => $newStock, 'pmu' => $pmu]);
                 }
 
                 $productMaterialIds[] = $productMaterial->id;
