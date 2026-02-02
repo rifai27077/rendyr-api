@@ -489,7 +489,7 @@ class XenditController extends Controller
     // confirm payment from xendit PLAN A (USED)
     public function paymentConfirm(Request $req)
     {
-        \Log::info("request ", ['request header' => $req->header('KSR-TOKEN'), 'invoice_id' => $req->input('invoice_id')]);
+        // \Log::info("request ", ['request header' => $req->header('KSR-TOKEN'), 'invoice_id' => $req->input('invoice_id')]);
         if ($req->header('KSR-TOKEN') == "7n2ywmk8bh2fyzUtdSdbwzUKyltzIRTOkK9ITRA8K4nRUchN") {
             try {
 
@@ -498,7 +498,7 @@ class XenditController extends Controller
                     // get billing
                     $bill = Billing::where('invoice_id', $req->invoice_id)->first();
                     if ($bill) {
-                        \Log::info("Billing ID found: " . $bill->id);
+                        // \Log::info("Billing ID found: " . $bill->id);
                         // Query Insert Data
                         $subscription = SubscriptionPackage::find($bill->subscription_package_id);
                         $outlet = Outlet::whereId($bill->outlet_id)->first();
