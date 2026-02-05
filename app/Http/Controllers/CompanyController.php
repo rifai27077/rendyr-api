@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AlatWaHelper;
 use App\Models\Outlet;
 use App\Helpers\BillingHelper;
 use App\Helpers\EmailActivationHelper;
@@ -16,6 +17,7 @@ use App\Models\CompanyReferal;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -211,13 +213,16 @@ class CompanyController extends Controller
             $company->save();
             try {
                 // inform user via email
-                Mail::to($user->email)->send(new SuccessActivationEmail([
-                    'name' => $user->name,
-                    'purpose' => 'new-account',
-                    'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233'),
-                    'absence_pin' => $user->absence_pin,
-                    'kasair_logo' => env('KASAIR_LOGO')
-                ]));
+                // Mail::to($user->email)->send(new SuccessActivationEmail([
+                //     'name' => $user->name,
+                //     'purpose' => 'new-account',
+                //     'outlet_pin' => Crypt::decrypt($outlet->outlet_pin ?? '112233'),
+                //     'absence_pin' => $user->absence_pin,
+                //     'kasair_logo' => env('KASAIR_LOGO')
+                // ]));
+                // $message = "Selamat Anda berhasil mengaktifkan akun *KASAIR - Aplikasi Kasir Online Andalan UMKM* Saatnya mengelola toko dan bisnis Anda jadi lebih mudah dan optimal.\n\n Berikut PIN absensi kamu: *$user->absence_pin*\nBerikut PIN outlet kamu: *" . Crypt::decrypt($outlet->outlet_pin ?? '112233') . "*";
+                // $auth = Auth::user();
+                // AlatWaHelper::sendMessage($outlet->phone, $message);
             } catch (\Exception $e) {
                 // TODO send email to cronjob
             }
@@ -311,13 +316,13 @@ class CompanyController extends Controller
             OutletXUomHelper::insertPredefinedData($outlet->id);
             try {
                 // send email
-                Mail::to($req->user_email)->send(new SuccessActivationEmail([
-                    'name' => $req->user_name,
-                    'purpose' => 'new-outlet',
-                    'outlet_pin' => Crypt::decrypt($outlet->outlet_pin),
-                    'absence_pin' => '',
-                    'kasair_logo' => env('KASAIR_LOGO')
-                ]));
+                // Mail::to($req->user_email)->send(new SuccessActivationEmail([
+                //     'name' => $req->user_name,
+                //     'purpose' => 'new-outlet',
+                //     'outlet_pin' => Crypt::decrypt($outlet->outlet_pin),
+                //     'absence_pin' => '',
+                //     'kasair_logo' => env('KASAIR_LOGO')
+                // ]));
             } catch (\Exception $e) {
                 // TODO cronjob to resend email
             }
@@ -364,8 +369,8 @@ class CompanyController extends Controller
         $outlet->address = $req->address;
         $outlet->province_id = $req->province_id;
         $outlet->city_id = $req->city_id;
-        $outlet->phone = $req->phone;      
-        $outlet->store_type = $req->store_type;  
+        $outlet->phone = $req->phone;
+        $outlet->store_type = $req->store_type;
         $outlet->description = $req->has('description') ? $req->description : '';
         $outlet->save();
         // response
