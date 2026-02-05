@@ -117,6 +117,6 @@ class SendNewSubscriberCommand extends Command
         AlatWaHelper::sendMessage("081383322124", $message);
         AlatWaHelper::sendMessage("085173180492", $message);
 
-        \Log::info("Notifikasi Pelanggan baru berhasil dikirim");
+        // \Log::info("Notifikasi Pelanggan baru berhasil dikirim");
     }
 }
