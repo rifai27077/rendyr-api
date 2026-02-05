@@ -220,9 +220,8 @@ class CompanyController extends Controller
                 //     'absence_pin' => $user->absence_pin,
                 //     'kasair_logo' => env('KASAIR_LOGO')
                 // ]));
-                // $message = "Selamat Anda berhasil mengaktifkan akun *KASAIR - Aplikasi Kasir Online Andalan UMKM* Saatnya mengelola toko dan bisnis Anda jadi lebih mudah dan optimal.\n\n Berikut PIN absensi kamu: *$user->absence_pin*\nBerikut PIN outlet kamu: *" . Crypt::decrypt($outlet->outlet_pin ?? '112233') . "*";
-                // $auth = Auth::user();
-                // AlatWaHelper::sendMessage($outlet->phone, $message);
+                $message = "Hai $user->name \n\nSelamat Anda berhasil mengaktifkan akun *KASAIR - Aplikasi Kasir Online Andalan UMKM* Saatnya mengelola toko dan bisnis Anda jadi lebih mudah dan optimal.\n\nBerikut PIN absensi kamu: *$user->absence_pin*\nBerikut PIN outlet kamu: *" . Crypt::decrypt($outlet->outlet_pin ?? '112233') . "*\n\nPIN absensi digunakan untuk melakukan absensi kehadiran di halaman *Absensi Pegawai*\nPIN outlet digunakan untuk menjalankan fitur*Buka / Tutup* Toko\nPIN outlet dapat diubah didalam menu outlet\n";
+                AlatWaHelper::sendMessage($outlet->phone, $message);
             } catch (\Exception $e) {
                 // TODO send email to cronjob
             }
@@ -323,6 +322,8 @@ class CompanyController extends Controller
                 //     'absence_pin' => '',
                 //     'kasair_logo' => env('KASAIR_LOGO')
                 // ]));
+                $message = "Hai $req->user_name \n\nSelamat Anda berhasil mengaktifkan akun *KASAIR - Aplikasi Kasir Online Andalan UMKM* Saatnya mengelola toko dan bisnis Anda jadi lebih mudah dan optimal.\n\n Berikut PIN outlet kamu: *" . Crypt::decrypt($outlet->outlet_pin ?? '112233') . "*\n\nPIN absensi digunakan untuk melakukan absensi kehadiran di halaman *Absensi Pegawai*\nPIN outlet digunakan untuk menjalankan fitur*Buka / Tutup* Toko\nPIN outlet dapat diubah didalam menu outlet\n";
+                AlatWaHelper::sendMessage($outlet->phone, $message);
             } catch (\Exception $e) {
                 // TODO cronjob to resend email
             }
