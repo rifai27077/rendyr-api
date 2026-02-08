@@ -46,6 +46,6 @@ class SendWaH15Command extends Command
 
         }
 
-        \Log::info("Notifikasi WA H15 berhasil dijadwalkan untuk " . count($outlets) . " outlet.");
+        // \Log::info("Notifikasi WA H15 berhasil dijadwalkan untuk " . count($outlets) . " outlet.");
     }
 }

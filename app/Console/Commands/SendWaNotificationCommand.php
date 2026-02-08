@@ -46,6 +46,6 @@ class SendWaNotificationCommand extends Command
             $index++;
         }
 
-        $this->info("Notifikasi WA berhasil dijadwalkan untuk " . count($outlets) . " outlet.");
+        // $this->info("Notifikasi WA berhasil dijadwalkan untuk " . count($outlets) . " outlet.");
     }
 }
