@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\ProductXProductMaterial;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Yajra\DataTables\Facades\DataTables;
 
 class ProductMaterialController extends Controller
@@ -109,66 +108,30 @@ class ProductMaterialController extends Controller
         //     });
         // }
 
-        // $data = ProductMaterial::where(function ($q) use ($req) {
-        //     $q->whereHas('inventory')
-        //         ->whereHas('productThroughProductXProductMaterialManageStock')
-        //         ->where([
-        //             ['product_materials.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
-        //             ['product_materials.is_bundle', 0],
-        //             ['product_materials.is_retail', 1],
-        //         ]);
-
-        //     // jika request resource = index-product-stock, tampilkan juga yang tidak punya relasi
-        //     if ($req->has('resource') && $req->resource == 'index-product-stock') {
-        //         $q->orWhereHas('inventory', function ($query) use ($req) {
-        //             $query->where('deleted_at', null);
-        //         })->where(function ($sub) use ($req) {
-        //             $sub->whereDoesntHave('productThroughProductXProductMaterialManageStock')
-        //                 ->where('product_materials.is_retail', 1)
-        //                 ->where('product_materials.is_automatic_stock', 0)
-        //                 ->where('outlet_id', $req->outlet_id);
-        //         });
-        //     }
-        // })
-        //     ->with(
-        //         'inventory:product_material_id,unit_price,quantity',
-        //         'uom:id,name'
-        //     )
-        //     ->select('product_materials.*');
-
         $data = ProductMaterial::where(function ($q) use ($req) {
+            $q->whereHas('inventory')
+                ->whereHas('productThroughProductXProductMaterialManageStock')
+                ->where([
+                    ['product_materials.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0],
+                    ['product_materials.is_bundle', 0],
+                    ['product_materials.is_retail', 1],
+                ]);
 
-            // KONDISI ATAS
-            $q->where(function ($sub) use ($req) {
-
-                $sub->whereHas('inventory')
-                    ->whereHas('productThroughProductXProductMaterialManageStock')
-                    ->where('product_materials.outlet_id', $req->outlet_id)
-                    ->where('product_materials.is_bundle', 0)
-                    ->where('product_materials.is_retail', 1);
-            });
-
-            // KONDISI BAWAH
-            if ($req->resource == 'index-product-stock') {
-
+            // jika request resource = index-product-stock, tampilkan juga yang tidak punya relasi
+            if ($req->has('resource') && $req->resource == 'index-product-stock') {
                 $q->orWhere(function ($sub) use ($req) {
-
-                    $sub->whereHas('inventory', function ($q) {
-                        $q->whereNull('deleted_at');
-                    })
-                        ->whereDoesntHave('productThroughProductXProductMaterialManageStock')
-                        ->where('product_materials.outlet_id', $req->outlet_id)
+                    $sub->whereDoesntHave('productThroughProductXProductMaterialManageStock')
                         ->where('product_materials.is_retail', 1)
-                        ->where('product_materials.is_automatic_stock', 0);
+                        ->where('product_materials.is_automatic_stock', 0)
+                        ->where('outlet_id', $req->outlet_id);
                 });
             }
         })
-            ->with([
+            ->with(
                 'inventory:product_material_id,unit_price,quantity',
                 'uom:id,name'
-            ])
+            )
             ->select('product_materials.*');
-
 
 
         // $data = ProductMaterial::has('inventory')

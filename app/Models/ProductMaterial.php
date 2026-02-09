@@ -41,11 +41,6 @@ class ProductMaterial extends Model
     // Has
     public function inventory()
     {
-        return $this->hasOne(Inventory::class);
-    }
-
-    public function inventoryWithTrashed()
-    {
         return $this->hasOne(Inventory::class)->withTrashed();
     }
 
