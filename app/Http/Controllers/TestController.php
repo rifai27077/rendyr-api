@@ -15,21 +15,15 @@ class TestController extends Controller
         return response()->json('Test');        
     }
 
-    public function testSend(Request $req)
+    public function testSend()
     {
-        $pin_outlet = "";
-        if($req->has('pin_outlet')){
-            Crypt::decrypt($pin_outlet);
-        }
-
         $message = "lorem ipsum dolor sit amet, constecturer";
         $header = array(
             "Content-Type: application/json",
             "Authorization: " . env("ALATWA_API_KEY")
         );
         $data = array(
-            // "device" => env("ALATWA_DEVICE"),
-            "device" => env("ALATWA_DEVICE_2"),
+            "device" => env("ALATWA_DEVICE"),
             "type" => "text",
             "phone" => "6285173180492",
             "message" => $message
@@ -46,10 +40,26 @@ class TestController extends Controller
         curl_close($post);
         // return $response;
 
-        return response()->json(['wa' => $response, 'pin_outlet' => $pin_outlet]);
+        $data2 = array(
+            "device" => env("ALATWA_DEVICE"),
+            "type" => "text",
+            "phone" => "6285173180492",
+            "message" => $message
+        );
+        $param_post2 = json_encode($data2, JSON_PRETTY_PRINT);
+        $post2 = curl_init("https://app.alatwa.com/api/send/message/text");
+        curl_setopt($post2, CURLOPT_HTTPHEADER, $header);
+        curl_setopt($post2, CURLOPT_POST, 1);
+        curl_setopt($post2, CURLOPT_POSTFIELDS, $param_post2);
+        curl_setopt($post2, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($post2, CURLOPT_CONNECTTIMEOUT, 0);
+        curl_setopt($post2, CURLOPT_TIMEOUT, 5);
+        $response2 = curl_exec($post2);
+        curl_close($post2);
+
+        return response()->json(['response_wa_cs' => $response, 'response_wa_qc' => $response2]);
         // dd($response);
     }
-
     public function testSendWaAfterRegister($outlet_id)
     {
         $sendwa = AlatWaHelper::sendWaAfterRegister($outlet_id);
