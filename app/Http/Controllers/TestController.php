@@ -15,8 +15,13 @@ class TestController extends Controller
         return response()->json('Test');        
     }
 
-    public function testSend()
+    public function testSend(Request $req)
     {
+        $pin_outlet = "";
+        if($req->has('pin_outlet')){
+            Crypt::decrypt($pin_outlet);
+        }
+
         $message = "lorem ipsum dolor sit amet, constecturer";
         $header = array(
             "Content-Type: application/json",
@@ -39,7 +44,9 @@ class TestController extends Controller
         curl_setopt($post, CURLOPT_TIMEOUT, 5);
         $response = curl_exec($post);
         curl_close($post);
-        return $response;
+        // return $response;
+
+        return response()->json(['wa' => $response, 'pin_outlet' => $pin_outlet]);
         // dd($response);
     }
 
