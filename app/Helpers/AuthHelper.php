@@ -66,7 +66,7 @@ class AuthHelper
         $token = $user->createToken('KasairToken')->accessToken;
         if ($firstTime == Constant::$AUTH_LOGIN) {
             // update product rate
-            // ProductHelper::rated($user->outlet_id);
+            ProductHelper::rated($user->outlet_id);
             // decrease voucher usage
             UsageHelper::decreaseSubscribeVoucher($user);
             if ($user->role_id != Constant::$ROLE_OWNER && $user->role_id != Constant::$ROLE_VENDOR)
