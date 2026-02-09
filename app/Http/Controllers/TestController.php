@@ -41,7 +41,7 @@ class TestController extends Controller
         // return $response;
 
         $data2 = array(
-            "device" => env("ALATWA_DEVICE"),
+            "device" => env("ALATWA_DEVICE_2"),
             "type" => "text",
             "phone" => "6285173180492",
             "message" => $message
