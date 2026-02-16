@@ -16,7 +16,7 @@ class ProductVarianceController extends Controller
     // datatable
     public function index(Request $req)
     {
-        $data = ProductVariance::with('variantCategory')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = ProductVariance::with('variantCategory:id,name,description')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         // purpose select
         if ($req->has('purpose') && $req->purpose == 'select')
             $data = $data->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
@@ -46,7 +46,7 @@ class ProductVarianceController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        $data = ProductVariance::with('variantCategory')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        $data = ProductVariance::with('variantCategory:id,name,description')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
         return response()->json(ProductVarianceResource::collection($data));
         // return response()->json($data);
     }
@@ -54,7 +54,7 @@ class ProductVarianceController extends Controller
     // fetch for android
     public function fetchAndroid(Request $req)
     {
-        $data = ProductVariance::with('variantCategory')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = ProductVariance::with('variantCategory:id,name,description')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         if ($req->has('product_id') && $req->product_id != '')
             $data = $data->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
                 $query->where('product_id', $req->has('product_id') ? $req->product_id : 0);
