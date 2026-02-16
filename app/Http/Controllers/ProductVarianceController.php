@@ -21,6 +21,10 @@ class ProductVarianceController extends Controller
             $data = $data->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
                 $query->where('product_id', $req->has('product_id') ? $req->product_id : 0);
             });
+
+        if ($req->has('variant_category_id') && $req->variant_category_id != '') {
+            $data = $data->where('variant_category_id', $req->variant_category_id);
+        }
         return DataTables::eloquent($data)
             ->addIndexColumn()
             ->make(true);
@@ -50,6 +54,8 @@ class ProductVarianceController extends Controller
             $data = $data->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
                 $query->where('product_id', $req->has('product_id') ? $req->product_id : 0);
             });
+        if ($req->has('variant_category_id') && $req->variant_category_id != '')
+            $data = $data->where('variant_category_id', $req->variant_category_id);
         if ($req->has('search') && $req->search != '')
             $data = $data->where('name', 'LIKE', "%$req->search%");
         $count = $data->count();
@@ -72,7 +78,7 @@ class ProductVarianceController extends Controller
     // fetch by product
     public function fetchByProduct(Request $req, $productId)
     {
-        $data = ProductXProductVariance::with('productVariance:id,name,description')->where('product_id', $productId)->get()->transform(function ($item) {
+        $data = ProductXProductVariance::with('productVariance:id,name,description', 'productVariance.variantCategory:id,name,description')->where('product_id', $productId)->get()->transform(function ($item) {
             $item->name = $item->productVariance->name ?? '';
             $item->description = $item->productVariance->description ?? '';
             return collect($item)->forget('product_variance');
@@ -89,7 +95,7 @@ class ProductVarianceController extends Controller
             'product_id',
             'product_variance_id',
             'additional_price'
-        )->with('productVariance:id,name,description')
+        )->with('productVariance:id,name,description', 'productVariance.variantCategory:id,name,description')
             ->where('product_id', $productId);
         if ($req->has('search') && $req->search)
             $data = $data->where('name', 'LIKE', $req->search);
@@ -114,6 +120,7 @@ class ProductVarianceController extends Controller
     {
         $data = new ProductVariance;
         $data->outlet_id = $req->outlet_id;
+        $data->variant_category_id = $req->has('variant_category_id') ? $req->variant_category_id : null;
         $data->name = $req->name;
         $data->description = $req->has('description') ? $req->description : '';
         $data->save();
@@ -132,6 +139,7 @@ class ProductVarianceController extends Controller
         if (!$data)
             return response()->make('', 204);
         $data->outlet_id = $req->outlet_id;
+        $data->variant_category_id = $req->has('variant_category_id') ? $req->variant_category_id : null;
         $data->name = $req->name;
         $data->description = $req->has('description') ? $req->description : $data->description;
         $data->save();

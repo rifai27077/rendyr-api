@@ -11,6 +11,7 @@
 |
 */
 
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 $router->get('/', function () {
@@ -696,6 +697,15 @@ $api->version('v1', function ($api) {
             $api->get('/product/get-detailed-new/{id}', 'ProductController@getDetailedDataNew');
             // DO NOT DELETE - FOR ANDROID USAGE (TO BE REMOVED LATER) - TODO
             $api->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');
+
+            // variant categories
+            $api->get('/variant-categories', 'VariantCategoryController@getDatatable');
+            $api->get('/variant-categories/fetch', 'VariantCategoryController@getDatatable');
+            $api->get('/variant-categories/fetch-android', 'VariantCategoryController@getDatatable');
+            $api->get('/variant-categories/{id}', 'VariantCategoryController@get');
+            $api->post('/variant-categories', 'VariantCategoryController@store');
+            $api->put('/variant-categories/{id}', 'VariantCategoryController@update');
+            $api->delete('/variant-categories/{id}', 'VariantCategoryController@delete');
 
             // productvariancecontroller
             $api->get('/product-variances', 'ProductVarianceController@index');
