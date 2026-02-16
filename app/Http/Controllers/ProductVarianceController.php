@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProductVarianceRequest;
+use App\Http\Resources\ProductVarianceResource;
 use App\Models\ProductVariance;
 use App\Models\ProductXProductVariance;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,7 +50,7 @@ class ProductVarianceController extends Controller
     // fetch for android
     public function fetchAndroid(Request $req)
     {
-        $data = ProductVariance::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = ProductVariance::with('variantCategory')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         if ($req->has('product_id') && $req->product_id != '')
             $data = $data->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
                 $query->where('product_id', $req->has('product_id') ? $req->product_id : 0);
@@ -71,7 +72,7 @@ class ProductVarianceController extends Controller
         }
         return response()->json([
             'total_row' => $count,
-            'data' => $data
+            'data'      => ProductVarianceResource::collection($data),
         ]);
     }
 
