@@ -123,7 +123,7 @@ class ProductMaterialController extends Controller
                     $sub->whereDoesntHave('productThroughProductXProductMaterialManageStock')
                         ->where('product_materials.is_retail', 1)
                         ->where('product_materials.is_automatic_stock', 0)
-                        ->where('outlet_id', $req->outlet_id);
+                        ->where('product_materials.outlet_id', $req->outlet_id);
                 });
             }
         })
