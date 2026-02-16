@@ -441,14 +441,14 @@ class OutletController extends Controller
             $order = SellingReportHelper::getSellingByClosingReport($outlet->id, $savedReport->time_open, $savedReport->time_close);
             // get owner email
             $firstOutlet = $outlet->company->firstOutlet();
-            \Log::info("resend_email_debug", $firstOutlet);
+            \Log::info("resend_email_debug", ['data' => $firstOutlet]);
             
             $owner = User::where([
                 ['outlet_id', $firstOutlet->id],
             ])->whereHas('userXRole', function (Builder $query) {
                 $query->where('role_id', Constant::$ROLE_OWNER);
             })->orderBy('created_at', 'ASC')->limit(1)->first();
-            \Log::info("resend_email_debug", $owner);
+            \Log::info("resend_email_debug", ['data' => $owner]);
             try {
                 Mail::to($owner->email)->send(new ResendClosingReportEmail([
                     'outlet_name' => $outlet->name,
