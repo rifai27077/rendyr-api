@@ -533,6 +533,27 @@ class CashierHelper
 
         foreach ($request as $item) {
             if ($item['quantity'] != 0) {
+                $default_amount = $item['default_price'];
+                $product_price = $item['product_price'];
+                $subtotal = $item['subtotal'];
+                $subtotal_after_quote = $item['subtotal_after_quote'];
+                $product_variances = [];
+
+                if (Util::checkJSON($item['product_variances'])) {
+                    $product_variances = json_decode($item['product_variances']);
+                }
+
+                if (count($product_variances) > 0) {
+                    $subtotal = 0;
+                    foreach ($product_variances as $key => $value) {
+                        if (!$item['allow_quote_price']) {
+                            $default_amount += $value['additional_price'];
+                            $product_price += $value['additional_price'];
+                            $subtotal += $product_price * $item['quantity'];
+                        }
+                    }
+                }
+
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
@@ -540,7 +561,7 @@ class CashierHelper
                 if ($item['is_quote'] == 0)
                     $orderDetail->promo_id = $item['promo_id'] ?? 0;
                 $orderDetail->product_id = $item['product_id'];
-                $orderDetail->product_variance_id = $item['product_varian_id'];
+                // $orderDetail->product_variance_id = $item['product_varian_id'];
                 $orderDetail->product_name = $item['product_name'];
                 // divide order
                 if ($command == 'divide_order' || $command == 'split_order') {
@@ -557,8 +578,8 @@ class CashierHelper
                 } else {
                     $orderDetail->quantity = $item['quantity'];
                 }
-                $orderDetail->amount = $item['product_price'];
-                $orderDetail->default_amount = $item['default_price'];
+                $orderDetail->amount = $product_price;
+                $orderDetail->default_amount = $default_amount;
                 $unitAmount = 0;
                 $productXProductMaterials = ProductXProductMaterial::where('product_id', $item['product_id'])->get();
                 foreach ($productXProductMaterials as $key => $material) {
@@ -569,7 +590,7 @@ class CashierHelper
                     $orderDetail->promo_amount = $item['product_promo'];
                 if (array_key_exists('promo', $item) && $item['promo'] != null && $item['is_quote'] == 0)
                     $orderDetail->promo_percentage_amount = $item['promo']['amount'];
-                $orderDetail->total_amount = $item['subtotal'];
+                $orderDetail->total_amount = $subtotal;
                 $taxAmount = 0;
                 $quotedTaxAmount = 0;
                 if ($order->tax_amount != 0) {
@@ -623,6 +644,7 @@ class CashierHelper
                 $orderDetail->online_reseller_id = $item['online_reseller_id'];
                 $orderDetail->employees_id = json_encode($item['employees']);
                 $orderDetail->save();
+
                 // employee commission (if enabled)
                 if ($orderDetail->is_employee_commission == 1 && $purpose == 'checkout') {
                     EmployeeCommissionHelper::storeFromOrder($order, $orderDetail);
