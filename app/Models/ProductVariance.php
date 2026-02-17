@@ -35,7 +35,7 @@ class ProductVariance extends Model
 
     public function variantCategory()
     {
-        return $this->belongsTo(VariantCategory::class);
+        return $this->belongsTo(VariantCategory::class, 'variant_category_id', 'id');
     }
 
     // Has

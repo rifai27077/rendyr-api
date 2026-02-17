@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProductVarianceRequest;
 use App\Http\Resources\ProductVarianceResource;
+use App\Http\Resources\ProductXProductVarianceResource;
 use App\Models\ProductVariance;
 use App\Models\ProductXProductVariance;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,7 +90,7 @@ class ProductVarianceController extends Controller
             return collect($item)->forget('product_variance');
         });
         // response
-        return response()->json($data);
+        return response()->json(ProductVarianceResource::collection($data));
     }
 
     // fetch by product for android
@@ -100,7 +101,7 @@ class ProductVarianceController extends Controller
             'product_id',
             'product_variance_id',
             'additional_price'
-        )->with('productVariance:id,name,description', 'productVariance.variantCategory:id,name,description')
+        )->with('productVariance:id,name,description,variant_category_id', 'productVariance.variantCategory')
             ->where('product_id', $productId);
         if ($req->has('search') && $req->search)
             $data = $data->where('name', 'LIKE', $req->search);
@@ -116,7 +117,8 @@ class ProductVarianceController extends Controller
         // response
         return response()->json([
             'total_row' => $count,
-            'data' => ProductVarianceResource::collection($data),
+            'data' => ProductXProductVarianceResource::collection($data),
+            // 'data' => $data,
         ]);
     }
 
