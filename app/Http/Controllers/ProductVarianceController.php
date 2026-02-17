@@ -116,7 +116,7 @@ class ProductVarianceController extends Controller
         // response
         return response()->json([
             'total_row' => $count,
-            'data' => $data
+            'data' => ProductVarianceResource::collection($data),
         ]);
     }
 
