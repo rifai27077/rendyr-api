@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProductXProductVarianceRequest;
 use App\Http\Requests\UpdateProductVariancePriceRequest;
+use App\Http\Resources\ProductXProductVarianceResource;
+use App\Models\Product;
 use App\Models\ProductXProductVariance;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -27,21 +29,21 @@ class ProductXProductVarianceController extends Controller
 
     public function fetchByProductId(Request $req, $productId)
     {
-        $data = ProductXProductVariance::with('productVariance:id,name')->where('product_id', $productId);
+        $data = ProductXProductVariance::with('productVariance:id,name,variant_category_id')->where('product_id', $productId);
         $count = $data->count();
         if ($req->has('paginate') && $req->paginate == "true") {
             $req->page == 1 ? $skip = 0 : $skip = ($req->page - 1) * $req->limit;
             $data = $data->skip($skip)->take($req->limit)->get();
         } else
             $data = $data->get();
-        $data = $data->transform(function (ProductXProductVariance $item) {
-            $item->variant_name = $item->productVariance->name ?? '';
-            return collect($item)->forget('product_variance');
-        });
+        // $data = $data->transform(function (ProductXProductVariance $item) {
+        //     $item->variant_name = $item->productVariance->name ?? '';
+        //     return collect($item)->forget('product_variance');
+        // });
         // response
         return response()->json([
             'total_row' => $count,
-            'data' => $data
+            'data' => ProductXProductVarianceResource::collection($data)
         ]);
     }
 
