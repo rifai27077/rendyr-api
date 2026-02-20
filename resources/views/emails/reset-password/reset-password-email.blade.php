@@ -44,7 +44,7 @@
                         <td style="padding: 0px; margin: 0px">2. </td>
                         <td>
                             Tempelkan Kode Diatas ke Halaman
-                            <a href="{{ $data['url'] }}?verification_code={{ $data['code'] }}">Reset Password</a>
+                            <a href="{{ $data['url'] }}">Reset Password</a>
                         </td>
                     </tr>
                     <tr>
