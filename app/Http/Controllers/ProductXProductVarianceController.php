@@ -94,6 +94,7 @@ class ProductXProductVarianceController extends Controller
                 'product_variances' => $items->map(function ($item) use($productId) {
                     return [
                         'id' => $item->id,
+                        'product_x_product_variance_id' => $item->id,
                         'product_variance_id' => $item->productVariance->id,
                         'product_variance_name' => $item->productVariance->name,
                         'additional_price' => $item->additional_price,
