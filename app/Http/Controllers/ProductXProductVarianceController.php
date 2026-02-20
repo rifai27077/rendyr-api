@@ -64,6 +64,46 @@ class ProductXProductVarianceController extends Controller
             ->make(true);
     }
 
+    public function getByProductGroupedByCategory(Request $req, $productId)
+    {
+        $outletId = $req->outlet_id ?? 0;
+
+        $data = ProductXProductVariance::with([
+            'productVariance.variantCategory'
+        ])
+            ->where('product_id', $productId)
+            ->where('outlet_id', $outletId)
+            ->get();
+
+        $grouped = $data->groupBy(function ($item) {
+            return $item->productVariance->variantCategory->id ?? 0;
+        });
+
+        $result = $grouped->map(function ($items, $categoryId) use ($productId) {
+
+            $firstItem = $items->first();
+            $category = $firstItem->productVariance->variantCategory;
+
+            return [
+                'id' => $categoryId == 0 ? 0 : $category->id,
+                'name' => $categoryId == 0
+                    ? '-'
+                    : $category->name,
+                'product_variances' => $items->map(function ($item) use($productId) {
+                    return [
+                        'id' => $item->id,
+                        'product_variance_id' => $item->productVariance->id,
+                        'product_variance_name' => $item->productVariance->name,
+                        'additional_price' => $item->additional_price,
+                        'product_id' => $productId
+                    ];
+                })->values()
+            ];
+        })->values();
+
+        return response()->json($result);
+    }
+
     // store
     public function store(ProductXProductVarianceRequest $req)
     {

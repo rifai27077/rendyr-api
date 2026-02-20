@@ -31,6 +31,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Intervention\Image\ImageManagerStatic as Image;
+use stdClass;
 
 class CashierHelper
 {
@@ -533,26 +534,39 @@ class CashierHelper
 
         foreach ($request as $item) {
             if ($item['quantity'] != 0) {
+                $base_price     = $item['product_price'];
+                $defaultAmount = $item['default_price'];
+                $qty           = $item['quantity'];
+                $additional_total = 0;
+
                 $default_amount = $item['default_price'];
                 $product_price = $item['product_price'];
                 $subtotal = $item['subtotal'];
                 $subtotal_after_quote = $item['subtotal_after_quote'];
                 $product_variances = [];
 
-                if (Util::checkJSON($item['product_variances'])) {
-                    $product_variances = json_decode($item['product_variances']);
-                }
+                if (isset($item['product_variances']) && $item['product_variances'] != null && $item['product_variances'] != '') {
+                    if (is_string($item['product_variances'])) {
+                        $product_variances = json_decode($item['product_variances'], true);
+                    } else {
+                        $product_variances = $item['product_variances'];
+                    }
+                    $base_price = $item['base_price'];
+                    $defaultAmount = $item['base_price'];
 
-                if (count($product_variances) > 0) {
-                    $subtotal = 0;
-                    foreach ($product_variances as $key => $value) {
-                        if (!$item['allow_quote_price']) {
-                            $default_amount += $value['additional_price'];
-                            $product_price += $value['additional_price'];
-                            $subtotal += $product_price * $item['quantity'];
-                        }
+                    foreach ($product_variances as $v) {
+                        $additional_total += $v['additional_price'];
                     }
                 }
+
+                $final_price = $base_price + $additional_total;
+                $subtotal = $final_price * $qty;
+                if ($item['is_quote'] == 0) {
+                    $subtotal_after_quote = $subtotal - ($item['product_promo'] * $qty);
+                }
+
+                $product_price  = $final_price;
+                $default_amount = $defaultAmount + $additional_total;
 
                 $orderDetail = new OrderDetail;
                 $orderDetail->outlet_id = $req->outlet_id;
@@ -562,6 +576,7 @@ class CashierHelper
                     $orderDetail->promo_id = $item['promo_id'] ?? 0;
                 $orderDetail->product_id = $item['product_id'];
                 // $orderDetail->product_variance_id = $item['product_varian_id'];
+                $orderDetail->product_variance_id = -1;
                 $orderDetail->product_name = $item['product_name'];
                 // divide order
                 if ($command == 'divide_order' || $command == 'split_order') {
@@ -595,7 +610,7 @@ class CashierHelper
                 $quotedTaxAmount = 0;
                 if ($order->tax_amount != 0) {
                     $taxAmount = ($req->tax_percentage / 100) * ($orderDetail->total_amount - ($orderDetail->promo_amount * $orderDetail->quantity));
-                    $quotedTaxAmount = ($req->tax_percentage / 100) * ($item['subtotal_after_quote']);
+                    $quotedTaxAmount = ($req->tax_percentage / 100) * ($subtotal_after_quote);
                     if ($item['is_quote'] == 0)
                         $orderDetail->tax_amount = $taxAmount;
                     else
@@ -644,6 +659,17 @@ class CashierHelper
                 $orderDetail->online_reseller_id = $item['online_reseller_id'];
                 $orderDetail->employees_id = json_encode($item['employees']);
                 $orderDetail->save();
+
+                $dataMultiVariance = [];
+                foreach ($product_variances as $variance) {
+                    $dataMultiVariance[] = [
+                        "order_detail_id" => $orderDetail->id,
+                        "product_id" => $item['product_id'],
+                        "product_variance_id" => $variance['product_variance_id'],
+                        "additional_price" => $variance['additional_price']
+                    ];
+                }
+                MultiVarianceHelper::insertOrderDetailXProductVarianceMultiple($dataMultiVariance);
 
                 // employee commission (if enabled)
                 if ($orderDetail->is_employee_commission == 1 && $purpose == 'checkout') {

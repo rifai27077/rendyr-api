@@ -18,7 +18,6 @@ class CreateOrderDetailsXProductVariancesTable extends Migration
             $table->integer('order_detail_id');
             $table->integer('product_variance_id');
             $table->integer('product_id');
-            $table->integer('amount');
             $table->decimal('additional_price', 19, 2);
             $table->timestamps();
             $table->softDeletes();
