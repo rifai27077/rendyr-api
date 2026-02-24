@@ -61,6 +61,11 @@ class OrderDetail extends Model
         return $this->belongsTo(ProductVariance::class);
     }
 
+    public function onlineReseller()
+    {
+        return $this->belongsTo(OnlineReseller::class, 'online_reseller_id');
+    }
+
     public function stockJournal()
     {
         // return $this->hasOne(Price::class)->ofMany([
@@ -72,9 +77,8 @@ class OrderDetail extends Model
         return $this->hasOne(StockJournal::class, 'reference_id');
     }
 
-    public function onlineReseller()
+    public function orderDetailXProductVariance()
     {
-        return $this->belongsTo(OnlineReseller::class,'online_reseller_id');
+        return $this->hasMany(OrderDetailXProductVariance::class, 'order_detail_id');
     }
-
 }

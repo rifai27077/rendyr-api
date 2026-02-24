@@ -155,7 +155,7 @@ class CashierController extends Controller
             return response()->json($validator->errors(), 422);
 
         $checkoutUuid = $req->has('checkoutUuid') ? $req->checkoutUuid : null;
-    
+
         if ($checkoutUuid) {
             $existingOrder = Order::where('checkout_uuid', $checkoutUuid)
                 ->where('workstate_id', Constant::$ORDER_PAID)
@@ -279,8 +279,13 @@ class CashierController extends Controller
             }
             // store order details
             CashierHelper::storeOrderDetails($req, $order, 'checkout', $pointReward, $order->customer_id, '', $coupon);
-            $order->payment;
-            $order->orderDetails;
+            // $order->payment;
+            // $order->orderDetails;
+            $order->load([
+                'payment',
+                'customer',
+                'orderDetails.orderDetailXProductVariance.productVariance.variantCategory'
+            ]);
             $order->customer_phone = $order->customer->phone ?? '-';
             if ($order->payment) {
                 $order->payment->payment_code = $order->code;
