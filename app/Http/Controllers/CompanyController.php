@@ -26,6 +26,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Intervention\Image\ImageManagerStatic as Image;
+use Ramsey\Uuid\Uuid;
 
 class CompanyController extends Controller
 {
@@ -366,6 +367,31 @@ class CompanyController extends Controller
             }
             $outlet->image = $filePath;
         }
+
+        $filePathStruct = $outlet->struct_image;
+        if ($req->hasFile('struct_image') || $req->hasFile('structImage')) {
+            // delete old image
+            if ($outlet->struct_image != 'kasair/image/struct-logo/logo-placeholder.png') {
+                if (Storage::disk('s3')->exists($outlet->struct_image)) {
+                    Storage::disk('s3')->delete($outlet->struct_image);
+                }
+            }
+            $dt = Carbon::now();
+            $year = Carbon::parse($dt)->format('Y');
+            $month = Carbon::parse($dt)->format('m');
+            $uuid = Uuid::uuid4();
+            $structImage = $req->file('struct_image') ?? $req->file('structImage');
+            $imageName = $uuid->toString() . '_' . $structImage->getClientOriginalName();
+            $resizedImage = Image::make($structImage->getRealPath());
+            $resizedImage->resize(null, 211, function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            })->encode('jpg', 80);
+            $filePathStruct = "kasair/" . $year . "/" . $month . "/images/struct-logo/" . $imageName;
+            Storage::disk('s3')->put($filePathStruct, $resizedImage);
+            $outlet->struct_image = $filePathStruct;
+        }
+
         $outlet->name = $req->name;
         $outlet->address = $req->address;
         $outlet->province_id = $req->province_id;
