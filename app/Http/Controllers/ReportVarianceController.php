@@ -648,29 +648,29 @@ class ReportVarianceController extends Controller
             if ($req->has('user_id') && $req->user_id != '') {
                 $data = $data->where('orders.user_id', $req->user_id);
             }
-            $data = $data->selectRaw(
-                '
-                    orders.transaction_date                       as created_at,
-                    orders.order_type_name                        as order_type_name,
-                    orders.user_name                              as user_name,
-                    orders.code                                   as transaction_id,
-                    orders.customer_name                          as customer_name,
-                    order_details.product_name                    as product_name,
-                    product_categories.name                       as product_category_name,
-                    order_details.product_variance_id             as variance,
-                    order_details.promo_amount * quantity         as promo_amount,
-                    order_details.amount                          as unit_price,
-                    order_details.coupon_amount                   as coupon_amount,
-                    order_details.is_quote                        as is_quote,
-                    order_details.tax_amount                      as tax_amount,
-                    order_details.membership_discount_amount      as membership_discount_amount,
-                    order_details.total_amount                    as total,
-                    order_details.final_amount_after_quote        as final_amount_after_quote,
-                    order_details.quantity                        as quantity,
-                    payments.payment_method_name                  as payment_method,
-                    order_details.id                             as order_detail_id
-                '
-            )
+            $data = $data->selectRaw('
+    orders.transaction_date as created_at,
+    orders.order_type_name as order_type_name,
+    orders.user_name as user_name,
+    orders.code as transaction_id,
+    orders.customer_name as customer_name,
+    order_details.product_name as product_name,
+    product_categories.name as product_category_name,
+
+    GROUP_CONCAT(product_variances.name SEPARATOR ", ") as variance_name,
+
+    order_details.promo_amount * quantity as promo_amount,
+    order_details.amount as unit_price,
+    order_details.coupon_amount as coupon_amount,
+    order_details.is_quote as is_quote,
+    order_details.tax_amount as tax_amount,
+    order_details.membership_discount_amount as membership_discount_amount,
+    order_details.total_amount as total,
+    order_details.final_amount_after_quote as final_amount_after_quote,
+    order_details.quantity as quantity,
+    payments.payment_method_name as payment_method,
+    order_details.id as order_detail_id
+')
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('orders.workstate_id', 2)
@@ -688,8 +688,9 @@ class ReportVarianceController extends Controller
                     'product_variances',
                     'product_variances.id',
                     '=',
-                    DB::raw('COALESCE(order_details_x_product_variances.product_variance_id, order_details.product_variance_id)')
+                    'order_details_x_product_variances.product_variance_id'
                 )
+                ->groupBy('order_details.id')
                 ->orderBy('orders.transaction_date', 'DESC')
                 ->get();
 
