@@ -572,6 +572,7 @@ class CashierHelper
                 $orderDetail->outlet_id = $req->outlet_id;
                 $orderDetail->order_id = $order->id;
                 $orderDetail->product_status_id = 1;
+                $orderDetail->base_amount = $item['base_price'] ?? 0;
                 if ($item['is_quote'] == 0)
                     $orderDetail->promo_id = $item['promo_id'] ?? 0;
                 $orderDetail->product_id = $item['product_id'];

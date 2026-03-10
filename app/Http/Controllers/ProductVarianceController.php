@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProductVarianceRequest;
+use App\Http\Resources\ProductVarianceResource;
+use App\Http\Resources\ProductXProductVarianceResource;
 use App\Models\ProductVariance;
 use App\Models\ProductXProductVariance;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +29,7 @@ class ProductVarianceController extends Controller
         }
         return DataTables::eloquent($data)
             ->addIndexColumn()
-            ->addColumn('variant_category_name', function($data) {
+            ->editColumn('variant_category_name', function ($data) {
                 return $data->variantCategory->name ?? '';
             })
             ->make(true);
@@ -45,14 +47,15 @@ class ProductVarianceController extends Controller
     // fetch
     public function fetch(Request $req)
     {
-        $data = ProductVariance::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
-        return response()->json($data);
+        $data = ProductVariance::with('variantCategory:id,name,description')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0)->get();
+        return response()->json(ProductVarianceResource::collection($data));
+        // return response()->json($data);
     }
 
     // fetch for android
     public function fetchAndroid(Request $req)
     {
-        $data = ProductVariance::where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
+        $data = ProductVariance::with('variantCategory:id,name,description')->where('outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0);
         if ($req->has('product_id') && $req->product_id != '')
             $data = $data->whereDoesntHave('productXProductVariance', function (Builder $query) use ($req) {
                 $query->where('product_id', $req->has('product_id') ? $req->product_id : 0);
@@ -74,7 +77,7 @@ class ProductVarianceController extends Controller
         }
         return response()->json([
             'total_row' => $count,
-            'data' => $data
+            'data'      => ProductVarianceResource::collection($data),
         ]);
     }
 
@@ -87,7 +90,7 @@ class ProductVarianceController extends Controller
             return collect($item)->forget('product_variance');
         });
         // response
-        return response()->json($data);
+        return response()->json(ProductVarianceResource::collection($data));
     }
 
     // fetch by product for android
@@ -98,7 +101,7 @@ class ProductVarianceController extends Controller
             'product_id',
             'product_variance_id',
             'additional_price'
-        )->with('productVariance:id,name,description', 'productVariance.variantCategory:id,name,description')
+        )->with('productVariance:id,name,description,variant_category_id', 'productVariance.variantCategory')
             ->where('product_id', $productId);
         if ($req->has('search') && $req->search)
             $data = $data->where('name', 'LIKE', $req->search);
@@ -114,7 +117,8 @@ class ProductVarianceController extends Controller
         // response
         return response()->json([
             'total_row' => $count,
-            'data' => $data
+            'data' => ProductXProductVarianceResource::collection($data),
+            // 'data' => $data,
         ]);
     }
 
