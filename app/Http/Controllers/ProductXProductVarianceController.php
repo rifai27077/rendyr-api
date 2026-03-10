@@ -48,22 +48,45 @@ class ProductXProductVarianceController extends Controller
     // datatable by product id
     public function getDatatableByProductId(Request $req, $productId)
     {
-        $data = ProductXProductVariance::with('productVariance:id,name')
+        $data = ProductXProductVariance::query()
+            ->leftJoin('product_variances', 'product_variances.id', '=', 'product_x_product_variance.product_variance_id')
+            ->leftJoin('variant_categories', 'variant_categories.id', '=', 'product_variances.variant_category_id')
             ->where([
                 ['product_x_product_variance.product_id', $productId],
                 ['product_x_product_variance.outlet_id', $req->has('outlet_id') ? $req->outlet_id : 0]
+            ])
+            ->select([
+                'product_x_product_variance.*',
+                'variant_categories.name as variant_category_name'
             ]);
+
         return DataTables::eloquent($data)
             ->addIndexColumn()
-            ->addColumn('product_image', function (ProductXProductVariance $data) use ($req) {
+
+            ->addColumn('product_image', function (ProductXProductVariance $data) {
                 return $data->product->image ?? 'default-product.svg';
             })
-            ->addColumn('product_name', function ($data) use ($req) {
+
+            ->addColumn('variant_category_name', function ($data) {
+                return $data->variant_category_name ?? '';
+            })
+            ->addColumn('product_variance_name', function ($data) {
+                return $data->productVariance->name ?? '';
+            })
+            ->addColumn('product_variance', function ($data) {
+                return $data->productVariance ?? null;
+            })
+
+            ->addColumn('product_name', function ($data) {
                 return $data->product->name ?? '';
             })
+
+            ->orderColumn('variant_category_name', function ($query, $order) {
+                $query->orderBy('variant_categories.name', $order);
+            })
+
             ->make(true);
     }
-
     public function getByProductGroupedByCategory(Request $req, $productId)
     {
         $outletId = $req->outlet_id ?? 0;
@@ -89,7 +112,7 @@ class ProductXProductVarianceController extends Controller
                 'name' => $categoryId == 0
                     ? '-'
                     : $category->name,
-                'product_variances' => $items->map(function ($item) use($productId) {
+                'product_variances' => $items->map(function ($item) use ($productId) {
                     return [
                         'id' => $item->id,
                         'product_variance_id' => $item->productVariance->id,

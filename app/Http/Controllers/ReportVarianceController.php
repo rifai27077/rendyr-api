@@ -678,17 +678,29 @@ class ReportVarianceController extends Controller
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->Join('payments', 'payments.order_id', '=', 'orders.id')
+                ->leftJoin(
+                    'order_details_x_product_variances',
+                    'order_details_x_product_variances.order_detail_id',
+                    '=',
+                    'order_details.id'
+                )
+                ->leftJoin(
+                    'product_variances',
+                    'product_variances.id',
+                    '=',
+                    DB::raw('COALESCE(order_details_x_product_variances.product_variance_id, order_details.product_variance_id)')
+                )
                 ->orderBy('orders.transaction_date', 'DESC')
                 ->get();
 
-            for ($a = 0; $a < count($data); $a++) {
-                if ($data[$a]["variance"] != 0) {
-                    $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                    $data[$a]["varianceName"] = $variance[0]["name"];
-                } else {
-                    $data[$a]["variance"] = $data[$a]["variance"];
-                }
-            }
+            // for ($a = 0; $a < count($data); $a++) {
+            //     if ($data[$a]["variance"] != 0) {
+            //         $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+            //         $data[$a]["varianceName"] = $variance[0]["name"];
+            //     } else {
+            //         $data[$a]["variance"] = $data[$a]["variance"];
+            //     }
+            // }
 
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -713,12 +725,19 @@ class ReportVarianceController extends Controller
                 ->addColumn('product_category_name', function ($data) {
                     return $data->product_category_name;
                 })
+                // ->addColumn('product_name', function ($data) {
+                //     if ($data->variance != 0) {
+                //         return $data->product_name . " (" . $data->varianceName . ")";
+                //     } else {
+                //         return $data->product_name;
+                //     }
+                // })
                 ->addColumn('product_name', function ($data) {
-                    if ($data->variance != 0) {
-                        return $data->product_name . " (" . $data->varianceName . ")";
-                    } else {
-                        return $data->product_name;
+                    if (!empty($data->variance_name)) {
+                        return $data->product_name . " (" . $data->variance_name . ")";
                     }
+
+                    return $data->product_name;
                 })
                 ->addColumn('order_type', function ($data) {
                     return $data->order_type_name;
