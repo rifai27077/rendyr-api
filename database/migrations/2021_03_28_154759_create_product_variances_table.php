@@ -16,6 +16,7 @@ class CreateProductVariancesTable extends Migration
         Schema::create('product_variances', function (Blueprint $table) {
             $table->id();
             $table->integer('outlet_id');
+            $table->integer('variant_product_id')->nullable();
             $table->string('name');
             $table->text('description');
             $table->integer('reset_id')->default(0);

@@ -11,6 +11,7 @@
 |
 */
 
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 $router->get('/', function () {
@@ -697,6 +698,15 @@ $api->version('v1', function ($api) {
             // DO NOT DELETE - FOR ANDROID USAGE (TO BE REMOVED LATER) - TODO
             $api->get('/product/get-product-x-product-variance/{productId}', 'ProductController@getProductXProductVariance');
 
+            // variant categories
+            $api->get('/variant-categories', 'VariantCategoryController@getDatatable');
+            $api->get('/variant-categories/fetch', 'VariantCategoryController@getDatatable');
+            $api->get('/variant-categories/fetch-android', 'VariantCategoryController@getDatatable');
+            $api->get('/variant-categories/{id}', 'VariantCategoryController@get');
+            $api->post('/variant-categories', 'VariantCategoryController@store');
+            $api->put('/variant-categories/{id}', 'VariantCategoryController@update');
+            $api->delete('/variant-categories/{id}', 'VariantCategoryController@delete');
+
             // productvariancecontroller
             $api->get('/product-variances', 'ProductVarianceController@index');
             $api->get('/product-variances/fetch', 'ProductVarianceController@fetch');
@@ -712,6 +722,7 @@ $api->version('v1', function ($api) {
             $api->get('/product-x-product-variance/get-by-product/{productId}', 'ProductXProductVarianceController@getByProductid');
             $api->get('/product-x-product-variance/fetch-by-product/{productId}', 'ProductXProductVarianceController@fetchByProductid');
             $api->get('/product-x-product-variance/get-datatable-by-product/{productId}', 'ProductXProductVarianceController@getDatatableByProductId');
+            $api->get('/product-x-product-variance/get-variance-group-by-category/{productId}', 'ProductXProductVarianceController@getByProductGroupedByCategory');
             $api->post('/product-x-product-variance', 'ProductXProductVarianceController@store');
             $api->put('/product-x-product-variance/update-additional-price', 'ProductXProductVarianceController@updateAdditionalPrice');
             $api->delete('/product-x-product-variance', 'ProductXProductVarianceController@delete');

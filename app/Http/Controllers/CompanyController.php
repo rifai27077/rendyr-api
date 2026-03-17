@@ -393,6 +393,7 @@ class CompanyController extends Controller
             }
             $outlet->image = $filePath;
         }
+
         $filePathStruct = $outlet->struct_image;
         if ($req->hasFile('struct_image') || $req->hasFile('structImage')) {
             // delete old image
@@ -416,6 +417,7 @@ class CompanyController extends Controller
             Storage::disk('s3')->put($filePathStruct, $resizedImage);
             $outlet->struct_image = $filePathStruct;
         }
+
         $outlet->name = $req->name;
         $outlet->address = $req->address;
         $outlet->province_id = $req->province_id;

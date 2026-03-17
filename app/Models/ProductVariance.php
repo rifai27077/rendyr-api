@@ -33,6 +33,11 @@ class ProductVariance extends Model
         return $this->belongsTo(Outlet::class);
     }
 
+    public function variantCategory()
+    {
+        return $this->belongsTo(VariantCategory::class, 'variant_category_id', 'id');
+    }
+
     // Has
     public function orderDetail()
     {
@@ -43,6 +48,4 @@ class ProductVariance extends Model
     {
         return $this->hasMany(ProductXProductVariance::class);
     }
-
-
 }

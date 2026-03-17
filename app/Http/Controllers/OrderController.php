@@ -585,7 +585,8 @@ class OrderController extends Controller
             $query->where('id', $orderId);
         })->with(
             'product',
-            'product.productXProductMaterialsWithTrashed'
+            'product.productXProductMaterialsWithTrashed',
+            'orderDetailXProductVariance.productVariance.variantCategory'
         )->get()->transform(function (OrderDetail $item) {
             $arr = [];
             $isExpired = false;
@@ -642,10 +643,17 @@ class OrderController extends Controller
             $item['is_expired'] = $isExpired;
             $item['manage_stock'] = $manageStock;
             $item['is_bundle'] = $item->product->is_bundle;
-            $item['product_x_variance_id'] = ProductXProductVariance::where([
-                ['product_id', $item['product_id']],
-                ['product_variance_id', $item['product_variance_id']]
-            ])->first()->id ?? '';
+            // $item['product_x_variance_id'] = ProductXProductVariance::where([
+            //     ['product_id', $item['product_id']],
+            //     ['product_variance_id', $item['product_variance_id']]
+            // ])->first()->id ?? '';
+            $item['product_variances'] = $item->orderDetailXProductVariance->map(function ($variance) {
+                return [
+                    'product_variance_id' => $variance->product_variance_id,
+                    'product_variance_name' => $variance->productVariance->name ?? '',
+                    'additional_price' => $variance->additional_price
+                ];
+            })->values();
             $item['expired_date'] = round((strtotime($expiredDate) - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
             if ($manageStock) {
                 $item['stock'] = min($arr);
@@ -666,7 +674,8 @@ class OrderController extends Controller
             }
             return collect($item)
                 ->forget('product')
-                ->forget('promo');
+                ->forget('promo')
+                ->forget('orderDetailXProductVariance');
         });
         // response
         return response()->json($data);

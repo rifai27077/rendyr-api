@@ -648,29 +648,29 @@ class ReportVarianceController extends Controller
             if ($req->has('user_id') && $req->user_id != '') {
                 $data = $data->where('orders.user_id', $req->user_id);
             }
-            $data = $data->selectRaw(
-                '
-                    orders.transaction_date                       as created_at,
-                    orders.order_type_name                        as order_type_name,
-                    orders.user_name                              as user_name,
-                    orders.code                                   as transaction_id,
-                    orders.customer_name                          as customer_name,
-                    order_details.product_name                    as product_name,
-                    product_categories.name                       as product_category_name,
-                    order_details.product_variance_id             as variance,
-                    order_details.promo_amount * quantity         as promo_amount,
-                    order_details.amount                          as unit_price,
-                    order_details.coupon_amount                   as coupon_amount,
-                    order_details.is_quote                        as is_quote,
-                    order_details.tax_amount                      as tax_amount,
-                    order_details.membership_discount_amount      as membership_discount_amount,
-                    order_details.total_amount                    as total,
-                    order_details.final_amount_after_quote        as final_amount_after_quote,
-                    order_details.quantity                        as quantity,
-                    payments.payment_method_name                  as payment_method,
-                    order_details.id                             as order_detail_id
-                '
-            )
+            $data = $data->selectRaw('
+    orders.transaction_date as created_at,
+    orders.order_type_name as order_type_name,
+    orders.user_name as user_name,
+    orders.code as transaction_id,
+    orders.customer_name as customer_name,
+    order_details.product_name as product_name,
+    product_categories.name as product_category_name,
+
+    GROUP_CONCAT(product_variances.name SEPARATOR ", ") as variance_name,
+
+    order_details.promo_amount * quantity as promo_amount,
+    order_details.amount as unit_price,
+    order_details.coupon_amount as coupon_amount,
+    order_details.is_quote as is_quote,
+    order_details.tax_amount as tax_amount,
+    order_details.membership_discount_amount as membership_discount_amount,
+    order_details.total_amount as total,
+    order_details.final_amount_after_quote as final_amount_after_quote,
+    order_details.quantity as quantity,
+    payments.payment_method_name as payment_method,
+    order_details.id as order_detail_id
+')
                 ->where('orders.outlet_id', $req->id)
                 ->whereBetween('orders.transaction_date', [$dateStart, $dateEnd])
                 ->where('orders.workstate_id', 2)
@@ -678,17 +678,30 @@ class ReportVarianceController extends Controller
                 ->Join('products', 'products.id', '=', 'order_details.product_id')
                 ->Join('product_categories', 'product_categories.id', '=', 'products.product_category_id')
                 ->Join('payments', 'payments.order_id', '=', 'orders.id')
+                ->leftJoin(
+                    'order_details_x_product_variances',
+                    'order_details_x_product_variances.order_detail_id',
+                    '=',
+                    'order_details.id'
+                )
+                ->leftJoin(
+                    'product_variances',
+                    'product_variances.id',
+                    '=',
+                    'order_details_x_product_variances.product_variance_id'
+                )
+                ->groupBy('order_details.id')
                 ->orderBy('orders.transaction_date', 'DESC')
                 ->get();
 
-            for ($a = 0; $a < count($data); $a++) {
-                if ($data[$a]["variance"] != 0) {
-                    $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
-                    $data[$a]["varianceName"] = $variance[0]["name"];
-                } else {
-                    $data[$a]["variance"] = $data[$a]["variance"];
-                }
-            }
+            // for ($a = 0; $a < count($data); $a++) {
+            //     if ($data[$a]["variance"] != 0) {
+            //         $variance = ProductVariance::where('id', $data[$a]["variance"])->get('name');
+            //         $data[$a]["varianceName"] = $variance[0]["name"];
+            //     } else {
+            //         $data[$a]["variance"] = $data[$a]["variance"];
+            //     }
+            // }
 
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -713,12 +726,19 @@ class ReportVarianceController extends Controller
                 ->addColumn('product_category_name', function ($data) {
                     return $data->product_category_name;
                 })
+                // ->addColumn('product_name', function ($data) {
+                //     if ($data->variance != 0) {
+                //         return $data->product_name . " (" . $data->varianceName . ")";
+                //     } else {
+                //         return $data->product_name;
+                //     }
+                // })
                 ->addColumn('product_name', function ($data) {
-                    if ($data->variance != 0) {
-                        return $data->product_name . " (" . $data->varianceName . ")";
-                    } else {
-                        return $data->product_name;
+                    if (!empty($data->variance_name)) {
+                        return $data->product_name . " (" . $data->variance_name . ")";
                     }
+
+                    return $data->product_name;
                 })
                 ->addColumn('order_type', function ($data) {
                     return $data->order_type_name;

@@ -35,7 +35,7 @@ class CreateOrdersTable extends Migration
             //
             $table->string('payment_method_name')->nullable();
             $table->string('code');
-            $table->integer('number')->nullable();
+            $table->string('number')->nullable();
             $table->dateTime('transaction_date');
             $table->date('due_date')->nullable();
             $table->string('user_name')->nullable();
