@@ -2635,7 +2635,7 @@ class ReportController extends Controller
                     return $data->id;
                 })
                 ->addColumn('order_detail_id', function ($data) {
-                    return $data->orderDetails->id ?? 0;
+                    return $data->orderDetails ?? null;
                 })
                 //
                 ->make(true);
