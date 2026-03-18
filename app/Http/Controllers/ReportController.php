@@ -2597,7 +2597,12 @@ class ReportController extends Controller
                     payments.payment_code          as code,
                     order_details.product_name     as name,
                     order_details.quantity         as quantity,
-                    order_details.final_amount_after_quote     as amount')
+                    order_details.final_amount_after_quote     as amount
+                    order_details.id as order_detail_id,
+                    orders.id as order_id,
+                    orders.outlet_id as order_outlet_id
+                    ',
+                    )
                 ->join('order_details', 'order_details.order_id', '=', 'orders.id')
                 ->join('payments', 'payments.order_id', '=', 'orders.id')
                 ->where('orders.workstate_id', 2)
@@ -2629,13 +2634,13 @@ class ReportController extends Controller
                     return $dataAmount;
                 })
                 ->addColumn('outlet_id', function ($data) {
-                    return $data->outlet_id;
+                    return $data->order_outlet_id;
                 })
                 ->addColumn('order_id', function ($data) {
-                    return $data->id;
+                    return $data->order_id;
                 })
                 ->addColumn('order_detail_id', function ($data) {
-                    return $data->orderDetails ?? null;
+                    return $data->order_detail_id;
                 })
                 //
                 ->make(true);
