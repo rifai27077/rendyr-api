@@ -2597,7 +2597,7 @@ class ReportController extends Controller
                     payments.payment_code          as code,
                     order_details.product_name     as name,
                     order_details.quantity         as quantity,
-                    order_details.final_amount_after_quote     as amount
+                    order_details.final_amount_after_quote     as amount,
                     order_details.id as order_detail_id,
                     orders.id as order_id,
                     orders.outlet_id as order_outlet_id
