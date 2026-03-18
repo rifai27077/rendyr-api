@@ -2628,6 +2628,15 @@ class ReportController extends Controller
                     $dataAmount =   number_format($data->amount);
                     return $dataAmount;
                 })
+                ->addColumn('outlet_id', function ($data) {
+                    return $data->outlet_id;
+                })
+                ->addColumn('order_id', function ($data) {
+                    return $data->id;
+                })
+                ->addColumn('order_detail_id', function ($data) {
+                    return $data->orderDetails->id ?? 0;
+                })
                 //
                 ->make(true);
         } catch (\Exception $e) {
