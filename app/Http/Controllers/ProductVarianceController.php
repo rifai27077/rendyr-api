@@ -32,6 +32,11 @@ class ProductVarianceController extends Controller
             ->editColumn('variant_category_name', function ($data) {
                 return $data->variantCategory->name ?? '';
             })
+            ->filterColumn('variant_category_name', function ($query, $keyword) {
+                $query->whereHas('variantCategory', function ($q) use ($keyword) {
+                    $q->whereRaw('LOWER(name) LIKE ?', ["%" . strtolower($keyword) . "%"]);
+                });
+            })
             ->make(true);
     }
 
