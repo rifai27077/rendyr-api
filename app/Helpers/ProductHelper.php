@@ -16,29 +16,39 @@ use Maatwebsite\Excel\HeadingRowImport;
 class ProductHelper
 {
 
-    // product rate
     public static function rated($outlet_id)
     {
+        $startDate = date('Y-m-d 00:00:00', strtotime('-3 months'));
+        $endDate = date('Y-m-d 23:59:59');
+        
         $data = OrderDetail::with('product')
             ->where('outlet_id', $outlet_id)
-            ->whereDate('created_at', date('Y-m-d'))
+            ->whereBetween('created_at', [$startDate, $endDate])
             ->selectRaw('SUM(quantity) as quantity, product_id')
             ->groupBy('product_id')
             ->orderBy('quantity', 'DESC')
+            ->limit(20) // We only give rate to top 20 products
             ->get();
+   
         foreach ($data as $index => $value) {
             $product = $value->product;
             if ($product) {
+                $newRate = $product->rate;
                 if ($index >= 0 && $index <= 2) {
-                    $product->rate = 5;
+                    $newRate = 5;
                 } else if ($index >= 3 && $index <= 9) {
-                    $product->rate = 3;
+                    $newRate = 3;
                 } else if ($index >= 10 && $index <= 14) {
-                    $product->rate = 2;
+                    $newRate = 2;
                 } else if ($index >= 15 && $index <= 19) {
-                    $product->rate = 1;
+                    $newRate = 1;
                 }
-                $product->save();
+                
+                // Only save if the rate actually changed to avoid unnecessary DB queries
+                if ($product->rate != $newRate) {
+                    $product->rate = $newRate;
+                    $product->save();
+                }
             }
         }
     }
