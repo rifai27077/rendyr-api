@@ -129,7 +129,8 @@ class SellingReportHelper
         // sum coupon_amount, promo, and membership_discount
         $orderDetail = $orderDetail->where('outlet_id', $outlet_id)
             ->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd, $user_id, $customer_id) {
-                $query->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+                $query->whereBetween('transaction_date', [$dateStart, $dateEnd])
+                      ->where('workstate_id', 2);
                 if ($user_id)
                     $query = $query->where('user_id', $user_id);
                 if ($customer_id)
@@ -137,7 +138,8 @@ class SellingReportHelper
             })
             ->first();
         $orderCoupon = Order::selectRaw('SUM(coupon_amount) as coupon')->where('outlet_id', $outlet_id)
-            ->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+            ->whereBetween('transaction_date', [$dateStart, $dateEnd])
+            ->where('workstate_id', 2);
         if ($user_id)
             $orderCoupon = $orderCoupon->where('user_id', $user_id);
         if ($customer_id)
@@ -251,7 +253,8 @@ class SellingReportHelper
         foreach ($onlineReseller as $key => $value) {
             $amountArr = 0;
             $detail = OrderDetail::whereHas('order', function (Builder $query) use ($dateStart, $dateEnd) {
-                $query->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+                $query->whereBetween('transaction_date', [$dateStart, $dateEnd])
+                      ->where('workstate_id', 2);
             })
                 ->where([
                     ['online_reseller_id', $value->id],
@@ -267,7 +270,8 @@ class SellingReportHelper
 
         // promo , kupon and membership
         $orderDetail = $orderDetail->whereHas('order', function (Builder $query) use ($dateStart, $dateEnd) {
-            $query->whereBetween('transaction_date', [$dateStart, $dateEnd]);
+            $query->whereBetween('transaction_date', [$dateStart, $dateEnd])
+                  ->where('workstate_id', 2);
         });
         $coupon = $orderDetail->selectRaw('SUM(coupon_amount) as coupon')->get();
         $promo = $orderDetail->selectRaw('SUM(promo_amount) as promo')->get();
