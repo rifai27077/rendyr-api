@@ -23,9 +23,7 @@ class SendWaH10Command extends Command
         $outlets = Outlet::whereHas('billings', function ($q) use ($targetDate) {
             $q->where('workstate_id', 14)
                 ->whereDate('paid_at', $targetDate);
-        })->whereHas('company', function ($q) {
-            $q->withCount('billings')->having('billings_count', '=', 1);
-        })->get();
+        })->distinct()->get();
 
         // $outlets = Outlet::where('id', 5)->get();
         // \Log::info('outlets', ['data' => $outlets, 'targetDate' => $targetDate]);
