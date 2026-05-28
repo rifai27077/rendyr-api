@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Jobs\SendWaNotificationJob;
 use App\Models\Outlet;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +41,28 @@ class SendWaFreeTrialCommand extends Command
             $rand = rand(2, 4);
             $delaySeconds = ($index * 60 * $rand) + rand(100, 200);
             $delay = Carbon::now()->addSeconds($delaySeconds);
-            dispatch((new SendWaNotificationJob($outlet->phone, $message))->delay($delay))->onQueue('free-trial');
+            $primaryOutlet = Outlet::select('id', 'name')
+                ->where('company_id', $outlet->company_id)
+                ->first();
+            $owner = null;
+            if ($primaryOutlet) {
+                $owner = User::where([
+                    ['is_owner', 1],
+                    ['outlet_id', $primaryOutlet->id]
+                ])->first();
+            }
+            $ownerPhone = (!empty($owner) && !empty($owner->phone))
+                ? $owner->phone
+                : (!empty($outlet) && !empty($outlet->phone)
+                    ? $outlet->phone
+                    : '');
+            
+            if (empty($ownerPhone)) {
+                $index++;
+                continue;
+            }
+
+            dispatch((new SendWaNotificationJob($ownerPhone, $message))->delay($delay))->onQueue('free-trial');
 
             $index++;
         }

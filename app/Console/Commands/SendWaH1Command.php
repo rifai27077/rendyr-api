@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Jobs\SendWaNotificationJob;
 use App\Models\Outlet;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -22,11 +23,11 @@ class SendWaH1Command extends Command
         $targetDate = $today->copy()->subDays(1)->toDateString();
 
         $outlets = Outlet::whereHas('billings', function ($q) use ($targetDate) {
-            $q->where('workstate_id', 14)
+            $q->where('workstate_name', 'Paid')
                 ->whereDate('paid_at', $targetDate);
         })->distinct()->get();
         // $outlets = Outlet::whereHas('billings', function ($q) use ($targetDate) {
-        //     $q->where('workstate_id', 14)
+        //     $q->where('workstate_name', 'Paid')
         //         ->whereDate('paid_at', $targetDate);
         // })->get();
 
@@ -44,8 +45,29 @@ class SendWaH1Command extends Command
             $rand = rand(2, 4);
             $delaySeconds = ($index * 60 * $rand) + rand(100, 200);
             $delay = Carbon::now()->addSeconds($delaySeconds);
-            dispatch((new SendWaNotificationJob($outlet->phone, $message,config('app.alat_wa.device_2')))->delay($delay))->onQueue('qc-wa');
-            // dispatch((new SendWaNotificationJob($outlet->phone, $message)))->onQueue('qc-wa');
+            $primaryOutlet = Outlet::select('id', 'name')
+                ->where('company_id', $outlet->company_id)
+                ->first();
+            $owner = null;
+            if ($primaryOutlet) {
+                $owner = User::where([
+                    ['is_owner', 1],
+                    ['outlet_id', $primaryOutlet->id]
+                ])->first();
+            }
+            $ownerPhone = (!empty($owner) && !empty($owner->phone))
+                ? $owner->phone
+                : (!empty($outlet) && !empty($outlet->phone)
+                    ? $outlet->phone
+                    : '');
+            
+            if (empty($ownerPhone)) {
+                $index++;
+                continue;
+            }
+
+            dispatch((new SendWaNotificationJob($ownerPhone, $message,config('app.alat_wa.device_2'))))->delay($delay)->onQueue('qc-wa');
+            // dispatch((new SendWaNotificationJob($ownerPhone, $message)))->onQueue('qc-wa');
 
             $index++;
 

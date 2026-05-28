@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Jobs\SendWaNotificationJob;
 use App\Models\Outlet;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -21,7 +22,9 @@ class SendWaNotificationCommand extends Command
         $outlets = Outlet::whereIn('end_date', [
             $today->copy()->addDays(10)->toDateString(),
             $today->copy()->addDays(3)->toDateString(),
-        ])->get();
+        ])->whereHas('billings', function ($q) {
+            $q->where('workstate_name', 'Paid');
+        })->get();
         // $outlets = Outlet::where('id', '>', 1)->get();
 
         $index = 0;
@@ -41,7 +44,28 @@ class SendWaNotificationCommand extends Command
             $rand = rand(2, 4);
             $delaySeconds = ($index * 60 * $rand) + rand(100, 200);
             $delay = Carbon::now()->addSeconds($delaySeconds);
-            dispatch((new SendWaNotificationJob($outlet->phone, $message))->delay($delay))->onQueue('expired-wa');
+            $primaryOutlet = Outlet::select('id', 'name')
+                ->where('company_id', $outlet->company_id)
+                ->first();
+            $owner = null;
+            if ($primaryOutlet) {
+                $owner = User::where([
+                    ['is_owner', 1],
+                    ['outlet_id', $primaryOutlet->id]
+                ])->first();
+            }
+            $ownerPhone = (!empty($owner) && !empty($owner->phone))
+                ? $owner->phone
+                : (!empty($outlet) && !empty($outlet->phone)
+                    ? $outlet->phone
+                    : '');
+            
+            if (empty($ownerPhone)) {
+                $index++;
+                continue;
+            }
+
+            dispatch((new SendWaNotificationJob($ownerPhone, $message))->delay($delay))->onQueue('expired-wa');
 
             $index++;
         }
