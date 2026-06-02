@@ -21,13 +21,16 @@ class SendWaH10Command extends Command
 
         $targetDate = $today->copy()->subDays(9)->toDateString();
 
+        // Ambil satu outlet per company yang punya billing paid 9 hari lalu
+        // (group by company_id agar tidak kirim duplikat jika satu company punya banyak outlet)
         $outlets = Outlet::whereHas('billings', function ($q) use ($targetDate) {
             $q->where('workstate_name', 'Paid')
                 ->whereDate('paid_at', $targetDate);
-        })->distinct()->get();
-
-        // $outlets = Outlet::where('id', 5)->get();
-        // \Log::info('outlets', ['data' => $outlets, 'targetDate' => $targetDate]);
+        })
+            ->selectRaw('MIN(id) as id, company_id')
+            ->groupBy('company_id')
+            ->get()
+            ->map(fn($o) => Outlet::find($o->id));
 
         $index = 0;
         foreach ($outlets as $outlet) {

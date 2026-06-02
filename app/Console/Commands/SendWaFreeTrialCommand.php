@@ -62,7 +62,7 @@ class SendWaFreeTrialCommand extends Command
                 continue;
             }
 
-            dispatch((new SendWaNotificationJob($ownerPhone, $message))->delay($delay))->onQueue('free-trial');
+            dispatch((new SendWaNotificationJob($ownerPhone, $message, config('app.alat_wa.device')))->delay($delay))->onQueue('free-trial');
 
             $index++;
         }

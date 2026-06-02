@@ -65,7 +65,7 @@ class SendWaNotificationCommand extends Command
                 continue;
             }
 
-            dispatch((new SendWaNotificationJob($ownerPhone, $message))->delay($delay))->onQueue('expired-wa');
+            dispatch((new SendWaNotificationJob($ownerPhone, $message, config('app.alat_wa.device')))->delay($delay))->onQueue('expired-wa');
 
             $index++;
         }
