@@ -17,21 +17,33 @@ class SendWaNotificationCommand extends Command
     public function handle()
     {
         $today = Carbon::today();
+        $reminderDays = [15, 10, 5, 1];
+        $targetDates = collect($reminderDays)
+            ->mapWithKeys(function ($day) use ($today) {
+                return [$today->copy()->addDays($day)->toDateString() => $day];
+            });
 
-        // Ambil outlet yang end_date 10 hari lagi, 3 hari lagi, atau lewat 10 hari
-        $outlets = Outlet::whereIn('end_date', [
-            $today->copy()->addDays(10)->toDateString(),
-            $today->copy()->addDays(3)->toDateString(),
-        ])->whereHas('billings', function ($q) {
-            $q->where('workstate_name', 'Paid');
-        })->get();
-        // $outlets = Outlet::where('id', '>', 1)->get();
+        // Ambil satu outlet per company supaya reminder tidak dobel untuk company yang punya banyak outlet.
+        $outlets = Outlet::whereIn('end_date', $targetDates->keys()->all())
+            ->whereHas('billings', function ($q) {
+                $q->where('workstate_name', 'Paid');
+            })
+            ->selectRaw('MIN(id) as id, company_id')
+            ->groupBy('company_id')
+            ->get()
+            ->map(fn($outlet) => Outlet::find($outlet->id))
+            ->filter();
 
         $index = 0;
+        $sentCount = 0;
+        $skippedCount = 0;
+
         foreach ($outlets as $outlet) {
-            $hariTersisa = Carbon::parse($outlet->end_date)->diffInDays($today, false);
-            if ($hariTersisa < 0) {
-                $hariTersisa = abs($hariTersisa);
+            $hariTersisa = $targetDates->get(Carbon::parse($outlet->end_date)->toDateString());
+
+            if ($hariTersisa === null) {
+                $skippedCount++;
+                continue;
             }
 
             $message = "Halo Kak! 😊\n\n" .
@@ -54,6 +66,7 @@ class SendWaNotificationCommand extends Command
                     ['outlet_id', $primaryOutlet->id]
                 ])->first();
             }
+
             $ownerPhone = (!empty($owner) && !empty($owner->phone))
                 ? $owner->phone
                 : (!empty($outlet) && !empty($outlet->phone)
@@ -61,15 +74,24 @@ class SendWaNotificationCommand extends Command
                     : '');
             
             if (empty($ownerPhone)) {
+                $skippedCount++;
                 $index++;
                 continue;
             }
 
             dispatch((new SendWaNotificationJob($ownerPhone, $message, config('app.alat_wa.device')))->delay($delay))->onQueue('expired-wa');
 
+            $sentCount++;
             $index++;
         }
 
-        // $this->info("Notifikasi WA berhasil dijadwalkan untuk " . count($outlets) . " outlet.");
+        Log::info('[Reminder Langganan] Notifikasi WA dijadwalkan', [
+            'target_dates' => $targetDates->all(),
+            'outlets' => $outlets->count(),
+            'queued' => $sentCount,
+            'skipped' => $skippedCount,
+        ]);
+
+        $this->info("Notifikasi WA berhasil dijadwalkan untuk {$sentCount} outlet. Skip: {$skippedCount}.");
     }
 }
