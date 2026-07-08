@@ -65,8 +65,7 @@ class SendWaH1Command extends Command
                 continue;
             }
 
-            dispatch((new SendWaNotificationJob($ownerPhone, $message,config('app.alat_wa.device_2'))))->delay($delay)->onQueue('qc-wa');
-            // dispatch((new SendWaNotificationJob($ownerPhone, $message)))->onQueue('qc-wa');
+            dispatch((new SendWaNotificationJob($ownerPhone, $message, config('app.alat_wa.device_2')))->delay($delay))->onQueue('qc-wa');
 
             $index++;
 
