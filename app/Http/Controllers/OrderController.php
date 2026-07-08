@@ -134,7 +134,9 @@ class OrderController extends Controller
                 $query->where('selling_type_id', 1);
             })->find($id);
         $data->customer_email = $data->customer_id == 1 ? '-' : $data->customer_email;
-        $data->customer_phone = $data->customer_id == 1 ? '-' : $data->customer->phone ?? '';
+        $phone = $data->customer_id == 1 ? '-' : $data->customer->phone ?? '';
+        if ($phone == '08970582713' || $phone == '0' || strtolower($phone) == 'null') $phone = '-';
+        $data->customer_phone = $phone;
         $data->customer_address = $data->customer_id == 1 ? '-' : $data->customer->address ?? '';
         return response()->json($data);
     }
@@ -230,7 +232,9 @@ class OrderController extends Controller
             }
 
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
-            $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
+            $phone = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
+            if ($phone == '08970582713' || $phone == '0' || strtolower($phone) == 'null') $phone = '-';
+            $item['customer_phone'] = $phone;
             $item['customer_address'] = $item->customer_id == 1 ? '-' : $item->customer->address ?? '';
             $item['first_printer_name'] = $item->outlet->first_printer_name ?? 'Dapur';
             $item['second_printer_name'] = $item->outlet->second_printer_name ?? 'Bar';
@@ -521,7 +525,9 @@ class OrderController extends Controller
             ->get();
         $data->map(function ($item) {
             $item['customer_email'] = $item->customer_id == 1 ? '-' : $item->customer_email;
-            $item['customer_phone'] = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
+            $phone = $item->customer_id == 1 ? '-' : $item->customer->phone ?? '';
+            if ($phone == '08970582713' || $phone == '0' || strtolower($phone) == 'null') $phone = '-';
+            $item['customer_phone'] = $phone;
             $item['customer_address'] = $item->customer_id == 1 ? '-' : $item->customer->address ?? '';
             $item['first_printer_name'] = $item->outlet->first_printer_name ?? 'Dapur';
             $item['second_printer_name'] = $item->outlet->second_printer_name ?? 'Bar';

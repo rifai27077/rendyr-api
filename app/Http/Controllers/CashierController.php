@@ -168,7 +168,9 @@ class CashierController extends Controller
                     'customer'
                 ]);
 
-                $existingOrder->customer_phone = $existingOrder->customer->phone ?? '-';
+                $phone = $existingOrder->customer->phone ?? '-';
+                if ($phone == '08970582713' || $phone == '0' || strtolower($phone) == 'null') $phone = '-';
+                $existingOrder->customer_phone = $phone;
                 if ($existingOrder->payment) {
                     $existingOrder->payment->payment_code = $existingOrder->code;
                 }
@@ -286,7 +288,9 @@ class CashierController extends Controller
                 'customer',
                 'orderDetails.orderDetailXProductVariance.productVariance.variantCategory'
             ]);
-            $order->customer_phone = $order->customer->phone ?? '-';
+            $phone = $order->customer->phone ?? '-';
+            if ($phone == '08970582713' || $phone == '0' || strtolower($phone) == 'null') $phone = '-';
+            $order->customer_phone = $phone;
             if ($order->payment) {
                 $order->payment->payment_code = $order->code;
             }
@@ -320,7 +324,9 @@ class CashierController extends Controller
                     'customer'
                 ]);
 
-                $existingOrder->customer_phone = $existingOrder->customer->phone ?? '-';
+                $phone = $existingOrder->customer->phone ?? '-';
+                if ($phone == '08970582713' || $phone == '0' || strtolower($phone) == 'null') $phone = '-';
+                $existingOrder->customer_phone = $phone;
                 if ($existingOrder->payment) {
                     $existingOrder->payment->payment_code = $existingOrder->code;
                 }
@@ -430,7 +436,9 @@ class CashierController extends Controller
 
             $order->payment;
             $order->orderDetails;
-            $order->customer_phone = $order->customer->phone ?? '-';
+            $phone = $order->customer->phone ?? '-';
+            if ($phone == '08970582713' || $phone == '0' || strtolower($phone) == 'null') $phone = '-';
+            $order->customer_phone = $phone;
 
 
             // response
@@ -517,7 +525,9 @@ class CashierController extends Controller
             CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, '', $coupon);
             $order->payment;
             $order->orderDetails;
-            $order->customer_phone = $order->customer->phone ?? '-';
+            $phone = $order->customer->phone ?? '-';
+            if ($phone == '08970582713' || $phone == '0' || strtolower($phone) == 'null') $phone = '-';
+            $order->customer_phone = $phone;
             // response
             return response()->json([
                 'title' => 'success',
@@ -606,7 +616,9 @@ class CashierController extends Controller
             CashierHelper::storeOrderDetails($req, $order, 'save_order', false, $order->customer_id, '', $coupon);
             $order->payment;
             $order->orderDetails;
-            $order->customer_phone = $order->customer->phone ?? '-';
+            $phone = $order->customer->phone ?? '-';
+            if ($phone == '08970582713' || $phone == '0' || strtolower($phone) == 'null') $phone = '-';
+            $order->customer_phone = $phone;
             // response
             return response()->json([
                 'title' => 'success',
