@@ -58,7 +58,7 @@ class ProductController extends Controller
     }
 
     public function store(Request $request)
-    {Kenapa
+    {
         $validated = $request->validate([
             'id' => 'nullable|string|unique:products,id',
             'name' => 'required|string',
