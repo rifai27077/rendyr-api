@@ -108,6 +108,31 @@ class EmployeeCommissionHelper
                 'updated_at' => Carbon::now()
             ]);
         }
-        if (count($arrInsert) > 0) EmployeeCommission::insert($arrInsert);
+        if (count($arrInsert) > 0) {
+            EmployeeCommission::insert($arrInsert);
+            foreach ($employeeCommissions as $value) {
+                self::recalculateBalance($value->user_id, $value->outlet_id);
+            }
+        }
+    }
+
+    public static function recalculateBalance($userId, $outletId = null)
+    {
+        EmployeeCommission::withoutEvents(function () use ($userId, $outletId) {
+            $query = EmployeeCommission::where('user_id', $userId);
+            if ($outletId) {
+                $query->where('outlet_id', $outletId);
+            }
+            $commissions = $query->orderBy('id', 'ASC')->get();
+
+            $runningBalance = 0.00;
+            foreach ($commissions as $commission) {
+                $runningBalance = $runningBalance + $commission->fee_amount - $commission->claim_amount;
+                if ($commission->saldo != $runningBalance) {
+                    $commission->saldo = $runningBalance;
+                    $commission->save();
+                }
+            }
+        });
     }
 }

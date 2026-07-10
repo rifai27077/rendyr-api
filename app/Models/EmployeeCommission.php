@@ -21,6 +21,21 @@ class EmployeeCommission extends Model
     // Mass Assignment
     protected $guarded = [];
 
+    protected static function booted()
+    {
+        static::saved(function ($model) {
+            \App\Helpers\EmployeeCommissionHelper::recalculateBalance($model->user_id, $model->outlet_id);
+        });
+
+        static::deleted(function ($model) {
+            \App\Helpers\EmployeeCommissionHelper::recalculateBalance($model->user_id, $model->outlet_id);
+        });
+
+        static::restored(function ($model) {
+            \App\Helpers\EmployeeCommissionHelper::recalculateBalance($model->user_id, $model->outlet_id);
+        });
+    }
+
 
     /**
      * Eloquent Relation
